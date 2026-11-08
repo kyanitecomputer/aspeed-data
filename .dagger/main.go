@@ -34,7 +34,7 @@ const (
 
 	// What the generator and the Go output are built against unless --chiptool
 	// or --aspeed-go names another one.
-	chiptoolCommit = "4e232f0ac28f18f0901ae930dabf2b5b62e1a05f" // main
+	chiptoolCommit = "d47e84e192952c142948103902d1c0fa17da23cc" // feat/bare-arch
 	aspeedGoCommit = "4a1e349fad0e480aa19d430b6686981c61837c08" // main
 
 	targetARM   = "thumbv7m-none-eabi"
