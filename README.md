@@ -12,6 +12,7 @@ built on the result.
 | AST1060 | Cortex-M4F | yes | | yes |
 | AST2400 | ColdFire V1 | | yes | |
 | AST2500 | ColdFire V1 | | yes | |
+| AST2500 | ARM1176JZF-S | yes | | yes |
 | AST2600 SSP | Cortex-M3 | yes | | yes |
 | AST2700 BootMCU | RISC-V (RV32IMC) | yes | | yes |
 | AST2700 SSP and TSP | Cortex-M4F | yes | | yes |
@@ -35,7 +36,7 @@ You need [Dagger](https://dagger.io), which fetches the rest.
 3. `dagger call ci`
 4. Commit the YAML and the generated code together.
 
-A new chip is a new file in `data/chips/`. Set `arch` to `cortex-m`, `riscv` or `coldfire`;
+A new chip is a new file in `data/chips/`. Set `arch` to `cortex-m`, `riscv`, `coldfire` or `bare`;
 ColdFire chips get C headers, the others Rust. Rust chips also need a feature in
 `aspeed-pac/Cargo.toml`. [docs/architecture.md](docs/architecture.md) explains the pipeline.
 
