@@ -11,6 +11,7 @@ built on the result.
 | AST1030 | Cortex-M4F | yes | | yes |
 | AST1060 | Cortex-M4F | yes | | yes |
 | AST2400 | ColdFire V1 | | yes | |
+| AST2400 | ARM926EJ-S | yes | | yes |
 | AST2500 | ColdFire V1 | | yes | |
 | AST2500 | ARM1176JZF-S | yes | | yes |
 | AST2600 SSP | Cortex-M3 | yes | | yes |
