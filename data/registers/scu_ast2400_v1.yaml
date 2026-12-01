@@ -33,6 +33,14 @@ block/SCU:
       byte_offset: 0x00
       fieldset: SCU_PROTECT
 
+    - name: MPLL
+      description: >
+        M-PLL Parameter Register (SCU20).
+        Init = 0x0003_0291: off and bypassed.  M-PLL clocks the SDRAM
+        controller.  Output = CLKIN * (2 - OD) * (NUM + 2) / (DENUM + 1).
+      byte_offset: 0x20
+      fieldset: SCU_MPLL
+
     - name: HPLL
       description: >
         H-PLL Parameter Register (SCU24).
@@ -77,6 +85,30 @@ fieldset/SCU_PROTECT:
         lock.  Reads 1 when unlocked, 0 when locked.
       bit_offset: 0
       bit_size: 32
+
+fieldset/SCU_MPLL:
+  description: M-PLL Parameter Register (SCU20).  Bits [15:11], [31:18] reserved.
+  fields:
+    - name: DENUM
+      description: "SCU20[3:0]: M-PLL denumerator."
+      bit_offset: 0
+      bit_size: 4
+    - name: OD
+      description: "SCU20[4]: M-PLL output divider. Output scales by (2 - OD)."
+      bit_offset: 4
+      bit_size: 1
+    - name: NUM
+      description: "SCU20[10:5]: M-PLL numerator."
+      bit_offset: 5
+      bit_size: 6
+    - name: POWER_DOWN
+      description: "SCU20[16]: Turn off the M-PLL (power down, output 0)."
+      bit_offset: 16
+      bit_size: 1
+    - name: BYPASS
+      description: "SCU20[17]: M-PLL bypass mode: the output is CLKIN."
+      bit_offset: 17
+      bit_size: 1
 
 fieldset/SCU_HPLL:
   description: H-PLL Parameter Register (SCU24).  Bits [15:11], [31:19] reserved.

@@ -346,6 +346,25 @@ const (
     ScuAst2400V1SCUHWSTRAPSWDEFINEDMsk = 0x7 << 29
 )
 
+// scu_ast2400_v1::SCU_MPLL M-PLL Parameter Register (SCU20).  Bits [15:11], [31:18] reserved.
+const (
+    // DENUM SCU20[3:0]: M-PLL denumerator.
+    ScuAst2400V1SCUMPLLDENUMPos = 0
+    ScuAst2400V1SCUMPLLDENUMMsk = 0xf << 0
+    // OD SCU20[4]: M-PLL output divider. Output scales by (2 - OD).
+    ScuAst2400V1SCUMPLLODPos = 4
+    ScuAst2400V1SCUMPLLODMsk = 0x1 << 4
+    // NUM SCU20[10:5]: M-PLL numerator.
+    ScuAst2400V1SCUMPLLNUMPos = 5
+    ScuAst2400V1SCUMPLLNUMMsk = 0x3f << 5
+    // POWERDOWN SCU20[16]: Turn off the M-PLL (power down, output 0).
+    ScuAst2400V1SCUMPLLPOWERDOWNPos = 16
+    ScuAst2400V1SCUMPLLPOWERDOWNMsk = 0x1 << 16
+    // BYPASS SCU20[17]: M-PLL bypass mode: the output is CLKIN.
+    ScuAst2400V1SCUMPLLBYPASSPos = 17
+    ScuAst2400V1SCUMPLLBYPASSMsk = 0x1 << 17
+)
+
 // scu_ast2400_v1::SCU_PROTECT Protection Key Register (SCU00).
 const (
     // KEY Protection key.  Write 0x1688_A8A8 to unlock, any other value to lock.  Reads 1 when unlocked, 0 when locked.
@@ -400,6 +419,88 @@ const (
     ScuAst2400V1SCUVGAHANDSHAKE0FWHANDSHAKEMsk = 0xff << 24
 )
 
+// sdmc_ast2400_v1::SDMC_AC_TIMING1 AC Timing Register #1 (MCR10).  Each field is a 4-bit code; see the field for its base and step (2T per code unless stated).
+const (
+    // TWTR MCR10[3:0]: t-WTR (write to read), min 3T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING1TWTRPos = 0
+    SdmcAst2400V1SDMCACTIMING1TWTRMsk = 0xf << 0
+    // TRTW MCR10[7:4]: t-RTW (read to write), min 3T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING1TRTWPos = 4
+    SdmcAst2400V1SDMCACTIMING1TRTWMsk = 0xf << 4
+    // TWTP MCR10[11:8]: t-WTP (write to pre-charge), min 1T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING1TWTPPos = 8
+    SdmcAst2400V1SDMCACTIMING1TWTPMsk = 0xf << 8
+    // TRTP MCR10[15:12]: t-RTP (read to pre-charge), min 1T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING1TRTPPos = 12
+    SdmcAst2400V1SDMCACTIMING1TRTPMsk = 0xf << 12
+    // TAPD MCR10[19:16]: t-APD, min 1T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING1TAPDPos = 16
+    SdmcAst2400V1SDMCACTIMING1TAPDMsk = 0xf << 16
+    // TRCD MCR10[23:20]: t-RCD (active to read/write), min 3T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING1TRCDPos = 20
+    SdmcAst2400V1SDMCACTIMING1TRCDMsk = 0xf << 20
+    // TRRD MCR10[27:24]: t-RRD (active to active), min 1T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING1TRRDPos = 24
+    SdmcAst2400V1SDMCACTIMING1TRRDMsk = 0xf << 24
+    // TRP MCR10[31:28]: t-RP, min 3T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING1TRPPos = 28
+    SdmcAst2400V1SDMCACTIMING1TRPMsk = 0xf << 28
+)
+
+// sdmc_ast2400_v1::SDMC_AC_TIMING2 AC Timing Register
+const (
+    // TRFC MCR14[5:0]: t-RFC, 4T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING2TRFCPos = 0
+    SdmcAst2400V1SDMCACTIMING2TRFCMsk = 0x3f << 0
+    // TMRD MCR14[10:8]: tMRD/tMOD, 4T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING2TMRDPos = 8
+    SdmcAst2400V1SDMCACTIMING2TMRDMsk = 0x7 << 8
+    // TRAS MCR14[15:12]: t-RAS, min 1T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING2TRASPos = 12
+    SdmcAst2400V1SDMCACTIMING2TRASMsk = 0xf << 12
+    // CL MCR14[18:16]: CAS read latency, 3T + 1T per code.
+    SdmcAst2400V1SDMCACTIMING2CLPos = 16
+    SdmcAst2400V1SDMCACTIMING2CLMsk = 0x7 << 16
+    // CWL MCR14[22:20]: CAS write latency, 2T + 1T per code (DDR2: CL - 1).
+    SdmcAst2400V1SDMCACTIMING2CWLPos = 20
+    SdmcAst2400V1SDMCACTIMING2CWLMsk = 0x7 << 20
+    // TXSNR MCR14[27:24]: t-XSNR. 0 = off; else 8T + 8T per code.
+    SdmcAst2400V1SDMCACTIMING2TXSNRPos = 24
+    SdmcAst2400V1SDMCACTIMING2TXSNRMsk = 0xf << 24
+    // TFAW MCR14[31:28]: tFAW, 2T + 2T per code.
+    SdmcAst2400V1SDMCACTIMING2TFAWPos = 28
+    SdmcAst2400V1SDMCACTIMING2TFAWMsk = 0xf << 28
+)
+
+// sdmc_ast2400_v1::SDMC_CBR_STATUS MCLK to MCLK2X Calibration (CBR) Status Register (MCR1C).
+const (
+    // SADJ0 MCR1C[7:0]: Calibrated DLL1 SADJ0.
+    SdmcAst2400V1SDMCCBRSTATUSSADJ0Pos = 0
+    SdmcAst2400V1SDMCCBRSTATUSSADJ0Msk = 0xff << 0
+    // SADJ1 MCR1C[15:8]: Calibrated DLL1 SADJ1.
+    SdmcAst2400V1SDMCCBRSTATUSSADJ1Pos = 8
+    SdmcAst2400V1SDMCCBRSTATUSSADJ1Msk = 0xff << 8
+    // PHASE MCR1C[23:16]: MCLK to MCLK2X phase detection vector.  [19:16]: MCLK2X samples MCLK; [23:20]: MCLK2X samples delayed MCLK.  In each nibble bit 0 = rise 0/fall 0, bit 1 = rise 0/fall 1, bit 2 = rise 1/fall 0, bit 3 = rise 1/fall 1.
+    SdmcAst2400V1SDMCCBRSTATUSPHASEPos = 16
+    SdmcAst2400V1SDMCCBRSTATUSPHASEMsk = 0xff << 16
+    // OVERTUNE MCR1C[26:24]: Calibrated over tune output.
+    SdmcAst2400V1SDMCCBRSTATUSOVERTUNEPos = 24
+    SdmcAst2400V1SDMCCBRSTATUSOVERTUNEMsk = 0x7 << 24
+    // LOCKED MCR1C[27]: MCLK to MCLK2X auto calibration locked.
+    SdmcAst2400V1SDMCCBRSTATUSLOCKEDPos = 27
+    SdmcAst2400V1SDMCCBRSTATUSLOCKEDMsk = 0x1 << 27
+)
+
+// sdmc_ast2400_v1::SDMC_CK_DUTY CK Duty Counter Value (MCR8C).
+const (
+    // HIGH MCR8C[15:0]: CK high pulse count.
+    SdmcAst2400V1SDMCCKDUTYHIGHPos = 0
+    SdmcAst2400V1SDMCCKDUTYHIGHMsk = 0xffff << 0
+    // LOW MCR8C[31:16]: CK low pulse count.
+    SdmcAst2400V1SDMCCKDUTYLOWPos = 16
+    SdmcAst2400V1SDMCCKDUTYLOWMsk = 0xffff << 16
+)
+
 // sdmc_ast2400_v1::SDMC_CONFIG Configuration Register (MCR04).  Bits [31:11] reserved.
 const (
     // CAPACITY MCR04[1:0]: Total memory capacity, for oversized write protection. 00 = 64 MB or less; 01 = 128 MB; 10 = 256 MB; 11 = 512 MB.
@@ -428,11 +529,357 @@ const (
     SdmcAst2400V1SDMCCONFIGAST2300INCOMPATMsk = 0x1 << 10
 )
 
+// sdmc_ast2400_v1::SDMC_DELAY_CTRL CK/DQS Delay Control Register (MCR18).
+const (
+    // DQSMASKDELAY MCR18[3:0]: DQS input mask window delay, about 0.4 ns + 0.2 ns per step.
+    SdmcAst2400V1SDMCDELAYCTRLDQSMASKDELAYPos = 0
+    SdmcAst2400V1SDMCDELAYCTRLDQSMASKDELAYMsk = 0xf << 0
+    // DQSMASKHALFT MCR18[4]: DQS input mask window mode. 1 = delay 0.5T.
+    SdmcAst2400V1SDMCDELAYCTRLDQSMASKHALFTPos = 4
+    SdmcAst2400V1SDMCDELAYCTRLDQSMASKHALFTMsk = 0x1 << 4
+    // DQSMASKBIG MCR18[5]: DQS input mask window size. 0 = 2T (BL4) / 4T (BL8); 1 = 3T / 5T.
+    SdmcAst2400V1SDMCDELAYCTRLDQSMASKBIGPos = 5
+    SdmcAst2400V1SDMCDELAYCTRLDQSMASKBIGMsk = 0x1 << 5
+    // DQSWPRE1T MCR18[6]: DQS output write preamble. 0 = 0.5tCK (DDR2); 1 = 1tCK (DDR3).
+    SdmcAst2400V1SDMCDELAYCTRLDQSWPRE1TPos = 6
+    SdmcAst2400V1SDMCDELAYCTRLDQSWPRE1TMsk = 0x1 << 6
+    // CKEDGEALIGNED MCR18[7]: CK/CK# output phase. 0 = command and clock center aligned; 1 = edge aligned.
+    SdmcAst2400V1SDMCDELAYCTRLCKEDGEALIGNEDPos = 7
+    SdmcAst2400V1SDMCDELAYCTRLCKEDGEALIGNEDMsk = 0x1 << 7
+    // DLL1CLKINVERT MCR18[8]: DLL1 clock input phase. 1 = inverted.
+    SdmcAst2400V1SDMCDELAYCTRLDLL1CLKINVERTPos = 8
+    SdmcAst2400V1SDMCDELAYCTRLDLL1CLKINVERTMsk = 0x1 << 8
+    // MCLK2XAUTOCAL MCR18[9]: MCLK to MCLK2X phase auto calibration enable.
+    SdmcAst2400V1SDMCDELAYCTRLMCLK2XAUTOCALPos = 9
+    SdmcAst2400V1SDMCDELAYCTRLMCLK2XAUTOCALMsk = 0x1 << 9
+    // MCLK2XLOWLIMIT MCR18[10]: MCLK2X auto calibration stops at the low boundary.
+    SdmcAst2400V1SDMCDELAYCTRLMCLK2XLOWLIMITPos = 10
+    SdmcAst2400V1SDMCDELAYCTRLMCLK2XLOWLIMITMsk = 0x1 << 10
+    // MCLK2XHIGHLIMIT MCR18[11]: MCLK2X auto calibration stops at the high boundary.
+    SdmcAst2400V1SDMCDELAYCTRLMCLK2XHIGHLIMITPos = 11
+    SdmcAst2400V1SDMCDELAYCTRLMCLK2XHIGHLIMITMsk = 0x1 << 11
+    // MCLK2XOVERTUNE MCR18[14:12]: MCLK2X auto calibration over tune steps.
+    SdmcAst2400V1SDMCDELAYCTRLMCLK2XOVERTUNEPos = 12
+    SdmcAst2400V1SDMCDELAYCTRLMCLK2XOVERTUNEMsk = 0x7 << 12
+    // MCLK2XCLEAR MCR18[15]: 1 = reset the MCLK to MCLK2X phase detection record.
+    SdmcAst2400V1SDMCDELAYCTRLMCLK2XCLEARPos = 15
+    SdmcAst2400V1SDMCDELAYCTRLMCLK2XCLEARMsk = 0x1 << 15
+    // DQINPUTDELAY MCR18[20:16]: DQ input path delay without auto calibration, or its starting value.
+    SdmcAst2400V1SDMCDELAYCTRLDQINPUTDELAYPos = 16
+    SdmcAst2400V1SDMCDELAYCTRLDQINPUTDELAYMsk = 0x1f << 16
+    // CKDUTYCLKEN MCR18[21]: CK duty counter clock enable (also the DQ input ring count clock).
+    SdmcAst2400V1SDMCDELAYCTRLCKDUTYCLKENPos = 21
+    SdmcAst2400V1SDMCDELAYCTRLCKDUTYCLKENMsk = 0x1 << 21
+    // DQDELAYAUTOCAL MCR18[22]: DQ input delay auto calibration enable.
+    SdmcAst2400V1SDMCDELAYCTRLDQDELAYAUTOCALPos = 22
+    SdmcAst2400V1SDMCDELAYCTRLDQDELAYAUTOCALMsk = 0x1 << 22
+    // DQSINEGEDGEFIRST MCR18[23]: DQS input to MCLK2X latch phase. 0 = positive edge of MCLK2X first; 1 = negative edge first.
+    SdmcAst2400V1SDMCDELAYCTRLDQSINEGEDGEFIRSTPos = 23
+    SdmcAst2400V1SDMCDELAYCTRLDQSINEGEDGEFIRSTMsk = 0x1 << 23
+    // DQSIPHASEDELAY MCR18[27:24]: DQS input to MCLK2X latch phase delay, replaced by the auto calibration.  Bit 28 doubles as the CK duty count enable.
+    SdmcAst2400V1SDMCDELAYCTRLDQSIPHASEDELAYPos = 24
+    SdmcAst2400V1SDMCDELAYCTRLDQSIPHASEDELAYMsk = 0xf << 24
+    // CKDUTYCOUNTEN MCR18[28]: CK duty count enable (also the DQS input phase ring count enable; keep 0 otherwise).
+    SdmcAst2400V1SDMCDELAYCTRLCKDUTYCOUNTENPos = 28
+    SdmcAst2400V1SDMCDELAYCTRLCKDUTYCOUNTENMsk = 0x1 << 28
+    // DQSIAUTOCAL MCR18[29]: DQS input to MCLK2X latch phase auto calibration.
+    SdmcAst2400V1SDMCDELAYCTRLDQSIAUTOCALPos = 29
+    SdmcAst2400V1SDMCDELAYCTRLDQSIAUTOCALMsk = 0x1 << 29
+    // DQSICLEAR MCR18[30]: 1 = reset the DQS input phase detection record.
+    SdmcAst2400V1SDMCDELAYCTRLDQSICLEARPos = 30
+    SdmcAst2400V1SDMCDELAYCTRLDQSICLEARMsk = 0x1 << 30
+    // DQSIRESULTNEG MCR18[31] (read-only): DQS input phase calibration result. 0 = positive edge first; 1 = negative edge first.
+    SdmcAst2400V1SDMCDELAYCTRLDQSIRESULTNEGPos = 31
+    SdmcAst2400V1SDMCDELAYCTRLDQSIRESULTNEGMsk = 0x1 << 31
+)
+
+// sdmc_ast2400_v1::SDMC_DLL_CTRL1 DLL Control Register
+const (
+    // DLL1MADJ MCR64[7:0]: DLL1 master adjustment (MADJ), at least 40.  The DLL covers 105 to 546 MHz scaled by 76 / MADJ.
+    SdmcAst2400V1SDMCDLLCTRL1DLL1MADJPos = 0
+    SdmcAst2400V1SDMCDLLCTRL1DLL1MADJMsk = 0xff << 0
+    // DLL2MADJ MCR64[15:8]: DLL2 master adjustment.
+    SdmcAst2400V1SDMCDLLCTRL1DLL2MADJPos = 8
+    SdmcAst2400V1SDMCDLLCTRL1DLL2MADJMsk = 0xff << 8
+    // DLL1ON MCR64[16]: DLL1 (CK/CK# and DQS output phase) powered up.
+    SdmcAst2400V1SDMCDLLCTRL1DLL1ONPos = 16
+    SdmcAst2400V1SDMCDLLCTRL1DLL1ONMsk = 0x1 << 16
+    // DLL2ON MCR64[17]: DLL2 (DQS input phase) powered up.
+    SdmcAst2400V1SDMCDLLCTRL1DLL2ONPos = 17
+    SdmcAst2400V1SDMCDLLCTRL1DLL2ONMsk = 0x1 << 17
+    // DLL1RUN MCR64[18]: DLL1 out of reset.
+    SdmcAst2400V1SDMCDLLCTRL1DLL1RUNPos = 18
+    SdmcAst2400V1SDMCDLLCTRL1DLL1RUNMsk = 0x1 << 18
+    // DLL2RUN MCR64[19]: DLL2 out of reset.
+    SdmcAst2400V1SDMCDLLCTRL1DLL2RUNPos = 19
+    SdmcAst2400V1SDMCDLLCTRL1DLL2RUNMsk = 0x1 << 19
+    // REFCLKDIV2 MCR64[20]: DLL reference clock is M-PLL / 2 (above 546 MHz).
+    SdmcAst2400V1SDMCDLLCTRL1REFCLKDIV2Pos = 20
+    SdmcAst2400V1SDMCDLLCTRL1REFCLKDIV2Msk = 0x1 << 20
+)
+
+// sdmc_ast2400_v1::SDMC_DLL_CTRL2 DLL Control Register
+const (
+    // DLL1SADJ0 MCR68[7:0]: DLL1 slave adjustment 0 (MCLK2X output).
+    SdmcAst2400V1SDMCDLLCTRL2DLL1SADJ0Pos = 0
+    SdmcAst2400V1SDMCDLLCTRL2DLL1SADJ0Msk = 0xff << 0
+    // DLL1SADJ1 MCR68[15:8]: DLL1 slave adjustment 1 (CK/DQS output).
+    SdmcAst2400V1SDMCDLLCTRL2DLL1SADJ1Pos = 8
+    SdmcAst2400V1SDMCDLLCTRL2DLL1SADJ1Msk = 0xff << 8
+    // DLL2SADJ0 MCR68[23:16]: DLL2 slave adjustment 0 (DQS0 input).
+    SdmcAst2400V1SDMCDLLCTRL2DLL2SADJ0Pos = 16
+    SdmcAst2400V1SDMCDLLCTRL2DLL2SADJ0Msk = 0xff << 16
+    // DLL2SADJ1 MCR68[31:24]: DLL2 slave adjustment 1 (DQS1 input).
+    SdmcAst2400V1SDMCDLLCTRL2DLL2SADJ1Pos = 24
+    SdmcAst2400V1SDMCDLLCTRL2DLL2SADJ1Msk = 0xff << 24
+)
+
+// sdmc_ast2400_v1::SDMC_DQ_DELAY DQ Input Delay Calibration Control (MCR80, MCR84).
+const (
+    // FINETUNE [23:0]: Eight 3-bit DQ input delay fine tunes, the lowest DQ at [2:0].  0..3 = +0..+3; 4..7 = -4..-1.
+    SdmcAst2400V1SDMCDQDELAYFINETUNEPos = 0
+    SdmcAst2400V1SDMCDQDELAYFINETUNEMsk = 0xffffff << 0
+    // DELAY [28:24] (read-only, MCR80): Current delay value.
+    SdmcAst2400V1SDMCDQDELAYDELAYPos = 24
+    SdmcAst2400V1SDMCDQDELAYDELAYMsk = 0x1f << 24
+    // RINGDONE [29] (read-only, MCR80): Ring count done.
+    SdmcAst2400V1SDMCDQDELAYRINGDONEPos = 29
+    SdmcAst2400V1SDMCDQDELAYRINGDONEMsk = 0x1 << 29
+    // LOCKED [30] (read-only, MCR80): Auto calibration locked.
+    SdmcAst2400V1SDMCDQDELAYLOCKEDPos = 30
+    SdmcAst2400V1SDMCDQDELAYLOCKEDMsk = 0x1 << 30
+    // CKDUTYDONE [31] (read-only, MCR80): CK duty count done.
+    SdmcAst2400V1SDMCDQDELAYCKDUTYDONEPos = 31
+    SdmcAst2400V1SDMCDQDELAYCKDUTYDONEMsk = 0x1 << 31
+)
+
+// sdmc_ast2400_v1::SDMC_INT_CTRL Interrupt Control/Status Register (MCR50).
+const (
+    // ECCUNRECOVERABLEIRQEN MCR50[0]: ECC un-recoverable error interrupt enable.
+    SdmcAst2400V1SDMCINTCTRLECCUNRECOVERABLEIRQENPos = 0
+    SdmcAst2400V1SDMCINTCTRLECCUNRECOVERABLEIRQENMsk = 0x1 << 0
+    // ECCRECOVERABLEIRQEN MCR50[1]: ECC recoverable error interrupt enable.
+    SdmcAst2400V1SDMCINTCTRLECCRECOVERABLEIRQENPos = 1
+    SdmcAst2400V1SDMCINTCTRLECCRECOVERABLEIRQENMsk = 0x1 << 1
+    // OVERSIZEIRQEN MCR50[2]: Over sized access interrupt enable.
+    SdmcAst2400V1SDMCINTCTRLOVERSIZEIRQENPos = 2
+    SdmcAst2400V1SDMCINTCTRLOVERSIZEIRQENMsk = 0x1 << 2
+    // CBRWARNINGIRQEN MCR50[3]: DLL1 CBR warning interrupt enable.
+    SdmcAst2400V1SDMCINTCTRLCBRWARNINGIRQENPos = 3
+    SdmcAst2400V1SDMCINTCTRLCBRWARNINGIRQENMsk = 0x1 << 3
+    // ECCUNRECOVERABLE MCR50[4] (read-only): ECC un-recoverable error pending.
+    SdmcAst2400V1SDMCINTCTRLECCUNRECOVERABLEPos = 4
+    SdmcAst2400V1SDMCINTCTRLECCUNRECOVERABLEMsk = 0x1 << 4
+    // ECCRECOVERABLE MCR50[5] (read-only): ECC recoverable error pending.
+    SdmcAst2400V1SDMCINTCTRLECCRECOVERABLEPos = 5
+    SdmcAst2400V1SDMCINTCTRLECCRECOVERABLEMsk = 0x1 << 5
+    // OVERSIZEWRITE MCR50[6] (read-only): Over sized write pending.
+    SdmcAst2400V1SDMCINTCTRLOVERSIZEWRITEPos = 6
+    SdmcAst2400V1SDMCINTCTRLOVERSIZEWRITEMsk = 0x1 << 6
+    // CBRLOWLIMIT MCR50[7] (read-only): DLL1 CBR touched the low limit.
+    SdmcAst2400V1SDMCINTCTRLCBRLOWLIMITPos = 7
+    SdmcAst2400V1SDMCINTCTRLCBRLOWLIMITMsk = 0x1 << 7
+    // CBRHIGHLIMIT MCR50[8] (read-only): DLL1 CBR touched the high limit.
+    SdmcAst2400V1SDMCINTCTRLCBRHIGHLIMITPos = 8
+    SdmcAst2400V1SDMCINTCTRLCBRHIGHLIMITMsk = 0x1 << 8
+    // ECCUNRECOVERABLECOUNT MCR50[15:12] (read-only): Saturating ECC un-recoverable error count.
+    SdmcAst2400V1SDMCINTCTRLECCUNRECOVERABLECOUNTPos = 12
+    SdmcAst2400V1SDMCINTCTRLECCUNRECOVERABLECOUNTMsk = 0xf << 12
+    // ECCRECOVERABLECOUNT MCR50[23:16] (read-only): Saturating ECC recoverable error count.
+    SdmcAst2400V1SDMCINTCTRLECCRECOVERABLECOUNTPos = 16
+    SdmcAst2400V1SDMCINTCTRLECCRECOVERABLECOUNTMsk = 0xff << 16
+    // OVERSIZEREQ MCR50[28:24] (read-only): Request ID of the last oversized access.
+    SdmcAst2400V1SDMCINTCTRLOVERSIZEREQPos = 24
+    SdmcAst2400V1SDMCINTCTRLOVERSIZEREQMsk = 0x1f << 24
+    // CLEAR MCR50[31]: 1 = clear the interrupt flags and ECC error counters; write 0 again afterwards.
+    SdmcAst2400V1SDMCINTCTRLCLEARPos = 31
+    SdmcAst2400V1SDMCINTCTRLCLEARMsk = 0x1 << 31
+)
+
+// sdmc_ast2400_v1::SDMC_IO_MODE IO Buffer Mode Register (MCR60).  Bits [31:14] reserved.
+const (
+    // DQODT MCR60[1:0]: ODT of the DQ pins. 0 = off; 1 = 75 ohm; 2 = 150 ohm.
+    SdmcAst2400V1SDMCIOMODEDQODTPos = 0
+    SdmcAst2400V1SDMCIOMODEDQODTMsk = 0x3 << 0
+    // DQSODT MCR60[3:2]: ODT of the DQS/DQS# pins, as DQ_ODT.
+    SdmcAst2400V1SDMCIOMODEDQSODTPos = 2
+    SdmcAst2400V1SDMCIOMODEDQSODTMsk = 0x3 << 2
+    // DQHIGHDRIVE MCR60[4]: High drive for DQ and DM.
+    SdmcAst2400V1SDMCIOMODEDQHIGHDRIVEPos = 4
+    SdmcAst2400V1SDMCIOMODEDQHIGHDRIVEMsk = 0x1 << 4
+    // DQSHIGHDRIVE MCR60[5]: High drive for DQS/DQS#.
+    SdmcAst2400V1SDMCIOMODEDQSHIGHDRIVEPos = 5
+    SdmcAst2400V1SDMCIOMODEDQSHIGHDRIVEMsk = 0x1 << 5
+    // CKHIGHDRIVE MCR60[6]: High drive for CK/CK#.
+    SdmcAst2400V1SDMCIOMODECKHIGHDRIVEPos = 6
+    SdmcAst2400V1SDMCIOMODECKHIGHDRIVEMsk = 0x1 << 6
+    // CMDHIGHDRIVE MCR60[7]: High drive for CS#, RAS#, CAS#, WE#, CKE, MA, BA and ODT.
+    SdmcAst2400V1SDMCIOMODECMDHIGHDRIVEPos = 7
+    SdmcAst2400V1SDMCIOMODECMDHIGHDRIVEMsk = 0x1 << 7
+    // CKDUTY MCR60[13:8]: Clock output duty control.
+    SdmcAst2400V1SDMCIOMODECKDUTYPos = 8
+    SdmcAst2400V1SDMCIOMODECKDUTYMsk = 0x3f << 8
+)
+
+// sdmc_ast2400_v1::SDMC_MODE_PAIR Two DRAM mode register values (MCR2C, MCR30).
+const (
+    // LOW [12:0]: MRS in MCR2C, EMRS in MCR30.
+    SdmcAst2400V1SDMCMODEPAIRLOWPos = 0
+    SdmcAst2400V1SDMCMODEPAIRLOWMsk = 0x1fff << 0
+    // HIGH [28:16]: EMRS2 in MCR2C, EMRS3 in MCR30.
+    SdmcAst2400V1SDMCMODEPAIRHIGHPos = 16
+    SdmcAst2400V1SDMCMODEPAIRHIGHMsk = 0x1fff << 16
+)
+
+// sdmc_ast2400_v1::SDMC_MRS_CTRL Mode Setting Control Register (MCR28).  Bits [31:3] reserved.
+const (
+    // FIRE MCR28[0]: Write 1 to issue the mode register command; the controller clears it when done and holds the AHB bus meanwhile.
+    SdmcAst2400V1SDMCMRSCTRLFIREPos = 0
+    SdmcAst2400V1SDMCMRSCTRLFIREMsk = 0x1 << 0
+    // REG MCR28[2:1]: Mode register. 0 = MRS (MR0); 1 = EMRS (MR1); 2 = EMRS2 (MR2); 3 = EMRS3 (MR3).
+    SdmcAst2400V1SDMCMRSCTRLREGPos = 1
+    SdmcAst2400V1SDMCMRSCTRLREGMsk = 0x3 << 1
+)
+
+// sdmc_ast2400_v1::SDMC_POWER_CTRL Power Control Register (MCR34).  Bits [27:17] reserved.
+const (
+    // CKEEN MCR34[0]: SDRAM CKE enable.
+    SdmcAst2400V1SDMCPOWERCTRLCKEENPos = 0
+    SdmcAst2400V1SDMCPOWERCTRLCKEENMsk = 0x1 << 0
+    // AUTOPOWERDOWN MCR34[1]: Auto power down while there are no requests.
+    SdmcAst2400V1SDMCPOWERCTRLAUTOPOWERDOWNPos = 1
+    SdmcAst2400V1SDMCPOWERCTRLAUTOPOWERDOWNMsk = 0x1 << 1
+    // FORCESELFREFRESH MCR34[2]: Force the SDRAM into self refresh.
+    SdmcAst2400V1SDMCPOWERCTRLFORCESELFREFRESHPos = 2
+    SdmcAst2400V1SDMCPOWERCTRLFORCESELFREFRESHMsk = 0x1 << 2
+    // SRCKOFF MCR34[3]: Turn CK/CK# off in self refresh.
+    SdmcAst2400V1SDMCPOWERCTRLSRCKOFFPos = 3
+    SdmcAst2400V1SDMCPOWERCTRLSRCKOFFMsk = 0x1 << 3
+    // SRCTRLOFF MCR34[4]: Turn the control outputs off in self refresh.
+    SdmcAst2400V1SDMCPOWERCTRLSRCTRLOFFPos = 4
+    SdmcAst2400V1SDMCPOWERCTRLSRCTRLOFFMsk = 0x1 << 4
+    // READBUFFERSON MCR34[5]: Keep the DDR IO read buffers always on.
+    SdmcAst2400V1SDMCPOWERCTRLREADBUFFERSONPos = 5
+    SdmcAst2400V1SDMCPOWERCTRLREADBUFFERSONMsk = 0x1 << 5
+    // CKEDELAY MCR34[7:6]: CKE delay from power down to an active command. 4T + 2T per code.
+    SdmcAst2400V1SDMCPOWERCTRLCKEDELAYPos = 6
+    SdmcAst2400V1SDMCPOWERCTRLCKEDELAYMsk = 0x3 << 6
+    // ODTEN MCR34[8]: Enable the SDRAM ODT.
+    SdmcAst2400V1SDMCPOWERCTRLODTENPos = 8
+    SdmcAst2400V1SDMCPOWERCTRLODTENMsk = 0x1 << 8
+    // ODTDDR3 MCR34[9]: SDRAM ODT mode. 0 = DDR2; 1 = DDR3.
+    SdmcAst2400V1SDMCPOWERCTRLODTDDR3Pos = 9
+    SdmcAst2400V1SDMCPOWERCTRLODTDDR3Msk = 0x1 << 9
+    // ODTAUTO MCR34[10]: Switch the SDRAM ODT for write cycles automatically.
+    SdmcAst2400V1SDMCPOWERCTRLODTAUTOPos = 10
+    SdmcAst2400V1SDMCPOWERCTRLODTAUTOMsk = 0x1 << 10
+    // ODTEXTEND MCR34[11]: Extend the SDRAM ODT cycle (DDR3 with an even write latency code).
+    SdmcAst2400V1SDMCPOWERCTRLODTEXTENDPos = 11
+    SdmcAst2400V1SDMCPOWERCTRLODTEXTENDMsk = 0x1 << 11
+    // INTERNALODTAUTO MCR34[12]: Switch the internal ODT for read cycles automatically.
+    SdmcAst2400V1SDMCPOWERCTRLINTERNALODTAUTOPos = 12
+    SdmcAst2400V1SDMCPOWERCTRLINTERNALODTAUTOMsk = 0x1 << 12
+    // INTERNALODTEXTEND MCR34[13]: Extend the internal ODT cycle.
+    SdmcAst2400V1SDMCPOWERCTRLINTERNALODTEXTENDPos = 13
+    SdmcAst2400V1SDMCPOWERCTRLINTERNALODTEXTENDMsk = 0x1 << 13
+    // READODTLATENCY MCR34[15:14]: Read ODT latency (CLodt). 0 = 3/4T; 1 = 5/6T; 2 = 7/8T; 3 = 9/10T.  Matches AC_TIMING2.CL[2:1].
+    SdmcAst2400V1SDMCPOWERCTRLREADODTLATENCYPos = 14
+    SdmcAst2400V1SDMCPOWERCTRLREADODTLATENCYMsk = 0x3 << 14
+    // CMDINPUTALWAYSON MCR34[16]: Keep the RAS#/CAS#/WE# inputs on (no dynamic power saving).
+    SdmcAst2400V1SDMCPOWERCTRLCMDINPUTALWAYSONPos = 16
+    SdmcAst2400V1SDMCPOWERCTRLCMDINPUTALWAYSONMsk = 0x1 << 16
+    // SRSTATE MCR34[30:28] (read-only): Self refresh state machine, 0 = idle.
+    SdmcAst2400V1SDMCPOWERCTRLSRSTATEPos = 28
+    SdmcAst2400V1SDMCPOWERCTRLSRSTATEMsk = 0x7 << 28
+    // CKE MCR34[31] (read-only): Current CKE output.
+    SdmcAst2400V1SDMCPOWERCTRLCKEPos = 31
+    SdmcAst2400V1SDMCPOWERCTRLCKEMsk = 0x1 << 31
+)
+
 // sdmc_ast2400_v1::SDMC_PROTECT Protection Key Register (MCR00).
 const (
     // KEY Protection key (0xFC60_0309 unlocks).
     SdmcAst2400V1SDMCPROTECTKEYPos = 0
     SdmcAst2400V1SDMCPROTECTKEYMsk = 0xffffffff << 0
+)
+
+// sdmc_ast2400_v1::SDMC_REFRESH Refresh Timing Register (MCR0C).
+const (
+    // CYCLES MCR0C[3:0]: Refresh cycles per refresh period. 0 = refresh off; 1-7 = that many; 8-15 = 8.
+    SdmcAst2400V1SDMCREFRESHCYCLESPos = 0
+    SdmcAst2400V1SDMCREFRESHCYCLESMsk = 0xf << 0
+    // PRECHARGEALL MCR0C[4]: Pre-charge all banks before refresh cycles.
+    SdmcAst2400V1SDMCREFRESHPRECHARGEALLPos = 4
+    SdmcAst2400V1SDMCREFRESHPRECHARGEALLMsk = 0x1 << 4
+    // LOWPRIORITYEN MCR0C[5]: Also issue low-priority refresh cycles once half the period has passed.
+    SdmcAst2400V1SDMCREFRESHLOWPRIORITYENPos = 5
+    SdmcAst2400V1SDMCREFRESHLOWPRIORITYENMsk = 0x1 << 5
+    // ZQCLONDLLRESET MCR0C[6]: Issue ZQCL automatically after the DLL reset MRS command.
+    SdmcAst2400V1SDMCREFRESHZQCLONDLLRESETPos = 6
+    SdmcAst2400V1SDMCREFRESHZQCLONDLLRESETMsk = 0x1 << 6
+    // ZQCSEN MCR0C[7]: Issue DDR3 ZQCS commands every ZQCS_PERIOD.
+    SdmcAst2400V1SDMCREFRESHZQCSENPos = 7
+    SdmcAst2400V1SDMCREFRESHZQCSENMsk = 0x1 << 7
+    // PERIOD MCR0C[15:8]: Period of the high-priority refresh cycle, in 12 MHz clocks.
+    SdmcAst2400V1SDMCREFRESHPERIODPos = 8
+    SdmcAst2400V1SDMCREFRESHPERIODMsk = 0xff << 8
+    // ZQCSPERIOD MCR0C[30:16]: DDR3 ZQCS period, in refresh periods.
+    SdmcAst2400V1SDMCREFRESHZQCSPERIODPos = 16
+    SdmcAst2400V1SDMCREFRESHZQCSPERIODMsk = 0x7fff << 16
+    // ZQCSEXIT128 MCR0C[31]: ZQCS exit delay. 0 = 64 nCK; 1 = 128 nCK.
+    SdmcAst2400V1SDMCREFRESHZQCSEXIT128Pos = 31
+    SdmcAst2400V1SDMCREFRESHZQCSEXIT128Msk = 0x1 << 31
+)
+
+// sdmc_ast2400_v1::SDMC_REQ_MASK One bit per DRAM request (MCR08, MCR38).
+const (
+    // MASK Bit n stands for REQn (MCR38 is shifted by 3).
+    SdmcAst2400V1SDMCREQMASKMASKPos = 0
+    SdmcAst2400V1SDMCREQMASKMASKMsk = 0xffffffff << 0
+)
+
+// sdmc_ast2400_v1::SDMC_TEST_CTRL ECC and Testing Control/Status Register (MCR70). Bits 11 and [15:14] reserved. ECC memory initialisation: set CONFIG.ECC_EN and ECC_RANGE, write TEST_INIT_VAL = 0 and TEST_ADDR = 0, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, then pulse INT_CTRL.CLEAR.
+const (
+    // TESTEN MCR70[0]: Enable testing. 0 = disable and reset the test function and its status.
+    SdmcAst2400V1SDMCTESTCTRLTESTENPos = 0
+    SdmcAst2400V1SDMCTESTCTRLTESTENMsk = 0x1 << 0
+    // TESTMODE MCR70[2:1]: Testing mode. 0 = write only; 1 = read back and compare; 2 = write each location then read it back; 3 = loop back.
+    SdmcAst2400V1SDMCTESTCTRLTESTMODEPos = 1
+    SdmcAst2400V1SDMCTESTCTRLTESTMODEMsk = 0x3 << 1
+    // TESTGENMODE MCR70[5:3]: Data generation from TEST_INIT_VAL. 0 = byte toggle; 1 = byte rotate left; 2 = byte rotate right; 3 = byte increment; 4 = byte sequence; 5 = 4-bit sequence; 6 = 2-bit sequence; 7 = 1-bit sequence.
+    SdmcAst2400V1SDMCTESTCTRLTESTGENMODEPos = 3
+    SdmcAst2400V1SDMCTESTCTRLTESTGENMODEMsk = 0x7 << 3
+    // TWOMODES MCR70[6]: Run test mode 1 after test mode 0.
+    SdmcAst2400V1SDMCTESTCTRLTWOMODESPos = 6
+    SdmcAst2400V1SDMCTESTCTRLTWOMODESMsk = 0x1 << 6
+    // ERRSTOP MCR70[7]: Stop the test at the first read error.
+    SdmcAst2400V1SDMCTESTCTRLERRSTOPPos = 7
+    SdmcAst2400V1SDMCTESTCTRLERRSTOPMsk = 0x1 << 7
+    // LOOPBACK MCR70[8]: Bypass I/O buffer loopback mode.
+    SdmcAst2400V1SDMCTESTCTRLLOOPBACKPos = 8
+    SdmcAst2400V1SDMCTESTCTRLLOOPBACKMsk = 0x1 << 8
+    // ECCINIT MCR70[9]: ECC memory initialisation instead of a test.
+    SdmcAst2400V1SDMCTESTCTRLECCINITPos = 9
+    SdmcAst2400V1SDMCTESTCTRLECCINITMsk = 0x1 << 9
+    // ECCSCRUBEN MCR70[10]: Scrub memory after a recoverable ECC error.
+    SdmcAst2400V1SDMCTESTCTRLECCSCRUBENPos = 10
+    SdmcAst2400V1SDMCTESTCTRLECCSCRUBENMsk = 0x1 << 10
+    // DONE MCR70[12] (read-only): Testing finished. Cleared with TEST_EN.
+    SdmcAst2400V1SDMCTESTCTRLDONEPos = 12
+    SdmcAst2400V1SDMCTESTCTRLDONEMsk = 0x1 << 12
+    // FAIL MCR70[13] (read-only): Testing failed. Cleared with TEST_EN.
+    SdmcAst2400V1SDMCTESTCTRLFAILPos = 13
+    SdmcAst2400V1SDMCTESTCTRLFAILMsk = 0x1 << 13
+    // FAILCOUNT MCR70[31:16] (read-only): Failing 64-bit units, saturating.
+    SdmcAst2400V1SDMCTESTCTRLFAILCOUNTPos = 16
+    SdmcAst2400V1SDMCTESTCTRLFAILCOUNTMsk = 0xffff << 16
+)
+
+// sdmc_ast2400_v1::SDMC_VALUE32 A plain 32-bit value.
+const (
+    // VALUE The register value.
+    SdmcAst2400V1SDMCVALUE32VALUEPos = 0
+    SdmcAst2400V1SDMCVALUE32VALUEMsk = 0xffffffff << 0
 )
 
 // timer_ast2400_v1::TMC_COUNTER 32-bit counter, reload or match value.
