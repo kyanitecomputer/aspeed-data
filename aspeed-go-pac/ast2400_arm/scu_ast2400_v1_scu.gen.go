@@ -19,6 +19,16 @@ func (p *ScuAst2400V1SCU) WritePROTECT(val uint32) {
     reg.Write(uint32(p.Base)+0x0000, uint32(val))
 }
 
+// ReadMPLL reads M-PLL Parameter Register (SCU20). Init = 0x0003_0291: off and bypassed.  M-PLL clocks the SDRAM controller.  Output = CLKIN * (2 - OD) * (NUM + 2) / (DENUM + 1).
+func (p *ScuAst2400V1SCU) ReadMPLL() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0020))
+}
+
+// WriteMPLL writes M-PLL Parameter Register (SCU20). Init = 0x0003_0291: off and bypassed.  M-PLL clocks the SDRAM controller.  Output = CLKIN * (2 - OD) * (NUM + 2) / (DENUM + 1).
+func (p *ScuAst2400V1SCU) WriteMPLL(val uint32) {
+    reg.Write(uint32(p.Base)+0x0020, uint32(val))
+}
+
 // ReadHPLL reads H-PLL Parameter Register (SCU24). Init = 0x0000_0291.  H-PLL clocks the ARM CPU; unless PARAM_SEL is set its frequency comes from strap SCU70[9:8]. Output = CLKIN * (2 - OD) * (NUM + 2) / (DENUM + 1).
 func (p *ScuAst2400V1SCU) ReadHPLL() uint32 {
     return uint32(reg.Read(uint32(p.Base) + 0x0024))
