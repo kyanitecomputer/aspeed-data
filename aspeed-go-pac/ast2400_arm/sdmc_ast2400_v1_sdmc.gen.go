@@ -4,7 +4,7 @@ package pac
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// SdmcAst2400V1SDMC AST2400 SDRAM Memory Controller (SDMC). Base address: 0x1E6E_0000.
+// SdmcAst2400V1SDMC AST2400 SDRAM Memory Controller (SDMC). Base address: 0x1E6E_0000.  DDR2/DDR3 controller with ECC, data scrambling, DLL based delay calibration and a built-in memory test engine.
 type SdmcAst2400V1SDMC struct {
     Base uintptr
 }
@@ -27,5 +27,282 @@ func (p *SdmcAst2400V1SDMC) ReadCONFIG() uint32 {
 // WriteCONFIG writes Configuration Register (MCR04). Init = 0x40.
 func (p *SdmcAst2400V1SDMC) WriteCONFIG(val uint32) {
     reg.Write(uint32(p.Base)+0x0004, uint32(val))
+}
+
+// ReadGFXPROTECT reads Graphics Memory Protection Register (MCR08). Init = 0. Bit n = 1 re-maps all accesses of REQn to the graphics memory at the top of DRAM.
+func (p *SdmcAst2400V1SDMC) ReadGFXPROTECT() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0008))
+}
+
+// WriteGFXPROTECT writes Graphics Memory Protection Register (MCR08). Init = 0. Bit n = 1 re-maps all accesses of REQn to the graphics memory at the top of DRAM.
+func (p *SdmcAst2400V1SDMC) WriteGFXPROTECT(val uint32) {
+    reg.Write(uint32(p.Base)+0x0008, uint32(val))
+}
+
+// ReadREFRESH reads Refresh Timing Register (MCR0C). Init = 0. Read data is only valid while refresh is enabled (CYCLES != 0).
+func (p *SdmcAst2400V1SDMC) ReadREFRESH() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x000c))
+}
+
+// WriteREFRESH writes Refresh Timing Register (MCR0C). Init = 0. Read data is only valid while refresh is enabled (CYCLES != 0).
+func (p *SdmcAst2400V1SDMC) WriteREFRESH(val uint32) {
+    reg.Write(uint32(p.Base)+0x000c, uint32(val))
+}
+
+// ReadACTIMING1 reads AC Timing Register
+func (p *SdmcAst2400V1SDMC) ReadACTIMING1() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0010))
+}
+
+// WriteACTIMING1 writes AC Timing Register
+func (p *SdmcAst2400V1SDMC) WriteACTIMING1(val uint32) {
+    reg.Write(uint32(p.Base)+0x0010, uint32(val))
+}
+
+// ReadACTIMING2 reads AC Timing Register
+func (p *SdmcAst2400V1SDMC) ReadACTIMING2() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0014))
+}
+
+// WriteACTIMING2 writes AC Timing Register
+func (p *SdmcAst2400V1SDMC) WriteACTIMING2(val uint32) {
+    reg.Write(uint32(p.Base)+0x0014, uint32(val))
+}
+
+// ReadDELAYCTRL reads CK/DQS Delay Control Register (MCR18). Init = 0. DQS input to MCLK2X latch phase, DQ input delay, MCLK to MCLK2X phase calibration, CK duty counting and the DQS input mask window.
+func (p *SdmcAst2400V1SDMC) ReadDELAYCTRL() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0018))
+}
+
+// WriteDELAYCTRL writes CK/DQS Delay Control Register (MCR18). Init = 0. DQS input to MCLK2X latch phase, DQ input delay, MCLK to MCLK2X phase calibration, CK duty counting and the DQS input mask window.
+func (p *SdmcAst2400V1SDMC) WriteDELAYCTRL(val uint32) {
+    reg.Write(uint32(p.Base)+0x0018, uint32(val))
+}
+
+// ReadCBRSTATUS reads MCLK to MCLK2X Calibration (CBR) Status Register (MCR1C). Read-only.
+func (p *SdmcAst2400V1SDMC) ReadCBRSTATUS() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x001c))
+}
+
+// ReadDQSIPHASE reads DQS Input Phase Calibration Control and Status (MCR20). Init = 0. Bits [9:0] hold the target lock ring value; the rest is status.
+func (p *SdmcAst2400V1SDMC) ReadDQSIPHASE() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0020))
+}
+
+// WriteDQSIPHASE writes DQS Input Phase Calibration Control and Status (MCR20). Init = 0. Bits [9:0] hold the target lock ring value; the rest is status.
+func (p *SdmcAst2400V1SDMC) WriteDQSIPHASE(val uint32) {
+    reg.Write(uint32(p.Base)+0x0020, uint32(val))
+}
+
+// ReadDQSDLL reads DQS Input DLL Delay Calibration Control and Status (MCR24). Init = 0.  DLL2 auto calibration; firmware calibration leaves it 0.
+func (p *SdmcAst2400V1SDMC) ReadDQSDLL() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0024))
+}
+
+// WriteDQSDLL writes DQS Input DLL Delay Calibration Control and Status (MCR24). Init = 0.  DLL2 auto calibration; firmware calibration leaves it 0.
+func (p *SdmcAst2400V1SDMC) WriteDQSDLL(val uint32) {
+    reg.Write(uint32(p.Base)+0x0024, uint32(val))
+}
+
+// ReadMRSCTRL reads Mode Setting Control Register (MCR28). Init = 0.
+func (p *SdmcAst2400V1SDMC) ReadMRSCTRL() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0028))
+}
+
+// WriteMRSCTRL writes Mode Setting Control Register (MCR28). Init = 0.
+func (p *SdmcAst2400V1SDMC) WriteMRSCTRL(val uint32) {
+    reg.Write(uint32(p.Base)+0x0028, uint32(val))
+}
+
+// ReadMREMRS2 reads MRS/EMRS2 Mode Setting Register (MCR2C). [12:0] = MRS (MR0), [28:16] = EMRS2 (MR2), as the DRAM type defines them.
+func (p *SdmcAst2400V1SDMC) ReadMREMRS2() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x002c))
+}
+
+// WriteMREMRS2 writes MRS/EMRS2 Mode Setting Register (MCR2C). [12:0] = MRS (MR0), [28:16] = EMRS2 (MR2), as the DRAM type defines them.
+func (p *SdmcAst2400V1SDMC) WriteMREMRS2(val uint32) {
+    reg.Write(uint32(p.Base)+0x002c, uint32(val))
+}
+
+// ReadEMRSEMRS3 reads EMRS/EMRS3 Mode Setting Register (MCR30). [12:0] = EMRS (MR1), [28:16] = EMRS3 (MR3).
+func (p *SdmcAst2400V1SDMC) ReadEMRSEMRS3() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0030))
+}
+
+// WriteEMRSEMRS3 writes EMRS/EMRS3 Mode Setting Register (MCR30). [12:0] = EMRS (MR1), [28:16] = EMRS3 (MR3).
+func (p *SdmcAst2400V1SDMC) WriteEMRSEMRS3(val uint32) {
+    reg.Write(uint32(p.Base)+0x0030, uint32(val))
+}
+
+// ReadPOWERCTRL reads Power Control Register (MCR34). Init = 0.
+func (p *SdmcAst2400V1SDMC) ReadPOWERCTRL() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0034))
+}
+
+// WritePOWERCTRL writes Power Control Register (MCR34). Init = 0.
+func (p *SdmcAst2400V1SDMC) WritePOWERCTRL(val uint32) {
+    reg.Write(uint32(p.Base)+0x0034, uint32(val))
+}
+
+// ReadPAGEMISSMASK reads Page Miss Latency Mask Register (MCR38). Init = 0. Bits [31:3]: bit n + 3 masks REQn once the page miss counter passes the threshold in bits [2:0].
+func (p *SdmcAst2400V1SDMC) ReadPAGEMISSMASK() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0038))
+}
+
+// WritePAGEMISSMASK writes Page Miss Latency Mask Register (MCR38). Init = 0. Bits [31:3]: bit n + 3 masks REQn once the page miss counter passes the threshold in bits [2:0].
+func (p *SdmcAst2400V1SDMC) WritePAGEMISSMASK(val uint32) {
+    reg.Write(uint32(p.Base)+0x0038, uint32(val))
+}
+
+// ReadMAXGRANT reads Maximum Grant Length Registers #1-#4 (MCR40/MCR44/MCR48/MCR4C). Init = 0.  Element n holds the 4-bit grant lengths of REQ(8n)-REQ(8n+7); there are 23 requests (REQ0-REQ22).
+// [n] (n < 4)
+func (p *SdmcAst2400V1SDMC) ReadMAXGRANT(n uintptr) uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0040 + uint32(n)*4))
+}
+
+// WriteMAXGRANT writes Maximum Grant Length Registers #1-#4 (MCR40/MCR44/MCR48/MCR4C). Init = 0.  Element n holds the 4-bit grant lengths of REQ(8n)-REQ(8n+7); there are 23 requests (REQ0-REQ22).
+// [n] (n < 4)
+func (p *SdmcAst2400V1SDMC) WriteMAXGRANT(n uintptr, val uint32) {
+    reg.Write(uint32(p.Base)+0x0040+uint32(n)*4, uint32(val))
+}
+
+// ReadINTCTRL reads Interrupt Control/Status Register (MCR50). Init = 0.
+func (p *SdmcAst2400V1SDMC) ReadINTCTRL() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0050))
+}
+
+// WriteINTCTRL writes Interrupt Control/Status Register (MCR50). Init = 0.
+func (p *SdmcAst2400V1SDMC) WriteINTCTRL(val uint32) {
+    reg.Write(uint32(p.Base)+0x0050, uint32(val))
+}
+
+// ReadECCRANGE reads ECC Protection Address Range Register (MCR54). Init = 0. [28:20]: the highest protected address, in MiB.  Firmware reserves another 1/8 of the range for the ECC data.
+func (p *SdmcAst2400V1SDMC) ReadECCRANGE() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0054))
+}
+
+// WriteECCRANGE writes ECC Protection Address Range Register (MCR54). Init = 0. [28:20]: the highest protected address, in MiB.  Firmware reserves another 1/8 of the range for the ECC data.
+func (p *SdmcAst2400V1SDMC) WriteECCRANGE(val uint32) {
+    reg.Write(uint32(p.Base)+0x0054, uint32(val))
+}
+
+// ReadIOMODE reads IO Buffer Mode Register (MCR60). Init = 0.
+func (p *SdmcAst2400V1SDMC) ReadIOMODE() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0060))
+}
+
+// WriteIOMODE writes IO Buffer Mode Register (MCR60). Init = 0.
+func (p *SdmcAst2400V1SDMC) WriteIOMODE(val uint32) {
+    reg.Write(uint32(p.Base)+0x0060, uint32(val))
+}
+
+// ReadDLLCTRL1 reads DLL Control Register
+func (p *SdmcAst2400V1SDMC) ReadDLLCTRL1() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0064))
+}
+
+// WriteDLLCTRL1 writes DLL Control Register
+func (p *SdmcAst2400V1SDMC) WriteDLLCTRL1(val uint32) {
+    reg.Write(uint32(p.Base)+0x0064, uint32(val))
+}
+
+// ReadDLLCTRL2 reads DLL Control Register #2 (MCR68). Init = 0. DLL slave adjustments.  A delay is ((SADJ + 18) / MADJ * T) + 0.17 ns, with T the MCLK2X period.
+func (p *SdmcAst2400V1SDMC) ReadDLLCTRL2() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0068))
+}
+
+// WriteDLLCTRL2 writes DLL Control Register #2 (MCR68). Init = 0. DLL slave adjustments.  A delay is ((SADJ + 18) / MADJ * T) + 0.17 ns, with T the MCLK2X period.
+func (p *SdmcAst2400V1SDMC) WriteDLLCTRL2(val uint32) {
+    reg.Write(uint32(p.Base)+0x0068, uint32(val))
+}
+
+// ReadIODRIVE reads DDR IO Driving Fine-tune Setting (MCR6C). Init = 0. [3:0] control signals P-MOS, [7:4] control signals N-MOS, [11:8] DQ/DM/DQS P-MOS, [15:12] DQ/DM/DQS N-MOS.  Bits [15:8] only take effect with CONFIG.AST2300_INCOMPAT.
+func (p *SdmcAst2400V1SDMC) ReadIODRIVE() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x006c))
+}
+
+// WriteIODRIVE writes DDR IO Driving Fine-tune Setting (MCR6C). Init = 0. [3:0] control signals P-MOS, [7:4] control signals N-MOS, [11:8] DQ/DM/DQS P-MOS, [15:12] DQ/DM/DQS N-MOS.  Bits [15:8] only take effect with CONFIG.AST2300_INCOMPAT.
+func (p *SdmcAst2400V1SDMC) WriteIODRIVE(val uint32) {
+    reg.Write(uint32(p.Base)+0x006c, uint32(val))
+}
+
+// ReadTESTCTRL reads ECC and Testing Control/Status Register (MCR70). Init = 0.
+func (p *SdmcAst2400V1SDMC) ReadTESTCTRL() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0070))
+}
+
+// WriteTESTCTRL writes ECC and Testing Control/Status Register (MCR70). Init = 0.
+func (p *SdmcAst2400V1SDMC) WriteTESTCTRL(val uint32) {
+    reg.Write(uint32(p.Base)+0x0070, uint32(val))
+}
+
+// ReadTESTADDR reads Testing Start Address and Length Register (MCR74). Init = 0. [28:23]: base, in 8 MiB units from the start of DRAM; [22:3]: the last tested offset (8-byte units).  Up to 8 MiB per run.
+func (p *SdmcAst2400V1SDMC) ReadTESTADDR() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0074))
+}
+
+// WriteTESTADDR writes Testing Start Address and Length Register (MCR74). Init = 0. [28:23]: base, in 8 MiB units from the start of DRAM; [22:3]: the last tested offset (8-byte units).  Up to 8 MiB per run.
+func (p *SdmcAst2400V1SDMC) WriteTESTADDR(val uint32) {
+    reg.Write(uint32(p.Base)+0x0074, uint32(val))
+}
+
+// ReadTESTFAILDQ reads Testing Fail DQ Bit Register (MCR78). Read-only. Bit n (n < 16): DQn failed on the rising edge; bit 16 + n: on the falling edge.
+func (p *SdmcAst2400V1SDMC) ReadTESTFAILDQ() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0078))
+}
+
+// ReadTESTINITVAL reads Test Initial Value Register (MCR7C). Init = 0. Seed of the test data generator; its meaning depends on TEST_CTRL.TEST_GEN_MODE.
+func (p *SdmcAst2400V1SDMC) ReadTESTINITVAL() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x007c))
+}
+
+// WriteTESTINITVAL writes Test Initial Value Register (MCR7C). Init = 0. Seed of the test data generator; its meaning depends on TEST_CTRL.TEST_GEN_MODE.
+func (p *SdmcAst2400V1SDMC) WriteTESTINITVAL(val uint32) {
+    reg.Write(uint32(p.Base)+0x007c, uint32(val))
+}
+
+// ReadDQDELAYLO reads DQ Input Delay Calibration Control #1 (MCR80). Init = 0. [23:0]: DQ0-DQ7 input delay fine tune, 3 bits each (DQn at [3n+2:3n]); 0..3 = +0..+3, 4..7 = -4..-1.  Bit 31 (read-only): the CK duty counter finished.
+func (p *SdmcAst2400V1SDMC) ReadDQDELAYLO() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0080))
+}
+
+// WriteDQDELAYLO writes DQ Input Delay Calibration Control #1 (MCR80). Init = 0. [23:0]: DQ0-DQ7 input delay fine tune, 3 bits each (DQn at [3n+2:3n]); 0..3 = +0..+3, 4..7 = -4..-1.  Bit 31 (read-only): the CK duty counter finished.
+func (p *SdmcAst2400V1SDMC) WriteDQDELAYLO(val uint32) {
+    reg.Write(uint32(p.Base)+0x0080, uint32(val))
+}
+
+// ReadDQDELAYHI reads DQ Input Delay Calibration Control #2 (MCR84). Init = 0. [23:0]: DQ8-DQ15 input delay fine tune, as DQ_DELAY_LO.
+func (p *SdmcAst2400V1SDMC) ReadDQDELAYHI() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0084))
+}
+
+// WriteDQDELAYHI writes DQ Input Delay Calibration Control #2 (MCR84). Init = 0. [23:0]: DQ8-DQ15 input delay fine tune, as DQ_DELAY_LO.
+func (p *SdmcAst2400V1SDMC) WriteDQDELAYHI(val uint32) {
+    reg.Write(uint32(p.Base)+0x0084, uint32(val))
+}
+
+// ReadDQDELAYRING reads DQ Input Delay Calibration Control #3 (MCR88). Init = 0. [9:0]: target lock ring value (delay = 166.67 ns / (value + 1)); [25:16] (read-only): ring count.
+func (p *SdmcAst2400V1SDMC) ReadDQDELAYRING() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0088))
+}
+
+// WriteDQDELAYRING writes DQ Input Delay Calibration Control #3 (MCR88). Init = 0. [9:0]: target lock ring value (delay = 166.67 ns / (value + 1)); [25:16] (read-only): ring count.
+func (p *SdmcAst2400V1SDMC) WriteDQDELAYRING(val uint32) {
+    reg.Write(uint32(p.Base)+0x0088, uint32(val))
+}
+
+// ReadCKDUTY reads CK Duty Counter Value (MCR8C). Read-only. [15:0]: CK high pulse count; [31:16]: CK low pulse count.
+func (p *SdmcAst2400V1SDMC) ReadCKDUTY() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x008c))
+}
+
+// ReadCOMPATMPLL reads AST2000 Backward Compatible SCU M-PLL Parameter (MCR120). Init = 0. [4:0] denumerator, [13:5] numerator, [15:14] post divider, as an AST2000 driver reads the memory clock.
+func (p *SdmcAst2400V1SDMC) ReadCOMPATMPLL() uint32 {
+    return uint32(reg.Read(uint32(p.Base) + 0x0120))
+}
+
+// WriteCOMPATMPLL writes AST2000 Backward Compatible SCU M-PLL Parameter (MCR120). Init = 0. [4:0] denumerator, [13:5] numerator, [15:14] post divider, as an AST2000 driver reads the memory clock.
+func (p *SdmcAst2400V1SDMC) WriteCOMPATMPLL(val uint32) {
+    reg.Write(uint32(p.Base)+0x0120, uint32(val))
 }
 
