@@ -7,12 +7,15 @@
 //
 // Usage (from the aspeed-data repo root):
 //
-//	dagger call ci --chiptool ../chiptool --aspeed-go ../aspeed-go
-//	dagger call check --chiptool ../chiptool
+//	dagger call ci
+//	dagger call check
 //	dagger call gcc-check
-//	dagger call go-check --aspeed-go ../aspeed-go
-//	dagger call test --chiptool ../chiptool
-//	dagger call generate --chiptool ../chiptool export --path ./
+//	dagger call go-check
+//	dagger call test
+//	dagger call generate export --path ./
+//
+// chiptool and aspeed-go come from GitHub at pinned commits. For local changes to
+// them, pass --chiptool ../chiptool or --aspeed-go ../aspeed-go.
 package main
 
 import (
@@ -28,6 +31,11 @@ const (
 	stagexRust = "stagex/pallet-rust:sx2026.06.0"
 	stagexGo   = "stagex/pallet-go:sx2026.06.0"
 	stagexGcc  = "stagex/pallet-gcc:sx2026.06.0"
+
+	// What the generator and the Go output are built against unless --chiptool
+	// or --aspeed-go names another one.
+	chiptoolCommit = "4e232f0ac28f18f0901ae930dabf2b5b62e1a05f" // main
+	aspeedGoCommit = "4a1e349fad0e480aa19d430b6686981c61837c08" // main
 
 	targetARM   = "thumbv7m-none-eabi"
 	targetARMHF = "thumbv7em-none-eabihf"
@@ -45,6 +53,15 @@ var pacTargets = []struct{ feature, target string }{
 
 type AspeedData struct{}
 
+// sibling returns dir, or if it is not given the repository of that name at the
+// pinned commit.
+func sibling(dir *dagger.Directory, repo, commit string) *dagger.Directory {
+	if dir != nil {
+		return dir
+	}
+	return dag.Git("https://github.com/kyanitecomputer/" + repo).Commit(commit).Tree()
+}
+
 // ── Container builders ────────────────────────────────────────────────────────
 
 // hostContainer returns a StageX Rust container for the host-side generator.
@@ -56,7 +73,7 @@ func (m *AspeedData) hostContainer(src *dagger.Directory, chiptool *dagger.Direc
 	return dag.Container().
 		From(stagexRust).
 		WithEnvVariable("CARGO_HOME", "/usr/local/cargo").
-		WithDirectory("/build/chiptool", chiptool).
+		WithDirectory("/build/chiptool", sibling(chiptool, "chiptool", chiptoolCommit)).
 		WithDirectory("/build/aspeed-data", src).
 		WithWorkdir("/build/aspeed-data").
 		WithExec([]string{"cargo", "fetch"})
@@ -91,6 +108,7 @@ func (m *AspeedData) Generate(
 	ctx context.Context,
 	// +defaultPath="."
 	src *dagger.Directory,
+	// +optional
 	chiptool *dagger.Directory,
 ) (*dagger.Directory, error) {
 	out, err := m.hostContainer(src, chiptool).
@@ -106,6 +124,7 @@ func (m *AspeedData) CheckGen(
 	ctx context.Context,
 	// +defaultPath="."
 	src *dagger.Directory,
+	// +optional
 	chiptool *dagger.Directory,
 ) error {
 	_, err := m.hostContainer(src, chiptool).
@@ -143,6 +162,7 @@ func (m *AspeedData) Check(
 	ctx context.Context,
 	// +defaultPath="."
 	src *dagger.Directory,
+	// +optional
 	chiptool *dagger.Directory,
 ) error {
 	if err := m.CheckGen(ctx, src, chiptool); err != nil {
@@ -156,6 +176,7 @@ func (m *AspeedData) GoCheck(
 	ctx context.Context,
 	// +defaultPath="."
 	src *dagger.Directory,
+	// +optional
 	aspeedGo *dagger.Directory,
 ) error {
 	goCache := dag.CacheVolume("go-mod-cache")
@@ -166,7 +187,7 @@ func (m *AspeedData) GoCheck(
 		WithMountedCache("/go/pkg/mod", goCache).
 		WithMountedCache("/root/.cache/go-build", goBuild).
 		WithDirectory("/build/aspeed-data", src).
-		WithDirectory("/build/aspeed-go", aspeedGo).
+		WithDirectory("/build/aspeed-go", sibling(aspeedGo, "aspeed-go", aspeedGoCommit)).
 		WithWorkdir("/build/aspeed-data/aspeed-go-pac").
 		WithNewFile("/build/aspeed-data/aspeed-go-pac/go.work",
 			"go 1.26\nuse .\nuse /build/aspeed-go\n").
@@ -202,6 +223,7 @@ func (m *AspeedData) Test(
 	ctx context.Context,
 	// +defaultPath="."
 	src *dagger.Directory,
+	// +optional
 	chiptool *dagger.Directory,
 ) error {
 	_, err := m.hostContainer(src, chiptool).
@@ -215,7 +237,9 @@ func (m *AspeedData) Ci(
 	ctx context.Context,
 	// +defaultPath="."
 	src *dagger.Directory,
+	// +optional
 	chiptool *dagger.Directory,
+	// +optional
 	aspeedGo *dagger.Directory,
 ) (string, error) {
 	steps := []string{}

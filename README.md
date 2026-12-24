@@ -40,34 +40,34 @@ aspeed-data/
 
 ## Build and check
 
-All automation uses [Dagger](https://dagger.io). The `chiptool` repo must be a sibling directory.
+All automation uses [Dagger](https://dagger.io). `chiptool` and `aspeed-go` come from GitHub at the commits pinned in `.dagger/main.go`; pass `--chiptool ../chiptool` or `--aspeed-go ../aspeed-go` to use a local checkout.
 
 ```sh
 # Check all crates compile (PAC only, no chiptool needed)
 dagger call check-pac
 
 # Check the generator binary (needs chiptool)
-dagger call check-gen --chiptool ../chiptool
+dagger call check-gen
 
 # Syntax-check generated C headers
 dagger call gcc-check
 
 # Run host-side unit tests
-dagger call test --chiptool ../chiptool
+dagger call test
 
 # Full CI pipeline
-dagger call ci --chiptool ../chiptool
+dagger call ci
 
 # Regenerate all outputs from YAML (then commit the diff)
-dagger call generate --chiptool ../chiptool export --path ./
+dagger call generate export --path ./
 ```
 
 ## Development workflow
 
 After changing any YAML file:
 
-1. `dagger call generate --chiptool ../chiptool export --path ./`
-2. `dagger call ci --chiptool ../chiptool`
+1. `dagger call generate export --path ./`
+2. `dagger call ci`
 3. Commit both the YAML change and the regenerated outputs together.
 
 Downstream repos (`aspeed-rs`, `aspeed-mcu-runtime`) depend on the generated outputs via relative path deps. Once pushed to GitHub, those deps will switch from `path = ` to `git = "https://github.com/kyanitecomputer/aspeed-data", rev = "<sha>"`.
@@ -76,8 +76,8 @@ Downstream repos (`aspeed-rs`, `aspeed-mcu-runtime`) depend on the generated out
 
 1. Write `data/registers/<periph>_v1.yaml` following the chiptool YAML schema.
 2. Add a `peripherals:` entry to the relevant chip YAML in `data/chips/`.
-3. Run `dagger call generate --chiptool ../chiptool export --path ./`.
-4. Verify with `dagger call ci --chiptool ../chiptool`.
+3. Run `dagger call generate export --path ./`.
+4. Verify with `dagger call ci`.
 
 ## Adding a new SoC
 
