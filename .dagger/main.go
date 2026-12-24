@@ -169,7 +169,7 @@ func (m *AspeedData) GoCheck(
 		WithDirectory("/build/aspeed-go", aspeedGo).
 		WithWorkdir("/build/aspeed-data/aspeed-go-pac").
 		WithNewFile("/build/aspeed-data/aspeed-go-pac/go.work",
-			"go 1.24\nuse .\nuse /build/aspeed-go\n").
+			"go 1.26\nuse .\nuse /build/aspeed-go\n").
 		WithExec([]string{"go", "build", "./..."}).
 		Sync(ctx)
 	return err
