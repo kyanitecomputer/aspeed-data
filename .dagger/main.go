@@ -48,18 +48,18 @@ type AspeedData struct{}
 // ── Container builders ────────────────────────────────────────────────────────
 
 // hostContainer returns a StageX Rust container for the host-side generator.
+//
+// No cache volume holds the cargo registry: cargo unpacks crates without a lock
+// that works across containers, so that parallel builds break each other. The
+// crates are downloaded once for all targets that are built from the container.
 func (m *AspeedData) hostContainer(src *dagger.Directory, chiptool *dagger.Directory) *dagger.Container {
-	cargoCache := dag.CacheVolume("cargo-registry")
-	buildCache := dag.CacheVolume("cargo-build-aspeed-data-host")
-
 	return dag.Container().
 		From(stagexRust).
 		WithEnvVariable("CARGO_HOME", "/usr/local/cargo").
-		WithMountedCache("/usr/local/cargo/registry", cargoCache).
-		WithMountedCache("/build/target", buildCache).
 		WithDirectory("/build/chiptool", chiptool).
 		WithDirectory("/build/aspeed-data", src).
-		WithWorkdir("/build/aspeed-data")
+		WithWorkdir("/build/aspeed-data").
+		WithExec([]string{"cargo", "fetch"})
 }
 
 // pacContainer returns a StageX Rust container for checking the generated
@@ -67,17 +67,13 @@ func (m *AspeedData) hostContainer(src *dagger.Directory, chiptool *dagger.Direc
 // core is compiled per target via -Zbuild-std (see CheckPac); RUSTC_BOOTSTRAP
 // unlocks that unstable flag on the pinned stable toolchain.
 func (m *AspeedData) pacContainer(src *dagger.Directory) *dagger.Container {
-	cargoCache := dag.CacheVolume("cargo-registry")
-	buildCache := dag.CacheVolume("cargo-build-aspeed-data-pac")
-
 	return dag.Container().
 		From(stagexRust).
 		WithEnvVariable("CARGO_HOME", "/usr/local/cargo").
 		WithEnvVariable("RUSTC_BOOTSTRAP", "1").
-		WithMountedCache("/usr/local/cargo/registry", cargoCache).
-		WithMountedCache("/build/target", buildCache).
 		WithDirectory("/build/aspeed-data", src).
-		WithWorkdir("/build/aspeed-data")
+		WithWorkdir("/build/aspeed-data").
+		WithExec([]string{"cargo", "fetch", "--manifest-path", "aspeed-pac/Cargo.toml", "-Z", "build-std=core"})
 }
 
 // gccContainer returns a StageX GCC container for C header syntax checks.
