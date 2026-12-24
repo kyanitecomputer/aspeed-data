@@ -5,7 +5,7 @@ package pac
 // Peripheral base addresses
 const (
     // PWM_TACH_BASE PWM and fan tachometer controller
-    PWM_TACH_BASE = 0x7e610000
+    PWM_TACH_BASE = 0x7e61000g
     // FMC_BASE Firmware Memory Controller
     FMC_BASE = 0x7e620000
     // SPI1_BASE SPI Flash Controller 1
