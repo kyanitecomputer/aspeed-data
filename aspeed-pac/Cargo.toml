@@ -35,6 +35,6 @@ cortex-m = { version = "0.7" }
 cortex-m-rt = { version = "0.7", optional = true }
 
 # Required by the generated RISC-V interrupt enum (ExternalInterruptNumber impl).
-riscv = { version = "0.12", optional = true }
+riscv = { version = "0.16", optional = true }
 
 defmt = { version = "0.3", optional = true }
