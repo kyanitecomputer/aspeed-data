@@ -1,104 +1,51 @@
 # aspeed-data
 
-Single source of truth for ASPEED SoC register definitions.
+The registers of ASPEED's management controllers, described once in YAML and turned into
+Rust, C and Go code. [aspeed-rs](https://github.com/kyanitecomputer/aspeed-rs) and [mcu-runtime](https://github.com/kyanitecomputer/mcu-runtime) are
+built on the result.
 
-Part of the [Kyanite](https://github.com/kyanitecomputer) stack.
+> **Experimental.** Expect breaking changes.
 
-> **Status:** experimental — expect breaking changes.
+| Chip | Core | Rust | C | Go |
+|---|---|:-:|:-:|:-:|
+| AST1030 | Cortex-M4F | yes | | yes |
+| AST1060 | Cortex-M4F | yes | | yes |
+| AST2400 | ColdFire V1 | | yes | |
+| AST2500 | ColdFire V1 | | yes | |
+| AST2600 SSP | Cortex-M3 | yes | | yes |
+| AST2700 BootMCU | RISC-V (RV32IMC) | yes | | yes |
+| AST2700 SSP and TSP | Cortex-M4F | yes | | yes |
 
-All output in this repository is **generated** — never edit `aspeed-pac/`, `aspeed-c-pac/`, or `aspeed-go-pac/` by hand. Re-run the generator after any YAML change.
+## Layout
 
-## What this repo contains
+| Path | Holds |
+|---|---|
+| `data/registers/` | Register blocks, shared between chips. **Edit these** |
+| `data/chips/` | What each chip has: peripherals, addresses, interrupts. **Edit these** |
+| `aspeed-pac/`, `aspeed-c-pac/`, `aspeed-go-pac/` | Generated Rust, C and Go. Never edit them by hand |
+| `aspeed-data-gen/` | The generator, on top of [our chiptool fork](https://github.com/kyanitecomputer/chiptool) |
 
-```
-aspeed-data/
-├── data/
-│   ├── chips/          chip definition YAMLs (one per SoC / coprocessor core)
-│   └── registers/      register block YAMLs (versioned, shared across chips)
-├── transforms/         chiptool transform pipeline (documented reference)
-├── aspeed-data-gen/    host binary that reads YAML and writes all generated outputs
-├── aspeed-pac/         GENERATED Rust PAC — do not edit
-├── aspeed-c-pac/       GENERATED C headers — do not edit
-└── aspeed-go-pac/      GENERATED Go register structs — do not edit (future)
-```
+## Change a register
 
-## Chip coverage
+You need [Dagger](https://dagger.io), which fetches the rest.
 
-| Chip | Core | Arch | Rust PAC | C Header | Go structs |
-|------|------|------|:--------:|:--------:|:----------:|
-| AST1060 | Cortex-M4F | `thumbv7em-none-eabihf` | ✅ | — | planned |
-| AST2400 | ColdFire V1 | `m68k-none-elf` | — | ✅ | planned |
-| AST2500 | ColdFire V1 | `m68k-none-elf` | — | ✅ | planned |
-| AST2600 SSP | Cortex-M3 | `thumbv7m-none-eabi` | ✅ | — | planned |
-| AST2700 SSP | Cortex-M4F | `thumbv7em-none-eabihf` | ✅ | — | planned |
-| AST2700 TSP | Cortex-M4F | `thumbv7em-none-eabihf` | ✅ | — | planned |
-| AST2700 BootMCU | RV32IMC (ibex) | `riscv32imc-unknown-none-elf` | ✅ | — | planned |
+1. Edit the YAML. For a new peripheral add `data/registers/<name>_v1.yaml` and list it in the
+   chips that have it.
+2. `dagger call generate export --path ./`
+3. `dagger call ci`
+4. Commit the YAML and the generated code together.
 
-## Dependencies
-
-- [`chiptool`](https://github.com/kyanitecomputer/chiptool) — code generator (fork of `embassy-rs/chiptool`; adds C and Go backends). Lives as a sibling directory at `../chiptool`.
-
-## Build and check
-
-All automation uses [Dagger](https://dagger.io). `chiptool` and `aspeed-go` come from GitHub at the commits pinned in `.dagger/main.go`; pass `--chiptool ../chiptool` or `--aspeed-go ../aspeed-go` to use a local checkout.
-
-```sh
-# Check all crates compile (PAC only, no chiptool needed)
-dagger call check-pac
-
-# Check the generator binary (needs chiptool)
-dagger call check-gen
-
-# Syntax-check generated C headers
-dagger call gcc-check
-
-# Run host-side unit tests
-dagger call test
-
-# Full CI pipeline
-dagger call ci
-
-# Regenerate all outputs from YAML (then commit the diff)
-dagger call generate export --path ./
-```
-
-## Development workflow
-
-After changing any YAML file:
-
-1. `dagger call generate export --path ./`
-2. `dagger call ci`
-3. Commit both the YAML change and the regenerated outputs together.
-
-Downstream repos (`aspeed-rs`, `aspeed-mcu-runtime`) depend on the generated outputs via relative path deps. Once pushed to GitHub, those deps will switch from `path = ` to `git = "https://github.com/kyanitecomputer/aspeed-data", rev = "<sha>"`.
-
-## Adding a new peripheral
-
-1. Write `data/registers/<periph>_v1.yaml` following the chiptool YAML schema.
-2. Add a `peripherals:` entry to the relevant chip YAML in `data/chips/`.
-3. Run `dagger call generate export --path ./`.
-4. Verify with `dagger call ci`.
-
-## Adding a new SoC
-
-1. Create `data/chips/<chip>.yaml` with `arch`, `peripherals`, and `interrupts`.
-2. For ColdFire chips: set `arch: coldfire` — output goes to `aspeed-c-pac/include/<chip>.h`.
-3. For ARM/RISC-V chips: set `arch: cortex-m` or `arch: riscv` — output goes to `aspeed-pac/src/chips/<chip>.rs`.
-4. Add the new chip feature to `aspeed-pac/Cargo.toml`.
-5. Regenerate and verify.
-
-See `docs/architecture.md` for the full pipeline description.
+A new chip is a new file in `data/chips/`. Set `arch` to `cortex-m`, `riscv` or `coldfire`;
+ColdFire chips get C headers, the others Rust. Rust chips also need a feature in
+`aspeed-pac/Cargo.toml`. [docs/architecture.md](docs/architecture.md) explains the pipeline.
 
 ## Contributing
 
-See the org-wide [CONTRIBUTING guide](https://github.com/kyanitecomputer/.github/blob/main/CONTRIBUTING.md).
-Contributions are dual-licensed.
-
-## Security
-
-See the org-wide [SECURITY policy](https://github.com/kyanitecomputer/.github/blob/main/SECURITY.md).
+The [contributing guide](https://github.com/kyanitecomputer/.github/blob/main/CONTRIBUTING.md) applies to all Kyanite repositories.
+Working with an LLM? [AGENTS.md](AGENTS.md) is written for it, and
+[Using LLMs](https://github.com/kyanitecomputer/.github/blob/main/CONTRIBUTING.md#using-llms) has the
+rules. Please report vulnerabilities [in private](https://github.com/kyanitecomputer/.github/blob/main/SECURITY.md).
 
 ## License
 
-Dual-licensed under either of Apache-2.0 ([LICENSE-APACHE](LICENSE-APACHE)) or
-MIT ([LICENSE-MIT](LICENSE-MIT)) at your option.
+[Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option.
