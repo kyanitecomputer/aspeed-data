@@ -125,4 +125,8 @@ const (
 	GPIOBase = 0x1e780000
 	// GPIO of the 1.8 V pins
 	GPIO18Base = 0x1e780800
+	// Serial GPIO master 1
+	SGPIO1Base = 0x1e780500
+	// Serial GPIO master 2
+	SGPIO2Base = 0x1e780600
 )
