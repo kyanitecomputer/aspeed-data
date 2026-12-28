@@ -239,6 +239,8 @@ const (
 	XhcibBase = 0x12050000
 	// Message queues of PCIe node 0
 	H2b0Base = 0x1211a000
+	// Real time clock
+	RTCBase = 0x12c0f000
 )
 
 // Interrupt numbers.

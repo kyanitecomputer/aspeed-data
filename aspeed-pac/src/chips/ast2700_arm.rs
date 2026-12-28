@@ -567,6 +567,10 @@ pub const SMMC: smmc_ast2700_v1::SMMC = unsafe {
 pub const SMMC_PROT: sram_sprot_ast2700_v1::SRAM_SPROT = unsafe {
     sram_sprot_ast2700_v1::SRAM_SPROT::from_ptr(0x12c0_e100usize as _)
 };
+///Real time clock
+pub const RTC: rtc_ast2700_v1::RTC = unsafe {
+    rtc_ast2700_v1::RTC::from_ptr(0x12c0_f000usize as _)
+};
 ///GPIO of the CPU die, 1.8 V
 pub const GPIO0: gpio18_ast2700_v1::GPIO18 = unsafe {
     gpio18_ast2700_v1::GPIO18::from_ptr(0x12c1_1000usize as _)
@@ -76372,6 +76376,540 @@ pub mod pric1_ast2700_v1 {
             defmt::write!(
                 f, "PRIC1_SLI_REGION_WRITE_MASTERS {{ MASTERS: {=u32:?} }}", self
                 .MASTERS()
+            )
+        }
+    }
+}
+pub mod rtc_ast2700_v1 {
+    ///Real time clock with calendar (leap years included) and alarms.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct RTC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for RTC {}
+    unsafe impl Sync for RTC {}
+    impl RTC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Time of day and day of the month. Changes take effect after about 4 us, only while CTRL.UPDATE_EN is 1. The counters hold their value while the clock is disabled. Undefined after reset.
+        #[inline(always)]
+        pub const fn TIME(self) -> crate::common::Reg<RTC_TIME, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Month, year and century. Changes take effect after about 4 us, only while CTRL.UPDATE_EN is 1. Undefined after reset.
+        #[inline(always)]
+        pub const fn DATE(self) -> crate::common::Reg<RTC_DATE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Alarm time. Each part is used only if its enable bit in CTRL is set. Undefined after reset.
+        #[inline(always)]
+        pub const fn ALARM(self) -> crate::common::Reg<RTC_ALARM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Control. Alarm interrupts are enabled here, their state is in ALARM_STATUS. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<RTC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Alarm state. Write 1 to clear the bits 4 to 0. Reset 0.
+        #[inline(always)]
+        pub const fn ALARM_STATUS(
+            self,
+        ) -> crate::common::Reg<RTC_ALARM_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+    }
+    ///Alarm time. Each part is used only if its enable bit in CTRL is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct RTC_ALARM(pub u32);
+    impl RTC_ALARM {
+        ///Bits \[5:0\]: Second of the alarm.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEC(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Second of the alarm.
+        #[inline(always)]
+        pub const fn set_SEC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[13:8\]: Minute of the alarm.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MIN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Minute of the alarm.
+        #[inline(always)]
+        pub const fn set_MIN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[20:16\]: Hour of the alarm.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOUR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[20:16\]: Hour of the alarm.
+        #[inline(always)]
+        pub const fn set_HOUR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 16usize)) | (((val as u32) & 0x1f) << 16usize);
+        }
+        ///Bits \[28:24\]: Day of the month of the alarm.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAY(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[28:24\]: Day of the month of the alarm.
+        #[inline(always)]
+        pub const fn set_DAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
+        }
+    }
+    impl Default for RTC_ALARM {
+        #[inline(always)]
+        fn default() -> RTC_ALARM {
+            RTC_ALARM(0)
+        }
+    }
+    impl core::fmt::Debug for RTC_ALARM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("RTC_ALARM")
+                .field("SEC", &self.SEC())
+                .field("MIN", &self.MIN())
+                .field("HOUR", &self.HOUR())
+                .field("DAY", &self.DAY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for RTC_ALARM {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "RTC_ALARM {{ SEC: {=u8:?}, MIN: {=u8:?}, HOUR: {=u8:?}, DAY: {=u8:?} }}",
+                self.SEC(), self.MIN(), self.HOUR(), self.DAY()
+            )
+        }
+    }
+    ///Alarm state. Write 1 to clear the bits 4 to 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct RTC_ALARM_STATUS(pub u32);
+    impl RTC_ALARM_STATUS {
+        ///Bit \[0\] (write 1 to clear): Second alarm fired, or the combined alarm in combined mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEC(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Second alarm fired, or the combined alarm in combined mode.
+        #[inline(always)]
+        pub const fn set_SEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Minute alarm fired.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MIN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Minute alarm fired.
+        #[inline(always)]
+        pub const fn set_MIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Hour alarm fired.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOUR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Hour alarm fired.
+        #[inline(always)]
+        pub const fn set_HOUR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Day alarm fired.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAY(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Day alarm fired.
+        #[inline(always)]
+        pub const fn set_DAY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Second interrupt fired.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEC_INT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Second interrupt fired.
+        #[inline(always)]
+        pub const fn set_SEC_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Wakeup alarm fired. Clear it by holding CTRL.WAKEUP_EN at 0 for at least 3 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKEUP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Wakeup alarm fired. Clear it by holding CTRL.WAKEUP_EN at 0 for at least 3 us.
+        #[inline(always)]
+        pub const fn set_WAKEUP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for RTC_ALARM_STATUS {
+        #[inline(always)]
+        fn default() -> RTC_ALARM_STATUS {
+            RTC_ALARM_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for RTC_ALARM_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("RTC_ALARM_STATUS")
+                .field("SEC", &self.SEC())
+                .field("MIN", &self.MIN())
+                .field("HOUR", &self.HOUR())
+                .field("DAY", &self.DAY())
+                .field("SEC_INT", &self.SEC_INT())
+                .field("WAKEUP", &self.WAKEUP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for RTC_ALARM_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "RTC_ALARM_STATUS {{ SEC: {=bool:?}, MIN: {=bool:?}, HOUR: {=bool:?}, DAY: {=bool:?}, SEC_INT: {=bool:?}, WAKEUP: {=bool:?} }}",
+                self.SEC(), self.MIN(), self.HOUR(), self.DAY(), self.SEC_INT(), self
+                .WAKEUP()
+            )
+        }
+    }
+    ///Control. Alarm interrupts are enabled here, their state is in ALARM_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct RTC_CTRL(pub u32);
+    impl RTC_CTRL {
+        ///Bit \[0\]: 1 = the clock runs. It is off after reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the clock runs. It is off after reset.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = the counters accept writes, 0 = locked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPDATE_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = the counters accept writes, 0 = locked.
+        #[inline(always)]
+        pub const fn set_UPDATE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 0 = individual: each enabled alarm fires by itself, 1 = combined: fires when all enabled alarms match.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALARM_MODE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 0 = individual: each enabled alarm fires by itself, 1 = combined: fires when all enabled alarms match.
+        #[inline(always)]
+        pub const fn set_ALARM_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = second alarm on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEC_ALARM_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = second alarm on.
+        #[inline(always)]
+        pub const fn set_SEC_ALARM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = minute alarm on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MIN_ALARM_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = minute alarm on.
+        #[inline(always)]
+        pub const fn set_MIN_ALARM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = hour alarm on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOUR_ALARM_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = hour alarm on.
+        #[inline(always)]
+        pub const fn set_HOUR_ALARM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = day alarm on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAY_ALARM_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = day alarm on.
+        #[inline(always)]
+        pub const fn set_DAY_ALARM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = interrupt every second, a different one from the second alarm.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEC_INT_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = interrupt every second, a different one from the second alarm.
+        #[inline(always)]
+        pub const fn set_SEC_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = wakeup alarm on. It fires at the alarm time and also works in power saving mode without a bus clock, it needs only the 1 MHz clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKEUP_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = wakeup alarm on. It fires at the alarm time and also works in power saving mode without a bus clock, it needs only the 1 MHz clock.
+        #[inline(always)]
+        pub const fn set_WAKEUP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for RTC_CTRL {
+        #[inline(always)]
+        fn default() -> RTC_CTRL {
+            RTC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for RTC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("RTC_CTRL")
+                .field("ENABLE", &self.ENABLE())
+                .field("UPDATE_EN", &self.UPDATE_EN())
+                .field("ALARM_MODE", &self.ALARM_MODE())
+                .field("SEC_ALARM_EN", &self.SEC_ALARM_EN())
+                .field("MIN_ALARM_EN", &self.MIN_ALARM_EN())
+                .field("HOUR_ALARM_EN", &self.HOUR_ALARM_EN())
+                .field("DAY_ALARM_EN", &self.DAY_ALARM_EN())
+                .field("SEC_INT_EN", &self.SEC_INT_EN())
+                .field("WAKEUP_EN", &self.WAKEUP_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for RTC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "RTC_CTRL {{ ENABLE: {=bool:?}, UPDATE_EN: {=bool:?}, ALARM_MODE: {=bool:?}, SEC_ALARM_EN: {=bool:?}, MIN_ALARM_EN: {=bool:?}, HOUR_ALARM_EN: {=bool:?}, DAY_ALARM_EN: {=bool:?}, SEC_INT_EN: {=bool:?}, WAKEUP_EN: {=bool:?} }}",
+                self.ENABLE(), self.UPDATE_EN(), self.ALARM_MODE(), self.SEC_ALARM_EN(),
+                self.MIN_ALARM_EN(), self.HOUR_ALARM_EN(), self.DAY_ALARM_EN(), self
+                .SEC_INT_EN(), self.WAKEUP_EN()
+            )
+        }
+    }
+    ///Month, year and century. Changes take effect after about 4 us, only while CTRL.UPDATE_EN is 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct RTC_DATE(pub u32);
+    impl RTC_DATE {
+        ///Bits \[3:0\]: Month, 1 to 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MONTH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Month, 1 to 12.
+        #[inline(always)]
+        pub const fn set_MONTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[14:8\]: Year in the century, 0 to 99.
+        #[must_use]
+        #[inline(always)]
+        pub const fn YEAR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Year in the century, 0 to 99.
+        #[inline(always)]
+        pub const fn set_YEAR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bits \[20:16\]: Century, 0 to 31. The year 2013 is century 20, year 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CENTURY(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[20:16\]: Century, 0 to 31. The year 2013 is century 20, year 13.
+        #[inline(always)]
+        pub const fn set_CENTURY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 16usize)) | (((val as u32) & 0x1f) << 16usize);
+        }
+    }
+    impl Default for RTC_DATE {
+        #[inline(always)]
+        fn default() -> RTC_DATE {
+            RTC_DATE(0)
+        }
+    }
+    impl core::fmt::Debug for RTC_DATE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("RTC_DATE")
+                .field("MONTH", &self.MONTH())
+                .field("YEAR", &self.YEAR())
+                .field("CENTURY", &self.CENTURY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for RTC_DATE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "RTC_DATE {{ MONTH: {=u8:?}, YEAR: {=u8:?}, CENTURY: {=u8:?} }}", self
+                .MONTH(), self.YEAR(), self.CENTURY()
+            )
+        }
+    }
+    ///Time of day and day of the month. Changes take effect after about 4 us, only while CTRL.UPDATE_EN is 1. The counters hold their value while the clock is disabled.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct RTC_TIME(pub u32);
+    impl RTC_TIME {
+        ///Bits \[5:0\]: Second, 0 to 59.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEC(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Second, 0 to 59.
+        #[inline(always)]
+        pub const fn set_SEC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[13:8\]: Minute, 0 to 59.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MIN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Minute, 0 to 59.
+        #[inline(always)]
+        pub const fn set_MIN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[20:16\]: Hour, 0 to 23.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOUR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[20:16\]: Hour, 0 to 23.
+        #[inline(always)]
+        pub const fn set_HOUR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 16usize)) | (((val as u32) & 0x1f) << 16usize);
+        }
+        ///Bits \[28:24\]: Day of the month, 1 to 28, 29, 30 or 31.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAY(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[28:24\]: Day of the month, 1 to 28, 29, 30 or 31.
+        #[inline(always)]
+        pub const fn set_DAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
+        }
+    }
+    impl Default for RTC_TIME {
+        #[inline(always)]
+        fn default() -> RTC_TIME {
+            RTC_TIME(0)
+        }
+    }
+    impl core::fmt::Debug for RTC_TIME {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("RTC_TIME")
+                .field("SEC", &self.SEC())
+                .field("MIN", &self.MIN())
+                .field("HOUR", &self.HOUR())
+                .field("DAY", &self.DAY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for RTC_TIME {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "RTC_TIME {{ SEC: {=u8:?}, MIN: {=u8:?}, HOUR: {=u8:?}, DAY: {=u8:?} }}",
+                self.SEC(), self.MIN(), self.HOUR(), self.DAY()
             )
         }
     }
