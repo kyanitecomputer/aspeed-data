@@ -475,6 +475,10 @@ pub const SCU0: scu0_ast2700_v1::SCU0 = unsafe {
 pub const IPC0: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x12c1_c000usize as _)
 };
+///Elliptic curve engine
+pub const ECC: ecc_ast2700_v1::ECC = unsafe {
+    ecc_ast2700_v1::ECC::from_ptr(0x12c1_e000usize as _)
+};
 ///Boot flash controller
 pub const FMC: spi_ast2700_v1::SPI = unsafe {
     spi_ast2700_v1::SPI::from_ptr(0x1400_0000usize as _)
@@ -3891,6 +3895,556 @@ pub mod darb_ast2700_v1 {
         #[inline(always)]
         fn from(val: PageSize) -> u8 {
             PageSize::to_bits(val)
+        }
+    }
+}
+pub mod ecc_ast2700_v1 {
+    ///ECC engine control and command triggers.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ECC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ECC {}
+    unsafe impl Sync for ECC {}
+    impl ECC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Engine status. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<ECC_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Engine settings. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<ECC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Start the command chosen by a command trigger register. Reset 0.
+        #[inline(always)]
+        pub const fn TRIGGER(
+            self,
+        ) -> crate::common::Reg<ECC_TRIGGER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xbcusize) as _)
+            }
+        }
+        ///Interrupt enable. Reset 0.
+        #[inline(always)]
+        pub const fn INT_EN(self) -> crate::common::Reg<ECC_INT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Interrupt status. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+        ) -> crate::common::Reg<ECC_INT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///Result slots, read only. Slot 0 and slot 1.
+        #[inline(always)]
+        pub const fn DATA_RB(self, n: usize) -> ECC_DATA_RB {
+            assert!(n < 2usize);
+            unsafe {
+                ECC_DATA_RB::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Operand slots 0 to 9, write only.
+        #[inline(always)]
+        pub const fn DATA(self, n: usize) -> ECC_DATA {
+            assert!(n < 10usize);
+            unsafe {
+                ECC_DATA::from_ptr(self.ptr.wrapping_add(0x0800usize + n * 64usize) as _)
+            }
+        }
+        ///Write any value to select SM2 signing. Slots: 0 Gx, 1 Gy, 2 k, 3 d, 4 p, 5 a, 6 n, 9 e. Readback: slot 0 is r, slot 1 is s. Undefined after reset.
+        #[inline(always)]
+        pub const fn SM2_SIGN(
+            self,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0b00usize) as _)
+            }
+        }
+        ///Write any value to select SM2 verification. Slots: 0 Gx, 1 Gy, 2 Qx, 3 Qy, 4 p, 5 a, 6 n, 7 r, 8 s, 9 e. Result in STATUS.VERIFY_PASS. Undefined after reset.
+        #[inline(always)]
+        pub const fn SM2_VERIFY(
+            self,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0b40usize) as _)
+            }
+        }
+        ///Write any value to select ECDSA signing. Slots: 0 Gx, 1 Gy, 2 k, 3 d, 4 p, 5 a, 6 n, 9 e. Readback: slot 0 is r, slot 1 is s. Undefined after reset.
+        #[inline(always)]
+        pub const fn ECDSA_SIGN(
+            self,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0b80usize) as _)
+            }
+        }
+        ///Write any value to select ECDSA verification. Slots: 0 Gx, 1 Gy, 2 Qx, 3 Qy, 4 p, 5 a, 6 n, 7 r, 8 s, 9 e. Result in STATUS.VERIFY_PASS. Undefined after reset.
+        #[inline(always)]
+        pub const fn ECDSA_VERIFY(
+            self,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0bc0usize) as _)
+            }
+        }
+        ///Write any value to select point multiplication (G times k). Slots: 0 Gx, 1 Gy, 2 k, 4 p, 5 a, 6 n. Readback: slot 0 is x, slot 1 is y. Gives the public key for ECDSA or ECDH. Undefined after reset.
+        #[inline(always)]
+        pub const fn POINT_MUL(
+            self,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0c00usize) as _)
+            }
+        }
+        ///Write any value to select point addition (G plus Q). Slots: 0 Gx, 1 Gy, 2 Qx, 3 Qy, 4 p, 5 a, 6 n. Readback: slot 0 is x, slot 1 is y. Undefined after reset.
+        #[inline(always)]
+        pub const fn POINT_ADD(
+            self,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0c40usize) as _)
+            }
+        }
+        ///Write any value to select (r - s) mod n. Slots: 0 r, 1 s, 6 n. Readback: slot 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCALAR_SUB(
+            self,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d40usize) as _)
+            }
+        }
+        ///Write any value to select (r + s) mod n. Slots: 0 r, 1 s, 6 n. Readback: slot 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCALAR_ADD(
+            self,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d80usize) as _)
+            }
+        }
+        ///Write any value to select (r * s) mod n. Slots: 0 r, 1 s, 6 n. Readback: slot 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCALAR_MUL(
+            self,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0dc0usize) as _)
+            }
+        }
+        ///Write any value to select r to the power s, mod n. Slots: 0 r (base), 1 s (exponent), 6 n. Readback: slot 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCALAR_EXP(
+            self,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e00usize) as _)
+            }
+        }
+    }
+    ///One operand slot.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ECC_DATA {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ECC_DATA {}
+    unsafe impl Sync for ECC_DATA {}
+    impl ECC_DATA {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Word of the operand, 32 bits each, lowest word first. Undefined after reset.
+        #[inline(always)]
+        pub const fn WORD(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::W> {
+            assert!(n < 12usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///One result slot.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ECC_DATA_RB {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ECC_DATA_RB {}
+    unsafe impl Sync for ECC_DATA_RB {}
+    impl ECC_DATA_RB {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Word of the result, 32 bits each. Undefined after reset.
+        #[inline(always)]
+        pub const fn WORD(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ECC_VALUE32, crate::common::R> {
+            assert!(n < 12usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Engine settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ECC_CTRL(pub u32);
+    impl ECC_CTRL {
+        ///Bit \[0\]: 0 = engine held in reset, 1 = engine enabled. Write 0 and then 1 before every new start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = engine held in reset, 1 = engine enabled. Write 0 and then 1 before every new start.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 0 = P-384 mode, 1 = P-256 mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P256(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 0 = P-384 mode, 1 = P-256 mode.
+        #[inline(always)]
+        pub const fn set_P256(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 0 = data registers are addressed in big-endian order, 1 = little-endian.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LE_ADDR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 0 = data registers are addressed in big-endian order, 1 = little-endian.
+        #[inline(always)]
+        pub const fn set_LE_ADDR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 0 = data words are in big-endian byte order, 1 = little-endian.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LE_DATA(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 0 = data words are in big-endian byte order, 1 = little-endian.
+        #[inline(always)]
+        pub const fn set_LE_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[5:4\]: How the curve parameter a is chosen.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURVE_A(&self) -> ECC_CURVE_A {
+            let val = (self.0 >> 4usize) & 0x03;
+            ECC_CURVE_A::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: How the curve parameter a is chosen.
+        #[inline(always)]
+        pub const fn set_CURVE_A(&mut self, val: ECC_CURVE_A) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+    }
+    impl Default for ECC_CTRL {
+        #[inline(always)]
+        fn default() -> ECC_CTRL {
+            ECC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ECC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ECC_CTRL")
+                .field("ENABLE", &self.ENABLE())
+                .field("P256", &self.P256())
+                .field("LE_ADDR", &self.LE_ADDR())
+                .field("LE_DATA", &self.LE_DATA())
+                .field("CURVE_A", &self.CURVE_A())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ECC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ECC_CTRL {{ ENABLE: {=bool:?}, P256: {=bool:?}, LE_ADDR: {=bool:?}, LE_DATA: {=bool:?}, CURVE_A: {:?} }}",
+                self.ENABLE(), self.P256(), self.LE_ADDR(), self.LE_DATA(), self
+                .CURVE_A()
+            )
+        }
+    }
+    ///Interrupt enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ECC_INT_EN(pub u32);
+    impl ECC_INT_EN {
+        ///Bit \[0\]: 1 = interrupt when the engine goes from busy to idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt when the engine goes from busy to idle.
+        #[inline(always)]
+        pub const fn set_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for ECC_INT_EN {
+        #[inline(always)]
+        fn default() -> ECC_INT_EN {
+            ECC_INT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for ECC_INT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ECC_INT_EN").field("IDLE", &self.IDLE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ECC_INT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ECC_INT_EN {{ IDLE: {=bool:?} }}", self.IDLE())
+        }
+    }
+    ///Interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ECC_INT_STATUS(pub u32);
+    impl ECC_INT_STATUS {
+        ///Bit \[0\] (write 1 to clear): Set when the engine has become idle after a run. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Set when the engine has become idle after a run. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for ECC_INT_STATUS {
+        #[inline(always)]
+        fn default() -> ECC_INT_STATUS {
+            ECC_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ECC_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ECC_INT_STATUS").field("IDLE", &self.IDLE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ECC_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ECC_INT_STATUS {{ IDLE: {=bool:?} }}", self.IDLE())
+        }
+    }
+    ///Engine status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ECC_STATUS(pub u32);
+    impl ECC_STATUS {
+        ///Bit \[0\] (read-only): 0 = busy, 1 = idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 0 = busy, 1 = idle.
+        #[inline(always)]
+        pub const fn set_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 1 = the last ECDSA or SM2 verification passed, 0 = it failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VERIFY_PASS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 1 = the last ECDSA or SM2 verification passed, 0 = it failed.
+        #[inline(always)]
+        pub const fn set_VERIFY_PASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for ECC_STATUS {
+        #[inline(always)]
+        fn default() -> ECC_STATUS {
+            ECC_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ECC_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ECC_STATUS")
+                .field("IDLE", &self.IDLE())
+                .field("VERIFY_PASS", &self.VERIFY_PASS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ECC_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ECC_STATUS {{ IDLE: {=bool:?}, VERIFY_PASS: {=bool:?} }}", self
+                .IDLE(), self.VERIFY_PASS()
+            )
+        }
+    }
+    ///Start the command chosen by a command trigger register.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ECC_TRIGGER(pub u32);
+    impl ECC_TRIGGER {
+        ///Bit \[0\] (write-only): Writing 0 and then 1 starts the engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Writing 0 and then 1 starts the engine.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for ECC_TRIGGER {
+        #[inline(always)]
+        fn default() -> ECC_TRIGGER {
+            ECC_TRIGGER(0)
+        }
+    }
+    impl core::fmt::Debug for ECC_TRIGGER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ECC_TRIGGER").field("START", &self.START()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ECC_TRIGGER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ECC_TRIGGER {{ START: {=bool:?} }}", self.START())
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ECC_VALUE32(pub u32);
+    impl ECC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ECC_VALUE32 {
+        #[inline(always)]
+        fn default() -> ECC_VALUE32 {
+            ECC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for ECC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ECC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ECC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ECC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Source of the curve parameter a.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ECC_CURVE_A {
+        ///a is -3.
+        MINUS3 = 0x0,
+        ///a is 0.
+        ZERO = 0x01,
+        ///a is taken from data slot 5.
+        PROGRAMMABLE = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl ECC_CURVE_A {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ECC_CURVE_A {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ECC_CURVE_A {
+        #[inline(always)]
+        fn from(val: u8) -> ECC_CURVE_A {
+            ECC_CURVE_A::from_bits(val)
+        }
+    }
+    impl From<ECC_CURVE_A> for u8 {
+        #[inline(always)]
+        fn from(val: ECC_CURVE_A) -> u8 {
+            ECC_CURVE_A::to_bits(val)
         }
     }
 }

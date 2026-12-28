@@ -1,0 +1,281 @@
+# AST2750 elliptic curve engine on the CPU die. Prime-field curves P-256 and P-384, curve equation y^2 = x^3 + a*x + b, with batch commands
+# for ECDSA and SM2 signing and verification. Numbers are 384 bits wide, in 12 words; word i of a number holds bits 32i+31:32i.
+# Use: load operands into the data slots, set ECC_CTRL, toggle ECC_CTRL.ENABLE from 0 to 1, write a command trigger register
+# (any value), then write ECC_TRIGGER.START. Wait for ECC_STATUS.IDLE or the idle interrupt, then read the result from the readback slots.
+# Slots 4 to 9 (p, a, n, r, s, e) keep their value after a command.
+# Each data slot is 12 words at a stride of 0x40: 10 slots to write at 0x800, 2 slots to read back at 0x100.
+
+block/ECC:
+  description: >
+    ECC engine control and command triggers.
+  items:
+    - name: STATUS
+      description: >
+        Engine status. Reset 0.
+      byte_offset: 0xb0
+      access: Read
+      fieldset: ECC_STATUS
+
+    - name: CTRL
+      description: >
+        Engine settings. Reset 0.
+      byte_offset: 0xb4
+      fieldset: ECC_CTRL
+
+    - name: TRIGGER
+      description: >
+        Start the command chosen by a command trigger register. Reset 0.
+      byte_offset: 0xbc
+      fieldset: ECC_TRIGGER
+
+    - name: INT_EN
+      description: >
+        Interrupt enable. Reset 0.
+      byte_offset: 0xc0
+      fieldset: ECC_INT_EN
+
+    - name: INT_STATUS
+      description: >
+        Interrupt status. Reset 0.
+      byte_offset: 0xc4
+      fieldset: ECC_INT_STATUS
+
+    - name: SM2_SIGN
+      description: >
+        Write any value to select SM2 signing. Slots: 0 Gx, 1 Gy, 2 k, 3 d, 4
+        p, 5 a, 6 n, 9 e. Readback: slot 0 is r, slot 1 is s. Undefined after
+        reset.
+      byte_offset: 0xb00
+      access: Write
+      fieldset: ECC_VALUE32
+
+    - name: SM2_VERIFY
+      description: >
+        Write any value to select SM2 verification. Slots: 0 Gx, 1 Gy, 2 Qx, 3
+        Qy, 4 p, 5 a, 6 n, 7 r, 8 s, 9 e. Result in STATUS.VERIFY_PASS.
+        Undefined after reset.
+      byte_offset: 0xb40
+      access: Write
+      fieldset: ECC_VALUE32
+
+    - name: ECDSA_SIGN
+      description: >
+        Write any value to select ECDSA signing. Slots: 0 Gx, 1 Gy, 2 k, 3 d,
+        4 p, 5 a, 6 n, 9 e. Readback: slot 0 is r, slot 1 is s. Undefined
+        after reset.
+      byte_offset: 0xb80
+      access: Write
+      fieldset: ECC_VALUE32
+
+    - name: ECDSA_VERIFY
+      description: >
+        Write any value to select ECDSA verification. Slots: 0 Gx, 1 Gy, 2 Qx,
+        3 Qy, 4 p, 5 a, 6 n, 7 r, 8 s, 9 e. Result in STATUS.VERIFY_PASS.
+        Undefined after reset.
+      byte_offset: 0xbc0
+      access: Write
+      fieldset: ECC_VALUE32
+
+    - name: POINT_MUL
+      description: >
+        Write any value to select point multiplication (G times k). Slots: 0
+        Gx, 1 Gy, 2 k, 4 p, 5 a, 6 n. Readback: slot 0 is x, slot 1 is y.
+        Gives the public key for ECDSA or ECDH. Undefined after reset.
+      byte_offset: 0xc00
+      access: Write
+      fieldset: ECC_VALUE32
+
+    - name: POINT_ADD
+      description: >
+        Write any value to select point addition (G plus Q). Slots: 0 Gx, 1
+        Gy, 2 Qx, 3 Qy, 4 p, 5 a, 6 n. Readback: slot 0 is x, slot 1 is y.
+        Undefined after reset.
+      byte_offset: 0xc40
+      access: Write
+      fieldset: ECC_VALUE32
+
+    - name: SCALAR_SUB
+      description: >
+        Write any value to select (r - s) mod n. Slots: 0 r, 1 s, 6 n.
+        Readback: slot 0. Undefined after reset.
+      byte_offset: 0xd40
+      access: Write
+      fieldset: ECC_VALUE32
+
+    - name: SCALAR_ADD
+      description: >
+        Write any value to select (r + s) mod n. Slots: 0 r, 1 s, 6 n.
+        Readback: slot 0. Undefined after reset.
+      byte_offset: 0xd80
+      access: Write
+      fieldset: ECC_VALUE32
+
+    - name: SCALAR_MUL
+      description: >
+        Write any value to select (r * s) mod n. Slots: 0 r, 1 s, 6 n.
+        Readback: slot 0. Undefined after reset.
+      byte_offset: 0xdc0
+      access: Write
+      fieldset: ECC_VALUE32
+
+    - name: SCALAR_EXP
+      description: >
+        Write any value to select r to the power s, mod n. Slots: 0 r (base),
+        1 s (exponent), 6 n. Readback: slot 0. Undefined after reset.
+      byte_offset: 0xe00
+      access: Write
+      fieldset: ECC_VALUE32
+
+    - name: DATA_RB
+      description: >
+        Result slots, read only. Slot 0 and slot 1.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0x100
+      block: ECC_DATA_RB
+
+    - name: DATA
+      description: >
+        Operand slots 0 to 9, write only.
+      array:
+        len: 10
+        stride: 0x40
+      byte_offset: 0x800
+      block: ECC_DATA
+
+block/ECC_DATA_RB:
+  description: >
+    One result slot.
+  items:
+    - name: WORD
+      description: >
+        Word of the result, 32 bits each. Undefined after reset.
+      array:
+        len: 12
+        stride: 0x4
+      byte_offset: 0x0
+      access: Read
+      fieldset: ECC_VALUE32
+
+block/ECC_DATA:
+  description: >
+    One operand slot.
+  items:
+    - name: WORD
+      description: >
+        Word of the operand, 32 bits each, lowest word first. Undefined after
+        reset.
+      array:
+        len: 12
+        stride: 0x4
+      byte_offset: 0x0
+      access: Write
+      fieldset: ECC_VALUE32
+
+fieldset/ECC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/ECC_STATUS:
+  description: >
+    Engine status.
+  fields:
+    - name: IDLE
+      description: >
+        Bit [0] (read-only): 0 = busy, 1 = idle.
+      bit_offset: 0
+      bit_size: 1
+    - name: VERIFY_PASS
+      description: >
+        Bit [1] (read-only): 1 = the last ECDSA or SM2 verification passed, 0
+        = it failed.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/ECC_CTRL:
+  description: >
+    Engine settings.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [0]: 0 = engine held in reset, 1 = engine enabled. Write 0 and
+        then 1 before every new start.
+      bit_offset: 0
+      bit_size: 1
+    - name: P256
+      description: >
+        Bit [1]: 0 = P-384 mode, 1 = P-256 mode.
+      bit_offset: 1
+      bit_size: 1
+    - name: LE_ADDR
+      description: >
+        Bit [2]: 0 = data registers are addressed in big-endian order, 1 =
+        little-endian.
+      bit_offset: 2
+      bit_size: 1
+    - name: LE_DATA
+      description: >
+        Bit [3]: 0 = data words are in big-endian byte order, 1 =
+        little-endian.
+      bit_offset: 3
+      bit_size: 1
+    - name: CURVE_A
+      description: >
+        Bits [5:4]: How the curve parameter a is chosen.
+      bit_offset: 4
+      bit_size: 2
+      enum: ECC_CURVE_A
+
+fieldset/ECC_TRIGGER:
+  description: >
+    Start the command chosen by a command trigger register.
+  fields:
+    - name: START
+      description: >
+        Bit [0] (write-only): Writing 0 and then 1 starts the engine.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/ECC_INT_EN:
+  description: >
+    Interrupt enable.
+  fields:
+    - name: IDLE
+      description: >
+        Bit [0]: 1 = interrupt when the engine goes from busy to idle.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/ECC_INT_STATUS:
+  description: >
+    Interrupt status.
+  fields:
+    - name: IDLE
+      description: >
+        Bit [0] (write 1 to clear): Set when the engine has become idle after
+        a run. Write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+
+enum/ECC_CURVE_A:
+  description: >
+    Source of the curve parameter a.
+  bit_size: 2
+  variants:
+    - name: MINUS3
+      description: >
+        a is -3.
+      value: 0
+    - name: ZERO
+      description: >
+        a is 0.
+      value: 1
+    - name: PROGRAMMABLE
+      description: >
+        a is taken from data slot 5.
+      value: 2

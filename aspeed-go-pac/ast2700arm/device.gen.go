@@ -99,6 +99,8 @@ const (
 	ACRYSm3Base = 0x12080f00
 	// SM4 engine
 	ACRYSm4Base = 0x12080f80
+	// Elliptic curve engine
+	ECCBase = 0x12c1e000
 )
 
 // Interrupt numbers.
