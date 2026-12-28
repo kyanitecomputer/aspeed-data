@@ -29,7 +29,7 @@ name:    AST2400
 family:  ast24xx
 core:    coldfire-v1
 target:  m68k-none-elf
-arch:    coldfire
+arch:    bare
 num_irqs: 32
 
 # ── Peripheral instances ──────────────────────────────────────────────────────

@@ -5,12 +5,12 @@ put transient decisions and scratch notes in local (git-ignored) files, not here
 
 ## What this is
 
-Register descriptions of ASPEED chips in YAML, and the Rust, C and Go code generated from them.
+Register descriptions of ASPEED chips in YAML, and the Rust and Go code generated from them.
 
 ## Layout
 
 - `data/registers/` — register blocks, `data/chips/` — chips. Edit only these.
-- `aspeed-pac/`, `aspeed-c-pac/`, `aspeed-go-pac/` — generated. Never edit them, not even to fix a
+- `aspeed-pac/`, `aspeed-go-pac/` — generated. Never edit them, not even to fix a
   compile error: fix the YAML or the generator.
 - `aspeed-data-gen/` — the generator. `docs/architecture.md` describes the pipeline.
 

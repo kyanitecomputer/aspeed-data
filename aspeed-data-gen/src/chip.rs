@@ -34,7 +34,7 @@ pub struct ChipDef {
     pub target: String,
     /// CPU architecture string; selects the code-generator backend.
     /// Valid values: `"cortex-m"` (default), `"riscv"`, `"bare"` (peripherals
-    /// and `Interrupt` enum only, no runtime crate), `"coldfire"` (C header).
+    /// and `Interrupt` enum only, no runtime crate).
     #[serde(default = "default_arch")]
     pub arch: String,
     /// NVIC priority bits.  Absent for RISC-V chips.

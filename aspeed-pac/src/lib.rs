@@ -17,12 +17,26 @@ mod ast1060;
 #[cfg(feature = "ast1060")]
 pub use ast1060::*;
 
+// AST2400
+#[cfg(feature = "ast2400")]
+#[path = "chips/ast2400.rs"]
+mod ast2400;
+#[cfg(feature = "ast2400")]
+pub use ast2400::*;
+
 // AST2400_ARM
 #[cfg(feature = "ast2400-arm")]
 #[path = "chips/ast2400_arm.rs"]
 mod ast2400_arm;
 #[cfg(feature = "ast2400-arm")]
 pub use ast2400_arm::*;
+
+// AST2500
+#[cfg(feature = "ast2500")]
+#[path = "chips/ast2500.rs"]
+mod ast2500;
+#[cfg(feature = "ast2500")]
+pub use ast2500::*;
 
 // AST2500_ARM
 #[cfg(feature = "ast2500-arm")]
