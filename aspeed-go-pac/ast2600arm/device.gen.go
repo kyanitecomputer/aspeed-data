@@ -53,4 +53,8 @@ const (
 	HACEBase = 0x1e6d0000
 	// ECC and RSA engine
 	ACRYBase = 0x1e6fa000
+	// JTAG master 1
+	JTAG1Base = 0x1e6e4000
+	// JTAG master 2
+	JTAG2Base = 0x1e6e4100
 )

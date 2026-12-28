@@ -139,4 +139,14 @@ peripherals:
     address: 0x1E6FA000
     description: "ECC and RSA engine"
 
+  - name:    JTAG1
+    block:   jtag_ast2600_v1::JTAG
+    address: 0x1E6E4000
+    description: "JTAG master 1"
+
+  - name:    JTAG2
+    block:   jtag_ast2600_v1::JTAG
+    address: 0x1E6E4100
+    description: "JTAG master 2"
+
 interrupts: []
