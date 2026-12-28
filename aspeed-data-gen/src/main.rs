@@ -81,7 +81,7 @@ fn main() -> Result<()> {
         let (chip, ir) = load_chip(&path, &data_dir)?;
         let feature = chip_name_to_feature(&chip.name);
         write_rust(&chip, &ir, &feature, &chips_subdir)?;
-        write_go(&ir, &go_pac_dir.join(feature_to_module(&feature)))?;
+        write_go(&chip.name, &ir, &go_pac_dir)?;
         chip_infos.push((chip.name, feature));
     }
 
@@ -198,19 +198,39 @@ fn write_rust(chip: &chip::ChipDef, ir: &IR, feature: &str, out_dir: &Path) -> R
     Ok(())
 }
 
-/// Write the Go register structs of a chip to `out_dir/`.
+/// Names of peripherals that stay in upper case in Go.
+const GO_INITIALISMS: &[&str] = &[
+    "ACRY", "ADC", "AHBC", "ALM", "AXI", "BAR", "BIST", "BMC", "BSRAM", "BT", "DP", "DPMCU", "DPTX", "DQS", "EHCI", "EMMC", "ESPI",
+    "FMC", "FSI", "FTGMAC100", "GFX", "GFX2D", "GPIO18", "GPMCU", "H2X", "HACE", "HMAC", "HPD", "I2CS", "I3CDMA", "IBT", "INTC",
+    "IPC", "KCS", "LED", "MBOX", "MCTP", "MCU", "MMBI", "MSI", "NCSI", "OTP", "PCC", "PCIEH", "PECI", "RAS", "RGMII", "RMII", "RSA",
+    "RTC", "SCU", "SDHCI", "SDMC", "SEC", "SGPIO", "SHA", "SLI", "SMC", "SOC", "SSP", "SWVIC", "TSP", "UDMA", "UFS", "UHCI",
+    "USBDEV", "USBHID", "USBHUB", "VUART", "WDT", "XDMA", "XLPC", "XMBOX", "XVUART",
+];
+
+/// Write the Go package of a chip to a directory of its name in `go_pac_dir`.
 ///
-/// They use `reg.Read(uint32)` and `reg.Write(uint32, val)` of
-/// `src.kyanite.computer/aspeed-go/reg`.
-fn write_go(ir: &IR, out_dir: &Path) -> Result<()> {
-    std::fs::create_dir_all(out_dir)?;
+/// The registers are accessed through `src.kyanite.computer/aspeed-go/reg`.
+fn write_go(chip: &str, ir: &IR, go_pac_dir: &Path) -> Result<()> {
+    let package_name = chip.to_lowercase().replace(['_', '-'], "");
+    let out_dir = go_pac_dir.join(&package_name);
+    std::fs::create_dir_all(&out_dir)?;
 
     let opts = GoOptions {
-        package_name: "pac".to_string(),
+        package_name,
+        package_doc: format!("gives access to the registers of the {chip}."),
         reg_import: "src.kyanite.computer/aspeed-go/reg".to_string(),
+        initialisms: GO_INITIALISMS.iter().map(|s| s.to_string()).collect(),
     };
     let files = GoGenerator.generate(ir, &opts).context("GoGenerator::generate")?;
 
+    // Files of modules that the chip no longer uses.
+    for entry in std::fs::read_dir(&out_dir)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        if name.to_string_lossy().ends_with(".gen.go") && !files.iter().any(|(f, _)| name == f.as_str()) {
+            std::fs::remove_file(entry.path())?;
+        }
+    }
     for (filename, content) in &files {
         let out_path = out_dir.join(filename);
         write_if_changed(&out_path, content)
