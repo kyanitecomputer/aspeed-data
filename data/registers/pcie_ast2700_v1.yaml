@@ -1,179 +1,659 @@
-# AST2700 PCI Express Root Complex configuration register window.
+# AST2700 PCIe host controller (root complex or bridge): vendor control and status registers that sit in the controller's register window.
+# Three instances: two Gen4 x1 controllers on the CPU die (root complex or bridge, not both) and one Gen2 x1 root complex on the I/O die.
+# The standard PCI configuration registers of the same window are not described here. Registers that the Gen4 controller or the Gen2
+# controller does not have are marked in their text.
 
 block/PLDA:
   description: >
-    AST2700 PCIe controller configuration space window.  Instances are at
-    0x12C15000, 0x12C15800, and 0x14C1C000.
+    PCIe host controller, vendor control and status registers.
   items:
     - name: DEVICE_VENDOR_ID
-      byte_offset: 0x000
-      access: Read
-      fieldset: DEVICE_VENDOR_ID
-    - name: COMMAND_STATUS
-      byte_offset: 0x004
-      fieldset: COMMAND_STATUS
-    - name: CLASS_REVISION
-      byte_offset: 0x008
-      access: Read
-      fieldset: CLASS_REVISION
-    - name: HEADER
-      byte_offset: 0x00c
-    - name: BAR
-      byte_offset: 0x010
-      array:
-        len: 2
-        stride: 4
-    - name: BUS_NUMBER
-      byte_offset: 0x018
-      fieldset: BUS_NUMBER
-    - name: IO_MEM_LIMIT_BASE
-      byte_offset: 0x01c
-    - name: PREFETCH_LIMIT_BASE
-      byte_offset: 0x020
-    - name: PREFETCH_BASE_UPPER
-      byte_offset: 0x024
-    - name: PREFETCH_LIMIT_UPPER
-      byte_offset: 0x028
-    - name: IO_LIMIT_BASE_UPPER
-      byte_offset: 0x02c
-    - name: EXPANSION_ROM_BAR
-      byte_offset: 0x030
-    - name: CAP_PTR
-      byte_offset: 0x034
-      access: Read
-    - name: BRIDGE_CONTROL
-      byte_offset: 0x03c
-      fieldset: BRIDGE_CONTROL
-    - name: PCIE_CAP
-      description: PCI Express capability structure at 0x080..0x0bb.
-      byte_offset: 0x080
-      array:
-        len: 15
-        stride: 4
-    - name: PM_CAP
-      description: Power Management capability structure.
-      byte_offset: 0x0f8
-      array:
-        len: 2
-        stride: 4
-    - name: VENDOR_SPECIFIC_EXT_CAP
-      byte_offset: 0x100
-      array:
-        len: 2
-        stride: 4
-    - name: LTR_CAP
-      description: Latency Tolerance Reporting capability.
-      byte_offset: 0x108
-      array:
-        len: 2
-        stride: 4
-    - name: L1_PM_SUBSTATES_CAP
-      byte_offset: 0x110
-      array:
-        len: 4
-        stride: 4
-    - name: ARI_CAP
-      description: Alternate Routing ID Interpretation capability.
-      byte_offset: 0x128
-      array:
-        len: 2
-        stride: 4
-    - name: DATA_LINK_FEATURE_CAP
-      byte_offset: 0x1e0
-      array:
-        len: 3
-        stride: 4
-    - name: AER_CAP
-      description: Advanced Error Reporting capability.
-      byte_offset: 0x200
-      array:
-        len: 18
-        stride: 4
-    - name: SECONDARY_PCIE_CAP
-      byte_offset: 0x300
-      array:
-        len: 11
-        stride: 4
-    - name: PHY_16GT_CAP
-      description: Physical Layer 16GT/s extended capability.
-      byte_offset: 0x340
-      array:
-        len: 12
-        stride: 4
-    - name: LANE_MARGINING_CAP
-      description: Lane Margining at the Receiver extended capability.
-      byte_offset: 0x378
-      array:
-        len: 18
-        stride: 4
-    - name: DEVICE_SERIAL_NUMBER_CAP
-      byte_offset: 0x440
-      array:
-        len: 3
-        stride: 4
+      description: >
+        Device and vendor ID that the controller reports. Reset 0x11501A03.
+      byte_offset: 0x0
+      fieldset: PLDA_DEVICE_VENDOR_ID
 
-fieldset/DEVICE_VENDOR_ID:
+    - name: CLASS_REVISION
+      description: >
+        Class code and revision that the controller reports. Reset 0x06040011.
+      byte_offset: 0x4
+      fieldset: PLDA_CLASS_REVISION
+
+    - name: MISC_CTRL_38
+      description: >
+        Capability switches. Reset 0xAC00.
+      byte_offset: 0x38
+      fieldset: PLDA_MISC_CTRL_38
+
+    - name: MISC_CTRL_3C
+      description: >
+        Switches for hot plug related capability registers. Reset 0.
+      byte_offset: 0x3c
+      fieldset: PLDA_MISC_CTRL_3C
+
+    - name: MISC_CTRL_44
+      description: >
+        Link capability switches. Reset 0xA3402800.
+      byte_offset: 0x44
+      fieldset: PLDA_MISC_CTRL_44
+
+    - name: MISC_CTRL_48
+      description: >
+        ECRC capability switches. Reset 0x00082001.
+      byte_offset: 0x48
+      fieldset: PLDA_MISC_CTRL_48
+
+    - name: MISC_CTRL_58
+      description: >
+        Switches for scaled flow control and data link feature. Reset
+        0x01800001.
+      byte_offset: 0x58
+      fieldset: PLDA_MISC_CTRL_58
+
+    - name: MISC_CTRL_5C
+      description: >
+        Port role. Reset 0.
+      byte_offset: 0x5c
+      fieldset: PLDA_MISC_CTRL_5C
+
+    - name: MISC_CTRL_60
+      description: >
+        Port type and supported link speeds. Reset 0x00801E54.
+      byte_offset: 0x60
+      fieldset: PLDA_MISC_CTRL_60
+
+    - name: POSTED_CREDITS
+      description: >
+        Flow control credits advertised for posted requests. Reset 0x00100192.
+      byte_offset: 0x70
+      fieldset: PLDA_POSTED_CREDITS
+
+    - name: NONPOSTED_CREDITS
+      description: >
+        Flow control credits advertised for non-posted requests. Reset
+        0x00080008.
+      byte_offset: 0x74
+      fieldset: PLDA_NONPOSTED_CREDITS
+
+    - name: COMPLETION_CREDITS
+      description: >
+        Flow control credits advertised for completions. Reset 0x00080048.
+      byte_offset: 0x78
+      fieldset: PLDA_COMPLETION_CREDITS
+
+    - name: GEN3_EQ_PRESET_EN
+      description: >
+        Gen 3 equalization presets that may be used. Reset 0x12600000.
+      byte_offset: 0xb0
+      fieldset: PLDA_GEN3_EQ_PRESET_EN
+
+    - name: GEN4_EQ_PRESET_EN
+      description: >
+        Gen 4 equalization presets that may be used. Reset 0x00012600.
+      byte_offset: 0xb4
+      fieldset: PLDA_GEN4_EQ_PRESET_EN
+
+    - name: MISC_STATUS_1FC
+      description: >
+        ECRC option, receive side. Reset 0x40800020.
+      byte_offset: 0x1fc
+      fieldset: PLDA_MISC_STATUS_1FC
+
+    - name: MISC_STATUS_258
+      description: >
+        ECRC option, transmit side. Reset 0.
+      byte_offset: 0x258
+      fieldset: PLDA_MISC_STATUS_258
+
+    - name: GEN2_PHY_CTRL
+      description: >
+        Gen2 controller PHY switch. Reset 0.
+      byte_offset: 0x268
+      fieldset: PLDA_GEN2_PHY_CTRL
+
+    - name: RESET_CTRL
+      description: >
+        Which events reset the devices behind the bridge. Reset 0.
+      byte_offset: 0x278
+      fieldset: PLDA_RESET_CTRL
+
+    - name: GEN4_PHY_CTRL
+      description: >
+        Gen4 controller PHY switch. Reset 0.
+      byte_offset: 0x280
+      fieldset: PLDA_GEN4_PHY_CTRL
+
+    - name: CAP_TYPE
+      description: >
+        Controller type. Undefined after reset.
+      byte_offset: 0x300
+      access: Read
+      fieldset: PLDA_CAP_TYPE
+
+    - name: GEN2_PERST
+      description: >
+        PERST# state of the Gen2 controller. Undefined after reset.
+      byte_offset: 0x304
+      access: Read
+      fieldset: PLDA_GEN2_PERST
+
+    - name: GEN2_LINK_STATUS
+      description: >
+        Link state of the Gen2 controller. Undefined after reset.
+      byte_offset: 0x344
+      access: Read
+      fieldset: PLDA_GEN2_LINK_STATUS
+
+    - name: GEN4_LINK_STATUS
+      description: >
+        Link state of the Gen4 controller. Undefined after reset.
+      byte_offset: 0x358
+      access: Read
+      fieldset: PLDA_GEN4_LINK_STATUS
+
+    - name: GEN2_LINK_SPEED
+      description: >
+        Link speed of the Gen2 controller. Undefined after reset.
+      byte_offset: 0x39c
+      access: Read
+      fieldset: PLDA_GEN2_LINK_SPEED
+
+    - name: GEN4_LINK_STATUS_2
+      description: >
+        PERST# and link speed of the Gen4 controller. Undefined after reset.
+      byte_offset: 0x3b4
+      access: Read
+      fieldset: PLDA_GEN4_LINK_STATUS_2
+
+fieldset/PLDA_DEVICE_VENDOR_ID:
+  description: >
+    Device and vendor ID that the controller reports.
   fields:
     - name: VENDOR_ID
+      description: >
+        Bits [15:0]: Vendor ID.
       bit_offset: 0
       bit_size: 16
     - name: DEVICE_ID
+      description: >
+        Bits [31:16]: Device ID.
       bit_offset: 16
       bit_size: 16
 
-fieldset/COMMAND_STATUS:
+fieldset/PLDA_CLASS_REVISION:
+  description: >
+    Class code and revision that the controller reports.
   fields:
-    - name: IO_SPACE_EN
-      bit_offset: 0
-      bit_size: 1
-    - name: MEM_SPACE_EN
-      bit_offset: 1
-      bit_size: 1
-    - name: BUS_MASTER_EN
-      bit_offset: 2
-      bit_size: 1
-    - name: PARITY_ERR_RESP_EN
-      bit_offset: 6
-      bit_size: 1
-    - name: SERR_EN
-      bit_offset: 8
-      bit_size: 1
-    - name: INT_DISABLE
-      bit_offset: 10
-      bit_size: 1
-    - name: STATUS
-      bit_offset: 16
-      bit_size: 16
-
-fieldset/CLASS_REVISION:
-  fields:
-    - name: REVISION_ID
+    - name: REVISION
+      description: >
+        Bits [7:0]: Revision ID.
       bit_offset: 0
       bit_size: 8
     - name: CLASS_CODE
+      description: >
+        Bits [31:8]: Class code (0x060400 is a PCI to PCI bridge).
       bit_offset: 8
       bit_size: 24
 
-fieldset/BUS_NUMBER:
+fieldset/PLDA_MISC_CTRL_38:
+  description: >
+    Capability switches.
   fields:
-    - name: PRIMARY
-      bit_offset: 0
-      bit_size: 8
-    - name: SECONDARY
-      bit_offset: 8
-      bit_size: 8
-    - name: SUBORDINATE
-      bit_offset: 16
-      bit_size: 8
+    - name: DLL_ACTIVE_REPORTING
+      description: >
+        Bit [20]: Link capabilities report that data link layer link active
+        reporting is supported.
+      bit_offset: 20
+      bit_size: 1
 
-fieldset/BRIDGE_CONTROL:
+fieldset/PLDA_MISC_CTRL_3C:
+  description: >
+    Switches for hot plug related capability registers.
   fields:
-    - name: INT_LINE
+    - name: ATTN_BUTTON
+      description: >
+        Bit [0]: Make the attention button present bit accessible.
       bit_offset: 0
-      bit_size: 8
-    - name: INT_PIN
-      bit_offset: 8
-      bit_size: 8
-    - name: BRIDGE_CONTROL
-      bit_offset: 16
+      bit_size: 1
+    - name: HOTPLUG_SURPRISE
+      description: >
+        Bit [5]: Make the hot plug surprise bit accessible.
+      bit_offset: 5
+      bit_size: 1
+    - name: HOTPLUG_CAPABLE
+      description: >
+        Bit [6]: Make the hot plug capable bit accessible.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/PLDA_MISC_CTRL_44:
+  description: >
+    Link capability switches.
+  fields:
+    - name: DEEMPH_3_5DB
+      description: >
+        Bit [14]: Allow selecting 3.5 dB de-emphasis.
+      bit_offset: 14
+      bit_size: 1
+
+fieldset/PLDA_MISC_CTRL_48:
+  description: >
+    ECRC capability switches.
+  fields:
+    - name: ECRC_CHECK_CAP
+      description: >
+        Bit [1]: ECRC checking is supported.
+      bit_offset: 1
+      bit_size: 1
+    - name: ECRC_GEN_CAP
+      description: >
+        Bit [2]: ECRC generation is supported.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/PLDA_MISC_CTRL_58:
+  description: >
+    Switches for scaled flow control and data link feature.
+  fields:
+    - name: SCALED_FC
+      description: >
+        Bit [0]: Scaled flow control is supported locally.
+      bit_offset: 0
+      bit_size: 1
+    - name: DLF_EXCHANGE_EN
+      description: >
+        Bit [23]: Enable the data link feature exchange.
+      bit_offset: 23
+      bit_size: 1
+    - name: DLF_EXT_CAP
+      description: >
+        Bit [24]: The data link feature extended capability exists.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/PLDA_MISC_CTRL_5C:
+  description: >
+    Port role.
+  fields:
+    - name: RC_DEVICE_TYPE
+      description: >
+        Bit [30]: Device type is root complex.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/PLDA_MISC_CTRL_60:
+  description: >
+    Port type and supported link speeds.
+  fields:
+    - name: PORT_TYPE
+      description: >
+        Bits [7:4]: Port type.
+      bit_offset: 4
+      bit_size: 4
+      enum: PEHR_PORT_TYPE
+    - name: GEN2_CAP
+      description: >
+        Bit [10]: Gen 2 speed is supported.
+      bit_offset: 10
+      bit_size: 1
+    - name: GEN3_CAP
+      description: >
+        Bit [11]: Gen 3 speed is supported.
+      bit_offset: 11
+      bit_size: 1
+    - name: GEN4_CAP
+      description: >
+        Bit [12]: Gen 4 speed is supported.
+      bit_offset: 12
+      bit_size: 1
+    - name: EQ_PHASE23_EN
+      description: >
+        Bit [23]: Run equalization phases 2 and 3 (root port only).
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/PLDA_POSTED_CREDITS:
+  description: >
+    Flow control credits advertised for posted requests.
+  fields:
+    - name: DATA
+      description: >
+        Bits [15:0]: Data credits.
+      bit_offset: 0
       bit_size: 16
+    - name: HEADER
+      description: >
+        Bits [27:16]: Header credits.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/PLDA_NONPOSTED_CREDITS:
+  description: >
+    Flow control credits advertised for non-posted requests.
+  fields:
+    - name: DATA
+      description: >
+        Bits [15:0]: Data credits.
+      bit_offset: 0
+      bit_size: 16
+    - name: HEADER
+      description: >
+        Bits [27:16]: Header credits.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/PLDA_COMPLETION_CREDITS:
+  description: >
+    Flow control credits advertised for completions.
+  fields:
+    - name: DATA
+      description: >
+        Bits [15:0]: Data credits.
+      bit_offset: 0
+      bit_size: 16
+    - name: HEADER
+      description: >
+        Bits [27:16]: Header credits.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/PLDA_GEN3_EQ_PRESET_EN:
+  description: >
+    Gen 3 equalization presets that may be used.
+  fields:
+    - name: PRESET0
+      description: >
+        Bit [16]: Enable preset 0.
+      bit_offset: 16
+      bit_size: 1
+    - name: PRESET1
+      description: >
+        Bit [17]: Enable preset 1.
+      bit_offset: 17
+      bit_size: 1
+    - name: PRESET2
+      description: >
+        Bit [18]: Enable preset 2.
+      bit_offset: 18
+      bit_size: 1
+    - name: PRESET3
+      description: >
+        Bit [19]: Enable preset 3.
+      bit_offset: 19
+      bit_size: 1
+    - name: PRESET4
+      description: >
+        Bit [20]: Enable preset 4.
+      bit_offset: 20
+      bit_size: 1
+    - name: PRESET5
+      description: >
+        Bit [21]: Enable preset 5.
+      bit_offset: 21
+      bit_size: 1
+    - name: PRESET6
+      description: >
+        Bit [22]: Enable preset 6.
+      bit_offset: 22
+      bit_size: 1
+    - name: PRESET7
+      description: >
+        Bit [23]: Enable preset 7.
+      bit_offset: 23
+      bit_size: 1
+    - name: PRESET8
+      description: >
+        Bit [24]: Enable preset 8.
+      bit_offset: 24
+      bit_size: 1
+    - name: PRESET9
+      description: >
+        Bit [25]: Enable preset 9.
+      bit_offset: 25
+      bit_size: 1
+    - name: PRESET10
+      description: >
+        Bit [26]: Enable preset 10.
+      bit_offset: 26
+      bit_size: 1
+
+fieldset/PLDA_GEN4_EQ_PRESET_EN:
+  description: >
+    Gen 4 equalization presets that may be used.
+  fields:
+    - name: PRESET0
+      description: >
+        Bit [4]: Enable preset 0.
+      bit_offset: 4
+      bit_size: 1
+    - name: PRESET1
+      description: >
+        Bit [5]: Enable preset 1.
+      bit_offset: 5
+      bit_size: 1
+    - name: PRESET2
+      description: >
+        Bit [6]: Enable preset 2.
+      bit_offset: 6
+      bit_size: 1
+    - name: PRESET3
+      description: >
+        Bit [7]: Enable preset 3.
+      bit_offset: 7
+      bit_size: 1
+    - name: PRESET4
+      description: >
+        Bit [8]: Enable preset 4.
+      bit_offset: 8
+      bit_size: 1
+    - name: PRESET5
+      description: >
+        Bit [9]: Enable preset 5.
+      bit_offset: 9
+      bit_size: 1
+    - name: PRESET6
+      description: >
+        Bit [10]: Enable preset 6.
+      bit_offset: 10
+      bit_size: 1
+    - name: PRESET7
+      description: >
+        Bit [11]: Enable preset 7.
+      bit_offset: 11
+      bit_size: 1
+    - name: PRESET8
+      description: >
+        Bit [12]: Enable preset 8.
+      bit_offset: 12
+      bit_size: 1
+    - name: PRESET9
+      description: >
+        Bit [13]: Enable preset 9.
+      bit_offset: 13
+      bit_size: 1
+    - name: PRESET10
+      description: >
+        Bit [14]: Enable preset 10.
+      bit_offset: 14
+      bit_size: 1
+
+fieldset/PLDA_MISC_STATUS_1FC:
+  description: >
+    ECRC option, receive side.
+  fields:
+    - name: ECRC_RX
+      description: >
+        Bit [29]: Check ECRC of received packets for PCI devices.
+      bit_offset: 29
+      bit_size: 1
+
+fieldset/PLDA_MISC_STATUS_258:
+  description: >
+    ECRC option, transmit side.
+  fields:
+    - name: ECRC_TX
+      description: >
+        Bit [10]: Generate ECRC for transmitted packets for PCI devices.
+      bit_offset: 10
+      bit_size: 1
+
+fieldset/PLDA_GEN2_PHY_CTRL:
+  description: >
+    Gen2 controller PHY switch.
+  fields:
+    - name: PHY_DISABLE
+      description: >
+        Bit [15]: Turn the Gen2 PHY off.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PLDA_RESET_CTRL:
+  description: >
+    Which events reset the devices behind the bridge.
+  fields:
+    - name: NO_RST_L2
+      description: >
+        Bit [23]: 0 = entering L2 resets them, 1 = it does not.
+      bit_offset: 23
+      bit_size: 1
+    - name: NO_RST_HOT_RESET
+      description: >
+        Bit [24]: 0 = a hot reset event resets them, 1 = it does not.
+      bit_offset: 24
+      bit_size: 1
+    - name: NO_RST_LINK_DOWN
+      description: >
+        Bit [25]: 0 = a link down event resets them, 1 = it does not.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/PLDA_GEN4_PHY_CTRL:
+  description: >
+    Gen4 controller PHY switch.
+  fields:
+    - name: PHY_DISABLE
+      description: >
+        Bit [15]: Turn the Gen4 PHY off.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PLDA_CAP_TYPE:
+  description: >
+    Controller type.
+  fields:
+    - name: GEN2
+      description: >
+        Bit [0]: 0 = Gen4 capable controller, 1 = Gen2 capable controller.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/PLDA_GEN2_PERST:
+  description: >
+    PERST# state of the Gen2 controller.
+  fields:
+    - name: PERST
+      description: >
+        Bit [15]: State of PERST#.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PLDA_GEN2_LINK_STATUS:
+  description: >
+    Link state of the Gen2 controller.
+  fields:
+    - name: DL_UP
+      description: >
+        Bit [18]: Data link layer is up.
+      bit_offset: 18
+      bit_size: 1
+
+fieldset/PLDA_GEN4_LINK_STATUS:
+  description: >
+    Link state of the Gen4 controller.
+  fields:
+    - name: DL_UP
+      description: >
+        Bit [8]: Data link layer is up.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/PLDA_GEN2_LINK_SPEED:
+  description: >
+    Link speed of the Gen2 controller.
+  fields:
+    - name: SPEED
+      description: >
+        Bits [28:26]: Current link speed.
+      bit_offset: 26
+      bit_size: 3
+      enum: PEHR_GEN2_SPEED
+
+fieldset/PLDA_GEN4_LINK_STATUS_2:
+  description: >
+    PERST# and link speed of the Gen4 controller.
+  fields:
+    - name: SPEED
+      description: >
+        Bits [4:2]: Current link speed.
+      bit_offset: 2
+      bit_size: 3
+      enum: PEHR_GEN4_SPEED
+    - name: PERST
+      description: >
+        Bit [23]: State of PERST#.
+      bit_offset: 23
+      bit_size: 1
+
+enum/PEHR_PORT_TYPE:
+  description: >
+    Port type.
+  bit_size: 4
+  variants:
+    - name: ENDPOINT
+      description: >
+        End point.
+      value: 0
+    - name: ROOT_PORT
+      description: >
+        Root port.
+      value: 4
+    - name: BRIDGE
+      description: >
+        Bridge.
+      value: 5
+
+enum/PEHR_GEN2_SPEED:
+  description: >
+    Link speed of the Gen2 controller.
+  bit_size: 3
+  variants:
+    - name: GEN1
+      description: >
+        Gen 1.
+      value: 0
+    - name: GEN2
+      description: >
+        Gen 2.
+      value: 1
+
+enum/PEHR_GEN4_SPEED:
+  description: >
+    Link speed of the Gen4 controller.
+  bit_size: 3
+  variants:
+    - name: GEN1
+      description: >
+        Gen 1.
+      value: 0
+    - name: GEN2
+      description: >
+        Gen 2.
+      value: 1
+    - name: GEN3
+      description: >
+        Gen 3.
+      value: 2
+    - name: GEN4
+      description: >
+        Gen 4.
+      value: 3
