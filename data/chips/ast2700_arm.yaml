@@ -579,6 +579,16 @@ peripherals:
     address: 0x120D1000
     description: "2D engine 1"
 
+  - name:    EHCIA_PCI
+    block:   ehci_pci_ast2700_v1::EHCI_PCI
+    address: 0x12061800
+    description: "USB 2.0 host controller of port A that the host sees on PCIe"
+
+  - name:    EHCIB_PCI
+    block:   ehci_pci_ast2700_v1::EHCI_PCI
+    address: 0x12063800
+    description: "USB 2.0 host controller of port B that the host sees on PCIe"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
