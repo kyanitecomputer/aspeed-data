@@ -65,4 +65,6 @@ const (
 	PWMBase = 0x1e610000
 	// USB 2.0 virtual hub
 	USBHUBBase = 0x1e6a0000
+	// USB 2.0 device controller
+	USBDEVBase = 0x1e6a2000
 )
