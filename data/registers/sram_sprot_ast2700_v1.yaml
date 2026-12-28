@@ -1,0 +1,171 @@
+# AST2700 SRAM storage protection unit (the ECC SRAM at 0x12C0_E100 and the global SRAM at 0x14C0_A300). Up to 16 address regions can be protected:
+# a region is only open for the masters of the groups that have access enabled. There are 8 groups, each named by one master ID (the ID of a
+# secure master has bit 7 set). Set up order: read UNIT, fill the group registers, fill CTL and ADR of each region, then lock with WLOCK.
+
+block/SRAM_SPROT:
+  description: >
+    Access filter of a memory by master and address region.
+  items:
+    - name: CFG
+      description: >
+        Unit of the address fields. Reset 0x2.
+      byte_offset: 0x0
+      access: Read
+      fieldset: SRAM_SPROT_CFG
+
+    - name: WLOCK
+      description: >
+        Write-once locks. A bit can be set to 1 but not cleared until the next
+        power reset. Reset 0.
+      byte_offset: 0xc
+      fieldset: SRAM_SPROT_WLOCK
+
+    - name: SIDG0
+      description: >
+        Master IDs of groups 0 to 3. Read-only after LOCK_GROUP is set. Reset
+        0.
+      byte_offset: 0x10
+      fieldset: SRAM_SPROT_SIDG0
+
+    - name: SIDG1
+      description: >
+        Master IDs of groups 4 to 7. Read-only after LOCK_GROUP is set. Reset
+        0.
+      byte_offset: 0x14
+      fieldset: SRAM_SPROT_SIDG1
+
+    - name: CTL
+      description: >
+        Access rights of one region. Bit n of each field belongs to master
+        group n. Read-only after LOCK_REGION is set. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x80
+      fieldset: SRAM_SPROT_CTL
+
+    - name: ADR
+      description: >
+        Start and size of one region, in units set by CFG.UNIT. The region is
+        active when SIZE is not 0. Read-only after LOCK_REGION is set. Reset
+        0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0xc0
+      fieldset: SRAM_SPROT_ADR
+
+fieldset/SRAM_SPROT_CFG:
+  description: >
+    Unit of the address fields.
+  fields:
+    - name: UNIT
+      description: >
+        Bits [7:0] (read-only): Address fields count in units of 2 to the
+        power of this value, in bytes.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/SRAM_SPROT_WLOCK:
+  description: >
+    Write-once locks. A bit can be set to 1 but not cleared until the next
+    power reset.
+  fields:
+    - name: LOCK_GROUP
+      description: >
+        Bit [0]: Lock the master group registers (SIDG0 and SIDG1).
+      bit_offset: 0
+      bit_size: 1
+    - name: LOCK_REGION
+      description: >
+        Bit [1]: Lock the region registers (CTL and ADR).
+      bit_offset: 1
+      bit_size: 1
+    - name: LOCK_SPARE
+      description: >
+        Bits [3:2]: Further lock bits without a known effect.
+      bit_offset: 2
+      bit_size: 2
+
+fieldset/SRAM_SPROT_SIDG0:
+  description: >
+    Master IDs of groups 0 to 3. Read-only after LOCK_GROUP is set.
+  fields:
+    - name: SID00
+      description: >
+        Bits [7:0]: Master ID of group 0.
+      bit_offset: 0
+      bit_size: 8
+    - name: SID01
+      description: >
+        Bits [15:8]: Master ID of group 1.
+      bit_offset: 8
+      bit_size: 8
+    - name: SID02
+      description: >
+        Bits [23:16]: Master ID of group 2.
+      bit_offset: 16
+      bit_size: 8
+    - name: SID03
+      description: >
+        Bits [31:24]: Master ID of group 3.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SRAM_SPROT_SIDG1:
+  description: >
+    Master IDs of groups 4 to 7. Read-only after LOCK_GROUP is set.
+  fields:
+    - name: SID04
+      description: >
+        Bits [7:0]: Master ID of group 4.
+      bit_offset: 0
+      bit_size: 8
+    - name: SID05
+      description: >
+        Bits [15:8]: Master ID of group 5.
+      bit_offset: 8
+      bit_size: 8
+    - name: SID06
+      description: >
+        Bits [23:16]: Master ID of group 6.
+      bit_offset: 16
+      bit_size: 8
+    - name: SID07
+      description: >
+        Bits [31:24]: Master ID of group 7. Masters that are in no group count
+        as group 7.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SRAM_SPROT_CTL:
+  description: >
+    Access rights of one region. Bit n of each field belongs to master group
+    n. Read-only after LOCK_REGION is set.
+  fields:
+    - name: WRITE_EN
+      description: >
+        Bits [7:0]: Groups that may write the region.
+      bit_offset: 0
+      bit_size: 8
+    - name: READ_EN
+      description: >
+        Bits [15:8]: Groups that may read the region.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SRAM_SPROT_ADR:
+  description: >
+    Start and size of one region, in units set by CFG.UNIT. The region is
+    active when SIZE is not 0. Read-only after LOCK_REGION is set.
+  fields:
+    - name: START
+      description: >
+        Bits [15:0]: Start address of the region.
+      bit_offset: 0
+      bit_size: 16
+    - name: SIZE
+      description: >
+        Bits [31:16]: Size of the region.
+      bit_offset: 16
+      bit_size: 16

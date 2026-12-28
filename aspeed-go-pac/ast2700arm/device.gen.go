@@ -165,6 +165,10 @@ const (
 	SmmcBase = 0x12c0e000
 	// Controller of the global SRAM
 	GsramBase = 0x14c0a000
+	// Access filter of the SRAM of the CPU die
+	SmmcProtBase = 0x12c0e100
+	// Access filter of the global SRAM
+	GsramProtBase = 0x14c0a300
 )
 
 // Interrupt numbers.

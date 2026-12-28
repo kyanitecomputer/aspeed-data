@@ -419,6 +419,16 @@ peripherals:
     address: 0x14C0A000
     description: "Controller of the global SRAM"
 
+  - name:    SMMC_PROT
+    block:   sram_sprot_ast2700_v1::SRAM_SPROT
+    address: 0x12C0E100
+    description: "Access filter of the SRAM of the CPU die"
+
+  - name:    GSRAM_PROT
+    block:   sram_sprot_ast2700_v1::SRAM_SPROT
+    address: 0x14C0A300
+    description: "Access filter of the global SRAM"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

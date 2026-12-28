@@ -511,6 +511,10 @@ pub const GFX: gfx_ast2700_v1::GFX = unsafe {
 pub const SMMC: smmc_ast2700_v1::SMMC = unsafe {
     smmc_ast2700_v1::SMMC::from_ptr(0x12c0_e000usize as _)
 };
+///Access filter of the SRAM of the CPU die
+pub const SMMC_PROT: sram_sprot_ast2700_v1::SRAM_SPROT = unsafe {
+    sram_sprot_ast2700_v1::SRAM_SPROT::from_ptr(0x12c0_e100usize as _)
+};
 ///Mailbox of the CPU die
 pub const IPC0: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x12c1_c000usize as _)
@@ -666,6 +670,10 @@ pub const JTAG1: jtag_ast2700_v1::JTAG = unsafe {
 ///Controller of the global SRAM
 pub const GSRAM: gsram_ast2700_v1::GSRAM = unsafe {
     gsram_ast2700_v1::GSRAM::from_ptr(0x14c0_a000usize as _)
+};
+///Access filter of the global SRAM
+pub const GSRAM_PROT: sram_sprot_ast2700_v1::SRAM_SPROT = unsafe {
+    sram_sprot_ast2700_v1::SRAM_SPROT::from_ptr(0x14c0_a300usize as _)
 };
 ///Interrupt controller of the I/O die
 pub const INTC1: intcg_ast2700_v1::INTC1G = unsafe {
@@ -130077,6 +130085,453 @@ pub mod sprot_ast2700_v1 {
         #[inline(always)]
         fn from(val: SPROT_MASTER_ID) -> u8 {
             SPROT_MASTER_ID::to_bits(val)
+        }
+    }
+}
+pub mod sram_sprot_ast2700_v1 {
+    ///Access filter of a memory by master and address region.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SRAM_SPROT {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SRAM_SPROT {}
+    unsafe impl Sync for SRAM_SPROT {}
+    impl SRAM_SPROT {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Unit of the address fields. Reset 0x2.
+        #[inline(always)]
+        pub const fn CFG(self) -> crate::common::Reg<SRAM_SPROT_CFG, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Write-once locks. A bit can be set to 1 but not cleared until the next power reset. Reset 0.
+        #[inline(always)]
+        pub const fn WLOCK(
+            self,
+        ) -> crate::common::Reg<SRAM_SPROT_WLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Master IDs of groups 0 to 3. Read-only after LOCK_GROUP is set. Reset 0.
+        #[inline(always)]
+        pub const fn SIDG0(
+            self,
+        ) -> crate::common::Reg<SRAM_SPROT_SIDG0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Master IDs of groups 4 to 7. Read-only after LOCK_GROUP is set. Reset 0.
+        #[inline(always)]
+        pub const fn SIDG1(
+            self,
+        ) -> crate::common::Reg<SRAM_SPROT_SIDG1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Access rights of one region. Bit n of each field belongs to master group n. Read-only after LOCK_REGION is set. Reset 0.
+        #[inline(always)]
+        pub const fn CTL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SRAM_SPROT_CTL, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Start and size of one region, in units set by CFG.UNIT. The region is active when SIZE is not 0. Read-only after LOCK_REGION is set. Reset 0.
+        #[inline(always)]
+        pub const fn ADR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SRAM_SPROT_ADR, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xc0usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Start and size of one region, in units set by CFG.UNIT. The region is active when SIZE is not 0. Read-only after LOCK_REGION is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SRAM_SPROT_ADR(pub u32);
+    impl SRAM_SPROT_ADR {
+        ///Bits \[15:0\]: Start address of the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Start address of the region.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Size of the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Size of the region.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SRAM_SPROT_ADR {
+        #[inline(always)]
+        fn default() -> SRAM_SPROT_ADR {
+            SRAM_SPROT_ADR(0)
+        }
+    }
+    impl core::fmt::Debug for SRAM_SPROT_ADR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SRAM_SPROT_ADR")
+                .field("START", &self.START())
+                .field("SIZE", &self.SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SRAM_SPROT_ADR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SRAM_SPROT_ADR {{ START: {=u16:?}, SIZE: {=u16:?} }}", self.START(),
+                self.SIZE()
+            )
+        }
+    }
+    ///Unit of the address fields.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SRAM_SPROT_CFG(pub u32);
+    impl SRAM_SPROT_CFG {
+        ///Bits \[7:0\] (read-only): Address fields count in units of 2 to the power of this value, in bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UNIT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Address fields count in units of 2 to the power of this value, in bytes.
+        #[inline(always)]
+        pub const fn set_UNIT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for SRAM_SPROT_CFG {
+        #[inline(always)]
+        fn default() -> SRAM_SPROT_CFG {
+            SRAM_SPROT_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for SRAM_SPROT_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SRAM_SPROT_CFG").field("UNIT", &self.UNIT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SRAM_SPROT_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SRAM_SPROT_CFG {{ UNIT: {=u8:?} }}", self.UNIT())
+        }
+    }
+    ///Access rights of one region. Bit n of each field belongs to master group n. Read-only after LOCK_REGION is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SRAM_SPROT_CTL(pub u32);
+    impl SRAM_SPROT_CTL {
+        ///Bits \[7:0\]: Groups that may write the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Groups that may write the region.
+        #[inline(always)]
+        pub const fn set_WRITE_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Groups that may read the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_EN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Groups that may read the region.
+        #[inline(always)]
+        pub const fn set_READ_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SRAM_SPROT_CTL {
+        #[inline(always)]
+        fn default() -> SRAM_SPROT_CTL {
+            SRAM_SPROT_CTL(0)
+        }
+    }
+    impl core::fmt::Debug for SRAM_SPROT_CTL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SRAM_SPROT_CTL")
+                .field("WRITE_EN", &self.WRITE_EN())
+                .field("READ_EN", &self.READ_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SRAM_SPROT_CTL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SRAM_SPROT_CTL {{ WRITE_EN: {=u8:?}, READ_EN: {=u8:?} }}", self
+                .WRITE_EN(), self.READ_EN()
+            )
+        }
+    }
+    ///Master IDs of groups 0 to 3. Read-only after LOCK_GROUP is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SRAM_SPROT_SIDG0(pub u32);
+    impl SRAM_SPROT_SIDG0 {
+        ///Bits \[7:0\]: Master ID of group 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SID00(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Master ID of group 0.
+        #[inline(always)]
+        pub const fn set_SID00(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Master ID of group 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SID01(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Master ID of group 1.
+        #[inline(always)]
+        pub const fn set_SID01(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Master ID of group 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SID02(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Master ID of group 2.
+        #[inline(always)]
+        pub const fn set_SID02(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Master ID of group 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SID03(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Master ID of group 3.
+        #[inline(always)]
+        pub const fn set_SID03(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SRAM_SPROT_SIDG0 {
+        #[inline(always)]
+        fn default() -> SRAM_SPROT_SIDG0 {
+            SRAM_SPROT_SIDG0(0)
+        }
+    }
+    impl core::fmt::Debug for SRAM_SPROT_SIDG0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SRAM_SPROT_SIDG0")
+                .field("SID00", &self.SID00())
+                .field("SID01", &self.SID01())
+                .field("SID02", &self.SID02())
+                .field("SID03", &self.SID03())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SRAM_SPROT_SIDG0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SRAM_SPROT_SIDG0 {{ SID00: {=u8:?}, SID01: {=u8:?}, SID02: {=u8:?}, SID03: {=u8:?} }}",
+                self.SID00(), self.SID01(), self.SID02(), self.SID03()
+            )
+        }
+    }
+    ///Master IDs of groups 4 to 7. Read-only after LOCK_GROUP is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SRAM_SPROT_SIDG1(pub u32);
+    impl SRAM_SPROT_SIDG1 {
+        ///Bits \[7:0\]: Master ID of group 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SID04(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Master ID of group 4.
+        #[inline(always)]
+        pub const fn set_SID04(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Master ID of group 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SID05(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Master ID of group 5.
+        #[inline(always)]
+        pub const fn set_SID05(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Master ID of group 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SID06(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Master ID of group 6.
+        #[inline(always)]
+        pub const fn set_SID06(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Master ID of group 7. Masters that are in no group count as group 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SID07(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Master ID of group 7. Masters that are in no group count as group 7.
+        #[inline(always)]
+        pub const fn set_SID07(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SRAM_SPROT_SIDG1 {
+        #[inline(always)]
+        fn default() -> SRAM_SPROT_SIDG1 {
+            SRAM_SPROT_SIDG1(0)
+        }
+    }
+    impl core::fmt::Debug for SRAM_SPROT_SIDG1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SRAM_SPROT_SIDG1")
+                .field("SID04", &self.SID04())
+                .field("SID05", &self.SID05())
+                .field("SID06", &self.SID06())
+                .field("SID07", &self.SID07())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SRAM_SPROT_SIDG1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SRAM_SPROT_SIDG1 {{ SID04: {=u8:?}, SID05: {=u8:?}, SID06: {=u8:?}, SID07: {=u8:?} }}",
+                self.SID04(), self.SID05(), self.SID06(), self.SID07()
+            )
+        }
+    }
+    ///Write-once locks. A bit can be set to 1 but not cleared until the next power reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SRAM_SPROT_WLOCK(pub u32);
+    impl SRAM_SPROT_WLOCK {
+        ///Bit \[0\]: Lock the master group registers (SIDG0 and SIDG1).
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_GROUP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Lock the master group registers (SIDG0 and SIDG1).
+        #[inline(always)]
+        pub const fn set_LOCK_GROUP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Lock the region registers (CTL and ADR).
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_REGION(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Lock the region registers (CTL and ADR).
+        #[inline(always)]
+        pub const fn set_LOCK_REGION(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Further lock bits without a known effect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SPARE(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Further lock bits without a known effect.
+        #[inline(always)]
+        pub const fn set_LOCK_SPARE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+    }
+    impl Default for SRAM_SPROT_WLOCK {
+        #[inline(always)]
+        fn default() -> SRAM_SPROT_WLOCK {
+            SRAM_SPROT_WLOCK(0)
+        }
+    }
+    impl core::fmt::Debug for SRAM_SPROT_WLOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SRAM_SPROT_WLOCK")
+                .field("LOCK_GROUP", &self.LOCK_GROUP())
+                .field("LOCK_REGION", &self.LOCK_REGION())
+                .field("LOCK_SPARE", &self.LOCK_SPARE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SRAM_SPROT_WLOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SRAM_SPROT_WLOCK {{ LOCK_GROUP: {=bool:?}, LOCK_REGION: {=bool:?}, LOCK_SPARE: {=u8:?} }}",
+                self.LOCK_GROUP(), self.LOCK_REGION(), self.LOCK_SPARE()
+            )
         }
     }
 }
