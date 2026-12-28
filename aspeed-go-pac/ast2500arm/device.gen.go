@@ -71,6 +71,8 @@ const (
 	PuartBase = 0x1e788000
 	// SD/SDIO host controller with two slots
 	SDHCIBase = 0x1e740000
+	// Parallel GPIO
+	GPIOBase = 0x1e780000
 )
 
 // Interrupt numbers.
