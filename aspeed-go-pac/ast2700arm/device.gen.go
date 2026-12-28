@@ -365,6 +365,8 @@ const (
 	I3C14Base = 0x14c2e000
 	// I3C controller 15
 	I3C15Base = 0x14c2f000
+	// PECI controller
+	PECIBase = 0x14c1f000
 )
 
 // Interrupt numbers.
