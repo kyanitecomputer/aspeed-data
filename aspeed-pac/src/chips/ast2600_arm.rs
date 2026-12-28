@@ -66,6 +66,10 @@ pub const USBHUB: usbhub_ast2600_v1::USBHUB = unsafe {
 pub const EHCI1: ehci_ast2600_v1::EHCI = unsafe {
     ehci_ast2600_v1::EHCI::from_ptr(0x1e6a_1000usize as _)
 };
+///USB 2.0 host controller that the host sees on PCIe
+pub const EHCI_PCI: ehci_pci_ast2600_v1::EHCI_PCI = unsafe {
+    ehci_pci_ast2600_v1::EHCI_PCI::from_ptr(0x1e6a_1800usize as _)
+};
 ///USB 2.0 device controller
 pub const USBDEV: usbdev_ast2600_v1::USBDEV = unsafe {
     usbdev_ast2600_v1::USBDEV::from_ptr(0x1e6a_2000usize as _)
@@ -15870,6 +15874,1581 @@ pub mod ehci_ast2600_v1 {
         #[inline(always)]
         fn from(val: EhciTxFifoThr) -> u8 {
             EhciTxFifoThr::to_bits(val)
+        }
+    }
+}
+pub mod ehci_pci_ast2600_v1 {
+    ///USB 2.0 host controller that the host sees as a PCIe device, its port goes to the virtual hub or to USB port A. Read access from the BMC, except FLADJ to REVISION.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for EHCI_PCI {}
+    unsafe impl Sync for EHCI_PCI {}
+    impl EHCI_PCI {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Capability registers: size of the capability area and interface version. Reset 0x01000020.
+        #[inline(always)]
+        pub const fn CAPLENGTH(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_CAPLENGTH, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Structural parameters. Reset 0x00000001.
+        #[inline(always)]
+        pub const fn HCSPARAMS(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_HCSPARAMS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Capability parameters. Reset 0x00006817.
+        #[inline(always)]
+        pub const fn HCCPARAMS(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_HCCPARAMS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Companion port routing, one nibble for each port, only used when PORT_ROUTING is 1. Reset 0.
+        #[inline(always)]
+        pub const fn PORTROUTE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<EHCI_PCI_VALUE32, crate::common::R> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0cusize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Command. Reset 0x00080002.
+        #[inline(always)]
+        pub const fn CMD(self) -> crate::common::Reg<EHCI_PCI_CMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Status. Clear a bit by writing 1. Reset 0x00001000.
+        #[inline(always)]
+        pub const fn STS(self) -> crate::common::Reg<EHCI_PCI_STS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Interrupt enable. Each bit enables the interrupt of the status bit of the same position in STS. Reset 0.
+        #[inline(always)]
+        pub const fn INTR(self) -> crate::common::Reg<EHCI_PCI_INTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Frame index, counts up every microframe. Reset 0.
+        #[inline(always)]
+        pub const fn FRINDEX(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_FRINDEX, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Base address of the periodic frame list. Undefined after reset.
+        #[inline(always)]
+        pub const fn PERIODICLISTBASE(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_PERIODICLISTBASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Address of the next queue head of the asynchronous schedule. Undefined after reset.
+        #[inline(always)]
+        pub const fn ASYNCLISTADDR(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_ASYNCLISTADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Port routing. Reset 0.
+        #[inline(always)]
+        pub const fn CONFIGFLAG(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_CONFIGFLAG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Port status and control. Reset 0x00003000.
+        #[inline(always)]
+        pub const fn PORTSC(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_PORTSC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Frame length adjustment. Reset 0x20.
+        #[inline(always)]
+        pub const fn FLADJ(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_FLADJ, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Fine tuning of the controller. Reset 0x00000A47.
+        #[inline(always)]
+        pub const fn TUNE(self) -> crate::common::Reg<EHCI_PCI_TUNE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Frame timing adjustment, all in bytes. Reset 0x40100000.
+        #[inline(always)]
+        pub const fn FRAME_TIMING(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_FRAME_TIMING, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Hardware revision. Reset 0x00000002.
+        #[inline(always)]
+        pub const fn REVISION(
+            self,
+        ) -> crate::common::Reg<EHCI_PCI_REVISION, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+    }
+    ///Address of the next queue head of the asynchronous schedule.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_ASYNCLISTADDR(pub u32);
+    impl EHCI_PCI_ASYNCLISTADDR {
+        ///Bits \[31:5\]: Address bits 31:5 of a queue head.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPL(&self) -> u32 {
+            let val = (self.0 >> 5usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:5\]: Address bits 31:5 of a queue head.
+        #[inline(always)]
+        pub const fn set_LPL(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 5usize))
+                | (((val as u32) & 0x07ff_ffff) << 5usize);
+        }
+    }
+    impl Default for EHCI_PCI_ASYNCLISTADDR {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_ASYNCLISTADDR {
+            EHCI_PCI_ASYNCLISTADDR(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_ASYNCLISTADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_ASYNCLISTADDR").field("LPL", &self.LPL()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_ASYNCLISTADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EHCI_PCI_ASYNCLISTADDR {{ LPL: {=u32:?} }}", self.LPL())
+        }
+    }
+    ///Capability registers: size of the capability area and interface version.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_CAPLENGTH(pub u32);
+    impl EHCI_PCI_CAPLENGTH {
+        ///Bits \[7:0\] (read-only): Offset of the operational registers from the base.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPLENGTH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Offset of the operational registers from the base.
+        #[inline(always)]
+        pub const fn set_CAPLENGTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:16\] (read-only): Interface version, BCD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCIVERSION(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Interface version, BCD.
+        #[inline(always)]
+        pub const fn set_HCIVERSION(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for EHCI_PCI_CAPLENGTH {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_CAPLENGTH {
+            EHCI_PCI_CAPLENGTH(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_CAPLENGTH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_CAPLENGTH")
+                .field("CAPLENGTH", &self.CAPLENGTH())
+                .field("HCIVERSION", &self.HCIVERSION())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_CAPLENGTH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "EHCI_PCI_CAPLENGTH {{ CAPLENGTH: {=u8:?}, HCIVERSION: {=u16:?} }}",
+                self.CAPLENGTH(), self.HCIVERSION()
+            )
+        }
+    }
+    ///Command.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_CMD(pub u32);
+    impl EHCI_PCI_CMD {
+        ///Bit \[0\]: Run: 0 = stop, 1 = run. Set it to 1 only when STS.HCHALTED is 1. A stop halts within 16 microframes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Run: 0 = stop, 1 = run. Set it to 1 only when STS.HCHALTED is 1. A stop halts within 16 microframes.
+        #[inline(always)]
+        pub const fn set_RS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Reset the controller. All operational registers go back to reset values and the port goes to the companion controller, so set everything up again. Hardware clears it when done. Only while halted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCRESET(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Reset the controller. All operational registers go back to reset values and the port goes to the companion controller, so set everything up again. Hardware clears it when done. Only while halted.
+        #[inline(always)]
+        pub const fn set_HCRESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Number of entries in the periodic frame list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LIST_SIZE(&self) -> EhciPciListSize {
+            let val = (self.0 >> 2usize) & 0x03;
+            EhciPciListSize::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Number of entries in the periodic frame list.
+        #[inline(always)]
+        pub const fn set_LIST_SIZE(&mut self, val: EhciPciListSize) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bit \[4\]: Periodic schedule: 0 = skipped, 1 = processed from PERIODICLISTBASE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIODIC_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Periodic schedule: 0 = skipped, 1 = processed from PERIODICLISTBASE.
+        #[inline(always)]
+        pub const fn set_PERIODIC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Asynchronous schedule: 0 = skipped, 1 = processed from ASYNCLISTADDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASYNC_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Asynchronous schedule: 0 = skipped, 1 = processed from ASYNCLISTADDR.
+        #[inline(always)]
+        pub const fn set_ASYNC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Ring the doorbell: the controller raises the async advance interrupt at the next advance. Hardware clears it. Only with the asynchronous schedule on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASYNC_DOORBELL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Ring the doorbell: the controller raises the async advance interrupt at the next advance. Hardware clears it. Only with the asynchronous schedule on.
+        #[inline(always)]
+        pub const fn set_ASYNC_DOORBELL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bits \[9:8\]: Transactions that one queue head may run in a row in park mode, 1 to 3. Do not write 0 while PARK_EN is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PARK_COUNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Transactions that one queue head may run in a row in park mode, 1 to 3. Do not write 0 while PARK_EN is 1.
+        #[inline(always)]
+        pub const fn set_PARK_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bit \[11\]: Park mode of the asynchronous schedule: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PARK_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Park mode of the asynchronous schedule: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_PARK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[23:16\]: Longest time between interrupts, in microframes: 1, 2, 4, 8 (default, 1 ms), 16, 32 or 64. Other values do not work. Change it only while halted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_THRESHOLD(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Longest time between interrupts, in microframes: 1, 2, 4, 8 (default, 1 ms), 16, 32 or 64. Other values do not work. Change it only while halted.
+        #[inline(always)]
+        pub const fn set_INT_THRESHOLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for EHCI_PCI_CMD {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_CMD {
+            EHCI_PCI_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_CMD")
+                .field("RS", &self.RS())
+                .field("HCRESET", &self.HCRESET())
+                .field("LIST_SIZE", &self.LIST_SIZE())
+                .field("PERIODIC_EN", &self.PERIODIC_EN())
+                .field("ASYNC_EN", &self.ASYNC_EN())
+                .field("ASYNC_DOORBELL", &self.ASYNC_DOORBELL())
+                .field("PARK_COUNT", &self.PARK_COUNT())
+                .field("PARK_EN", &self.PARK_EN())
+                .field("INT_THRESHOLD", &self.INT_THRESHOLD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EHCI_PCI_CMD {{ RS: {=bool:?}, HCRESET: {=bool:?}, LIST_SIZE: {:?}, PERIODIC_EN: {=bool:?}, ASYNC_EN: {=bool:?}, ASYNC_DOORBELL: {=bool:?}, PARK_COUNT: {=u8:?}, PARK_EN: {=bool:?}, INT_THRESHOLD: {=u8:?} }}",
+                self.RS(), self.HCRESET(), self.LIST_SIZE(), self.PERIODIC_EN(), self
+                .ASYNC_EN(), self.ASYNC_DOORBELL(), self.PARK_COUNT(), self.PARK_EN(),
+                self.INT_THRESHOLD()
+            )
+        }
+    }
+    ///Port routing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_CONFIGFLAG(pub u32);
+    impl EHCI_PCI_CONFIGFLAG {
+        ///Bit \[0\]: Last step of the setup. 0 = ports go to the companion controller, 1 = all ports go to this controller. Setting it takes ports from the companion.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CF(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Last step of the setup. 0 = ports go to the companion controller, 1 = all ports go to this controller. Setting it takes ports from the companion.
+        #[inline(always)]
+        pub const fn set_CF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for EHCI_PCI_CONFIGFLAG {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_CONFIGFLAG {
+            EHCI_PCI_CONFIGFLAG(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_CONFIGFLAG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_CONFIGFLAG").field("CF", &self.CF()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_CONFIGFLAG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EHCI_PCI_CONFIGFLAG {{ CF: {=bool:?} }}", self.CF())
+        }
+    }
+    ///Frame length adjustment.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_FLADJ(pub u32);
+    impl EHCI_PCI_FLADJ {
+        ///Bits \[5:0\]: The microframe is 59488 + 16 * this value bit times. Default 32 gives 60000.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRAME_LENGTH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: The microframe is 59488 + 16 * this value bit times. Default 32 gives 60000.
+        #[inline(always)]
+        pub const fn set_FRAME_LENGTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[31:30\] (read-only): Errors of the DMA on the PCIe bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_ERROR(&self) -> u8 {
+            let val = (self.0 >> 30usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[31:30\] (read-only): Errors of the DMA on the PCIe bus.
+        #[inline(always)]
+        pub const fn set_DMA_ERROR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 30usize)) | (((val as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for EHCI_PCI_FLADJ {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_FLADJ {
+            EHCI_PCI_FLADJ(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_FLADJ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_FLADJ")
+                .field("FRAME_LENGTH", &self.FRAME_LENGTH())
+                .field("DMA_ERROR", &self.DMA_ERROR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_FLADJ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "EHCI_PCI_FLADJ {{ FRAME_LENGTH: {=u8:?}, DMA_ERROR: {=u8:?} }}", self
+                .FRAME_LENGTH(), self.DMA_ERROR()
+            )
+        }
+    }
+    ///Frame timing adjustment, all in bytes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_FRAME_TIMING(pub u32);
+    impl EHCI_PCI_FRAME_TIMING {
+        ///Bits \[11:0\]: Delay of the SOF packet after the internal SOF point, which stretches EOF2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOF_DELAY(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Delay of the SOF packet after the internal SOF point, which stretches EOF2.
+        #[inline(always)]
+        pub const fn set_SOF_DELAY(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[21:12\]: Time before the frame ends when the controller stops processing lists.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRE_EOF2(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[21:12\]: Time before the frame ends when the controller stops processing lists.
+        #[inline(always)]
+        pub const fn set_PRE_EOF2(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 12usize))
+                | (((val as u32) & 0x03ff) << 12usize);
+        }
+        ///Bits \[31:22\]: Last start time of a transaction before the frame ends, counted back from the end: the packet size plus this value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRE_EOF1(&self) -> u16 {
+            let val = (self.0 >> 22usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[31:22\]: Last start time of a transaction before the frame ends, counted back from the end: the packet size plus this value.
+        #[inline(always)]
+        pub const fn set_PRE_EOF1(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 22usize))
+                | (((val as u32) & 0x03ff) << 22usize);
+        }
+    }
+    impl Default for EHCI_PCI_FRAME_TIMING {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_FRAME_TIMING {
+            EHCI_PCI_FRAME_TIMING(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_FRAME_TIMING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_FRAME_TIMING")
+                .field("SOF_DELAY", &self.SOF_DELAY())
+                .field("PRE_EOF2", &self.PRE_EOF2())
+                .field("PRE_EOF1", &self.PRE_EOF1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_FRAME_TIMING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EHCI_PCI_FRAME_TIMING {{ SOF_DELAY: {=u16:?}, PRE_EOF2: {=u16:?}, PRE_EOF1: {=u16:?} }}",
+                self.SOF_DELAY(), self.PRE_EOF2(), self.PRE_EOF1()
+            )
+        }
+    }
+    ///Frame index, counts up every microframe.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_FRINDEX(pub u32);
+    impl EHCI_PCI_FRINDEX {
+        ///Bits \[13:0\]: Bits N:3 index into the frame list, so each entry is used 8 times. N is 12, 11 or 10 for lists of 1024, 512 or 256 entries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INDEX(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[13:0\]: Bits N:3 index into the frame list, so each entry is used 8 times. N is 12, 11 or 10 for lists of 1024, 512 or 256 entries.
+        #[inline(always)]
+        pub const fn set_INDEX(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 0usize))
+                | (((val as u32) & 0x3fff) << 0usize);
+        }
+    }
+    impl Default for EHCI_PCI_FRINDEX {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_FRINDEX {
+            EHCI_PCI_FRINDEX(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_FRINDEX {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_FRINDEX").field("INDEX", &self.INDEX()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_FRINDEX {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EHCI_PCI_FRINDEX {{ INDEX: {=u16:?} }}", self.INDEX())
+        }
+    }
+    ///Capability parameters.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_HCCPARAMS(pub u32);
+    impl EHCI_PCI_HCCPARAMS {
+        ///Bit \[0\] (read-only): Address width of data structures: 0 = 32 bit, 1 = 64 bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR64(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Address width of data structures: 0 = 32 bit, 1 = 64 bit.
+        #[inline(always)]
+        pub const fn set_ADDR64(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Frame list size can be set in CMD.LIST_SIZE. If 0, it is always 1024 entries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROG_FRAME_LIST(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Frame list size can be set in CMD.LIST_SIZE. If 0, it is always 1024 entries.
+        #[inline(always)]
+        pub const fn set_PROG_FRAME_LIST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Park mode of the asynchronous schedule is available.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASYNC_PARK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Park mode of the asynchronous schedule is available.
+        #[inline(always)]
+        pub const fn set_ASYNC_PARK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[7:4\] (read-only): Isochronous scheduling threshold. Bit 7 = 1: software may assume a whole frame is cached. Otherwise bits 6:4 are the microframes that isochronous data structures are held.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ISO_THRESHOLD(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): Isochronous scheduling threshold. Bit 7 = 1: software may assume a whole frame is cached. Otherwise bits 6:4 are the microframes that isochronous data structures are held.
+        #[inline(always)]
+        pub const fn set_ISO_THRESHOLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[15:8\] (read-only): Offset of the first extended capability, 0 = none.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EECP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Offset of the first extended capability, 0 = none.
+        #[inline(always)]
+        pub const fn set_EECP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for EHCI_PCI_HCCPARAMS {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_HCCPARAMS {
+            EHCI_PCI_HCCPARAMS(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_HCCPARAMS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_HCCPARAMS")
+                .field("ADDR64", &self.ADDR64())
+                .field("PROG_FRAME_LIST", &self.PROG_FRAME_LIST())
+                .field("ASYNC_PARK", &self.ASYNC_PARK())
+                .field("ISO_THRESHOLD", &self.ISO_THRESHOLD())
+                .field("EECP", &self.EECP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_HCCPARAMS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EHCI_PCI_HCCPARAMS {{ ADDR64: {=bool:?}, PROG_FRAME_LIST: {=bool:?}, ASYNC_PARK: {=bool:?}, ISO_THRESHOLD: {=u8:?}, EECP: {=u8:?} }}",
+                self.ADDR64(), self.PROG_FRAME_LIST(), self.ASYNC_PARK(), self
+                .ISO_THRESHOLD(), self.EECP()
+            )
+        }
+    }
+    ///Structural parameters.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_HCSPARAMS(pub u32);
+    impl EHCI_PCI_HCSPARAMS {
+        ///Bits \[3:0\] (read-only): Number of ports.
+        #[must_use]
+        #[inline(always)]
+        pub const fn N_PORTS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Number of ports.
+        #[inline(always)]
+        pub const fn set_N_PORTS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bit \[4\] (read-only): Ports have power switches: 0 = no, 1 = yes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PPC(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Ports have power switches: 0 = no, 1 = yes.
+        #[inline(always)]
+        pub const fn set_PPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[7\] (read-only): How ports map to companion controllers: 0 = in order by N_PCC, 1 = as listed in PORTROUTE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_ROUTING(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): How ports map to companion controllers: 0 = in order by N_PCC, 1 = as listed in PORTROUTE.
+        #[inline(always)]
+        pub const fn set_PORT_ROUTING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[11:8\] (read-only): Number of ports per companion controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn N_PCC(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\] (read-only): Number of ports per companion controller.
+        #[inline(always)]
+        pub const fn set_N_PCC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\] (read-only): Number of companion controllers. 0 means only high speed devices work.
+        #[must_use]
+        #[inline(always)]
+        pub const fn N_CC(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Number of companion controllers. 0 means only high speed devices work.
+        #[inline(always)]
+        pub const fn set_N_CC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bit \[16\] (read-only): Ports have indicator control: 0 = no, 1 = yes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_INDICATOR(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Ports have indicator control: 0 = no, 1 = yes.
+        #[inline(always)]
+        pub const fn set_P_INDICATOR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bits \[23:20\] (read-only): Port number of the debug port, 0 = none.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBUG_PORT(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\] (read-only): Port number of the debug port, 0 = none.
+        #[inline(always)]
+        pub const fn set_DEBUG_PORT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+    }
+    impl Default for EHCI_PCI_HCSPARAMS {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_HCSPARAMS {
+            EHCI_PCI_HCSPARAMS(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_HCSPARAMS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_HCSPARAMS")
+                .field("N_PORTS", &self.N_PORTS())
+                .field("PPC", &self.PPC())
+                .field("PORT_ROUTING", &self.PORT_ROUTING())
+                .field("N_PCC", &self.N_PCC())
+                .field("N_CC", &self.N_CC())
+                .field("P_INDICATOR", &self.P_INDICATOR())
+                .field("DEBUG_PORT", &self.DEBUG_PORT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_HCSPARAMS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EHCI_PCI_HCSPARAMS {{ N_PORTS: {=u8:?}, PPC: {=bool:?}, PORT_ROUTING: {=bool:?}, N_PCC: {=u8:?}, N_CC: {=u8:?}, P_INDICATOR: {=bool:?}, DEBUG_PORT: {=u8:?} }}",
+                self.N_PORTS(), self.PPC(), self.PORT_ROUTING(), self.N_PCC(), self
+                .N_CC(), self.P_INDICATOR(), self.DEBUG_PORT()
+            )
+        }
+    }
+    ///Interrupt enable. Each bit enables the interrupt of the status bit of the same position in STS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_INTR(pub u32);
+    impl EHCI_PCI_INTR {
+        ///Bit \[0\]: Transaction done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB_INT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Transaction done.
+        #[inline(always)]
+        pub const fn set_USB_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: USB error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB_ERROR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: USB error.
+        #[inline(always)]
+        pub const fn set_USB_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Port change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_CHANGE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Port change.
+        #[inline(always)]
+        pub const fn set_PORT_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Frame list rollover.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLIST_ROLLOVER(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Frame list rollover.
+        #[inline(always)]
+        pub const fn set_FLIST_ROLLOVER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Host bus error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_ERROR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Host bus error.
+        #[inline(always)]
+        pub const fn set_HOST_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Async advance.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASYNC_ADVANCE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Async advance.
+        #[inline(always)]
+        pub const fn set_ASYNC_ADVANCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for EHCI_PCI_INTR {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_INTR {
+            EHCI_PCI_INTR(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_INTR")
+                .field("USB_INT", &self.USB_INT())
+                .field("USB_ERROR", &self.USB_ERROR())
+                .field("PORT_CHANGE", &self.PORT_CHANGE())
+                .field("FLIST_ROLLOVER", &self.FLIST_ROLLOVER())
+                .field("HOST_ERROR", &self.HOST_ERROR())
+                .field("ASYNC_ADVANCE", &self.ASYNC_ADVANCE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EHCI_PCI_INTR {{ USB_INT: {=bool:?}, USB_ERROR: {=bool:?}, PORT_CHANGE: {=bool:?}, FLIST_ROLLOVER: {=bool:?}, HOST_ERROR: {=bool:?}, ASYNC_ADVANCE: {=bool:?} }}",
+                self.USB_INT(), self.USB_ERROR(), self.PORT_CHANGE(), self
+                .FLIST_ROLLOVER(), self.HOST_ERROR(), self.ASYNC_ADVANCE()
+            )
+        }
+    }
+    ///Base address of the periodic frame list.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_PERIODICLISTBASE(pub u32);
+    impl EHCI_PCI_PERIODICLISTBASE {
+        ///Bits \[31:12\]: Address bits 31:12, the list is aligned to 4 KiB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 12usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[31:12\]: Address bits 31:12, the list is aligned to 4 KiB.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 12usize))
+                | (((val as u32) & 0x000f_ffff) << 12usize);
+        }
+    }
+    impl Default for EHCI_PCI_PERIODICLISTBASE {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_PERIODICLISTBASE {
+            EHCI_PCI_PERIODICLISTBASE(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_PERIODICLISTBASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_PERIODICLISTBASE")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_PERIODICLISTBASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "EHCI_PCI_PERIODICLISTBASE {{ ADDR: {=u32:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Port status and control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_PORTSC(pub u32);
+    impl EHCI_PCI_PORTSC {
+        ///Bit \[0\] (read-only): A device is present on the port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONNECT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): A device is present on the port.
+        #[inline(always)]
+        pub const fn set_CONNECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): The connect status changed. It stays set if it changes again before it is cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONNECT_CHANGE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): The connect status changed. It stays set if it changes again before it is cleared.
+        #[inline(always)]
+        pub const fn set_CONNECT_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Port enable. Only hardware enables it, after a reset that found a high speed device. Software can only disable the port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Port enable. Only hardware enables it, after a reset that found a high speed device. Software can only disable the port.
+        #[inline(always)]
+        pub const fn set_PORT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): The port was disabled because of a port error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_EN_CHANGE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): The port was disabled because of a port error.
+        #[inline(always)]
+        pub const fn set_PORT_EN_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[6\]: Resume signalling. Software sets it to send resume and clears it after the resume time. Hardware sets it on a J to K change in suspend, and also sets STS.PORT_CHANGE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FORCE_RESUME(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Resume signalling. Software sets it to send resume and clears it after the resume time. Hardware sets it on a J to K change in suspend, and also sets STS.PORT_CHANGE.
+        #[inline(always)]
+        pub const fn set_FORCE_RESUME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Suspend the port. With PORT_EN: 0x = disabled, 10 = enabled, 11 = suspended. Writing 0 does nothing. Cleared when FORCE_RESUME goes to 0 or PORT_RESET to 1. Not for a disabled port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Suspend the port. With PORT_EN: 0x = disabled, 10 = enabled, 11 = suspended. Writing 0 does nothing. Cleared when FORCE_RESUME goes to 0 or PORT_RESET to 1. Not for a disabled port.
+        #[inline(always)]
+        pub const fn set_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Start a bus reset with 1 and end it with 0. Keep it 1 long enough for the reset time. Clear PORT_EN in the same write. After a high speed reset the port enables itself. Reads 1 until the reset is over.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_RESET(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Start a bus reset with 1 and end it with 0. Keep it 1 long enough for the reset time. Clear PORT_EN in the same write. After a high speed reset the port enables itself. Reads 1 until the reset is over.
+        #[inline(always)]
+        pub const fn set_PORT_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[11:10\] (read-only): Line levels, D+ in bit 11 and D- in bit 10. 01 = low speed device, give up the port. Other values: no low speed device, do a reset. Valid while the port is disabled and a device is connected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE_STATUS(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\] (read-only): Line levels, D+ in bit 11 and D- in bit 10. 01 = low speed device, give up the port. Other values: no low speed device, do a reset. Valid while the port is disabled and a device is connected.
+        #[inline(always)]
+        pub const fn set_LINE_STATUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bit \[13\]: Owner: 0 = this controller, 1 = the companion controller. Hardware sets it to 1 while CONFIGFLAG.CF is 0 and clears it when CF goes to 1. Set it to 1 if the device is not high speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_OWNER(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Owner: 0 = this controller, 1 = the companion controller. Hardware sets it to 1 while CONFIGFLAG.CF is 0 and clears it when CF goes to 1. Set it to 1 if the device is not high speed.
+        #[inline(always)]
+        pub const fn set_PORT_OWNER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[20\]: Wake up on a connect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WKCNNT_E(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Wake up on a connect.
+        #[inline(always)]
+        pub const fn set_WKCNNT_E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Wake up on a disconnect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WKDSCNNT_E(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Wake up on a disconnect.
+        #[inline(always)]
+        pub const fn set_WKDSCNNT_E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for EHCI_PCI_PORTSC {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_PORTSC {
+            EHCI_PCI_PORTSC(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_PORTSC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_PORTSC")
+                .field("CONNECT", &self.CONNECT())
+                .field("CONNECT_CHANGE", &self.CONNECT_CHANGE())
+                .field("PORT_EN", &self.PORT_EN())
+                .field("PORT_EN_CHANGE", &self.PORT_EN_CHANGE())
+                .field("FORCE_RESUME", &self.FORCE_RESUME())
+                .field("SUSPEND", &self.SUSPEND())
+                .field("PORT_RESET", &self.PORT_RESET())
+                .field("LINE_STATUS", &self.LINE_STATUS())
+                .field("PORT_OWNER", &self.PORT_OWNER())
+                .field("WKCNNT_E", &self.WKCNNT_E())
+                .field("WKDSCNNT_E", &self.WKDSCNNT_E())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_PORTSC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EHCI_PCI_PORTSC {{ CONNECT: {=bool:?}, CONNECT_CHANGE: {=bool:?}, PORT_EN: {=bool:?}, PORT_EN_CHANGE: {=bool:?}, FORCE_RESUME: {=bool:?}, SUSPEND: {=bool:?}, PORT_RESET: {=bool:?}, LINE_STATUS: {=u8:?}, PORT_OWNER: {=bool:?}, WKCNNT_E: {=bool:?}, WKDSCNNT_E: {=bool:?} }}",
+                self.CONNECT(), self.CONNECT_CHANGE(), self.PORT_EN(), self
+                .PORT_EN_CHANGE(), self.FORCE_RESUME(), self.SUSPEND(), self
+                .PORT_RESET(), self.LINE_STATUS(), self.PORT_OWNER(), self.WKCNNT_E(),
+                self.WKDSCNNT_E()
+            )
+        }
+    }
+    ///Hardware revision.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_REVISION(pub u32);
+    impl EHCI_PCI_REVISION {
+        ///Bits \[7:0\] (read-only): Revision number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Revision number.
+        #[inline(always)]
+        pub const fn set_REV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for EHCI_PCI_REVISION {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_REVISION {
+            EHCI_PCI_REVISION(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_REVISION {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_REVISION").field("REV", &self.REV()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_REVISION {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EHCI_PCI_REVISION {{ REV: {=u8:?} }}", self.REV())
+        }
+    }
+    ///Status. Clear a bit by writing 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_STS(pub u32);
+    impl EHCI_PCI_STS {
+        ///Bit \[0\] (write 1 to clear): A transaction ended whose descriptor has IOC set, or a short packet came in.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB_INT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): A transaction ended whose descriptor has IOC set, or a short packet came in.
+        #[inline(always)]
+        pub const fn set_USB_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): A transaction ended with an error. A descriptor with IOC also sets USB_INT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB_ERROR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): A transaction ended with an error. A descriptor with IOC also sets USB_INT.
+        #[inline(always)]
+        pub const fn set_USB_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): A port that the controller owns had a change, or a resume was detected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_CHANGE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): A port that the controller owns had a change, or a resume was detected.
+        #[inline(always)]
+        pub const fn set_PORT_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): The frame index wrapped round to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLIST_ROLLOVER(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): The frame index wrapped round to 0.
+        #[inline(always)]
+        pub const fn set_FLIST_ROLLOVER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Serious error on the host bus. Hardware clears CMD.RS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_ERROR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Serious error on the host bus. Hardware clears CMD.RS.
+        #[inline(always)]
+        pub const fn set_HOST_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Async advance interrupt, after CMD.ASYNC_DOORBELL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASYNC_ADVANCE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Async advance interrupt, after CMD.ASYNC_DOORBELL.
+        #[inline(always)]
+        pub const fn set_ASYNC_ADVANCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[12\] (read-only): The controller has stopped. 0 while RS is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCHALTED(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): The controller has stopped. 0 while RS is 1.
+        #[inline(always)]
+        pub const fn set_HCHALTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Debug: the asynchronous schedule is empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RECLAMATION(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Debug: the asynchronous schedule is empty.
+        #[inline(always)]
+        pub const fn set_RECLAMATION(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Periodic schedule really running: 0 = off, 1 = on. Follows CMD.PERIODIC_EN with a delay.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIODIC_STATUS(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Periodic schedule really running: 0 = off, 1 = on. Follows CMD.PERIODIC_EN with a delay.
+        #[inline(always)]
+        pub const fn set_PERIODIC_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Asynchronous schedule really running: 0 = off, 1 = on. Follows CMD.ASYNC_EN with a delay.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASYNC_STATUS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Asynchronous schedule really running: 0 = off, 1 = on. Follows CMD.ASYNC_EN with a delay.
+        #[inline(always)]
+        pub const fn set_ASYNC_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for EHCI_PCI_STS {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_STS {
+            EHCI_PCI_STS(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_STS")
+                .field("USB_INT", &self.USB_INT())
+                .field("USB_ERROR", &self.USB_ERROR())
+                .field("PORT_CHANGE", &self.PORT_CHANGE())
+                .field("FLIST_ROLLOVER", &self.FLIST_ROLLOVER())
+                .field("HOST_ERROR", &self.HOST_ERROR())
+                .field("ASYNC_ADVANCE", &self.ASYNC_ADVANCE())
+                .field("HCHALTED", &self.HCHALTED())
+                .field("RECLAMATION", &self.RECLAMATION())
+                .field("PERIODIC_STATUS", &self.PERIODIC_STATUS())
+                .field("ASYNC_STATUS", &self.ASYNC_STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EHCI_PCI_STS {{ USB_INT: {=bool:?}, USB_ERROR: {=bool:?}, PORT_CHANGE: {=bool:?}, FLIST_ROLLOVER: {=bool:?}, HOST_ERROR: {=bool:?}, ASYNC_ADVANCE: {=bool:?}, HCHALTED: {=bool:?}, RECLAMATION: {=bool:?}, PERIODIC_STATUS: {=bool:?}, ASYNC_STATUS: {=bool:?} }}",
+                self.USB_INT(), self.USB_ERROR(), self.PORT_CHANGE(), self
+                .FLIST_ROLLOVER(), self.HOST_ERROR(), self.ASYNC_ADVANCE(), self
+                .HCHALTED(), self.RECLAMATION(), self.PERIODIC_STATUS(), self
+                .ASYNC_STATUS()
+            )
+        }
+    }
+    ///Fine tuning of the controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_TUNE(pub u32);
+    impl EHCI_PCI_TUNE {
+        ///Bit \[0\]: The value shown in HCCPARAMS.PROG_FRAME_LIST.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROG_FRAME_LIST(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The value shown in HCCPARAMS.PROG_FRAME_LIST.
+        #[inline(always)]
+        pub const fn set_PROG_FRAME_LIST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: The value shown in HCCPARAMS.ASYNC_PARK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASYNC_PARK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: The value shown in HCCPARAMS.ASYNC_PARK.
+        #[inline(always)]
+        pub const fn set_ASYNC_PARK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[5:2\]: The value shown in HCCPARAMS.ISO_THRESHOLD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ISO_THRESHOLD(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[5:2\]: The value shown in HCCPARAMS.ISO_THRESHOLD.
+        #[inline(always)]
+        pub const fn set_ISO_THRESHOLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 2usize)) | (((val as u32) & 0x0f) << 2usize);
+        }
+        ///Bits \[7:6\]: Transmit FIFO threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_FIFO_THR(&self) -> EhciPciTxFifoThr {
+            let val = (self.0 >> 6usize) & 0x03;
+            EhciPciTxFifoThr::from_bits(val as u8)
+        }
+        ///Bits \[7:6\]: Transmit FIFO threshold.
+        #[inline(always)]
+        pub const fn set_TX_FIFO_THR(&mut self, val: EhciPciTxFifoThr) {
+            self.0 = (self.0 & !(0x03 << 6usize))
+                | (((val.to_bits() as u32) & 0x03) << 6usize);
+        }
+        ///Bit \[8\]: High speed isochronous IN maximum packet size: 0 = the smaller of transaction length and maximum packet size, 1 = the maximum packet size field.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ISO_IN_MAXPKT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: High speed isochronous IN maximum packet size: 0 = the smaller of transaction length and maximum packet size, 1 = the maximum packet size field.
+        #[inline(always)]
+        pub const fn set_ISO_IN_MAXPKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[10\]: Power down the FIFO when idle: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_PWRDN_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Power down the FIFO when idle: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_FIFO_PWRDN_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Support for 64-bit addresses.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR64_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Support for 64-bit addresses.
+        #[inline(always)]
+        pub const fn set_ADDR64_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[19:12\]: Wait time between IN transactions when a microframe has more than one.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_DELAY(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[19:12\]: Wait time between IN transactions when a microframe has more than one.
+        #[inline(always)]
+        pub const fn set_IN_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 12usize)) | (((val as u32) & 0xff) << 12usize);
+        }
+        ///Bit \[20\]: Clear FLADJ.DMA_ERROR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_DMA_ERROR(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Clear FLADJ.DMA_ERROR.
+        #[inline(always)]
+        pub const fn set_CLR_DMA_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for EHCI_PCI_TUNE {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_TUNE {
+            EHCI_PCI_TUNE(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_TUNE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_TUNE")
+                .field("PROG_FRAME_LIST", &self.PROG_FRAME_LIST())
+                .field("ASYNC_PARK", &self.ASYNC_PARK())
+                .field("ISO_THRESHOLD", &self.ISO_THRESHOLD())
+                .field("TX_FIFO_THR", &self.TX_FIFO_THR())
+                .field("ISO_IN_MAXPKT", &self.ISO_IN_MAXPKT())
+                .field("FIFO_PWRDN_EN", &self.FIFO_PWRDN_EN())
+                .field("ADDR64_EN", &self.ADDR64_EN())
+                .field("IN_DELAY", &self.IN_DELAY())
+                .field("CLR_DMA_ERROR", &self.CLR_DMA_ERROR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_TUNE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EHCI_PCI_TUNE {{ PROG_FRAME_LIST: {=bool:?}, ASYNC_PARK: {=bool:?}, ISO_THRESHOLD: {=u8:?}, TX_FIFO_THR: {:?}, ISO_IN_MAXPKT: {=bool:?}, FIFO_PWRDN_EN: {=bool:?}, ADDR64_EN: {=bool:?}, IN_DELAY: {=u8:?}, CLR_DMA_ERROR: {=bool:?} }}",
+                self.PROG_FRAME_LIST(), self.ASYNC_PARK(), self.ISO_THRESHOLD(), self
+                .TX_FIFO_THR(), self.ISO_IN_MAXPKT(), self.FIFO_PWRDN_EN(), self
+                .ADDR64_EN(), self.IN_DELAY(), self.CLR_DMA_ERROR()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EHCI_PCI_VALUE32(pub u32);
+    impl EHCI_PCI_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for EHCI_PCI_VALUE32 {
+        #[inline(always)]
+        fn default() -> EHCI_PCI_VALUE32 {
+            EHCI_PCI_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for EHCI_PCI_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EHCI_PCI_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EHCI_PCI_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EHCI_PCI_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Number of entries in the periodic frame list.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EhciPciListSize {
+        ///1024 entries, 4096 bytes.
+        ENTRIES_1024 = 0x0,
+        ///512 entries, 2048 bytes.
+        ENTRIES_512 = 0x01,
+        ///256 entries, 1024 bytes.
+        ENTRIES_256 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl EhciPciListSize {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EhciPciListSize {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EhciPciListSize {
+        #[inline(always)]
+        fn from(val: u8) -> EhciPciListSize {
+            EhciPciListSize::from_bits(val)
+        }
+    }
+    impl From<EhciPciListSize> for u8 {
+        #[inline(always)]
+        fn from(val: EhciPciListSize) -> u8 {
+            EhciPciListSize::to_bits(val)
+        }
+    }
+    ///Transmit FIFO threshold.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EhciPciTxFifoThr {
+        ///128 bytes.
+        BYTES_128 = 0x0,
+        ///256 bytes.
+        BYTES_256 = 0x01,
+        ///512 bytes.
+        BYTES_512 = 0x02,
+        ///768 bytes.
+        BYTES_768 = 0x03,
+    }
+    impl EhciPciTxFifoThr {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EhciPciTxFifoThr {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EhciPciTxFifoThr {
+        #[inline(always)]
+        fn from(val: u8) -> EhciPciTxFifoThr {
+            EhciPciTxFifoThr::from_bits(val)
+        }
+    }
+    impl From<EhciPciTxFifoThr> for u8 {
+        #[inline(always)]
+        fn from(val: EhciPciTxFifoThr) -> u8 {
+            EhciPciTxFifoThr::to_bits(val)
         }
     }
 }
