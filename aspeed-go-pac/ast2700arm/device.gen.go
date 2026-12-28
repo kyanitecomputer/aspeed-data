@@ -181,6 +181,8 @@ const (
 	CanBase = 0x14c3e000
 	// GPIO of the I/O die
 	GPIO1Base = 0x14c0b000
+	// GPIO of the CPU die, 1.8 V
+	GPIO0Base = 0x12c11000
 )
 
 // Interrupt numbers.

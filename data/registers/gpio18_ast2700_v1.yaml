@@ -1,0 +1,372 @@
+# AST2700 parallel GPIO of the 1.8 V pins (CPU die): 12 pins, groups A (pins 0 to 7) and B (pins 8 to 11).
+# Same layout as the first registers of the I/O die controller, without privilege tables and port 80h output.
+# Pin n = 8 * group + bit. Each pin has one control register at 0x180 + 4 * n.
+
+block/GPIO18:
+  description: >
+    Parallel GPIO of the 1.8 V pins: 12 pins with one control register each.
+  items:
+    - name: DEBOUNCE_TIME
+      description: >
+        Debounce timers 0 to 2, chosen by DEBOUNCE_SEL of a pin. A pin input
+        is sampled every timer value times the PCLK period, and a change shows
+        up after at most twice that time. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x0
+      fieldset: GPIO18_DEBOUNCE_TIME
+
+    - name: BLINK_DIV
+      description: >
+        Division of PCLK for the blink counters. Reset 0.
+      byte_offset: 0xc
+      fieldset: GPIO18_BLINK_DIV
+
+    - name: BLINK_CTRL
+      description: >
+        Clock source and enable of the three blink counters. Reset 0.
+      byte_offset: 0x10
+      fieldset: GPIO18_BLINK_CTRL
+
+    - name: BLINK_COUNT
+      description: >
+        Blink counters 1 to 3: element 0 is counter 1. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x14
+      fieldset: GPIO_BLINK_COUNT
+
+    - name: WRITE_PROT
+      description: >
+        Write protection of the setup registers and reset source of the
+        protection bits. Reset 0.
+      byte_offset: 0x3c
+      fieldset: GPIO18_WRITE_PROT
+
+    - name: INT_STATUS
+      description: >
+        Interrupt pending of the 12 pins, bit n is pin n. Clear it in the
+        control register of the pin. Reset 0.
+      byte_offset: 0x100
+      access: Read
+      fieldset: GPIO18_VALUE32
+
+    - name: PIN
+      description: >
+        Control of one pin: element n is pin n (A0 to A7, then B0 to B3).
+        Reset 0.
+      array:
+        len: 12
+        stride: 0x4
+      byte_offset: 0x180
+      fieldset: GPIO_PIN
+
+fieldset/GPIO18_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/GPIO_BLINK_COUNT:
+  description: >
+    Timing of a blink counter, in cycles of its source clock.
+  fields:
+    - name: HIGH_CYCLES
+      description: >
+        Bits [15:0]: Cycles of the high level, minus one: 0 = 1 cycle, n = n +
+        1 cycles.
+      bit_offset: 0
+      bit_size: 16
+    - name: LOW_CYCLES
+      description: >
+        Bits [31:16]: Cycles of the low level, minus one: 0 = 1 cycle, n = n +
+        1 cycles.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/GPIO_PIN:
+  description: >
+    Control of one pin.
+  fields:
+    - name: DATA
+      description: >
+        Bit [0]: Output level, driven when DIR is 1. Reads back the last value
+        written.
+      bit_offset: 0
+      bit_size: 1
+    - name: DIR
+      description: >
+        Bit [1]: Direction: 0 = input, 1 = output.
+      bit_offset: 1
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [2]: Interrupt enable.
+      bit_offset: 2
+      bit_size: 1
+    - name: INT_TYPE0
+      description: >
+        Bit [3]: Interrupt mode bit 0: 0 = falling edge or low level, 1 =
+        rising edge or high level.
+      bit_offset: 3
+      bit_size: 1
+    - name: INT_TYPE1
+      description: >
+        Bit [4]: Interrupt mode bit 1: 0 = edge, 1 = level.
+      bit_offset: 4
+      bit_size: 1
+    - name: INT_TYPE2
+      description: >
+        Bit [5]: Interrupt mode bit 2: 1 = both edges, 0 = INT_TYPE1 and
+        INT_TYPE0 decide.
+      bit_offset: 5
+      bit_size: 1
+    - name: RESET_TOL
+      description: >
+        Bit [6]: Reset tolerance: 0 = DATA and DIR are reset by a watchdog or
+        external reset, 1 = they keep their value.
+      bit_offset: 6
+      bit_size: 1
+    - name: DEBOUNCE_SEL
+      description: >
+        Bits [8:7]: Debounce timer for the input.
+      bit_offset: 7
+      bit_size: 2
+      enum: GpioDebounceSel
+    - name: INPUT_MASK
+      description: >
+        Bit [9]: Hold PIN_STATE: 0 = PIN_STATE follows the pin, 1 = PIN_STATE
+        keeps its value.
+      bit_offset: 9
+      bit_size: 1
+    - name: BLINK_SEL
+      description: >
+        Bits [11:10]: Blink counter that drives the pin when it is an output.
+      bit_offset: 10
+      bit_size: 2
+      enum: GpioBlinkSel
+    - name: INT_STATUS
+      description: >
+        Bit [12] (write 1 to clear): 1 = interrupt pending. Write 1 to clear.
+      bit_offset: 12
+      bit_size: 1
+    - name: PIN_STATE
+      description: >
+        Bit [13] (read-only): Level on the pin.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/GPIO18_DEBOUNCE_TIME:
+  description: >
+    Debounce timers 0 to 2, chosen by DEBOUNCE_SEL of a pin. A pin input is
+    sampled every timer value times the PCLK period, and a change shows up
+    after at most twice that time.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [23:0]: Timer value in PCLK periods.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/GPIO18_BLINK_DIV:
+  description: >
+    Division of PCLK for the blink counters.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [23:0]: Source clock of the counters is PCLK divided by VALUE +
+        1. Only used by counters that take PCLK.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/GPIO18_BLINK_CTRL:
+  description: >
+    Clock source and enable of the three blink counters.
+  fields:
+    - name: COUNTER1_EN
+      description: >
+        Bit [0]: Enable blink counter 1.
+      bit_offset: 0
+      bit_size: 1
+    - name: COUNTER1_CLK
+      description: >
+        Bit [1]: Clock of blink counter 1: 0 = PCLK divided as set in
+        BLINK_DIV, 1 = 1 MHz clock.
+      bit_offset: 1
+      bit_size: 1
+    - name: COUNTER2_EN
+      description: >
+        Bit [4]: Enable blink counter 2.
+      bit_offset: 4
+      bit_size: 1
+    - name: COUNTER2_CLK
+      description: >
+        Bit [5]: Clock of blink counter 2: 0 = PCLK divided as set in
+        BLINK_DIV, 1 = 1 MHz clock.
+      bit_offset: 5
+      bit_size: 1
+    - name: COUNTER3_EN
+      description: >
+        Bit [8]: Enable blink counter 3.
+      bit_offset: 8
+      bit_size: 1
+    - name: COUNTER3_CLK
+      description: >
+        Bit [9]: Clock of blink counter 3: 0 = PCLK divided as set in
+        BLINK_DIV, 1 = 1 MHz clock.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/GPIO18_WRITE_PROT:
+  description: >
+    Write protection of the setup registers and reset source of the protection
+    bits.
+  fields:
+    - name: PROT0
+      description: >
+        Bit [0]: Write 1 to lock DEBOUNCE_TIME[0]. Software cannot clear it.
+      bit_offset: 0
+      bit_size: 1
+    - name: PROT1
+      description: >
+        Bit [1]: Write 1 to lock DEBOUNCE_TIME[1]. Software cannot clear it.
+      bit_offset: 1
+      bit_size: 1
+    - name: PROT2
+      description: >
+        Bit [2]: Write 1 to lock DEBOUNCE_TIME[2]. Software cannot clear it.
+      bit_offset: 2
+      bit_size: 1
+    - name: PROT3
+      description: >
+        Bit [3]: Write 1 to lock BLINK_DIV. Software cannot clear it.
+      bit_offset: 3
+      bit_size: 1
+    - name: PROT4
+      description: >
+        Bit [4]: Write 1 to lock BLINK_CTRL. Software cannot clear it.
+      bit_offset: 4
+      bit_size: 1
+    - name: PROT5
+      description: >
+        Bit [5]: Write 1 to lock BLINK_COUNT[0]. Software cannot clear it.
+      bit_offset: 5
+      bit_size: 1
+    - name: PROT6
+      description: >
+        Bit [6]: Write 1 to lock BLINK_COUNT[1]. Software cannot clear it.
+      bit_offset: 6
+      bit_size: 1
+    - name: PROT7
+      description: >
+        Bit [7]: Write 1 to lock BLINK_COUNT[2]. Software cannot clear it.
+      bit_offset: 7
+      bit_size: 1
+    - name: PROT_RESET_WP
+      description: >
+        Bit [15]: Write 1 to lock the PROTn_RESET bits in this register.
+        Software cannot clear it.
+      bit_offset: 15
+      bit_size: 1
+    - name: PROT0_RESET
+      description: >
+        Bit [16]: Reset tolerance of PROT0, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 16
+      bit_size: 1
+    - name: PROT1_RESET
+      description: >
+        Bit [17]: Reset tolerance of PROT1, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 17
+      bit_size: 1
+    - name: PROT2_RESET
+      description: >
+        Bit [18]: Reset tolerance of PROT2, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 18
+      bit_size: 1
+    - name: PROT3_RESET
+      description: >
+        Bit [19]: Reset tolerance of PROT3, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 19
+      bit_size: 1
+    - name: PROT4_RESET
+      description: >
+        Bit [20]: Reset tolerance of PROT4, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 20
+      bit_size: 1
+    - name: PROT5_RESET
+      description: >
+        Bit [21]: Reset tolerance of PROT5, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 21
+      bit_size: 1
+    - name: PROT6_RESET
+      description: >
+        Bit [22]: Reset tolerance of PROT6, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 22
+      bit_size: 1
+    - name: PROT7_RESET
+      description: >
+        Bit [23]: Reset tolerance of PROT7, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 23
+      bit_size: 1
+    - name: PROT8_RESET
+      description: >
+        Bit [24]: Reset tolerance of PROT8, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 24
+      bit_size: 1
+
+enum/GpioBlinkSel:
+  description: >
+    Blink counter choice.
+  bit_size: 2
+  variants:
+    - name: OFF
+      description: >
+        No blinking.
+      value: 0
+    - name: COUNTER1
+      description: >
+        Blink counter 1.
+      value: 1
+    - name: COUNTER2
+      description: >
+        Blink counter 2.
+      value: 2
+    - name: COUNTER3
+      description: >
+        Blink counter 3.
+      value: 3
+
+enum/GpioDebounceSel:
+  description: >
+    Debounce timer choice. The timers are the registers of DEBOUNCE_TIME.
+  bit_size: 2
+  variants:
+    - name: NONE
+      description: >
+        No debounce.
+      value: 0
+    - name: TIMER0
+      description: >
+        Timer in DEBOUNCE_TIME[0].
+      value: 2
+    - name: TIMER1
+      description: >
+        Timer in DEBOUNCE_TIME[1].
+      value: 1
+    - name: TIMER2
+      description: >
+        Timer in DEBOUNCE_TIME[2].
+      value: 3
