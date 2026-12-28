@@ -117,4 +117,6 @@ const (
 	DPTXBase = 0x1e6eb000
 	// DisplayPort microcontroller
 	DPMCUBase = 0x18000000
+	// PCIe authentication microcontroller
+	GPMCUBase = 0x18800000
 )
