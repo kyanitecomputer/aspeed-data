@@ -214,6 +214,16 @@ peripherals:
     address: 0x14123000
     description: "USB 2.0 host controller of port D"
 
+  - name:    INTC0
+    block:   intcg_ast2700_v1::INTCG
+    address: 0x12100000
+    description: "Interrupt controller of the CPU die"
+
+  - name:    INTC1
+    block:   intcg_ast2700_v1::INTC1G
+    address: 0x14C18000
+    description: "Interrupt controller of the I/O die"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

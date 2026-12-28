@@ -4,54 +4,4640 @@ package ast2700tsp
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// Intc1g: AST2700 IO-die global interrupt routing controller (INTC1G). Routes IO-die interrupt sources to PSP, SSP, TSP, or BootMCU. Base address (SSP view): 0x74C18000. BootMCU view: 0x14C18000. CSEL register arrays are at different offsets than the CPU-die INTCG. Also contains a raw interrupt status register used during SLI init.
+// Intc1g: Interrupt controller INTC1 of the I/O die: groups the sources INT128 to INT319 and passes them to INTC0 or to the BootMCU.
 type Intc1g struct {
 	Base uintptr
 }
 
-// ReadIntrStatus reads INTR_STATUS: Raw interrupt status register (write-1-to-clear). Indicates which IO-die interrupt sources are currently pending. Write the read-back value to clear all pending status bits. Used during SLI init to flush the reset interrupt.
-func (p Intc1g) ReadIntrStatus() uint32 { return reg.Read32(p.Base + 0x14) }
+// ReadProtect reads PROTECT: Locks groups of registers. Each bit can be set by writing 1; leave it 0 only for tests. Reset 0.
+func (p Intc1g) ReadProtect() Intc1gProtect { return Intc1gProtect(reg.Read32(p.Base)) }
+
+// WriteProtect writes PROTECT.
+func (p Intc1g) WriteProtect(v Intc1gProtect) { reg.Write32(p.Base, uint32(v)) }
+
+// ReadIntrEn reads INTR_EN: Passes the reset interrupts of the other cores to the BootMCU. Reset 0.
+func (p Intc1g) ReadIntrEn() Intc1gIntrEn { return Intc1gIntrEn(reg.Read32(p.Base + 0x10)) }
+
+// WriteIntrEn writes INTR_EN.
+func (p Intc1g) WriteIntrEn(v Intc1gIntrEn) { reg.Write32(p.Base+0x10, uint32(v)) }
+
+// ReadIntrStatus reads INTR_STATUS: Pending reset interrupts for the BootMCU. Reset 0.
+func (p Intc1g) ReadIntrStatus() Intc1gIntrStatus { return Intc1gIntrStatus(reg.Read32(p.Base + 0x14)) }
 
 // WriteIntrStatus writes INTR_STATUS.
-func (p Intc1g) WriteIntrStatus(v uint32) { reg.Write32(p.Base+0x14, v) }
+func (p Intc1g) WriteIntrStatus(v Intc1gIntrStatus) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadCsel0 reads CSEL0 n, 0 to 7: IRQ route select bank 0. Same encoding as INTCG.CSEL0 but at offset 0x080.
-func (p Intc1g) ReadCsel0(n int) uint32 { return reg.Read32(p.Base + 0x80 + index(n, 8)*0x4) }
+// WriteSwTrigger writes SW_TRIGGER n, 0 to 5: Raises a source by software, for tests. Word i holds INT(128+32*i) to INT(128+32*i+31). Reset 0.
+func (p Intc1g) WriteSwTrigger(n int, v TriggerBits) {
+	reg.Write32(p.Base+0x40+index(n, 6)*0x4, uint32(v))
+}
 
-// WriteCsel0 writes CSEL0 n, 0 to 7.
-func (p Intc1g) WriteCsel0(n int, v uint32) { reg.Write32(p.Base+0x80+index(n, 8)*0x4, v) }
+// ReadRawReadback reads RAW_READBACK n, 0 to 5: Raw state of the software triggered sources, for tests. Word i holds INT(128+32*i) to INT(128+32*i+31). Reset 0.
+func (p Intc1g) ReadRawReadback(n int) ReadbackBits {
+	return ReadbackBits(reg.Read32(p.Base + 0x60 + index(n, 6)*0x4))
+}
 
-// ReadCsel1 reads CSEL1 n, 0 to 7: IRQ route select bank 1.
-func (p Intc1g) ReadCsel1(n int) uint32 { return reg.Read32(p.Base + 0xa0 + index(n, 8)*0x4) }
+// ReadCsel0 reads CSEL0 n, 0 to 5: Bit 0 of the route of the sources INT128 to INT319, word i holds INT(128+32*i) to INT(128+32*i+31). The route of source INT(128+32*i+n) is the 3 bit value CSEL2:CSEL1:CSEL0 of bit n of word i: 0 = merged into INTM(i), seen at GIC input 192+i (default), 1 = forwarded to INTC0 as source INT(128+32*i+n), which routes it on, with no enable or status here, 2 = merged into INTM(10+i), SSPINT 160+i, 3 = merged into INTM(20+i), TSPINT 160+i, 4 = merged into INTM(30+i), GIC input 208+i, 5 = merged into INTM(40+i), GIC input 224+i, 6 = sent to the BootMCU, 7 = reserved. Reset 0.
+func (p Intc1g) ReadCsel0(n int) RouteBits {
+	return RouteBits(reg.Read32(p.Base + 0x80 + index(n, 6)*0x4))
+}
 
-// WriteCsel1 writes CSEL1 n, 0 to 7.
-func (p Intc1g) WriteCsel1(n int, v uint32) { reg.Write32(p.Base+0xa0+index(n, 8)*0x4, v) }
+// WriteCsel0 writes CSEL0 n, 0 to 5.
+func (p Intc1g) WriteCsel0(n int, v RouteBits) { reg.Write32(p.Base+0x80+index(n, 6)*0x4, uint32(v)) }
 
-// ReadCsel2 reads CSEL2 n, 0 to 7: IRQ route select bank 2.
-func (p Intc1g) ReadCsel2(n int) uint32 { return reg.Read32(p.Base + 0xc0 + index(n, 8)*0x4) }
+// ReadCsel1 reads CSEL1 n, 0 to 5: Bit 1 of the route of the sources INT128 to INT319, word i holds INT(128+32*i) to INT(128+32*i+31). The route of source INT(128+32*i+n) is the 3 bit value CSEL2:CSEL1:CSEL0 of bit n of word i: 0 = merged into INTM(i), seen at GIC input 192+i (default), 1 = forwarded to INTC0 as source INT(128+32*i+n), which routes it on, with no enable or status here, 2 = merged into INTM(10+i), SSPINT 160+i, 3 = merged into INTM(20+i), TSPINT 160+i, 4 = merged into INTM(30+i), GIC input 208+i, 5 = merged into INTM(40+i), GIC input 224+i, 6 = sent to the BootMCU, 7 = reserved. Reset 0.
+func (p Intc1g) ReadCsel1(n int) RouteBits {
+	return RouteBits(reg.Read32(p.Base + 0xa0 + index(n, 6)*0x4))
+}
 
-// WriteCsel2 writes CSEL2 n, 0 to 7.
-func (p Intc1g) WriteCsel2(n int, v uint32) { reg.Write32(p.Base+0xc0+index(n, 8)*0x4, v) }
+// WriteCsel1 writes CSEL1 n, 0 to 5.
+func (p Intc1g) WriteCsel1(n int, v RouteBits) { reg.Write32(p.Base+0xa0+index(n, 6)*0x4, uint32(v)) }
 
-// Intcg: AST2700 CPU-die global interrupt routing controller (INTCG). Routes CPU-die interrupt sources to PSP, SSP, TSP, or BootMCU. Base address (SSP view): 0x72100000. CSEL registers are 32-bit arrays indexed by IRQ group (4 bytes per 32 IRQs).
+// ReadCsel2 reads CSEL2 n, 0 to 5: Bit 2 of the route of the sources INT128 to INT319, word i holds INT(128+32*i) to INT(128+32*i+31). The route of source INT(128+32*i+n) is the 3 bit value CSEL2:CSEL1:CSEL0 of bit n of word i: 0 = merged into INTM(i), seen at GIC input 192+i (default), 1 = forwarded to INTC0 as source INT(128+32*i+n), which routes it on, with no enable or status here, 2 = merged into INTM(10+i), SSPINT 160+i, 3 = merged into INTM(20+i), TSPINT 160+i, 4 = merged into INTM(30+i), GIC input 208+i, 5 = merged into INTM(40+i), GIC input 224+i, 6 = sent to the BootMCU, 7 = reserved. Reset 0.
+func (p Intc1g) ReadCsel2(n int) RouteBits {
+	return RouteBits(reg.Read32(p.Base + 0xc0 + index(n, 6)*0x4))
+}
+
+// WriteCsel2 writes CSEL2 n, 0 to 5.
+func (p Intc1g) WriteCsel2(n int, v RouteBits) { reg.Write32(p.Base+0xc0+index(n, 6)*0x4, uint32(v)) }
+
+// ReadGIC192En reads GIC192_EN n, 0 to 5: Enables the sources of group i on the output INTM0 to INTM5 (bit n of word i is INT(128+32*i+n)), GIC input 192+i. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadGIC192En(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x100 + index(n, 6)*0x10))
+}
+
+// WriteGIC192En writes GIC192_EN n, 0 to 5.
+func (p Intc1g) WriteGIC192En(n int, v EnableBits) {
+	reg.Write32(p.Base+0x100+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadGIC192Status reads GIC192_STATUS n, 0 to 5: Pending sources of group i on the output INTM0 to INTM5 (bit n of word i is INT(128+32*i+n)), GIC input 192+i. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadGIC192Status(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x104 + index(n, 6)*0x10))
+}
+
+// WriteGIC192Status writes GIC192_STATUS n, 0 to 5.
+func (p Intc1g) WriteGIC192Status(n int, v StatusBits) {
+	reg.Write32(p.Base+0x104+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadSSP160En reads SSP160_EN n, 0 to 5: Enables the sources of group i on the output INTM10 to INTM15, SSPINT 160+i. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadSSP160En(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x180 + index(n, 6)*0x10))
+}
+
+// WriteSSP160En writes SSP160_EN n, 0 to 5.
+func (p Intc1g) WriteSSP160En(n int, v EnableBits) {
+	reg.Write32(p.Base+0x180+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadSSP160Status reads SSP160_STATUS n, 0 to 5: Pending sources of group i on the output INTM10 to INTM15, SSPINT 160+i. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadSSP160Status(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x184 + index(n, 6)*0x10))
+}
+
+// WriteSSP160Status writes SSP160_STATUS n, 0 to 5.
+func (p Intc1g) WriteSSP160Status(n int, v StatusBits) {
+	reg.Write32(p.Base+0x184+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadTSP160En reads TSP160_EN n, 0 to 5: Enables the sources of group i on the output INTM20 to INTM25, TSPINT 160+i. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadTSP160En(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x200 + index(n, 6)*0x10))
+}
+
+// WriteTSP160En writes TSP160_EN n, 0 to 5.
+func (p Intc1g) WriteTSP160En(n int, v EnableBits) {
+	reg.Write32(p.Base+0x200+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadTSP160Status reads TSP160_STATUS n, 0 to 5: Pending sources of group i on the output INTM20 to INTM25, TSPINT 160+i. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadTSP160Status(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x204 + index(n, 6)*0x10))
+}
+
+// WriteTSP160Status writes TSP160_STATUS n, 0 to 5.
+func (p Intc1g) WriteTSP160Status(n int, v StatusBits) {
+	reg.Write32(p.Base+0x204+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadGIC208En reads GIC208_EN n, 0 to 5: Enables the sources of group i on the output INTM30 to INTM35, GIC input 208+i. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadGIC208En(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x280 + index(n, 6)*0x10))
+}
+
+// WriteGIC208En writes GIC208_EN n, 0 to 5.
+func (p Intc1g) WriteGIC208En(n int, v EnableBits) {
+	reg.Write32(p.Base+0x280+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadGIC208Status reads GIC208_STATUS n, 0 to 5: Pending sources of group i on the output INTM30 to INTM35, GIC input 208+i. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadGIC208Status(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x284 + index(n, 6)*0x10))
+}
+
+// WriteGIC208Status writes GIC208_STATUS n, 0 to 5.
+func (p Intc1g) WriteGIC208Status(n int, v StatusBits) {
+	reg.Write32(p.Base+0x284+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadGIC224En reads GIC224_EN n, 0 to 5: Enables the sources of group i on the output INTM40 to INTM45, GIC input 224+i. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadGIC224En(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x300 + index(n, 6)*0x10))
+}
+
+// WriteGIC224En writes GIC224_EN n, 0 to 5.
+func (p Intc1g) WriteGIC224En(n int, v EnableBits) {
+	reg.Write32(p.Base+0x300+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadGIC224Status reads GIC224_STATUS n, 0 to 5: Pending sources of group i on the output INTM40 to INTM45, GIC input 224+i. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadGIC224Status(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x304 + index(n, 6)*0x10))
+}
+
+// WriteGIC224Status writes GIC224_STATUS n, 0 to 5.
+func (p Intc1g) WriteGIC224Status(n int, v StatusBits) {
+	reg.Write32(p.Base+0x304+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadBootmcuEn reads BOOTMCU_EN n, 0 to 5: Enables the sources of group i on the output to the BootMCU. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadBootmcuEn(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x380 + index(n, 6)*0x10))
+}
+
+// WriteBootmcuEn writes BOOTMCU_EN n, 0 to 5.
+func (p Intc1g) WriteBootmcuEn(n int, v EnableBits) {
+	reg.Write32(p.Base+0x380+index(n, 6)*0x10, uint32(v))
+}
+
+// ReadBootmcuStatus reads BOOTMCU_STATUS n, 0 to 5: Pending sources of group i on the output to the BootMCU. Works only for sources that CSEL routes there. Reset 0.
+func (p Intc1g) ReadBootmcuStatus(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x384 + index(n, 6)*0x10))
+}
+
+// WriteBootmcuStatus writes BOOTMCU_STATUS n, 0 to 5.
+func (p Intc1g) WriteBootmcuStatus(n int, v StatusBits) {
+	reg.Write32(p.Base+0x384+index(n, 6)*0x10, uint32(v))
+}
+
+// Intcg: Interrupt controller INTC0 of the CPU die: routes interrupt sources to the PSP, SSP or TSP and passes interrupts between those cores.
 type Intcg struct {
 	Base uintptr
 }
 
-// ReadCsel0 reads CSEL0 n, 0 to 11: IRQ route select bank 0. Bit n set: this IRQ source uses select code that includes bit 0 = 1. See INTCG architecture description for the 3-bit code encoding. Array: CSEL0[0] covers IRQs 0-31, CSEL0[1] covers IRQs 32-63, etc.
-func (p Intcg) ReadCsel0(n int) uint32 { return reg.Read32(p.Base + 0x200 + index(n, 12)*0x4) }
+// ReadPspSwintEn reads PSP_SWINT_EN: Passes the software and reset interrupts of the SSP and TSP to the PSP. Reset 0.
+func (p Intcg) ReadPspSwintEn() IntcgPspSwintEn { return IntcgPspSwintEn(reg.Read32(p.Base + 0x10)) }
 
-// WriteCsel0 writes CSEL0 n, 0 to 11.
-func (p Intcg) WriteCsel0(n int, v uint32) { reg.Write32(p.Base+0x200+index(n, 12)*0x4, v) }
+// WritePspSwintEn writes PSP_SWINT_EN.
+func (p Intcg) WritePspSwintEn(v IntcgPspSwintEn) { reg.Write32(p.Base+0x10, uint32(v)) }
 
-// ReadCsel1 reads CSEL1 n, 0 to 11: IRQ route select bank 1. Bit n set: this IRQ source uses select code that includes bit 1 = 1.
-func (p Intcg) ReadCsel1(n int) uint32 { return reg.Read32(p.Base + 0x300 + index(n, 12)*0x4) }
+// ReadPspSwintStatus reads PSP_SWINT_STATUS: Pending software and reset interrupts that the SSP and TSP sent to the PSP. Reset 0.
+func (p Intcg) ReadPspSwintStatus() IntcgPspSwintStatus {
+	return IntcgPspSwintStatus(reg.Read32(p.Base + 0x14))
+}
 
-// WriteCsel1 writes CSEL1 n, 0 to 11.
-func (p Intcg) WriteCsel1(n int, v uint32) { reg.Write32(p.Base+0x300+index(n, 12)*0x4, v) }
+// WritePspSwintStatus writes PSP_SWINT_STATUS.
+func (p Intcg) WritePspSwintStatus(v IntcgPspSwintStatus) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadCsel2 reads CSEL2 n, 0 to 11: IRQ route select bank 2. Bit n set: this IRQ source uses select code that includes bit 2 = 1.
-func (p Intcg) ReadCsel2(n int) uint32 { return reg.Read32(p.Base + 0x400 + index(n, 12)*0x4) }
+// ReadPspSwintTrigger reads PSP_SWINT_TRIGGER: Raises software interrupts towards the SSP and the TSP. Writing 0 does nothing. Reset 0.
+func (p Intcg) ReadPspSwintTrigger() IntcgPspSwintTrigger {
+	return IntcgPspSwintTrigger(reg.Read32(p.Base + 0x18))
+}
 
-// WriteCsel2 writes CSEL2 n, 0 to 11.
-func (p Intcg) WriteCsel2(n int, v uint32) { reg.Write32(p.Base+0x400+index(n, 12)*0x4, v) }
+// WritePspSwintTrigger writes PSP_SWINT_TRIGGER.
+func (p Intcg) WritePspSwintTrigger(v IntcgPspSwintTrigger) { reg.Write32(p.Base+0x18, uint32(v)) }
+
+// ReadSSPSwintEn reads SSP_SWINT_EN: Passes the software and reset interrupts of the PSP and TSP to the SSP. Reset 0.
+func (p Intcg) ReadSSPSwintEn() IntcgSSPSwintEn { return IntcgSSPSwintEn(reg.Read32(p.Base + 0x20)) }
+
+// WriteSSPSwintEn writes SSP_SWINT_EN.
+func (p Intcg) WriteSSPSwintEn(v IntcgSSPSwintEn) { reg.Write32(p.Base+0x20, uint32(v)) }
+
+// ReadSSPSwintStatus reads SSP_SWINT_STATUS: Pending software and reset interrupts that the PSP and TSP sent to the SSP. Reset 0.
+func (p Intcg) ReadSSPSwintStatus() IntcgSSPSwintStatus {
+	return IntcgSSPSwintStatus(reg.Read32(p.Base + 0x24))
+}
+
+// WriteSSPSwintStatus writes SSP_SWINT_STATUS.
+func (p Intcg) WriteSSPSwintStatus(v IntcgSSPSwintStatus) { reg.Write32(p.Base+0x24, uint32(v)) }
+
+// ReadSSPSwintTrigger reads SSP_SWINT_TRIGGER: Raises software interrupts towards the PSP and the TSP. Writing 0 does nothing. Reset 0.
+func (p Intcg) ReadSSPSwintTrigger() IntcgSSPSwintTrigger {
+	return IntcgSSPSwintTrigger(reg.Read32(p.Base + 0x28))
+}
+
+// WriteSSPSwintTrigger writes SSP_SWINT_TRIGGER.
+func (p Intcg) WriteSSPSwintTrigger(v IntcgSSPSwintTrigger) { reg.Write32(p.Base+0x28, uint32(v)) }
+
+// ReadTSPSwintEn reads TSP_SWINT_EN: Passes the software and reset interrupts of the PSP and SSP to the TSP. Reset 0.
+func (p Intcg) ReadTSPSwintEn() IntcgTSPSwintEn { return IntcgTSPSwintEn(reg.Read32(p.Base + 0x30)) }
+
+// WriteTSPSwintEn writes TSP_SWINT_EN.
+func (p Intcg) WriteTSPSwintEn(v IntcgTSPSwintEn) { reg.Write32(p.Base+0x30, uint32(v)) }
+
+// ReadTSPSwintStatus reads TSP_SWINT_STATUS: Pending software and reset interrupts that the PSP and SSP sent to the TSP. Reset 0.
+func (p Intcg) ReadTSPSwintStatus() IntcgTSPSwintStatus {
+	return IntcgTSPSwintStatus(reg.Read32(p.Base + 0x34))
+}
+
+// WriteTSPSwintStatus writes TSP_SWINT_STATUS.
+func (p Intcg) WriteTSPSwintStatus(v IntcgTSPSwintStatus) { reg.Write32(p.Base+0x34, uint32(v)) }
+
+// ReadTSPSwintTrigger reads TSP_SWINT_TRIGGER: Raises software interrupts towards the PSP and the SSP. Writing 0 does nothing. Reset 0.
+func (p Intcg) ReadTSPSwintTrigger() IntcgTSPSwintTrigger {
+	return IntcgTSPSwintTrigger(reg.Read32(p.Base + 0x38))
+}
+
+// WriteTSPSwintTrigger writes TSP_SWINT_TRIGGER.
+func (p Intcg) WriteTSPSwintTrigger(v IntcgTSPSwintTrigger) { reg.Write32(p.Base+0x38, uint32(v)) }
+
+// ReadProtect reads PROTECT: Locks groups of registers. Each bit can be set by writing 1; leave it 0 only for tests. Reset 0.
+func (p Intcg) ReadProtect() IntcgProtect { return IntcgProtect(reg.Read32(p.Base + 0x40)) }
+
+// WriteProtect writes PROTECT.
+func (p Intcg) WriteProtect(v IntcgProtect) { reg.Write32(p.Base+0x40, uint32(v)) }
+
+// ReadExtProtect reads EXT_PROTECT: Master filter for the last raw status register. Reset 0.
+func (p Intcg) ReadExtProtect() IntcgExtProtect { return IntcgExtProtect(reg.Read32(p.Base + 0x44)) }
+
+// WriteExtProtect writes EXT_PROTECT.
+func (p Intcg) WriteExtProtect(v IntcgExtProtect) { reg.Write32(p.Base+0x44, uint32(v)) }
+
+// ReadRawStatus reads RAW_STATUS n, 0 to 3: Raw level of the sources INT0 to INT127, 32 per word, word i holds INT(32*i) to INT(32*i+31). Reset 0.
+func (p Intcg) ReadRawStatus(n int) IntRaw {
+	return IntRaw(reg.Read32(p.Base + 0x80 + index(n, 4)*0x4))
+}
+
+// ReadRawStatusExt reads RAW_STATUS_EXT n, 0 to 8: Raw level of the sources INT128 to INT415, word i holds INT(128+32*i) to INT(128+32*i+31). Reset 0.
+func (p Intcg) ReadRawStatusExt(n int) IntRaw {
+	return IntRaw(reg.Read32(p.Base + 0xc0 + index(n, 9)*0x4))
+}
+
+// ReadEventCount reads EVENT_COUNT n, 0 to 17: Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are documented, the other words are listed without details. Reset 0.
+func (p Intcg) ReadEventCount(n int) IntcgEventCount {
+	return IntcgEventCount(reg.Read32(p.Base + 0x100 + index(n, 18)*0x4))
+}
+
+// ReadCsel0 reads CSEL0 n, 0 to 14: Bit 0 of the route of the sources INT0 to INT479, word i holds INT(32*i) to INT(32*i+31). The route of a source is the 3 bit value CSEL2:CSEL1:CSEL0 made of the same bit in the three registers. Sources 0 to 127 (words 0 to 3): 0 = GIC input of the same number (PSP), 1 = SSP interrupt of the same number, 2 = TSP interrupt of the same number. Sources 128 and up (words 4 to 14) go to one line per group of 32. For word 4+g: 0 = GIC input 128+g, 1 = SSPINT 128+g, 2 = TSPINT 128+g, 4 = GIC input 160+g, 5 = GIC input 176+g. All other values are reserved. The GIC inputs 128+g, 160+g and 176+g are separate lines for the same sources, so that they can have different privileges. Reset 0.
+func (p Intcg) ReadCsel0(n int) RouteBits {
+	return RouteBits(reg.Read32(p.Base + 0x200 + index(n, 15)*0x4))
+}
+
+// WriteCsel0 writes CSEL0 n, 0 to 14.
+func (p Intcg) WriteCsel0(n int, v RouteBits) { reg.Write32(p.Base+0x200+index(n, 15)*0x4, uint32(v)) }
+
+// ReadCsel1 reads CSEL1 n, 0 to 14: Bit 1 of the route of the sources INT0 to INT479, word i holds INT(32*i) to INT(32*i+31). The route of a source is the 3 bit value CSEL2:CSEL1:CSEL0 made of the same bit in the three registers. Sources 0 to 127 (words 0 to 3): 0 = GIC input of the same number (PSP), 1 = SSP interrupt of the same number, 2 = TSP interrupt of the same number. Sources 128 and up (words 4 to 14) go to one line per group of 32. For word 4+g: 0 = GIC input 128+g, 1 = SSPINT 128+g, 2 = TSPINT 128+g, 4 = GIC input 160+g, 5 = GIC input 176+g. All other values are reserved. The GIC inputs 128+g, 160+g and 176+g are separate lines for the same sources, so that they can have different privileges. Reset 0.
+func (p Intcg) ReadCsel1(n int) RouteBits {
+	return RouteBits(reg.Read32(p.Base + 0x300 + index(n, 15)*0x4))
+}
+
+// WriteCsel1 writes CSEL1 n, 0 to 14.
+func (p Intcg) WriteCsel1(n int, v RouteBits) { reg.Write32(p.Base+0x300+index(n, 15)*0x4, uint32(v)) }
+
+// ReadCsel2 reads CSEL2 n, 0 to 14: Bit 2 of the route of the sources INT0 to INT479, word i holds INT(32*i) to INT(32*i+31). The route of a source is the 3 bit value CSEL2:CSEL1:CSEL0 made of the same bit in the three registers. Sources 0 to 127 (words 0 to 3): 0 = GIC input of the same number (PSP), 1 = SSP interrupt of the same number, 2 = TSP interrupt of the same number. Sources 128 and up (words 4 to 14) go to one line per group of 32. For word 4+g: 0 = GIC input 128+g, 1 = SSPINT 128+g, 2 = TSPINT 128+g, 4 = GIC input 160+g, 5 = GIC input 176+g. All other values are reserved. The GIC inputs 128+g, 160+g and 176+g are separate lines for the same sources, so that they can have different privileges. Reset 0.
+func (p Intcg) ReadCsel2(n int) RouteBits {
+	return RouteBits(reg.Read32(p.Base + 0x400 + index(n, 15)*0x4))
+}
+
+// WriteCsel2 writes CSEL2 n, 0 to 14.
+func (p Intcg) WriteCsel2(n int, v RouteBits) { reg.Write32(p.Base+0x400+index(n, 15)*0x4, uint32(v)) }
+
+// ReadGIC128En reads GIC128_EN n, 0 to 10: Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on GIC input 128+k, k = 0 to 10. Works only for sources that CSEL routes to this input. Reset 0.
+func (p Intcg) ReadGIC128En(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x1000 + index(n, 11)*0x100))
+}
+
+// WriteGIC128En writes GIC128_EN n, 0 to 10.
+func (p Intcg) WriteGIC128En(n int, v EnableBits) {
+	reg.Write32(p.Base+0x1000+index(n, 11)*0x100, uint32(v))
+}
+
+// ReadGIC128Status reads GIC128_STATUS n, 0 to 10: Pending sources of group k on GIC input 128+k. Works only for sources that CSEL routes to this input. Reset 0.
+func (p Intcg) ReadGIC128Status(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x1004 + index(n, 11)*0x100))
+}
+
+// WriteGIC128Status writes GIC128_STATUS n, 0 to 10.
+func (p Intcg) WriteGIC128Status(n int, v StatusBits) {
+	reg.Write32(p.Base+0x1004+index(n, 11)*0x100, uint32(v))
+}
+
+// ReadGIC160En reads GIC160_EN n, 0 to 10: Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on GIC input 160+k, k = 0 to 10. Works only for sources that CSEL routes to this input. Reset 0.
+func (p Intcg) ReadGIC160En(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x1010 + index(n, 11)*0x100))
+}
+
+// WriteGIC160En writes GIC160_EN n, 0 to 10.
+func (p Intcg) WriteGIC160En(n int, v EnableBits) {
+	reg.Write32(p.Base+0x1010+index(n, 11)*0x100, uint32(v))
+}
+
+// ReadGIC160Status reads GIC160_STATUS n, 0 to 10: Pending sources of group k on GIC input 160+k. Works only for sources that CSEL routes to this input. Reset 0.
+func (p Intcg) ReadGIC160Status(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x1014 + index(n, 11)*0x100))
+}
+
+// WriteGIC160Status writes GIC160_STATUS n, 0 to 10.
+func (p Intcg) WriteGIC160Status(n int, v StatusBits) {
+	reg.Write32(p.Base+0x1014+index(n, 11)*0x100, uint32(v))
+}
+
+// ReadGIC176En reads GIC176_EN n, 0 to 10: Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on GIC input 176+k, k = 0 to 10. Works only for sources that CSEL routes to this input. Reset 0.
+func (p Intcg) ReadGIC176En(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x1020 + index(n, 11)*0x100))
+}
+
+// WriteGIC176En writes GIC176_EN n, 0 to 10.
+func (p Intcg) WriteGIC176En(n int, v EnableBits) {
+	reg.Write32(p.Base+0x1020+index(n, 11)*0x100, uint32(v))
+}
+
+// ReadGIC176Status reads GIC176_STATUS n, 0 to 10: Pending sources of group k on GIC input 176+k. Works only for sources that CSEL routes to this input. Reset 0.
+func (p Intcg) ReadGIC176Status(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x1024 + index(n, 11)*0x100))
+}
+
+// WriteGIC176Status writes GIC176_STATUS n, 0 to 10.
+func (p Intcg) WriteGIC176Status(n int, v StatusBits) {
+	reg.Write32(p.Base+0x1024+index(n, 11)*0x100, uint32(v))
+}
+
+// ReadGicmEn reads GICM_EN n, 0 to 2: Enables the lines INTM0 to INTM9 (i = 0), INTM30 to INTM39 (i = 1) or INTM40 to INTM49 (i = 2). Bit n is GIC input 192+16*i+n. Works only for lines that are routed to the PSP. Reset 0.
+func (p Intcg) ReadGicmEn(n int) LineEn {
+	return LineEn(reg.Read32(p.Base + 0x1b00 + index(n, 3)*0x10))
+}
+
+// WriteGicmEn writes GICM_EN n, 0 to 2.
+func (p Intcg) WriteGicmEn(n int, v LineEn) { reg.Write32(p.Base+0x1b00+index(n, 3)*0x10, uint32(v)) }
+
+// ReadGicmStatus reads GICM_STATUS n, 0 to 2: Pending lines of INTM0 to INTM9 (i = 0), INTM30 to INTM39 (i = 1) or INTM40 to INTM49 (i = 2). Bit n is GIC input 192+16*i+n. Reset 0.
+func (p Intcg) ReadGicmStatus(n int) LineStatus {
+	return LineStatus(reg.Read32(p.Base + 0x1b04 + index(n, 3)*0x10))
+}
+
+// WriteGicmStatus writes GICM_STATUS n, 0 to 2.
+func (p Intcg) WriteGicmStatus(n int, v LineStatus) {
+	reg.Write32(p.Base+0x1b04+index(n, 3)*0x10, uint32(v))
+}
+
+// ReadSSPEn reads SSP_EN n, 0 to 10: Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on SSPINT 128+k, k = 0 to 10. Works only for sources that CSEL routes to this line. Reset 0.
+func (p Intcg) ReadSSPEn(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x2000 + index(n, 11)*0x100))
+}
+
+// WriteSSPEn writes SSP_EN n, 0 to 10.
+func (p Intcg) WriteSSPEn(n int, v EnableBits) {
+	reg.Write32(p.Base+0x2000+index(n, 11)*0x100, uint32(v))
+}
+
+// ReadSSPStatus reads SSP_STATUS n, 0 to 10: Pending sources of group k on SSPINT 128+k. Works only for sources that CSEL routes to this line. Reset 0.
+func (p Intcg) ReadSSPStatus(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x2004 + index(n, 11)*0x100))
+}
+
+// WriteSSPStatus writes SSP_STATUS n, 0 to 10.
+func (p Intcg) WriteSSPStatus(n int, v StatusBits) {
+	reg.Write32(p.Base+0x2004+index(n, 11)*0x100, uint32(v))
+}
+
+// ReadSSPMEn reads SSP_M_EN: Enables the lines INTM10 to INTM19 (bit n is INTM10+n, SSPINT 160+n). Reset 0.
+func (p Intcg) ReadSSPMEn() LineEn { return LineEn(reg.Read32(p.Base + 0x2b00)) }
+
+// WriteSSPMEn writes SSP_M_EN.
+func (p Intcg) WriteSSPMEn(v LineEn) { reg.Write32(p.Base+0x2b00, uint32(v)) }
+
+// ReadSSPMStatus reads SSP_M_STATUS: Pending lines INTM10 to INTM19 (bit n is INTM10+n, SSPINT 160+n). Reset 0.
+func (p Intcg) ReadSSPMStatus() LineStatus { return LineStatus(reg.Read32(p.Base + 0x2b04)) }
+
+// WriteSSPMStatus writes SSP_M_STATUS.
+func (p Intcg) WriteSSPMStatus(v LineStatus) { reg.Write32(p.Base+0x2b04, uint32(v)) }
+
+// ReadTSPEn reads TSP_EN n, 0 to 10: Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on TSPINT 128+k, k = 0 to 10. Works only for sources that CSEL routes to this line. Reset 0.
+func (p Intcg) ReadTSPEn(n int) EnableBits {
+	return EnableBits(reg.Read32(p.Base + 0x3000 + index(n, 11)*0x100))
+}
+
+// WriteTSPEn writes TSP_EN n, 0 to 10.
+func (p Intcg) WriteTSPEn(n int, v EnableBits) {
+	reg.Write32(p.Base+0x3000+index(n, 11)*0x100, uint32(v))
+}
+
+// ReadTSPStatus reads TSP_STATUS n, 0 to 10: Pending sources of group k on TSPINT 128+k. Works only for sources that CSEL routes to this line. Reset 0.
+func (p Intcg) ReadTSPStatus(n int) StatusBits {
+	return StatusBits(reg.Read32(p.Base + 0x3004 + index(n, 11)*0x100))
+}
+
+// WriteTSPStatus writes TSP_STATUS n, 0 to 10.
+func (p Intcg) WriteTSPStatus(n int, v StatusBits) {
+	reg.Write32(p.Base+0x3004+index(n, 11)*0x100, uint32(v))
+}
+
+// ReadTSPMEn reads TSP_M_EN: Enables the lines INTM20 to INTM29 (bit n is INTM20+n, TSPINT 160+n). Reset 0.
+func (p Intcg) ReadTSPMEn() LineEn { return LineEn(reg.Read32(p.Base + 0x3b00)) }
+
+// WriteTSPMEn writes TSP_M_EN.
+func (p Intcg) WriteTSPMEn(v LineEn) { reg.Write32(p.Base+0x3b00, uint32(v)) }
+
+// ReadTSPMStatus reads TSP_M_STATUS: Pending lines INTM20 to INTM29 (bit n is INTM20+n, TSPINT 160+n). Reset 0.
+func (p Intcg) ReadTSPMStatus() LineStatus { return LineStatus(reg.Read32(p.Base + 0x3b04)) }
+
+// WriteTSPMStatus writes TSP_M_STATUS.
+func (p Intcg) WriteTSPMStatus(v LineStatus) { reg.Write32(p.Base+0x3b04, uint32(v)) }
+
+// EnableBits: Interrupt enable for each of the 32 sources of a group.
+type EnableBits uint32
+
+// Src0 returns bit [0]: Source 0 of the group, 1 = enabled.
+func (v EnableBits) Src0() bool { return v&1 != 0 }
+
+// WithSrc0 returns v with another Src0.
+func (v EnableBits) WithSrc0(on bool) EnableBits {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Src1 returns bit [1]: Source 1 of the group, 1 = enabled.
+func (v EnableBits) Src1() bool { return v&(1<<1) != 0 }
+
+// WithSrc1 returns v with another Src1.
+func (v EnableBits) WithSrc1(on bool) EnableBits {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Src2 returns bit [2]: Source 2 of the group, 1 = enabled.
+func (v EnableBits) Src2() bool { return v&(1<<2) != 0 }
+
+// WithSrc2 returns v with another Src2.
+func (v EnableBits) WithSrc2(on bool) EnableBits {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Src3 returns bit [3]: Source 3 of the group, 1 = enabled.
+func (v EnableBits) Src3() bool { return v&(1<<3) != 0 }
+
+// WithSrc3 returns v with another Src3.
+func (v EnableBits) WithSrc3(on bool) EnableBits {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Src4 returns bit [4]: Source 4 of the group, 1 = enabled.
+func (v EnableBits) Src4() bool { return v&(1<<4) != 0 }
+
+// WithSrc4 returns v with another Src4.
+func (v EnableBits) WithSrc4(on bool) EnableBits {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Src5 returns bit [5]: Source 5 of the group, 1 = enabled.
+func (v EnableBits) Src5() bool { return v&(1<<5) != 0 }
+
+// WithSrc5 returns v with another Src5.
+func (v EnableBits) WithSrc5(on bool) EnableBits {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Src6 returns bit [6]: Source 6 of the group, 1 = enabled.
+func (v EnableBits) Src6() bool { return v&(1<<6) != 0 }
+
+// WithSrc6 returns v with another Src6.
+func (v EnableBits) WithSrc6(on bool) EnableBits {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Src7 returns bit [7]: Source 7 of the group, 1 = enabled.
+func (v EnableBits) Src7() bool { return v&(1<<7) != 0 }
+
+// WithSrc7 returns v with another Src7.
+func (v EnableBits) WithSrc7(on bool) EnableBits {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Src8 returns bit [8]: Source 8 of the group, 1 = enabled.
+func (v EnableBits) Src8() bool { return v&(1<<8) != 0 }
+
+// WithSrc8 returns v with another Src8.
+func (v EnableBits) WithSrc8(on bool) EnableBits {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Src9 returns bit [9]: Source 9 of the group, 1 = enabled.
+func (v EnableBits) Src9() bool { return v&(1<<9) != 0 }
+
+// WithSrc9 returns v with another Src9.
+func (v EnableBits) WithSrc9(on bool) EnableBits {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Src10 returns bit [10]: Source 10 of the group, 1 = enabled.
+func (v EnableBits) Src10() bool { return v&(1<<10) != 0 }
+
+// WithSrc10 returns v with another Src10.
+func (v EnableBits) WithSrc10(on bool) EnableBits {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Src11 returns bit [11]: Source 11 of the group, 1 = enabled.
+func (v EnableBits) Src11() bool { return v&(1<<11) != 0 }
+
+// WithSrc11 returns v with another Src11.
+func (v EnableBits) WithSrc11(on bool) EnableBits {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Src12 returns bit [12]: Source 12 of the group, 1 = enabled.
+func (v EnableBits) Src12() bool { return v&(1<<12) != 0 }
+
+// WithSrc12 returns v with another Src12.
+func (v EnableBits) WithSrc12(on bool) EnableBits {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Src13 returns bit [13]: Source 13 of the group, 1 = enabled.
+func (v EnableBits) Src13() bool { return v&(1<<13) != 0 }
+
+// WithSrc13 returns v with another Src13.
+func (v EnableBits) WithSrc13(on bool) EnableBits {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Src14 returns bit [14]: Source 14 of the group, 1 = enabled.
+func (v EnableBits) Src14() bool { return v&(1<<14) != 0 }
+
+// WithSrc14 returns v with another Src14.
+func (v EnableBits) WithSrc14(on bool) EnableBits {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Src15 returns bit [15]: Source 15 of the group, 1 = enabled.
+func (v EnableBits) Src15() bool { return v&(1<<15) != 0 }
+
+// WithSrc15 returns v with another Src15.
+func (v EnableBits) WithSrc15(on bool) EnableBits {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Src16 returns bit [16]: Source 16 of the group, 1 = enabled.
+func (v EnableBits) Src16() bool { return v&(1<<16) != 0 }
+
+// WithSrc16 returns v with another Src16.
+func (v EnableBits) WithSrc16(on bool) EnableBits {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Src17 returns bit [17]: Source 17 of the group, 1 = enabled.
+func (v EnableBits) Src17() bool { return v&(1<<17) != 0 }
+
+// WithSrc17 returns v with another Src17.
+func (v EnableBits) WithSrc17(on bool) EnableBits {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Src18 returns bit [18]: Source 18 of the group, 1 = enabled.
+func (v EnableBits) Src18() bool { return v&(1<<18) != 0 }
+
+// WithSrc18 returns v with another Src18.
+func (v EnableBits) WithSrc18(on bool) EnableBits {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Src19 returns bit [19]: Source 19 of the group, 1 = enabled.
+func (v EnableBits) Src19() bool { return v&(1<<19) != 0 }
+
+// WithSrc19 returns v with another Src19.
+func (v EnableBits) WithSrc19(on bool) EnableBits {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Src20 returns bit [20]: Source 20 of the group, 1 = enabled.
+func (v EnableBits) Src20() bool { return v&(1<<20) != 0 }
+
+// WithSrc20 returns v with another Src20.
+func (v EnableBits) WithSrc20(on bool) EnableBits {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Src21 returns bit [21]: Source 21 of the group, 1 = enabled.
+func (v EnableBits) Src21() bool { return v&(1<<21) != 0 }
+
+// WithSrc21 returns v with another Src21.
+func (v EnableBits) WithSrc21(on bool) EnableBits {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Src22 returns bit [22]: Source 22 of the group, 1 = enabled.
+func (v EnableBits) Src22() bool { return v&(1<<22) != 0 }
+
+// WithSrc22 returns v with another Src22.
+func (v EnableBits) WithSrc22(on bool) EnableBits {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Src23 returns bit [23]: Source 23 of the group, 1 = enabled.
+func (v EnableBits) Src23() bool { return v&(1<<23) != 0 }
+
+// WithSrc23 returns v with another Src23.
+func (v EnableBits) WithSrc23(on bool) EnableBits {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Src24 returns bit [24]: Source 24 of the group, 1 = enabled.
+func (v EnableBits) Src24() bool { return v&(1<<24) != 0 }
+
+// WithSrc24 returns v with another Src24.
+func (v EnableBits) WithSrc24(on bool) EnableBits {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Src25 returns bit [25]: Source 25 of the group, 1 = enabled.
+func (v EnableBits) Src25() bool { return v&(1<<25) != 0 }
+
+// WithSrc25 returns v with another Src25.
+func (v EnableBits) WithSrc25(on bool) EnableBits {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Src26 returns bit [26]: Source 26 of the group, 1 = enabled.
+func (v EnableBits) Src26() bool { return v&(1<<26) != 0 }
+
+// WithSrc26 returns v with another Src26.
+func (v EnableBits) WithSrc26(on bool) EnableBits {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Src27 returns bit [27]: Source 27 of the group, 1 = enabled.
+func (v EnableBits) Src27() bool { return v&(1<<27) != 0 }
+
+// WithSrc27 returns v with another Src27.
+func (v EnableBits) WithSrc27(on bool) EnableBits {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// Src28 returns bit [28]: Source 28 of the group, 1 = enabled.
+func (v EnableBits) Src28() bool { return v&(1<<28) != 0 }
+
+// WithSrc28 returns v with another Src28.
+func (v EnableBits) WithSrc28(on bool) EnableBits {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Src29 returns bit [29]: Source 29 of the group, 1 = enabled.
+func (v EnableBits) Src29() bool { return v&(1<<29) != 0 }
+
+// WithSrc29 returns v with another Src29.
+func (v EnableBits) WithSrc29(on bool) EnableBits {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Src30 returns bit [30]: Source 30 of the group, 1 = enabled.
+func (v EnableBits) Src30() bool { return v&(1<<30) != 0 }
+
+// WithSrc30 returns v with another Src30.
+func (v EnableBits) WithSrc30(on bool) EnableBits {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Src31 returns bit [31]: Source 31 of the group, 1 = enabled.
+func (v EnableBits) Src31() bool { return v&(1<<31) != 0 }
+
+// WithSrc31 returns v with another Src31.
+func (v EnableBits) WithSrc31(on bool) EnableBits {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// Intc1gIntrEn: Passes the reset interrupts of the other cores to the BootMCU.
+type Intc1gIntrEn uint32
+
+// PspReset returns bit [0]: Reset interrupt of the PSP.
+func (v Intc1gIntrEn) PspReset() bool { return v&1 != 0 }
+
+// WithPspReset returns v with another PspReset.
+func (v Intc1gIntrEn) WithPspReset(on bool) Intc1gIntrEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SSPReset returns bit [1]: Reset interrupt of the SSP.
+func (v Intc1gIntrEn) SSPReset() bool { return v&(1<<1) != 0 }
+
+// WithSSPReset returns v with another SSPReset.
+func (v Intc1gIntrEn) WithSSPReset(on bool) Intc1gIntrEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TSPReset returns bit [2]: Reset interrupt of the TSP.
+func (v Intc1gIntrEn) TSPReset() bool { return v&(1<<2) != 0 }
+
+// WithTSPReset returns v with another TSPReset.
+func (v Intc1gIntrEn) WithTSPReset(on bool) Intc1gIntrEn {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Intc1gIntrStatus: Pending reset interrupts for the BootMCU.
+type Intc1gIntrStatus uint32
+
+// PspReset returns bit [0] (write 1 to clear): The PSP reset interrupt is pending, write 1 to clear.
+func (v Intc1gIntrStatus) PspReset() bool { return v&1 != 0 }
+
+// WithPspReset returns v with another PspReset.
+func (v Intc1gIntrStatus) WithPspReset(on bool) Intc1gIntrStatus {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SSPReset returns bit [1] (write 1 to clear): The SSP reset interrupt is pending, write 1 to clear.
+func (v Intc1gIntrStatus) SSPReset() bool { return v&(1<<1) != 0 }
+
+// WithSSPReset returns v with another SSPReset.
+func (v Intc1gIntrStatus) WithSSPReset(on bool) Intc1gIntrStatus {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TSPReset returns bit [2] (write 1 to clear): The TSP reset interrupt is pending, write 1 to clear.
+func (v Intc1gIntrStatus) TSPReset() bool { return v&(1<<2) != 0 }
+
+// WithTSPReset returns v with another TSPReset.
+func (v Intc1gIntrStatus) WithTSPReset(on bool) Intc1gIntrStatus {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Intc1gProtect: Locks groups of registers. Each bit can be set by writing 1; leave it 0 only for tests.
+type Intc1gProtect uint32
+
+// PspWrite returns bit [0]: Only the PSP may write the GIC192 groups (0x100 to 0x150), and only its secure side may write the GIC208 and GIC224 groups (0x280 to 0x2D0 and 0x300 to 0x350).
+func (v Intc1gProtect) PspWrite() bool { return v&1 != 0 }
+
+// WithPspWrite returns v with another PspWrite.
+func (v Intc1gProtect) WithPspWrite(on bool) Intc1gProtect {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SSPWrite returns bit [1]: Only the SSP may write the SSP groups (0x180 to 0x1D0).
+func (v Intc1gProtect) SSPWrite() bool { return v&(1<<1) != 0 }
+
+// WithSSPWrite returns v with another SSPWrite.
+func (v Intc1gProtect) WithSSPWrite(on bool) Intc1gProtect {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TSPWrite returns bit [2]: Only the TSP may write the TSP groups (0x200 to 0x250).
+func (v Intc1gProtect) TSPWrite() bool { return v&(1<<2) != 0 }
+
+// WithTSPWrite returns v with another TSPWrite.
+func (v Intc1gProtect) WithTSPWrite(on bool) Intc1gProtect {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// CselRo returns bit [3]: Makes the route registers (0x80 to 0xD4) read only.
+func (v Intc1gProtect) CselRo() bool { return v&(1<<3) != 0 }
+
+// WithCselRo returns v with another CselRo.
+func (v Intc1gProtect) WithCselRo(on bool) Intc1gProtect {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// CselNoRead returns bit [4]: Makes the route registers (0x80 to 0xD4) unreadable.
+func (v Intc1gProtect) CselNoRead() bool { return v&(1<<4) != 0 }
+
+// WithCselNoRead returns v with another CselNoRead.
+func (v Intc1gProtect) WithCselNoRead(on bool) Intc1gProtect {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PspRead returns bit [5]: Only the PSP may read the GIC192 groups (0x100 to 0x150), and only its secure side may read the GIC208 and GIC224 groups (0x280 to 0x2D0 and 0x300 to 0x350).
+func (v Intc1gProtect) PspRead() bool { return v&(1<<5) != 0 }
+
+// WithPspRead returns v with another PspRead.
+func (v Intc1gProtect) WithPspRead(on bool) Intc1gProtect {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SSPRead returns bit [6]: Only the SSP may read the SSP groups (0x180 to 0x1D0).
+func (v Intc1gProtect) SSPRead() bool { return v&(1<<6) != 0 }
+
+// WithSSPRead returns v with another SSPRead.
+func (v Intc1gProtect) WithSSPRead(on bool) Intc1gProtect {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TSPRead returns bit [7]: Only the TSP may read the TSP groups (0x200 to 0x250).
+func (v Intc1gProtect) TSPRead() bool { return v&(1<<7) != 0 }
+
+// WithTSPRead returns v with another TSPRead.
+func (v Intc1gProtect) WithTSPRead(on bool) Intc1gProtect {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// ResetIntBootmcu returns bit [9]: Only the BootMCU may write INTR_EN and INTR_STATUS.
+func (v Intc1gProtect) ResetIntBootmcu() bool { return v&(1<<9) != 0 }
+
+// WithResetIntBootmcu returns v with another ResetIntBootmcu.
+func (v Intc1gProtect) WithResetIntBootmcu(on bool) Intc1gProtect {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// TriggerLock returns bit [10]: Makes SW_TRIGGER and RAW_READBACK (0x40 to 0x74) unreadable and unwritable. Test registers.
+func (v Intc1gProtect) TriggerLock() bool { return v&(1<<10) != 0 }
+
+// WithTriggerLock returns v with another TriggerLock.
+func (v Intc1gProtect) WithTriggerLock(on bool) Intc1gProtect {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// ResetIntEn returns bit [11]: Enables the reset interrupts of the PSP, SSP and TSP.
+func (v Intc1gProtect) ResetIntEn() bool { return v&(1<<11) != 0 }
+
+// WithResetIntEn returns v with another ResetIntEn.
+func (v Intc1gProtect) WithResetIntEn(on bool) Intc1gProtect {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// IntcgEventCount: Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are documented, the other words are listed without details.
+type IntcgEventCount uint32
+
+// Count returns bits [1:0] (read-only): Number of events seen on the first source of the word.
+func (v IntcgEventCount) Count() uint8 { return uint8(v & 0x3) }
+
+// WithCount returns v with another Count.
+func (v IntcgEventCount) WithCount(x uint8) IntcgEventCount { return v&^0x3 | IntcgEventCount(x)&0x3 }
+
+// IntcgExtProtect: Master filter for the last raw status register.
+type IntcgExtProtect uint32
+
+// MasterID returns bits [6:0]: Only the bus master with this ID may access offset 0xE0. 0 = any master.
+func (v IntcgExtProtect) MasterID() uint8 { return uint8(v & 0x7f) }
+
+// WithMasterID returns v with another MasterID.
+func (v IntcgExtProtect) WithMasterID(x uint8) IntcgExtProtect {
+	return v&^0x7f | IntcgExtProtect(x)&0x7f
+}
+
+// IntcgProtect: Locks groups of registers. Each bit can be set by writing 1; leave it 0 only for tests.
+type IntcgProtect uint32
+
+// PspOnly returns bit [0]: Only the PSP may access PSP_SWINT_EN, PSP_SWINT_STATUS, PSP_SWINT_TRIGGER and the PSP enable and status registers from 0x1000.
+func (v IntcgProtect) PspOnly() bool { return v&1 != 0 }
+
+// WithPspOnly returns v with another PspOnly.
+func (v IntcgProtect) WithPspOnly(on bool) IntcgProtect {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SSPOnly returns bit [1]: Only the SSP may access SSP_SWINT_EN, SSP_SWINT_STATUS, SSP_SWINT_TRIGGER and the SSP enable and status registers from 0x2000.
+func (v IntcgProtect) SSPOnly() bool { return v&(1<<1) != 0 }
+
+// WithSSPOnly returns v with another SSPOnly.
+func (v IntcgProtect) WithSSPOnly(on bool) IntcgProtect {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TSPOnly returns bit [2]: Only the TSP may access TSP_SWINT_EN, TSP_SWINT_STATUS, TSP_SWINT_TRIGGER and the TSP enable and status registers from 0x3000.
+func (v IntcgProtect) TSPOnly() bool { return v&(1<<2) != 0 }
+
+// WithTSPOnly returns v with another TSPOnly.
+func (v IntcgProtect) WithTSPOnly(on bool) IntcgProtect {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// RawC0D4Ro returns bit [3]: Makes the raw status registers at offsets 0xC0 to 0xD4 read only.
+func (v IntcgProtect) RawC0D4Ro() bool { return v&(1<<3) != 0 }
+
+// WithRawC0D4Ro returns v with another RawC0D4Ro.
+func (v IntcgProtect) WithRawC0D4Ro(on bool) IntcgProtect {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// RawD8DcRo returns bit [4]: Makes the raw status registers at offsets 0xD8 and 0xDC read only.
+func (v IntcgProtect) RawD8DcRo() bool { return v&(1<<4) != 0 }
+
+// WithRawD8DcRo returns v with another RawD8DcRo.
+func (v IntcgProtect) WithRawD8DcRo(on bool) IntcgProtect {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RawE0Ro returns bit [5]: Makes the last raw status register (RAW_STATUS_EXT[8], offset 0xE0) read only.
+func (v IntcgProtect) RawE0Ro() bool { return v&(1<<5) != 0 }
+
+// WithRawE0Ro returns v with another RawE0Ro.
+func (v IntcgProtect) WithRawE0Ro(on bool) IntcgProtect {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RouteRo returns bit [6]: Makes EXT_PROTECT, CSEL0 and CSEL1 read only.
+func (v IntcgProtect) RouteRo() bool { return v&(1<<6) != 0 }
+
+// WithRouteRo returns v with another RouteRo.
+func (v IntcgProtect) WithRouteRo(on bool) IntcgProtect {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// IntcgPspSwintEn: Passes the software and reset interrupts of the SSP and TSP to the PSP.
+type IntcgPspSwintEn uint32
+
+// SSPSw0 returns bit [0]: Software interrupt 0 of the SSP, GIC input 144, 1 = pass it on.
+func (v IntcgPspSwintEn) SSPSw0() bool { return v&1 != 0 }
+
+// WithSSPSw0 returns v with another SSPSw0.
+func (v IntcgPspSwintEn) WithSSPSw0(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SSPSw1 returns bit [1]: Software interrupt 1 of the SSP, GIC input 145, 1 = pass it on.
+func (v IntcgPspSwintEn) SSPSw1() bool { return v&(1<<1) != 0 }
+
+// WithSSPSw1 returns v with another SSPSw1.
+func (v IntcgPspSwintEn) WithSSPSw1(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SSPSw2 returns bit [2]: Software interrupt 2 of the SSP, GIC input 146, 1 = pass it on.
+func (v IntcgPspSwintEn) SSPSw2() bool { return v&(1<<2) != 0 }
+
+// WithSSPSw2 returns v with another SSPSw2.
+func (v IntcgPspSwintEn) WithSSPSw2(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// SSPSw3 returns bit [3]: Software interrupt 3 of the SSP, GIC input 147, 1 = pass it on.
+func (v IntcgPspSwintEn) SSPSw3() bool { return v&(1<<3) != 0 }
+
+// WithSSPSw3 returns v with another SSPSw3.
+func (v IntcgPspSwintEn) WithSSPSw3(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SSPSw4 returns bit [4]: Software interrupt 4 of the SSP, GIC input 148, 1 = pass it on.
+func (v IntcgPspSwintEn) SSPSw4() bool { return v&(1<<4) != 0 }
+
+// WithSSPSw4 returns v with another SSPSw4.
+func (v IntcgPspSwintEn) WithSSPSw4(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// SSPSw5 returns bit [5]: Software interrupt 5 of the SSP, GIC input 149, 1 = pass it on.
+func (v IntcgPspSwintEn) SSPSw5() bool { return v&(1<<5) != 0 }
+
+// WithSSPSw5 returns v with another SSPSw5.
+func (v IntcgPspSwintEn) WithSSPSw5(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SSPSw6 returns bit [6]: Software interrupt 6 of the SSP, GIC input 150, 1 = pass it on.
+func (v IntcgPspSwintEn) SSPSw6() bool { return v&(1<<6) != 0 }
+
+// WithSSPSw6 returns v with another SSPSw6.
+func (v IntcgPspSwintEn) WithSSPSw6(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// SSPReset returns bit [7]: Reset interrupt of the SSP, GIC input 151, 1 = pass it on.
+func (v IntcgPspSwintEn) SSPReset() bool { return v&(1<<7) != 0 }
+
+// WithSSPReset returns v with another SSPReset.
+func (v IntcgPspSwintEn) WithSSPReset(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// TSPSw0 returns bit [8]: Software interrupt 0 of the TSP, GIC input 152, 1 = pass it on.
+func (v IntcgPspSwintEn) TSPSw0() bool { return v&(1<<8) != 0 }
+
+// WithTSPSw0 returns v with another TSPSw0.
+func (v IntcgPspSwintEn) WithTSPSw0(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// TSPSw1 returns bit [9]: Software interrupt 1 of the TSP, GIC input 153, 1 = pass it on.
+func (v IntcgPspSwintEn) TSPSw1() bool { return v&(1<<9) != 0 }
+
+// WithTSPSw1 returns v with another TSPSw1.
+func (v IntcgPspSwintEn) WithTSPSw1(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// TSPSw2 returns bit [10]: Software interrupt 2 of the TSP, GIC input 154, 1 = pass it on.
+func (v IntcgPspSwintEn) TSPSw2() bool { return v&(1<<10) != 0 }
+
+// WithTSPSw2 returns v with another TSPSw2.
+func (v IntcgPspSwintEn) WithTSPSw2(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// TSPSw3 returns bit [11]: Software interrupt 3 of the TSP, GIC input 155, 1 = pass it on.
+func (v IntcgPspSwintEn) TSPSw3() bool { return v&(1<<11) != 0 }
+
+// WithTSPSw3 returns v with another TSPSw3.
+func (v IntcgPspSwintEn) WithTSPSw3(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// TSPSw4 returns bit [12]: Software interrupt 4 of the TSP, GIC input 156, 1 = pass it on.
+func (v IntcgPspSwintEn) TSPSw4() bool { return v&(1<<12) != 0 }
+
+// WithTSPSw4 returns v with another TSPSw4.
+func (v IntcgPspSwintEn) WithTSPSw4(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// TSPSw5 returns bit [13]: Software interrupt 5 of the TSP, GIC input 157, 1 = pass it on.
+func (v IntcgPspSwintEn) TSPSw5() bool { return v&(1<<13) != 0 }
+
+// WithTSPSw5 returns v with another TSPSw5.
+func (v IntcgPspSwintEn) WithTSPSw5(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// TSPSw6 returns bit [14]: Software interrupt 6 of the TSP, GIC input 158, 1 = pass it on.
+func (v IntcgPspSwintEn) TSPSw6() bool { return v&(1<<14) != 0 }
+
+// WithTSPSw6 returns v with another TSPSw6.
+func (v IntcgPspSwintEn) WithTSPSw6(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// TSPReset returns bit [15]: Reset interrupt of the TSP, GIC input 159, 1 = pass it on.
+func (v IntcgPspSwintEn) TSPReset() bool { return v&(1<<15) != 0 }
+
+// WithTSPReset returns v with another TSPReset.
+func (v IntcgPspSwintEn) WithTSPReset(on bool) IntcgPspSwintEn {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// IntcgPspSwintStatus: Pending software and reset interrupts that the SSP and TSP sent to the PSP.
+type IntcgPspSwintStatus uint32
+
+// SSPSw0 returns bit [0] (write 1 to clear): Software interrupt 0 of the SSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) SSPSw0() bool { return v&1 != 0 }
+
+// WithSSPSw0 returns v with another SSPSw0.
+func (v IntcgPspSwintStatus) WithSSPSw0(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SSPSw1 returns bit [1] (write 1 to clear): Software interrupt 1 of the SSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) SSPSw1() bool { return v&(1<<1) != 0 }
+
+// WithSSPSw1 returns v with another SSPSw1.
+func (v IntcgPspSwintStatus) WithSSPSw1(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SSPSw2 returns bit [2] (write 1 to clear): Software interrupt 2 of the SSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) SSPSw2() bool { return v&(1<<2) != 0 }
+
+// WithSSPSw2 returns v with another SSPSw2.
+func (v IntcgPspSwintStatus) WithSSPSw2(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// SSPSw3 returns bit [3] (write 1 to clear): Software interrupt 3 of the SSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) SSPSw3() bool { return v&(1<<3) != 0 }
+
+// WithSSPSw3 returns v with another SSPSw3.
+func (v IntcgPspSwintStatus) WithSSPSw3(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SSPSw4 returns bit [4] (write 1 to clear): Software interrupt 4 of the SSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) SSPSw4() bool { return v&(1<<4) != 0 }
+
+// WithSSPSw4 returns v with another SSPSw4.
+func (v IntcgPspSwintStatus) WithSSPSw4(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// SSPSw5 returns bit [5] (write 1 to clear): Software interrupt 5 of the SSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) SSPSw5() bool { return v&(1<<5) != 0 }
+
+// WithSSPSw5 returns v with another SSPSw5.
+func (v IntcgPspSwintStatus) WithSSPSw5(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SSPSw6 returns bit [6] (write 1 to clear): Software interrupt 6 of the SSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) SSPSw6() bool { return v&(1<<6) != 0 }
+
+// WithSSPSw6 returns v with another SSPSw6.
+func (v IntcgPspSwintStatus) WithSSPSw6(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// SSPReset returns bit [7] (write 1 to clear): Reset interrupt of the SSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) SSPReset() bool { return v&(1<<7) != 0 }
+
+// WithSSPReset returns v with another SSPReset.
+func (v IntcgPspSwintStatus) WithSSPReset(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// TSPSw0 returns bit [8] (write 1 to clear): Software interrupt 0 of the TSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) TSPSw0() bool { return v&(1<<8) != 0 }
+
+// WithTSPSw0 returns v with another TSPSw0.
+func (v IntcgPspSwintStatus) WithTSPSw0(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// TSPSw1 returns bit [9] (write 1 to clear): Software interrupt 1 of the TSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) TSPSw1() bool { return v&(1<<9) != 0 }
+
+// WithTSPSw1 returns v with another TSPSw1.
+func (v IntcgPspSwintStatus) WithTSPSw1(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// TSPSw2 returns bit [10] (write 1 to clear): Software interrupt 2 of the TSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) TSPSw2() bool { return v&(1<<10) != 0 }
+
+// WithTSPSw2 returns v with another TSPSw2.
+func (v IntcgPspSwintStatus) WithTSPSw2(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// TSPSw3 returns bit [11] (write 1 to clear): Software interrupt 3 of the TSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) TSPSw3() bool { return v&(1<<11) != 0 }
+
+// WithTSPSw3 returns v with another TSPSw3.
+func (v IntcgPspSwintStatus) WithTSPSw3(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// TSPSw4 returns bit [12] (write 1 to clear): Software interrupt 4 of the TSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) TSPSw4() bool { return v&(1<<12) != 0 }
+
+// WithTSPSw4 returns v with another TSPSw4.
+func (v IntcgPspSwintStatus) WithTSPSw4(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// TSPSw5 returns bit [13] (write 1 to clear): Software interrupt 5 of the TSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) TSPSw5() bool { return v&(1<<13) != 0 }
+
+// WithTSPSw5 returns v with another TSPSw5.
+func (v IntcgPspSwintStatus) WithTSPSw5(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// TSPSw6 returns bit [14] (write 1 to clear): Software interrupt 6 of the TSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) TSPSw6() bool { return v&(1<<14) != 0 }
+
+// WithTSPSw6 returns v with another TSPSw6.
+func (v IntcgPspSwintStatus) WithTSPSw6(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// TSPReset returns bit [15] (write 1 to clear): Reset interrupt of the TSP is pending, write 1 to clear.
+func (v IntcgPspSwintStatus) TSPReset() bool { return v&(1<<15) != 0 }
+
+// WithTSPReset returns v with another TSPReset.
+func (v IntcgPspSwintStatus) WithTSPReset(on bool) IntcgPspSwintStatus {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// IntcgPspSwintTrigger: Raises software interrupts towards the SSP and the TSP. Writing 0 does nothing.
+type IntcgPspSwintTrigger uint32
+
+// SSPSw0 returns bit [0]: Write 1 to raise software interrupt 0 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 0.
+func (v IntcgPspSwintTrigger) SSPSw0() bool { return v&1 != 0 }
+
+// WithSSPSw0 returns v with another SSPSw0.
+func (v IntcgPspSwintTrigger) WithSSPSw0(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SSPSw1 returns bit [1]: Write 1 to raise software interrupt 1 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 1.
+func (v IntcgPspSwintTrigger) SSPSw1() bool { return v&(1<<1) != 0 }
+
+// WithSSPSw1 returns v with another SSPSw1.
+func (v IntcgPspSwintTrigger) WithSSPSw1(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SSPSw2 returns bit [2]: Write 1 to raise software interrupt 2 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 2.
+func (v IntcgPspSwintTrigger) SSPSw2() bool { return v&(1<<2) != 0 }
+
+// WithSSPSw2 returns v with another SSPSw2.
+func (v IntcgPspSwintTrigger) WithSSPSw2(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// SSPSw3 returns bit [3]: Write 1 to raise software interrupt 3 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 3.
+func (v IntcgPspSwintTrigger) SSPSw3() bool { return v&(1<<3) != 0 }
+
+// WithSSPSw3 returns v with another SSPSw3.
+func (v IntcgPspSwintTrigger) WithSSPSw3(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SSPSw4 returns bit [4]: Write 1 to raise software interrupt 4 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 4.
+func (v IntcgPspSwintTrigger) SSPSw4() bool { return v&(1<<4) != 0 }
+
+// WithSSPSw4 returns v with another SSPSw4.
+func (v IntcgPspSwintTrigger) WithSSPSw4(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// SSPSw5 returns bit [5]: Write 1 to raise software interrupt 5 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 5.
+func (v IntcgPspSwintTrigger) SSPSw5() bool { return v&(1<<5) != 0 }
+
+// WithSSPSw5 returns v with another SSPSw5.
+func (v IntcgPspSwintTrigger) WithSSPSw5(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SSPSw6 returns bit [6]: Write 1 to raise software interrupt 6 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 6.
+func (v IntcgPspSwintTrigger) SSPSw6() bool { return v&(1<<6) != 0 }
+
+// WithSSPSw6 returns v with another SSPSw6.
+func (v IntcgPspSwintTrigger) WithSSPSw6(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TSPSw0 returns bit [8]: Write 1 to raise software interrupt 0 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 0.
+func (v IntcgPspSwintTrigger) TSPSw0() bool { return v&(1<<8) != 0 }
+
+// WithTSPSw0 returns v with another TSPSw0.
+func (v IntcgPspSwintTrigger) WithTSPSw0(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// TSPSw1 returns bit [9]: Write 1 to raise software interrupt 1 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 1.
+func (v IntcgPspSwintTrigger) TSPSw1() bool { return v&(1<<9) != 0 }
+
+// WithTSPSw1 returns v with another TSPSw1.
+func (v IntcgPspSwintTrigger) WithTSPSw1(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// TSPSw2 returns bit [10]: Write 1 to raise software interrupt 2 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 2.
+func (v IntcgPspSwintTrigger) TSPSw2() bool { return v&(1<<10) != 0 }
+
+// WithTSPSw2 returns v with another TSPSw2.
+func (v IntcgPspSwintTrigger) WithTSPSw2(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// TSPSw3 returns bit [11]: Write 1 to raise software interrupt 3 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 3.
+func (v IntcgPspSwintTrigger) TSPSw3() bool { return v&(1<<11) != 0 }
+
+// WithTSPSw3 returns v with another TSPSw3.
+func (v IntcgPspSwintTrigger) WithTSPSw3(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// TSPSw4 returns bit [12]: Write 1 to raise software interrupt 4 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 4.
+func (v IntcgPspSwintTrigger) TSPSw4() bool { return v&(1<<12) != 0 }
+
+// WithTSPSw4 returns v with another TSPSw4.
+func (v IntcgPspSwintTrigger) WithTSPSw4(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// TSPSw5 returns bit [13]: Write 1 to raise software interrupt 5 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 5.
+func (v IntcgPspSwintTrigger) TSPSw5() bool { return v&(1<<13) != 0 }
+
+// WithTSPSw5 returns v with another TSPSw5.
+func (v IntcgPspSwintTrigger) WithTSPSw5(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// TSPSw6 returns bit [14]: Write 1 to raise software interrupt 6 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 6.
+func (v IntcgPspSwintTrigger) TSPSw6() bool { return v&(1<<14) != 0 }
+
+// WithTSPSw6 returns v with another TSPSw6.
+func (v IntcgPspSwintTrigger) WithTSPSw6(on bool) IntcgPspSwintTrigger {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// IntcgSSPSwintEn: Passes the software and reset interrupts of the PSP and TSP to the SSP.
+type IntcgSSPSwintEn uint32
+
+// PspSw0 returns bit [0]: Software interrupt 0 of the PSP, SSP interrupt 144, 1 = pass it on.
+func (v IntcgSSPSwintEn) PspSw0() bool { return v&1 != 0 }
+
+// WithPspSw0 returns v with another PspSw0.
+func (v IntcgSSPSwintEn) WithPspSw0(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PspSw1 returns bit [1]: Software interrupt 1 of the PSP, SSP interrupt 145, 1 = pass it on.
+func (v IntcgSSPSwintEn) PspSw1() bool { return v&(1<<1) != 0 }
+
+// WithPspSw1 returns v with another PspSw1.
+func (v IntcgSSPSwintEn) WithPspSw1(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PspSw2 returns bit [2]: Software interrupt 2 of the PSP, SSP interrupt 146, 1 = pass it on.
+func (v IntcgSSPSwintEn) PspSw2() bool { return v&(1<<2) != 0 }
+
+// WithPspSw2 returns v with another PspSw2.
+func (v IntcgSSPSwintEn) WithPspSw2(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PspSw3 returns bit [3]: Software interrupt 3 of the PSP, SSP interrupt 147, 1 = pass it on.
+func (v IntcgSSPSwintEn) PspSw3() bool { return v&(1<<3) != 0 }
+
+// WithPspSw3 returns v with another PspSw3.
+func (v IntcgSSPSwintEn) WithPspSw3(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PspSw4 returns bit [4]: Software interrupt 4 of the PSP, SSP interrupt 148, 1 = pass it on.
+func (v IntcgSSPSwintEn) PspSw4() bool { return v&(1<<4) != 0 }
+
+// WithPspSw4 returns v with another PspSw4.
+func (v IntcgSSPSwintEn) WithPspSw4(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PspSw5 returns bit [5]: Software interrupt 5 of the PSP, SSP interrupt 149, 1 = pass it on.
+func (v IntcgSSPSwintEn) PspSw5() bool { return v&(1<<5) != 0 }
+
+// WithPspSw5 returns v with another PspSw5.
+func (v IntcgSSPSwintEn) WithPspSw5(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PspSw6 returns bit [6]: Software interrupt 6 of the PSP, SSP interrupt 150, 1 = pass it on.
+func (v IntcgSSPSwintEn) PspSw6() bool { return v&(1<<6) != 0 }
+
+// WithPspSw6 returns v with another PspSw6.
+func (v IntcgSSPSwintEn) WithPspSw6(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PspReset returns bit [7]: Reset interrupt of the PSP, SSP interrupt 151, 1 = pass it on.
+func (v IntcgSSPSwintEn) PspReset() bool { return v&(1<<7) != 0 }
+
+// WithPspReset returns v with another PspReset.
+func (v IntcgSSPSwintEn) WithPspReset(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// TSPSw0 returns bit [8]: Software interrupt 0 of the TSP, SSP interrupt 152, 1 = pass it on.
+func (v IntcgSSPSwintEn) TSPSw0() bool { return v&(1<<8) != 0 }
+
+// WithTSPSw0 returns v with another TSPSw0.
+func (v IntcgSSPSwintEn) WithTSPSw0(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// TSPSw1 returns bit [9]: Software interrupt 1 of the TSP, SSP interrupt 153, 1 = pass it on.
+func (v IntcgSSPSwintEn) TSPSw1() bool { return v&(1<<9) != 0 }
+
+// WithTSPSw1 returns v with another TSPSw1.
+func (v IntcgSSPSwintEn) WithTSPSw1(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// TSPSw2 returns bit [10]: Software interrupt 2 of the TSP, SSP interrupt 154, 1 = pass it on.
+func (v IntcgSSPSwintEn) TSPSw2() bool { return v&(1<<10) != 0 }
+
+// WithTSPSw2 returns v with another TSPSw2.
+func (v IntcgSSPSwintEn) WithTSPSw2(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// TSPSw3 returns bit [11]: Software interrupt 3 of the TSP, SSP interrupt 155, 1 = pass it on.
+func (v IntcgSSPSwintEn) TSPSw3() bool { return v&(1<<11) != 0 }
+
+// WithTSPSw3 returns v with another TSPSw3.
+func (v IntcgSSPSwintEn) WithTSPSw3(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// TSPSw4 returns bit [12]: Software interrupt 4 of the TSP, SSP interrupt 156, 1 = pass it on.
+func (v IntcgSSPSwintEn) TSPSw4() bool { return v&(1<<12) != 0 }
+
+// WithTSPSw4 returns v with another TSPSw4.
+func (v IntcgSSPSwintEn) WithTSPSw4(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// TSPSw5 returns bit [13]: Software interrupt 5 of the TSP, SSP interrupt 157, 1 = pass it on.
+func (v IntcgSSPSwintEn) TSPSw5() bool { return v&(1<<13) != 0 }
+
+// WithTSPSw5 returns v with another TSPSw5.
+func (v IntcgSSPSwintEn) WithTSPSw5(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// TSPSw6 returns bit [14]: Software interrupt 6 of the TSP, SSP interrupt 158, 1 = pass it on.
+func (v IntcgSSPSwintEn) TSPSw6() bool { return v&(1<<14) != 0 }
+
+// WithTSPSw6 returns v with another TSPSw6.
+func (v IntcgSSPSwintEn) WithTSPSw6(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// TSPReset returns bit [15]: Reset interrupt of the TSP, SSP interrupt 159, 1 = pass it on.
+func (v IntcgSSPSwintEn) TSPReset() bool { return v&(1<<15) != 0 }
+
+// WithTSPReset returns v with another TSPReset.
+func (v IntcgSSPSwintEn) WithTSPReset(on bool) IntcgSSPSwintEn {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// IntcgSSPSwintStatus: Pending software and reset interrupts that the PSP and TSP sent to the SSP.
+type IntcgSSPSwintStatus uint32
+
+// PspSw0 returns bit [0] (write 1 to clear): Software interrupt 0 of the PSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) PspSw0() bool { return v&1 != 0 }
+
+// WithPspSw0 returns v with another PspSw0.
+func (v IntcgSSPSwintStatus) WithPspSw0(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PspSw1 returns bit [1] (write 1 to clear): Software interrupt 1 of the PSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) PspSw1() bool { return v&(1<<1) != 0 }
+
+// WithPspSw1 returns v with another PspSw1.
+func (v IntcgSSPSwintStatus) WithPspSw1(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PspSw2 returns bit [2] (write 1 to clear): Software interrupt 2 of the PSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) PspSw2() bool { return v&(1<<2) != 0 }
+
+// WithPspSw2 returns v with another PspSw2.
+func (v IntcgSSPSwintStatus) WithPspSw2(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PspSw3 returns bit [3] (write 1 to clear): Software interrupt 3 of the PSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) PspSw3() bool { return v&(1<<3) != 0 }
+
+// WithPspSw3 returns v with another PspSw3.
+func (v IntcgSSPSwintStatus) WithPspSw3(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PspSw4 returns bit [4] (write 1 to clear): Software interrupt 4 of the PSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) PspSw4() bool { return v&(1<<4) != 0 }
+
+// WithPspSw4 returns v with another PspSw4.
+func (v IntcgSSPSwintStatus) WithPspSw4(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PspSw5 returns bit [5] (write 1 to clear): Software interrupt 5 of the PSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) PspSw5() bool { return v&(1<<5) != 0 }
+
+// WithPspSw5 returns v with another PspSw5.
+func (v IntcgSSPSwintStatus) WithPspSw5(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PspSw6 returns bit [6] (write 1 to clear): Software interrupt 6 of the PSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) PspSw6() bool { return v&(1<<6) != 0 }
+
+// WithPspSw6 returns v with another PspSw6.
+func (v IntcgSSPSwintStatus) WithPspSw6(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PspReset returns bit [7] (write 1 to clear): Reset interrupt of the PSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) PspReset() bool { return v&(1<<7) != 0 }
+
+// WithPspReset returns v with another PspReset.
+func (v IntcgSSPSwintStatus) WithPspReset(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// TSPSw0 returns bit [8] (write 1 to clear): Software interrupt 0 of the TSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) TSPSw0() bool { return v&(1<<8) != 0 }
+
+// WithTSPSw0 returns v with another TSPSw0.
+func (v IntcgSSPSwintStatus) WithTSPSw0(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// TSPSw1 returns bit [9] (write 1 to clear): Software interrupt 1 of the TSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) TSPSw1() bool { return v&(1<<9) != 0 }
+
+// WithTSPSw1 returns v with another TSPSw1.
+func (v IntcgSSPSwintStatus) WithTSPSw1(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// TSPSw2 returns bit [10] (write 1 to clear): Software interrupt 2 of the TSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) TSPSw2() bool { return v&(1<<10) != 0 }
+
+// WithTSPSw2 returns v with another TSPSw2.
+func (v IntcgSSPSwintStatus) WithTSPSw2(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// TSPSw3 returns bit [11] (write 1 to clear): Software interrupt 3 of the TSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) TSPSw3() bool { return v&(1<<11) != 0 }
+
+// WithTSPSw3 returns v with another TSPSw3.
+func (v IntcgSSPSwintStatus) WithTSPSw3(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// TSPSw4 returns bit [12] (write 1 to clear): Software interrupt 4 of the TSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) TSPSw4() bool { return v&(1<<12) != 0 }
+
+// WithTSPSw4 returns v with another TSPSw4.
+func (v IntcgSSPSwintStatus) WithTSPSw4(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// TSPSw5 returns bit [13] (write 1 to clear): Software interrupt 5 of the TSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) TSPSw5() bool { return v&(1<<13) != 0 }
+
+// WithTSPSw5 returns v with another TSPSw5.
+func (v IntcgSSPSwintStatus) WithTSPSw5(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// TSPSw6 returns bit [14] (write 1 to clear): Software interrupt 6 of the TSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) TSPSw6() bool { return v&(1<<14) != 0 }
+
+// WithTSPSw6 returns v with another TSPSw6.
+func (v IntcgSSPSwintStatus) WithTSPSw6(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// TSPReset returns bit [15] (write 1 to clear): Reset interrupt of the TSP is pending, write 1 to clear.
+func (v IntcgSSPSwintStatus) TSPReset() bool { return v&(1<<15) != 0 }
+
+// WithTSPReset returns v with another TSPReset.
+func (v IntcgSSPSwintStatus) WithTSPReset(on bool) IntcgSSPSwintStatus {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// IntcgSSPSwintTrigger: Raises software interrupts towards the PSP and the TSP. Writing 0 does nothing.
+type IntcgSSPSwintTrigger uint32
+
+// PspSw0 returns bit [0]: Write 1 to raise software interrupt 0 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 0.
+func (v IntcgSSPSwintTrigger) PspSw0() bool { return v&1 != 0 }
+
+// WithPspSw0 returns v with another PspSw0.
+func (v IntcgSSPSwintTrigger) WithPspSw0(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PspSw1 returns bit [1]: Write 1 to raise software interrupt 1 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 1.
+func (v IntcgSSPSwintTrigger) PspSw1() bool { return v&(1<<1) != 0 }
+
+// WithPspSw1 returns v with another PspSw1.
+func (v IntcgSSPSwintTrigger) WithPspSw1(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PspSw2 returns bit [2]: Write 1 to raise software interrupt 2 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 2.
+func (v IntcgSSPSwintTrigger) PspSw2() bool { return v&(1<<2) != 0 }
+
+// WithPspSw2 returns v with another PspSw2.
+func (v IntcgSSPSwintTrigger) WithPspSw2(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PspSw3 returns bit [3]: Write 1 to raise software interrupt 3 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 3.
+func (v IntcgSSPSwintTrigger) PspSw3() bool { return v&(1<<3) != 0 }
+
+// WithPspSw3 returns v with another PspSw3.
+func (v IntcgSSPSwintTrigger) WithPspSw3(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PspSw4 returns bit [4]: Write 1 to raise software interrupt 4 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 4.
+func (v IntcgSSPSwintTrigger) PspSw4() bool { return v&(1<<4) != 0 }
+
+// WithPspSw4 returns v with another PspSw4.
+func (v IntcgSSPSwintTrigger) WithPspSw4(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PspSw5 returns bit [5]: Write 1 to raise software interrupt 5 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 5.
+func (v IntcgSSPSwintTrigger) PspSw5() bool { return v&(1<<5) != 0 }
+
+// WithPspSw5 returns v with another PspSw5.
+func (v IntcgSSPSwintTrigger) WithPspSw5(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PspSw6 returns bit [6]: Write 1 to raise software interrupt 6 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 6.
+func (v IntcgSSPSwintTrigger) PspSw6() bool { return v&(1<<6) != 0 }
+
+// WithPspSw6 returns v with another PspSw6.
+func (v IntcgSSPSwintTrigger) WithPspSw6(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TSPSw0 returns bit [8]: Write 1 to raise software interrupt 0 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 8.
+func (v IntcgSSPSwintTrigger) TSPSw0() bool { return v&(1<<8) != 0 }
+
+// WithTSPSw0 returns v with another TSPSw0.
+func (v IntcgSSPSwintTrigger) WithTSPSw0(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// TSPSw1 returns bit [9]: Write 1 to raise software interrupt 1 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 9.
+func (v IntcgSSPSwintTrigger) TSPSw1() bool { return v&(1<<9) != 0 }
+
+// WithTSPSw1 returns v with another TSPSw1.
+func (v IntcgSSPSwintTrigger) WithTSPSw1(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// TSPSw2 returns bit [10]: Write 1 to raise software interrupt 2 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 10.
+func (v IntcgSSPSwintTrigger) TSPSw2() bool { return v&(1<<10) != 0 }
+
+// WithTSPSw2 returns v with another TSPSw2.
+func (v IntcgSSPSwintTrigger) WithTSPSw2(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// TSPSw3 returns bit [11]: Write 1 to raise software interrupt 3 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 11.
+func (v IntcgSSPSwintTrigger) TSPSw3() bool { return v&(1<<11) != 0 }
+
+// WithTSPSw3 returns v with another TSPSw3.
+func (v IntcgSSPSwintTrigger) WithTSPSw3(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// TSPSw4 returns bit [12]: Write 1 to raise software interrupt 4 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 12.
+func (v IntcgSSPSwintTrigger) TSPSw4() bool { return v&(1<<12) != 0 }
+
+// WithTSPSw4 returns v with another TSPSw4.
+func (v IntcgSSPSwintTrigger) WithTSPSw4(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// TSPSw5 returns bit [13]: Write 1 to raise software interrupt 5 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 13.
+func (v IntcgSSPSwintTrigger) TSPSw5() bool { return v&(1<<13) != 0 }
+
+// WithTSPSw5 returns v with another TSPSw5.
+func (v IntcgSSPSwintTrigger) WithTSPSw5(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// TSPSw6 returns bit [14]: Write 1 to raise software interrupt 6 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 14.
+func (v IntcgSSPSwintTrigger) TSPSw6() bool { return v&(1<<14) != 0 }
+
+// WithTSPSw6 returns v with another TSPSw6.
+func (v IntcgSSPSwintTrigger) WithTSPSw6(on bool) IntcgSSPSwintTrigger {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// IntcgTSPSwintEn: Passes the software and reset interrupts of the PSP and SSP to the TSP.
+type IntcgTSPSwintEn uint32
+
+// PspSw0 returns bit [0]: Software interrupt 0 of the PSP, TSP interrupt 144, 1 = pass it on.
+func (v IntcgTSPSwintEn) PspSw0() bool { return v&1 != 0 }
+
+// WithPspSw0 returns v with another PspSw0.
+func (v IntcgTSPSwintEn) WithPspSw0(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PspSw1 returns bit [1]: Software interrupt 1 of the PSP, TSP interrupt 145, 1 = pass it on.
+func (v IntcgTSPSwintEn) PspSw1() bool { return v&(1<<1) != 0 }
+
+// WithPspSw1 returns v with another PspSw1.
+func (v IntcgTSPSwintEn) WithPspSw1(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PspSw2 returns bit [2]: Software interrupt 2 of the PSP, TSP interrupt 146, 1 = pass it on.
+func (v IntcgTSPSwintEn) PspSw2() bool { return v&(1<<2) != 0 }
+
+// WithPspSw2 returns v with another PspSw2.
+func (v IntcgTSPSwintEn) WithPspSw2(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PspSw3 returns bit [3]: Software interrupt 3 of the PSP, TSP interrupt 147, 1 = pass it on.
+func (v IntcgTSPSwintEn) PspSw3() bool { return v&(1<<3) != 0 }
+
+// WithPspSw3 returns v with another PspSw3.
+func (v IntcgTSPSwintEn) WithPspSw3(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PspSw4 returns bit [4]: Software interrupt 4 of the PSP, TSP interrupt 148, 1 = pass it on.
+func (v IntcgTSPSwintEn) PspSw4() bool { return v&(1<<4) != 0 }
+
+// WithPspSw4 returns v with another PspSw4.
+func (v IntcgTSPSwintEn) WithPspSw4(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PspSw5 returns bit [5]: Software interrupt 5 of the PSP, TSP interrupt 149, 1 = pass it on.
+func (v IntcgTSPSwintEn) PspSw5() bool { return v&(1<<5) != 0 }
+
+// WithPspSw5 returns v with another PspSw5.
+func (v IntcgTSPSwintEn) WithPspSw5(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PspSw6 returns bit [6]: Software interrupt 6 of the PSP, TSP interrupt 150, 1 = pass it on.
+func (v IntcgTSPSwintEn) PspSw6() bool { return v&(1<<6) != 0 }
+
+// WithPspSw6 returns v with another PspSw6.
+func (v IntcgTSPSwintEn) WithPspSw6(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PspReset returns bit [7]: Reset interrupt of the PSP, TSP interrupt 151, 1 = pass it on.
+func (v IntcgTSPSwintEn) PspReset() bool { return v&(1<<7) != 0 }
+
+// WithPspReset returns v with another PspReset.
+func (v IntcgTSPSwintEn) WithPspReset(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SSPSw0 returns bit [8]: Software interrupt 0 of the SSP, TSP interrupt 152, 1 = pass it on.
+func (v IntcgTSPSwintEn) SSPSw0() bool { return v&(1<<8) != 0 }
+
+// WithSSPSw0 returns v with another SSPSw0.
+func (v IntcgTSPSwintEn) WithSSPSw0(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// SSPSw1 returns bit [9]: Software interrupt 1 of the SSP, TSP interrupt 153, 1 = pass it on.
+func (v IntcgTSPSwintEn) SSPSw1() bool { return v&(1<<9) != 0 }
+
+// WithSSPSw1 returns v with another SSPSw1.
+func (v IntcgTSPSwintEn) WithSSPSw1(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// SSPSw2 returns bit [10]: Software interrupt 2 of the SSP, TSP interrupt 154, 1 = pass it on.
+func (v IntcgTSPSwintEn) SSPSw2() bool { return v&(1<<10) != 0 }
+
+// WithSSPSw2 returns v with another SSPSw2.
+func (v IntcgTSPSwintEn) WithSSPSw2(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SSPSw3 returns bit [11]: Software interrupt 3 of the SSP, TSP interrupt 155, 1 = pass it on.
+func (v IntcgTSPSwintEn) SSPSw3() bool { return v&(1<<11) != 0 }
+
+// WithSSPSw3 returns v with another SSPSw3.
+func (v IntcgTSPSwintEn) WithSSPSw3(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SSPSw4 returns bit [12]: Software interrupt 4 of the SSP, TSP interrupt 156, 1 = pass it on.
+func (v IntcgTSPSwintEn) SSPSw4() bool { return v&(1<<12) != 0 }
+
+// WithSSPSw4 returns v with another SSPSw4.
+func (v IntcgTSPSwintEn) WithSSPSw4(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// SSPSw5 returns bit [13]: Software interrupt 5 of the SSP, TSP interrupt 157, 1 = pass it on.
+func (v IntcgTSPSwintEn) SSPSw5() bool { return v&(1<<13) != 0 }
+
+// WithSSPSw5 returns v with another SSPSw5.
+func (v IntcgTSPSwintEn) WithSSPSw5(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SSPSw6 returns bit [14]: Software interrupt 6 of the SSP, TSP interrupt 158, 1 = pass it on.
+func (v IntcgTSPSwintEn) SSPSw6() bool { return v&(1<<14) != 0 }
+
+// WithSSPSw6 returns v with another SSPSw6.
+func (v IntcgTSPSwintEn) WithSSPSw6(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SSPReset returns bit [15]: Reset interrupt of the SSP, TSP interrupt 159, 1 = pass it on.
+func (v IntcgTSPSwintEn) SSPReset() bool { return v&(1<<15) != 0 }
+
+// WithSSPReset returns v with another SSPReset.
+func (v IntcgTSPSwintEn) WithSSPReset(on bool) IntcgTSPSwintEn {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// IntcgTSPSwintStatus: Pending software and reset interrupts that the PSP and SSP sent to the TSP.
+type IntcgTSPSwintStatus uint32
+
+// PspSw0 returns bit [0] (write 1 to clear): Software interrupt 0 of the PSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) PspSw0() bool { return v&1 != 0 }
+
+// WithPspSw0 returns v with another PspSw0.
+func (v IntcgTSPSwintStatus) WithPspSw0(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PspSw1 returns bit [1] (write 1 to clear): Software interrupt 1 of the PSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) PspSw1() bool { return v&(1<<1) != 0 }
+
+// WithPspSw1 returns v with another PspSw1.
+func (v IntcgTSPSwintStatus) WithPspSw1(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PspSw2 returns bit [2] (write 1 to clear): Software interrupt 2 of the PSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) PspSw2() bool { return v&(1<<2) != 0 }
+
+// WithPspSw2 returns v with another PspSw2.
+func (v IntcgTSPSwintStatus) WithPspSw2(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PspSw3 returns bit [3] (write 1 to clear): Software interrupt 3 of the PSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) PspSw3() bool { return v&(1<<3) != 0 }
+
+// WithPspSw3 returns v with another PspSw3.
+func (v IntcgTSPSwintStatus) WithPspSw3(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PspSw4 returns bit [4] (write 1 to clear): Software interrupt 4 of the PSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) PspSw4() bool { return v&(1<<4) != 0 }
+
+// WithPspSw4 returns v with another PspSw4.
+func (v IntcgTSPSwintStatus) WithPspSw4(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PspSw5 returns bit [5] (write 1 to clear): Software interrupt 5 of the PSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) PspSw5() bool { return v&(1<<5) != 0 }
+
+// WithPspSw5 returns v with another PspSw5.
+func (v IntcgTSPSwintStatus) WithPspSw5(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PspSw6 returns bit [6] (write 1 to clear): Software interrupt 6 of the PSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) PspSw6() bool { return v&(1<<6) != 0 }
+
+// WithPspSw6 returns v with another PspSw6.
+func (v IntcgTSPSwintStatus) WithPspSw6(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PspReset returns bit [7] (write 1 to clear): Reset interrupt of the PSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) PspReset() bool { return v&(1<<7) != 0 }
+
+// WithPspReset returns v with another PspReset.
+func (v IntcgTSPSwintStatus) WithPspReset(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SSPSw0 returns bit [8] (write 1 to clear): Software interrupt 0 of the SSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) SSPSw0() bool { return v&(1<<8) != 0 }
+
+// WithSSPSw0 returns v with another SSPSw0.
+func (v IntcgTSPSwintStatus) WithSSPSw0(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// SSPSw1 returns bit [9] (write 1 to clear): Software interrupt 1 of the SSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) SSPSw1() bool { return v&(1<<9) != 0 }
+
+// WithSSPSw1 returns v with another SSPSw1.
+func (v IntcgTSPSwintStatus) WithSSPSw1(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// SSPSw2 returns bit [10] (write 1 to clear): Software interrupt 2 of the SSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) SSPSw2() bool { return v&(1<<10) != 0 }
+
+// WithSSPSw2 returns v with another SSPSw2.
+func (v IntcgTSPSwintStatus) WithSSPSw2(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SSPSw3 returns bit [11] (write 1 to clear): Software interrupt 3 of the SSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) SSPSw3() bool { return v&(1<<11) != 0 }
+
+// WithSSPSw3 returns v with another SSPSw3.
+func (v IntcgTSPSwintStatus) WithSSPSw3(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SSPSw4 returns bit [12] (write 1 to clear): Software interrupt 4 of the SSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) SSPSw4() bool { return v&(1<<12) != 0 }
+
+// WithSSPSw4 returns v with another SSPSw4.
+func (v IntcgTSPSwintStatus) WithSSPSw4(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// SSPSw5 returns bit [13] (write 1 to clear): Software interrupt 5 of the SSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) SSPSw5() bool { return v&(1<<13) != 0 }
+
+// WithSSPSw5 returns v with another SSPSw5.
+func (v IntcgTSPSwintStatus) WithSSPSw5(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SSPSw6 returns bit [14] (write 1 to clear): Software interrupt 6 of the SSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) SSPSw6() bool { return v&(1<<14) != 0 }
+
+// WithSSPSw6 returns v with another SSPSw6.
+func (v IntcgTSPSwintStatus) WithSSPSw6(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SSPReset returns bit [15] (write 1 to clear): Reset interrupt of the SSP is pending, write 1 to clear.
+func (v IntcgTSPSwintStatus) SSPReset() bool { return v&(1<<15) != 0 }
+
+// WithSSPReset returns v with another SSPReset.
+func (v IntcgTSPSwintStatus) WithSSPReset(on bool) IntcgTSPSwintStatus {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// IntcgTSPSwintTrigger: Raises software interrupts towards the PSP and the SSP. Writing 0 does nothing.
+type IntcgTSPSwintTrigger uint32
+
+// PspSw0 returns bit [0]: Write 1 to raise software interrupt 0 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 8.
+func (v IntcgTSPSwintTrigger) PspSw0() bool { return v&1 != 0 }
+
+// WithPspSw0 returns v with another PspSw0.
+func (v IntcgTSPSwintTrigger) WithPspSw0(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PspSw1 returns bit [1]: Write 1 to raise software interrupt 1 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 9.
+func (v IntcgTSPSwintTrigger) PspSw1() bool { return v&(1<<1) != 0 }
+
+// WithPspSw1 returns v with another PspSw1.
+func (v IntcgTSPSwintTrigger) WithPspSw1(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PspSw2 returns bit [2]: Write 1 to raise software interrupt 2 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 10.
+func (v IntcgTSPSwintTrigger) PspSw2() bool { return v&(1<<2) != 0 }
+
+// WithPspSw2 returns v with another PspSw2.
+func (v IntcgTSPSwintTrigger) WithPspSw2(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PspSw3 returns bit [3]: Write 1 to raise software interrupt 3 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 11.
+func (v IntcgTSPSwintTrigger) PspSw3() bool { return v&(1<<3) != 0 }
+
+// WithPspSw3 returns v with another PspSw3.
+func (v IntcgTSPSwintTrigger) WithPspSw3(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PspSw4 returns bit [4]: Write 1 to raise software interrupt 4 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 12.
+func (v IntcgTSPSwintTrigger) PspSw4() bool { return v&(1<<4) != 0 }
+
+// WithPspSw4 returns v with another PspSw4.
+func (v IntcgTSPSwintTrigger) WithPspSw4(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PspSw5 returns bit [5]: Write 1 to raise software interrupt 5 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 13.
+func (v IntcgTSPSwintTrigger) PspSw5() bool { return v&(1<<5) != 0 }
+
+// WithPspSw5 returns v with another PspSw5.
+func (v IntcgTSPSwintTrigger) WithPspSw5(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PspSw6 returns bit [6]: Write 1 to raise software interrupt 6 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 14.
+func (v IntcgTSPSwintTrigger) PspSw6() bool { return v&(1<<6) != 0 }
+
+// WithPspSw6 returns v with another PspSw6.
+func (v IntcgTSPSwintTrigger) WithPspSw6(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// SSPSw0 returns bit [8]: Write 1 to raise software interrupt 0 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 8.
+func (v IntcgTSPSwintTrigger) SSPSw0() bool { return v&(1<<8) != 0 }
+
+// WithSSPSw0 returns v with another SSPSw0.
+func (v IntcgTSPSwintTrigger) WithSSPSw0(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// SSPSw1 returns bit [9]: Write 1 to raise software interrupt 1 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 9.
+func (v IntcgTSPSwintTrigger) SSPSw1() bool { return v&(1<<9) != 0 }
+
+// WithSSPSw1 returns v with another SSPSw1.
+func (v IntcgTSPSwintTrigger) WithSSPSw1(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// SSPSw2 returns bit [10]: Write 1 to raise software interrupt 2 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 10.
+func (v IntcgTSPSwintTrigger) SSPSw2() bool { return v&(1<<10) != 0 }
+
+// WithSSPSw2 returns v with another SSPSw2.
+func (v IntcgTSPSwintTrigger) WithSSPSw2(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SSPSw3 returns bit [11]: Write 1 to raise software interrupt 3 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 11.
+func (v IntcgTSPSwintTrigger) SSPSw3() bool { return v&(1<<11) != 0 }
+
+// WithSSPSw3 returns v with another SSPSw3.
+func (v IntcgTSPSwintTrigger) WithSSPSw3(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SSPSw4 returns bit [12]: Write 1 to raise software interrupt 4 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 12.
+func (v IntcgTSPSwintTrigger) SSPSw4() bool { return v&(1<<12) != 0 }
+
+// WithSSPSw4 returns v with another SSPSw4.
+func (v IntcgTSPSwintTrigger) WithSSPSw4(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// SSPSw5 returns bit [13]: Write 1 to raise software interrupt 5 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 13.
+func (v IntcgTSPSwintTrigger) SSPSw5() bool { return v&(1<<13) != 0 }
+
+// WithSSPSw5 returns v with another SSPSw5.
+func (v IntcgTSPSwintTrigger) WithSSPSw5(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SSPSw6 returns bit [14]: Write 1 to raise software interrupt 6 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 14.
+func (v IntcgTSPSwintTrigger) SSPSw6() bool { return v&(1<<14) != 0 }
+
+// WithSSPSw6 returns v with another SSPSw6.
+func (v IntcgTSPSwintTrigger) WithSSPSw6(on bool) IntcgTSPSwintTrigger {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// IntRaw: Raw level of the 32 sources of a word.
+type IntRaw uint32
+
+// Src0 returns bit [0] (read-only): Source 0 of the word.
+func (v IntRaw) Src0() bool { return v&1 != 0 }
+
+// WithSrc0 returns v with another Src0.
+func (v IntRaw) WithSrc0(on bool) IntRaw {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Src1 returns bit [1] (read-only): Source 1 of the word.
+func (v IntRaw) Src1() bool { return v&(1<<1) != 0 }
+
+// WithSrc1 returns v with another Src1.
+func (v IntRaw) WithSrc1(on bool) IntRaw {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Src2 returns bit [2] (read-only): Source 2 of the word.
+func (v IntRaw) Src2() bool { return v&(1<<2) != 0 }
+
+// WithSrc2 returns v with another Src2.
+func (v IntRaw) WithSrc2(on bool) IntRaw {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Src3 returns bit [3] (read-only): Source 3 of the word.
+func (v IntRaw) Src3() bool { return v&(1<<3) != 0 }
+
+// WithSrc3 returns v with another Src3.
+func (v IntRaw) WithSrc3(on bool) IntRaw {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Src4 returns bit [4] (read-only): Source 4 of the word.
+func (v IntRaw) Src4() bool { return v&(1<<4) != 0 }
+
+// WithSrc4 returns v with another Src4.
+func (v IntRaw) WithSrc4(on bool) IntRaw {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Src5 returns bit [5] (read-only): Source 5 of the word.
+func (v IntRaw) Src5() bool { return v&(1<<5) != 0 }
+
+// WithSrc5 returns v with another Src5.
+func (v IntRaw) WithSrc5(on bool) IntRaw {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Src6 returns bit [6] (read-only): Source 6 of the word.
+func (v IntRaw) Src6() bool { return v&(1<<6) != 0 }
+
+// WithSrc6 returns v with another Src6.
+func (v IntRaw) WithSrc6(on bool) IntRaw {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Src7 returns bit [7] (read-only): Source 7 of the word.
+func (v IntRaw) Src7() bool { return v&(1<<7) != 0 }
+
+// WithSrc7 returns v with another Src7.
+func (v IntRaw) WithSrc7(on bool) IntRaw {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Src8 returns bit [8] (read-only): Source 8 of the word.
+func (v IntRaw) Src8() bool { return v&(1<<8) != 0 }
+
+// WithSrc8 returns v with another Src8.
+func (v IntRaw) WithSrc8(on bool) IntRaw {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Src9 returns bit [9] (read-only): Source 9 of the word.
+func (v IntRaw) Src9() bool { return v&(1<<9) != 0 }
+
+// WithSrc9 returns v with another Src9.
+func (v IntRaw) WithSrc9(on bool) IntRaw {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Src10 returns bit [10] (read-only): Source 10 of the word.
+func (v IntRaw) Src10() bool { return v&(1<<10) != 0 }
+
+// WithSrc10 returns v with another Src10.
+func (v IntRaw) WithSrc10(on bool) IntRaw {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Src11 returns bit [11] (read-only): Source 11 of the word.
+func (v IntRaw) Src11() bool { return v&(1<<11) != 0 }
+
+// WithSrc11 returns v with another Src11.
+func (v IntRaw) WithSrc11(on bool) IntRaw {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Src12 returns bit [12] (read-only): Source 12 of the word.
+func (v IntRaw) Src12() bool { return v&(1<<12) != 0 }
+
+// WithSrc12 returns v with another Src12.
+func (v IntRaw) WithSrc12(on bool) IntRaw {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Src13 returns bit [13] (read-only): Source 13 of the word.
+func (v IntRaw) Src13() bool { return v&(1<<13) != 0 }
+
+// WithSrc13 returns v with another Src13.
+func (v IntRaw) WithSrc13(on bool) IntRaw {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Src14 returns bit [14] (read-only): Source 14 of the word.
+func (v IntRaw) Src14() bool { return v&(1<<14) != 0 }
+
+// WithSrc14 returns v with another Src14.
+func (v IntRaw) WithSrc14(on bool) IntRaw {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Src15 returns bit [15] (read-only): Source 15 of the word.
+func (v IntRaw) Src15() bool { return v&(1<<15) != 0 }
+
+// WithSrc15 returns v with another Src15.
+func (v IntRaw) WithSrc15(on bool) IntRaw {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Src16 returns bit [16] (read-only): Source 16 of the word.
+func (v IntRaw) Src16() bool { return v&(1<<16) != 0 }
+
+// WithSrc16 returns v with another Src16.
+func (v IntRaw) WithSrc16(on bool) IntRaw {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Src17 returns bit [17] (read-only): Source 17 of the word.
+func (v IntRaw) Src17() bool { return v&(1<<17) != 0 }
+
+// WithSrc17 returns v with another Src17.
+func (v IntRaw) WithSrc17(on bool) IntRaw {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Src18 returns bit [18] (read-only): Source 18 of the word.
+func (v IntRaw) Src18() bool { return v&(1<<18) != 0 }
+
+// WithSrc18 returns v with another Src18.
+func (v IntRaw) WithSrc18(on bool) IntRaw {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Src19 returns bit [19] (read-only): Source 19 of the word.
+func (v IntRaw) Src19() bool { return v&(1<<19) != 0 }
+
+// WithSrc19 returns v with another Src19.
+func (v IntRaw) WithSrc19(on bool) IntRaw {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Src20 returns bit [20] (read-only): Source 20 of the word.
+func (v IntRaw) Src20() bool { return v&(1<<20) != 0 }
+
+// WithSrc20 returns v with another Src20.
+func (v IntRaw) WithSrc20(on bool) IntRaw {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Src21 returns bit [21] (read-only): Source 21 of the word.
+func (v IntRaw) Src21() bool { return v&(1<<21) != 0 }
+
+// WithSrc21 returns v with another Src21.
+func (v IntRaw) WithSrc21(on bool) IntRaw {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Src22 returns bit [22] (read-only): Source 22 of the word.
+func (v IntRaw) Src22() bool { return v&(1<<22) != 0 }
+
+// WithSrc22 returns v with another Src22.
+func (v IntRaw) WithSrc22(on bool) IntRaw {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Src23 returns bit [23] (read-only): Source 23 of the word.
+func (v IntRaw) Src23() bool { return v&(1<<23) != 0 }
+
+// WithSrc23 returns v with another Src23.
+func (v IntRaw) WithSrc23(on bool) IntRaw {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Src24 returns bit [24] (read-only): Source 24 of the word.
+func (v IntRaw) Src24() bool { return v&(1<<24) != 0 }
+
+// WithSrc24 returns v with another Src24.
+func (v IntRaw) WithSrc24(on bool) IntRaw {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Src25 returns bit [25] (read-only): Source 25 of the word.
+func (v IntRaw) Src25() bool { return v&(1<<25) != 0 }
+
+// WithSrc25 returns v with another Src25.
+func (v IntRaw) WithSrc25(on bool) IntRaw {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Src26 returns bit [26] (read-only): Source 26 of the word.
+func (v IntRaw) Src26() bool { return v&(1<<26) != 0 }
+
+// WithSrc26 returns v with another Src26.
+func (v IntRaw) WithSrc26(on bool) IntRaw {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Src27 returns bit [27] (read-only): Source 27 of the word.
+func (v IntRaw) Src27() bool { return v&(1<<27) != 0 }
+
+// WithSrc27 returns v with another Src27.
+func (v IntRaw) WithSrc27(on bool) IntRaw {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// Src28 returns bit [28] (read-only): Source 28 of the word.
+func (v IntRaw) Src28() bool { return v&(1<<28) != 0 }
+
+// WithSrc28 returns v with another Src28.
+func (v IntRaw) WithSrc28(on bool) IntRaw {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Src29 returns bit [29] (read-only): Source 29 of the word.
+func (v IntRaw) Src29() bool { return v&(1<<29) != 0 }
+
+// WithSrc29 returns v with another Src29.
+func (v IntRaw) WithSrc29(on bool) IntRaw {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Src30 returns bit [30] (read-only): Source 30 of the word.
+func (v IntRaw) Src30() bool { return v&(1<<30) != 0 }
+
+// WithSrc30 returns v with another Src30.
+func (v IntRaw) WithSrc30(on bool) IntRaw {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Src31 returns bit [31] (read-only): Source 31 of the word.
+func (v IntRaw) Src31() bool { return v&(1<<31) != 0 }
+
+// WithSrc31 returns v with another Src31.
+func (v IntRaw) WithSrc31(on bool) IntRaw {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// LineEn: Enable of ten merged lines.
+type LineEn uint32
+
+// Line0 returns bit [0]: Line 0 of the register, 1 = enabled.
+func (v LineEn) Line0() bool { return v&1 != 0 }
+
+// WithLine0 returns v with another Line0.
+func (v LineEn) WithLine0(on bool) LineEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Line1 returns bit [1]: Line 1 of the register, 1 = enabled.
+func (v LineEn) Line1() bool { return v&(1<<1) != 0 }
+
+// WithLine1 returns v with another Line1.
+func (v LineEn) WithLine1(on bool) LineEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Line2 returns bit [2]: Line 2 of the register, 1 = enabled.
+func (v LineEn) Line2() bool { return v&(1<<2) != 0 }
+
+// WithLine2 returns v with another Line2.
+func (v LineEn) WithLine2(on bool) LineEn {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Line3 returns bit [3]: Line 3 of the register, 1 = enabled.
+func (v LineEn) Line3() bool { return v&(1<<3) != 0 }
+
+// WithLine3 returns v with another Line3.
+func (v LineEn) WithLine3(on bool) LineEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Line4 returns bit [4]: Line 4 of the register, 1 = enabled.
+func (v LineEn) Line4() bool { return v&(1<<4) != 0 }
+
+// WithLine4 returns v with another Line4.
+func (v LineEn) WithLine4(on bool) LineEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Line5 returns bit [5]: Line 5 of the register, 1 = enabled.
+func (v LineEn) Line5() bool { return v&(1<<5) != 0 }
+
+// WithLine5 returns v with another Line5.
+func (v LineEn) WithLine5(on bool) LineEn {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Line6 returns bit [6]: Line 6 of the register, 1 = enabled.
+func (v LineEn) Line6() bool { return v&(1<<6) != 0 }
+
+// WithLine6 returns v with another Line6.
+func (v LineEn) WithLine6(on bool) LineEn {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Line7 returns bit [7]: Line 7 of the register, 1 = enabled.
+func (v LineEn) Line7() bool { return v&(1<<7) != 0 }
+
+// WithLine7 returns v with another Line7.
+func (v LineEn) WithLine7(on bool) LineEn {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Line8 returns bit [8]: Line 8 of the register, 1 = enabled.
+func (v LineEn) Line8() bool { return v&(1<<8) != 0 }
+
+// WithLine8 returns v with another Line8.
+func (v LineEn) WithLine8(on bool) LineEn {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Line9 returns bit [9]: Line 9 of the register, 1 = enabled.
+func (v LineEn) Line9() bool { return v&(1<<9) != 0 }
+
+// WithLine9 returns v with another Line9.
+func (v LineEn) WithLine9(on bool) LineEn {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// LineStatus: Pending state of ten merged lines.
+type LineStatus uint32
+
+// Line0 returns bit [0] (write 1 to clear): Line 0 of the register is pending, write 1 to clear.
+func (v LineStatus) Line0() bool { return v&1 != 0 }
+
+// WithLine0 returns v with another Line0.
+func (v LineStatus) WithLine0(on bool) LineStatus {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Line1 returns bit [1] (write 1 to clear): Line 1 of the register is pending, write 1 to clear.
+func (v LineStatus) Line1() bool { return v&(1<<1) != 0 }
+
+// WithLine1 returns v with another Line1.
+func (v LineStatus) WithLine1(on bool) LineStatus {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Line2 returns bit [2] (write 1 to clear): Line 2 of the register is pending, write 1 to clear.
+func (v LineStatus) Line2() bool { return v&(1<<2) != 0 }
+
+// WithLine2 returns v with another Line2.
+func (v LineStatus) WithLine2(on bool) LineStatus {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Line3 returns bit [3] (write 1 to clear): Line 3 of the register is pending, write 1 to clear.
+func (v LineStatus) Line3() bool { return v&(1<<3) != 0 }
+
+// WithLine3 returns v with another Line3.
+func (v LineStatus) WithLine3(on bool) LineStatus {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Line4 returns bit [4] (write 1 to clear): Line 4 of the register is pending, write 1 to clear.
+func (v LineStatus) Line4() bool { return v&(1<<4) != 0 }
+
+// WithLine4 returns v with another Line4.
+func (v LineStatus) WithLine4(on bool) LineStatus {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Line5 returns bit [5] (write 1 to clear): Line 5 of the register is pending, write 1 to clear.
+func (v LineStatus) Line5() bool { return v&(1<<5) != 0 }
+
+// WithLine5 returns v with another Line5.
+func (v LineStatus) WithLine5(on bool) LineStatus {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Line6 returns bit [6] (write 1 to clear): Line 6 of the register is pending, write 1 to clear.
+func (v LineStatus) Line6() bool { return v&(1<<6) != 0 }
+
+// WithLine6 returns v with another Line6.
+func (v LineStatus) WithLine6(on bool) LineStatus {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Line7 returns bit [7] (write 1 to clear): Line 7 of the register is pending, write 1 to clear.
+func (v LineStatus) Line7() bool { return v&(1<<7) != 0 }
+
+// WithLine7 returns v with another Line7.
+func (v LineStatus) WithLine7(on bool) LineStatus {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Line8 returns bit [8] (write 1 to clear): Line 8 of the register is pending, write 1 to clear.
+func (v LineStatus) Line8() bool { return v&(1<<8) != 0 }
+
+// WithLine8 returns v with another Line8.
+func (v LineStatus) WithLine8(on bool) LineStatus {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Line9 returns bit [9] (write 1 to clear): Line 9 of the register is pending, write 1 to clear.
+func (v LineStatus) Line9() bool { return v&(1<<9) != 0 }
+
+// WithLine9 returns v with another Line9.
+func (v LineStatus) WithLine9(on bool) LineStatus {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// ReadbackBits: Software triggered state of each of the 32 sources of a word.
+type ReadbackBits uint32
+
+// Src0 returns bit [0] (read-only): Source 0 of the word.
+func (v ReadbackBits) Src0() bool { return v&1 != 0 }
+
+// WithSrc0 returns v with another Src0.
+func (v ReadbackBits) WithSrc0(on bool) ReadbackBits {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Src1 returns bit [1] (read-only): Source 1 of the word.
+func (v ReadbackBits) Src1() bool { return v&(1<<1) != 0 }
+
+// WithSrc1 returns v with another Src1.
+func (v ReadbackBits) WithSrc1(on bool) ReadbackBits {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Src2 returns bit [2] (read-only): Source 2 of the word.
+func (v ReadbackBits) Src2() bool { return v&(1<<2) != 0 }
+
+// WithSrc2 returns v with another Src2.
+func (v ReadbackBits) WithSrc2(on bool) ReadbackBits {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Src3 returns bit [3] (read-only): Source 3 of the word.
+func (v ReadbackBits) Src3() bool { return v&(1<<3) != 0 }
+
+// WithSrc3 returns v with another Src3.
+func (v ReadbackBits) WithSrc3(on bool) ReadbackBits {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Src4 returns bit [4] (read-only): Source 4 of the word.
+func (v ReadbackBits) Src4() bool { return v&(1<<4) != 0 }
+
+// WithSrc4 returns v with another Src4.
+func (v ReadbackBits) WithSrc4(on bool) ReadbackBits {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Src5 returns bit [5] (read-only): Source 5 of the word.
+func (v ReadbackBits) Src5() bool { return v&(1<<5) != 0 }
+
+// WithSrc5 returns v with another Src5.
+func (v ReadbackBits) WithSrc5(on bool) ReadbackBits {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Src6 returns bit [6] (read-only): Source 6 of the word.
+func (v ReadbackBits) Src6() bool { return v&(1<<6) != 0 }
+
+// WithSrc6 returns v with another Src6.
+func (v ReadbackBits) WithSrc6(on bool) ReadbackBits {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Src7 returns bit [7] (read-only): Source 7 of the word.
+func (v ReadbackBits) Src7() bool { return v&(1<<7) != 0 }
+
+// WithSrc7 returns v with another Src7.
+func (v ReadbackBits) WithSrc7(on bool) ReadbackBits {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Src8 returns bit [8] (read-only): Source 8 of the word.
+func (v ReadbackBits) Src8() bool { return v&(1<<8) != 0 }
+
+// WithSrc8 returns v with another Src8.
+func (v ReadbackBits) WithSrc8(on bool) ReadbackBits {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Src9 returns bit [9] (read-only): Source 9 of the word.
+func (v ReadbackBits) Src9() bool { return v&(1<<9) != 0 }
+
+// WithSrc9 returns v with another Src9.
+func (v ReadbackBits) WithSrc9(on bool) ReadbackBits {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Src10 returns bit [10] (read-only): Source 10 of the word.
+func (v ReadbackBits) Src10() bool { return v&(1<<10) != 0 }
+
+// WithSrc10 returns v with another Src10.
+func (v ReadbackBits) WithSrc10(on bool) ReadbackBits {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Src11 returns bit [11] (read-only): Source 11 of the word.
+func (v ReadbackBits) Src11() bool { return v&(1<<11) != 0 }
+
+// WithSrc11 returns v with another Src11.
+func (v ReadbackBits) WithSrc11(on bool) ReadbackBits {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Src12 returns bit [12] (read-only): Source 12 of the word.
+func (v ReadbackBits) Src12() bool { return v&(1<<12) != 0 }
+
+// WithSrc12 returns v with another Src12.
+func (v ReadbackBits) WithSrc12(on bool) ReadbackBits {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Src13 returns bit [13] (read-only): Source 13 of the word.
+func (v ReadbackBits) Src13() bool { return v&(1<<13) != 0 }
+
+// WithSrc13 returns v with another Src13.
+func (v ReadbackBits) WithSrc13(on bool) ReadbackBits {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Src14 returns bit [14] (read-only): Source 14 of the word.
+func (v ReadbackBits) Src14() bool { return v&(1<<14) != 0 }
+
+// WithSrc14 returns v with another Src14.
+func (v ReadbackBits) WithSrc14(on bool) ReadbackBits {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Src15 returns bit [15] (read-only): Source 15 of the word.
+func (v ReadbackBits) Src15() bool { return v&(1<<15) != 0 }
+
+// WithSrc15 returns v with another Src15.
+func (v ReadbackBits) WithSrc15(on bool) ReadbackBits {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Src16 returns bit [16] (read-only): Source 16 of the word.
+func (v ReadbackBits) Src16() bool { return v&(1<<16) != 0 }
+
+// WithSrc16 returns v with another Src16.
+func (v ReadbackBits) WithSrc16(on bool) ReadbackBits {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Src17 returns bit [17] (read-only): Source 17 of the word.
+func (v ReadbackBits) Src17() bool { return v&(1<<17) != 0 }
+
+// WithSrc17 returns v with another Src17.
+func (v ReadbackBits) WithSrc17(on bool) ReadbackBits {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Src18 returns bit [18] (read-only): Source 18 of the word.
+func (v ReadbackBits) Src18() bool { return v&(1<<18) != 0 }
+
+// WithSrc18 returns v with another Src18.
+func (v ReadbackBits) WithSrc18(on bool) ReadbackBits {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Src19 returns bit [19] (read-only): Source 19 of the word.
+func (v ReadbackBits) Src19() bool { return v&(1<<19) != 0 }
+
+// WithSrc19 returns v with another Src19.
+func (v ReadbackBits) WithSrc19(on bool) ReadbackBits {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Src20 returns bit [20] (read-only): Source 20 of the word.
+func (v ReadbackBits) Src20() bool { return v&(1<<20) != 0 }
+
+// WithSrc20 returns v with another Src20.
+func (v ReadbackBits) WithSrc20(on bool) ReadbackBits {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Src21 returns bit [21] (read-only): Source 21 of the word.
+func (v ReadbackBits) Src21() bool { return v&(1<<21) != 0 }
+
+// WithSrc21 returns v with another Src21.
+func (v ReadbackBits) WithSrc21(on bool) ReadbackBits {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Src22 returns bit [22] (read-only): Source 22 of the word.
+func (v ReadbackBits) Src22() bool { return v&(1<<22) != 0 }
+
+// WithSrc22 returns v with another Src22.
+func (v ReadbackBits) WithSrc22(on bool) ReadbackBits {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Src23 returns bit [23] (read-only): Source 23 of the word.
+func (v ReadbackBits) Src23() bool { return v&(1<<23) != 0 }
+
+// WithSrc23 returns v with another Src23.
+func (v ReadbackBits) WithSrc23(on bool) ReadbackBits {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Src24 returns bit [24] (read-only): Source 24 of the word.
+func (v ReadbackBits) Src24() bool { return v&(1<<24) != 0 }
+
+// WithSrc24 returns v with another Src24.
+func (v ReadbackBits) WithSrc24(on bool) ReadbackBits {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Src25 returns bit [25] (read-only): Source 25 of the word.
+func (v ReadbackBits) Src25() bool { return v&(1<<25) != 0 }
+
+// WithSrc25 returns v with another Src25.
+func (v ReadbackBits) WithSrc25(on bool) ReadbackBits {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Src26 returns bit [26] (read-only): Source 26 of the word.
+func (v ReadbackBits) Src26() bool { return v&(1<<26) != 0 }
+
+// WithSrc26 returns v with another Src26.
+func (v ReadbackBits) WithSrc26(on bool) ReadbackBits {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Src27 returns bit [27] (read-only): Source 27 of the word.
+func (v ReadbackBits) Src27() bool { return v&(1<<27) != 0 }
+
+// WithSrc27 returns v with another Src27.
+func (v ReadbackBits) WithSrc27(on bool) ReadbackBits {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// Src28 returns bit [28] (read-only): Source 28 of the word.
+func (v ReadbackBits) Src28() bool { return v&(1<<28) != 0 }
+
+// WithSrc28 returns v with another Src28.
+func (v ReadbackBits) WithSrc28(on bool) ReadbackBits {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Src29 returns bit [29] (read-only): Source 29 of the word.
+func (v ReadbackBits) Src29() bool { return v&(1<<29) != 0 }
+
+// WithSrc29 returns v with another Src29.
+func (v ReadbackBits) WithSrc29(on bool) ReadbackBits {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Src30 returns bit [30] (read-only): Source 30 of the word.
+func (v ReadbackBits) Src30() bool { return v&(1<<30) != 0 }
+
+// WithSrc30 returns v with another Src30.
+func (v ReadbackBits) WithSrc30(on bool) ReadbackBits {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Src31 returns bit [31] (read-only): Source 31 of the word.
+func (v ReadbackBits) Src31() bool { return v&(1<<31) != 0 }
+
+// WithSrc31 returns v with another Src31.
+func (v ReadbackBits) WithSrc31(on bool) ReadbackBits {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// RouteBits: One route bit for each of the 32 sources of a word.
+type RouteBits uint32
+
+// Src0 returns bit [0]: Route bit of source 0 of the word.
+func (v RouteBits) Src0() bool { return v&1 != 0 }
+
+// WithSrc0 returns v with another Src0.
+func (v RouteBits) WithSrc0(on bool) RouteBits {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Src1 returns bit [1]: Route bit of source 1 of the word.
+func (v RouteBits) Src1() bool { return v&(1<<1) != 0 }
+
+// WithSrc1 returns v with another Src1.
+func (v RouteBits) WithSrc1(on bool) RouteBits {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Src2 returns bit [2]: Route bit of source 2 of the word.
+func (v RouteBits) Src2() bool { return v&(1<<2) != 0 }
+
+// WithSrc2 returns v with another Src2.
+func (v RouteBits) WithSrc2(on bool) RouteBits {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Src3 returns bit [3]: Route bit of source 3 of the word.
+func (v RouteBits) Src3() bool { return v&(1<<3) != 0 }
+
+// WithSrc3 returns v with another Src3.
+func (v RouteBits) WithSrc3(on bool) RouteBits {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Src4 returns bit [4]: Route bit of source 4 of the word.
+func (v RouteBits) Src4() bool { return v&(1<<4) != 0 }
+
+// WithSrc4 returns v with another Src4.
+func (v RouteBits) WithSrc4(on bool) RouteBits {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Src5 returns bit [5]: Route bit of source 5 of the word.
+func (v RouteBits) Src5() bool { return v&(1<<5) != 0 }
+
+// WithSrc5 returns v with another Src5.
+func (v RouteBits) WithSrc5(on bool) RouteBits {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Src6 returns bit [6]: Route bit of source 6 of the word.
+func (v RouteBits) Src6() bool { return v&(1<<6) != 0 }
+
+// WithSrc6 returns v with another Src6.
+func (v RouteBits) WithSrc6(on bool) RouteBits {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Src7 returns bit [7]: Route bit of source 7 of the word.
+func (v RouteBits) Src7() bool { return v&(1<<7) != 0 }
+
+// WithSrc7 returns v with another Src7.
+func (v RouteBits) WithSrc7(on bool) RouteBits {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Src8 returns bit [8]: Route bit of source 8 of the word.
+func (v RouteBits) Src8() bool { return v&(1<<8) != 0 }
+
+// WithSrc8 returns v with another Src8.
+func (v RouteBits) WithSrc8(on bool) RouteBits {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Src9 returns bit [9]: Route bit of source 9 of the word.
+func (v RouteBits) Src9() bool { return v&(1<<9) != 0 }
+
+// WithSrc9 returns v with another Src9.
+func (v RouteBits) WithSrc9(on bool) RouteBits {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Src10 returns bit [10]: Route bit of source 10 of the word.
+func (v RouteBits) Src10() bool { return v&(1<<10) != 0 }
+
+// WithSrc10 returns v with another Src10.
+func (v RouteBits) WithSrc10(on bool) RouteBits {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Src11 returns bit [11]: Route bit of source 11 of the word.
+func (v RouteBits) Src11() bool { return v&(1<<11) != 0 }
+
+// WithSrc11 returns v with another Src11.
+func (v RouteBits) WithSrc11(on bool) RouteBits {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Src12 returns bit [12]: Route bit of source 12 of the word.
+func (v RouteBits) Src12() bool { return v&(1<<12) != 0 }
+
+// WithSrc12 returns v with another Src12.
+func (v RouteBits) WithSrc12(on bool) RouteBits {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Src13 returns bit [13]: Route bit of source 13 of the word.
+func (v RouteBits) Src13() bool { return v&(1<<13) != 0 }
+
+// WithSrc13 returns v with another Src13.
+func (v RouteBits) WithSrc13(on bool) RouteBits {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Src14 returns bit [14]: Route bit of source 14 of the word.
+func (v RouteBits) Src14() bool { return v&(1<<14) != 0 }
+
+// WithSrc14 returns v with another Src14.
+func (v RouteBits) WithSrc14(on bool) RouteBits {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Src15 returns bit [15]: Route bit of source 15 of the word.
+func (v RouteBits) Src15() bool { return v&(1<<15) != 0 }
+
+// WithSrc15 returns v with another Src15.
+func (v RouteBits) WithSrc15(on bool) RouteBits {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Src16 returns bit [16]: Route bit of source 16 of the word.
+func (v RouteBits) Src16() bool { return v&(1<<16) != 0 }
+
+// WithSrc16 returns v with another Src16.
+func (v RouteBits) WithSrc16(on bool) RouteBits {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Src17 returns bit [17]: Route bit of source 17 of the word.
+func (v RouteBits) Src17() bool { return v&(1<<17) != 0 }
+
+// WithSrc17 returns v with another Src17.
+func (v RouteBits) WithSrc17(on bool) RouteBits {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Src18 returns bit [18]: Route bit of source 18 of the word.
+func (v RouteBits) Src18() bool { return v&(1<<18) != 0 }
+
+// WithSrc18 returns v with another Src18.
+func (v RouteBits) WithSrc18(on bool) RouteBits {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Src19 returns bit [19]: Route bit of source 19 of the word.
+func (v RouteBits) Src19() bool { return v&(1<<19) != 0 }
+
+// WithSrc19 returns v with another Src19.
+func (v RouteBits) WithSrc19(on bool) RouteBits {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Src20 returns bit [20]: Route bit of source 20 of the word.
+func (v RouteBits) Src20() bool { return v&(1<<20) != 0 }
+
+// WithSrc20 returns v with another Src20.
+func (v RouteBits) WithSrc20(on bool) RouteBits {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Src21 returns bit [21]: Route bit of source 21 of the word.
+func (v RouteBits) Src21() bool { return v&(1<<21) != 0 }
+
+// WithSrc21 returns v with another Src21.
+func (v RouteBits) WithSrc21(on bool) RouteBits {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Src22 returns bit [22]: Route bit of source 22 of the word.
+func (v RouteBits) Src22() bool { return v&(1<<22) != 0 }
+
+// WithSrc22 returns v with another Src22.
+func (v RouteBits) WithSrc22(on bool) RouteBits {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Src23 returns bit [23]: Route bit of source 23 of the word.
+func (v RouteBits) Src23() bool { return v&(1<<23) != 0 }
+
+// WithSrc23 returns v with another Src23.
+func (v RouteBits) WithSrc23(on bool) RouteBits {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Src24 returns bit [24]: Route bit of source 24 of the word.
+func (v RouteBits) Src24() bool { return v&(1<<24) != 0 }
+
+// WithSrc24 returns v with another Src24.
+func (v RouteBits) WithSrc24(on bool) RouteBits {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Src25 returns bit [25]: Route bit of source 25 of the word.
+func (v RouteBits) Src25() bool { return v&(1<<25) != 0 }
+
+// WithSrc25 returns v with another Src25.
+func (v RouteBits) WithSrc25(on bool) RouteBits {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Src26 returns bit [26]: Route bit of source 26 of the word.
+func (v RouteBits) Src26() bool { return v&(1<<26) != 0 }
+
+// WithSrc26 returns v with another Src26.
+func (v RouteBits) WithSrc26(on bool) RouteBits {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Src27 returns bit [27]: Route bit of source 27 of the word.
+func (v RouteBits) Src27() bool { return v&(1<<27) != 0 }
+
+// WithSrc27 returns v with another Src27.
+func (v RouteBits) WithSrc27(on bool) RouteBits {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// Src28 returns bit [28]: Route bit of source 28 of the word.
+func (v RouteBits) Src28() bool { return v&(1<<28) != 0 }
+
+// WithSrc28 returns v with another Src28.
+func (v RouteBits) WithSrc28(on bool) RouteBits {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Src29 returns bit [29]: Route bit of source 29 of the word.
+func (v RouteBits) Src29() bool { return v&(1<<29) != 0 }
+
+// WithSrc29 returns v with another Src29.
+func (v RouteBits) WithSrc29(on bool) RouteBits {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Src30 returns bit [30]: Route bit of source 30 of the word.
+func (v RouteBits) Src30() bool { return v&(1<<30) != 0 }
+
+// WithSrc30 returns v with another Src30.
+func (v RouteBits) WithSrc30(on bool) RouteBits {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Src31 returns bit [31]: Route bit of source 31 of the word.
+func (v RouteBits) Src31() bool { return v&(1<<31) != 0 }
+
+// WithSrc31 returns v with another Src31.
+func (v RouteBits) WithSrc31(on bool) RouteBits {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// StatusBits: Pending state of each of the 32 sources of a group.
+type StatusBits uint32
+
+// Src0 returns bit [0] (write 1 to clear): Source 0 of the group is pending, write 1 to clear.
+func (v StatusBits) Src0() bool { return v&1 != 0 }
+
+// WithSrc0 returns v with another Src0.
+func (v StatusBits) WithSrc0(on bool) StatusBits {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Src1 returns bit [1] (write 1 to clear): Source 1 of the group is pending, write 1 to clear.
+func (v StatusBits) Src1() bool { return v&(1<<1) != 0 }
+
+// WithSrc1 returns v with another Src1.
+func (v StatusBits) WithSrc1(on bool) StatusBits {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Src2 returns bit [2] (write 1 to clear): Source 2 of the group is pending, write 1 to clear.
+func (v StatusBits) Src2() bool { return v&(1<<2) != 0 }
+
+// WithSrc2 returns v with another Src2.
+func (v StatusBits) WithSrc2(on bool) StatusBits {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Src3 returns bit [3] (write 1 to clear): Source 3 of the group is pending, write 1 to clear.
+func (v StatusBits) Src3() bool { return v&(1<<3) != 0 }
+
+// WithSrc3 returns v with another Src3.
+func (v StatusBits) WithSrc3(on bool) StatusBits {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Src4 returns bit [4] (write 1 to clear): Source 4 of the group is pending, write 1 to clear.
+func (v StatusBits) Src4() bool { return v&(1<<4) != 0 }
+
+// WithSrc4 returns v with another Src4.
+func (v StatusBits) WithSrc4(on bool) StatusBits {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Src5 returns bit [5] (write 1 to clear): Source 5 of the group is pending, write 1 to clear.
+func (v StatusBits) Src5() bool { return v&(1<<5) != 0 }
+
+// WithSrc5 returns v with another Src5.
+func (v StatusBits) WithSrc5(on bool) StatusBits {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Src6 returns bit [6] (write 1 to clear): Source 6 of the group is pending, write 1 to clear.
+func (v StatusBits) Src6() bool { return v&(1<<6) != 0 }
+
+// WithSrc6 returns v with another Src6.
+func (v StatusBits) WithSrc6(on bool) StatusBits {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Src7 returns bit [7] (write 1 to clear): Source 7 of the group is pending, write 1 to clear.
+func (v StatusBits) Src7() bool { return v&(1<<7) != 0 }
+
+// WithSrc7 returns v with another Src7.
+func (v StatusBits) WithSrc7(on bool) StatusBits {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Src8 returns bit [8] (write 1 to clear): Source 8 of the group is pending, write 1 to clear.
+func (v StatusBits) Src8() bool { return v&(1<<8) != 0 }
+
+// WithSrc8 returns v with another Src8.
+func (v StatusBits) WithSrc8(on bool) StatusBits {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Src9 returns bit [9] (write 1 to clear): Source 9 of the group is pending, write 1 to clear.
+func (v StatusBits) Src9() bool { return v&(1<<9) != 0 }
+
+// WithSrc9 returns v with another Src9.
+func (v StatusBits) WithSrc9(on bool) StatusBits {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Src10 returns bit [10] (write 1 to clear): Source 10 of the group is pending, write 1 to clear.
+func (v StatusBits) Src10() bool { return v&(1<<10) != 0 }
+
+// WithSrc10 returns v with another Src10.
+func (v StatusBits) WithSrc10(on bool) StatusBits {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Src11 returns bit [11] (write 1 to clear): Source 11 of the group is pending, write 1 to clear.
+func (v StatusBits) Src11() bool { return v&(1<<11) != 0 }
+
+// WithSrc11 returns v with another Src11.
+func (v StatusBits) WithSrc11(on bool) StatusBits {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Src12 returns bit [12] (write 1 to clear): Source 12 of the group is pending, write 1 to clear.
+func (v StatusBits) Src12() bool { return v&(1<<12) != 0 }
+
+// WithSrc12 returns v with another Src12.
+func (v StatusBits) WithSrc12(on bool) StatusBits {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Src13 returns bit [13] (write 1 to clear): Source 13 of the group is pending, write 1 to clear.
+func (v StatusBits) Src13() bool { return v&(1<<13) != 0 }
+
+// WithSrc13 returns v with another Src13.
+func (v StatusBits) WithSrc13(on bool) StatusBits {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Src14 returns bit [14] (write 1 to clear): Source 14 of the group is pending, write 1 to clear.
+func (v StatusBits) Src14() bool { return v&(1<<14) != 0 }
+
+// WithSrc14 returns v with another Src14.
+func (v StatusBits) WithSrc14(on bool) StatusBits {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Src15 returns bit [15] (write 1 to clear): Source 15 of the group is pending, write 1 to clear.
+func (v StatusBits) Src15() bool { return v&(1<<15) != 0 }
+
+// WithSrc15 returns v with another Src15.
+func (v StatusBits) WithSrc15(on bool) StatusBits {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Src16 returns bit [16] (write 1 to clear): Source 16 of the group is pending, write 1 to clear.
+func (v StatusBits) Src16() bool { return v&(1<<16) != 0 }
+
+// WithSrc16 returns v with another Src16.
+func (v StatusBits) WithSrc16(on bool) StatusBits {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Src17 returns bit [17] (write 1 to clear): Source 17 of the group is pending, write 1 to clear.
+func (v StatusBits) Src17() bool { return v&(1<<17) != 0 }
+
+// WithSrc17 returns v with another Src17.
+func (v StatusBits) WithSrc17(on bool) StatusBits {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Src18 returns bit [18] (write 1 to clear): Source 18 of the group is pending, write 1 to clear.
+func (v StatusBits) Src18() bool { return v&(1<<18) != 0 }
+
+// WithSrc18 returns v with another Src18.
+func (v StatusBits) WithSrc18(on bool) StatusBits {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Src19 returns bit [19] (write 1 to clear): Source 19 of the group is pending, write 1 to clear.
+func (v StatusBits) Src19() bool { return v&(1<<19) != 0 }
+
+// WithSrc19 returns v with another Src19.
+func (v StatusBits) WithSrc19(on bool) StatusBits {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Src20 returns bit [20] (write 1 to clear): Source 20 of the group is pending, write 1 to clear.
+func (v StatusBits) Src20() bool { return v&(1<<20) != 0 }
+
+// WithSrc20 returns v with another Src20.
+func (v StatusBits) WithSrc20(on bool) StatusBits {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Src21 returns bit [21] (write 1 to clear): Source 21 of the group is pending, write 1 to clear.
+func (v StatusBits) Src21() bool { return v&(1<<21) != 0 }
+
+// WithSrc21 returns v with another Src21.
+func (v StatusBits) WithSrc21(on bool) StatusBits {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Src22 returns bit [22] (write 1 to clear): Source 22 of the group is pending, write 1 to clear.
+func (v StatusBits) Src22() bool { return v&(1<<22) != 0 }
+
+// WithSrc22 returns v with another Src22.
+func (v StatusBits) WithSrc22(on bool) StatusBits {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Src23 returns bit [23] (write 1 to clear): Source 23 of the group is pending, write 1 to clear.
+func (v StatusBits) Src23() bool { return v&(1<<23) != 0 }
+
+// WithSrc23 returns v with another Src23.
+func (v StatusBits) WithSrc23(on bool) StatusBits {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Src24 returns bit [24] (write 1 to clear): Source 24 of the group is pending, write 1 to clear.
+func (v StatusBits) Src24() bool { return v&(1<<24) != 0 }
+
+// WithSrc24 returns v with another Src24.
+func (v StatusBits) WithSrc24(on bool) StatusBits {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Src25 returns bit [25] (write 1 to clear): Source 25 of the group is pending, write 1 to clear.
+func (v StatusBits) Src25() bool { return v&(1<<25) != 0 }
+
+// WithSrc25 returns v with another Src25.
+func (v StatusBits) WithSrc25(on bool) StatusBits {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Src26 returns bit [26] (write 1 to clear): Source 26 of the group is pending, write 1 to clear.
+func (v StatusBits) Src26() bool { return v&(1<<26) != 0 }
+
+// WithSrc26 returns v with another Src26.
+func (v StatusBits) WithSrc26(on bool) StatusBits {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Src27 returns bit [27] (write 1 to clear): Source 27 of the group is pending, write 1 to clear.
+func (v StatusBits) Src27() bool { return v&(1<<27) != 0 }
+
+// WithSrc27 returns v with another Src27.
+func (v StatusBits) WithSrc27(on bool) StatusBits {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// Src28 returns bit [28] (write 1 to clear): Source 28 of the group is pending, write 1 to clear.
+func (v StatusBits) Src28() bool { return v&(1<<28) != 0 }
+
+// WithSrc28 returns v with another Src28.
+func (v StatusBits) WithSrc28(on bool) StatusBits {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Src29 returns bit [29] (write 1 to clear): Source 29 of the group is pending, write 1 to clear.
+func (v StatusBits) Src29() bool { return v&(1<<29) != 0 }
+
+// WithSrc29 returns v with another Src29.
+func (v StatusBits) WithSrc29(on bool) StatusBits {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Src30 returns bit [30] (write 1 to clear): Source 30 of the group is pending, write 1 to clear.
+func (v StatusBits) Src30() bool { return v&(1<<30) != 0 }
+
+// WithSrc30 returns v with another Src30.
+func (v StatusBits) WithSrc30(on bool) StatusBits {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Src31 returns bit [31] (write 1 to clear): Source 31 of the group is pending, write 1 to clear.
+func (v StatusBits) Src31() bool { return v&(1<<31) != 0 }
+
+// WithSrc31 returns v with another Src31.
+func (v StatusBits) WithSrc31(on bool) StatusBits {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// TriggerBits: Software trigger for each of the 32 sources of a word.
+type TriggerBits uint32
+
+// Src0 returns bit [0] (write-only): Write 1 to raise source 0 of the word.
+func (v TriggerBits) Src0() bool { return v&1 != 0 }
+
+// WithSrc0 returns v with another Src0.
+func (v TriggerBits) WithSrc0(on bool) TriggerBits {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Src1 returns bit [1] (write-only): Write 1 to raise source 1 of the word.
+func (v TriggerBits) Src1() bool { return v&(1<<1) != 0 }
+
+// WithSrc1 returns v with another Src1.
+func (v TriggerBits) WithSrc1(on bool) TriggerBits {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Src2 returns bit [2] (write-only): Write 1 to raise source 2 of the word.
+func (v TriggerBits) Src2() bool { return v&(1<<2) != 0 }
+
+// WithSrc2 returns v with another Src2.
+func (v TriggerBits) WithSrc2(on bool) TriggerBits {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Src3 returns bit [3] (write-only): Write 1 to raise source 3 of the word.
+func (v TriggerBits) Src3() bool { return v&(1<<3) != 0 }
+
+// WithSrc3 returns v with another Src3.
+func (v TriggerBits) WithSrc3(on bool) TriggerBits {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Src4 returns bit [4] (write-only): Write 1 to raise source 4 of the word.
+func (v TriggerBits) Src4() bool { return v&(1<<4) != 0 }
+
+// WithSrc4 returns v with another Src4.
+func (v TriggerBits) WithSrc4(on bool) TriggerBits {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Src5 returns bit [5] (write-only): Write 1 to raise source 5 of the word.
+func (v TriggerBits) Src5() bool { return v&(1<<5) != 0 }
+
+// WithSrc5 returns v with another Src5.
+func (v TriggerBits) WithSrc5(on bool) TriggerBits {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Src6 returns bit [6] (write-only): Write 1 to raise source 6 of the word.
+func (v TriggerBits) Src6() bool { return v&(1<<6) != 0 }
+
+// WithSrc6 returns v with another Src6.
+func (v TriggerBits) WithSrc6(on bool) TriggerBits {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Src7 returns bit [7] (write-only): Write 1 to raise source 7 of the word.
+func (v TriggerBits) Src7() bool { return v&(1<<7) != 0 }
+
+// WithSrc7 returns v with another Src7.
+func (v TriggerBits) WithSrc7(on bool) TriggerBits {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Src8 returns bit [8] (write-only): Write 1 to raise source 8 of the word.
+func (v TriggerBits) Src8() bool { return v&(1<<8) != 0 }
+
+// WithSrc8 returns v with another Src8.
+func (v TriggerBits) WithSrc8(on bool) TriggerBits {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Src9 returns bit [9] (write-only): Write 1 to raise source 9 of the word.
+func (v TriggerBits) Src9() bool { return v&(1<<9) != 0 }
+
+// WithSrc9 returns v with another Src9.
+func (v TriggerBits) WithSrc9(on bool) TriggerBits {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Src10 returns bit [10] (write-only): Write 1 to raise source 10 of the word.
+func (v TriggerBits) Src10() bool { return v&(1<<10) != 0 }
+
+// WithSrc10 returns v with another Src10.
+func (v TriggerBits) WithSrc10(on bool) TriggerBits {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Src11 returns bit [11] (write-only): Write 1 to raise source 11 of the word.
+func (v TriggerBits) Src11() bool { return v&(1<<11) != 0 }
+
+// WithSrc11 returns v with another Src11.
+func (v TriggerBits) WithSrc11(on bool) TriggerBits {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Src12 returns bit [12] (write-only): Write 1 to raise source 12 of the word.
+func (v TriggerBits) Src12() bool { return v&(1<<12) != 0 }
+
+// WithSrc12 returns v with another Src12.
+func (v TriggerBits) WithSrc12(on bool) TriggerBits {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Src13 returns bit [13] (write-only): Write 1 to raise source 13 of the word.
+func (v TriggerBits) Src13() bool { return v&(1<<13) != 0 }
+
+// WithSrc13 returns v with another Src13.
+func (v TriggerBits) WithSrc13(on bool) TriggerBits {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Src14 returns bit [14] (write-only): Write 1 to raise source 14 of the word.
+func (v TriggerBits) Src14() bool { return v&(1<<14) != 0 }
+
+// WithSrc14 returns v with another Src14.
+func (v TriggerBits) WithSrc14(on bool) TriggerBits {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Src15 returns bit [15] (write-only): Write 1 to raise source 15 of the word.
+func (v TriggerBits) Src15() bool { return v&(1<<15) != 0 }
+
+// WithSrc15 returns v with another Src15.
+func (v TriggerBits) WithSrc15(on bool) TriggerBits {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Src16 returns bit [16] (write-only): Write 1 to raise source 16 of the word.
+func (v TriggerBits) Src16() bool { return v&(1<<16) != 0 }
+
+// WithSrc16 returns v with another Src16.
+func (v TriggerBits) WithSrc16(on bool) TriggerBits {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Src17 returns bit [17] (write-only): Write 1 to raise source 17 of the word.
+func (v TriggerBits) Src17() bool { return v&(1<<17) != 0 }
+
+// WithSrc17 returns v with another Src17.
+func (v TriggerBits) WithSrc17(on bool) TriggerBits {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Src18 returns bit [18] (write-only): Write 1 to raise source 18 of the word.
+func (v TriggerBits) Src18() bool { return v&(1<<18) != 0 }
+
+// WithSrc18 returns v with another Src18.
+func (v TriggerBits) WithSrc18(on bool) TriggerBits {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Src19 returns bit [19] (write-only): Write 1 to raise source 19 of the word.
+func (v TriggerBits) Src19() bool { return v&(1<<19) != 0 }
+
+// WithSrc19 returns v with another Src19.
+func (v TriggerBits) WithSrc19(on bool) TriggerBits {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Src20 returns bit [20] (write-only): Write 1 to raise source 20 of the word.
+func (v TriggerBits) Src20() bool { return v&(1<<20) != 0 }
+
+// WithSrc20 returns v with another Src20.
+func (v TriggerBits) WithSrc20(on bool) TriggerBits {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Src21 returns bit [21] (write-only): Write 1 to raise source 21 of the word.
+func (v TriggerBits) Src21() bool { return v&(1<<21) != 0 }
+
+// WithSrc21 returns v with another Src21.
+func (v TriggerBits) WithSrc21(on bool) TriggerBits {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Src22 returns bit [22] (write-only): Write 1 to raise source 22 of the word.
+func (v TriggerBits) Src22() bool { return v&(1<<22) != 0 }
+
+// WithSrc22 returns v with another Src22.
+func (v TriggerBits) WithSrc22(on bool) TriggerBits {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Src23 returns bit [23] (write-only): Write 1 to raise source 23 of the word.
+func (v TriggerBits) Src23() bool { return v&(1<<23) != 0 }
+
+// WithSrc23 returns v with another Src23.
+func (v TriggerBits) WithSrc23(on bool) TriggerBits {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Src24 returns bit [24] (write-only): Write 1 to raise source 24 of the word.
+func (v TriggerBits) Src24() bool { return v&(1<<24) != 0 }
+
+// WithSrc24 returns v with another Src24.
+func (v TriggerBits) WithSrc24(on bool) TriggerBits {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Src25 returns bit [25] (write-only): Write 1 to raise source 25 of the word.
+func (v TriggerBits) Src25() bool { return v&(1<<25) != 0 }
+
+// WithSrc25 returns v with another Src25.
+func (v TriggerBits) WithSrc25(on bool) TriggerBits {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Src26 returns bit [26] (write-only): Write 1 to raise source 26 of the word.
+func (v TriggerBits) Src26() bool { return v&(1<<26) != 0 }
+
+// WithSrc26 returns v with another Src26.
+func (v TriggerBits) WithSrc26(on bool) TriggerBits {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Src27 returns bit [27] (write-only): Write 1 to raise source 27 of the word.
+func (v TriggerBits) Src27() bool { return v&(1<<27) != 0 }
+
+// WithSrc27 returns v with another Src27.
+func (v TriggerBits) WithSrc27(on bool) TriggerBits {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// Src28 returns bit [28] (write-only): Write 1 to raise source 28 of the word.
+func (v TriggerBits) Src28() bool { return v&(1<<28) != 0 }
+
+// WithSrc28 returns v with another Src28.
+func (v TriggerBits) WithSrc28(on bool) TriggerBits {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Src29 returns bit [29] (write-only): Write 1 to raise source 29 of the word.
+func (v TriggerBits) Src29() bool { return v&(1<<29) != 0 }
+
+// WithSrc29 returns v with another Src29.
+func (v TriggerBits) WithSrc29(on bool) TriggerBits {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Src30 returns bit [30] (write-only): Write 1 to raise source 30 of the word.
+func (v TriggerBits) Src30() bool { return v&(1<<30) != 0 }
+
+// WithSrc30 returns v with another Src30.
+func (v TriggerBits) WithSrc30(on bool) TriggerBits {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Src31 returns bit [31] (write-only): Write 1 to raise source 31 of the word.
+func (v TriggerBits) Src31() bool { return v&(1<<31) != 0 }
+
+// WithSrc31 returns v with another Src31.
+func (v TriggerBits) WithSrc31(on bool) TriggerBits {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
