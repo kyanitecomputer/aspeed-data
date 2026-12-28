@@ -489,6 +489,16 @@ peripherals:
     address: 0x14C0E800
     description: "Serial GPIO monitor 1"
 
+  - name:    DPMCU_DMEM
+    block:   dpmcu_ast2700_v1::DPMCU_DMEM
+    address: 0x11000000
+    description: "Data memory of the DisplayPort microcontroller"
+
+  - name:    DPMCU_REG
+    block:   dpmcu_ast2700_v1::DPMCU_REG
+    address: 0x11010000
+    description: "Registers of the DisplayPort microcontroller"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

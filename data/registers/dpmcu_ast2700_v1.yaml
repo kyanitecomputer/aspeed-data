@@ -1,0 +1,305 @@
+# AST2700 DisplayPort microcontroller (DPMCU): a small core that runs the DP link
+# training and AUX handling. Its data memory is at 0x11000000, its registers at
+# 0x11010000. The core starts held in reset with its memories switched off: CTRL
+# has the bits to power the memories, load the program and release the core.
+
+block/DPMCU_REG:
+  description: >
+    DisplayPort microcontroller: debug control, register bank, memory and
+    reset control.
+  items:
+    - name: REG_BANK
+      description: >
+        Register bank words 0 to 31, written by the DPMCU and read-only for
+        the bus. Software interrupts to the CPU, VGA and DPMCU itself are
+        raised through it.
+      array:
+        len: 32
+        stride: 0x4
+      byte_offset: 0x0
+      access: Read
+      fieldset: DPMCU_REG_VALUE32
+
+    - name: PAUSE_CTRL
+      description: >
+        Pause control of the core. Reset 0.
+      byte_offset: 0x80
+      fieldset: DPMCU_REG_PAUSE_CTRL
+
+    - name: BREAKPOINT
+      description: >
+        Breakpoint. Reset 0.
+      byte_offset: 0x84
+      fieldset: DPMCU_REG_BREAKPOINT
+
+    - name: PC_NEXT
+      description: >
+        Next program counter. Reset 0.
+      byte_offset: 0x88
+      access: Read
+      fieldset: DPMCU_REG_PC_NEXT
+
+    - name: PC_CURRENT
+      description: >
+        Current program counter. Reset 0.
+      byte_offset: 0x8c
+      access: Read
+      fieldset: DPMCU_REG_PC_CURRENT
+
+    - name: INST_NEXT
+      description: >
+        Instruction at the next program counter. Reset 0.
+      byte_offset: 0x90
+      access: Read
+      fieldset: DPMCU_REG_VALUE32
+
+    - name: INST_CURRENT
+      description: >
+        Instruction at the current program counter. Reset 0x2C000000.
+      byte_offset: 0x94
+      access: Read
+      fieldset: DPMCU_REG_VALUE32
+
+    - name: INT_ENABLE_STATUS
+      description: >
+        Interrupt enable bits, as set by the interrupt enable instruction of
+        the core. Reset 0xFFFFFFFF.
+      byte_offset: 0x98
+      access: Read
+      fieldset: DPMCU_REG_VALUE32
+
+    - name: INT_SOURCE_STATUS
+      description: >
+        Interrupt sources as the core sees them. Reset 0.
+      byte_offset: 0x9c
+      access: Read
+      fieldset: DPMCU_REG_VALUE32
+
+    - name: VERSION
+      description: >
+        Version of the core. Reset 0x20190828.
+      byte_offset: 0xd0
+      access: Read
+      fieldset: DPMCU_REG_VALUE32
+
+    - name: CTRL
+      description: >
+        Power, reset and memory access. The other bits change only while
+        CONFIG is 1. Reset 0x10550010.
+      byte_offset: 0xe0
+      fieldset: DPMCU_REG_CTRL
+
+    - name: INTR_CTRL
+      description: >
+        Enable, mask and clear of the eight software interrupts to the VGA.
+        The mask bit lets the raw status through, the clear bit (write 1)
+        removes it. Reset 0x00FFFF00.
+      byte_offset: 0xe8
+      fieldset: INTR_CTRL_F
+
+    - name: INTR_STATUS
+      description: >
+        Status of the software interrupts to the VGA. Reset 0.
+      byte_offset: 0xec
+      access: Read
+      fieldset: INTR_STATUS_F
+
+block/DPMCU_DMEM:
+  description: >
+    Data memory of the DisplayPort microcontroller, with what its firmware
+    shares.
+  items:
+    - name: DISPLAY_FORMAT
+      description: >
+        Display format and enabled region that the firmware of the core
+        reports. Undefined after reset.
+      byte_offset: 0xde0
+      fieldset: DPMCU_REG_VALUE32
+
+fieldset/DPMCU_REG_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/INTR_CTRL_F:
+  description: >
+    Software interrupts to the VGA, bit n of each field belongs to software
+    interrupt n.
+  fields:
+    - name: CLR
+      description: >
+        Bits [7:0] (write-only): Write 1 to clear the software interrupt.
+      bit_offset: 0
+      bit_size: 8
+    - name: MASK
+      description: >
+        Bits [15:8]: 0 = raw status ignored, 1 = raw status passes.
+      bit_offset: 8
+      bit_size: 8
+    - name: EN
+      description: >
+        Bits [23:16]: Enable of each software interrupt.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/INTR_STATUS_F:
+  description: >
+    Status of the software interrupts to the VGA, bit n of each field belongs
+    to software interrupt n.
+  fields:
+    - name: STATUS
+      description: >
+        Bits [7:0] (read-only): Status after the mask.
+      bit_offset: 0
+      bit_size: 8
+    - name: RAW
+      description: >
+        Bits [15:8] (read-only): Raw status.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/DPMCU_REG_PAUSE_CTRL:
+  description: >
+    Pause control of the core.
+  fields:
+    - name: PAUSE_EN
+      description: >
+        Bit [0] (read-only): 1 = the core is paused for any of the reasons
+        above.
+      bit_offset: 0
+      bit_size: 1
+    - name: PAUSE_EN_BP
+      description: >
+        Bit [4] (read-only): 1 = the core stopped at the breakpoint.
+      bit_offset: 4
+      bit_size: 1
+    - name: PAUSE_EN_WFI
+      description: >
+        Bit [8] (read-only): 1 = the core waits in a wait-for-interrupt
+        instruction.
+      bit_offset: 8
+      bit_size: 1
+    - name: PAUSE_EN_FORCE
+      description: >
+        Bit [12]: 1 = pause the core.
+      bit_offset: 12
+      bit_size: 1
+    - name: PAUSE_STEP_PULSE
+      description: >
+        Bit [16] (write-only): While the core is paused by PAUSE_EN_FORCE or
+        at a breakpoint, write 1 to run one instruction.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/DPMCU_REG_BREAKPOINT:
+  description: >
+    Breakpoint.
+  fields:
+    - name: PC_BP
+      description: >
+        Bits [16:2]: Breakpoint address, bits 16:2 (bits 1:0 are 0).
+      bit_offset: 2
+      bit_size: 15
+    - name: PC_BP_EN
+      description: >
+        Bit [20]: 1 = pause the core when the program counter reaches PC_BP.
+      bit_offset: 20
+      bit_size: 1
+
+fieldset/DPMCU_REG_PC_NEXT:
+  description: >
+    Next program counter.
+  fields:
+    - name: PC
+      description: >
+        Bits [16:0] (read-only): Program counter.
+      bit_offset: 0
+      bit_size: 17
+    - name: IMEM_BASE
+      description: >
+        Bits [31:17] (read-only): Upper 15 bits of the byte address of the
+        instruction memory.
+      bit_offset: 17
+      bit_size: 15
+
+fieldset/DPMCU_REG_PC_CURRENT:
+  description: >
+    Current program counter.
+  fields:
+    - name: PC
+      description: >
+        Bits [16:0] (read-only): Program counter.
+      bit_offset: 0
+      bit_size: 17
+    - name: IMEM_BASE
+      description: >
+        Bits [31:17] (read-only): Upper 15 bits of the byte address of the
+        instruction memory.
+      bit_offset: 17
+      bit_size: 15
+
+fieldset/DPMCU_REG_CTRL:
+  description: >
+    Power, reset and memory access. The other bits change only while CONFIG is
+    1.
+  fields:
+    - name: AHBS_IMEM_EN
+      description: >
+        Bit [0]: 0 = only the core reaches the instruction memory, 1 = bus
+        masters can reach it, to load the program.
+      bit_offset: 0
+      bit_size: 1
+    - name: AHBS_RESETN
+      description: >
+        Bit [4]: 0 = hold the AHB slave port and its registers in reset, 1 =
+        run them.
+      bit_offset: 4
+      bit_size: 1
+    - name: AHBM_RESETN
+      description: >
+        Bit [8]: 0 = hold the AHB master port in reset, 1 = run it.
+      bit_offset: 8
+      bit_size: 1
+    - name: CORE_RESETN
+      description: >
+        Bit [12]: 0 = hold the core in reset, 1 = run it.
+      bit_offset: 12
+      bit_size: 1
+    - name: DMEM_SHUTDOWN
+      description: >
+        Bit [16]: 1 = shut the data memory down.
+      bit_offset: 16
+      bit_size: 1
+    - name: DMEM_SLEEP
+      description: >
+        Bit [17]: 1 = put the data memory to sleep.
+      bit_offset: 17
+      bit_size: 1
+    - name: DMEM_CLK_OFF
+      description: >
+        Bit [18]: 1 = stop the clock of the data memory.
+      bit_offset: 18
+      bit_size: 1
+    - name: IMEM_SHUTDOWN
+      description: >
+        Bit [20]: 1 = shut the instruction memory down.
+      bit_offset: 20
+      bit_size: 1
+    - name: IMEM_SLEEP
+      description: >
+        Bit [21]: 1 = put the instruction memory to sleep.
+      bit_offset: 21
+      bit_size: 1
+    - name: IMEM_CLK_OFF
+      description: >
+        Bit [22]: 1 = stop the clock of the instruction memory.
+      bit_offset: 22
+      bit_size: 1
+    - name: CONFIG
+      description: >
+        Bit [28]: 1 = the bits below can be changed, 0 = they are locked.
+      bit_offset: 28
+      bit_size: 1

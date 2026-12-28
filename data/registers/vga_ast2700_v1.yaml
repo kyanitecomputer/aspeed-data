@@ -1,235 +1,655 @@
-# AST2700 VGA link packer/retimer registers.
+# AST2700 VGA link: carries the video stream of a VGA core between the CPU die and the I/O die. Each die has a packer (sends) and a
+# retimer (receives), 0x100 bytes apart, with the same layout. The retimer resets with VERSION 0x120 and CTRL1.ENABLE set,
+# the packer with VERSION 0x110 and ENABLE clear. The values below are those of the packer.
+# Changing the PLL or source selection takes the number of frames in WAIT_FRAME to settle.
 
 block/VGA_LINK:
   description: >
-    AST2700 VGA link packer/retimer block used to connect CPU-die and IO-die display paths.
+    VGA link packer or retimer.
   items:
     - name: VERSION
-      description: VGA link block version register.
-      byte_offset: 0x000
+      description: >
+        Version in binary coded decimal: bits 7:4 minor, bits 3:0 revision,
+        upper bits major. 0x110 is version 1.1, 0x120 is 1.2. Reset
+        0x00000110.
+      byte_offset: 0x0
+      access: Read
+      fieldset: VGA_LINK_VALUE32
 
     - name: SCRATCH0
-      description: VGA link scratch register 0.
-      byte_offset: 0x004
+      description: >
+        Scratch register for software. Reset 0.
+      byte_offset: 0x4
+      fieldset: VGA_LINK_VALUE32
 
     - name: CHECKSUM
-      description: VGA link checksum container.
-      byte_offset: 0x008
+      description: >
+        Checksum of the next frame, valid when CTRL1.CHECKSUM_VALID is 1.
+        Reset 0.
+      byte_offset: 0x8
+      access: Read
+      fieldset: VGA_LINK_VALUE32
 
     - name: SCRATCH1
-      description: VGA link scratch register 1.
-      byte_offset: 0x00c
+      description: >
+        Scratch register for software. Reset 0.
+      byte_offset: 0xc
+      fieldset: VGA_LINK_VALUE32
 
     - name: CTRL1
-      description: VGA link control register 1.
-      byte_offset: 0x010
+      description: >
+        Main control. Reset 0x00030E00.
+      byte_offset: 0x10
       fieldset: CTRL1
 
     - name: CTRL2
-      description: VGA link FIFO threshold control register.
-      byte_offset: 0x014
+      description: >
+        FIFO thresholds. Reset 0x00001010.
+      byte_offset: 0x14
       fieldset: CTRL2
 
     - name: ENC_STATUS
-      description: Encoder-side status register.
-      byte_offset: 0x018
+      description: >
+        Status of the encoder part of the link. Reset 0.
+      byte_offset: 0x18
+      access: Read
+      fieldset: VGA_LINK_VALUE32
 
     - name: ENC_CFG
-      description: Encoder-side configuration register.
-      byte_offset: 0x01c
+      description: >
+        Configuration of the encoder part of the link. Reset 0x0120F001.
+      byte_offset: 0x1c
+      fieldset: VGA_LINK_VALUE32
 
     - name: INTR_STATUS
-      description: Interrupt status register.
-      byte_offset: 0x020
-      fieldset: INTR
+      description: >
+        Interrupt events. Write 1 to clear. Reset 0.
+      byte_offset: 0x20
+      fieldset: INTR_STATUS
 
     - name: INTR_STATUS_EN
-      description: Interrupt status-enable register.
-      byte_offset: 0x024
-      fieldset: INTR
+      description: >
+        Enables the events to be recorded in INTR_STATUS. Reset 0.
+      byte_offset: 0x24
+      fieldset: INTR_EN
 
     - name: INTR_SIGNAL_EN
-      description: Interrupt signal-enable register.
-      byte_offset: 0x028
-      fieldset: INTR
+      description: >
+        Enables the events to raise the interrupt. Reset 0.
+      byte_offset: 0x28
+      fieldset: INTR_EN
 
     - name: INTR_FORCE
-      description: Interrupt force register.
-      byte_offset: 0x02c
-      fieldset: INTR
+      description: >
+        Write 1 to force an interrupt event, for software tests. Reset 0.
+      byte_offset: 0x2c
+      access: Write
+      fieldset: INTR_FORCE
 
     - name: H_TIMING0
-      description: Horizontal total and sync-end timing.
-      byte_offset: 0x030
-      fieldset: TIMING_PAIR
+      description: >
+        Horizontal total and sync end, in pixels. Reset 0x00600320.
+      byte_offset: 0x30
+      fieldset: H_TIMING0
 
     - name: H_TIMING1
-      description: Horizontal back-porch end and display-end timing.
-      byte_offset: 0x034
-      fieldset: TIMING_PAIR
+      description: >
+        Horizontal back porch end and display end, in pixels. Reset
+        0x03180090.
+      byte_offset: 0x34
+      fieldset: H_TIMING1
 
     - name: V_TIMING0
-      description: Vertical total and sync-end timing.
-      byte_offset: 0x038
-      fieldset: TIMING_PAIR
+      description: >
+        Vertical total and sync end, in lines. Reset 0x0002020D.
+      byte_offset: 0x38
+      fieldset: V_TIMING0
 
     - name: V_TIMING1
-      description: Vertical back-porch end and display-end timing.
-      byte_offset: 0x03c
-      fieldset: TIMING_PAIR
+      description: >
+        Vertical back porch end and display end, in lines. Reset 0x020B0023.
+      byte_offset: 0x3c
+      fieldset: V_TIMING1
 
     - name: PATGEN
-      description: Pattern-generator control register.
-      byte_offset: 0x040
+      description: >
+        Test pattern generator. Reset 0x00000700.
+      byte_offset: 0x40
       fieldset: PATGEN
 
     - name: WAIT_FRAME
-      description: Wait-frame configuration and hold register.
-      byte_offset: 0x044
+      description: >
+        Frames to wait when the PLL or the source changes. Reset 0x00030003.
+      byte_offset: 0x44
       fieldset: WAIT_FRAME
 
     - name: COLORBAR_SWITCH_HPOINT
-      description: Color-bar switch horizontal point.
-      byte_offset: 0x048
+      description: >
+        Pixel clock count at which the colour bar switches, 0 to 16383. Reset
+        0x00000FFF.
+      byte_offset: 0x48
+      fieldset: VGA_LINK_VALUE32
 
     - name: FRAME_START_CFG
-      description: Frame-start configuration register.
-      byte_offset: 0x04c
+      description: >
+        Line at which the decoder side starts a frame. Reset 0.
+      byte_offset: 0x4c
+      fieldset: VGA_LINK_VALUE32
 
     - name: SRC_OVERWRITE
-      description: Source overwrite selection and enable control.
-      byte_offset: 0x050
+      description: >
+        Overrides the source selection of the system control unit. Reset 0.
+      byte_offset: 0x50
       fieldset: SRC_OVERWRITE
 
     - name: SCRATCH2
-      description: VGA link scratch register 2.
-      byte_offset: 0x054
+      description: >
+        Scratch register for software. Reset 0.
+      byte_offset: 0x54
+      fieldset: VGA_LINK_VALUE32
 
     - name: DEC_STATUS
-      description: Decoder-side status register.
-      byte_offset: 0x058
+      description: >
+        Status of the decoder part of the link. Reset 0.
+      byte_offset: 0x58
+      access: Read
+      fieldset: VGA_LINK_VALUE32
 
     - name: DEC_CFG
-      description: Decoder-side configuration register.
-      byte_offset: 0x05c
+      description: >
+        Configuration of the decoder part of the link. Reset 0.
+      byte_offset: 0x5c
+      fieldset: VGA_LINK_VALUE32
 
     - name: SYNC_RESET
-      description: Sync reset write-through register.
-      byte_offset: 0x060
+      description: >
+        Sync reset pulse. Reset 0.
+      byte_offset: 0x60
+      access: Write
       fieldset: SYNC_RESET
 
     - name: LOW_POWER_CTRL
-      description: Low-power control register.
-      byte_offset: 0x064
+      description: >
+        Clock gating. Reset 1.
+      byte_offset: 0x64
       fieldset: LOW_POWER_CTRL
 
     - name: VPLL_CFG
-      description: IO-die VPLL configuration register.
-      byte_offset: 0x068
+      description: >
+        Video PLL settings. Reset 0x00041101.
+      byte_offset: 0x68
       fieldset: VPLL_CFG
 
     - name: VPLL_BJ
-      description: IO-die VPLL BJ configuration register.
-      byte_offset: 0x06c
+      description: >
+        Video PLL bj setting. Reset 1.
+      byte_offset: 0x6c
+      fieldset: VGA_LINK_VPLL_BJ
 
     - name: DEBUG
-      description: Debug register.
-      byte_offset: 0x070
+      description: >
+        Debug value. Reset 0.
+      byte_offset: 0x70
+      access: Read
+      fieldset: VGA_LINK_VALUE32
 
     - name: DUMMY
-      description: Dummy register.
-      byte_offset: 0x074
+      description: >
+        Dummy register without function. Reset 0xBABECAFE.
+      byte_offset: 0x74
+      fieldset: VGA_LINK_VALUE32
 
     - name: MONITOR
-      description: Monitor register.
-      byte_offset: 0x078
+      description: >
+        Debug monitor. Reset 0.
+      byte_offset: 0x78
+      access: Read
+      fieldset: VGA_LINK_VALUE32
 
     - name: MONITOR_MUX
-      description: Monitor mux register.
-      byte_offset: 0x07c
+      description: >
+        Selects what MONITOR shows. Reset 0.
+      byte_offset: 0x7c
+      fieldset: VGA_LINK_VALUE32
+
+fieldset/VGA_LINK_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
 
 fieldset/CTRL1:
-  description: VGA link control register 1.
+  description: >
+    Main control.
   fields:
-    - { name: ENABLE, bit_offset: 0, bit_size: 1 }
-    - { name: SCREEN_OFF_ENABLE, bit_offset: 1, bit_size: 1 }
-    - { name: COLORBAR_ENABLE, bit_offset: 2, bit_size: 1 }
-    - { name: USE_ORIGINAL_POLARITY, bit_offset: 3, bit_size: 1 }
-    - { name: CHECKSUM_TRIGGER, bit_offset: 4, bit_size: 1 }
-    - { name: CHECKSUM_VALID, bit_offset: 5, bit_size: 1 }
-    - { name: USE_REGBANK_POLARITY, bit_offset: 6, bit_size: 1 }
-    - { name: DUAL_PIXEL_MODE, bit_offset: 7, bit_size: 1 }
-    - { name: INTERLACE_MODE, bit_offset: 8, bit_size: 1 }
-    - { name: HSYNC_POLARITY, bit_offset: 9, bit_size: 1 }
-    - { name: VSYNC_POLARITY, bit_offset: 10, bit_size: 1 }
-    - { name: FSYNC_POLARITY, bit_offset: 11, bit_size: 1 }
-    - { name: DE_POLARITY, bit_offset: 12, bit_size: 1 }
-    - { name: HSYNC_OFF, bit_offset: 13, bit_size: 1 }
-    - { name: VSYNC_FSYNC_OFF, bit_offset: 14, bit_size: 1 }
-    - { name: DE_OFF, bit_offset: 15, bit_size: 1 }
-    - { name: BYPASS_VGA_ENC, bit_offset: 16, bit_size: 1 }
-    - { name: BYPASS_VGA_DEC, bit_offset: 17, bit_size: 1 }
-    - { name: LOOPBACK_MODE, bit_offset: 18, bit_size: 1 }
-    - { name: OVERWRITE_LOOP_BYPASS, bit_offset: 19, bit_size: 1 }
-    - { name: RGB_ORDERING, bit_offset: 20, bit_size: 1 }
-    - { name: OVERWRITE_CPU_PLL, bit_offset: 21, bit_size: 1 }
-    - { name: OVERWRITE_IO_PLL, bit_offset: 22, bit_size: 1 }
+    - name: ENABLE
+      description: >
+        Bit [0]: 0 = disabled, 1 = enabled.
+      bit_offset: 0
+      bit_size: 1
+    - name: SCREEN_OFF_ENABLE
+      description: >
+        Bit [1]: 1 = switch the screen off.
+      bit_offset: 1
+      bit_size: 1
+    - name: COLORBAR_ENABLE
+      description: >
+        Bit [2]: 1 = show a colour bar.
+      bit_offset: 2
+      bit_size: 1
+    - name: USE_ORIGINAL_POLARITY
+      description: >
+        Bit [3]: 1 = process with the original polarities, without inversion.
+      bit_offset: 3
+      bit_size: 1
+    - name: CHECKSUM_TRIGGER
+      description: >
+        Bit [4]: Write 1 to calculate the checksum of the next frame.
+      bit_offset: 4
+      bit_size: 1
+    - name: CHECKSUM_VALID
+      description: >
+        Bit [5] (write 1 to clear): 1 = CHECKSUM holds the result. Clear it
+        before starting the next checksum.
+      bit_offset: 5
+      bit_size: 1
+    - name: USE_REGBANK_POLARITY
+      description: >
+        Bit [6]: 1 = take the polarities from this register.
+      bit_offset: 6
+      bit_size: 1
+    - name: DUAL_PIXEL_MODE
+      description: >
+        Bit [7]: 1 = two pixels per clock.
+      bit_offset: 7
+      bit_size: 1
+    - name: INTERLACE_MODE
+      description: >
+        Bit [8]: 1 = interlaced video.
+      bit_offset: 8
+      bit_size: 1
+    - name: HSYNC_POLARITY
+      description: >
+        Bit [9]: H-sync polarity.
+      bit_offset: 9
+      bit_size: 1
+    - name: VSYNC_POLARITY
+      description: >
+        Bit [10]: V-sync polarity.
+      bit_offset: 10
+      bit_size: 1
+    - name: FSYNC_POLARITY
+      description: >
+        Bit [11]: F-sync polarity.
+      bit_offset: 11
+      bit_size: 1
+    - name: DE_POLARITY
+      description: >
+        Bit [12]: Data enable polarity.
+      bit_offset: 12
+      bit_size: 1
+    - name: HSYNC_OFF
+      description: >
+        Bit [13]: 1 = H-sync switched off.
+      bit_offset: 13
+      bit_size: 1
+    - name: VSYNC_FSYNC_OFF
+      description: >
+        Bit [14]: 1 = V-sync and F-sync switched off.
+      bit_offset: 14
+      bit_size: 1
+    - name: DE_OFF
+      description: >
+        Bit [15]: 1 = data enable switched off.
+      bit_offset: 15
+      bit_size: 1
+    - name: BYPASS_VGA_ENC
+      description: >
+        Bit [16]: Bypass of the encoder, for the raw (uncompressed) mode.
+      bit_offset: 16
+      bit_size: 1
+    - name: BYPASS_VGA_DEC
+      description: >
+        Bit [17]: Bypass of the decoder, for the raw (uncompressed) mode.
+      bit_offset: 17
+      bit_size: 1
+    - name: LOOPBACK_MODE
+      description: >
+        Bit [18]: 1 = loopback mode, for tests.
+      bit_offset: 18
+      bit_size: 1
+    - name: OVERWRITE_LOOP_BYPASS
+      description: >
+        Bit [19]: 1 = take loopback and bypass from this register instead of
+        the top level register.
+      bit_offset: 19
+      bit_size: 1
+    - name: RGB_ORDERING
+      description: >
+        Bit [20]: 1 = reverse the order of the R, G and B channels.
+      bit_offset: 20
+      bit_size: 1
+    - name: OVERWRITE_CPU_PLL
+      description: >
+        Bit [21]: 1 = use the PLL settings of this block on the CPU die.
+      bit_offset: 21
+      bit_size: 1
+    - name: OVERWRITE_IO_PLL
+      description: >
+        Bit [22]: 1 = use the PLL settings of this block on the I/O die.
+      bit_offset: 22
+      bit_size: 1
 
 fieldset/CTRL2:
-  description: VGA link FIFO threshold control register.
+  description: >
+    FIFO thresholds.
   fields:
-    - { name: IN_FIFO_THRESHOLD, bit_offset: 0, bit_size: 8 }
-    - { name: OUT_FIFO_THRESHOLD, bit_offset: 8, bit_size: 8 }
+    - name: IN_FIFO_THRESHOLD
+      description: >
+        Bits [7:0]: Threshold of the input FIFO.
+      bit_offset: 0
+      bit_size: 8
+    - name: OUT_FIFO_THRESHOLD
+      description: >
+        Bits [15:8]: Threshold of the output FIFO.
+      bit_offset: 8
+      bit_size: 8
 
-fieldset/INTR:
-  description: VGA link interrupt bitmask.
+fieldset/INTR_STATUS:
+  description: >
+    Interrupt events.
   fields:
-    - { name: VSYNC_LINE_COUNT0, bit_offset: 0, bit_size: 1 }
-    - { name: VSYNC_LINE_COUNT1, bit_offset: 1, bit_size: 1 }
-    - { name: DATA_UNDERFLOW, bit_offset: 2, bit_size: 1 }
-    - { name: DATA_OVERFLOW, bit_offset: 3, bit_size: 1 }
-    - { name: IBI_MSG_INVALID, bit_offset: 4, bit_size: 1 }
+    - name: VSYNC_LINE_COUNT0
+      description: >
+        Bit [0] (write 1 to clear): V-sync line count 0 interrupt.
+      bit_offset: 0
+      bit_size: 1
+    - name: VSYNC_LINE_COUNT1
+      description: >
+        Bit [1] (write 1 to clear): V-sync line count 1 interrupt.
+      bit_offset: 1
+      bit_size: 1
+    - name: DATA_UNDERFLOW
+      description: >
+        Bit [2] (write 1 to clear): VGA data underflow.
+      bit_offset: 2
+      bit_size: 1
+    - name: DATA_OVERFLOW
+      description: >
+        Bit [3] (write 1 to clear): VGA data overflow.
+      bit_offset: 3
+      bit_size: 1
+    - name: IBI_MSG_INVALID
+      description: >
+        Bit [4] (write 1 to clear): An in-band message was not valid.
+      bit_offset: 4
+      bit_size: 1
 
-fieldset/TIMING_PAIR:
-  description: Pair of 14-bit timing values packed into one word.
+fieldset/INTR_EN:
+  description: >
+    Interrupt enables, one for each event of INTR_STATUS.
   fields:
-    - { name: FIRST, bit_offset: 0, bit_size: 14 }
-    - { name: SECOND, bit_offset: 16, bit_size: 14 }
+    - name: VSYNC_LINE_COUNT0
+      description: >
+        Bit [0]: Enable for V-sync line count 0 interrupt.
+      bit_offset: 0
+      bit_size: 1
+    - name: VSYNC_LINE_COUNT1
+      description: >
+        Bit [1]: Enable for V-sync line count 1 interrupt.
+      bit_offset: 1
+      bit_size: 1
+    - name: DATA_UNDERFLOW
+      description: >
+        Bit [2]: Enable for VGA data underflow.
+      bit_offset: 2
+      bit_size: 1
+    - name: DATA_OVERFLOW
+      description: >
+        Bit [3]: Enable for VGA data overflow.
+      bit_offset: 3
+      bit_size: 1
+    - name: IBI_MSG_INVALID
+      description: >
+        Bit [4]: Enable for an invalid in-band message.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/INTR_FORCE:
+  description: >
+    Force events, one for each event of INTR_STATUS.
+  fields:
+    - name: VSYNC_LINE_COUNT0
+      description: >
+        Bit [0] (write-only): Force a V-sync line count 0 interrupt.
+      bit_offset: 0
+      bit_size: 1
+    - name: VSYNC_LINE_COUNT1
+      description: >
+        Bit [1] (write-only): Force a V-sync line count 1 interrupt.
+      bit_offset: 1
+      bit_size: 1
+    - name: DATA_UNDERFLOW
+      description: >
+        Bit [2] (write-only): Force a VGA data underflow event.
+      bit_offset: 2
+      bit_size: 1
+    - name: DATA_OVERFLOW
+      description: >
+        Bit [3] (write-only): Force a VGA data overflow event.
+      bit_offset: 3
+      bit_size: 1
+    - name: IBI_MSG_INVALID
+      description: >
+        Bit [4] (write-only): Force an invalid in-band message event.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/H_TIMING0:
+  description: >
+    Horizontal timing, 0 to 16383 pixels.
+  fields:
+    - name: TOTAL
+      description: >
+        Bits [13:0]: Pixels per line.
+      bit_offset: 0
+      bit_size: 14
+    - name: SYNC_END
+      description: >
+        Bits [29:16]: Pixel at which the sync ends.
+      bit_offset: 16
+      bit_size: 14
+
+fieldset/H_TIMING1:
+  description: >
+    Horizontal timing, 0 to 16383 pixels.
+  fields:
+    - name: BACKPORCH_END
+      description: >
+        Bits [13:0]: Pixel at which the back porch ends.
+      bit_offset: 0
+      bit_size: 14
+    - name: DISPLAY_END
+      description: >
+        Bits [29:16]: Pixel at which the active area ends.
+      bit_offset: 16
+      bit_size: 14
+
+fieldset/V_TIMING0:
+  description: >
+    Vertical timing, 0 to 16383 lines.
+  fields:
+    - name: TOTAL
+      description: >
+        Bits [13:0]: Lines per frame.
+      bit_offset: 0
+      bit_size: 14
+    - name: SYNC_END
+      description: >
+        Bits [29:16]: Line at which the sync ends.
+      bit_offset: 16
+      bit_size: 14
+
+fieldset/V_TIMING1:
+  description: >
+    Vertical timing, 0 to 16383 lines.
+  fields:
+    - name: BACKPORCH_END
+      description: >
+        Bits [13:0]: Line at which the back porch ends.
+      bit_offset: 0
+      bit_size: 14
+    - name: DISPLAY_END
+      description: >
+        Bits [29:16]: Line at which the active area ends.
+      bit_offset: 16
+      bit_size: 14
 
 fieldset/PATGEN:
-  description: VGA link pattern generator control.
+  description: >
+    Test pattern generator.
   fields:
-    - { name: SELECT, bit_offset: 0, bit_size: 2 }
-    - { name: TEST_CHANNEL, bit_offset: 8, bit_size: 3 }
-    - { name: ENABLE, bit_offset: 28, bit_size: 1 }
+    - name: SELECT
+      description: >
+        Bits [1:0]: Pattern type.
+      bit_offset: 0
+      bit_size: 2
+      enum: PATGEN_TYPE
+    - name: TEST_CHANNEL
+      description: >
+        Bits [10:8]: Which of the R, G and B channels carry the pattern.
+      bit_offset: 8
+      bit_size: 3
+    - name: ENABLE
+      description: >
+        Bit [28]: 1 = generate a test pattern.
+      bit_offset: 28
+      bit_size: 1
 
 fieldset/WAIT_FRAME:
-  description: Wait-frame configuration and hold register.
+  description: >
+    Frames to wait.
   fields:
-    - { name: CONFIG, bit_offset: 0, bit_size: 16 }
-    - { name: HOLD, bit_offset: 16, bit_size: 16 }
+    - name: CONFIG
+      description: >
+        Bits [15:0]: Frames to wait for the configuration when the PLL or the
+        source changes.
+      bit_offset: 0
+      bit_size: 16
+    - name: HOLD
+      description: >
+        Bits [31:16]: Frames to hold the output when the PLL or the source
+        changes.
+      bit_offset: 16
+      bit_size: 16
 
 fieldset/SRC_OVERWRITE:
-  description: VGA link source overwrite control.
+  description: >
+    Override of the source selection.
   fields:
-    - { name: SELECT, bit_offset: 0, bit_size: 2 }
-    - { name: ENABLE, bit_offset: 28, bit_size: 1 }
+    - name: SELECT
+      description: >
+        Bits [1:0]: Source to use.
+      bit_offset: 0
+      bit_size: 2
+      enum: VGA_SOURCE
+    - name: ENABLE
+      description: >
+        Bit [28]: 1 = use SELECT instead of the system control unit setting.
+      bit_offset: 28
+      bit_size: 1
 
 fieldset/SYNC_RESET:
-  description: Sync reset control.
+  description: >
+    Sync reset pulse.
   fields:
-    - { name: RESET, bit_offset: 0, bit_size: 1 }
+    - name: RESET
+      description: >
+        Bit [0] (write-only): Write 1 to send a sync reset pulse to the
+        engine.
+      bit_offset: 0
+      bit_size: 1
 
 fieldset/LOW_POWER_CTRL:
-  description: Low-power control register.
+  description: >
+    Clock gating.
   fields:
-    - { name: FORCE_CLK_ENABLE, bit_offset: 0, bit_size: 1 }
+    - name: FORCE_CLK_ENABLE
+      description: >
+        Bit [0]: Clear it to stop the clock.
+      bit_offset: 0
+      bit_size: 1
 
 fieldset/VPLL_CFG:
-  description: IO-die VPLL configuration register.
+  description: >
+    Video PLL settings.
   fields:
-    - { name: POSTDIV, bit_offset: 0, bit_size: 8 }
-    - { name: OD, bit_offset: 8, bit_size: 4 }
-    - { name: DENUM, bit_offset: 12, bit_size: 6 }
-    - { name: NUM, bit_offset: 18, bit_size: 13 }
-    - { name: TOGGLE, bit_offset: 31, bit_size: 1 }
+    - name: POSTDIV
+      description: >
+        Bits [7:0]: PLL post divider.
+      bit_offset: 0
+      bit_size: 8
+    - name: OD
+      description: >
+        Bits [11:8]: PLL output divider.
+      bit_offset: 8
+      bit_size: 4
+    - name: DENUM
+      description: >
+        Bits [17:12]: PLL denominator.
+      bit_offset: 12
+      bit_size: 6
+    - name: NUM
+      description: >
+        Bits [30:18]: PLL numerator.
+      bit_offset: 18
+      bit_size: 13
+    - name: TOGGLE
+      description: >
+        Bit [31]: Toggle it to apply a change.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/VGA_LINK_VPLL_BJ:
+  description: >
+    Video PLL bj setting.
+  fields:
+    - name: BJ
+      description: >
+        Bits [11:0]: Value of the PLL bj input.
+      bit_offset: 0
+      bit_size: 12
+
+enum/PATGEN_TYPE:
+  description: >
+    Pattern type.
+  bit_size: 2
+  variants:
+    - name: COLORBAR
+      description: >
+        Colour bar.
+      value: 0
+    - name: PRBS
+      description: >
+        Pseudo random bit sequence.
+      value: 1
+
+enum/VGA_SOURCE:
+  description: >
+    Video source.
+  bit_size: 2
+  variants:
+    - name: VGA0
+      description: >
+        VGA core 0.
+      value: 0
+    - name: VGA1
+      description: >
+        VGA core 1.
+      value: 1
+    - name: SOC_DISPLAY
+      description: >
+        SoC display controller (gfxA).
+      value: 2

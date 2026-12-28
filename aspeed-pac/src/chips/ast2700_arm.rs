@@ -379,6 +379,14 @@ pub enum Interrupt {
     ///233 - Third output of the INTC1 of a second external AST1700, 1
     AST1700B_INTC1_41 = 233,
 }
+///Data memory of the DisplayPort microcontroller
+pub const DPMCU_DMEM: dpmcu_ast2700_v1::DPMCU_DMEM = unsafe {
+    dpmcu_ast2700_v1::DPMCU_DMEM::from_ptr(0x1100_0000usize as _)
+};
+///Registers of the DisplayPort microcontroller
+pub const DPMCU_REG: dpmcu_ast2700_v1::DPMCU_REG = unsafe {
+    dpmcu_ast2700_v1::DPMCU_REG::from_ptr(0x1101_0000usize as _)
+};
 ///USB 3.2 PHY of port A
 pub const USB3PHYA: usb3phy_ast2700_v1::USB3PHY = unsafe {
     usb3phy_ast2700_v1::USB3PHY::from_ptr(0x1201_0000usize as _)
@@ -7456,6 +7464,759 @@ pub mod darb_ast2700_v1 {
         #[inline(always)]
         fn from(val: PageSize) -> u8 {
             PageSize::to_bits(val)
+        }
+    }
+}
+pub mod dpmcu_ast2700_v1 {
+    ///Data memory of the DisplayPort microcontroller, with what its firmware shares.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_DMEM {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for DPMCU_DMEM {}
+    unsafe impl Sync for DPMCU_DMEM {}
+    impl DPMCU_DMEM {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Display format and enabled region that the firmware of the core reports. Undefined after reset.
+        #[inline(always)]
+        pub const fn DISPLAY_FORMAT(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0de0usize) as _)
+            }
+        }
+    }
+    ///DisplayPort microcontroller: debug control, register bank, memory and reset control.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_REG {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for DPMCU_REG {}
+    unsafe impl Sync for DPMCU_REG {}
+    impl DPMCU_REG {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Register bank words 0 to 31, written by the DPMCU and read-only for the bus. Software interrupts to the CPU, VGA and DPMCU itself are raised through it.
+        #[inline(always)]
+        pub const fn REG_BANK(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<DPMCU_REG_VALUE32, crate::common::R> {
+            assert!(n < 32usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Pause control of the core. Reset 0.
+        #[inline(always)]
+        pub const fn PAUSE_CTRL(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_PAUSE_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Breakpoint. Reset 0.
+        #[inline(always)]
+        pub const fn BREAKPOINT(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_BREAKPOINT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Next program counter. Reset 0.
+        #[inline(always)]
+        pub const fn PC_NEXT(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_PC_NEXT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Current program counter. Reset 0.
+        #[inline(always)]
+        pub const fn PC_CURRENT(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_PC_CURRENT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Instruction at the next program counter. Reset 0.
+        #[inline(always)]
+        pub const fn INST_NEXT(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Instruction at the current program counter. Reset 0x2C000000.
+        #[inline(always)]
+        pub const fn INST_CURRENT(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Interrupt enable bits, as set by the interrupt enable instruction of the core. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn INT_ENABLE_STATUS(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Interrupt sources as the core sees them. Reset 0.
+        #[inline(always)]
+        pub const fn INT_SOURCE_STATUS(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///Version of the core. Reset 0x20190828.
+        #[inline(always)]
+        pub const fn VERSION(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Power, reset and memory access. The other bits change only while CONFIG is 1. Reset 0x10550010.
+        #[inline(always)]
+        pub const fn CTRL(
+            self,
+        ) -> crate::common::Reg<DPMCU_REG_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _)
+            }
+        }
+        ///Enable, mask and clear of the eight software interrupts to the VGA. The mask bit lets the raw status through, the clear bit (write 1) removes it. Reset 0x00FFFF00.
+        #[inline(always)]
+        pub const fn INTR_CTRL(
+            self,
+        ) -> crate::common::Reg<INTR_CTRL_F, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe8usize) as _)
+            }
+        }
+        ///Status of the software interrupts to the VGA. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<INTR_STATUS_F, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xecusize) as _)
+            }
+        }
+    }
+    ///Breakpoint.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_REG_BREAKPOINT(pub u32);
+    impl DPMCU_REG_BREAKPOINT {
+        ///Bits \[16:2\]: Breakpoint address, bits 16:2 (bits 1:0 are 0).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PC_BP(&self) -> u16 {
+            let val = (self.0 >> 2usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[16:2\]: Breakpoint address, bits 16:2 (bits 1:0 are 0).
+        #[inline(always)]
+        pub const fn set_PC_BP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 2usize))
+                | (((val as u32) & 0x7fff) << 2usize);
+        }
+        ///Bit \[20\]: 1 = pause the core when the program counter reaches PC_BP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PC_BP_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = pause the core when the program counter reaches PC_BP.
+        #[inline(always)]
+        pub const fn set_PC_BP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for DPMCU_REG_BREAKPOINT {
+        #[inline(always)]
+        fn default() -> DPMCU_REG_BREAKPOINT {
+            DPMCU_REG_BREAKPOINT(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_REG_BREAKPOINT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_REG_BREAKPOINT")
+                .field("PC_BP", &self.PC_BP())
+                .field("PC_BP_EN", &self.PC_BP_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_REG_BREAKPOINT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPMCU_REG_BREAKPOINT {{ PC_BP: {=u16:?}, PC_BP_EN: {=bool:?} }}",
+                self.PC_BP(), self.PC_BP_EN()
+            )
+        }
+    }
+    ///Power, reset and memory access. The other bits change only while CONFIG is 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_REG_CTRL(pub u32);
+    impl DPMCU_REG_CTRL {
+        ///Bit \[0\]: 0 = only the core reaches the instruction memory, 1 = bus masters can reach it, to load the program.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBS_IMEM_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = only the core reaches the instruction memory, 1 = bus masters can reach it, to load the program.
+        #[inline(always)]
+        pub const fn set_AHBS_IMEM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: 0 = hold the AHB slave port and its registers in reset, 1 = run them.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBS_RESETN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 0 = hold the AHB slave port and its registers in reset, 1 = run them.
+        #[inline(always)]
+        pub const fn set_AHBS_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: 0 = hold the AHB master port in reset, 1 = run it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBM_RESETN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 0 = hold the AHB master port in reset, 1 = run it.
+        #[inline(always)]
+        pub const fn set_AHBM_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: 0 = hold the core in reset, 1 = run it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CORE_RESETN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 0 = hold the core in reset, 1 = run it.
+        #[inline(always)]
+        pub const fn set_CORE_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: 1 = shut the data memory down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMEM_SHUTDOWN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = shut the data memory down.
+        #[inline(always)]
+        pub const fn set_DMEM_SHUTDOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = put the data memory to sleep.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMEM_SLEEP(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = put the data memory to sleep.
+        #[inline(always)]
+        pub const fn set_DMEM_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = stop the clock of the data memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMEM_CLK_OFF(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = stop the clock of the data memory.
+        #[inline(always)]
+        pub const fn set_DMEM_CLK_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[20\]: 1 = shut the instruction memory down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_SHUTDOWN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = shut the instruction memory down.
+        #[inline(always)]
+        pub const fn set_IMEM_SHUTDOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = put the instruction memory to sleep.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_SLEEP(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = put the instruction memory to sleep.
+        #[inline(always)]
+        pub const fn set_IMEM_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: 1 = stop the clock of the instruction memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_CLK_OFF(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = stop the clock of the instruction memory.
+        #[inline(always)]
+        pub const fn set_IMEM_CLK_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[28\]: 1 = the bits below can be changed, 0 = they are locked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONFIG(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = the bits below can be changed, 0 = they are locked.
+        #[inline(always)]
+        pub const fn set_CONFIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for DPMCU_REG_CTRL {
+        #[inline(always)]
+        fn default() -> DPMCU_REG_CTRL {
+            DPMCU_REG_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_REG_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_REG_CTRL")
+                .field("AHBS_IMEM_EN", &self.AHBS_IMEM_EN())
+                .field("AHBS_RESETN", &self.AHBS_RESETN())
+                .field("AHBM_RESETN", &self.AHBM_RESETN())
+                .field("CORE_RESETN", &self.CORE_RESETN())
+                .field("DMEM_SHUTDOWN", &self.DMEM_SHUTDOWN())
+                .field("DMEM_SLEEP", &self.DMEM_SLEEP())
+                .field("DMEM_CLK_OFF", &self.DMEM_CLK_OFF())
+                .field("IMEM_SHUTDOWN", &self.IMEM_SHUTDOWN())
+                .field("IMEM_SLEEP", &self.IMEM_SLEEP())
+                .field("IMEM_CLK_OFF", &self.IMEM_CLK_OFF())
+                .field("CONFIG", &self.CONFIG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_REG_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPMCU_REG_CTRL {{ AHBS_IMEM_EN: {=bool:?}, AHBS_RESETN: {=bool:?}, AHBM_RESETN: {=bool:?}, CORE_RESETN: {=bool:?}, DMEM_SHUTDOWN: {=bool:?}, DMEM_SLEEP: {=bool:?}, DMEM_CLK_OFF: {=bool:?}, IMEM_SHUTDOWN: {=bool:?}, IMEM_SLEEP: {=bool:?}, IMEM_CLK_OFF: {=bool:?}, CONFIG: {=bool:?} }}",
+                self.AHBS_IMEM_EN(), self.AHBS_RESETN(), self.AHBM_RESETN(), self
+                .CORE_RESETN(), self.DMEM_SHUTDOWN(), self.DMEM_SLEEP(), self
+                .DMEM_CLK_OFF(), self.IMEM_SHUTDOWN(), self.IMEM_SLEEP(), self
+                .IMEM_CLK_OFF(), self.CONFIG()
+            )
+        }
+    }
+    ///Pause control of the core.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_REG_PAUSE_CTRL(pub u32);
+    impl DPMCU_REG_PAUSE_CTRL {
+        ///Bit \[0\] (read-only): 1 = the core is paused for any of the reasons above.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSE_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = the core is paused for any of the reasons above.
+        #[inline(always)]
+        pub const fn set_PAUSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): 1 = the core stopped at the breakpoint.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSE_EN_BP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): 1 = the core stopped at the breakpoint.
+        #[inline(always)]
+        pub const fn set_PAUSE_EN_BP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\] (read-only): 1 = the core waits in a wait-for-interrupt instruction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSE_EN_WFI(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): 1 = the core waits in a wait-for-interrupt instruction.
+        #[inline(always)]
+        pub const fn set_PAUSE_EN_WFI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: 1 = pause the core.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSE_EN_FORCE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = pause the core.
+        #[inline(always)]
+        pub const fn set_PAUSE_EN_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\] (write-only): While the core is paused by PAUSE_EN_FORCE or at a breakpoint, write 1 to run one instruction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSE_STEP_PULSE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write-only): While the core is paused by PAUSE_EN_FORCE or at a breakpoint, write 1 to run one instruction.
+        #[inline(always)]
+        pub const fn set_PAUSE_STEP_PULSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for DPMCU_REG_PAUSE_CTRL {
+        #[inline(always)]
+        fn default() -> DPMCU_REG_PAUSE_CTRL {
+            DPMCU_REG_PAUSE_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_REG_PAUSE_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_REG_PAUSE_CTRL")
+                .field("PAUSE_EN", &self.PAUSE_EN())
+                .field("PAUSE_EN_BP", &self.PAUSE_EN_BP())
+                .field("PAUSE_EN_WFI", &self.PAUSE_EN_WFI())
+                .field("PAUSE_EN_FORCE", &self.PAUSE_EN_FORCE())
+                .field("PAUSE_STEP_PULSE", &self.PAUSE_STEP_PULSE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_REG_PAUSE_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPMCU_REG_PAUSE_CTRL {{ PAUSE_EN: {=bool:?}, PAUSE_EN_BP: {=bool:?}, PAUSE_EN_WFI: {=bool:?}, PAUSE_EN_FORCE: {=bool:?}, PAUSE_STEP_PULSE: {=bool:?} }}",
+                self.PAUSE_EN(), self.PAUSE_EN_BP(), self.PAUSE_EN_WFI(), self
+                .PAUSE_EN_FORCE(), self.PAUSE_STEP_PULSE()
+            )
+        }
+    }
+    ///Current program counter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_REG_PC_CURRENT(pub u32);
+    impl DPMCU_REG_PC_CURRENT {
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[inline(always)]
+        pub const fn set_PC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 0usize))
+                | (((val as u32) & 0x0001_ffff) << 0usize);
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_BASE(&self) -> u16 {
+            let val = (self.0 >> 17usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[inline(always)]
+        pub const fn set_IMEM_BASE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 17usize))
+                | (((val as u32) & 0x7fff) << 17usize);
+        }
+    }
+    impl Default for DPMCU_REG_PC_CURRENT {
+        #[inline(always)]
+        fn default() -> DPMCU_REG_PC_CURRENT {
+            DPMCU_REG_PC_CURRENT(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_REG_PC_CURRENT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_REG_PC_CURRENT")
+                .field("PC", &self.PC())
+                .field("IMEM_BASE", &self.IMEM_BASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_REG_PC_CURRENT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPMCU_REG_PC_CURRENT {{ PC: {=u32:?}, IMEM_BASE: {=u16:?} }}", self
+                .PC(), self.IMEM_BASE()
+            )
+        }
+    }
+    ///Next program counter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_REG_PC_NEXT(pub u32);
+    impl DPMCU_REG_PC_NEXT {
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[inline(always)]
+        pub const fn set_PC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 0usize))
+                | (((val as u32) & 0x0001_ffff) << 0usize);
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_BASE(&self) -> u16 {
+            let val = (self.0 >> 17usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[inline(always)]
+        pub const fn set_IMEM_BASE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 17usize))
+                | (((val as u32) & 0x7fff) << 17usize);
+        }
+    }
+    impl Default for DPMCU_REG_PC_NEXT {
+        #[inline(always)]
+        fn default() -> DPMCU_REG_PC_NEXT {
+            DPMCU_REG_PC_NEXT(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_REG_PC_NEXT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_REG_PC_NEXT")
+                .field("PC", &self.PC())
+                .field("IMEM_BASE", &self.IMEM_BASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_REG_PC_NEXT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPMCU_REG_PC_NEXT {{ PC: {=u32:?}, IMEM_BASE: {=u16:?} }}", self
+                .PC(), self.IMEM_BASE()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_REG_VALUE32(pub u32);
+    impl DPMCU_REG_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for DPMCU_REG_VALUE32 {
+        #[inline(always)]
+        fn default() -> DPMCU_REG_VALUE32 {
+            DPMCU_REG_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_REG_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_REG_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_REG_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DPMCU_REG_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Software interrupts to the VGA, bit n of each field belongs to software interrupt n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTR_CTRL_F(pub u32);
+    impl INTR_CTRL_F {
+        ///Bits \[7:0\] (write-only): Write 1 to clear the software interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write-only): Write 1 to clear the software interrupt.
+        #[inline(always)]
+        pub const fn set_CLR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Enable of each software interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Enable of each software interrupt.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for INTR_CTRL_F {
+        #[inline(always)]
+        fn default() -> INTR_CTRL_F {
+            INTR_CTRL_F(0)
+        }
+    }
+    impl core::fmt::Debug for INTR_CTRL_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTR_CTRL_F")
+                .field("CLR", &self.CLR())
+                .field("MASK", &self.MASK())
+                .field("EN", &self.EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTR_CTRL_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "INTR_CTRL_F {{ CLR: {=u8:?}, MASK: {=u8:?}, EN: {=u8:?} }}", self
+                .CLR(), self.MASK(), self.EN()
+            )
+        }
+    }
+    ///Status of the software interrupts to the VGA, bit n of each field belongs to software interrupt n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTR_STATUS_F(pub u32);
+    impl INTR_STATUS_F {
+        ///Bits \[7:0\] (read-only): Status after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Status after the mask.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Raw status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAW(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Raw status.
+        #[inline(always)]
+        pub const fn set_RAW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for INTR_STATUS_F {
+        #[inline(always)]
+        fn default() -> INTR_STATUS_F {
+            INTR_STATUS_F(0)
+        }
+    }
+    impl core::fmt::Debug for INTR_STATUS_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTR_STATUS_F")
+                .field("STATUS", &self.STATUS())
+                .field("RAW", &self.RAW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTR_STATUS_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "INTR_STATUS_F {{ STATUS: {=u8:?}, RAW: {=u8:?} }}", self.STATUS(),
+                self.RAW()
+            )
         }
     }
 }
