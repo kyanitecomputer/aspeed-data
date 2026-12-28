@@ -10,6 +10,10 @@ pub enum Interrupt {}
 pub const AHBC: ahbc_ast2600_v1::AHBC = unsafe {
     ahbc_ast2600_v1::AHBC::from_ptr(0x1e60_0000usize as _)
 };
+///PWM and fan tachometer
+pub const PWM: pwm_ast2600_v1::PWM = unsafe {
+    pwm_ast2600_v1::PWM::from_ptr(0x1e61_0000usize as _)
+};
 ///Firmware memory controller (boot SPI flash)
 pub const FMC: fmc_ast2600_v1::FMC = unsafe {
     fmc_ast2600_v1::FMC::from_ptr(0x1e62_0000usize as _)
@@ -17354,6 +17358,1404 @@ pub mod mdio_ast2600_v1 {
                 "MDIO_LINK_LEVEL {{ MAC1LINK: {=bool:?}, MAC2LINK: {=bool:?}, MAC3LINK: {=bool:?}, MAC4LINK: {=bool:?} }}",
                 self.MAC1LINK(), self.MAC2LINK(), self.MAC3LINK(), self.MAC4LINK()
             )
+        }
+    }
+}
+pub mod pwm_ast2600_v1 {
+    ///PWM and fan tachometer controller, shared registers.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for PWM {}
+    unsafe impl Sync for PWM {}
+    impl PWM {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///The PWM channels.
+        #[inline(always)]
+        pub const fn CH(self, n: usize) -> PWM_CH {
+            assert!(n < 16usize);
+            unsafe {
+                PWM_CH::from_ptr(self.ptr.wrapping_add(0x0usize + n * 16usize) as _)
+            }
+        }
+        ///Clock gating of the PWM channels, bit n for channel n. Reset 0.
+        #[inline(always)]
+        pub const fn CLK_GATE(
+            self,
+        ) -> crate::common::Reg<PWM_CLK_GATE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _)
+            }
+        }
+        ///Duty cycle gating of the PWM channels, bit n for channel n. Reset 0.
+        #[inline(always)]
+        pub const fn DUTY_GATE(
+            self,
+        ) -> crate::common::Reg<PWM_DUTY_GATE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///Tachometer interrupt state, bit n for channel n. Clear it in TACH_STATUS of that channel. Reset 0.
+        #[inline(always)]
+        pub const fn TACH_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<PWM_TACH_INT_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x010cusize) as _)
+            }
+        }
+    }
+    ///One PWM output with its tachometer input. Sixteen of these sit 0x10 apart from the start of the controller.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_CH {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for PWM_CH {}
+    unsafe impl Sync for PWM_CH {}
+    impl PWM_CH {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///PWM output control. Reset 0.
+        #[inline(always)]
+        pub const fn PWM_CTRL(
+            self,
+        ) -> crate::common::Reg<PWM_CH_PWM_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Period and edges of the PWM waveform, in PWM clock cycles. Reset 0.
+        #[inline(always)]
+        pub const fn DUTY(self) -> crate::common::Reg<PWM_CH_DUTY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Tachometer control. Reset 0.
+        #[inline(always)]
+        pub const fn TACH_CTRL(
+            self,
+        ) -> crate::common::Reg<PWM_CH_TACH_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Tachometer measurement and state. Reset 0.
+        #[inline(always)]
+        pub const fn TACH_STATUS(
+            self,
+        ) -> crate::common::Reg<PWM_CH_TACH_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+    }
+    ///Period and edges of the PWM waveform, in PWM clock cycles.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_CH_DUTY(pub u32);
+    impl PWM_CH_DUTY {
+        ///Bits \[7:0\]: Rising point.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RISE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Rising point.
+        #[inline(always)]
+        pub const fn set_RISE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Falling point.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FALL(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Falling point.
+        #[inline(always)]
+        pub const fn set_FALL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Rising or falling point used by the watchdog duty load, see PWM_CTRL.WDT_EDGE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_POINT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Rising or falling point used by the watchdog duty load, see PWM_CTRL.WDT_EDGE.
+        #[inline(always)]
+        pub const fn set_WDT_POINT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIOD(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Period.
+        #[inline(always)]
+        pub const fn set_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for PWM_CH_DUTY {
+        #[inline(always)]
+        fn default() -> PWM_CH_DUTY {
+            PWM_CH_DUTY(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_CH_DUTY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_CH_DUTY")
+                .field("RISE", &self.RISE())
+                .field("FALL", &self.FALL())
+                .field("WDT_POINT", &self.WDT_POINT())
+                .field("PERIOD", &self.PERIOD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_CH_DUTY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_CH_DUTY {{ RISE: {=u8:?}, FALL: {=u8:?}, WDT_POINT: {=u8:?}, PERIOD: {=u8:?} }}",
+                self.RISE(), self.FALL(), self.WDT_POINT(), self.PERIOD()
+            )
+        }
+    }
+    ///PWM output control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_CH_PWM_CTRL(pub u32);
+    impl PWM_CH_PWM_CTRL {
+        ///Bits \[7:0\]: Low part of the clock divider: the clock is divided by this value + 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV_L(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Low part of the clock divider: the clock is divided by this value + 1.
+        #[inline(always)]
+        pub const fn set_CLK_DIV_L(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[11:8\]: High part of the clock divider: the clock is divided by 2 to the power of this value, 0 to 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV_H(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: High part of the clock divider: the clock is divided by 2 to the power of this value, 0 to 15.
+        #[inline(always)]
+        pub const fn set_CLK_DIV_H(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bit \[12\]: 1 = the pin carries the PWM output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = the pin carries the PWM output.
+        #[inline(always)]
+        pub const fn set_PIN_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = the pin is open drain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPEN_DRAIN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = the pin is open drain.
+        #[inline(always)]
+        pub const fn set_OPEN_DRAIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = invert the output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INVERT(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = invert the output pin.
+        #[inline(always)]
+        pub const fn set_INVERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Level of the PWM output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEVEL(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Level of the PWM output.
+        #[inline(always)]
+        pub const fn set_LEVEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 1 = the PWM clock runs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = the PWM clock runs.
+        #[inline(always)]
+        pub const fn set_CLK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = a change of the duty cycle is not applied at once.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUTY_INSTANT_DIS(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = a change of the duty cycle is not applied at once.
+        #[inline(always)]
+        pub const fn set_DUTY_INSTANT_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Enable the load of the duty cycle by the watchdog value in DUTY bits 23:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_LOAD_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Enable the load of the duty cycle by the watchdog value in DUTY bits 23:16.
+        #[inline(always)]
+        pub const fn set_WDT_LOAD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: The point in DUTY bits 23:16 is: 0 = a falling point, 1 = a rising point.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_EDGE(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: The point in DUTY bits 23:16 is: 0 = a falling point, 1 = a rising point.
+        #[inline(always)]
+        pub const fn set_WDT_EDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: 1 = a change of the clock divider is not applied at once. Only channel 15 has this bit, for slow heart-beat patterns.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_INSTANT_DIS(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = a change of the clock divider is not applied at once. Only channel 15 has this bit, for slow heart-beat patterns.
+        #[inline(always)]
+        pub const fn set_CLK_INSTANT_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for PWM_CH_PWM_CTRL {
+        #[inline(always)]
+        fn default() -> PWM_CH_PWM_CTRL {
+            PWM_CH_PWM_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_CH_PWM_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_CH_PWM_CTRL")
+                .field("CLK_DIV_L", &self.CLK_DIV_L())
+                .field("CLK_DIV_H", &self.CLK_DIV_H())
+                .field("PIN_EN", &self.PIN_EN())
+                .field("OPEN_DRAIN", &self.OPEN_DRAIN())
+                .field("INVERT", &self.INVERT())
+                .field("LEVEL", &self.LEVEL())
+                .field("CLK_EN", &self.CLK_EN())
+                .field("DUTY_INSTANT_DIS", &self.DUTY_INSTANT_DIS())
+                .field("WDT_LOAD_EN", &self.WDT_LOAD_EN())
+                .field("WDT_EDGE", &self.WDT_EDGE())
+                .field("CLK_INSTANT_DIS", &self.CLK_INSTANT_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_CH_PWM_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_CH_PWM_CTRL {{ CLK_DIV_L: {=u8:?}, CLK_DIV_H: {=u8:?}, PIN_EN: {=bool:?}, OPEN_DRAIN: {=bool:?}, INVERT: {=bool:?}, LEVEL: {=bool:?}, CLK_EN: {=bool:?}, DUTY_INSTANT_DIS: {=bool:?}, WDT_LOAD_EN: {=bool:?}, WDT_EDGE: {=bool:?}, CLK_INSTANT_DIS: {=bool:?} }}",
+                self.CLK_DIV_L(), self.CLK_DIV_H(), self.PIN_EN(), self.OPEN_DRAIN(),
+                self.INVERT(), self.LEVEL(), self.CLK_EN(), self.DUTY_INSTANT_DIS(), self
+                .WDT_LOAD_EN(), self.WDT_EDGE(), self.CLK_INSTANT_DIS()
+            )
+        }
+    }
+    ///Tachometer control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_CH_TACH_CTRL(pub u32);
+    impl PWM_CH_TACH_CTRL {
+        ///Bits \[19:0\]: Tachometer threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn THRESHOLD(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\]: Tachometer threshold.
+        #[inline(always)]
+        pub const fn set_THRESHOLD(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+        ///Bits \[23:20\]: Tachometer clock divider: 4 to the power of this value, 0 to 11. Other values are reserved.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Tachometer clock divider: 4 to the power of this value, 0 to 11. Other values are reserved.
+        #[inline(always)]
+        pub const fn set_CLK_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[25:24\]: Edges that are measured.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EDGE(&self) -> PWM_EDGE {
+            let val = (self.0 >> 24usize) & 0x03;
+            PWM_EDGE::from_bits(val as u8)
+        }
+        ///Bits \[25:24\]: Edges that are measured.
+        #[inline(always)]
+        pub const fn set_EDGE(&mut self, val: PWM_EDGE) {
+            self.0 = (self.0 & !(0x03 << 24usize))
+                | (((val.to_bits() as u32) & 0x03) << 24usize);
+        }
+        ///Bits \[27:26\]: Input filter, in tachometer clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCE(&self) -> PWM_DEBOUNCE {
+            let val = (self.0 >> 26usize) & 0x03;
+            PWM_DEBOUNCE::from_bits(val as u8)
+        }
+        ///Bits \[27:26\]: Input filter, in tachometer clocks.
+        #[inline(always)]
+        pub const fn set_DEBOUNCE(&mut self, val: PWM_DEBOUNCE) {
+            self.0 = (self.0 & !(0x03 << 26usize))
+                | (((val.to_bits() as u32) & 0x03) << 26usize);
+        }
+        ///Bit \[28\]: 1 = the tachometer runs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = the tachometer runs.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: 1 = loop the PWM output into the tachometer input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOOPBACK(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: 1 = loop the PWM output into the tachometer input.
+        #[inline(always)]
+        pub const fn set_LOOPBACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[31\]: 1 = interrupt when the measured value is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = interrupt when the measured value is updated.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PWM_CH_TACH_CTRL {
+        #[inline(always)]
+        fn default() -> PWM_CH_TACH_CTRL {
+            PWM_CH_TACH_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_CH_TACH_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_CH_TACH_CTRL")
+                .field("THRESHOLD", &self.THRESHOLD())
+                .field("CLK_DIV", &self.CLK_DIV())
+                .field("EDGE", &self.EDGE())
+                .field("DEBOUNCE", &self.DEBOUNCE())
+                .field("EN", &self.EN())
+                .field("LOOPBACK", &self.LOOPBACK())
+                .field("INT_EN", &self.INT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_CH_TACH_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_CH_TACH_CTRL {{ THRESHOLD: {=u32:?}, CLK_DIV: {=u8:?}, EDGE: {:?}, DEBOUNCE: {:?}, EN: {=bool:?}, LOOPBACK: {=bool:?}, INT_EN: {=bool:?} }}",
+                self.THRESHOLD(), self.CLK_DIV(), self.EDGE(), self.DEBOUNCE(), self
+                .EN(), self.LOOPBACK(), self.INT_EN()
+            )
+        }
+    }
+    ///Tachometer measurement and state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_CH_TACH_STATUS(pub u32);
+    impl PWM_CH_TACH_STATUS {
+        ///Bits \[19:0\] (read-only): Measured value, see the speed formula above.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\] (read-only): Measured value, see the speed formula above.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+        ///Bit \[20\] (read-only): A full measurement is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FULL(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): A full measurement is done.
+        #[inline(always)]
+        pub const fn set_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (read-only): The value was updated since the last read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPDATED(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (read-only): The value was updated since the last read.
+        #[inline(always)]
+        pub const fn set_UPDATED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (read-only): Tachometer input as it is.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAW(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (read-only): Tachometer input as it is.
+        #[inline(always)]
+        pub const fn set_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (read-only): Tachometer input after the filter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCED(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (read-only): Tachometer input after the filter.
+        #[inline(always)]
+        pub const fn set_DEBOUNCED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (read-only): State of the PWM output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM_OUT(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): State of the PWM output.
+        #[inline(always)]
+        pub const fn set_PWM_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): State of the PWM output control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM_OEN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): State of the PWM output control.
+        #[inline(always)]
+        pub const fn set_PWM_OEN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Interrupt pending. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_STATUS(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Interrupt pending. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_INT_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PWM_CH_TACH_STATUS {
+        #[inline(always)]
+        fn default() -> PWM_CH_TACH_STATUS {
+            PWM_CH_TACH_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_CH_TACH_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_CH_TACH_STATUS")
+                .field("VALUE", &self.VALUE())
+                .field("FULL", &self.FULL())
+                .field("UPDATED", &self.UPDATED())
+                .field("RAW", &self.RAW())
+                .field("DEBOUNCED", &self.DEBOUNCED())
+                .field("PWM_OUT", &self.PWM_OUT())
+                .field("PWM_OEN", &self.PWM_OEN())
+                .field("INT_STATUS", &self.INT_STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_CH_TACH_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_CH_TACH_STATUS {{ VALUE: {=u32:?}, FULL: {=bool:?}, UPDATED: {=bool:?}, RAW: {=bool:?}, DEBOUNCED: {=bool:?}, PWM_OUT: {=bool:?}, PWM_OEN: {=bool:?}, INT_STATUS: {=bool:?} }}",
+                self.VALUE(), self.FULL(), self.UPDATED(), self.RAW(), self.DEBOUNCED(),
+                self.PWM_OUT(), self.PWM_OEN(), self.INT_STATUS()
+            )
+        }
+    }
+    ///Clock gating of the PWM channels, bit n for channel n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_CLK_GATE(pub u32);
+    impl PWM_CLK_GATE {
+        ///Bit \[0\]: Gating of the clock of channel 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Gating of the clock of channel 0.
+        #[inline(always)]
+        pub const fn set_CH0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Gating of the clock of channel 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Gating of the clock of channel 1.
+        #[inline(always)]
+        pub const fn set_CH1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Gating of the clock of channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Gating of the clock of channel 2.
+        #[inline(always)]
+        pub const fn set_CH2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Gating of the clock of channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Gating of the clock of channel 3.
+        #[inline(always)]
+        pub const fn set_CH3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Gating of the clock of channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Gating of the clock of channel 4.
+        #[inline(always)]
+        pub const fn set_CH4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Gating of the clock of channel 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Gating of the clock of channel 5.
+        #[inline(always)]
+        pub const fn set_CH5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Gating of the clock of channel 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Gating of the clock of channel 6.
+        #[inline(always)]
+        pub const fn set_CH6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Gating of the clock of channel 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Gating of the clock of channel 7.
+        #[inline(always)]
+        pub const fn set_CH7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Gating of the clock of channel 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Gating of the clock of channel 8.
+        #[inline(always)]
+        pub const fn set_CH8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Gating of the clock of channel 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Gating of the clock of channel 9.
+        #[inline(always)]
+        pub const fn set_CH9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Gating of the clock of channel 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Gating of the clock of channel 10.
+        #[inline(always)]
+        pub const fn set_CH10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Gating of the clock of channel 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Gating of the clock of channel 11.
+        #[inline(always)]
+        pub const fn set_CH11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Gating of the clock of channel 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Gating of the clock of channel 12.
+        #[inline(always)]
+        pub const fn set_CH12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Gating of the clock of channel 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Gating of the clock of channel 13.
+        #[inline(always)]
+        pub const fn set_CH13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Gating of the clock of channel 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Gating of the clock of channel 14.
+        #[inline(always)]
+        pub const fn set_CH14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Gating of the clock of channel 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Gating of the clock of channel 15.
+        #[inline(always)]
+        pub const fn set_CH15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PWM_CLK_GATE {
+        #[inline(always)]
+        fn default() -> PWM_CLK_GATE {
+            PWM_CLK_GATE(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_CLK_GATE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_CLK_GATE")
+                .field("CH0", &self.CH0())
+                .field("CH1", &self.CH1())
+                .field("CH2", &self.CH2())
+                .field("CH3", &self.CH3())
+                .field("CH4", &self.CH4())
+                .field("CH5", &self.CH5())
+                .field("CH6", &self.CH6())
+                .field("CH7", &self.CH7())
+                .field("CH8", &self.CH8())
+                .field("CH9", &self.CH9())
+                .field("CH10", &self.CH10())
+                .field("CH11", &self.CH11())
+                .field("CH12", &self.CH12())
+                .field("CH13", &self.CH13())
+                .field("CH14", &self.CH14())
+                .field("CH15", &self.CH15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_CLK_GATE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_CLK_GATE {{ CH0: {=bool:?}, CH1: {=bool:?}, CH2: {=bool:?}, CH3: {=bool:?}, CH4: {=bool:?}, CH5: {=bool:?}, CH6: {=bool:?}, CH7: {=bool:?}, CH8: {=bool:?}, CH9: {=bool:?}, CH10: {=bool:?}, CH11: {=bool:?}, CH12: {=bool:?}, CH13: {=bool:?}, CH14: {=bool:?}, CH15: {=bool:?} }}",
+                self.CH0(), self.CH1(), self.CH2(), self.CH3(), self.CH4(), self.CH5(),
+                self.CH6(), self.CH7(), self.CH8(), self.CH9(), self.CH10(), self.CH11(),
+                self.CH12(), self.CH13(), self.CH14(), self.CH15()
+            )
+        }
+    }
+    ///Duty cycle gating of the PWM channels, bit n for channel n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_DUTY_GATE(pub u32);
+    impl PWM_DUTY_GATE {
+        ///Bit \[0\]: Gating of the duty cycle of channel 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Gating of the duty cycle of channel 0.
+        #[inline(always)]
+        pub const fn set_CH0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Gating of the duty cycle of channel 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Gating of the duty cycle of channel 1.
+        #[inline(always)]
+        pub const fn set_CH1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Gating of the duty cycle of channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Gating of the duty cycle of channel 2.
+        #[inline(always)]
+        pub const fn set_CH2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Gating of the duty cycle of channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Gating of the duty cycle of channel 3.
+        #[inline(always)]
+        pub const fn set_CH3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Gating of the duty cycle of channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Gating of the duty cycle of channel 4.
+        #[inline(always)]
+        pub const fn set_CH4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Gating of the duty cycle of channel 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Gating of the duty cycle of channel 5.
+        #[inline(always)]
+        pub const fn set_CH5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Gating of the duty cycle of channel 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Gating of the duty cycle of channel 6.
+        #[inline(always)]
+        pub const fn set_CH6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Gating of the duty cycle of channel 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Gating of the duty cycle of channel 7.
+        #[inline(always)]
+        pub const fn set_CH7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Gating of the duty cycle of channel 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Gating of the duty cycle of channel 8.
+        #[inline(always)]
+        pub const fn set_CH8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Gating of the duty cycle of channel 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Gating of the duty cycle of channel 9.
+        #[inline(always)]
+        pub const fn set_CH9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Gating of the duty cycle of channel 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Gating of the duty cycle of channel 10.
+        #[inline(always)]
+        pub const fn set_CH10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Gating of the duty cycle of channel 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Gating of the duty cycle of channel 11.
+        #[inline(always)]
+        pub const fn set_CH11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Gating of the duty cycle of channel 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Gating of the duty cycle of channel 12.
+        #[inline(always)]
+        pub const fn set_CH12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Gating of the duty cycle of channel 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Gating of the duty cycle of channel 13.
+        #[inline(always)]
+        pub const fn set_CH13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Gating of the duty cycle of channel 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Gating of the duty cycle of channel 14.
+        #[inline(always)]
+        pub const fn set_CH14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Gating of the duty cycle of channel 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Gating of the duty cycle of channel 15.
+        #[inline(always)]
+        pub const fn set_CH15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PWM_DUTY_GATE {
+        #[inline(always)]
+        fn default() -> PWM_DUTY_GATE {
+            PWM_DUTY_GATE(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_DUTY_GATE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_DUTY_GATE")
+                .field("CH0", &self.CH0())
+                .field("CH1", &self.CH1())
+                .field("CH2", &self.CH2())
+                .field("CH3", &self.CH3())
+                .field("CH4", &self.CH4())
+                .field("CH5", &self.CH5())
+                .field("CH6", &self.CH6())
+                .field("CH7", &self.CH7())
+                .field("CH8", &self.CH8())
+                .field("CH9", &self.CH9())
+                .field("CH10", &self.CH10())
+                .field("CH11", &self.CH11())
+                .field("CH12", &self.CH12())
+                .field("CH13", &self.CH13())
+                .field("CH14", &self.CH14())
+                .field("CH15", &self.CH15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_DUTY_GATE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_DUTY_GATE {{ CH0: {=bool:?}, CH1: {=bool:?}, CH2: {=bool:?}, CH3: {=bool:?}, CH4: {=bool:?}, CH5: {=bool:?}, CH6: {=bool:?}, CH7: {=bool:?}, CH8: {=bool:?}, CH9: {=bool:?}, CH10: {=bool:?}, CH11: {=bool:?}, CH12: {=bool:?}, CH13: {=bool:?}, CH14: {=bool:?}, CH15: {=bool:?} }}",
+                self.CH0(), self.CH1(), self.CH2(), self.CH3(), self.CH4(), self.CH5(),
+                self.CH6(), self.CH7(), self.CH8(), self.CH9(), self.CH10(), self.CH11(),
+                self.CH12(), self.CH13(), self.CH14(), self.CH15()
+            )
+        }
+    }
+    ///Tachometer interrupt state, bit n for channel n. Clear it in TACH_STATUS of that channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_TACH_INT_STATUS(pub u32);
+    impl PWM_TACH_INT_STATUS {
+        ///Bit \[0\] (read-only): Interrupt of the tachometer of channel 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Interrupt of the tachometer of channel 0.
+        #[inline(always)]
+        pub const fn set_CH0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Interrupt of the tachometer of channel 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Interrupt of the tachometer of channel 1.
+        #[inline(always)]
+        pub const fn set_CH1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Interrupt of the tachometer of channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Interrupt of the tachometer of channel 2.
+        #[inline(always)]
+        pub const fn set_CH2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Interrupt of the tachometer of channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Interrupt of the tachometer of channel 3.
+        #[inline(always)]
+        pub const fn set_CH3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Interrupt of the tachometer of channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Interrupt of the tachometer of channel 4.
+        #[inline(always)]
+        pub const fn set_CH4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Interrupt of the tachometer of channel 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Interrupt of the tachometer of channel 5.
+        #[inline(always)]
+        pub const fn set_CH5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Interrupt of the tachometer of channel 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Interrupt of the tachometer of channel 6.
+        #[inline(always)]
+        pub const fn set_CH6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Interrupt of the tachometer of channel 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Interrupt of the tachometer of channel 7.
+        #[inline(always)]
+        pub const fn set_CH7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Interrupt of the tachometer of channel 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Interrupt of the tachometer of channel 8.
+        #[inline(always)]
+        pub const fn set_CH8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Interrupt of the tachometer of channel 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Interrupt of the tachometer of channel 9.
+        #[inline(always)]
+        pub const fn set_CH9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Interrupt of the tachometer of channel 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Interrupt of the tachometer of channel 10.
+        #[inline(always)]
+        pub const fn set_CH10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Interrupt of the tachometer of channel 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Interrupt of the tachometer of channel 11.
+        #[inline(always)]
+        pub const fn set_CH11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Interrupt of the tachometer of channel 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Interrupt of the tachometer of channel 12.
+        #[inline(always)]
+        pub const fn set_CH12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Interrupt of the tachometer of channel 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Interrupt of the tachometer of channel 13.
+        #[inline(always)]
+        pub const fn set_CH13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Interrupt of the tachometer of channel 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Interrupt of the tachometer of channel 14.
+        #[inline(always)]
+        pub const fn set_CH14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Interrupt of the tachometer of channel 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Interrupt of the tachometer of channel 15.
+        #[inline(always)]
+        pub const fn set_CH15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PWM_TACH_INT_STATUS {
+        #[inline(always)]
+        fn default() -> PWM_TACH_INT_STATUS {
+            PWM_TACH_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_TACH_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_TACH_INT_STATUS")
+                .field("CH0", &self.CH0())
+                .field("CH1", &self.CH1())
+                .field("CH2", &self.CH2())
+                .field("CH3", &self.CH3())
+                .field("CH4", &self.CH4())
+                .field("CH5", &self.CH5())
+                .field("CH6", &self.CH6())
+                .field("CH7", &self.CH7())
+                .field("CH8", &self.CH8())
+                .field("CH9", &self.CH9())
+                .field("CH10", &self.CH10())
+                .field("CH11", &self.CH11())
+                .field("CH12", &self.CH12())
+                .field("CH13", &self.CH13())
+                .field("CH14", &self.CH14())
+                .field("CH15", &self.CH15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_TACH_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_TACH_INT_STATUS {{ CH0: {=bool:?}, CH1: {=bool:?}, CH2: {=bool:?}, CH3: {=bool:?}, CH4: {=bool:?}, CH5: {=bool:?}, CH6: {=bool:?}, CH7: {=bool:?}, CH8: {=bool:?}, CH9: {=bool:?}, CH10: {=bool:?}, CH11: {=bool:?}, CH12: {=bool:?}, CH13: {=bool:?}, CH14: {=bool:?}, CH15: {=bool:?} }}",
+                self.CH0(), self.CH1(), self.CH2(), self.CH3(), self.CH4(), self.CH5(),
+                self.CH6(), self.CH7(), self.CH8(), self.CH9(), self.CH10(), self.CH11(),
+                self.CH12(), self.CH13(), self.CH14(), self.CH15()
+            )
+        }
+    }
+    ///Input filter.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PWM_DEBOUNCE {
+        ///3 tachometer clocks.
+        CLK3 = 0x0,
+        ///2 tachometer clocks.
+        CLK2 = 0x01,
+        ///1 tachometer clock.
+        CLK1 = 0x02,
+        ///No filter.
+        NONE = 0x03,
+    }
+    impl PWM_DEBOUNCE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PWM_DEBOUNCE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PWM_DEBOUNCE {
+        #[inline(always)]
+        fn from(val: u8) -> PWM_DEBOUNCE {
+            PWM_DEBOUNCE::from_bits(val)
+        }
+    }
+    impl From<PWM_DEBOUNCE> for u8 {
+        #[inline(always)]
+        fn from(val: PWM_DEBOUNCE) -> u8 {
+            PWM_DEBOUNCE::to_bits(val)
+        }
+    }
+    ///Measured edges.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PWM_EDGE {
+        ///From falling to falling edge.
+        FALL_TO_FALL = 0x0,
+        ///From rising to rising edge.
+        RISE_TO_RISE = 0x01,
+        ///Both edges.
+        BOTH = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl PWM_EDGE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PWM_EDGE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PWM_EDGE {
+        #[inline(always)]
+        fn from(val: u8) -> PWM_EDGE {
+            PWM_EDGE::from_bits(val)
+        }
+    }
+    impl From<PWM_EDGE> for u8 {
+        #[inline(always)]
+        fn from(val: PWM_EDGE) -> u8 {
+            PWM_EDGE::to_bits(val)
         }
     }
 }
