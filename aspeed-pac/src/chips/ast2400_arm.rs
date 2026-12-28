@@ -197,6 +197,14 @@ pub const WDT2: wdt_ast2400_v1::WDT = unsafe {
 pub const PWM: pwm_ast2400_v1::PWM = unsafe {
     pwm_ast2400_v1::PWM::from_ptr(0x1e78_6000usize as _)
 };
+///Virtual UART towards the host
+pub const VUART: vuart_ast2500_v1::VUART = unsafe {
+    vuart_ast2500_v1::VUART::from_ptr(0x1e78_7000usize as _)
+};
+///Pass-through of the host to UART 1 or 2
+pub const PUART: vuart_ast2500_v1::PUART = unsafe {
+    vuart_ast2500_v1::PUART::from_ptr(0x1e78_8000usize as _)
+};
 ///PECI controller
 pub const PECI: peci_ast2400_v1::PECI = unsafe {
     peci_ast2400_v1::PECI::from_ptr(0x1e78_b000usize as _)
@@ -26713,6 +26721,1908 @@ pub mod vic_ast2400_v1 {
     impl defmt::Format for VIC_VALUE32 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "VIC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+}
+pub mod vuart_ast2500_v1 {
+    ///Control of the pass-through mode: the host reaches UART1 or UART2 through LPC I/O cycles without help of the firmware.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PUART {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for PUART {}
+    unsafe impl Sync for PUART {}
+    impl PUART {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///General control A. Undefined after reset.
+        #[inline(always)]
+        pub const fn GCR_A(self) -> crate::common::Reg<PUART_GCR_A, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///General control B. Undefined after reset.
+        #[inline(always)]
+        pub const fn GCR_B(self) -> crate::common::Reg<PUART_GCR_B, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Low part of the I/O address that the host uses for the pass-through UART. Undefined after reset.
+        #[inline(always)]
+        pub const fn ADDR_LO(
+            self,
+        ) -> crate::common::Reg<PUART_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///High part of the I/O address that the host uses for the pass-through UART. Undefined after reset.
+        #[inline(always)]
+        pub const fn ADDR_HI(
+            self,
+        ) -> crate::common::Reg<PUART_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///General status E, a view of the host registers. Reset 0.
+        #[inline(always)]
+        pub const fn GCR_E(self) -> crate::common::Reg<PUART_GCR_E, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///General control F. Undefined after reset.
+        #[inline(always)]
+        pub const fn GCR_F(self) -> crate::common::Reg<PUART_GCR_F, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///General status H, a view of the host registers. Reset 0.
+        #[inline(always)]
+        pub const fn GCR_H(self) -> crate::common::Reg<PUART_GCR_H, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+    }
+    ///is the view with DLAB = 0, VUART_DIV with DLAB = 1.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for VUART {}
+    unsafe impl Sync for VUART {}
+    impl VUART {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Divisor, while LCR.DLAB is 1.
+        #[inline(always)]
+        pub const fn DIV(self) -> VUART_DIV {
+            unsafe { VUART_DIV::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Data: a read takes the oldest byte that the host sent, a write queues a byte for the host. Undefined after reset.
+        #[inline(always)]
+        pub const fn RBR_THR(
+            self,
+        ) -> crate::common::Reg<VUART_RBR_THR, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enable of the BMC side. Reset 0.
+        #[inline(always)]
+        pub const fn IER(self) -> crate::common::Reg<VUART_IER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///FIFO control when written, interrupt identity when read. The reset value is that of the read. Reset 0xC1.
+        #[inline(always)]
+        pub const fn FCR_IIR(
+            self,
+        ) -> crate::common::Reg<VUART_FCR_IIR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Line control of the BMC side. Reset 0x03.
+        #[inline(always)]
+        pub const fn LCR(self) -> crate::common::Reg<VUART_LCR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Modem control of the BMC side. Reset 0.
+        #[inline(always)]
+        pub const fn MCR(self) -> crate::common::Reg<VUART_MCR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Line status of the BMC side. Reset 0x60.
+        #[inline(always)]
+        pub const fn LSR(self) -> crate::common::Reg<VUART_LSR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Modem status of the BMC side. Undefined after reset.
+        #[inline(always)]
+        pub const fn MSR(self) -> crate::common::Reg<VUART_MSR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Scratch register. When GCR_F.MON_HOST is 1 it reads the host's scratch register instead. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCR(self) -> crate::common::Reg<VUART_SCR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///General control A. Undefined after reset.
+        #[inline(always)]
+        pub const fn GCR_A(self) -> crate::common::Reg<VUART_GCR_A, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///General control B. Undefined after reset.
+        #[inline(always)]
+        pub const fn GCR_B(self) -> crate::common::Reg<VUART_GCR_B, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Low part of the I/O address that the host uses for this UART. Undefined after reset.
+        #[inline(always)]
+        pub const fn ADDR_LO(
+            self,
+        ) -> crate::common::Reg<VUART_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///High part of the I/O address that the host uses for this UART. Undefined after reset.
+        #[inline(always)]
+        pub const fn ADDR_HI(
+            self,
+        ) -> crate::common::Reg<VUART_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///General status E. Reset 0x0E.
+        #[inline(always)]
+        pub const fn GCR_E(self) -> crate::common::Reg<VUART_GCR_E, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///General control F. Undefined after reset.
+        #[inline(always)]
+        pub const fn GCR_F(self) -> crate::common::Reg<VUART_GCR_F, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///General status G. Shows the last byte of the transmit FIFO, unless GCR_F.MON_HOST is 1. Undefined after reset.
+        #[inline(always)]
+        pub const fn GCR_G(self) -> crate::common::Reg<VUART_GCR_G, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///General status H, a view of the host registers. Undefined after reset.
+        #[inline(always)]
+        pub const fn GCR_H(self) -> crate::common::Reg<VUART_GCR_H, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+    }
+    ///BMC side divisor latches, view with LCR.DLAB = 1. They have no effect on the data rate.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_DIV {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for VUART_DIV {}
+    unsafe impl Sync for VUART_DIV {}
+    impl VUART_DIV {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Divisor low byte. When GCR_F.MON_HOST is 1 a read returns the host's value. Undefined after reset.
+        #[inline(always)]
+        pub const fn DLL(self) -> crate::common::Reg<VUART_DIV_DLL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Divisor high byte. When GCR_F.MON_HOST is 1 a read returns the host's value. Reset 0.
+        #[inline(always)]
+        pub const fn DLH(self) -> crate::common::Reg<VUART_DIV_DLH, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+    }
+    ///High part of the I/O address that the host uses for the pass-through UART.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PUART_ADDR_HI(pub u32);
+    impl PUART_ADDR_HI {
+        ///Bits \[7:0\]: Address bits 15:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address bits 15:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for PUART_ADDR_HI {
+        #[inline(always)]
+        fn default() -> PUART_ADDR_HI {
+            PUART_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for PUART_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PUART_ADDR_HI").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PUART_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PUART_ADDR_HI {{ ADDR: {=u8:?} }}", self.ADDR())
+        }
+    }
+    ///Low part of the I/O address that the host uses for the pass-through UART.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PUART_ADDR_LO(pub u32);
+    impl PUART_ADDR_LO {
+        ///Bits \[7:0\]: Address bits 7:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address bits 7:0.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for PUART_ADDR_LO {
+        #[inline(always)]
+        fn default() -> PUART_ADDR_LO {
+            PUART_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for PUART_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PUART_ADDR_LO").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PUART_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PUART_ADDR_LO {{ ADDR: {=u8:?} }}", self.ADDR())
+        }
+    }
+    ///General control A.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PUART_GCR_A(pub u32);
+    impl PUART_GCR_A {
+        ///Bit \[0\]: 0 = pass-through off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = pass-through off, 1 = on.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Host interrupt line level: 0 = high impedance when cleared and low when set, 1 = low when cleared and high impedance when set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ_POL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Host interrupt line level: 0 = high impedance when cleared and low when set, 1 = low when cleared and high impedance when set.
+        #[inline(always)]
+        pub const fn set_SIRQ_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\] (read-only): 1 = the host side is in loopback mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_LOOP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): 1 = the host side is in loopback mode.
+        #[inline(always)]
+        pub const fn set_HOST_LOOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[7:6\] (read-only): Receive trigger level set by the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_RX_TRIGGER(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\] (read-only): Receive trigger level set by the host.
+        #[inline(always)]
+        pub const fn set_HOST_RX_TRIGGER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+    }
+    impl Default for PUART_GCR_A {
+        #[inline(always)]
+        fn default() -> PUART_GCR_A {
+            PUART_GCR_A(0)
+        }
+    }
+    impl core::fmt::Debug for PUART_GCR_A {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PUART_GCR_A")
+                .field("ENABLE", &self.ENABLE())
+                .field("SIRQ_POL", &self.SIRQ_POL())
+                .field("HOST_LOOP", &self.HOST_LOOP())
+                .field("HOST_RX_TRIGGER", &self.HOST_RX_TRIGGER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PUART_GCR_A {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PUART_GCR_A {{ ENABLE: {=bool:?}, SIRQ_POL: {=bool:?}, HOST_LOOP: {=bool:?}, HOST_RX_TRIGGER: {=u8:?} }}",
+                self.ENABLE(), self.SIRQ_POL(), self.HOST_LOOP(), self.HOST_RX_TRIGGER()
+            )
+        }
+    }
+    ///General control B.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PUART_GCR_B(pub u32);
+    impl PUART_GCR_B {
+        ///Bits \[1:0\] (read-only): Bits per character set by the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_CLS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\] (read-only): Bits per character set by the host.
+        #[inline(always)]
+        pub const fn set_HOST_CLS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[7:4\]: Host interrupt number, 0 = IRQ0, 1 = IRQ1, 2 = SMI, and so on up to 15 = IRQ15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Host interrupt number, 0 = IRQ0, 1 = IRQ1, 2 = SMI, and so on up to 15 = IRQ15.
+        #[inline(always)]
+        pub const fn set_SIRQ(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+    }
+    impl Default for PUART_GCR_B {
+        #[inline(always)]
+        fn default() -> PUART_GCR_B {
+            PUART_GCR_B(0)
+        }
+    }
+    impl core::fmt::Debug for PUART_GCR_B {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PUART_GCR_B")
+                .field("HOST_CLS", &self.HOST_CLS())
+                .field("SIRQ", &self.SIRQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PUART_GCR_B {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PUART_GCR_B {{ HOST_CLS: {=u8:?}, SIRQ: {=u8:?} }}", self.HOST_CLS(),
+                self.SIRQ()
+            )
+        }
+    }
+    ///General status E, a view of the host registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PUART_GCR_E(pub u32);
+    impl PUART_GCR_E {
+        ///Bits \[5:0\] (read-only): Bits 7:2 of the host line control register, inverted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_LCR_N(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\] (read-only): Bits 7:2 of the host line control register, inverted.
+        #[inline(always)]
+        pub const fn set_HOST_LCR_N(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[6\] (read-only): Host receive-data interrupt enable, inverted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_ERBFI_N(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Host receive-data interrupt enable, inverted.
+        #[inline(always)]
+        pub const fn set_HOST_ERBFI_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Host transmit-empty interrupt enable, inverted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_ETBEI_N(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Host transmit-empty interrupt enable, inverted.
+        #[inline(always)]
+        pub const fn set_HOST_ETBEI_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for PUART_GCR_E {
+        #[inline(always)]
+        fn default() -> PUART_GCR_E {
+            PUART_GCR_E(0)
+        }
+    }
+    impl core::fmt::Debug for PUART_GCR_E {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PUART_GCR_E")
+                .field("HOST_LCR_N", &self.HOST_LCR_N())
+                .field("HOST_ERBFI_N", &self.HOST_ERBFI_N())
+                .field("HOST_ETBEI_N", &self.HOST_ETBEI_N())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PUART_GCR_E {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PUART_GCR_E {{ HOST_LCR_N: {=u8:?}, HOST_ERBFI_N: {=bool:?}, HOST_ETBEI_N: {=bool:?} }}",
+                self.HOST_LCR_N(), self.HOST_ERBFI_N(), self.HOST_ETBEI_N()
+            )
+        }
+    }
+    ///General control F.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PUART_GCR_F(pub u32);
+    impl PUART_GCR_F {
+        ///Bit \[2\]: Time-out unit of the virtual UART, host side: 0 = fractions of a second, 1 = clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_CLK_HOST(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Time-out unit of the virtual UART, host side: 0 = fractions of a second, 1 = clock cycles.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_CLK_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Time-out unit of the virtual UART, BMC side: 0 = fractions of a second, 1 = clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_CLK_SLAVE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Time-out unit of the virtual UART, BMC side: 0 = fractions of a second, 1 = clock cycles.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_CLK_SLAVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = no host interrupt from the pass-through UART.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ_DIS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = no host interrupt from the pass-through UART.
+        #[inline(always)]
+        pub const fn set_SIRQ_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[7\]: Pass-through UART: 0 = UART1, 1 = UART2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART_SEL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Pass-through UART: 0 = UART1, 1 = UART2.
+        #[inline(always)]
+        pub const fn set_UART_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for PUART_GCR_F {
+        #[inline(always)]
+        fn default() -> PUART_GCR_F {
+            PUART_GCR_F(0)
+        }
+    }
+    impl core::fmt::Debug for PUART_GCR_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PUART_GCR_F")
+                .field("TIMEOUT_CLK_HOST", &self.TIMEOUT_CLK_HOST())
+                .field("TIMEOUT_CLK_SLAVE", &self.TIMEOUT_CLK_SLAVE())
+                .field("SIRQ_DIS", &self.SIRQ_DIS())
+                .field("UART_SEL", &self.UART_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PUART_GCR_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PUART_GCR_F {{ TIMEOUT_CLK_HOST: {=bool:?}, TIMEOUT_CLK_SLAVE: {=bool:?}, SIRQ_DIS: {=bool:?}, UART_SEL: {=bool:?} }}",
+                self.TIMEOUT_CLK_HOST(), self.TIMEOUT_CLK_SLAVE(), self.SIRQ_DIS(), self
+                .UART_SEL()
+            )
+        }
+    }
+    ///General status H, a view of the host registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PUART_GCR_H(pub u32);
+    impl PUART_GCR_H {
+        ///Bit \[6\] (read-only): Host receive line status interrupt enable, inverted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_ELSI_N(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Host receive line status interrupt enable, inverted.
+        #[inline(always)]
+        pub const fn set_HOST_ELSI_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Host modem status interrupt enable, inverted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_EDSSI_N(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Host modem status interrupt enable, inverted.
+        #[inline(always)]
+        pub const fn set_HOST_EDSSI_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for PUART_GCR_H {
+        #[inline(always)]
+        fn default() -> PUART_GCR_H {
+            PUART_GCR_H(0)
+        }
+    }
+    impl core::fmt::Debug for PUART_GCR_H {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PUART_GCR_H")
+                .field("HOST_ELSI_N", &self.HOST_ELSI_N())
+                .field("HOST_EDSSI_N", &self.HOST_EDSSI_N())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PUART_GCR_H {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PUART_GCR_H {{ HOST_ELSI_N: {=bool:?}, HOST_EDSSI_N: {=bool:?} }}",
+                self.HOST_ELSI_N(), self.HOST_EDSSI_N()
+            )
+        }
+    }
+    ///High part of the I/O address that the host uses for this UART.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_ADDR_HI(pub u32);
+    impl VUART_ADDR_HI {
+        ///Bits \[7:0\]: Address bits 15:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address bits 15:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for VUART_ADDR_HI {
+        #[inline(always)]
+        fn default() -> VUART_ADDR_HI {
+            VUART_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_ADDR_HI").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VUART_ADDR_HI {{ ADDR: {=u8:?} }}", self.ADDR())
+        }
+    }
+    ///Low part of the I/O address that the host uses for this UART.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_ADDR_LO(pub u32);
+    impl VUART_ADDR_LO {
+        ///Bits \[7:0\]: Address bits 7:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address bits 7:0.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for VUART_ADDR_LO {
+        #[inline(always)]
+        fn default() -> VUART_ADDR_LO {
+            VUART_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_ADDR_LO").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VUART_ADDR_LO {{ ADDR: {=u8:?} }}", self.ADDR())
+        }
+    }
+    ///Divisor high byte. When GCR_F.MON_HOST is 1 a read returns the host's value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_DIV_DLH(pub u32);
+    impl VUART_DIV_DLH {
+        ///Bits \[7:0\]: High 8 bits of the divisor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: High 8 bits of the divisor.
+        #[inline(always)]
+        pub const fn set_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for VUART_DIV_DLH {
+        #[inline(always)]
+        fn default() -> VUART_DIV_DLH {
+            VUART_DIV_DLH(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_DIV_DLH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_DIV_DLH").field("DIV", &self.DIV()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_DIV_DLH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VUART_DIV_DLH {{ DIV: {=u8:?} }}", self.DIV())
+        }
+    }
+    ///Divisor low byte. When GCR_F.MON_HOST is 1 a read returns the host's value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_DIV_DLL(pub u32);
+    impl VUART_DIV_DLL {
+        ///Bits \[7:0\]: Low 8 bits of the divisor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Low 8 bits of the divisor.
+        #[inline(always)]
+        pub const fn set_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for VUART_DIV_DLL {
+        #[inline(always)]
+        fn default() -> VUART_DIV_DLL {
+            VUART_DIV_DLL(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_DIV_DLL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_DIV_DLL").field("DIV", &self.DIV()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_DIV_DLL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VUART_DIV_DLL {{ DIV: {=u8:?} }}", self.DIV())
+        }
+    }
+    ///FIFO control when written, interrupt identity when read. The reset value is that of the read.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_FCR_IIR(pub u32);
+    impl VUART_FCR_IIR {
+        ///Bit \[0\]: Write: the FIFOs are always on, the bit reads as 1 in the FCR. Read: 0 = an interrupt is pending, 1 = none.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write: the FIFOs are always on, the bit reads as 1 in the FCR. Read: 0 = an interrupt is pending, 1 = none.
+        #[inline(always)]
+        pub const fn set_FIFO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to empty the receive FIFO. Read: bit 1 of the interrupt cause code. The cause code in bits 3:1 reads 011 for receiver line status (highest priority, overrun or break), 010 for received data available, 110 for character time-out, 001 for transmit holding register empty, 000 for modem status (lowest).
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_FIFO_RESET(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to empty the receive FIFO. Read: bit 1 of the interrupt cause code. The cause code in bits 3:1 reads 011 for receiver line status (highest priority, overrun or break), 010 for received data available, 110 for character time-out, 001 for transmit holding register empty, 000 for modem status (lowest).
+        #[inline(always)]
+        pub const fn set_RX_FIFO_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to empty the transmit FIFO. Read: bit 2 of the interrupt cause code.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_FIFO_RESET(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to empty the transmit FIFO. Read: bit 2 of the interrupt cause code.
+        #[inline(always)]
+        pub const fn set_TX_FIFO_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Read: set for the character time-out cause (code 110).
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_ID_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Read: set for the character time-out cause (code 110).
+        #[inline(always)]
+        pub const fn set_INT_ID_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[7:6\] (write-only): Write: receive FIFO trigger level, 0 = 1 byte, 1 = 4 bytes, 2 = 8 bytes, 3 = 14 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TRIGGER(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\] (write-only): Write: receive FIFO trigger level, 0 = 1 byte, 1 = 4 bytes, 2 = 8 bytes, 3 = 14 bytes.
+        #[inline(always)]
+        pub const fn set_RX_TRIGGER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+    }
+    impl Default for VUART_FCR_IIR {
+        #[inline(always)]
+        fn default() -> VUART_FCR_IIR {
+            VUART_FCR_IIR(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_FCR_IIR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_FCR_IIR")
+                .field("FIFO_EN", &self.FIFO_EN())
+                .field("RX_FIFO_RESET", &self.RX_FIFO_RESET())
+                .field("TX_FIFO_RESET", &self.TX_FIFO_RESET())
+                .field("INT_ID_TIMEOUT", &self.INT_ID_TIMEOUT())
+                .field("RX_TRIGGER", &self.RX_TRIGGER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_FCR_IIR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VUART_FCR_IIR {{ FIFO_EN: {=bool:?}, RX_FIFO_RESET: {=bool:?}, TX_FIFO_RESET: {=bool:?}, INT_ID_TIMEOUT: {=bool:?}, RX_TRIGGER: {=u8:?} }}",
+                self.FIFO_EN(), self.RX_FIFO_RESET(), self.TX_FIFO_RESET(), self
+                .INT_ID_TIMEOUT(), self.RX_TRIGGER()
+            )
+        }
+    }
+    ///General control A.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_GCR_A(pub u32);
+    impl VUART_GCR_A {
+        ///Bit \[0\]: 0 = virtual UART off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = virtual UART off, 1 = on.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Host interrupt line level: 0 = high impedance when cleared and low when set, 1 = low when cleared and high impedance when set. Set it correctly even when the module is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ_POL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Host interrupt line level: 0 = high impedance when cleared and low when set, 1 = low when cleared and high impedance when set. Set it correctly even when the module is off.
+        #[inline(always)]
+        pub const fn set_SIRQ_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Time-out of the BMC side. Units: see the notes at the head of the file. Cycles are LPC clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_SEL(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Time-out of the BMC side. Units: see the notes at the head of the file. Cycles are LPC clock cycles.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bit \[4\] (read-only): 1 = the host side is in loopback mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_LOOP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): 1 = the host side is in loopback mode.
+        #[inline(always)]
+        pub const fn set_HOST_LOOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 0 = the BMC side throws away data automatically while the host transmit FIFO is not empty, so a stalled BMC cannot block the host, 1 = no automatic discard.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_TX_DISCARD_DIS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 0 = the BMC side throws away data automatically while the host transmit FIFO is not empty, so a stalled BMC cannot block the host, 1 = no automatic discard.
+        #[inline(always)]
+        pub const fn set_HOST_TX_DISCARD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[7:6\] (read-only): Receive trigger level set by the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_RX_TRIGGER(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\] (read-only): Receive trigger level set by the host.
+        #[inline(always)]
+        pub const fn set_HOST_RX_TRIGGER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+    }
+    impl Default for VUART_GCR_A {
+        #[inline(always)]
+        fn default() -> VUART_GCR_A {
+            VUART_GCR_A(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_GCR_A {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_GCR_A")
+                .field("ENABLE", &self.ENABLE())
+                .field("SIRQ_POL", &self.SIRQ_POL())
+                .field("TIMEOUT_SEL", &self.TIMEOUT_SEL())
+                .field("HOST_LOOP", &self.HOST_LOOP())
+                .field("HOST_TX_DISCARD_DIS", &self.HOST_TX_DISCARD_DIS())
+                .field("HOST_RX_TRIGGER", &self.HOST_RX_TRIGGER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_GCR_A {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VUART_GCR_A {{ ENABLE: {=bool:?}, SIRQ_POL: {=bool:?}, TIMEOUT_SEL: {=u8:?}, HOST_LOOP: {=bool:?}, HOST_TX_DISCARD_DIS: {=bool:?}, HOST_RX_TRIGGER: {=u8:?} }}",
+                self.ENABLE(), self.SIRQ_POL(), self.TIMEOUT_SEL(), self.HOST_LOOP(),
+                self.HOST_TX_DISCARD_DIS(), self.HOST_RX_TRIGGER()
+            )
+        }
+    }
+    ///General control B.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_GCR_B(pub u32);
+    impl VUART_GCR_B {
+        ///Bits \[1:0\] (read-only): Bits per character set by the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_CLS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\] (read-only): Bits per character set by the host.
+        #[inline(always)]
+        pub const fn set_HOST_CLS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Time-out of the host side. Same units as TIMEOUT_SEL, cycles are APB clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_TIMEOUT_SEL(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Time-out of the host side. Same units as TIMEOUT_SEL, cycles are APB clock cycles.
+        #[inline(always)]
+        pub const fn set_HOST_TIMEOUT_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[7:4\]: Host interrupt number, 0 = IRQ0, 1 = IRQ1, 2 = SMI, and so on up to 15 = IRQ15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Host interrupt number, 0 = IRQ0, 1 = IRQ1, 2 = SMI, and so on up to 15 = IRQ15.
+        #[inline(always)]
+        pub const fn set_SIRQ(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+    }
+    impl Default for VUART_GCR_B {
+        #[inline(always)]
+        fn default() -> VUART_GCR_B {
+            VUART_GCR_B(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_GCR_B {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_GCR_B")
+                .field("HOST_CLS", &self.HOST_CLS())
+                .field("HOST_TIMEOUT_SEL", &self.HOST_TIMEOUT_SEL())
+                .field("SIRQ", &self.SIRQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_GCR_B {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VUART_GCR_B {{ HOST_CLS: {=u8:?}, HOST_TIMEOUT_SEL: {=u8:?}, SIRQ: {=u8:?} }}",
+                self.HOST_CLS(), self.HOST_TIMEOUT_SEL(), self.SIRQ()
+            )
+        }
+    }
+    ///General status E.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_GCR_E(pub u32);
+    impl VUART_GCR_E {
+        ///Bits \[3:0\] (read-only): Host interrupt identity, inverted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_IIR_N(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Host interrupt identity, inverted.
+        #[inline(always)]
+        pub const fn set_HOST_IIR_N(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[6:4\] (read-only): Read pointer of the transmit FIFO, low 3 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn THR_RPTR(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\] (read-only): Read pointer of the transmit FIFO, low 3 bits.
+        #[inline(always)]
+        pub const fn set_THR_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bit \[7\] (read-only): 1 = the transmit FIFO of the BMC side is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_FULL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): 1 = the transmit FIFO of the BMC side is full.
+        #[inline(always)]
+        pub const fn set_TX_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for VUART_GCR_E {
+        #[inline(always)]
+        fn default() -> VUART_GCR_E {
+            VUART_GCR_E(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_GCR_E {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_GCR_E")
+                .field("HOST_IIR_N", &self.HOST_IIR_N())
+                .field("THR_RPTR", &self.THR_RPTR())
+                .field("TX_FULL", &self.TX_FULL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_GCR_E {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VUART_GCR_E {{ HOST_IIR_N: {=u8:?}, THR_RPTR: {=u8:?}, TX_FULL: {=bool:?} }}",
+                self.HOST_IIR_N(), self.THR_RPTR(), self.TX_FULL()
+            )
+        }
+    }
+    ///General control F.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_GCR_F(pub u32);
+    impl VUART_GCR_F {
+        ///Bit \[0\]: 1 = no character time-out interrupt on the host side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_CHAR_TIMEOUT_DIS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = no character time-out interrupt on the host side.
+        #[inline(always)]
+        pub const fn set_HOST_CHAR_TIMEOUT_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = no character time-out interrupt on the BMC side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CHAR_TIMEOUT_DIS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = no character time-out interrupt on the BMC side.
+        #[inline(always)]
+        pub const fn set_CHAR_TIMEOUT_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = the BMC can read the host's divisor and scratch registers at the usual offsets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MON_HOST(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = the BMC can read the host's divisor and scratch registers at the usual offsets.
+        #[inline(always)]
+        pub const fn set_MON_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[5\]: 1 = raise the transmit-empty interrupt on the host side even if the FIFO is already empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_THRE_FORCE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = raise the transmit-empty interrupt on the host side even if the FIFO is already empty.
+        #[inline(always)]
+        pub const fn set_HOST_THRE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = allow the host side to use the half-empty transmit interrupt mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_THRE_HALF_CTL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = allow the host side to use the half-empty transmit interrupt mode.
+        #[inline(always)]
+        pub const fn set_HOST_THRE_HALF_CTL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = the BMC side raises the transmit-empty interrupt when its FIFO is half empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn THRE_HALF_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = the BMC side raises the transmit-empty interrupt when its FIFO is half empty.
+        #[inline(always)]
+        pub const fn set_THRE_HALF_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for VUART_GCR_F {
+        #[inline(always)]
+        fn default() -> VUART_GCR_F {
+            VUART_GCR_F(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_GCR_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_GCR_F")
+                .field("HOST_CHAR_TIMEOUT_DIS", &self.HOST_CHAR_TIMEOUT_DIS())
+                .field("CHAR_TIMEOUT_DIS", &self.CHAR_TIMEOUT_DIS())
+                .field("MON_HOST", &self.MON_HOST())
+                .field("HOST_THRE_FORCE", &self.HOST_THRE_FORCE())
+                .field("HOST_THRE_HALF_CTL", &self.HOST_THRE_HALF_CTL())
+                .field("THRE_HALF_EN", &self.THRE_HALF_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_GCR_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VUART_GCR_F {{ HOST_CHAR_TIMEOUT_DIS: {=bool:?}, CHAR_TIMEOUT_DIS: {=bool:?}, MON_HOST: {=bool:?}, HOST_THRE_FORCE: {=bool:?}, HOST_THRE_HALF_CTL: {=bool:?}, THRE_HALF_EN: {=bool:?} }}",
+                self.HOST_CHAR_TIMEOUT_DIS(), self.CHAR_TIMEOUT_DIS(), self.MON_HOST(),
+                self.HOST_THRE_FORCE(), self.HOST_THRE_HALF_CTL(), self.THRE_HALF_EN()
+            )
+        }
+    }
+    ///General status G. Shows the last byte of the transmit FIFO, unless GCR_F.MON_HOST is 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_GCR_G(pub u32);
+    impl VUART_GCR_G {
+        ///Bits \[7:0\] (read-only): Transmit FIFO data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn THR_DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Transmit FIFO data.
+        #[inline(always)]
+        pub const fn set_THR_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for VUART_GCR_G {
+        #[inline(always)]
+        fn default() -> VUART_GCR_G {
+            VUART_GCR_G(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_GCR_G {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_GCR_G").field("THR_DATA", &self.THR_DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_GCR_G {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VUART_GCR_G {{ THR_DATA: {=u8:?} }}", self.THR_DATA())
+        }
+    }
+    ///General status H, a view of the host registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_GCR_H(pub u32);
+    impl VUART_GCR_H {
+        ///Bits \[3:0\] (read-only): Bits 3:0 of the host interrupt enable register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_IER(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Bits 3:0 of the host interrupt enable register.
+        #[inline(always)]
+        pub const fn set_HOST_IER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bit \[4\] (read-only): The host has the FIFOs on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_FIFO_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): The host has the FIFOs on.
+        #[inline(always)]
+        pub const fn set_HOST_FIFO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Bit 7 of the host interrupt enable register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_IER7(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Bit 7 of the host interrupt enable register.
+        #[inline(always)]
+        pub const fn set_HOST_IER7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[7:6\] (read-only): Receive trigger level set by the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_RX_TRIGGER(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\] (read-only): Receive trigger level set by the host.
+        #[inline(always)]
+        pub const fn set_HOST_RX_TRIGGER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+    }
+    impl Default for VUART_GCR_H {
+        #[inline(always)]
+        fn default() -> VUART_GCR_H {
+            VUART_GCR_H(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_GCR_H {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_GCR_H")
+                .field("HOST_IER", &self.HOST_IER())
+                .field("HOST_FIFO_EN", &self.HOST_FIFO_EN())
+                .field("HOST_IER7", &self.HOST_IER7())
+                .field("HOST_RX_TRIGGER", &self.HOST_RX_TRIGGER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_GCR_H {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VUART_GCR_H {{ HOST_IER: {=u8:?}, HOST_FIFO_EN: {=bool:?}, HOST_IER7: {=bool:?}, HOST_RX_TRIGGER: {=u8:?} }}",
+                self.HOST_IER(), self.HOST_FIFO_EN(), self.HOST_IER7(), self
+                .HOST_RX_TRIGGER()
+            )
+        }
+    }
+    ///Interrupt enable of the BMC side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_IER(pub u32);
+    impl VUART_IER {
+        ///Bit \[0\]: 0 = off, 1 = interrupt when received data is available.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERBFI(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = off, 1 = interrupt when received data is available.
+        #[inline(always)]
+        pub const fn set_ERBFI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 0 = off, 1 = interrupt when the transmit holding register is empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ETBEI(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 0 = off, 1 = interrupt when the transmit holding register is empty.
+        #[inline(always)]
+        pub const fn set_ETBEI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 0 = off, 1 = interrupt on a receive line status condition.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ELSI(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 0 = off, 1 = interrupt on a receive line status condition.
+        #[inline(always)]
+        pub const fn set_ELSI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 0 = off, 1 = interrupt on a modem status change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EDSSI(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 0 = off, 1 = interrupt on a modem status change.
+        #[inline(always)]
+        pub const fn set_EDSSI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for VUART_IER {
+        #[inline(always)]
+        fn default() -> VUART_IER {
+            VUART_IER(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_IER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_IER")
+                .field("ERBFI", &self.ERBFI())
+                .field("ETBEI", &self.ETBEI())
+                .field("ELSI", &self.ELSI())
+                .field("EDSSI", &self.EDSSI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_IER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VUART_IER {{ ERBFI: {=bool:?}, ETBEI: {=bool:?}, ELSI: {=bool:?}, EDSSI: {=bool:?} }}",
+                self.ERBFI(), self.ETBEI(), self.ELSI(), self.EDSSI()
+            )
+        }
+    }
+    ///Line control of the BMC side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_LCR(pub u32);
+    impl VUART_LCR {
+        ///Bits \[1:0\]: Bits per character.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLS(&self) -> VUART_CHAR_LEN {
+            let val = (self.0 >> 0usize) & 0x03;
+            VUART_CHAR_LEN::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Bits per character.
+        #[inline(always)]
+        pub const fn set_CLS(&mut self, val: VUART_CHAR_LEN) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[6\]: 1 = send a break event to the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BREAK(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = send a break event to the host.
+        #[inline(always)]
+        pub const fn set_BREAK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = offsets 0x00 and 0x04 give the divisor latches. Clear it afterwards.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DLAB(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = offsets 0x00 and 0x04 give the divisor latches. Clear it afterwards.
+        #[inline(always)]
+        pub const fn set_DLAB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for VUART_LCR {
+        #[inline(always)]
+        fn default() -> VUART_LCR {
+            VUART_LCR(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_LCR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_LCR")
+                .field("CLS", &self.CLS())
+                .field("BREAK", &self.BREAK())
+                .field("DLAB", &self.DLAB())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_LCR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VUART_LCR {{ CLS: {:?}, BREAK: {=bool:?}, DLAB: {=bool:?} }}", self
+                .CLS(), self.BREAK(), self.DLAB()
+            )
+        }
+    }
+    ///Line status of the BMC side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_LSR(pub u32);
+    impl VUART_LSR {
+        ///Bit \[0\] (read-only): 1 = at least one byte is waiting to be read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = at least one byte is waiting to be read.
+        #[inline(always)]
+        pub const fn set_DR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 1 = the receive FIFO is full and a new byte arrived.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 1 = the receive FIFO is full and a new byte arrived.
+        #[inline(always)]
+        pub const fn set_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\] (read-only): 1 = the host set BREAK in its line control register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BI(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): 1 = the host set BREAK in its line control register.
+        #[inline(always)]
+        pub const fn set_BI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): 1 = the transmit FIFO or holding register is empty, and the interrupt is raised if enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn THRE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): 1 = the transmit FIFO or holding register is empty, and the interrupt is raised if enabled.
+        #[inline(always)]
+        pub const fn set_THRE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): 1 = the transmit FIFO or holding register is empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEMT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): 1 = the transmit FIFO or holding register is empty.
+        #[inline(always)]
+        pub const fn set_TEMT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for VUART_LSR {
+        #[inline(always)]
+        fn default() -> VUART_LSR {
+            VUART_LSR(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_LSR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_LSR")
+                .field("DR", &self.DR())
+                .field("OE", &self.OE())
+                .field("BI", &self.BI())
+                .field("THRE", &self.THRE())
+                .field("TEMT", &self.TEMT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_LSR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VUART_LSR {{ DR: {=bool:?}, OE: {=bool:?}, BI: {=bool:?}, THRE: {=bool:?}, TEMT: {=bool:?} }}",
+                self.DR(), self.OE(), self.BI(), self.THRE(), self.TEMT()
+            )
+        }
+    }
+    ///Modem control of the BMC side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_MCR(pub u32);
+    impl VUART_MCR {
+        ///Bit \[0\]: 1 = nDTR driven low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DTR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = nDTR driven low.
+        #[inline(always)]
+        pub const fn set_DTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = nRTS driven low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RTS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = nRTS driven low.
+        #[inline(always)]
+        pub const fn set_RTS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Extra output. In loopback it appears as RI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT1(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Extra output. In loopback it appears as RI.
+        #[inline(always)]
+        pub const fn set_OUT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Extra output. In loopback it appears as DCD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT2(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Extra output. In loopback it appears as DCD.
+        #[inline(always)]
+        pub const fn set_OUT2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = loopback: transmitter feeds the receiver, DTR to DSR, RTS to CTS, OUT1 to RI, OUT2 to DCD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOOP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = loopback: transmitter feeds the receiver, DTR to DSR, RTS to CTS, OUT1 to RI, OUT2 to DCD.
+        #[inline(always)]
+        pub const fn set_LOOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for VUART_MCR {
+        #[inline(always)]
+        fn default() -> VUART_MCR {
+            VUART_MCR(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_MCR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_MCR")
+                .field("DTR", &self.DTR())
+                .field("RTS", &self.RTS())
+                .field("OUT1", &self.OUT1())
+                .field("OUT2", &self.OUT2())
+                .field("LOOP", &self.LOOP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_MCR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VUART_MCR {{ DTR: {=bool:?}, RTS: {=bool:?}, OUT1: {=bool:?}, OUT2: {=bool:?}, LOOP: {=bool:?} }}",
+                self.DTR(), self.RTS(), self.OUT1(), self.OUT2(), self.LOOP()
+            )
+        }
+    }
+    ///Modem status of the BMC side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_MSR(pub u32);
+    impl VUART_MSR {
+        ///Bit \[0\] (read-only): 1 = CTS changed since the last read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCTS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = CTS changed since the last read.
+        #[inline(always)]
+        pub const fn set_DCTS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 1 = DSR changed since the last read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDSR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 1 = DSR changed since the last read.
+        #[inline(always)]
+        pub const fn set_DDSR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\] (read-only): 1 = DCD changed since the last read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDCD(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): 1 = DCD changed since the last read.
+        #[inline(always)]
+        pub const fn set_DDCD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): In loopback it equals RTS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): In loopback it equals RTS.
+        #[inline(always)]
+        pub const fn set_CTS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): In loopback it equals DTR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DSR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): In loopback it equals DTR.
+        #[inline(always)]
+        pub const fn set_DSR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): In loopback it equals OUT1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RI(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): In loopback it equals OUT1.
+        #[inline(always)]
+        pub const fn set_RI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): In loopback it equals OUT2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCD(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): In loopback it equals OUT2.
+        #[inline(always)]
+        pub const fn set_DCD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for VUART_MSR {
+        #[inline(always)]
+        fn default() -> VUART_MSR {
+            VUART_MSR(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_MSR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_MSR")
+                .field("DCTS", &self.DCTS())
+                .field("DDSR", &self.DDSR())
+                .field("DDCD", &self.DDCD())
+                .field("CTS", &self.CTS())
+                .field("DSR", &self.DSR())
+                .field("RI", &self.RI())
+                .field("DCD", &self.DCD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_MSR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VUART_MSR {{ DCTS: {=bool:?}, DDSR: {=bool:?}, DDCD: {=bool:?}, CTS: {=bool:?}, DSR: {=bool:?}, RI: {=bool:?}, DCD: {=bool:?} }}",
+                self.DCTS(), self.DDSR(), self.DDCD(), self.CTS(), self.DSR(), self.RI(),
+                self.DCD()
+            )
+        }
+    }
+    ///Data: a read takes the oldest byte that the host sent, a write queues a byte for the host.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_RBR_THR(pub u32);
+    impl VUART_RBR_THR {
+        ///Bits \[7:0\]: Received byte on read, byte to send on write. Writes are lost when the 16-byte transmit FIFO is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Received byte on read, byte to send on write. Writes are lost when the 16-byte transmit FIFO is full.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for VUART_RBR_THR {
+        #[inline(always)]
+        fn default() -> VUART_RBR_THR {
+            VUART_RBR_THR(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_RBR_THR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_RBR_THR").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_RBR_THR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VUART_RBR_THR {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Scratch register. When GCR_F.MON_HOST is 1 it reads the host's scratch register instead.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VUART_SCR(pub u32);
+    impl VUART_SCR {
+        ///Bits \[7:0\]: Any value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Any value.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for VUART_SCR {
+        #[inline(always)]
+        fn default() -> VUART_SCR {
+            VUART_SCR(0)
+        }
+    }
+    impl core::fmt::Debug for VUART_SCR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VUART_SCR").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VUART_SCR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VUART_SCR {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Character length.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VUART_CHAR_LEN {
+        ///5 bits.
+        BITS5 = 0x0,
+        ///6 bits.
+        BITS6 = 0x01,
+        ///7 bits.
+        BITS7 = 0x02,
+        ///8 bits.
+        BITS8 = 0x03,
+    }
+    impl VUART_CHAR_LEN {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VUART_CHAR_LEN {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VUART_CHAR_LEN {
+        #[inline(always)]
+        fn from(val: u8) -> VUART_CHAR_LEN {
+            VUART_CHAR_LEN::from_bits(val)
+        }
+    }
+    impl From<VUART_CHAR_LEN> for u8 {
+        #[inline(always)]
+        fn from(val: VUART_CHAR_LEN) -> u8 {
+            VUART_CHAR_LEN::to_bits(val)
         }
     }
 }

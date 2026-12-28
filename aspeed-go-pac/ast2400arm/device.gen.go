@@ -61,6 +61,10 @@ const (
 	PWMBase = 0x1e786000
 	// PECI controller
 	PECIBase = 0x1e78b000
+	// Virtual UART towards the host
+	VUARTBase = 0x1e787000
+	// Pass-through of the host to UART 1 or 2
+	PuartBase = 0x1e788000
 )
 
 // Interrupt numbers.

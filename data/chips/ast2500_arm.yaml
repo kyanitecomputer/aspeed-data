@@ -177,6 +177,16 @@ peripherals:
     address: 0x1E78B000
     description: "PECI controller"
 
+  - name:    VUART
+    block:   vuart_ast2500_v1::VUART
+    address: 0x1E787000
+    description: "Virtual UART towards the host"
+
+  - name:    PUART
+    block:   vuart_ast2500_v1::PUART
+    address: 0x1E788000
+    description: "Pass-through of the host to UART 1 or 2"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
