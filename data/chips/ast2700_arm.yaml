@@ -284,6 +284,16 @@ peripherals:
     address: 0x12C09000
     description: "SoC display controller"
 
+  - name:    XDMA0
+    block:   xdma_ast2700_v1::XDMA
+    address: 0x12C04000
+    description: "X-DMA of PCIe node 0"
+
+  - name:    XDMA1
+    block:   xdma_ast2700_v1::XDMA
+    address: 0x12C05000
+    description: "X-DMA of PCIe node 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

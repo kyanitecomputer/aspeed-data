@@ -471,6 +471,14 @@ pub const DARB3: darb_ast2700_v1::DARB = unsafe {
 pub const SCU0: scu0_ast2700_v1::SCU0 = unsafe {
     scu0_ast2700_v1::SCU0::from_ptr(0x12c0_2000usize as _)
 };
+///X-DMA of PCIe node 0
+pub const XDMA0: xdma_ast2700_v1::XDMA = unsafe {
+    xdma_ast2700_v1::XDMA::from_ptr(0x12c0_4000usize as _)
+};
+///X-DMA of PCIe node 1
+pub const XDMA1: xdma_ast2700_v1::XDMA = unsafe {
+    xdma_ast2700_v1::XDMA::from_ptr(0x12c0_5000usize as _)
+};
 ///SoC display controller
 pub const GFX: gfx_ast2700_v1::GFX = unsafe {
     gfx_ast2700_v1::GFX::from_ptr(0x12c0_9000usize as _)
@@ -78294,6 +78302,761 @@ pub mod vhub_ast2700_v1 {
         #[inline(always)]
         fn from(val: VhubUtmiClk) -> u8 {
             VhubUtmiClk::to_bits(val)
+        }
+    }
+}
+pub mod xdma_ast2700_v1 {
+    ///DMA engine that copies frames between memory and PCIe host memory using a command queue in memory.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for XDMA {}
+    unsafe impl Sync for XDMA {}
+    impl XDMA {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Command queue, base address low part. Reset 0.
+        #[inline(always)]
+        pub const fn BMC_CQ_BASE(
+            self,
+        ) -> crate::common::Reg<XDMA_BMC_CQ_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Command queue, base address upper part. Reset 0.
+        #[inline(always)]
+        pub const fn BMC_CQ_BASE_HI(
+            self,
+        ) -> crate::common::Reg<XDMA_BMC_CQ_BASE_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Command queue, end pointer. Reset 0.
+        #[inline(always)]
+        pub const fn BMC_CQ_END(
+            self,
+        ) -> crate::common::Reg<XDMA_BMC_CQ_END, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Command queue, write pointer. To change the pointers write this register with the password first, then BMC_CQ_END. Reset 0.
+        #[inline(always)]
+        pub const fn BMC_CQ_WPTR(
+            self,
+        ) -> crate::common::Reg<XDMA_BMC_CQ_WPTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Command queue, read pointer. Undefined after reset.
+        #[inline(always)]
+        pub const fn BMC_CQ_RPTR(
+            self,
+        ) -> crate::common::Reg<XDMA_BMC_CQ_RPTR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Interrupt enables and engine control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<XDMA_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Interrupt flags and engine status. A dirty frame is a PCIe read that ended with an error completion. The queue or the down-stream engine stops until the flag is cleared. Undefined after reset.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<XDMA_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Command being run by the down-stream engine, bits 31:0, slots 0 to 2. Undefined after reset.
+        #[inline(always)]
+        pub const fn DOWN_CMD_LO(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<XDMA_DOWN_CMD_LO, crate::common::R> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x40usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Command being run by the down-stream engine, bits 63:32, slots 0 to 2. Undefined after reset.
+        #[inline(always)]
+        pub const fn DOWN_CMD_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<XDMA_DOWN_CMD_HI, crate::common::R> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x44usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Command being run by the up-stream engine, bits 31:0, slots 0 to 2. Undefined after reset.
+        #[inline(always)]
+        pub const fn UP_CMD_LO(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<XDMA_UP_CMD_LO, crate::common::R> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x60usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Command being run by the up-stream engine, bits 63:32, slots 0 to 2. Undefined after reset.
+        #[inline(always)]
+        pub const fn UP_CMD_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<XDMA_UP_CMD_HI, crate::common::R> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x64usize + n * 8usize) as _,
+                )
+            }
+        }
+    }
+    ///Command queue, base address low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_BMC_CQ_BASE(pub u32);
+    impl XDMA_BMC_CQ_BASE {
+        ///Bits \[31:4\]: Address bits 31:4 of the queue, 16-byte aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Address bits 31:4 of the queue, 16-byte aligned.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for XDMA_BMC_CQ_BASE {
+        #[inline(always)]
+        fn default() -> XDMA_BMC_CQ_BASE {
+            XDMA_BMC_CQ_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_BMC_CQ_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_BMC_CQ_BASE").field("BASE", &self.BASE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_BMC_CQ_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XDMA_BMC_CQ_BASE {{ BASE: {=u32:?} }}", self.BASE())
+        }
+    }
+    ///Command queue, base address upper part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_BMC_CQ_BASE_HI(pub u32);
+    impl XDMA_BMC_CQ_BASE_HI {
+        ///Bits \[1:0\]: Address bits 33:32 of the queue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Address bits 33:32 of the queue.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for XDMA_BMC_CQ_BASE_HI {
+        #[inline(always)]
+        fn default() -> XDMA_BMC_CQ_BASE_HI {
+            XDMA_BMC_CQ_BASE_HI(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_BMC_CQ_BASE_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_BMC_CQ_BASE_HI").field("BASE", &self.BASE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_BMC_CQ_BASE_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XDMA_BMC_CQ_BASE_HI {{ BASE: {=u8:?} }}", self.BASE())
+        }
+    }
+    ///Command queue, end pointer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_BMC_CQ_END(pub u32);
+    impl XDMA_BMC_CQ_END {
+        ///Bits \[17:0\]: Queue length in units of 16 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\]: Queue length in units of 16 bytes.
+        #[inline(always)]
+        pub const fn set_END(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+    }
+    impl Default for XDMA_BMC_CQ_END {
+        #[inline(always)]
+        fn default() -> XDMA_BMC_CQ_END {
+            XDMA_BMC_CQ_END(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_BMC_CQ_END {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_BMC_CQ_END").field("END", &self.END()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_BMC_CQ_END {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XDMA_BMC_CQ_END {{ END: {=u32:?} }}", self.END())
+        }
+    }
+    ///Command queue, read pointer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_BMC_CQ_RPTR(pub u32);
+    impl XDMA_BMC_CQ_RPTR {
+        ///Bits \[17:0\]: Index of the next entry the engine reads, in units of 16 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPTR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\]: Index of the next entry the engine reads, in units of 16 bytes.
+        #[inline(always)]
+        pub const fn set_RPTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+        ///Bit \[31\] (read-only): Set when the pointers may be written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALID(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Set when the pointers may be written.
+        #[inline(always)]
+        pub const fn set_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for XDMA_BMC_CQ_RPTR {
+        #[inline(always)]
+        fn default() -> XDMA_BMC_CQ_RPTR {
+            XDMA_BMC_CQ_RPTR(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_BMC_CQ_RPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_BMC_CQ_RPTR")
+                .field("RPTR", &self.RPTR())
+                .field("VALID", &self.VALID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_BMC_CQ_RPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XDMA_BMC_CQ_RPTR {{ RPTR: {=u32:?}, VALID: {=bool:?} }}", self
+                .RPTR(), self.VALID()
+            )
+        }
+    }
+    ///Command queue, write pointer. To change the pointers write this register with the password first, then BMC_CQ_END.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_BMC_CQ_WPTR(pub u32);
+    impl XDMA_BMC_CQ_WPTR {
+        ///Bits \[17:0\]: Index of the next entry to be filled by software, in units of 16 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WPTR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\]: Index of the next entry to be filled by software, in units of 16 bytes.
+        #[inline(always)]
+        pub const fn set_WPTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+    }
+    impl Default for XDMA_BMC_CQ_WPTR {
+        #[inline(always)]
+        fn default() -> XDMA_BMC_CQ_WPTR {
+            XDMA_BMC_CQ_WPTR(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_BMC_CQ_WPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_BMC_CQ_WPTR").field("WPTR", &self.WPTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_BMC_CQ_WPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XDMA_BMC_CQ_WPTR {{ WPTR: {=u32:?} }}", self.WPTR())
+        }
+    }
+    ///Interrupt enables and engine control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_CTRL(pub u32);
+    impl XDMA_CTRL {
+        ///Bit \[16\]: Interrupt when an up-stream transfer is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_UP_DONE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Interrupt when an up-stream transfer is done.
+        #[inline(always)]
+        pub const fn set_EN_UP_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Interrupt when a down-stream transfer is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_DOWN_DONE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Interrupt when a down-stream transfer is done.
+        #[inline(always)]
+        pub const fn set_EN_DOWN_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Interrupt on a dirty frame of a down-stream transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_DOWN_DIRTY(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Interrupt on a dirty frame of a down-stream transfer.
+        #[inline(always)]
+        pub const fn set_EN_DOWN_DIRTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Interrupt when all engines are idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_ALL_IDLE(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Interrupt when all engines are idle.
+        #[inline(always)]
+        pub const fn set_EN_ALL_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bits \[22:20\]: Largest PCIe read request used for down-stream transfers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DOWN_REQ_SIZE(&self) -> XDMA_REQ_SIZE {
+            let val = (self.0 >> 20usize) & 0x07;
+            XDMA_REQ_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[22:20\]: Largest PCIe read request used for down-stream transfers.
+        #[inline(always)]
+        pub const fn set_DOWN_REQ_SIZE(&mut self, val: XDMA_REQ_SIZE) {
+            self.0 = (self.0 & !(0x07 << 20usize))
+                | (((val.to_bits() as u32) & 0x07) << 20usize);
+        }
+    }
+    impl Default for XDMA_CTRL {
+        #[inline(always)]
+        fn default() -> XDMA_CTRL {
+            XDMA_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_CTRL")
+                .field("EN_UP_DONE", &self.EN_UP_DONE())
+                .field("EN_DOWN_DONE", &self.EN_DOWN_DONE())
+                .field("EN_DOWN_DIRTY", &self.EN_DOWN_DIRTY())
+                .field("EN_ALL_IDLE", &self.EN_ALL_IDLE())
+                .field("DOWN_REQ_SIZE", &self.DOWN_REQ_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XDMA_CTRL {{ EN_UP_DONE: {=bool:?}, EN_DOWN_DONE: {=bool:?}, EN_DOWN_DIRTY: {=bool:?}, EN_ALL_IDLE: {=bool:?}, DOWN_REQ_SIZE: {:?} }}",
+                self.EN_UP_DONE(), self.EN_DOWN_DONE(), self.EN_DOWN_DIRTY(), self
+                .EN_ALL_IDLE(), self.DOWN_REQ_SIZE()
+            )
+        }
+    }
+    ///Command being run by the down-stream engine, bits 63:32, slots 0 to 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_DOWN_CMD_HI(pub u32);
+    impl XDMA_DOWN_CMD_HI {
+        ///Bits \[31:0\]: High word of the command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: High word of the command.
+        #[inline(always)]
+        pub const fn set_CMD(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for XDMA_DOWN_CMD_HI {
+        #[inline(always)]
+        fn default() -> XDMA_DOWN_CMD_HI {
+            XDMA_DOWN_CMD_HI(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_DOWN_CMD_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_DOWN_CMD_HI").field("CMD", &self.CMD()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_DOWN_CMD_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XDMA_DOWN_CMD_HI {{ CMD: {=u32:?} }}", self.CMD())
+        }
+    }
+    ///Command being run by the down-stream engine, bits 31:0, slots 0 to 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_DOWN_CMD_LO(pub u32);
+    impl XDMA_DOWN_CMD_LO {
+        ///Bits \[31:0\]: Low word of the command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Low word of the command.
+        #[inline(always)]
+        pub const fn set_CMD(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for XDMA_DOWN_CMD_LO {
+        #[inline(always)]
+        fn default() -> XDMA_DOWN_CMD_LO {
+            XDMA_DOWN_CMD_LO(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_DOWN_CMD_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_DOWN_CMD_LO").field("CMD", &self.CMD()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_DOWN_CMD_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XDMA_DOWN_CMD_LO {{ CMD: {=u32:?} }}", self.CMD())
+        }
+    }
+    ///Interrupt flags and engine status. A dirty frame is a PCIe read that ended with an error completion. The queue or the down-stream engine stops until the flag is cleared.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_STATUS(pub u32);
+    impl XDMA_STATUS {
+        ///Bit \[16\] (write 1 to clear): An up-stream transfer is done. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UP_DONE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): An up-stream transfer is done. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_UP_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): A down-stream transfer is done. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DOWN_DONE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): A down-stream transfer is done. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_DOWN_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): Dirty frame interrupt of a down-stream transfer. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DOWN_DIRTY_INTR(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): Dirty frame interrupt of a down-stream transfer. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_DOWN_DIRTY_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (write 1 to clear): All engines became idle. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALL_IDLE_INTR(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (write 1 to clear): All engines became idle. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_ALL_IDLE_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[23\] (write 1 to clear): Dirty frame in a down-stream transfer. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DOWN_DIRTY(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (write 1 to clear): Dirty frame in a down-stream transfer. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_DOWN_DIRTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[27\] (read-only): The up-stream engine is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UP_IDLE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): The up-stream engine is idle.
+        #[inline(always)]
+        pub const fn set_UP_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): The down-stream engine is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DOWN_IDLE(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): The down-stream engine is idle.
+        #[inline(always)]
+        pub const fn set_DOWN_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): The command queue is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CQ_IDLE(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): The command queue is idle.
+        #[inline(always)]
+        pub const fn set_CQ_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[31\] (read-only): All engines are idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALL_IDLE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): All engines are idle.
+        #[inline(always)]
+        pub const fn set_ALL_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for XDMA_STATUS {
+        #[inline(always)]
+        fn default() -> XDMA_STATUS {
+            XDMA_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_STATUS")
+                .field("UP_DONE", &self.UP_DONE())
+                .field("DOWN_DONE", &self.DOWN_DONE())
+                .field("DOWN_DIRTY_INTR", &self.DOWN_DIRTY_INTR())
+                .field("ALL_IDLE_INTR", &self.ALL_IDLE_INTR())
+                .field("DOWN_DIRTY", &self.DOWN_DIRTY())
+                .field("UP_IDLE", &self.UP_IDLE())
+                .field("DOWN_IDLE", &self.DOWN_IDLE())
+                .field("CQ_IDLE", &self.CQ_IDLE())
+                .field("ALL_IDLE", &self.ALL_IDLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XDMA_STATUS {{ UP_DONE: {=bool:?}, DOWN_DONE: {=bool:?}, DOWN_DIRTY_INTR: {=bool:?}, ALL_IDLE_INTR: {=bool:?}, DOWN_DIRTY: {=bool:?}, UP_IDLE: {=bool:?}, DOWN_IDLE: {=bool:?}, CQ_IDLE: {=bool:?}, ALL_IDLE: {=bool:?} }}",
+                self.UP_DONE(), self.DOWN_DONE(), self.DOWN_DIRTY_INTR(), self
+                .ALL_IDLE_INTR(), self.DOWN_DIRTY(), self.UP_IDLE(), self.DOWN_IDLE(),
+                self.CQ_IDLE(), self.ALL_IDLE()
+            )
+        }
+    }
+    ///Command being run by the up-stream engine, bits 63:32, slots 0 to 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_UP_CMD_HI(pub u32);
+    impl XDMA_UP_CMD_HI {
+        ///Bits \[31:0\]: High word of the command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: High word of the command.
+        #[inline(always)]
+        pub const fn set_CMD(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for XDMA_UP_CMD_HI {
+        #[inline(always)]
+        fn default() -> XDMA_UP_CMD_HI {
+            XDMA_UP_CMD_HI(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_UP_CMD_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_UP_CMD_HI").field("CMD", &self.CMD()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_UP_CMD_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XDMA_UP_CMD_HI {{ CMD: {=u32:?} }}", self.CMD())
+        }
+    }
+    ///Command being run by the up-stream engine, bits 31:0, slots 0 to 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XDMA_UP_CMD_LO(pub u32);
+    impl XDMA_UP_CMD_LO {
+        ///Bits \[31:0\]: Low word of the command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Low word of the command.
+        #[inline(always)]
+        pub const fn set_CMD(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for XDMA_UP_CMD_LO {
+        #[inline(always)]
+        fn default() -> XDMA_UP_CMD_LO {
+            XDMA_UP_CMD_LO(0)
+        }
+    }
+    impl core::fmt::Debug for XDMA_UP_CMD_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XDMA_UP_CMD_LO").field("CMD", &self.CMD()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XDMA_UP_CMD_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XDMA_UP_CMD_LO {{ CMD: {=u32:?} }}", self.CMD())
+        }
+    }
+    ///Largest PCIe request.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum XDMA_REQ_SIZE {
+        ///128 bytes.
+        B128 = 0x0,
+        ///256 bytes.
+        B256 = 0x01,
+        ///512 bytes.
+        B512 = 0x02,
+        ///1024 bytes.
+        B1K = 0x03,
+        ///2048 bytes.
+        B2K = 0x04,
+        ///4096 bytes.
+        B4K = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl XDMA_REQ_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> XDMA_REQ_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for XDMA_REQ_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> XDMA_REQ_SIZE {
+            XDMA_REQ_SIZE::from_bits(val)
+        }
+    }
+    impl From<XDMA_REQ_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: XDMA_REQ_SIZE) -> u8 {
+            XDMA_REQ_SIZE::to_bits(val)
         }
     }
 }

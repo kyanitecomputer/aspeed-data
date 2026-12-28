@@ -111,6 +111,10 @@ const (
 	JTAG1Base = 0x14c09000
 	// SoC display controller
 	GFXBase = 0x12c09000
+	// X-DMA of PCIe node 0
+	XDMA0Base = 0x12c04000
+	// X-DMA of PCIe node 1
+	XDMA1Base = 0x12c05000
 )
 
 // Interrupt numbers.
