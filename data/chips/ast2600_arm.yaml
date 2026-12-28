@@ -129,4 +129,9 @@ peripherals:
     address: 0x1E6C0000
     description: "Software interrupts between the main cores and the SSP"
 
+  - name:    HACE
+    block:   hace_ast2600_v1::HACE
+    address: 0x1E6D0000
+    description: "Hash and crypto engine"
+
 interrupts: []
