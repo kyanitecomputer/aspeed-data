@@ -53,6 +53,8 @@ const (
 	CvicBase = 0x1e6c2000
 	// Hash and crypto engine
 	HACEBase = 0x1e6e3000
+	// JTAG master
+	JTAGBase = 0x1e6e4000
 )
 
 // Interrupt numbers.
