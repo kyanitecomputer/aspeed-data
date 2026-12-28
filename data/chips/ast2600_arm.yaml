@@ -124,4 +124,9 @@ peripherals:
     address: 0x1E600000
     description: "AHB bus controller"
 
+  - name:    SWVIC
+    block:   swvic_ast2600_v1::SWVIC
+    address: 0x1E6C0000
+    description: "Software interrupts between the main cores and the SSP"
+
 interrupts: []

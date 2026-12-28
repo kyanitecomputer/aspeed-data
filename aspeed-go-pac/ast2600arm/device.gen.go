@@ -47,4 +47,6 @@ const (
 	MAC4Base = 0x1e690000
 	// AHB bus controller
 	AHBCBase = 0x1e600000
+	// Software interrupts between the main cores and the SSP
+	SWVICBase = 0x1e6c0000
 )

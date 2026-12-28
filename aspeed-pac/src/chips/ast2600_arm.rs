@@ -42,6 +42,10 @@ pub const MAC2: mac_ast2600_v1::MAC = unsafe {
 pub const MAC4: mac_ast2600_v1::MAC = unsafe {
     mac_ast2600_v1::MAC::from_ptr(0x1e69_0000usize as _)
 };
+///Software interrupts between the main cores and the SSP
+pub const SWVIC: swvic_ast2600_v1::SWVIC = unsafe {
+    swvic_ast2600_v1::SWVIC::from_ptr(0x1e6c_0000usize as _)
+};
 ///SDRAM memory controller (SDMC)
 pub const SDMC: sdmc_ast2600_v1::SDMC = unsafe {
     sdmc_ast2600_v1::SDMC::from_ptr(0x1e6e_0000usize as _)
@@ -45447,6 +45451,205 @@ pub mod sdmc_ast2600_v1 {
         #[inline(always)]
         fn from(val: VgaMemSize) -> u8 {
             VgaMemSize::to_bits(val)
+        }
+    }
+}
+pub mod swvic_ast2600_v1 {
+    ///Software interrupts between the Cortex-A7 and the Cortex-M3. One side sets a line, the receiving side clears it.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SWVIC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SWVIC {}
+    unsafe impl Sync for SWVIC {}
+    impl SWVIC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Lines towards the Cortex-A7, normally raised by the Cortex-M3. Reset 0.
+        #[inline(always)]
+        pub const fn CA7_SET(
+            self,
+        ) -> crate::common::Reg<SWVIC_CA7_SET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Clears lines of CA7_SET. Reset 0.
+        #[inline(always)]
+        pub const fn CA7_CLEAR(
+            self,
+        ) -> crate::common::Reg<SWVIC_CA7_CLEAR, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Lines towards the Cortex-M3, normally raised by the Cortex-A7. Reset 0.
+        #[inline(always)]
+        pub const fn CM3_SET(
+            self,
+        ) -> crate::common::Reg<SWVIC_CM3_SET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Clears lines of CM3_SET. Reset 0.
+        #[inline(always)]
+        pub const fn CM3_CLEAR(
+            self,
+        ) -> crate::common::Reg<SWVIC_CM3_CLEAR, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+    }
+    ///Clears lines of CA7_SET.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SWVIC_CA7_CLEAR(pub u32);
+    impl SWVIC_CA7_CLEAR {
+        ///Bits \[14:0\] (write-only): Write 1 to drop the line, 0 does nothing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\] (write-only): Write 1 to drop the line, 0 does nothing.
+        #[inline(always)]
+        pub const fn set_CLEAR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+    }
+    impl Default for SWVIC_CA7_CLEAR {
+        #[inline(always)]
+        fn default() -> SWVIC_CA7_CLEAR {
+            SWVIC_CA7_CLEAR(0)
+        }
+    }
+    impl core::fmt::Debug for SWVIC_CA7_CLEAR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SWVIC_CA7_CLEAR").field("CLEAR", &self.CLEAR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SWVIC_CA7_CLEAR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SWVIC_CA7_CLEAR {{ CLEAR: {=u16:?} }}", self.CLEAR())
+        }
+    }
+    ///Lines towards the Cortex-A7, normally raised by the Cortex-M3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SWVIC_CA7_SET(pub u32);
+    impl SWVIC_CA7_SET {
+        ///Bits \[14:0\]: Write 1 to raise the line, 0 does nothing. The line is raised before the interrupt mask. Clear with CA7_CLEAR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\]: Write 1 to raise the line, 0 does nothing. The line is raised before the interrupt mask. Clear with CA7_CLEAR.
+        #[inline(always)]
+        pub const fn set_SIRQ(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+    }
+    impl Default for SWVIC_CA7_SET {
+        #[inline(always)]
+        fn default() -> SWVIC_CA7_SET {
+            SWVIC_CA7_SET(0)
+        }
+    }
+    impl core::fmt::Debug for SWVIC_CA7_SET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SWVIC_CA7_SET").field("SIRQ", &self.SIRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SWVIC_CA7_SET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SWVIC_CA7_SET {{ SIRQ: {=u16:?} }}", self.SIRQ())
+        }
+    }
+    ///Clears lines of CM3_SET.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SWVIC_CM3_CLEAR(pub u32);
+    impl SWVIC_CM3_CLEAR {
+        ///Bits \[14:0\] (write-only): Write 1 to drop the line, 0 does nothing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\] (write-only): Write 1 to drop the line, 0 does nothing.
+        #[inline(always)]
+        pub const fn set_CLEAR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+    }
+    impl Default for SWVIC_CM3_CLEAR {
+        #[inline(always)]
+        fn default() -> SWVIC_CM3_CLEAR {
+            SWVIC_CM3_CLEAR(0)
+        }
+    }
+    impl core::fmt::Debug for SWVIC_CM3_CLEAR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SWVIC_CM3_CLEAR").field("CLEAR", &self.CLEAR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SWVIC_CM3_CLEAR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SWVIC_CM3_CLEAR {{ CLEAR: {=u16:?} }}", self.CLEAR())
+        }
+    }
+    ///Lines towards the Cortex-M3, normally raised by the Cortex-A7.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SWVIC_CM3_SET(pub u32);
+    impl SWVIC_CM3_SET {
+        ///Bits \[14:0\]: Write 1 to raise the line, 0 does nothing. The line is raised before the interrupt mask. Clear with CM3_CLEAR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\]: Write 1 to raise the line, 0 does nothing. The line is raised before the interrupt mask. Clear with CM3_CLEAR.
+        #[inline(always)]
+        pub const fn set_SIRQ(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+    }
+    impl Default for SWVIC_CM3_SET {
+        #[inline(always)]
+        fn default() -> SWVIC_CM3_SET {
+            SWVIC_CM3_SET(0)
+        }
+    }
+    impl core::fmt::Debug for SWVIC_CM3_SET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SWVIC_CM3_SET").field("SIRQ", &self.SIRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SWVIC_CM3_SET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SWVIC_CM3_SET {{ SIRQ: {=u16:?} }}", self.SIRQ())
         }
     }
 }

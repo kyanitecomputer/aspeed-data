@@ -1,0 +1,76 @@
+# AST2600 software interrupt controller: two mailboxes of 15 interrupt lines, one towards each CPU.
+
+block/SWVIC:
+  description: >
+    Software interrupts between the Cortex-A7 and the Cortex-M3. One side sets
+    a line, the receiving side clears it.
+  items:
+    - name: CA7_SET
+      description: >
+        Lines towards the Cortex-A7, normally raised by the Cortex-M3. Reset
+        0.
+      byte_offset: 0x18
+      fieldset: SWVIC_CA7_SET
+
+    - name: CA7_CLEAR
+      description: >
+        Clears lines of CA7_SET. Reset 0.
+      byte_offset: 0x1c
+      access: Write
+      fieldset: SWVIC_CA7_CLEAR
+
+    - name: CM3_SET
+      description: >
+        Lines towards the Cortex-M3, normally raised by the Cortex-A7. Reset
+        0.
+      byte_offset: 0x28
+      fieldset: SWVIC_CM3_SET
+
+    - name: CM3_CLEAR
+      description: >
+        Clears lines of CM3_SET. Reset 0.
+      byte_offset: 0x2c
+      access: Write
+      fieldset: SWVIC_CM3_CLEAR
+
+fieldset/SWVIC_CA7_SET:
+  description: >
+    Lines towards the Cortex-A7, normally raised by the Cortex-M3.
+  fields:
+    - name: SIRQ
+      description: >
+        Bits [14:0]: Write 1 to raise the line, 0 does nothing. The line is
+        raised before the interrupt mask. Clear with CA7_CLEAR.
+      bit_offset: 0
+      bit_size: 15
+
+fieldset/SWVIC_CA7_CLEAR:
+  description: >
+    Clears lines of CA7_SET.
+  fields:
+    - name: CLEAR
+      description: >
+        Bits [14:0] (write-only): Write 1 to drop the line, 0 does nothing.
+      bit_offset: 0
+      bit_size: 15
+
+fieldset/SWVIC_CM3_SET:
+  description: >
+    Lines towards the Cortex-M3, normally raised by the Cortex-A7.
+  fields:
+    - name: SIRQ
+      description: >
+        Bits [14:0]: Write 1 to raise the line, 0 does nothing. The line is
+        raised before the interrupt mask. Clear with CM3_CLEAR.
+      bit_offset: 0
+      bit_size: 15
+
+fieldset/SWVIC_CM3_CLEAR:
+  description: >
+    Clears lines of CM3_SET.
+  fields:
+    - name: CLEAR
+      description: >
+        Bits [14:0] (write-only): Write 1 to drop the line, 0 does nothing.
+      bit_offset: 0
+      bit_size: 15
