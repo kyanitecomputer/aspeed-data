@@ -403,9 +403,17 @@ pub const USB3PHYB: usb3phy_ast2700_v1::USB3PHY = unsafe {
 pub const VHUBB1: vhub_ast2700_v1::VHUB = unsafe {
     vhub_ast2700_v1::VHUB::from_ptr(0x1202_1000usize as _)
 };
+///USB 3.2 host controller of port A
+pub const XHCIA: xhci_ast2700_v1::XHCI = unsafe {
+    xhci_ast2700_v1::XHCI::from_ptr(0x1203_0000usize as _)
+};
 ///USB 1.1 host controller of ports A and B
 pub const UHCI0: uhci_ast2700_v1::UHCI = unsafe {
     uhci_ast2700_v1::UHCI::from_ptr(0x1204_0000usize as _)
+};
+///USB 3.2 host controller of port B
+pub const XHCIB: xhci_ast2700_v1::XHCI = unsafe {
+    xhci_ast2700_v1::XHCI::from_ptr(0x1205_0000usize as _)
 };
 ///USB 2.0 virtual hub of port A, host 0
 pub const VHUBA0: vhub_ast2700_v1::VHUB = unsafe {
@@ -189339,6 +189347,4752 @@ pub mod xdma_ast2700_v1 {
         #[inline(always)]
         fn from(val: XDMA_REQ_SIZE) -> u8 {
             XDMA_REQ_SIZE::to_bits(val)
+        }
+    }
+}
+pub mod xhci_ast2700_v1 {
+    ///USB 3.2 host controller with one USB 2 and one USB 3 root port.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for XHCI {}
+    unsafe impl Sync for XHCI {}
+    impl XHCI {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Capability registers: size of the capability area and interface version. Reset 0x01200030.
+        #[inline(always)]
+        pub const fn CAPLENGTH(
+            self,
+        ) -> crate::common::Reg<XHCI_CAPLENGTH, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Structural parameters 1. Reset 0x02000140.
+        #[inline(always)]
+        pub const fn HCSPARAMS1(
+            self,
+        ) -> crate::common::Reg<XHCI_HCSPARAMS1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Structural parameters 2. Reset 0x140000F1.
+        #[inline(always)]
+        pub const fn HCSPARAMS2(
+            self,
+        ) -> crate::common::Reg<XHCI_HCSPARAMS2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Structural parameters 3. Reset 0x0006000A.
+        #[inline(always)]
+        pub const fn HCSPARAMS3(
+            self,
+        ) -> crate::common::Reg<XHCI_HCSPARAMS3, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Capability parameters 1. Reset 0x0118FFCD.
+        #[inline(always)]
+        pub const fn HCCPARAMS1(
+            self,
+        ) -> crate::common::Reg<XHCI_HCCPARAMS1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Position of the doorbell array. Reset 0x00002000.
+        #[inline(always)]
+        pub const fn DBOFF(self) -> crate::common::Reg<XHCI_DBOFF, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Position of the runtime registers. Reset 0x00001000.
+        #[inline(always)]
+        pub const fn RTSOFF(self) -> crate::common::Reg<XHCI_RTSOFF, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Capability parameters 2. Reset 0x000000FF.
+        #[inline(always)]
+        pub const fn HCCPARAMS2(
+            self,
+        ) -> crate::common::Reg<XHCI_HCCPARAMS2, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Command. Reset 0.
+        #[inline(always)]
+        pub const fn USBCMD(self) -> crate::common::Reg<XHCI_USBCMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Status. Reset 0x00000001.
+        #[inline(always)]
+        pub const fn USBSTS(self) -> crate::common::Reg<XHCI_USBSTS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Page size. Reset 0x00000001.
+        #[inline(always)]
+        pub const fn PAGESIZE(
+            self,
+        ) -> crate::common::Reg<XHCI_PAGESIZE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Device notification control. Reset 0.
+        #[inline(always)]
+        pub const fn DNCTRL(self) -> crate::common::Reg<XHCI_DNCTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Command ring control, low word. Reads return 0 except for CRR. Reset 0.
+        #[inline(always)]
+        pub const fn CRCR_LO(
+            self,
+        ) -> crate::common::Reg<XHCI_CRCR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Command ring control, high word: address bits 63:32 of the command ring dequeue pointer. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRCR_HI(
+            self,
+        ) -> crate::common::Reg<XHCI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Base of the table that points to the device contexts, low word. Reset 0.
+        #[inline(always)]
+        pub const fn DCBAAP_LO(
+            self,
+        ) -> crate::common::Reg<XHCI_DCBAAP_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Base of the table that points to the device contexts, high word, address bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn DCBAAP_HI(
+            self,
+        ) -> crate::common::Reg<XHCI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Configuration. Reset 0.
+        #[inline(always)]
+        pub const fn CONFIG(self) -> crate::common::Reg<XHCI_CONFIG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///USB 2 port status and control. Reset 0x000002A0.
+        #[inline(always)]
+        pub const fn PORT1SC(
+            self,
+        ) -> crate::common::Reg<XHCI_PORT1SC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0430usize) as _)
+            }
+        }
+        ///USB 2 port power management. Reset 0.
+        #[inline(always)]
+        pub const fn PORT1PMSC(
+            self,
+        ) -> crate::common::Reg<XHCI_PORT1PMSC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0434usize) as _)
+            }
+        }
+        ///USB 2 port hardware LPM control. Reset 0.
+        #[inline(always)]
+        pub const fn PORT1HLPMC(
+            self,
+        ) -> crate::common::Reg<XHCI_PORT1HLPMC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x043cusize) as _)
+            }
+        }
+        ///USB 3 port status and control. Reset 0x000002A0.
+        #[inline(always)]
+        pub const fn PORT2SC(
+            self,
+        ) -> crate::common::Reg<XHCI_PORT2SC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0440usize) as _)
+            }
+        }
+        ///USB 3 port power management. Reset 0.
+        #[inline(always)]
+        pub const fn PORT2PMSC(
+            self,
+        ) -> crate::common::Reg<XHCI_PORT2PMSC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0444usize) as _)
+            }
+        }
+        ///USB 3 port link info. Reset 0.
+        #[inline(always)]
+        pub const fn PORT2LI(
+            self,
+        ) -> crate::common::Reg<XHCI_PORT2LI, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0448usize) as _)
+            }
+        }
+        ///Legacy support capability. Reset 0x00000401.
+        #[inline(always)]
+        pub const fn USBLEGSUP(
+            self,
+        ) -> crate::common::Reg<XHCI_USBLEGSUP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0460usize) as _)
+            }
+        }
+        ///Legacy support control and status. Reset 0.
+        #[inline(always)]
+        pub const fn USBLEGCTLSTS(
+            self,
+        ) -> crate::common::Reg<XHCI_USBLEGCTLSTS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0464usize) as _)
+            }
+        }
+        ///USB 2 supported protocol, word 1. Reset 0x02000402.
+        #[inline(always)]
+        pub const fn U2SPC1(self) -> crate::common::Reg<XHCI_U2SPC1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0470usize) as _)
+            }
+        }
+        ///USB 2 supported protocol, word 2: the name string, ASCII "USB ". Reset 0x20425355.
+        #[inline(always)]
+        pub const fn U2SPC2(self) -> crate::common::Reg<XHCI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0474usize) as _)
+            }
+        }
+        ///USB 2 supported protocol, word 3. Reset 0x00180101.
+        #[inline(always)]
+        pub const fn U2SPC3(self) -> crate::common::Reg<XHCI_U2SPC3, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0478usize) as _)
+            }
+        }
+        ///USB 2 supported protocol, word 4. Reset 0.
+        #[inline(always)]
+        pub const fn U2SPC4(self) -> crate::common::Reg<XHCI_U2SPC4, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x047cusize) as _)
+            }
+        }
+        ///USB 3 supported protocol, word 1. Reset 0x03100802.
+        #[inline(always)]
+        pub const fn U3SPC1(self) -> crate::common::Reg<XHCI_U3SPC1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0480usize) as _)
+            }
+        }
+        ///USB 3 supported protocol, word 2: the name string, ASCII "USB ". Reset 0x20425355.
+        #[inline(always)]
+        pub const fn U3SPC2(self) -> crate::common::Reg<XHCI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0484usize) as _)
+            }
+        }
+        ///USB 3 supported protocol, word 3. Reset 0x20000102.
+        #[inline(always)]
+        pub const fn U3SPC3(self) -> crate::common::Reg<XHCI_U3SPC3, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0488usize) as _)
+            }
+        }
+        ///USB 3 supported protocol, word 4. Reset 0.
+        #[inline(always)]
+        pub const fn U3SPC4(self) -> crate::common::Reg<XHCI_U3SPC4, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x048cusize) as _)
+            }
+        }
+        ///USB 3 protocol speed ID 1. Reset 0x00050134.
+        #[inline(always)]
+        pub const fn U3PSI1(self) -> crate::common::Reg<XHCI_U3PSI1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0490usize) as _)
+            }
+        }
+        ///USB 3 protocol speed ID 2. Reset 0x000A4135.
+        #[inline(always)]
+        pub const fn U3PSI2(self) -> crate::common::Reg<XHCI_U3PSI2, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0494usize) as _)
+            }
+        }
+        ///Debug capability ID. Reset 0x000F000A.
+        #[inline(always)]
+        pub const fn DCID(self) -> crate::common::Reg<XHCI_DCID, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04a0usize) as _)
+            }
+        }
+        ///Debug capability doorbell. Reset 0.
+        #[inline(always)]
+        pub const fn DCDB(self) -> crate::common::Reg<XHCI_DCDB, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04a4usize) as _)
+            }
+        }
+        ///Debug capability event ring segment table size. Reset 0.
+        #[inline(always)]
+        pub const fn DCERSTSZ(
+            self,
+        ) -> crate::common::Reg<XHCI_DCERSTSZ, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04a8usize) as _)
+            }
+        }
+        ///Debug capability event ring segment table address, low word. Reset 0.
+        #[inline(always)]
+        pub const fn DCERSTBA_LO(
+            self,
+        ) -> crate::common::Reg<XHCI_DCERSTBA_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04b0usize) as _)
+            }
+        }
+        ///Debug capability event ring segment table address, high word, address bits 63:32. Undefined after reset.
+        #[inline(always)]
+        pub const fn DCERSTBA_HI(
+            self,
+        ) -> crate::common::Reg<XHCI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04b4usize) as _)
+            }
+        }
+        ///Debug capability event ring dequeue pointer, low word. Reset 0.
+        #[inline(always)]
+        pub const fn DCERDP_LO(
+            self,
+        ) -> crate::common::Reg<XHCI_DCERDP_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04b8usize) as _)
+            }
+        }
+        ///Debug capability event ring dequeue pointer, high word, address bits 63:32. Undefined after reset.
+        #[inline(always)]
+        pub const fn DCERDP_HI(
+            self,
+        ) -> crate::common::Reg<XHCI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04bcusize) as _)
+            }
+        }
+        ///Debug capability control. Reset 0x000F0000.
+        #[inline(always)]
+        pub const fn DCCTRL(self) -> crate::common::Reg<XHCI_DCCTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04c0usize) as _)
+            }
+        }
+        ///Debug capability status. Reset 0.
+        #[inline(always)]
+        pub const fn DCST(self) -> crate::common::Reg<XHCI_DCST, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04c4usize) as _)
+            }
+        }
+        ///Debug capability port status and control. Reset 0.
+        #[inline(always)]
+        pub const fn DCPORTSC(
+            self,
+        ) -> crate::common::Reg<XHCI_DCPORTSC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04c8usize) as _)
+            }
+        }
+        ///Debug capability context pointer, low word. Reset 0.
+        #[inline(always)]
+        pub const fn DCCP_LO(
+            self,
+        ) -> crate::common::Reg<XHCI_DCCP_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04d0usize) as _)
+            }
+        }
+        ///Debug capability context pointer, high word, address bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn DCCP_HI(
+            self,
+        ) -> crate::common::Reg<XHCI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04d4usize) as _)
+            }
+        }
+        ///Debug device descriptor info 1. Reset 0.
+        #[inline(always)]
+        pub const fn DCDDI1(self) -> crate::common::Reg<XHCI_DCDDI1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04d8usize) as _)
+            }
+        }
+        ///Debug device descriptor info 2. Reset 0.
+        #[inline(always)]
+        pub const fn DCDDI2(self) -> crate::common::Reg<XHCI_DCDDI2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04dcusize) as _)
+            }
+        }
+        ///Microframe index. Reset 0.
+        #[inline(always)]
+        pub const fn MFINDEX(
+            self,
+        ) -> crate::common::Reg<XHCI_MFINDEX, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1000usize) as _)
+            }
+        }
+        ///Interrupter 0 management. Reset 0.
+        #[inline(always)]
+        pub const fn IMAN(self) -> crate::common::Reg<XHCI_IMAN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1020usize) as _)
+            }
+        }
+        ///Interrupter 0 moderation. The interval resets to 0xFA0. Undefined after reset.
+        #[inline(always)]
+        pub const fn IMOD(self) -> crate::common::Reg<XHCI_IMOD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1024usize) as _)
+            }
+        }
+        ///Interrupter 0 event ring segment table size. Reset 0.
+        #[inline(always)]
+        pub const fn ERSTSZ(self) -> crate::common::Reg<XHCI_ERSTSZ, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1028usize) as _)
+            }
+        }
+        ///Interrupter 0 event ring segment table address, low word. Writing it restarts the event ring state machine. Reset 0.
+        #[inline(always)]
+        pub const fn ERSTBA_LO(
+            self,
+        ) -> crate::common::Reg<XHCI_ERSTBA_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1030usize) as _)
+            }
+        }
+        ///Interrupter 0 event ring segment table address, high word, address bits 63:32. Undefined after reset.
+        #[inline(always)]
+        pub const fn ERSTBA_HI(
+            self,
+        ) -> crate::common::Reg<XHCI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1034usize) as _)
+            }
+        }
+        ///Interrupter 0 event ring dequeue pointer, low word. Reset 0.
+        #[inline(always)]
+        pub const fn ERDP_LO(
+            self,
+        ) -> crate::common::Reg<XHCI_ERDP_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1038usize) as _)
+            }
+        }
+        ///Interrupter 0 event ring dequeue pointer, high word, address bits 63:32. Undefined after reset.
+        #[inline(always)]
+        pub const fn ERDP_HI(
+            self,
+        ) -> crate::common::Reg<XHCI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x103cusize) as _)
+            }
+        }
+        ///Doorbells. Index 0 is for the command ring, index n for device slot n. Reset 0.
+        #[inline(always)]
+        pub const fn DB(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<XHCI_DB, crate::common::RW> {
+            assert!(n < 65usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x2000usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Capability registers: size of the capability area and interface version.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_CAPLENGTH(pub u32);
+    impl XHCI_CAPLENGTH {
+        ///Bits \[7:0\] (read-only): Offset of the operational registers from the base.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPLENGTH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Offset of the operational registers from the base.
+        #[inline(always)]
+        pub const fn set_CAPLENGTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:16\] (read-only): Interface version, BCD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCIVERSION(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Interface version, BCD.
+        #[inline(always)]
+        pub const fn set_HCIVERSION(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_CAPLENGTH {
+        #[inline(always)]
+        fn default() -> XHCI_CAPLENGTH {
+            XHCI_CAPLENGTH(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_CAPLENGTH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_CAPLENGTH")
+                .field("CAPLENGTH", &self.CAPLENGTH())
+                .field("HCIVERSION", &self.HCIVERSION())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_CAPLENGTH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XHCI_CAPLENGTH {{ CAPLENGTH: {=u8:?}, HCIVERSION: {=u16:?} }}", self
+                .CAPLENGTH(), self.HCIVERSION()
+            )
+        }
+    }
+    ///Configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_CONFIG(pub u32);
+    impl XHCI_CONFIG {
+        ///Bits \[7:0\]: Number of device slots in use, 0 to MAX_SLOTS. Do not change it while the controller runs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_SLOTS_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Number of device slots in use, 0 to MAX_SLOTS. Do not change it while the controller runs.
+        #[inline(always)]
+        pub const fn set_MAX_SLOTS_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bit \[8\]: 1 = a port that enters U3 sets its link state change bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn U3E(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = a port that enters U3 sets its link state change bit.
+        #[inline(always)]
+        pub const fn set_U3E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = input control contexts carry a configuration value, interface and alternate setting.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CIE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = input control contexts carry a configuration value, interface and alternate setting.
+        #[inline(always)]
+        pub const fn set_CIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for XHCI_CONFIG {
+        #[inline(always)]
+        fn default() -> XHCI_CONFIG {
+            XHCI_CONFIG(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_CONFIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_CONFIG")
+                .field("MAX_SLOTS_EN", &self.MAX_SLOTS_EN())
+                .field("U3E", &self.U3E())
+                .field("CIE", &self.CIE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_CONFIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_CONFIG {{ MAX_SLOTS_EN: {=u8:?}, U3E: {=bool:?}, CIE: {=bool:?} }}",
+                self.MAX_SLOTS_EN(), self.U3E(), self.CIE()
+            )
+        }
+    }
+    ///Command ring control, low word. Reads return 0 except for CRR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_CRCR_LO(pub u32);
+    impl XHCI_CRCR_LO {
+        ///Bit \[0\] (write-only): Cycle state of the TRB that the pointer refers to. Ignored while CRR is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RCS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Cycle state of the TRB that the pointer refers to. Ignored while CRR is 1.
+        #[inline(always)]
+        pub const fn set_RCS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Write 1 to stop the ring after the running command. Ignored while CRR is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Write 1 to stop the ring after the running command. Ignored while CRR is 0.
+        #[inline(always)]
+        pub const fn set_CS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Write 1 to abort the running command and stop the ring. Ignored while CRR is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CA(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Write 1 to abort the running command and stop the ring. Ignored while CRR is 0.
+        #[inline(always)]
+        pub const fn set_CA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): 1 = the command ring is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): 1 = the command ring is running.
+        #[inline(always)]
+        pub const fn set_CRR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[31:6\] (write-only): Bits 31:6 of the address of the command ring dequeue pointer. Ignored while CRR is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_RING_PTR_LO(&self) -> u32 {
+            let val = (self.0 >> 6usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:6\] (write-only): Bits 31:6 of the address of the command ring dequeue pointer. Ignored while CRR is 1.
+        #[inline(always)]
+        pub const fn set_CMD_RING_PTR_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 6usize))
+                | (((val as u32) & 0x03ff_ffff) << 6usize);
+        }
+    }
+    impl Default for XHCI_CRCR_LO {
+        #[inline(always)]
+        fn default() -> XHCI_CRCR_LO {
+            XHCI_CRCR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_CRCR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_CRCR_LO")
+                .field("RCS", &self.RCS())
+                .field("CS", &self.CS())
+                .field("CA", &self.CA())
+                .field("CRR", &self.CRR())
+                .field("CMD_RING_PTR_LO", &self.CMD_RING_PTR_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_CRCR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_CRCR_LO {{ RCS: {=bool:?}, CS: {=bool:?}, CA: {=bool:?}, CRR: {=bool:?}, CMD_RING_PTR_LO: {=u32:?} }}",
+                self.RCS(), self.CS(), self.CA(), self.CRR(), self.CMD_RING_PTR_LO()
+            )
+        }
+    }
+    ///Doorbells. Index 0 is for the command ring, index n for device slot n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DB(pub u32);
+    impl XHCI_DB {
+        ///Bits \[7:0\]: Doorbell 0: 0 = command ring. Other doorbells: 1 = control endpoint 0, then 2 and 3 = endpoint 1 OUT and IN, up to 30 and 31 = endpoint 15 OUT and IN. Reads 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Doorbell 0: 0 = command ring. Other doorbells: 1 = control endpoint 0, then 2 and 3 = endpoint 1 OUT and IN, up to 30 and 31 = endpoint 15 OUT and IN. Reads 0.
+        #[inline(always)]
+        pub const fn set_TARGET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:16\]: Stream of the endpoint to ring, only for device slot doorbells. Reads 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STREAM_ID(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Stream of the endpoint to ring, only for device slot doorbells. Reads 0.
+        #[inline(always)]
+        pub const fn set_STREAM_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_DB {
+        #[inline(always)]
+        fn default() -> XHCI_DB {
+            XHCI_DB(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DB {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DB")
+                .field("TARGET", &self.TARGET())
+                .field("STREAM_ID", &self.STREAM_ID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DB {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XHCI_DB {{ TARGET: {=u8:?}, STREAM_ID: {=u16:?} }}", self.TARGET(),
+                self.STREAM_ID()
+            )
+        }
+    }
+    ///Position of the doorbell array.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DBOFF(pub u32);
+    impl XHCI_DBOFF {
+        ///Bits \[31:2\] (read-only): Doorbell array offset from the base, in bytes, bits 31:2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\] (read-only): Doorbell array offset from the base, in bytes, bits 31:2.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for XHCI_DBOFF {
+        #[inline(always)]
+        fn default() -> XHCI_DBOFF {
+            XHCI_DBOFF(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DBOFF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DBOFF").field("OFFSET", &self.OFFSET()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DBOFF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_DBOFF {{ OFFSET: {=u32:?} }}", self.OFFSET())
+        }
+    }
+    ///Base of the table that points to the device contexts, low word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCBAAP_LO(pub u32);
+    impl XHCI_DCBAAP_LO {
+        ///Bits \[31:6\]: Address bits 31:6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR_LO(&self) -> u32 {
+            let val = (self.0 >> 6usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:6\]: Address bits 31:6.
+        #[inline(always)]
+        pub const fn set_PTR_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 6usize))
+                | (((val as u32) & 0x03ff_ffff) << 6usize);
+        }
+    }
+    impl Default for XHCI_DCBAAP_LO {
+        #[inline(always)]
+        fn default() -> XHCI_DCBAAP_LO {
+            XHCI_DCBAAP_LO(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCBAAP_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCBAAP_LO").field("PTR_LO", &self.PTR_LO()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCBAAP_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_DCBAAP_LO {{ PTR_LO: {=u32:?} }}", self.PTR_LO())
+        }
+    }
+    ///Debug capability context pointer, low word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCCP_LO(pub u32);
+    impl XHCI_DCCP_LO {
+        ///Bits \[31:4\]: Address bits 31:4. Set it before enabling the debug capability.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR_LO(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Address bits 31:4. Set it before enabling the debug capability.
+        #[inline(always)]
+        pub const fn set_PTR_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for XHCI_DCCP_LO {
+        #[inline(always)]
+        fn default() -> XHCI_DCCP_LO {
+            XHCI_DCCP_LO(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCCP_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCCP_LO").field("PTR_LO", &self.PTR_LO()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCCP_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_DCCP_LO {{ PTR_LO: {=u32:?} }}", self.PTR_LO())
+        }
+    }
+    ///Debug capability control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCCTRL(pub u32);
+    impl XHCI_DCCTRL {
+        ///Bit \[0\] (read-only): 1 = the debug device is configured and bulk transfers are accepted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = the debug device is configured and bulk transfers are accepted.
+        #[inline(always)]
+        pub const fn set_DCR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Allow port status change events for link state changes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LSE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Allow port status change events for link state changes.
+        #[inline(always)]
+        pub const fn set_LSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Halt the OUT transfer ring. The controller clears it on a clear halt request. Only while DCR is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Halt the OUT transfer ring. The controller clears it on a clear halt request. Only while DCR is 1.
+        #[inline(always)]
+        pub const fn set_HOT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Halt the IN transfer ring. The controller clears it on a clear halt request. Only while DCR is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HIT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Halt the IN transfer ring. The controller clears it on a clear halt request. Only while DCR is 1.
+        #[inline(always)]
+        pub const fn set_HIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): DCR went from 1 to 0. DCDB stays off until it is cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRC(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): DCR went from 1 to 0. DCDB stays off until it is cleared.
+        #[inline(always)]
+        pub const fn set_DRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[23:16\] (read-only): Largest burst of the bulk endpoints.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_BURST(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Largest burst of the bulk endpoints.
+        #[inline(always)]
+        pub const fn set_MAX_BURST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[30:24\] (read-only): USB address given to the debug device, valid while DCR is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV_ADDR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\] (read-only): USB address given to the debug device, valid while DCR is 1.
+        #[inline(always)]
+        pub const fn set_DEV_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+        ///Bit \[31\]: Enable the debug capability. Clearing it frees the root hub port and ends all transfers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable the debug capability. Clearing it frees the root hub port and ends all transfers.
+        #[inline(always)]
+        pub const fn set_DCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for XHCI_DCCTRL {
+        #[inline(always)]
+        fn default() -> XHCI_DCCTRL {
+            XHCI_DCCTRL(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCCTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCCTRL")
+                .field("DCR", &self.DCR())
+                .field("LSE", &self.LSE())
+                .field("HOT", &self.HOT())
+                .field("HIT", &self.HIT())
+                .field("DRC", &self.DRC())
+                .field("MAX_BURST", &self.MAX_BURST())
+                .field("DEV_ADDR", &self.DEV_ADDR())
+                .field("DCE", &self.DCE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCCTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_DCCTRL {{ DCR: {=bool:?}, LSE: {=bool:?}, HOT: {=bool:?}, HIT: {=bool:?}, DRC: {=bool:?}, MAX_BURST: {=u8:?}, DEV_ADDR: {=u8:?}, DCE: {=bool:?} }}",
+                self.DCR(), self.LSE(), self.HOT(), self.HIT(), self.DRC(), self
+                .MAX_BURST(), self.DEV_ADDR(), self.DCE()
+            )
+        }
+    }
+    ///Debug capability doorbell.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCDB(pub u32);
+    impl XHCI_DCDB {
+        ///Bits \[15:8\] (write-only): Doorbell target. Disabled while DCCTRL.DRC is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DB_TARGET(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write-only): Doorbell target. Disabled while DCCTRL.DRC is 1.
+        #[inline(always)]
+        pub const fn set_DB_TARGET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for XHCI_DCDB {
+        #[inline(always)]
+        fn default() -> XHCI_DCDB {
+            XHCI_DCDB(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCDB {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCDB").field("DB_TARGET", &self.DB_TARGET()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCDB {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_DCDB {{ DB_TARGET: {=u8:?} }}", self.DB_TARGET())
+        }
+    }
+    ///Debug device descriptor info 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCDDI1(pub u32);
+    impl XHCI_DCDDI1 {
+        ///Bits \[7:0\]: Protocol shown in the interface descriptor: 0 = defined by the vendor, 1 = GNU debug protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROTOCOL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Protocol shown in the interface descriptor: 0 = defined by the vendor, 1 = GNU debug protocol.
+        #[inline(always)]
+        pub const fn set_PROTOCOL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:16\]: Vendor ID shown in the device descriptor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VENDOR_ID(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Vendor ID shown in the device descriptor.
+        #[inline(always)]
+        pub const fn set_VENDOR_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_DCDDI1 {
+        #[inline(always)]
+        fn default() -> XHCI_DCDDI1 {
+            XHCI_DCDDI1(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCDDI1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCDDI1")
+                .field("PROTOCOL", &self.PROTOCOL())
+                .field("VENDOR_ID", &self.VENDOR_ID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCDDI1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XHCI_DCDDI1 {{ PROTOCOL: {=u8:?}, VENDOR_ID: {=u16:?} }}", self
+                .PROTOCOL(), self.VENDOR_ID()
+            )
+        }
+    }
+    ///Debug device descriptor info 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCDDI2(pub u32);
+    impl XHCI_DCDDI2 {
+        ///Bits \[15:0\]: Product ID shown in the device descriptor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRODUCT_ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Product ID shown in the device descriptor.
+        #[inline(always)]
+        pub const fn set_PRODUCT_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Device revision shown in the device descriptor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEVICE_REV(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Device revision shown in the device descriptor.
+        #[inline(always)]
+        pub const fn set_DEVICE_REV(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_DCDDI2 {
+        #[inline(always)]
+        fn default() -> XHCI_DCDDI2 {
+            XHCI_DCDDI2(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCDDI2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCDDI2")
+                .field("PRODUCT_ID", &self.PRODUCT_ID())
+                .field("DEVICE_REV", &self.DEVICE_REV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCDDI2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XHCI_DCDDI2 {{ PRODUCT_ID: {=u16:?}, DEVICE_REV: {=u16:?} }}", self
+                .PRODUCT_ID(), self.DEVICE_REV()
+            )
+        }
+    }
+    ///Debug capability event ring dequeue pointer, low word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCERDP_LO(pub u32);
+    impl XHCI_DCERDP_LO {
+        ///Bits \[2:0\]: Index of the segment table entry that holds the dequeue pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Index of the segment table entry that holds the dequeue pointer.
+        #[inline(always)]
+        pub const fn set_DESI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:4\]: Address bits 31:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR_LO(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Address bits 31:4.
+        #[inline(always)]
+        pub const fn set_PTR_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for XHCI_DCERDP_LO {
+        #[inline(always)]
+        fn default() -> XHCI_DCERDP_LO {
+            XHCI_DCERDP_LO(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCERDP_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCERDP_LO")
+                .field("DESI", &self.DESI())
+                .field("PTR_LO", &self.PTR_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCERDP_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XHCI_DCERDP_LO {{ DESI: {=u8:?}, PTR_LO: {=u32:?} }}", self.DESI(),
+                self.PTR_LO()
+            )
+        }
+    }
+    ///Debug capability event ring segment table address, low word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCERSTBA_LO(pub u32);
+    impl XHCI_DCERSTBA_LO {
+        ///Bits \[31:4\]: Address bits 31:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_LO(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Address bits 31:4.
+        #[inline(always)]
+        pub const fn set_ADDR_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for XHCI_DCERSTBA_LO {
+        #[inline(always)]
+        fn default() -> XHCI_DCERSTBA_LO {
+            XHCI_DCERSTBA_LO(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCERSTBA_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCERSTBA_LO").field("ADDR_LO", &self.ADDR_LO()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCERSTBA_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_DCERSTBA_LO {{ ADDR_LO: {=u32:?} }}", self.ADDR_LO())
+        }
+    }
+    ///Debug capability event ring segment table size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCERSTSZ(pub u32);
+    impl XHCI_DCERSTSZ {
+        ///Bits \[15:0\]: Number of valid segment table entries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Number of valid segment table entries.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for XHCI_DCERSTSZ {
+        #[inline(always)]
+        fn default() -> XHCI_DCERSTSZ {
+            XHCI_DCERSTSZ(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCERSTSZ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCERSTSZ").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCERSTSZ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_DCERSTSZ {{ SIZE: {=u16:?} }}", self.SIZE())
+        }
+    }
+    ///Debug capability ID.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCID(pub u32);
+    impl XHCI_DCID {
+        ///Bits \[7:0\] (read-only): Capability ID, 10 = debug capability.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Capability ID, 10 = debug capability.
+        #[inline(always)]
+        pub const fn set_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Offset of the next capability.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NEXT_CAP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Offset of the next capability.
+        #[inline(always)]
+        pub const fn set_NEXT_CAP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[20:16\] (read-only): Largest event ring segment table size of the debug capability, as a power of two.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCERST_MAX(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[20:16\] (read-only): Largest event ring segment table size of the debug capability, as a power of two.
+        #[inline(always)]
+        pub const fn set_DCERST_MAX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 16usize)) | (((val as u32) & 0x1f) << 16usize);
+        }
+    }
+    impl Default for XHCI_DCID {
+        #[inline(always)]
+        fn default() -> XHCI_DCID {
+            XHCI_DCID(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCID")
+                .field("ID", &self.ID())
+                .field("NEXT_CAP", &self.NEXT_CAP())
+                .field("DCERST_MAX", &self.DCERST_MAX())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XHCI_DCID {{ ID: {=u8:?}, NEXT_CAP: {=u8:?}, DCERST_MAX: {=u8:?} }}",
+                self.ID(), self.NEXT_CAP(), self.DCERST_MAX()
+            )
+        }
+    }
+    ///Debug capability port status and control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCPORTSC(pub u32);
+    impl XHCI_DCPORTSC {
+        ///Bit \[0\] (read-only): 1 = a debug host is connected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CCS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = a debug host is connected.
+        #[inline(always)]
+        pub const fn set_CCS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = the port is enabled. Software can use it to disable the port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PED(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = the port is enabled. Software can use it to disable the port.
+        #[inline(always)]
+        pub const fn set_PED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\] (read-only): 1 = the port is in reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): 1 = the port is in reset.
+        #[inline(always)]
+        pub const fn set_PR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[8:5\] (read-only): Link state: 0 = U0, 1 = U1, 2 = U2, 3 = U3, 4 = disabled, 5 = RxDetect, 6 = inactive, 7 = polling, 8 = recovery, 9 = hot reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLS(&self) -> u8 {
+            let val = (self.0 >> 5usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[8:5\] (read-only): Link state: 0 = U0, 1 = U1, 2 = U2, 3 = U3, 4 = disabled, 5 = RxDetect, 6 = inactive, 7 = polling, 8 = recovery, 9 = hot reset.
+        #[inline(always)]
+        pub const fn set_PLS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 5usize)) | (((val as u32) & 0x0f) << 5usize);
+        }
+        ///Bits \[13:10\] (read-only): Protocol speed ID of the port, 0 = undefined. The debug capability has no low, full or high speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[13:10\] (read-only): Protocol speed ID of the port, 0 = undefined. The debug capability has no low, full or high speed.
+        #[inline(always)]
+        pub const fn set_SPEED(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 10usize)) | (((val as u32) & 0x0f) << 10usize);
+        }
+        ///Bit \[17\] (write 1 to clear): Connect status changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CSC(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): Connect status changed.
+        #[inline(always)]
+        pub const fn set_CSC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[21\] (write 1 to clear): Port reset finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRC(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (write 1 to clear): Port reset finished.
+        #[inline(always)]
+        pub const fn set_PRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (write 1 to clear): Link state change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLC(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (write 1 to clear): Link state change.
+        #[inline(always)]
+        pub const fn set_PLC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (write 1 to clear): Configuring the link partner failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CEC(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (write 1 to clear): Configuring the link partner failed.
+        #[inline(always)]
+        pub const fn set_CEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for XHCI_DCPORTSC {
+        #[inline(always)]
+        fn default() -> XHCI_DCPORTSC {
+            XHCI_DCPORTSC(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCPORTSC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCPORTSC")
+                .field("CCS", &self.CCS())
+                .field("PED", &self.PED())
+                .field("PR", &self.PR())
+                .field("PLS", &self.PLS())
+                .field("SPEED", &self.SPEED())
+                .field("CSC", &self.CSC())
+                .field("PRC", &self.PRC())
+                .field("PLC", &self.PLC())
+                .field("CEC", &self.CEC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCPORTSC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_DCPORTSC {{ CCS: {=bool:?}, PED: {=bool:?}, PR: {=bool:?}, PLS: {=u8:?}, SPEED: {=u8:?}, CSC: {=bool:?}, PRC: {=bool:?}, PLC: {=bool:?}, CEC: {=bool:?} }}",
+                self.CCS(), self.PED(), self.PR(), self.PLS(), self.SPEED(), self.CSC(),
+                self.PRC(), self.PLC(), self.CEC()
+            )
+        }
+    }
+    ///Debug capability status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DCST(pub u32);
+    impl XHCI_DCST {
+        ///Bit \[0\] (read-only): 1 = the debug event ring is not empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = the debug event ring is not empty.
+        #[inline(always)]
+        pub const fn set_ER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 1 = a bus reset also resets the debug capability.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SBR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 1 = a bus reset also resets the debug capability.
+        #[inline(always)]
+        pub const fn set_SBR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[31:24\] (read-only): Root hub port number that the debug capability is attached to, 0 = none.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBUG_PORT(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Root hub port number that the debug capability is attached to, 0 = none.
+        #[inline(always)]
+        pub const fn set_DEBUG_PORT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for XHCI_DCST {
+        #[inline(always)]
+        fn default() -> XHCI_DCST {
+            XHCI_DCST(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DCST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DCST")
+                .field("ER", &self.ER())
+                .field("SBR", &self.SBR())
+                .field("DEBUG_PORT", &self.DEBUG_PORT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DCST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XHCI_DCST {{ ER: {=bool:?}, SBR: {=bool:?}, DEBUG_PORT: {=u8:?} }}",
+                self.ER(), self.SBR(), self.DEBUG_PORT()
+            )
+        }
+    }
+    ///Device notification control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_DNCTRL(pub u32);
+    impl XHCI_DNCTRL {
+        ///Bits \[15:0\]: Bit n enables an event for a received device notification of type n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NOTIFY_EN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n enables an event for a received device notification of type n.
+        #[inline(always)]
+        pub const fn set_NOTIFY_EN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for XHCI_DNCTRL {
+        #[inline(always)]
+        fn default() -> XHCI_DNCTRL {
+            XHCI_DNCTRL(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_DNCTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_DNCTRL").field("NOTIFY_EN", &self.NOTIFY_EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_DNCTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_DNCTRL {{ NOTIFY_EN: {=u16:?} }}", self.NOTIFY_EN())
+        }
+    }
+    ///Interrupter 0 event ring dequeue pointer, low word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_ERDP_LO(pub u32);
+    impl XHCI_ERDP_LO {
+        ///Bits \[2:0\]: Index of the segment table entry that holds the dequeue pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Index of the segment table entry that holds the dequeue pointer.
+        #[inline(always)]
+        pub const fn set_DESI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bit \[3\]: Event handler busy. Set when IP is set, software clears it by writing the dequeue pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EHB(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Event handler busy. Set when IP is set, software clears it by writing the dequeue pointer.
+        #[inline(always)]
+        pub const fn set_EHB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[31:4\]: Address bits 31:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR_LO(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Address bits 31:4.
+        #[inline(always)]
+        pub const fn set_PTR_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for XHCI_ERDP_LO {
+        #[inline(always)]
+        fn default() -> XHCI_ERDP_LO {
+            XHCI_ERDP_LO(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_ERDP_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_ERDP_LO")
+                .field("DESI", &self.DESI())
+                .field("EHB", &self.EHB())
+                .field("PTR_LO", &self.PTR_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_ERDP_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XHCI_ERDP_LO {{ DESI: {=u8:?}, EHB: {=bool:?}, PTR_LO: {=u32:?} }}",
+                self.DESI(), self.EHB(), self.PTR_LO()
+            )
+        }
+    }
+    ///Interrupter 0 event ring segment table address, low word. Writing it restarts the event ring state machine.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_ERSTBA_LO(pub u32);
+    impl XHCI_ERSTBA_LO {
+        ///Bits \[31:6\]: Address bits 31:6. Do not change it while HCHALTED is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_LO(&self) -> u32 {
+            let val = (self.0 >> 6usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:6\]: Address bits 31:6. Do not change it while HCHALTED is 0.
+        #[inline(always)]
+        pub const fn set_ADDR_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 6usize))
+                | (((val as u32) & 0x03ff_ffff) << 6usize);
+        }
+    }
+    impl Default for XHCI_ERSTBA_LO {
+        #[inline(always)]
+        fn default() -> XHCI_ERSTBA_LO {
+            XHCI_ERSTBA_LO(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_ERSTBA_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_ERSTBA_LO").field("ADDR_LO", &self.ADDR_LO()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_ERSTBA_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_ERSTBA_LO {{ ADDR_LO: {=u32:?} }}", self.ADDR_LO())
+        }
+    }
+    ///Interrupter 0 event ring segment table size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_ERSTSZ(pub u32);
+    impl XHCI_ERSTSZ {
+        ///Bits \[15:0\]: Number of valid segment table entries, at most ERST_MAX. Do not write 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Number of valid segment table entries, at most ERST_MAX. Do not write 0.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for XHCI_ERSTSZ {
+        #[inline(always)]
+        fn default() -> XHCI_ERSTSZ {
+            XHCI_ERSTSZ(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_ERSTSZ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_ERSTSZ").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_ERSTSZ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_ERSTSZ {{ SIZE: {=u16:?} }}", self.SIZE())
+        }
+    }
+    ///Capability parameters 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_HCCPARAMS1(pub u32);
+    impl XHCI_HCCPARAMS1 {
+        ///Bit \[0\] (read-only): 0 = 32-bit memory pointers, 1 = 64-bit memory pointers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AC64(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 0 = 32-bit memory pointers, 1 = 64-bit memory pointers.
+        #[inline(always)]
+        pub const fn set_AC64(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Bandwidth negotiation is implemented.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BNC(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Bandwidth negotiation is implemented.
+        #[inline(always)]
+        pub const fn set_BNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Context size: 0 = 32 bytes, 1 = 64 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CSZ(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Context size: 0 = 32 bytes, 1 = 64 bytes.
+        #[inline(always)]
+        pub const fn set_CSZ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Ports have power switches.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PPC(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Ports have power switches.
+        #[inline(always)]
+        pub const fn set_PPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Port indicator control is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIND(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Port indicator control is supported.
+        #[inline(always)]
+        pub const fn set_PIND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Light host controller reset is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LHRC(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Light host controller reset is supported.
+        #[inline(always)]
+        pub const fn set_LHRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Latency tolerance messaging is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LTC(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Latency tolerance messaging is supported.
+        #[inline(always)]
+        pub const fn set_LTC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): 1 = secondary stream IDs are not supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NSS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): 1 = secondary stream IDs are not supported.
+        #[inline(always)]
+        pub const fn set_NSS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): 1 = all event data TRBs are parsed after a short packet, 0 = only the first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): 1 = all event data TRBs are parsed after a short packet, 0 = only the first.
+        #[inline(always)]
+        pub const fn set_PAE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): The Stopped - Short Packet completion code can be generated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPC(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): The Stopped - Short Packet completion code can be generated.
+        #[inline(always)]
+        pub const fn set_SPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Stream contexts have a Stopped EDTLA field.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEC(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Stream contexts have a Stopped EDTLA field.
+        #[inline(always)]
+        pub const fn set_SEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Matching of the frame ID of consecutive isochronous TDs is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CFC(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Matching of the frame ID of consecutive isochronous TDs is supported.
+        #[inline(always)]
+        pub const fn set_CFC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[15:12\] (read-only): Largest primary stream array: 2 to the power of this value plus 1 entries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_PSA_SIZE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Largest primary stream array: 2 to the power of this value plus 1 entries.
+        #[inline(always)]
+        pub const fn set_MAX_PSA_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[31:16\] (read-only): Offset of the first extended capability from the base, in 32-bit words.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XECP(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Offset of the first extended capability from the base, in 32-bit words.
+        #[inline(always)]
+        pub const fn set_XECP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_HCCPARAMS1 {
+        #[inline(always)]
+        fn default() -> XHCI_HCCPARAMS1 {
+            XHCI_HCCPARAMS1(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_HCCPARAMS1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_HCCPARAMS1")
+                .field("AC64", &self.AC64())
+                .field("BNC", &self.BNC())
+                .field("CSZ", &self.CSZ())
+                .field("PPC", &self.PPC())
+                .field("PIND", &self.PIND())
+                .field("LHRC", &self.LHRC())
+                .field("LTC", &self.LTC())
+                .field("NSS", &self.NSS())
+                .field("PAE", &self.PAE())
+                .field("SPC", &self.SPC())
+                .field("SEC", &self.SEC())
+                .field("CFC", &self.CFC())
+                .field("MAX_PSA_SIZE", &self.MAX_PSA_SIZE())
+                .field("XECP", &self.XECP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_HCCPARAMS1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_HCCPARAMS1 {{ AC64: {=bool:?}, BNC: {=bool:?}, CSZ: {=bool:?}, PPC: {=bool:?}, PIND: {=bool:?}, LHRC: {=bool:?}, LTC: {=bool:?}, NSS: {=bool:?}, PAE: {=bool:?}, SPC: {=bool:?}, SEC: {=bool:?}, CFC: {=bool:?}, MAX_PSA_SIZE: {=u8:?}, XECP: {=u16:?} }}",
+                self.AC64(), self.BNC(), self.CSZ(), self.PPC(), self.PIND(), self
+                .LHRC(), self.LTC(), self.NSS(), self.PAE(), self.SPC(), self.SEC(), self
+                .CFC(), self.MAX_PSA_SIZE(), self.XECP()
+            )
+        }
+    }
+    ///Capability parameters 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_HCCPARAMS2(pub u32);
+    impl XHCI_HCCPARAMS2 {
+        ///Bit \[0\] (read-only): Port suspend complete notification is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn U3C(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Port suspend complete notification is supported.
+        #[inline(always)]
+        pub const fn set_U3C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): A Configure Endpoint command can fail with Max Exit Latency Too Large.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMC(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): A Configure Endpoint command can fail with Max Exit Latency Too Large.
+        #[inline(always)]
+        pub const fn set_CMC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): The save state operation also saves cached context information.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FSC(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): The save state operation also saves cached context information.
+        #[inline(always)]
+        pub const fn set_FSC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Software has to enable the transition of USB 3 ports to the compliance state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTC(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Software has to enable the transition of USB 3 ports to the compliance state.
+        #[inline(always)]
+        pub const fn set_CTC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): ESIT payloads above 48 KB are supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEC(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): ESIT payloads above 48 KB are supported.
+        #[inline(always)]
+        pub const fn set_LEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Extended configuration information in the input control context is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CIC(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Extended configuration information in the input control context is supported.
+        #[inline(always)]
+        pub const fn set_CIC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Burst counts above 65535 bytes in isochronous TRBs are supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ETC(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Burst counts above 65535 bytes in isochronous TRBs are supported.
+        #[inline(always)]
+        pub const fn set_ETC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): The TBC/TRBSts field of isochronous TRBs carries the TRB status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ETC_TSC(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): The TBC/TRBSts field of isochronous TRBs carries the TRB status.
+        #[inline(always)]
+        pub const fn set_ETC_TSC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): The Get and Set Extended Property commands are supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GSC(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): The Get and Set Extended Property commands are supported.
+        #[inline(always)]
+        pub const fn set_GSC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Virtualization based trusted I/O is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VTC(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Virtualization based trusted I/O is supported.
+        #[inline(always)]
+        pub const fn set_VTC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for XHCI_HCCPARAMS2 {
+        #[inline(always)]
+        fn default() -> XHCI_HCCPARAMS2 {
+            XHCI_HCCPARAMS2(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_HCCPARAMS2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_HCCPARAMS2")
+                .field("U3C", &self.U3C())
+                .field("CMC", &self.CMC())
+                .field("FSC", &self.FSC())
+                .field("CTC", &self.CTC())
+                .field("LEC", &self.LEC())
+                .field("CIC", &self.CIC())
+                .field("ETC", &self.ETC())
+                .field("ETC_TSC", &self.ETC_TSC())
+                .field("GSC", &self.GSC())
+                .field("VTC", &self.VTC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_HCCPARAMS2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_HCCPARAMS2 {{ U3C: {=bool:?}, CMC: {=bool:?}, FSC: {=bool:?}, CTC: {=bool:?}, LEC: {=bool:?}, CIC: {=bool:?}, ETC: {=bool:?}, ETC_TSC: {=bool:?}, GSC: {=bool:?}, VTC: {=bool:?} }}",
+                self.U3C(), self.CMC(), self.FSC(), self.CTC(), self.LEC(), self.CIC(),
+                self.ETC(), self.ETC_TSC(), self.GSC(), self.VTC()
+            )
+        }
+    }
+    ///Structural parameters 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_HCSPARAMS1(pub u32);
+    impl XHCI_HCSPARAMS1 {
+        ///Bits \[7:0\] (read-only): Number of device slots.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_SLOTS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Number of device slots.
+        #[inline(always)]
+        pub const fn set_MAX_SLOTS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[18:8\] (read-only): Number of interrupters.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_INTRS(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[18:8\] (read-only): Number of interrupters.
+        #[inline(always)]
+        pub const fn set_MAX_INTRS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 8usize))
+                | (((val as u32) & 0x07ff) << 8usize);
+        }
+        ///Bits \[31:24\] (read-only): Number of root hub ports.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_PORTS(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Number of root hub ports.
+        #[inline(always)]
+        pub const fn set_MAX_PORTS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for XHCI_HCSPARAMS1 {
+        #[inline(always)]
+        fn default() -> XHCI_HCSPARAMS1 {
+            XHCI_HCSPARAMS1(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_HCSPARAMS1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_HCSPARAMS1")
+                .field("MAX_SLOTS", &self.MAX_SLOTS())
+                .field("MAX_INTRS", &self.MAX_INTRS())
+                .field("MAX_PORTS", &self.MAX_PORTS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_HCSPARAMS1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_HCSPARAMS1 {{ MAX_SLOTS: {=u8:?}, MAX_INTRS: {=u16:?}, MAX_PORTS: {=u8:?} }}",
+                self.MAX_SLOTS(), self.MAX_INTRS(), self.MAX_PORTS()
+            )
+        }
+    }
+    ///Structural parameters 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_HCSPARAMS2(pub u32);
+    impl XHCI_HCSPARAMS2 {
+        ///Bits \[3:0\] (read-only): Isochronous scheduling threshold: how far ahead of the controller, in frames or microframes, software has to queue TRBs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IST(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Isochronous scheduling threshold: how far ahead of the controller, in frames or microframes, software has to queue TRBs.
+        #[inline(always)]
+        pub const fn set_IST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): Largest event ring segment table size, as a power of two.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERST_MAX(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): Largest event ring segment table size, as a power of two.
+        #[inline(always)]
+        pub const fn set_ERST_MAX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[25:21\] (read-only): Scratchpad buffers software must reserve, number bits 9:5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_SCRATCHPAD_HI(&self) -> u8 {
+            let val = (self.0 >> 21usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[25:21\] (read-only): Scratchpad buffers software must reserve, number bits 9:5.
+        #[inline(always)]
+        pub const fn set_MAX_SCRATCHPAD_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 21usize)) | (((val as u32) & 0x1f) << 21usize);
+        }
+        ///Bit \[26\]: 1 = the scratchpad memory must stay intact across power events.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPR(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = the scratchpad memory must stay intact across power events.
+        #[inline(always)]
+        pub const fn set_SPR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bits \[31:27\] (read-only): Scratchpad buffers software must reserve, number bits 4:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_SCRATCHPAD_LO(&self) -> u8 {
+            let val = (self.0 >> 27usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[31:27\] (read-only): Scratchpad buffers software must reserve, number bits 4:0.
+        #[inline(always)]
+        pub const fn set_MAX_SCRATCHPAD_LO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 27usize)) | (((val as u32) & 0x1f) << 27usize);
+        }
+    }
+    impl Default for XHCI_HCSPARAMS2 {
+        #[inline(always)]
+        fn default() -> XHCI_HCSPARAMS2 {
+            XHCI_HCSPARAMS2(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_HCSPARAMS2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_HCSPARAMS2")
+                .field("IST", &self.IST())
+                .field("ERST_MAX", &self.ERST_MAX())
+                .field("MAX_SCRATCHPAD_HI", &self.MAX_SCRATCHPAD_HI())
+                .field("SPR", &self.SPR())
+                .field("MAX_SCRATCHPAD_LO", &self.MAX_SCRATCHPAD_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_HCSPARAMS2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_HCSPARAMS2 {{ IST: {=u8:?}, ERST_MAX: {=u8:?}, MAX_SCRATCHPAD_HI: {=u8:?}, SPR: {=bool:?}, MAX_SCRATCHPAD_LO: {=u8:?} }}",
+                self.IST(), self.ERST_MAX(), self.MAX_SCRATCHPAD_HI(), self.SPR(), self
+                .MAX_SCRATCHPAD_LO()
+            )
+        }
+    }
+    ///Structural parameters 3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_HCSPARAMS3(pub u32);
+    impl XHCI_HCSPARAMS3 {
+        ///Bits \[7:0\] (read-only): Worst case time to go from U1 to U0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn U1_EXIT_LATENCY(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Worst case time to go from U1 to U0.
+        #[inline(always)]
+        pub const fn set_U1_EXIT_LATENCY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:16\] (read-only): Worst case time to go from U2 to U0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn U2_EXIT_LATENCY(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Worst case time to go from U2 to U0.
+        #[inline(always)]
+        pub const fn set_U2_EXIT_LATENCY(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_HCSPARAMS3 {
+        #[inline(always)]
+        fn default() -> XHCI_HCSPARAMS3 {
+            XHCI_HCSPARAMS3(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_HCSPARAMS3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_HCSPARAMS3")
+                .field("U1_EXIT_LATENCY", &self.U1_EXIT_LATENCY())
+                .field("U2_EXIT_LATENCY", &self.U2_EXIT_LATENCY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_HCSPARAMS3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_HCSPARAMS3 {{ U1_EXIT_LATENCY: {=u8:?}, U2_EXIT_LATENCY: {=u16:?} }}",
+                self.U1_EXIT_LATENCY(), self.U2_EXIT_LATENCY()
+            )
+        }
+    }
+    ///Interrupter 0 management.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_IMAN(pub u32);
+    impl XHCI_IMAN {
+        ///Bit \[0\] (write 1 to clear): An interrupt is pending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): An interrupt is pending.
+        #[inline(always)]
+        pub const fn set_IP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Allow this interrupter to raise interrupts.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Allow this interrupter to raise interrupts.
+        #[inline(always)]
+        pub const fn set_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for XHCI_IMAN {
+        #[inline(always)]
+        fn default() -> XHCI_IMAN {
+            XHCI_IMAN(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_IMAN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_IMAN")
+                .field("IP", &self.IP())
+                .field("IE", &self.IE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_IMAN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XHCI_IMAN {{ IP: {=bool:?}, IE: {=bool:?} }}", self.IP(), self.IE()
+            )
+        }
+    }
+    ///Interrupter 0 moderation. The interval resets to 0xFA0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_IMOD(pub u32);
+    impl XHCI_IMOD {
+        ///Bits \[15:0\]: Minimum time between interrupts in steps of 250 ns, 0 = no throttling.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMODI(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Minimum time between interrupts in steps of 250 ns, 0 = no throttling.
+        #[inline(always)]
+        pub const fn set_IMODI(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Down counter, loaded with IMODI when IP is cleared. The interrupt is raised at 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMODC(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Down counter, loaded with IMODI when IP is cleared. The interrupt is raised at 0.
+        #[inline(always)]
+        pub const fn set_IMODC(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_IMOD {
+        #[inline(always)]
+        fn default() -> XHCI_IMOD {
+            XHCI_IMOD(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_IMOD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_IMOD")
+                .field("IMODI", &self.IMODI())
+                .field("IMODC", &self.IMODC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_IMOD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "XHCI_IMOD {{ IMODI: {=u16:?}, IMODC: {=u16:?} }}", self.IMODI(), self
+                .IMODC()
+            )
+        }
+    }
+    ///Microframe index.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_MFINDEX(pub u32);
+    impl XHCI_MFINDEX {
+        ///Bits \[13:0\] (read-only): Counts every microframe of 125 us. Bits 13:3 are the frame number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INDEX(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[13:0\] (read-only): Counts every microframe of 125 us. Bits 13:3 are the frame number.
+        #[inline(always)]
+        pub const fn set_INDEX(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 0usize))
+                | (((val as u32) & 0x3fff) << 0usize);
+        }
+    }
+    impl Default for XHCI_MFINDEX {
+        #[inline(always)]
+        fn default() -> XHCI_MFINDEX {
+            XHCI_MFINDEX(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_MFINDEX {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_MFINDEX").field("INDEX", &self.INDEX()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_MFINDEX {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_MFINDEX {{ INDEX: {=u16:?} }}", self.INDEX())
+        }
+    }
+    ///Page size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_PAGESIZE(pub u32);
+    impl XHCI_PAGESIZE {
+        ///Bits \[15:0\] (read-only): Bit n set means a page size of 2 to the power of n + 12 bytes is supported. Bit 0 is 4 KB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGESIZE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Bit n set means a page size of 2 to the power of n + 12 bytes is supported. Bit 0 is 4 KB.
+        #[inline(always)]
+        pub const fn set_PAGESIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for XHCI_PAGESIZE {
+        #[inline(always)]
+        fn default() -> XHCI_PAGESIZE {
+            XHCI_PAGESIZE(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_PAGESIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_PAGESIZE").field("PAGESIZE", &self.PAGESIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_PAGESIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_PAGESIZE {{ PAGESIZE: {=u16:?} }}", self.PAGESIZE())
+        }
+    }
+    ///USB 2 port hardware LPM control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_PORT1HLPMC(pub u32);
+    impl XHCI_PORT1HLPMC {
+        ///Bits \[1:0\]: Which latency to use when the timer ends: 0 = BESL only, 1 = BESLD first, then BESL if the device refuses.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HIRDM(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Which latency to use when the timer ends: 0 = BESL only, 1 = BESLD first, then BESL if the device refuses.
+        #[inline(always)]
+        pub const fn set_HIRDM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[9:2\]: L1 inactivity timer: 0 = 128 us, then 256 us more per step, 0xFF = 65280 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L1_TIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[9:2\]: L1 inactivity timer: 0 = 128 us, then 256 us more per step, 0xFF = 65280 us.
+        #[inline(always)]
+        pub const fn set_L1_TIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 2usize)) | (((val as u32) & 0xff) << 2usize);
+        }
+        ///Bits \[13:10\]: Best effort service latency used when leaving U2 with deep BESL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BESLD(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[13:10\]: Best effort service latency used when leaving U2 with deep BESL.
+        #[inline(always)]
+        pub const fn set_BESLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 10usize)) | (((val as u32) & 0x0f) << 10usize);
+        }
+    }
+    impl Default for XHCI_PORT1HLPMC {
+        #[inline(always)]
+        fn default() -> XHCI_PORT1HLPMC {
+            XHCI_PORT1HLPMC(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_PORT1HLPMC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_PORT1HLPMC")
+                .field("HIRDM", &self.HIRDM())
+                .field("L1_TIMEOUT", &self.L1_TIMEOUT())
+                .field("BESLD", &self.BESLD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_PORT1HLPMC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_PORT1HLPMC {{ HIRDM: {=u8:?}, L1_TIMEOUT: {=u8:?}, BESLD: {=u8:?} }}",
+                self.HIRDM(), self.L1_TIMEOUT(), self.BESLD()
+            )
+        }
+    }
+    ///USB 2 port power management.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_PORT1PMSC(pub u32);
+    impl XHCI_PORT1PMSC {
+        ///Bits \[2:0\] (read-only): Result of the last L1 request: 1 = accepted, 2 = not yet, 3 = not supported, 4 = timeout or error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L1S(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Result of the last L1 request: 1 = accepted, 2 = not yet, 3 = not supported, 4 = timeout or error.
+        #[inline(always)]
+        pub const fn set_L1S(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bit \[3\]: Allow remote wake from L1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RWE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Allow remote wake from L1.
+        #[inline(always)]
+        pub const fn set_RWE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[7:4\]: Best effort service latency, how long the controller drives resume when it leaves L1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BESL(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Best effort service latency, how long the controller drives resume when it leaves L1.
+        #[inline(always)]
+        pub const fn set_BESL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[15:8\]: Device slot of the device on this port, 0 = none.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L1_SLOT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Device slot of the device on this port, 0 = none.
+        #[inline(always)]
+        pub const fn set_L1_SLOT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[16\]: Enable hardware controlled LPM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable hardware controlled LPM.
+        #[inline(always)]
+        pub const fn set_HLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bits \[31:28\]: Test mode, only with the port powered off: 0 = off, 1 = J, 2 = K, 3 = SE0 NAK, 4 = test packet, 5 = force enable. 15 reports an error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEST_MODE(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\]: Test mode, only with the port powered off: 0 = off, 1 = J, 2 = K, 3 = SE0 NAK, 4 = test packet, 5 = force enable. 15 reports an error.
+        #[inline(always)]
+        pub const fn set_TEST_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for XHCI_PORT1PMSC {
+        #[inline(always)]
+        fn default() -> XHCI_PORT1PMSC {
+            XHCI_PORT1PMSC(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_PORT1PMSC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_PORT1PMSC")
+                .field("L1S", &self.L1S())
+                .field("RWE", &self.RWE())
+                .field("BESL", &self.BESL())
+                .field("L1_SLOT", &self.L1_SLOT())
+                .field("HLE", &self.HLE())
+                .field("TEST_MODE", &self.TEST_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_PORT1PMSC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_PORT1PMSC {{ L1S: {=u8:?}, RWE: {=bool:?}, BESL: {=u8:?}, L1_SLOT: {=u8:?}, HLE: {=bool:?}, TEST_MODE: {=u8:?} }}",
+                self.L1S(), self.RWE(), self.BESL(), self.L1_SLOT(), self.HLE(), self
+                .TEST_MODE()
+            )
+        }
+    }
+    ///USB 2 port status and control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_PORT1SC(pub u32);
+    impl XHCI_PORT1SC {
+        ///Bit \[0\] (read-only): 1 = a device is connected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CCS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = a device is connected.
+        #[inline(always)]
+        pub const fn set_CCS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Write 1 to disable the port. Only hardware enables it. Write 0 to PR in the same write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PED(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Write 1 to disable the port. Only hardware enables it. Write 0 to PR in the same write.
+        #[inline(always)]
+        pub const fn set_PED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\] (read-only): 1 = over-current present.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OCA(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): 1 = over-current present.
+        #[inline(always)]
+        pub const fn set_OCA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to reset the port. It stays 1 until the reset is done. Also takes the port from polling to enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to reset the port. It stays 1 until the reset is done. Also takes the port from polling to enabled.
+        #[inline(always)]
+        pub const fn set_PR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[8:5\]: Link state. Read: 0 = U0 (enabled), 2 = U2 (L1 suspend), 3 = U3 (suspended), 4 = disabled, 5 = disconnected, 7 = polling, 15 = resuming. Write with LWS set: 0 = U0, 2 = U2 (L1 request), 15 = resume from U3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLS(&self) -> u8 {
+            let val = (self.0 >> 5usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[8:5\]: Link state. Read: 0 = U0 (enabled), 2 = U2 (L1 suspend), 3 = U3 (suspended), 4 = disabled, 5 = disconnected, 7 = polling, 15 = resuming. Write with LWS set: 0 = U0, 2 = U2 (L1 request), 15 = resume from U3.
+        #[inline(always)]
+        pub const fn set_PLS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 5usize)) | (((val as u32) & 0x0f) << 5usize);
+        }
+        ///Bit \[9\]: Port power. Read it back before changing it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PP(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Port power. Read it back before changing it again.
+        #[inline(always)]
+        pub const fn set_PP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[13:10\] (read-only): Protocol speed ID of the connected device, 0 = undefined. Valid after a port reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[13:10\] (read-only): Protocol speed ID of the connected device, 0 = undefined. Valid after a port reset.
+        #[inline(always)]
+        pub const fn set_SPEED(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 10usize)) | (((val as u32) & 0x0f) << 10usize);
+        }
+        ///Bits \[15:14\]: Port indicator: 0 = off, 1 = amber, 2 = green. Only if HCCPARAMS1.PIND is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIC(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\]: Port indicator: 0 = off, 1 = amber, 2 = green. Only if HCCPARAMS1.PIND is 1.
+        #[inline(always)]
+        pub const fn set_PIC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bit \[16\] (write-only): Write 1 together with PLS to change the link state. Reads 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LWS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write-only): Write 1 together with PLS to change the link state. Reads 0.
+        #[inline(always)]
+        pub const fn set_LWS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): Connect status changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CSC(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): Connect status changed.
+        #[inline(always)]
+        pub const fn set_CSC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): Enabled state changed because of a port error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PEC(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): Enabled state changed because of a port error.
+        #[inline(always)]
+        pub const fn set_PEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[20\] (write 1 to clear): Over-current state changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OCC(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write 1 to clear): Over-current state changed.
+        #[inline(always)]
+        pub const fn set_OCC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (write 1 to clear): Port reset finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRC(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (write 1 to clear): Port reset finished.
+        #[inline(always)]
+        pub const fn set_PRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (write 1 to clear): Link state change, after resume or U3 entry.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLC(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (write 1 to clear): Link state change, after resume or U3 entry.
+        #[inline(always)]
+        pub const fn set_PLC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[25\]: Wake on connect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WCE(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Wake on connect.
+        #[inline(always)]
+        pub const fn set_WCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Wake on disconnect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDE(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Wake on disconnect.
+        #[inline(always)]
+        pub const fn set_WDE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Wake on over-current.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WOE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Wake on over-current.
+        #[inline(always)]
+        pub const fn set_WOE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[30\] (read-only): 1 = the device on this port cannot be removed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DR(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): 1 = the device on this port cannot be removed.
+        #[inline(always)]
+        pub const fn set_DR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+    }
+    impl Default for XHCI_PORT1SC {
+        #[inline(always)]
+        fn default() -> XHCI_PORT1SC {
+            XHCI_PORT1SC(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_PORT1SC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_PORT1SC")
+                .field("CCS", &self.CCS())
+                .field("PED", &self.PED())
+                .field("OCA", &self.OCA())
+                .field("PR", &self.PR())
+                .field("PLS", &self.PLS())
+                .field("PP", &self.PP())
+                .field("SPEED", &self.SPEED())
+                .field("PIC", &self.PIC())
+                .field("LWS", &self.LWS())
+                .field("CSC", &self.CSC())
+                .field("PEC", &self.PEC())
+                .field("OCC", &self.OCC())
+                .field("PRC", &self.PRC())
+                .field("PLC", &self.PLC())
+                .field("WCE", &self.WCE())
+                .field("WDE", &self.WDE())
+                .field("WOE", &self.WOE())
+                .field("DR", &self.DR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_PORT1SC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_PORT1SC {{ CCS: {=bool:?}, PED: {=bool:?}, OCA: {=bool:?}, PR: {=bool:?}, PLS: {=u8:?}, PP: {=bool:?}, SPEED: {=u8:?}, PIC: {=u8:?}, LWS: {=bool:?}, CSC: {=bool:?}, PEC: {=bool:?}, OCC: {=bool:?}, PRC: {=bool:?}, PLC: {=bool:?}, WCE: {=bool:?}, WDE: {=bool:?}, WOE: {=bool:?}, DR: {=bool:?} }}",
+                self.CCS(), self.PED(), self.OCA(), self.PR(), self.PLS(), self.PP(),
+                self.SPEED(), self.PIC(), self.LWS(), self.CSC(), self.PEC(), self.OCC(),
+                self.PRC(), self.PLC(), self.WCE(), self.WDE(), self.WOE(), self.DR()
+            )
+        }
+    }
+    ///USB 3 port link info.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_PORT2LI(pub u32);
+    impl XHCI_PORT2LI {
+        ///Bits \[15:0\] (read-only): Number of link errors, counts each recovery from U0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_ERROR_COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Number of link errors, counts each recovery from U0.
+        #[inline(always)]
+        pub const fn set_LINK_ERROR_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[19:16\] (read-only): Number of receive lanes minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RLC(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\] (read-only): Number of receive lanes minus 1.
+        #[inline(always)]
+        pub const fn set_RLC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\] (read-only): Number of transmit lanes minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TLC(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\] (read-only): Number of transmit lanes minus 1.
+        #[inline(always)]
+        pub const fn set_TLC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+    }
+    impl Default for XHCI_PORT2LI {
+        #[inline(always)]
+        fn default() -> XHCI_PORT2LI {
+            XHCI_PORT2LI(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_PORT2LI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_PORT2LI")
+                .field("LINK_ERROR_COUNT", &self.LINK_ERROR_COUNT())
+                .field("RLC", &self.RLC())
+                .field("TLC", &self.TLC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_PORT2LI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_PORT2LI {{ LINK_ERROR_COUNT: {=u16:?}, RLC: {=u8:?}, TLC: {=u8:?} }}",
+                self.LINK_ERROR_COUNT(), self.RLC(), self.TLC()
+            )
+        }
+    }
+    ///USB 3 port power management.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_PORT2PMSC(pub u32);
+    impl XHCI_PORT2PMSC {
+        ///Bits \[7:0\]: U1 inactivity timer: 0 = off, 1 = 1 us, then 1 us more per step up to 0x7F, 0xFF = never enter U1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn U1_TIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: U1 inactivity timer: 0 = off, 1 = 1 us, then 1 us more per step up to 0x7F, 0xFF = never enter U1.
+        #[inline(always)]
+        pub const fn set_U1_TIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: U2 inactivity timer: 0 = off, 1 = 256 us, then 256 us more per step, 0xFF = never enter U2. Writing sends a message to the device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn U2_TIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: U2 inactivity timer: 0 = off, 1 = 256 us, then 256 us more per step, 0xFF = never enter U2. Writing sends a message to the device.
+        #[inline(always)]
+        pub const fn set_U2_TIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[16\]: Force link PM accept, for tests only. Sends a link function message when it changes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLA(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Force link PM accept, for tests only. Sends a link function message when it changes.
+        #[inline(always)]
+        pub const fn set_FLA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for XHCI_PORT2PMSC {
+        #[inline(always)]
+        fn default() -> XHCI_PORT2PMSC {
+            XHCI_PORT2PMSC(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_PORT2PMSC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_PORT2PMSC")
+                .field("U1_TIMEOUT", &self.U1_TIMEOUT())
+                .field("U2_TIMEOUT", &self.U2_TIMEOUT())
+                .field("FLA", &self.FLA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_PORT2PMSC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_PORT2PMSC {{ U1_TIMEOUT: {=u8:?}, U2_TIMEOUT: {=u8:?}, FLA: {=bool:?} }}",
+                self.U1_TIMEOUT(), self.U2_TIMEOUT(), self.FLA()
+            )
+        }
+    }
+    ///USB 3 port status and control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_PORT2SC(pub u32);
+    impl XHCI_PORT2SC {
+        ///Bit \[0\] (read-only): 1 = a device is connected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CCS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = a device is connected.
+        #[inline(always)]
+        pub const fn set_CCS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Write 1 to disable the port. Only hardware enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PED(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Write 1 to disable the port. Only hardware enables it.
+        #[inline(always)]
+        pub const fn set_PED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\] (read-only): 1 = over-current present.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OCA(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): 1 = over-current present.
+        #[inline(always)]
+        pub const fn set_OCA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to start a hot reset. It stays 1 until the reset is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to start a hot reset. It stays 1 until the reset is done.
+        #[inline(always)]
+        pub const fn set_PR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[8:5\]: Link state. Write with LWS set: 0 = U0, 3 = U3, 5 = leave disabled for RxDetect, 10 = enter compliance mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLS(&self) -> XHCI_USB3_LINK_STATE {
+            let val = (self.0 >> 5usize) & 0x0f;
+            XHCI_USB3_LINK_STATE::from_bits(val as u8)
+        }
+        ///Bits \[8:5\]: Link state. Write with LWS set: 0 = U0, 3 = U3, 5 = leave disabled for RxDetect, 10 = enter compliance mode.
+        #[inline(always)]
+        pub const fn set_PLS(&mut self, val: XHCI_USB3_LINK_STATE) {
+            self.0 = (self.0 & !(0x0f << 5usize))
+                | (((val.to_bits() as u32) & 0x0f) << 5usize);
+        }
+        ///Bit \[9\]: Port power. Read it back before changing it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PP(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Port power. Read it back before changing it again.
+        #[inline(always)]
+        pub const fn set_PP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[13:10\] (read-only): Protocol speed ID of the connected device, 0 = undefined.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[13:10\] (read-only): Protocol speed ID of the connected device, 0 = undefined.
+        #[inline(always)]
+        pub const fn set_SPEED(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 10usize)) | (((val as u32) & 0x0f) << 10usize);
+        }
+        ///Bits \[15:14\]: Port indicator: 0 = off, 1 = amber, 2 = green. Only if HCCPARAMS1.PIND is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIC(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\]: Port indicator: 0 = off, 1 = amber, 2 = green. Only if HCCPARAMS1.PIND is 1.
+        #[inline(always)]
+        pub const fn set_PIC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bit \[16\] (write-only): Write 1 together with PLS to change the link state. Reads 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LWS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write-only): Write 1 together with PLS to change the link state. Reads 0.
+        #[inline(always)]
+        pub const fn set_LWS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): Connect status changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CSC(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): Connect status changed.
+        #[inline(always)]
+        pub const fn set_CSC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): Enabled state changed because of a port error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PEC(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): Enabled state changed because of a port error.
+        #[inline(always)]
+        pub const fn set_PEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (write 1 to clear): Warm port reset finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRC(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (write 1 to clear): Warm port reset finished.
+        #[inline(always)]
+        pub const fn set_WRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (write 1 to clear): Over-current state changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OCC(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write 1 to clear): Over-current state changed.
+        #[inline(always)]
+        pub const fn set_OCC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (write 1 to clear): Port reset finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRC(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (write 1 to clear): Port reset finished.
+        #[inline(always)]
+        pub const fn set_PRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (write 1 to clear): Link state change, after resume or U3 entry.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLC(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (write 1 to clear): Link state change, after resume or U3 entry.
+        #[inline(always)]
+        pub const fn set_PLC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (write 1 to clear): Configuring the link partner failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CEC(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (write 1 to clear): Configuring the link partner failed.
+        #[inline(always)]
+        pub const fn set_CEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (read-only): Cold attach: receiver terminations were seen but the port could not go to enabled. Write 1 to WPR to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAS(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Cold attach: receiver terminations were seen but the port could not go to enabled. Write 1 to WPR to clear.
+        #[inline(always)]
+        pub const fn set_CAS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Wake on connect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WCE(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Wake on connect.
+        #[inline(always)]
+        pub const fn set_WCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Wake on disconnect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDE(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Wake on disconnect.
+        #[inline(always)]
+        pub const fn set_WDE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Wake on over-current.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WOE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Wake on over-current.
+        #[inline(always)]
+        pub const fn set_WOE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[30\] (read-only): 1 = the device on this port cannot be removed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DR(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): 1 = the device on this port cannot be removed.
+        #[inline(always)]
+        pub const fn set_DR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write-only): Write 1 to start a warm reset. Reads 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WPR(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write-only): Write 1 to start a warm reset. Reads 0.
+        #[inline(always)]
+        pub const fn set_WPR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for XHCI_PORT2SC {
+        #[inline(always)]
+        fn default() -> XHCI_PORT2SC {
+            XHCI_PORT2SC(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_PORT2SC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_PORT2SC")
+                .field("CCS", &self.CCS())
+                .field("PED", &self.PED())
+                .field("OCA", &self.OCA())
+                .field("PR", &self.PR())
+                .field("PLS", &self.PLS())
+                .field("PP", &self.PP())
+                .field("SPEED", &self.SPEED())
+                .field("PIC", &self.PIC())
+                .field("LWS", &self.LWS())
+                .field("CSC", &self.CSC())
+                .field("PEC", &self.PEC())
+                .field("WRC", &self.WRC())
+                .field("OCC", &self.OCC())
+                .field("PRC", &self.PRC())
+                .field("PLC", &self.PLC())
+                .field("CEC", &self.CEC())
+                .field("CAS", &self.CAS())
+                .field("WCE", &self.WCE())
+                .field("WDE", &self.WDE())
+                .field("WOE", &self.WOE())
+                .field("DR", &self.DR())
+                .field("WPR", &self.WPR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_PORT2SC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_PORT2SC {{ CCS: {=bool:?}, PED: {=bool:?}, OCA: {=bool:?}, PR: {=bool:?}, PLS: {:?}, PP: {=bool:?}, SPEED: {=u8:?}, PIC: {=u8:?}, LWS: {=bool:?}, CSC: {=bool:?}, PEC: {=bool:?}, WRC: {=bool:?}, OCC: {=bool:?}, PRC: {=bool:?}, PLC: {=bool:?}, CEC: {=bool:?}, CAS: {=bool:?}, WCE: {=bool:?}, WDE: {=bool:?}, WOE: {=bool:?}, DR: {=bool:?}, WPR: {=bool:?} }}",
+                self.CCS(), self.PED(), self.OCA(), self.PR(), self.PLS(), self.PP(),
+                self.SPEED(), self.PIC(), self.LWS(), self.CSC(), self.PEC(), self.WRC(),
+                self.OCC(), self.PRC(), self.PLC(), self.CEC(), self.CAS(), self.WCE(),
+                self.WDE(), self.WOE(), self.DR(), self.WPR()
+            )
+        }
+    }
+    ///Position of the runtime registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_RTSOFF(pub u32);
+    impl XHCI_RTSOFF {
+        ///Bits \[31:5\] (read-only): Runtime register offset from the base, in bytes, bits 31:5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 5usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:5\] (read-only): Runtime register offset from the base, in bytes, bits 31:5.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 5usize))
+                | (((val as u32) & 0x07ff_ffff) << 5usize);
+        }
+    }
+    impl Default for XHCI_RTSOFF {
+        #[inline(always)]
+        fn default() -> XHCI_RTSOFF {
+            XHCI_RTSOFF(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_RTSOFF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_RTSOFF").field("OFFSET", &self.OFFSET()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_RTSOFF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_RTSOFF {{ OFFSET: {=u32:?} }}", self.OFFSET())
+        }
+    }
+    ///USB 2 supported protocol, word 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_U2SPC1(pub u32);
+    impl XHCI_U2SPC1 {
+        ///Bits \[7:0\] (read-only): Capability ID, 2 = supported protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Capability ID, 2 = supported protocol.
+        #[inline(always)]
+        pub const fn set_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Offset of the next capability.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NEXT_CAP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Offset of the next capability.
+        #[inline(always)]
+        pub const fn set_NEXT_CAP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:16\] (read-only): Protocol revision, major in bits 31:24 and minor in bits 23:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REVISION(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Protocol revision, major in bits 31:24 and minor in bits 23:16.
+        #[inline(always)]
+        pub const fn set_REVISION(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_U2SPC1 {
+        #[inline(always)]
+        fn default() -> XHCI_U2SPC1 {
+            XHCI_U2SPC1(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_U2SPC1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_U2SPC1")
+                .field("ID", &self.ID())
+                .field("NEXT_CAP", &self.NEXT_CAP())
+                .field("REVISION", &self.REVISION())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_U2SPC1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_U2SPC1 {{ ID: {=u8:?}, NEXT_CAP: {=u8:?}, REVISION: {=u16:?} }}",
+                self.ID(), self.NEXT_CAP(), self.REVISION()
+            )
+        }
+    }
+    ///USB 2 supported protocol, word 3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_U2SPC3(pub u32);
+    impl XHCI_U2SPC3 {
+        ///Bits \[7:0\] (read-only): Number of the first port of this protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_OFFSET(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Number of the first port of this protocol.
+        #[inline(always)]
+        pub const fn set_PORT_OFFSET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Number of ports of this protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_COUNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Number of ports of this protocol.
+        #[inline(always)]
+        pub const fn set_PORT_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[17\] (read-only): Only high speed is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSO(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Only high speed is supported.
+        #[inline(always)]
+        pub const fn set_HSO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): An integrated hub is implemented.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IHI(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): An integrated hub is implemented.
+        #[inline(always)]
+        pub const fn set_IHI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): Hardware LPM is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HLC(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): Hardware LPM is supported.
+        #[inline(always)]
+        pub const fn set_HLC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (read-only): BESL LPM is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLC(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): BESL LPM is supported.
+        #[inline(always)]
+        pub const fn set_BLC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bits \[27:25\] (read-only): Hub depth.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MHD(&self) -> u8 {
+            let val = (self.0 >> 25usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[27:25\] (read-only): Hub depth.
+        #[inline(always)]
+        pub const fn set_MHD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 25usize)) | (((val as u32) & 0x07) << 25usize);
+        }
+        ///Bits \[31:28\] (read-only): Number of protocol speed ID entries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSIC(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\] (read-only): Number of protocol speed ID entries.
+        #[inline(always)]
+        pub const fn set_PSIC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for XHCI_U2SPC3 {
+        #[inline(always)]
+        fn default() -> XHCI_U2SPC3 {
+            XHCI_U2SPC3(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_U2SPC3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_U2SPC3")
+                .field("PORT_OFFSET", &self.PORT_OFFSET())
+                .field("PORT_COUNT", &self.PORT_COUNT())
+                .field("HSO", &self.HSO())
+                .field("IHI", &self.IHI())
+                .field("HLC", &self.HLC())
+                .field("BLC", &self.BLC())
+                .field("MHD", &self.MHD())
+                .field("PSIC", &self.PSIC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_U2SPC3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_U2SPC3 {{ PORT_OFFSET: {=u8:?}, PORT_COUNT: {=u8:?}, HSO: {=bool:?}, IHI: {=bool:?}, HLC: {=bool:?}, BLC: {=bool:?}, MHD: {=u8:?}, PSIC: {=u8:?} }}",
+                self.PORT_OFFSET(), self.PORT_COUNT(), self.HSO(), self.IHI(), self
+                .HLC(), self.BLC(), self.MHD(), self.PSIC()
+            )
+        }
+    }
+    ///USB 2 supported protocol, word 4.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_U2SPC4(pub u32);
+    impl XHCI_U2SPC4 {
+        ///Bits \[4:0\] (read-only): Slot type of the protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLOT_TYPE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\] (read-only): Slot type of the protocol.
+        #[inline(always)]
+        pub const fn set_SLOT_TYPE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+    }
+    impl Default for XHCI_U2SPC4 {
+        #[inline(always)]
+        fn default() -> XHCI_U2SPC4 {
+            XHCI_U2SPC4(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_U2SPC4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_U2SPC4").field("SLOT_TYPE", &self.SLOT_TYPE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_U2SPC4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_U2SPC4 {{ SLOT_TYPE: {=u8:?} }}", self.SLOT_TYPE())
+        }
+    }
+    ///USB 3 protocol speed ID 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_U3PSI1(pub u32);
+    impl XHCI_U3PSI1 {
+        ///Bits \[3:0\] (read-only): Speed ID value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSIV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Speed ID value.
+        #[inline(always)]
+        pub const fn set_PSIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[5:4\] (read-only): Speed exponent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSIE(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\] (read-only): Speed exponent.
+        #[inline(always)]
+        pub const fn set_PSIE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[7:6\] (read-only): Speed ID type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLT(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\] (read-only): Speed ID type.
+        #[inline(always)]
+        pub const fn set_PLT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+        ///Bit \[8\] (read-only): Full duplex.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PFD(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Full duplex.
+        #[inline(always)]
+        pub const fn set_PFD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[15:14\] (read-only): Link protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LP(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\] (read-only): Link protocol.
+        #[inline(always)]
+        pub const fn set_LP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[31:16\] (read-only): Speed mantissa.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSIM(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Speed mantissa.
+        #[inline(always)]
+        pub const fn set_PSIM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_U3PSI1 {
+        #[inline(always)]
+        fn default() -> XHCI_U3PSI1 {
+            XHCI_U3PSI1(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_U3PSI1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_U3PSI1")
+                .field("PSIV", &self.PSIV())
+                .field("PSIE", &self.PSIE())
+                .field("PLT", &self.PLT())
+                .field("PFD", &self.PFD())
+                .field("LP", &self.LP())
+                .field("PSIM", &self.PSIM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_U3PSI1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_U3PSI1 {{ PSIV: {=u8:?}, PSIE: {=u8:?}, PLT: {=u8:?}, PFD: {=bool:?}, LP: {=u8:?}, PSIM: {=u16:?} }}",
+                self.PSIV(), self.PSIE(), self.PLT(), self.PFD(), self.LP(), self.PSIM()
+            )
+        }
+    }
+    ///USB 3 protocol speed ID 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_U3PSI2(pub u32);
+    impl XHCI_U3PSI2 {
+        ///Bits \[3:0\] (read-only): Speed ID value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSIV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Speed ID value.
+        #[inline(always)]
+        pub const fn set_PSIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[5:4\] (read-only): Speed exponent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSIE(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\] (read-only): Speed exponent.
+        #[inline(always)]
+        pub const fn set_PSIE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[7:6\] (read-only): Speed ID type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLT(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\] (read-only): Speed ID type.
+        #[inline(always)]
+        pub const fn set_PLT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+        ///Bit \[8\] (read-only): Full duplex.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PFD(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Full duplex.
+        #[inline(always)]
+        pub const fn set_PFD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[15:14\] (read-only): Link protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LP(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\] (read-only): Link protocol.
+        #[inline(always)]
+        pub const fn set_LP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[31:16\] (read-only): Speed mantissa.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSIM(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Speed mantissa.
+        #[inline(always)]
+        pub const fn set_PSIM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_U3PSI2 {
+        #[inline(always)]
+        fn default() -> XHCI_U3PSI2 {
+            XHCI_U3PSI2(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_U3PSI2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_U3PSI2")
+                .field("PSIV", &self.PSIV())
+                .field("PSIE", &self.PSIE())
+                .field("PLT", &self.PLT())
+                .field("PFD", &self.PFD())
+                .field("LP", &self.LP())
+                .field("PSIM", &self.PSIM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_U3PSI2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_U3PSI2 {{ PSIV: {=u8:?}, PSIE: {=u8:?}, PLT: {=u8:?}, PFD: {=bool:?}, LP: {=u8:?}, PSIM: {=u16:?} }}",
+                self.PSIV(), self.PSIE(), self.PLT(), self.PFD(), self.LP(), self.PSIM()
+            )
+        }
+    }
+    ///USB 3 supported protocol, word 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_U3SPC1(pub u32);
+    impl XHCI_U3SPC1 {
+        ///Bits \[7:0\] (read-only): Capability ID, 2 = supported protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Capability ID, 2 = supported protocol.
+        #[inline(always)]
+        pub const fn set_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Offset of the next capability.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NEXT_CAP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Offset of the next capability.
+        #[inline(always)]
+        pub const fn set_NEXT_CAP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:16\] (read-only): Protocol revision, major in bits 31:24 and minor in bits 23:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REVISION(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Protocol revision, major in bits 31:24 and minor in bits 23:16.
+        #[inline(always)]
+        pub const fn set_REVISION(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for XHCI_U3SPC1 {
+        #[inline(always)]
+        fn default() -> XHCI_U3SPC1 {
+            XHCI_U3SPC1(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_U3SPC1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_U3SPC1")
+                .field("ID", &self.ID())
+                .field("NEXT_CAP", &self.NEXT_CAP())
+                .field("REVISION", &self.REVISION())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_U3SPC1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_U3SPC1 {{ ID: {=u8:?}, NEXT_CAP: {=u8:?}, REVISION: {=u16:?} }}",
+                self.ID(), self.NEXT_CAP(), self.REVISION()
+            )
+        }
+    }
+    ///USB 3 supported protocol, word 3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_U3SPC3(pub u32);
+    impl XHCI_U3SPC3 {
+        ///Bits \[7:0\] (read-only): Number of the first port of this protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_OFFSET(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Number of the first port of this protocol.
+        #[inline(always)]
+        pub const fn set_PORT_OFFSET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Number of ports of this protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_COUNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Number of ports of this protocol.
+        #[inline(always)]
+        pub const fn set_PORT_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[24\] (read-only): Link soft error count is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LSECC(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Link soft error count is supported.
+        #[inline(always)]
+        pub const fn set_LSECC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bits \[27:25\] (read-only): Hub depth.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MHD(&self) -> u8 {
+            let val = (self.0 >> 25usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[27:25\] (read-only): Hub depth.
+        #[inline(always)]
+        pub const fn set_MHD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 25usize)) | (((val as u32) & 0x07) << 25usize);
+        }
+        ///Bits \[31:28\] (read-only): Number of protocol speed ID entries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSIC(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\] (read-only): Number of protocol speed ID entries.
+        #[inline(always)]
+        pub const fn set_PSIC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for XHCI_U3SPC3 {
+        #[inline(always)]
+        fn default() -> XHCI_U3SPC3 {
+            XHCI_U3SPC3(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_U3SPC3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_U3SPC3")
+                .field("PORT_OFFSET", &self.PORT_OFFSET())
+                .field("PORT_COUNT", &self.PORT_COUNT())
+                .field("LSECC", &self.LSECC())
+                .field("MHD", &self.MHD())
+                .field("PSIC", &self.PSIC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_U3SPC3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_U3SPC3 {{ PORT_OFFSET: {=u8:?}, PORT_COUNT: {=u8:?}, LSECC: {=bool:?}, MHD: {=u8:?}, PSIC: {=u8:?} }}",
+                self.PORT_OFFSET(), self.PORT_COUNT(), self.LSECC(), self.MHD(), self
+                .PSIC()
+            )
+        }
+    }
+    ///USB 3 supported protocol, word 4.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_U3SPC4(pub u32);
+    impl XHCI_U3SPC4 {
+        ///Bits \[4:0\] (read-only): Slot type of the protocol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLOT_TYPE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\] (read-only): Slot type of the protocol.
+        #[inline(always)]
+        pub const fn set_SLOT_TYPE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+    }
+    impl Default for XHCI_U3SPC4 {
+        #[inline(always)]
+        fn default() -> XHCI_U3SPC4 {
+            XHCI_U3SPC4(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_U3SPC4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_U3SPC4").field("SLOT_TYPE", &self.SLOT_TYPE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_U3SPC4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_U3SPC4 {{ SLOT_TYPE: {=u8:?} }}", self.SLOT_TYPE())
+        }
+    }
+    ///Command.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_USBCMD(pub u32);
+    impl XHCI_USBCMD {
+        ///Bit \[0\]: 0 = stop, 1 = run. The controller halts within 16 ms of the clear. Set it only when HCHALTED is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = stop, 1 = run. The controller halts within 16 ms of the clear. Set it only when HCHALTED is 1.
+        #[inline(always)]
+        pub const fn set_RS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to reset the whole controller. Hardware clears it when done. Do not write other registers until then, and only reset while HCHALTED is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCRST(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to reset the whole controller. Hardware clears it when done. Do not write other registers until then, and only reset while HCHALTED is 1.
+        #[inline(always)]
+        pub const fn set_HCRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupters may raise interrupts.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupters may raise interrupts.
+        #[inline(always)]
+        pub const fn set_INTE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = signal host system errors out of band.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSEE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = signal host system errors out of band.
+        #[inline(always)]
+        pub const fn set_HSEE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[7\]: Write 1 to reset the controller without touching the ports. Reads 1 until the reset is done. Only if HCCPARAMS1.LHRC is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LHCRST(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to reset the controller without touching the ports. Reads 1 until the reset is done. Only if HCCPARAMS1.LHRC is 1.
+        #[inline(always)]
+        pub const fn set_LHCRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write-only): Write 1 while HCHALTED is 1 to save the controller state. Reads 0. USBSTS.SSS shows progress.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CSS(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write-only): Write 1 while HCHALTED is 1 to save the controller state. Reads 0. USBSTS.SSS shows progress.
+        #[inline(always)]
+        pub const fn set_CSS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write-only): Write 1 while HCHALTED is 1 to restore the saved controller state. Reads 0. USBSTS.RSS shows progress.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRS(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write-only): Write 1 while HCHALTED is 1 to restore the saved controller state. Reads 0. USBSTS.RSS shows progress.
+        #[inline(always)]
+        pub const fn set_CRS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = raise an event when MFINDEX wraps from 0x3FFF to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EWE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = raise an event when MFINDEX wraps from 0x3FFF to 0.
+        #[inline(always)]
+        pub const fn set_EWE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = the microframe index may stop counting when all ports are in U3, disconnected, disabled or powered off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EU3S(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = the microframe index may stop counting when all ports are in U3, disconnected, disabled or powered off.
+        #[inline(always)]
+        pub const fn set_EU3S(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[13\]: 1 = a Configure Endpoint command may fail with Max Exit Latency Too Large.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CME(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = a Configure Endpoint command may fail with Max Exit Latency Too Large.
+        #[inline(always)]
+        pub const fn set_CME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Enable burst counts above 4 in isochronous TDs. Only if HCCPARAMS2.ETC is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ETE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Enable burst counts above 4 in isochronous TDs. Only if HCCPARAMS2.ETC is 1.
+        #[inline(always)]
+        pub const fn set_ETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Enable the extended TBC/TRBSts status. Only if HCCPARAMS2.ETC_TSC is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSC_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Enable the extended TBC/TRBSts status. Only if HCCPARAMS2.ETC_TSC is 1.
+        #[inline(always)]
+        pub const fn set_TSC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Enable the virtualization based trusted I/O capability. Only if HCCPARAMS2.VTC is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VTIOE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable the virtualization based trusted I/O capability. Only if HCCPARAMS2.VTC is 1.
+        #[inline(always)]
+        pub const fn set_VTIOE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for XHCI_USBCMD {
+        #[inline(always)]
+        fn default() -> XHCI_USBCMD {
+            XHCI_USBCMD(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_USBCMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_USBCMD")
+                .field("RS", &self.RS())
+                .field("HCRST", &self.HCRST())
+                .field("INTE", &self.INTE())
+                .field("HSEE", &self.HSEE())
+                .field("LHCRST", &self.LHCRST())
+                .field("CSS", &self.CSS())
+                .field("CRS", &self.CRS())
+                .field("EWE", &self.EWE())
+                .field("EU3S", &self.EU3S())
+                .field("CME", &self.CME())
+                .field("ETE", &self.ETE())
+                .field("TSC_EN", &self.TSC_EN())
+                .field("VTIOE", &self.VTIOE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_USBCMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_USBCMD {{ RS: {=bool:?}, HCRST: {=bool:?}, INTE: {=bool:?}, HSEE: {=bool:?}, LHCRST: {=bool:?}, CSS: {=bool:?}, CRS: {=bool:?}, EWE: {=bool:?}, EU3S: {=bool:?}, CME: {=bool:?}, ETE: {=bool:?}, TSC_EN: {=bool:?}, VTIOE: {=bool:?} }}",
+                self.RS(), self.HCRST(), self.INTE(), self.HSEE(), self.LHCRST(), self
+                .CSS(), self.CRS(), self.EWE(), self.EU3S(), self.CME(), self.ETE(), self
+                .TSC_EN(), self.VTIOE()
+            )
+        }
+    }
+    ///Legacy support control and status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_USBLEGCTLSTS(pub u32);
+    impl XHCI_USBLEGCTLSTS {
+        ///Bit \[0\]: Enable SMI generation by the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable SMI generation by the controller.
+        #[inline(always)]
+        pub const fn set_SMI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: Allow an SMI when SMI_HSE is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_HSE_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Allow an SMI when SMI_HSE is set.
+        #[inline(always)]
+        pub const fn set_SMI_HSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[13\]: Allow an SMI when SMI_OS_OWN is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_OS_OWN_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Allow an SMI when SMI_OS_OWN is set.
+        #[inline(always)]
+        pub const fn set_SMI_OS_OWN_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Allow an SMI when SMI_PCI_CMD is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_PCI_CMD_EN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Allow an SMI when SMI_PCI_CMD is set.
+        #[inline(always)]
+        pub const fn set_SMI_PCI_CMD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Allow an SMI when SMI_BAR is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_BAR_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Allow an SMI when SMI_BAR is set.
+        #[inline(always)]
+        pub const fn set_SMI_BAR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (read-only): Mirror of USBSTS.EINT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_EINT(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Mirror of USBSTS.EINT.
+        #[inline(always)]
+        pub const fn set_SMI_EINT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[20\] (read-only): Mirror of USBSTS.HSE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_HSE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): Mirror of USBSTS.HSE.
+        #[inline(always)]
+        pub const fn set_SMI_HSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[29\] (write 1 to clear): Set when the ownership semaphore of software changes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_OS_OWN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (write 1 to clear): Set when the ownership semaphore of software changes.
+        #[inline(always)]
+        pub const fn set_SMI_OS_OWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the PCI command register is written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_PCI_CMD(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the PCI command register is written.
+        #[inline(always)]
+        pub const fn set_SMI_PCI_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the base address register is written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_BAR(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the base address register is written.
+        #[inline(always)]
+        pub const fn set_SMI_BAR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for XHCI_USBLEGCTLSTS {
+        #[inline(always)]
+        fn default() -> XHCI_USBLEGCTLSTS {
+            XHCI_USBLEGCTLSTS(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_USBLEGCTLSTS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_USBLEGCTLSTS")
+                .field("SMI_EN", &self.SMI_EN())
+                .field("SMI_HSE_EN", &self.SMI_HSE_EN())
+                .field("SMI_OS_OWN_EN", &self.SMI_OS_OWN_EN())
+                .field("SMI_PCI_CMD_EN", &self.SMI_PCI_CMD_EN())
+                .field("SMI_BAR_EN", &self.SMI_BAR_EN())
+                .field("SMI_EINT", &self.SMI_EINT())
+                .field("SMI_HSE", &self.SMI_HSE())
+                .field("SMI_OS_OWN", &self.SMI_OS_OWN())
+                .field("SMI_PCI_CMD", &self.SMI_PCI_CMD())
+                .field("SMI_BAR", &self.SMI_BAR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_USBLEGCTLSTS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_USBLEGCTLSTS {{ SMI_EN: {=bool:?}, SMI_HSE_EN: {=bool:?}, SMI_OS_OWN_EN: {=bool:?}, SMI_PCI_CMD_EN: {=bool:?}, SMI_BAR_EN: {=bool:?}, SMI_EINT: {=bool:?}, SMI_HSE: {=bool:?}, SMI_OS_OWN: {=bool:?}, SMI_PCI_CMD: {=bool:?}, SMI_BAR: {=bool:?} }}",
+                self.SMI_EN(), self.SMI_HSE_EN(), self.SMI_OS_OWN_EN(), self
+                .SMI_PCI_CMD_EN(), self.SMI_BAR_EN(), self.SMI_EINT(), self.SMI_HSE(),
+                self.SMI_OS_OWN(), self.SMI_PCI_CMD(), self.SMI_BAR()
+            )
+        }
+    }
+    ///Legacy support capability.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_USBLEGSUP(pub u32);
+    impl XHCI_USBLEGSUP {
+        ///Bits \[7:0\]: Capability ID, 1 = legacy support.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAP_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Capability ID, 1 = legacy support.
+        #[inline(always)]
+        pub const fn set_CAP_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Offset of the next capability.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NEXT_CAP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Offset of the next capability.
+        #[inline(always)]
+        pub const fn set_NEXT_CAP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[16\]: Firmware sets it to claim the controller and clears it when asked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BIOS_OWNED(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Firmware sets it to claim the controller and clears it when asked.
+        #[inline(always)]
+        pub const fn set_BIOS_OWNED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[24\]: Software sets it to ask for ownership of the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OS_OWNED(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Software sets it to ask for ownership of the controller.
+        #[inline(always)]
+        pub const fn set_OS_OWNED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for XHCI_USBLEGSUP {
+        #[inline(always)]
+        fn default() -> XHCI_USBLEGSUP {
+            XHCI_USBLEGSUP(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_USBLEGSUP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_USBLEGSUP")
+                .field("CAP_ID", &self.CAP_ID())
+                .field("NEXT_CAP", &self.NEXT_CAP())
+                .field("BIOS_OWNED", &self.BIOS_OWNED())
+                .field("OS_OWNED", &self.OS_OWNED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_USBLEGSUP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_USBLEGSUP {{ CAP_ID: {=u8:?}, NEXT_CAP: {=u8:?}, BIOS_OWNED: {=bool:?}, OS_OWNED: {=bool:?} }}",
+                self.CAP_ID(), self.NEXT_CAP(), self.BIOS_OWNED(), self.OS_OWNED()
+            )
+        }
+    }
+    ///Status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_USBSTS(pub u32);
+    impl XHCI_USBSTS {
+        ///Bit \[0\] (read-only): 1 = the controller is stopped. It is 0 while RS is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCHALTED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = the controller is stopped. It is 0 while RS is 1.
+        #[inline(always)]
+        pub const fn set_HCHALTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Serious error on the host bus. Hardware clears USBCMD.RS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Serious error on the host bus. Hardware clears USBCMD.RS.
+        #[inline(always)]
+        pub const fn set_HSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): An interrupter has an interrupt pending. Clear it before the pending bits of the interrupters.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EINT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): An interrupter has an interrupt pending. Clear it before the pending bits of the interrupters.
+        #[inline(always)]
+        pub const fn set_EINT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): A port change bit went from 0 to 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCD(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): A port change bit went from 0 to 1.
+        #[inline(always)]
+        pub const fn set_PCD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\] (read-only): A state save is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSS(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): A state save is running.
+        #[inline(always)]
+        pub const fn set_SSS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): A state restore is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSS(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): A state restore is running.
+        #[inline(always)]
+        pub const fn set_RSS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): An error happened while saving or restoring the state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): An error happened while saving or restoring the state.
+        #[inline(always)]
+        pub const fn set_SRE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Controller not ready. Do not write doorbell or operational registers (except USBSTS) while it is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNR(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Controller not ready. Do not write doorbell or operational registers (except USBSTS) while it is 1.
+        #[inline(always)]
+        pub const fn set_CNR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): An internal controller error happened, reset the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): An internal controller error happened, reset the controller.
+        #[inline(always)]
+        pub const fn set_HCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for XHCI_USBSTS {
+        #[inline(always)]
+        fn default() -> XHCI_USBSTS {
+            XHCI_USBSTS(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_USBSTS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_USBSTS")
+                .field("HCHALTED", &self.HCHALTED())
+                .field("HSE", &self.HSE())
+                .field("EINT", &self.EINT())
+                .field("PCD", &self.PCD())
+                .field("SSS", &self.SSS())
+                .field("RSS", &self.RSS())
+                .field("SRE", &self.SRE())
+                .field("CNR", &self.CNR())
+                .field("HCE", &self.HCE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_USBSTS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "XHCI_USBSTS {{ HCHALTED: {=bool:?}, HSE: {=bool:?}, EINT: {=bool:?}, PCD: {=bool:?}, SSS: {=bool:?}, RSS: {=bool:?}, SRE: {=bool:?}, CNR: {=bool:?}, HCE: {=bool:?} }}",
+                self.HCHALTED(), self.HSE(), self.EINT(), self.PCD(), self.SSS(), self
+                .RSS(), self.SRE(), self.CNR(), self.HCE()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct XHCI_VALUE32(pub u32);
+    impl XHCI_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for XHCI_VALUE32 {
+        #[inline(always)]
+        fn default() -> XHCI_VALUE32 {
+            XHCI_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for XHCI_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("XHCI_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for XHCI_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "XHCI_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Link state of the USB 3 port.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum XHCI_USB3_LINK_STATE {
+        ///Enabled.
+        U0 = 0x0,
+        ///U1.
+        U1 = 0x01,
+        ///U2.
+        U2 = 0x02,
+        ///Suspended.
+        U3 = 0x03,
+        ///Disabled.
+        DISABLED = 0x04,
+        ///Disconnected, receiver detection.
+        RX_DETECT = 0x05,
+        ///Inactive.
+        INACTIVE = 0x06,
+        ///Polling.
+        POLLING = 0x07,
+        ///Recovery.
+        RECOVERY = 0x08,
+        ///Hot reset.
+        HOT_RESET = 0x09,
+        ///Compliance mode.
+        COMPLIANCE = 0x0a,
+        ///Test mode.
+        TEST = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        ///Resume.
+        RESUME = 0x0f,
+    }
+    impl XHCI_USB3_LINK_STATE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> XHCI_USB3_LINK_STATE {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for XHCI_USB3_LINK_STATE {
+        #[inline(always)]
+        fn from(val: u8) -> XHCI_USB3_LINK_STATE {
+            XHCI_USB3_LINK_STATE::from_bits(val)
+        }
+    }
+    impl From<XHCI_USB3_LINK_STATE> for u8 {
+        #[inline(always)]
+        fn from(val: XHCI_USB3_LINK_STATE) -> u8 {
+            XHCI_USB3_LINK_STATE::to_bits(val)
         }
     }
 }

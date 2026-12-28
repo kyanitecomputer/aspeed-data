@@ -1,0 +1,1910 @@
+# AST2700 USB 3.2 host controller (xHCI): one USB 2.0 root port and one USB 3 root port, one interrupter, 64 device slots.
+# Two instances, one for USB port A and one for port B. The same controller also shows up as a PCIe device for the host.
+# Register groups: capability registers from 0x00, operational registers from 0x30 (CAPLENGTH), extended capabilities from 0x460,
+# runtime registers from 0x1000 (RTSOFF) and the doorbell array from 0x2000 (DBOFF). All registers are accessed as 32-bit words.
+# Pointers to memory structures are 64 bit and split into a _LO and a _HI register. Rings, contexts and TRBs follow the xHCI standard.
+# The PCI configuration registers that only the host sees are not described here.
+
+block/XHCI:
+  description: >
+    USB 3.2 host controller with one USB 2 and one USB 3 root port.
+  items:
+    - name: CAPLENGTH
+      description: >
+        Capability registers: size of the capability area and interface
+        version. Reset 0x01200030.
+      byte_offset: 0x0
+      access: Read
+      fieldset: XHCI_CAPLENGTH
+
+    - name: HCSPARAMS1
+      description: >
+        Structural parameters 1. Reset 0x02000140.
+      byte_offset: 0x4
+      access: Read
+      fieldset: XHCI_HCSPARAMS1
+
+    - name: HCSPARAMS2
+      description: >
+        Structural parameters 2. Reset 0x140000F1.
+      byte_offset: 0x8
+      fieldset: XHCI_HCSPARAMS2
+
+    - name: HCSPARAMS3
+      description: >
+        Structural parameters 3. Reset 0x0006000A.
+      byte_offset: 0xc
+      access: Read
+      fieldset: XHCI_HCSPARAMS3
+
+    - name: HCCPARAMS1
+      description: >
+        Capability parameters 1. Reset 0x0118FFCD.
+      byte_offset: 0x10
+      access: Read
+      fieldset: XHCI_HCCPARAMS1
+
+    - name: DBOFF
+      description: >
+        Position of the doorbell array. Reset 0x00002000.
+      byte_offset: 0x14
+      access: Read
+      fieldset: XHCI_DBOFF
+
+    - name: RTSOFF
+      description: >
+        Position of the runtime registers. Reset 0x00001000.
+      byte_offset: 0x18
+      access: Read
+      fieldset: XHCI_RTSOFF
+
+    - name: HCCPARAMS2
+      description: >
+        Capability parameters 2. Reset 0x000000FF.
+      byte_offset: 0x1c
+      access: Read
+      fieldset: XHCI_HCCPARAMS2
+
+    - name: USBCMD
+      description: >
+        Command. Reset 0.
+      byte_offset: 0x30
+      fieldset: XHCI_USBCMD
+
+    - name: USBSTS
+      description: >
+        Status. Reset 0x00000001.
+      byte_offset: 0x34
+      fieldset: XHCI_USBSTS
+
+    - name: PAGESIZE
+      description: >
+        Page size. Reset 0x00000001.
+      byte_offset: 0x38
+      access: Read
+      fieldset: XHCI_PAGESIZE
+
+    - name: DNCTRL
+      description: >
+        Device notification control. Reset 0.
+      byte_offset: 0x44
+      fieldset: XHCI_DNCTRL
+
+    - name: CRCR_LO
+      description: >
+        Command ring control, low word. Reads return 0 except for CRR. Reset
+        0.
+      byte_offset: 0x48
+      fieldset: XHCI_CRCR_LO
+
+    - name: CRCR_HI
+      description: >
+        Command ring control, high word: address bits 63:32 of the command
+        ring dequeue pointer. Undefined after reset.
+      byte_offset: 0x4c
+      fieldset: XHCI_VALUE32
+
+    - name: DCBAAP_LO
+      description: >
+        Base of the table that points to the device contexts, low word. Reset
+        0.
+      byte_offset: 0x60
+      fieldset: XHCI_DCBAAP_LO
+
+    - name: DCBAAP_HI
+      description: >
+        Base of the table that points to the device contexts, high word,
+        address bits 63:32. Reset 0.
+      byte_offset: 0x64
+      fieldset: XHCI_VALUE32
+
+    - name: CONFIG
+      description: >
+        Configuration. Reset 0.
+      byte_offset: 0x68
+      fieldset: XHCI_CONFIG
+
+    - name: PORT1SC
+      description: >
+        USB 2 port status and control. Reset 0x000002A0.
+      byte_offset: 0x430
+      fieldset: XHCI_PORT1SC
+
+    - name: PORT1PMSC
+      description: >
+        USB 2 port power management. Reset 0.
+      byte_offset: 0x434
+      fieldset: XHCI_PORT1PMSC
+
+    - name: PORT1HLPMC
+      description: >
+        USB 2 port hardware LPM control. Reset 0.
+      byte_offset: 0x43c
+      fieldset: XHCI_PORT1HLPMC
+
+    - name: PORT2SC
+      description: >
+        USB 3 port status and control. Reset 0x000002A0.
+      byte_offset: 0x440
+      fieldset: XHCI_PORT2SC
+
+    - name: PORT2PMSC
+      description: >
+        USB 3 port power management. Reset 0.
+      byte_offset: 0x444
+      fieldset: XHCI_PORT2PMSC
+
+    - name: PORT2LI
+      description: >
+        USB 3 port link info. Reset 0.
+      byte_offset: 0x448
+      access: Read
+      fieldset: XHCI_PORT2LI
+
+    - name: USBLEGSUP
+      description: >
+        Legacy support capability. Reset 0x00000401.
+      byte_offset: 0x460
+      fieldset: XHCI_USBLEGSUP
+
+    - name: USBLEGCTLSTS
+      description: >
+        Legacy support control and status. Reset 0.
+      byte_offset: 0x464
+      fieldset: XHCI_USBLEGCTLSTS
+
+    - name: U2SPC1
+      description: >
+        USB 2 supported protocol, word 1. Reset 0x02000402.
+      byte_offset: 0x470
+      access: Read
+      fieldset: XHCI_U2SPC1
+
+    - name: U2SPC2
+      description: >
+        USB 2 supported protocol, word 2: the name string, ASCII "USB ". Reset
+        0x20425355.
+      byte_offset: 0x474
+      access: Read
+      fieldset: XHCI_VALUE32
+
+    - name: U2SPC3
+      description: >
+        USB 2 supported protocol, word 3. Reset 0x00180101.
+      byte_offset: 0x478
+      access: Read
+      fieldset: XHCI_U2SPC3
+
+    - name: U2SPC4
+      description: >
+        USB 2 supported protocol, word 4. Reset 0.
+      byte_offset: 0x47c
+      access: Read
+      fieldset: XHCI_U2SPC4
+
+    - name: U3SPC1
+      description: >
+        USB 3 supported protocol, word 1. Reset 0x03100802.
+      byte_offset: 0x480
+      access: Read
+      fieldset: XHCI_U3SPC1
+
+    - name: U3SPC2
+      description: >
+        USB 3 supported protocol, word 2: the name string, ASCII "USB ". Reset
+        0x20425355.
+      byte_offset: 0x484
+      access: Read
+      fieldset: XHCI_VALUE32
+
+    - name: U3SPC3
+      description: >
+        USB 3 supported protocol, word 3. Reset 0x20000102.
+      byte_offset: 0x488
+      access: Read
+      fieldset: XHCI_U3SPC3
+
+    - name: U3SPC4
+      description: >
+        USB 3 supported protocol, word 4. Reset 0.
+      byte_offset: 0x48c
+      access: Read
+      fieldset: XHCI_U3SPC4
+
+    - name: U3PSI1
+      description: >
+        USB 3 protocol speed ID 1. Reset 0x00050134.
+      byte_offset: 0x490
+      access: Read
+      fieldset: XHCI_U3PSI1
+
+    - name: U3PSI2
+      description: >
+        USB 3 protocol speed ID 2. Reset 0x000A4135.
+      byte_offset: 0x494
+      access: Read
+      fieldset: XHCI_U3PSI2
+
+    - name: DCID
+      description: >
+        Debug capability ID. Reset 0x000F000A.
+      byte_offset: 0x4a0
+      access: Read
+      fieldset: XHCI_DCID
+
+    - name: DCDB
+      description: >
+        Debug capability doorbell. Reset 0.
+      byte_offset: 0x4a4
+      fieldset: XHCI_DCDB
+
+    - name: DCERSTSZ
+      description: >
+        Debug capability event ring segment table size. Reset 0.
+      byte_offset: 0x4a8
+      fieldset: XHCI_DCERSTSZ
+
+    - name: DCERSTBA_LO
+      description: >
+        Debug capability event ring segment table address, low word. Reset 0.
+      byte_offset: 0x4b0
+      fieldset: XHCI_DCERSTBA_LO
+
+    - name: DCERSTBA_HI
+      description: >
+        Debug capability event ring segment table address, high word, address
+        bits 63:32. Undefined after reset.
+      byte_offset: 0x4b4
+      fieldset: XHCI_VALUE32
+
+    - name: DCERDP_LO
+      description: >
+        Debug capability event ring dequeue pointer, low word. Reset 0.
+      byte_offset: 0x4b8
+      fieldset: XHCI_DCERDP_LO
+
+    - name: DCERDP_HI
+      description: >
+        Debug capability event ring dequeue pointer, high word, address bits
+        63:32. Undefined after reset.
+      byte_offset: 0x4bc
+      fieldset: XHCI_VALUE32
+
+    - name: DCCTRL
+      description: >
+        Debug capability control. Reset 0x000F0000.
+      byte_offset: 0x4c0
+      fieldset: XHCI_DCCTRL
+
+    - name: DCST
+      description: >
+        Debug capability status. Reset 0.
+      byte_offset: 0x4c4
+      access: Read
+      fieldset: XHCI_DCST
+
+    - name: DCPORTSC
+      description: >
+        Debug capability port status and control. Reset 0.
+      byte_offset: 0x4c8
+      fieldset: XHCI_DCPORTSC
+
+    - name: DCCP_LO
+      description: >
+        Debug capability context pointer, low word. Reset 0.
+      byte_offset: 0x4d0
+      fieldset: XHCI_DCCP_LO
+
+    - name: DCCP_HI
+      description: >
+        Debug capability context pointer, high word, address bits 63:32. Reset
+        0.
+      byte_offset: 0x4d4
+      fieldset: XHCI_VALUE32
+
+    - name: DCDDI1
+      description: >
+        Debug device descriptor info 1. Reset 0.
+      byte_offset: 0x4d8
+      fieldset: XHCI_DCDDI1
+
+    - name: DCDDI2
+      description: >
+        Debug device descriptor info 2. Reset 0.
+      byte_offset: 0x4dc
+      fieldset: XHCI_DCDDI2
+
+    - name: MFINDEX
+      description: >
+        Microframe index. Reset 0.
+      byte_offset: 0x1000
+      access: Read
+      fieldset: XHCI_MFINDEX
+
+    - name: IMAN
+      description: >
+        Interrupter 0 management. Reset 0.
+      byte_offset: 0x1020
+      fieldset: XHCI_IMAN
+
+    - name: IMOD
+      description: >
+        Interrupter 0 moderation. The interval resets to 0xFA0. Undefined
+        after reset.
+      byte_offset: 0x1024
+      fieldset: XHCI_IMOD
+
+    - name: ERSTSZ
+      description: >
+        Interrupter 0 event ring segment table size. Reset 0.
+      byte_offset: 0x1028
+      fieldset: XHCI_ERSTSZ
+
+    - name: ERSTBA_LO
+      description: >
+        Interrupter 0 event ring segment table address, low word. Writing it
+        restarts the event ring state machine. Reset 0.
+      byte_offset: 0x1030
+      fieldset: XHCI_ERSTBA_LO
+
+    - name: ERSTBA_HI
+      description: >
+        Interrupter 0 event ring segment table address, high word, address
+        bits 63:32. Undefined after reset.
+      byte_offset: 0x1034
+      fieldset: XHCI_VALUE32
+
+    - name: ERDP_LO
+      description: >
+        Interrupter 0 event ring dequeue pointer, low word. Reset 0.
+      byte_offset: 0x1038
+      fieldset: XHCI_ERDP_LO
+
+    - name: ERDP_HI
+      description: >
+        Interrupter 0 event ring dequeue pointer, high word, address bits
+        63:32. Undefined after reset.
+      byte_offset: 0x103c
+      fieldset: XHCI_VALUE32
+
+    - name: DB
+      description: >
+        Doorbells. Index 0 is for the command ring, index n for device slot n.
+        Reset 0.
+      array:
+        len: 65
+        stride: 0x4
+      byte_offset: 0x2000
+      fieldset: XHCI_DB
+
+fieldset/XHCI_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/XHCI_CAPLENGTH:
+  description: >
+    Capability registers: size of the capability area and interface version.
+  fields:
+    - name: CAPLENGTH
+      description: >
+        Bits [7:0] (read-only): Offset of the operational registers from the
+        base.
+      bit_offset: 0
+      bit_size: 8
+    - name: HCIVERSION
+      description: >
+        Bits [31:16] (read-only): Interface version, BCD.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/XHCI_HCSPARAMS1:
+  description: >
+    Structural parameters 1.
+  fields:
+    - name: MAX_SLOTS
+      description: >
+        Bits [7:0] (read-only): Number of device slots.
+      bit_offset: 0
+      bit_size: 8
+    - name: MAX_INTRS
+      description: >
+        Bits [18:8] (read-only): Number of interrupters.
+      bit_offset: 8
+      bit_size: 11
+    - name: MAX_PORTS
+      description: >
+        Bits [31:24] (read-only): Number of root hub ports.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/XHCI_HCSPARAMS2:
+  description: >
+    Structural parameters 2.
+  fields:
+    - name: IST
+      description: >
+        Bits [3:0] (read-only): Isochronous scheduling threshold: how far
+        ahead of the controller, in frames or microframes, software has to
+        queue TRBs.
+      bit_offset: 0
+      bit_size: 4
+    - name: ERST_MAX
+      description: >
+        Bits [7:4] (read-only): Largest event ring segment table size, as a
+        power of two.
+      bit_offset: 4
+      bit_size: 4
+    - name: MAX_SCRATCHPAD_HI
+      description: >
+        Bits [25:21] (read-only): Scratchpad buffers software must reserve,
+        number bits 9:5.
+      bit_offset: 21
+      bit_size: 5
+    - name: SPR
+      description: >
+        Bit [26]: 1 = the scratchpad memory must stay intact across power
+        events.
+      bit_offset: 26
+      bit_size: 1
+    - name: MAX_SCRATCHPAD_LO
+      description: >
+        Bits [31:27] (read-only): Scratchpad buffers software must reserve,
+        number bits 4:0.
+      bit_offset: 27
+      bit_size: 5
+
+fieldset/XHCI_HCSPARAMS3:
+  description: >
+    Structural parameters 3.
+  fields:
+    - name: U1_EXIT_LATENCY
+      description: >
+        Bits [7:0] (read-only): Worst case time to go from U1 to U0.
+      bit_offset: 0
+      bit_size: 8
+    - name: U2_EXIT_LATENCY
+      description: >
+        Bits [31:16] (read-only): Worst case time to go from U2 to U0.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/XHCI_HCCPARAMS1:
+  description: >
+    Capability parameters 1.
+  fields:
+    - name: AC64
+      description: >
+        Bit [0] (read-only): 0 = 32-bit memory pointers, 1 = 64-bit memory
+        pointers.
+      bit_offset: 0
+      bit_size: 1
+    - name: BNC
+      description: >
+        Bit [1] (read-only): Bandwidth negotiation is implemented.
+      bit_offset: 1
+      bit_size: 1
+    - name: CSZ
+      description: >
+        Bit [2] (read-only): Context size: 0 = 32 bytes, 1 = 64 bytes.
+      bit_offset: 2
+      bit_size: 1
+    - name: PPC
+      description: >
+        Bit [3] (read-only): Ports have power switches.
+      bit_offset: 3
+      bit_size: 1
+    - name: PIND
+      description: >
+        Bit [4] (read-only): Port indicator control is supported.
+      bit_offset: 4
+      bit_size: 1
+    - name: LHRC
+      description: >
+        Bit [5] (read-only): Light host controller reset is supported.
+      bit_offset: 5
+      bit_size: 1
+    - name: LTC
+      description: >
+        Bit [6] (read-only): Latency tolerance messaging is supported.
+      bit_offset: 6
+      bit_size: 1
+    - name: NSS
+      description: >
+        Bit [7] (read-only): 1 = secondary stream IDs are not supported.
+      bit_offset: 7
+      bit_size: 1
+    - name: PAE
+      description: >
+        Bit [8] (read-only): 1 = all event data TRBs are parsed after a short
+        packet, 0 = only the first.
+      bit_offset: 8
+      bit_size: 1
+    - name: SPC
+      description: >
+        Bit [9] (read-only): The Stopped - Short Packet completion code can be
+        generated.
+      bit_offset: 9
+      bit_size: 1
+    - name: SEC
+      description: >
+        Bit [10] (read-only): Stream contexts have a Stopped EDTLA field.
+      bit_offset: 10
+      bit_size: 1
+    - name: CFC
+      description: >
+        Bit [11] (read-only): Matching of the frame ID of consecutive
+        isochronous TDs is supported.
+      bit_offset: 11
+      bit_size: 1
+    - name: MAX_PSA_SIZE
+      description: >
+        Bits [15:12] (read-only): Largest primary stream array: 2 to the power
+        of this value plus 1 entries.
+      bit_offset: 12
+      bit_size: 4
+    - name: XECP
+      description: >
+        Bits [31:16] (read-only): Offset of the first extended capability from
+        the base, in 32-bit words.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/XHCI_DBOFF:
+  description: >
+    Position of the doorbell array.
+  fields:
+    - name: OFFSET
+      description: >
+        Bits [31:2] (read-only): Doorbell array offset from the base, in
+        bytes, bits 31:2.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/XHCI_RTSOFF:
+  description: >
+    Position of the runtime registers.
+  fields:
+    - name: OFFSET
+      description: >
+        Bits [31:5] (read-only): Runtime register offset from the base, in
+        bytes, bits 31:5.
+      bit_offset: 5
+      bit_size: 27
+
+fieldset/XHCI_HCCPARAMS2:
+  description: >
+    Capability parameters 2.
+  fields:
+    - name: U3C
+      description: >
+        Bit [0] (read-only): Port suspend complete notification is supported.
+      bit_offset: 0
+      bit_size: 1
+    - name: CMC
+      description: >
+        Bit [1] (read-only): A Configure Endpoint command can fail with Max
+        Exit Latency Too Large.
+      bit_offset: 1
+      bit_size: 1
+    - name: FSC
+      description: >
+        Bit [2] (read-only): The save state operation also saves cached
+        context information.
+      bit_offset: 2
+      bit_size: 1
+    - name: CTC
+      description: >
+        Bit [3] (read-only): Software has to enable the transition of USB 3
+        ports to the compliance state.
+      bit_offset: 3
+      bit_size: 1
+    - name: LEC
+      description: >
+        Bit [4] (read-only): ESIT payloads above 48 KB are supported.
+      bit_offset: 4
+      bit_size: 1
+    - name: CIC
+      description: >
+        Bit [5] (read-only): Extended configuration information in the input
+        control context is supported.
+      bit_offset: 5
+      bit_size: 1
+    - name: ETC
+      description: >
+        Bit [6] (read-only): Burst counts above 65535 bytes in isochronous
+        TRBs are supported.
+      bit_offset: 6
+      bit_size: 1
+    - name: ETC_TSC
+      description: >
+        Bit [7] (read-only): The TBC/TRBSts field of isochronous TRBs carries
+        the TRB status.
+      bit_offset: 7
+      bit_size: 1
+    - name: GSC
+      description: >
+        Bit [8] (read-only): The Get and Set Extended Property commands are
+        supported.
+      bit_offset: 8
+      bit_size: 1
+    - name: VTC
+      description: >
+        Bit [9] (read-only): Virtualization based trusted I/O is supported.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/XHCI_USBCMD:
+  description: >
+    Command.
+  fields:
+    - name: RS
+      description: >
+        Bit [0]: 0 = stop, 1 = run. The controller halts within 16 ms of the
+        clear. Set it only when HCHALTED is 1.
+      bit_offset: 0
+      bit_size: 1
+    - name: HCRST
+      description: >
+        Bit [1]: Write 1 to reset the whole controller. Hardware clears it
+        when done. Do not write other registers until then, and only reset
+        while HCHALTED is 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: INTE
+      description: >
+        Bit [2]: 1 = interrupters may raise interrupts.
+      bit_offset: 2
+      bit_size: 1
+    - name: HSEE
+      description: >
+        Bit [3]: 1 = signal host system errors out of band.
+      bit_offset: 3
+      bit_size: 1
+    - name: LHCRST
+      description: >
+        Bit [7]: Write 1 to reset the controller without touching the ports.
+        Reads 1 until the reset is done. Only if HCCPARAMS1.LHRC is 1.
+      bit_offset: 7
+      bit_size: 1
+    - name: CSS
+      description: >
+        Bit [8] (write-only): Write 1 while HCHALTED is 1 to save the
+        controller state. Reads 0. USBSTS.SSS shows progress.
+      bit_offset: 8
+      bit_size: 1
+    - name: CRS
+      description: >
+        Bit [9] (write-only): Write 1 while HCHALTED is 1 to restore the saved
+        controller state. Reads 0. USBSTS.RSS shows progress.
+      bit_offset: 9
+      bit_size: 1
+    - name: EWE
+      description: >
+        Bit [10]: 1 = raise an event when MFINDEX wraps from 0x3FFF to 0.
+      bit_offset: 10
+      bit_size: 1
+    - name: EU3S
+      description: >
+        Bit [11]: 1 = the microframe index may stop counting when all ports
+        are in U3, disconnected, disabled or powered off.
+      bit_offset: 11
+      bit_size: 1
+    - name: CME
+      description: >
+        Bit [13]: 1 = a Configure Endpoint command may fail with Max Exit
+        Latency Too Large.
+      bit_offset: 13
+      bit_size: 1
+    - name: ETE
+      description: >
+        Bit [14]: Enable burst counts above 4 in isochronous TDs. Only if
+        HCCPARAMS2.ETC is 1.
+      bit_offset: 14
+      bit_size: 1
+    - name: TSC_EN
+      description: >
+        Bit [15]: Enable the extended TBC/TRBSts status. Only if
+        HCCPARAMS2.ETC_TSC is 1.
+      bit_offset: 15
+      bit_size: 1
+    - name: VTIOE
+      description: >
+        Bit [16]: Enable the virtualization based trusted I/O capability. Only
+        if HCCPARAMS2.VTC is 1.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/XHCI_USBSTS:
+  description: >
+    Status.
+  fields:
+    - name: HCHALTED
+      description: >
+        Bit [0] (read-only): 1 = the controller is stopped. It is 0 while RS
+        is 1.
+      bit_offset: 0
+      bit_size: 1
+    - name: HSE
+      description: >
+        Bit [2] (write 1 to clear): Serious error on the host bus. Hardware
+        clears USBCMD.RS.
+      bit_offset: 2
+      bit_size: 1
+    - name: EINT
+      description: >
+        Bit [3] (write 1 to clear): An interrupter has an interrupt pending.
+        Clear it before the pending bits of the interrupters.
+      bit_offset: 3
+      bit_size: 1
+    - name: PCD
+      description: >
+        Bit [4] (write 1 to clear): A port change bit went from 0 to 1.
+      bit_offset: 4
+      bit_size: 1
+    - name: SSS
+      description: >
+        Bit [8] (read-only): A state save is running.
+      bit_offset: 8
+      bit_size: 1
+    - name: RSS
+      description: >
+        Bit [9] (read-only): A state restore is running.
+      bit_offset: 9
+      bit_size: 1
+    - name: SRE
+      description: >
+        Bit [10] (write 1 to clear): An error happened while saving or
+        restoring the state.
+      bit_offset: 10
+      bit_size: 1
+    - name: CNR
+      description: >
+        Bit [11] (read-only): Controller not ready. Do not write doorbell or
+        operational registers (except USBSTS) while it is 1.
+      bit_offset: 11
+      bit_size: 1
+    - name: HCE
+      description: >
+        Bit [12] (read-only): An internal controller error happened, reset the
+        controller.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/XHCI_PAGESIZE:
+  description: >
+    Page size.
+  fields:
+    - name: PAGESIZE
+      description: >
+        Bits [15:0] (read-only): Bit n set means a page size of 2 to the power
+        of n + 12 bytes is supported. Bit 0 is 4 KB.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/XHCI_DNCTRL:
+  description: >
+    Device notification control.
+  fields:
+    - name: NOTIFY_EN
+      description: >
+        Bits [15:0]: Bit n enables an event for a received device notification
+        of type n.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/XHCI_CRCR_LO:
+  description: >
+    Command ring control, low word. Reads return 0 except for CRR.
+  fields:
+    - name: RCS
+      description: >
+        Bit [0] (write-only): Cycle state of the TRB that the pointer refers
+        to. Ignored while CRR is 1.
+      bit_offset: 0
+      bit_size: 1
+    - name: CS
+      description: >
+        Bit [1] (write-only): Write 1 to stop the ring after the running
+        command. Ignored while CRR is 0.
+      bit_offset: 1
+      bit_size: 1
+    - name: CA
+      description: >
+        Bit [2] (write-only): Write 1 to abort the running command and stop
+        the ring. Ignored while CRR is 0.
+      bit_offset: 2
+      bit_size: 1
+    - name: CRR
+      description: >
+        Bit [3] (read-only): 1 = the command ring is running.
+      bit_offset: 3
+      bit_size: 1
+    - name: CMD_RING_PTR_LO
+      description: >
+        Bits [31:6] (write-only): Bits 31:6 of the address of the command ring
+        dequeue pointer. Ignored while CRR is 1.
+      bit_offset: 6
+      bit_size: 26
+
+fieldset/XHCI_DCBAAP_LO:
+  description: >
+    Base of the table that points to the device contexts, low word.
+  fields:
+    - name: PTR_LO
+      description: >
+        Bits [31:6]: Address bits 31:6.
+      bit_offset: 6
+      bit_size: 26
+
+fieldset/XHCI_CONFIG:
+  description: >
+    Configuration.
+  fields:
+    - name: MAX_SLOTS_EN
+      description: >
+        Bits [7:0]: Number of device slots in use, 0 to MAX_SLOTS. Do not
+        change it while the controller runs.
+      bit_offset: 0
+      bit_size: 8
+    - name: U3E
+      description: >
+        Bit [8]: 1 = a port that enters U3 sets its link state change bit.
+      bit_offset: 8
+      bit_size: 1
+    - name: CIE
+      description: >
+        Bit [9]: 1 = input control contexts carry a configuration value,
+        interface and alternate setting.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/XHCI_PORT1SC:
+  description: >
+    USB 2 port status and control.
+  fields:
+    - name: CCS
+      description: >
+        Bit [0] (read-only): 1 = a device is connected.
+      bit_offset: 0
+      bit_size: 1
+    - name: PED
+      description: >
+        Bit [1] (write 1 to clear): Write 1 to disable the port. Only hardware
+        enables it. Write 0 to PR in the same write.
+      bit_offset: 1
+      bit_size: 1
+    - name: OCA
+      description: >
+        Bit [3] (read-only): 1 = over-current present.
+      bit_offset: 3
+      bit_size: 1
+    - name: PR
+      description: >
+        Bit [4]: Write 1 to reset the port. It stays 1 until the reset is
+        done. Also takes the port from polling to enabled.
+      bit_offset: 4
+      bit_size: 1
+    - name: PLS
+      description: >
+        Bits [8:5]: Link state. Read: 0 = U0 (enabled), 2 = U2 (L1 suspend), 3
+        = U3 (suspended), 4 = disabled, 5 = disconnected, 7 = polling, 15 =
+        resuming. Write with LWS set: 0 = U0, 2 = U2 (L1 request), 15 = resume
+        from U3.
+      bit_offset: 5
+      bit_size: 4
+    - name: PP
+      description: >
+        Bit [9]: Port power. Read it back before changing it again.
+      bit_offset: 9
+      bit_size: 1
+    - name: SPEED
+      description: >
+        Bits [13:10] (read-only): Protocol speed ID of the connected device, 0
+        = undefined. Valid after a port reset.
+      bit_offset: 10
+      bit_size: 4
+    - name: PIC
+      description: >
+        Bits [15:14]: Port indicator: 0 = off, 1 = amber, 2 = green. Only if
+        HCCPARAMS1.PIND is 1.
+      bit_offset: 14
+      bit_size: 2
+    - name: LWS
+      description: >
+        Bit [16] (write-only): Write 1 together with PLS to change the link
+        state. Reads 0.
+      bit_offset: 16
+      bit_size: 1
+    - name: CSC
+      description: >
+        Bit [17] (write 1 to clear): Connect status changed.
+      bit_offset: 17
+      bit_size: 1
+    - name: PEC
+      description: >
+        Bit [18] (write 1 to clear): Enabled state changed because of a port
+        error.
+      bit_offset: 18
+      bit_size: 1
+    - name: OCC
+      description: >
+        Bit [20] (write 1 to clear): Over-current state changed.
+      bit_offset: 20
+      bit_size: 1
+    - name: PRC
+      description: >
+        Bit [21] (write 1 to clear): Port reset finished.
+      bit_offset: 21
+      bit_size: 1
+    - name: PLC
+      description: >
+        Bit [22] (write 1 to clear): Link state change, after resume or U3
+        entry.
+      bit_offset: 22
+      bit_size: 1
+    - name: WCE
+      description: >
+        Bit [25]: Wake on connect.
+      bit_offset: 25
+      bit_size: 1
+    - name: WDE
+      description: >
+        Bit [26]: Wake on disconnect.
+      bit_offset: 26
+      bit_size: 1
+    - name: WOE
+      description: >
+        Bit [27]: Wake on over-current.
+      bit_offset: 27
+      bit_size: 1
+    - name: DR
+      description: >
+        Bit [30] (read-only): 1 = the device on this port cannot be removed.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/XHCI_PORT1PMSC:
+  description: >
+    USB 2 port power management.
+  fields:
+    - name: L1S
+      description: >
+        Bits [2:0] (read-only): Result of the last L1 request: 1 = accepted, 2
+        = not yet, 3 = not supported, 4 = timeout or error.
+      bit_offset: 0
+      bit_size: 3
+    - name: RWE
+      description: >
+        Bit [3]: Allow remote wake from L1.
+      bit_offset: 3
+      bit_size: 1
+    - name: BESL
+      description: >
+        Bits [7:4]: Best effort service latency, how long the controller
+        drives resume when it leaves L1.
+      bit_offset: 4
+      bit_size: 4
+    - name: L1_SLOT
+      description: >
+        Bits [15:8]: Device slot of the device on this port, 0 = none.
+      bit_offset: 8
+      bit_size: 8
+    - name: HLE
+      description: >
+        Bit [16]: Enable hardware controlled LPM.
+      bit_offset: 16
+      bit_size: 1
+    - name: TEST_MODE
+      description: >
+        Bits [31:28]: Test mode, only with the port powered off: 0 = off, 1 =
+        J, 2 = K, 3 = SE0 NAK, 4 = test packet, 5 = force enable. 15 reports
+        an error.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/XHCI_PORT1HLPMC:
+  description: >
+    USB 2 port hardware LPM control.
+  fields:
+    - name: HIRDM
+      description: >
+        Bits [1:0]: Which latency to use when the timer ends: 0 = BESL only, 1
+        = BESLD first, then BESL if the device refuses.
+      bit_offset: 0
+      bit_size: 2
+    - name: L1_TIMEOUT
+      description: >
+        Bits [9:2]: L1 inactivity timer: 0 = 128 us, then 256 us more per
+        step, 0xFF = 65280 us.
+      bit_offset: 2
+      bit_size: 8
+    - name: BESLD
+      description: >
+        Bits [13:10]: Best effort service latency used when leaving U2 with
+        deep BESL.
+      bit_offset: 10
+      bit_size: 4
+
+fieldset/XHCI_PORT2SC:
+  description: >
+    USB 3 port status and control.
+  fields:
+    - name: CCS
+      description: >
+        Bit [0] (read-only): 1 = a device is connected.
+      bit_offset: 0
+      bit_size: 1
+    - name: PED
+      description: >
+        Bit [1] (write 1 to clear): Write 1 to disable the port. Only hardware
+        enables it.
+      bit_offset: 1
+      bit_size: 1
+    - name: OCA
+      description: >
+        Bit [3] (read-only): 1 = over-current present.
+      bit_offset: 3
+      bit_size: 1
+    - name: PR
+      description: >
+        Bit [4]: Write 1 to start a hot reset. It stays 1 until the reset is
+        done.
+      bit_offset: 4
+      bit_size: 1
+    - name: PLS
+      description: >
+        Bits [8:5]: Link state. Write with LWS set: 0 = U0, 3 = U3, 5 = leave
+        disabled for RxDetect, 10 = enter compliance mode.
+      bit_offset: 5
+      bit_size: 4
+      enum: XHCI_USB3_LINK_STATE
+    - name: PP
+      description: >
+        Bit [9]: Port power. Read it back before changing it again.
+      bit_offset: 9
+      bit_size: 1
+    - name: SPEED
+      description: >
+        Bits [13:10] (read-only): Protocol speed ID of the connected device, 0
+        = undefined.
+      bit_offset: 10
+      bit_size: 4
+    - name: PIC
+      description: >
+        Bits [15:14]: Port indicator: 0 = off, 1 = amber, 2 = green. Only if
+        HCCPARAMS1.PIND is 1.
+      bit_offset: 14
+      bit_size: 2
+    - name: LWS
+      description: >
+        Bit [16] (write-only): Write 1 together with PLS to change the link
+        state. Reads 0.
+      bit_offset: 16
+      bit_size: 1
+    - name: CSC
+      description: >
+        Bit [17] (write 1 to clear): Connect status changed.
+      bit_offset: 17
+      bit_size: 1
+    - name: PEC
+      description: >
+        Bit [18] (write 1 to clear): Enabled state changed because of a port
+        error.
+      bit_offset: 18
+      bit_size: 1
+    - name: WRC
+      description: >
+        Bit [19] (write 1 to clear): Warm port reset finished.
+      bit_offset: 19
+      bit_size: 1
+    - name: OCC
+      description: >
+        Bit [20] (write 1 to clear): Over-current state changed.
+      bit_offset: 20
+      bit_size: 1
+    - name: PRC
+      description: >
+        Bit [21] (write 1 to clear): Port reset finished.
+      bit_offset: 21
+      bit_size: 1
+    - name: PLC
+      description: >
+        Bit [22] (write 1 to clear): Link state change, after resume or U3
+        entry.
+      bit_offset: 22
+      bit_size: 1
+    - name: CEC
+      description: >
+        Bit [23] (write 1 to clear): Configuring the link partner failed.
+      bit_offset: 23
+      bit_size: 1
+    - name: CAS
+      description: >
+        Bit [24] (read-only): Cold attach: receiver terminations were seen but
+        the port could not go to enabled. Write 1 to WPR to clear.
+      bit_offset: 24
+      bit_size: 1
+    - name: WCE
+      description: >
+        Bit [25]: Wake on connect.
+      bit_offset: 25
+      bit_size: 1
+    - name: WDE
+      description: >
+        Bit [26]: Wake on disconnect.
+      bit_offset: 26
+      bit_size: 1
+    - name: WOE
+      description: >
+        Bit [27]: Wake on over-current.
+      bit_offset: 27
+      bit_size: 1
+    - name: DR
+      description: >
+        Bit [30] (read-only): 1 = the device on this port cannot be removed.
+      bit_offset: 30
+      bit_size: 1
+    - name: WPR
+      description: >
+        Bit [31] (write-only): Write 1 to start a warm reset. Reads 0.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XHCI_PORT2PMSC:
+  description: >
+    USB 3 port power management.
+  fields:
+    - name: U1_TIMEOUT
+      description: >
+        Bits [7:0]: U1 inactivity timer: 0 = off, 1 = 1 us, then 1 us more per
+        step up to 0x7F, 0xFF = never enter U1.
+      bit_offset: 0
+      bit_size: 8
+    - name: U2_TIMEOUT
+      description: >
+        Bits [15:8]: U2 inactivity timer: 0 = off, 1 = 256 us, then 256 us
+        more per step, 0xFF = never enter U2. Writing sends a message to the
+        device.
+      bit_offset: 8
+      bit_size: 8
+    - name: FLA
+      description: >
+        Bit [16]: Force link PM accept, for tests only. Sends a link function
+        message when it changes.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/XHCI_PORT2LI:
+  description: >
+    USB 3 port link info.
+  fields:
+    - name: LINK_ERROR_COUNT
+      description: >
+        Bits [15:0] (read-only): Number of link errors, counts each recovery
+        from U0.
+      bit_offset: 0
+      bit_size: 16
+    - name: RLC
+      description: >
+        Bits [19:16] (read-only): Number of receive lanes minus 1.
+      bit_offset: 16
+      bit_size: 4
+    - name: TLC
+      description: >
+        Bits [23:20] (read-only): Number of transmit lanes minus 1.
+      bit_offset: 20
+      bit_size: 4
+
+fieldset/XHCI_USBLEGSUP:
+  description: >
+    Legacy support capability.
+  fields:
+    - name: CAP_ID
+      description: >
+        Bits [7:0]: Capability ID, 1 = legacy support.
+      bit_offset: 0
+      bit_size: 8
+    - name: NEXT_CAP
+      description: >
+        Bits [15:8]: Offset of the next capability.
+      bit_offset: 8
+      bit_size: 8
+    - name: BIOS_OWNED
+      description: >
+        Bit [16]: Firmware sets it to claim the controller and clears it when
+        asked.
+      bit_offset: 16
+      bit_size: 1
+    - name: OS_OWNED
+      description: >
+        Bit [24]: Software sets it to ask for ownership of the controller.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/XHCI_USBLEGCTLSTS:
+  description: >
+    Legacy support control and status.
+  fields:
+    - name: SMI_EN
+      description: >
+        Bit [0]: Enable SMI generation by the controller.
+      bit_offset: 0
+      bit_size: 1
+    - name: SMI_HSE_EN
+      description: >
+        Bit [4]: Allow an SMI when SMI_HSE is set.
+      bit_offset: 4
+      bit_size: 1
+    - name: SMI_OS_OWN_EN
+      description: >
+        Bit [13]: Allow an SMI when SMI_OS_OWN is set.
+      bit_offset: 13
+      bit_size: 1
+    - name: SMI_PCI_CMD_EN
+      description: >
+        Bit [14]: Allow an SMI when SMI_PCI_CMD is set.
+      bit_offset: 14
+      bit_size: 1
+    - name: SMI_BAR_EN
+      description: >
+        Bit [15]: Allow an SMI when SMI_BAR is set.
+      bit_offset: 15
+      bit_size: 1
+    - name: SMI_EINT
+      description: >
+        Bit [16] (read-only): Mirror of USBSTS.EINT.
+      bit_offset: 16
+      bit_size: 1
+    - name: SMI_HSE
+      description: >
+        Bit [20] (read-only): Mirror of USBSTS.HSE.
+      bit_offset: 20
+      bit_size: 1
+    - name: SMI_OS_OWN
+      description: >
+        Bit [29] (write 1 to clear): Set when the ownership semaphore of
+        software changes.
+      bit_offset: 29
+      bit_size: 1
+    - name: SMI_PCI_CMD
+      description: >
+        Bit [30] (write 1 to clear): Set when the PCI command register is
+        written.
+      bit_offset: 30
+      bit_size: 1
+    - name: SMI_BAR
+      description: >
+        Bit [31] (write 1 to clear): Set when the base address register is
+        written.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XHCI_U2SPC1:
+  description: >
+    USB 2 supported protocol, word 1.
+  fields:
+    - name: ID
+      description: >
+        Bits [7:0] (read-only): Capability ID, 2 = supported protocol.
+      bit_offset: 0
+      bit_size: 8
+    - name: NEXT_CAP
+      description: >
+        Bits [15:8] (read-only): Offset of the next capability.
+      bit_offset: 8
+      bit_size: 8
+    - name: REVISION
+      description: >
+        Bits [31:16] (read-only): Protocol revision, major in bits 31:24 and
+        minor in bits 23:16.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/XHCI_U2SPC3:
+  description: >
+    USB 2 supported protocol, word 3.
+  fields:
+    - name: PORT_OFFSET
+      description: >
+        Bits [7:0] (read-only): Number of the first port of this protocol.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT_COUNT
+      description: >
+        Bits [15:8] (read-only): Number of ports of this protocol.
+      bit_offset: 8
+      bit_size: 8
+    - name: HSO
+      description: >
+        Bit [17] (read-only): Only high speed is supported.
+      bit_offset: 17
+      bit_size: 1
+    - name: IHI
+      description: >
+        Bit [18] (read-only): An integrated hub is implemented.
+      bit_offset: 18
+      bit_size: 1
+    - name: HLC
+      description: >
+        Bit [19] (read-only): Hardware LPM is supported.
+      bit_offset: 19
+      bit_size: 1
+    - name: BLC
+      description: >
+        Bit [20] (read-only): BESL LPM is supported.
+      bit_offset: 20
+      bit_size: 1
+    - name: MHD
+      description: >
+        Bits [27:25] (read-only): Hub depth.
+      bit_offset: 25
+      bit_size: 3
+    - name: PSIC
+      description: >
+        Bits [31:28] (read-only): Number of protocol speed ID entries.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/XHCI_U2SPC4:
+  description: >
+    USB 2 supported protocol, word 4.
+  fields:
+    - name: SLOT_TYPE
+      description: >
+        Bits [4:0] (read-only): Slot type of the protocol.
+      bit_offset: 0
+      bit_size: 5
+
+fieldset/XHCI_U3SPC1:
+  description: >
+    USB 3 supported protocol, word 1.
+  fields:
+    - name: ID
+      description: >
+        Bits [7:0] (read-only): Capability ID, 2 = supported protocol.
+      bit_offset: 0
+      bit_size: 8
+    - name: NEXT_CAP
+      description: >
+        Bits [15:8] (read-only): Offset of the next capability.
+      bit_offset: 8
+      bit_size: 8
+    - name: REVISION
+      description: >
+        Bits [31:16] (read-only): Protocol revision, major in bits 31:24 and
+        minor in bits 23:16.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/XHCI_U3SPC3:
+  description: >
+    USB 3 supported protocol, word 3.
+  fields:
+    - name: PORT_OFFSET
+      description: >
+        Bits [7:0] (read-only): Number of the first port of this protocol.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT_COUNT
+      description: >
+        Bits [15:8] (read-only): Number of ports of this protocol.
+      bit_offset: 8
+      bit_size: 8
+    - name: LSECC
+      description: >
+        Bit [24] (read-only): Link soft error count is supported.
+      bit_offset: 24
+      bit_size: 1
+    - name: MHD
+      description: >
+        Bits [27:25] (read-only): Hub depth.
+      bit_offset: 25
+      bit_size: 3
+    - name: PSIC
+      description: >
+        Bits [31:28] (read-only): Number of protocol speed ID entries.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/XHCI_U3SPC4:
+  description: >
+    USB 3 supported protocol, word 4.
+  fields:
+    - name: SLOT_TYPE
+      description: >
+        Bits [4:0] (read-only): Slot type of the protocol.
+      bit_offset: 0
+      bit_size: 5
+
+fieldset/XHCI_U3PSI1:
+  description: >
+    USB 3 protocol speed ID 1.
+  fields:
+    - name: PSIV
+      description: >
+        Bits [3:0] (read-only): Speed ID value.
+      bit_offset: 0
+      bit_size: 4
+    - name: PSIE
+      description: >
+        Bits [5:4] (read-only): Speed exponent.
+      bit_offset: 4
+      bit_size: 2
+    - name: PLT
+      description: >
+        Bits [7:6] (read-only): Speed ID type.
+      bit_offset: 6
+      bit_size: 2
+    - name: PFD
+      description: >
+        Bit [8] (read-only): Full duplex.
+      bit_offset: 8
+      bit_size: 1
+    - name: LP
+      description: >
+        Bits [15:14] (read-only): Link protocol.
+      bit_offset: 14
+      bit_size: 2
+    - name: PSIM
+      description: >
+        Bits [31:16] (read-only): Speed mantissa.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/XHCI_U3PSI2:
+  description: >
+    USB 3 protocol speed ID 2.
+  fields:
+    - name: PSIV
+      description: >
+        Bits [3:0] (read-only): Speed ID value.
+      bit_offset: 0
+      bit_size: 4
+    - name: PSIE
+      description: >
+        Bits [5:4] (read-only): Speed exponent.
+      bit_offset: 4
+      bit_size: 2
+    - name: PLT
+      description: >
+        Bits [7:6] (read-only): Speed ID type.
+      bit_offset: 6
+      bit_size: 2
+    - name: PFD
+      description: >
+        Bit [8] (read-only): Full duplex.
+      bit_offset: 8
+      bit_size: 1
+    - name: LP
+      description: >
+        Bits [15:14] (read-only): Link protocol.
+      bit_offset: 14
+      bit_size: 2
+    - name: PSIM
+      description: >
+        Bits [31:16] (read-only): Speed mantissa.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/XHCI_DCID:
+  description: >
+    Debug capability ID.
+  fields:
+    - name: ID
+      description: >
+        Bits [7:0] (read-only): Capability ID, 10 = debug capability.
+      bit_offset: 0
+      bit_size: 8
+    - name: NEXT_CAP
+      description: >
+        Bits [15:8] (read-only): Offset of the next capability.
+      bit_offset: 8
+      bit_size: 8
+    - name: DCERST_MAX
+      description: >
+        Bits [20:16] (read-only): Largest event ring segment table size of the
+        debug capability, as a power of two.
+      bit_offset: 16
+      bit_size: 5
+
+fieldset/XHCI_DCDB:
+  description: >
+    Debug capability doorbell.
+  fields:
+    - name: DB_TARGET
+      description: >
+        Bits [15:8] (write-only): Doorbell target. Disabled while DCCTRL.DRC
+        is 1.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/XHCI_DCERSTSZ:
+  description: >
+    Debug capability event ring segment table size.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [15:0]: Number of valid segment table entries.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/XHCI_DCERSTBA_LO:
+  description: >
+    Debug capability event ring segment table address, low word.
+  fields:
+    - name: ADDR_LO
+      description: >
+        Bits [31:4]: Address bits 31:4.
+      bit_offset: 4
+      bit_size: 28
+
+fieldset/XHCI_DCERDP_LO:
+  description: >
+    Debug capability event ring dequeue pointer, low word.
+  fields:
+    - name: DESI
+      description: >
+        Bits [2:0]: Index of the segment table entry that holds the dequeue
+        pointer.
+      bit_offset: 0
+      bit_size: 3
+    - name: PTR_LO
+      description: >
+        Bits [31:4]: Address bits 31:4.
+      bit_offset: 4
+      bit_size: 28
+
+fieldset/XHCI_DCCTRL:
+  description: >
+    Debug capability control.
+  fields:
+    - name: DCR
+      description: >
+        Bit [0] (read-only): 1 = the debug device is configured and bulk
+        transfers are accepted.
+      bit_offset: 0
+      bit_size: 1
+    - name: LSE
+      description: >
+        Bit [1]: Allow port status change events for link state changes.
+      bit_offset: 1
+      bit_size: 1
+    - name: HOT
+      description: >
+        Bit [2]: Halt the OUT transfer ring. The controller clears it on a
+        clear halt request. Only while DCR is 1.
+      bit_offset: 2
+      bit_size: 1
+    - name: HIT
+      description: >
+        Bit [3]: Halt the IN transfer ring. The controller clears it on a
+        clear halt request. Only while DCR is 1.
+      bit_offset: 3
+      bit_size: 1
+    - name: DRC
+      description: >
+        Bit [4] (write 1 to clear): DCR went from 1 to 0. DCDB stays off until
+        it is cleared.
+      bit_offset: 4
+      bit_size: 1
+    - name: MAX_BURST
+      description: >
+        Bits [23:16] (read-only): Largest burst of the bulk endpoints.
+      bit_offset: 16
+      bit_size: 8
+    - name: DEV_ADDR
+      description: >
+        Bits [30:24] (read-only): USB address given to the debug device, valid
+        while DCR is 1.
+      bit_offset: 24
+      bit_size: 7
+    - name: DCE
+      description: >
+        Bit [31]: Enable the debug capability. Clearing it frees the root hub
+        port and ends all transfers.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XHCI_DCST:
+  description: >
+    Debug capability status.
+  fields:
+    - name: ER
+      description: >
+        Bit [0] (read-only): 1 = the debug event ring is not empty.
+      bit_offset: 0
+      bit_size: 1
+    - name: SBR
+      description: >
+        Bit [1] (read-only): 1 = a bus reset also resets the debug capability.
+      bit_offset: 1
+      bit_size: 1
+    - name: DEBUG_PORT
+      description: >
+        Bits [31:24] (read-only): Root hub port number that the debug
+        capability is attached to, 0 = none.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/XHCI_DCPORTSC:
+  description: >
+    Debug capability port status and control.
+  fields:
+    - name: CCS
+      description: >
+        Bit [0] (read-only): 1 = a debug host is connected.
+      bit_offset: 0
+      bit_size: 1
+    - name: PED
+      description: >
+        Bit [1]: 1 = the port is enabled. Software can use it to disable the
+        port.
+      bit_offset: 1
+      bit_size: 1
+    - name: PR
+      description: >
+        Bit [4] (read-only): 1 = the port is in reset.
+      bit_offset: 4
+      bit_size: 1
+    - name: PLS
+      description: >
+        Bits [8:5] (read-only): Link state: 0 = U0, 1 = U1, 2 = U2, 3 = U3, 4
+        = disabled, 5 = RxDetect, 6 = inactive, 7 = polling, 8 = recovery, 9 =
+        hot reset.
+      bit_offset: 5
+      bit_size: 4
+    - name: SPEED
+      description: >
+        Bits [13:10] (read-only): Protocol speed ID of the port, 0 =
+        undefined. The debug capability has no low, full or high speed.
+      bit_offset: 10
+      bit_size: 4
+    - name: CSC
+      description: >
+        Bit [17] (write 1 to clear): Connect status changed.
+      bit_offset: 17
+      bit_size: 1
+    - name: PRC
+      description: >
+        Bit [21] (write 1 to clear): Port reset finished.
+      bit_offset: 21
+      bit_size: 1
+    - name: PLC
+      description: >
+        Bit [22] (write 1 to clear): Link state change.
+      bit_offset: 22
+      bit_size: 1
+    - name: CEC
+      description: >
+        Bit [23] (write 1 to clear): Configuring the link partner failed.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/XHCI_DCCP_LO:
+  description: >
+    Debug capability context pointer, low word.
+  fields:
+    - name: PTR_LO
+      description: >
+        Bits [31:4]: Address bits 31:4. Set it before enabling the debug
+        capability.
+      bit_offset: 4
+      bit_size: 28
+
+fieldset/XHCI_DCDDI1:
+  description: >
+    Debug device descriptor info 1.
+  fields:
+    - name: PROTOCOL
+      description: >
+        Bits [7:0]: Protocol shown in the interface descriptor: 0 = defined by
+        the vendor, 1 = GNU debug protocol.
+      bit_offset: 0
+      bit_size: 8
+    - name: VENDOR_ID
+      description: >
+        Bits [31:16]: Vendor ID shown in the device descriptor.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/XHCI_DCDDI2:
+  description: >
+    Debug device descriptor info 2.
+  fields:
+    - name: PRODUCT_ID
+      description: >
+        Bits [15:0]: Product ID shown in the device descriptor.
+      bit_offset: 0
+      bit_size: 16
+    - name: DEVICE_REV
+      description: >
+        Bits [31:16]: Device revision shown in the device descriptor.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/XHCI_MFINDEX:
+  description: >
+    Microframe index.
+  fields:
+    - name: INDEX
+      description: >
+        Bits [13:0] (read-only): Counts every microframe of 125 us. Bits 13:3
+        are the frame number.
+      bit_offset: 0
+      bit_size: 14
+
+fieldset/XHCI_IMAN:
+  description: >
+    Interrupter 0 management.
+  fields:
+    - name: IP
+      description: >
+        Bit [0] (write 1 to clear): An interrupt is pending.
+      bit_offset: 0
+      bit_size: 1
+    - name: IE
+      description: >
+        Bit [1]: Allow this interrupter to raise interrupts.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/XHCI_IMOD:
+  description: >
+    Interrupter 0 moderation. The interval resets to 0xFA0.
+  fields:
+    - name: IMODI
+      description: >
+        Bits [15:0]: Minimum time between interrupts in steps of 250 ns, 0 =
+        no throttling.
+      bit_offset: 0
+      bit_size: 16
+    - name: IMODC
+      description: >
+        Bits [31:16]: Down counter, loaded with IMODI when IP is cleared. The
+        interrupt is raised at 0.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/XHCI_ERSTSZ:
+  description: >
+    Interrupter 0 event ring segment table size.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [15:0]: Number of valid segment table entries, at most ERST_MAX.
+        Do not write 0.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/XHCI_ERSTBA_LO:
+  description: >
+    Interrupter 0 event ring segment table address, low word. Writing it
+    restarts the event ring state machine.
+  fields:
+    - name: ADDR_LO
+      description: >
+        Bits [31:6]: Address bits 31:6. Do not change it while HCHALTED is 0.
+      bit_offset: 6
+      bit_size: 26
+
+fieldset/XHCI_ERDP_LO:
+  description: >
+    Interrupter 0 event ring dequeue pointer, low word.
+  fields:
+    - name: DESI
+      description: >
+        Bits [2:0]: Index of the segment table entry that holds the dequeue
+        pointer.
+      bit_offset: 0
+      bit_size: 3
+    - name: EHB
+      description: >
+        Bit [3]: Event handler busy. Set when IP is set, software clears it by
+        writing the dequeue pointer.
+      bit_offset: 3
+      bit_size: 1
+    - name: PTR_LO
+      description: >
+        Bits [31:4]: Address bits 31:4.
+      bit_offset: 4
+      bit_size: 28
+
+fieldset/XHCI_DB:
+  description: >
+    Doorbells. Index 0 is for the command ring, index n for device slot n.
+  fields:
+    - name: TARGET
+      description: >
+        Bits [7:0]: Doorbell 0: 0 = command ring. Other doorbells: 1 = control
+        endpoint 0, then 2 and 3 = endpoint 1 OUT and IN, up to 30 and 31 =
+        endpoint 15 OUT and IN. Reads 0.
+      bit_offset: 0
+      bit_size: 8
+    - name: STREAM_ID
+      description: >
+        Bits [31:16]: Stream of the endpoint to ring, only for device slot
+        doorbells. Reads 0.
+      bit_offset: 16
+      bit_size: 16
+
+enum/XHCI_USB3_LINK_STATE:
+  description: >
+    Link state of the USB 3 port.
+  bit_size: 4
+  variants:
+    - name: U0
+      description: >
+        Enabled.
+      value: 0
+    - name: U1
+      description: >
+        U1.
+      value: 1
+    - name: U2
+      description: >
+        U2.
+      value: 2
+    - name: U3
+      description: >
+        Suspended.
+      value: 3
+    - name: DISABLED
+      description: >
+        Disabled.
+      value: 4
+    - name: RX_DETECT
+      description: >
+        Disconnected, receiver detection.
+      value: 5
+    - name: INACTIVE
+      description: >
+        Inactive.
+      value: 6
+    - name: POLLING
+      description: >
+        Polling.
+      value: 7
+    - name: RECOVERY
+      description: >
+        Recovery.
+      value: 8
+    - name: HOT_RESET
+      description: >
+        Hot reset.
+      value: 9
+    - name: COMPLIANCE
+      description: >
+        Compliance mode.
+      value: 10
+    - name: TEST
+      description: >
+        Test mode.
+      value: 11
+    - name: RESUME
+      description: >
+        Resume.
+      value: 15
