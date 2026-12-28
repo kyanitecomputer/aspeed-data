@@ -117,6 +117,16 @@ peripherals:
     address: 0x1E6A0000
     description: "USB 2.0 virtual hub"
 
+  - name:    EHCI1
+    block:   ehci_ast2500_v1::EHCI
+    address: 0x1E6A1000
+    description: "USB 2.0 host controller 1"
+
+  - name:    EHCI2
+    block:   ehci_ast2500_v1::EHCI
+    address: 0x1E6A3000
+    description: "USB 2.0 host controller 2"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
