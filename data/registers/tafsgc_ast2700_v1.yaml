@@ -1,0 +1,27 @@
+# AST2700 TAFS/SAFS global controller: settings shared by the TAFS bridges. Its single register is 0xC100 bytes above the base.
+
+block/TAFSGC:
+  description: >
+    Global settings of the TAFS/SAFS bridges.
+  items:
+    - name: ERASE_CTRL
+      description: >
+        Fill value used when memory mode erases data for each eSPI controller.
+        Reset 0.
+      byte_offset: 0xc100
+      fieldset: TAFSGC_ERASE_CTRL
+
+fieldset/TAFSGC_ERASE_CTRL:
+  description: >
+    Fill value used when memory mode erases data for each eSPI controller.
+  fields:
+    - name: ERASE0_ONES
+      description: >
+        Bit [1]: eSPI controller 0: 0 = erase with zeros, 1 = erase with ones.
+      bit_offset: 1
+      bit_size: 1
+    - name: ERASE1_ONES
+      description: >
+        Bit [9]: eSPI controller 1: 0 = erase with zeros, 1 = erase with ones.
+      bit_offset: 9
+      bit_size: 1
