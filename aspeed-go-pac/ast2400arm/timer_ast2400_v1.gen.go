@@ -4,81 +4,106 @@ package ast2400arm
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// Timer: AST2400 Timer Controller (TMC). Base address: 0x1E78_2000.  8 x 32-bit decrementing timers.
+// Timer: Timer controller: eight down counters with reload, match interrupts, pulse and sequence outputs.
 type Timer struct {
 	Base uintptr
 }
 
-// ReadStatus reads STATUS n, 0 to 7: Counter #1-#8 Status Registers (TMC00/10/20/40/50/60/70/80). Init = 0.  Index n is timer n+1.  Current counter value; loaded from RELOAD while the timer is disabled and decremented while enabled.  Writable while enabled to set a new counting value.
-func (p Timer) ReadStatus(n int) TmcCounter {
-	return TmcCounter(reg.Read32(p.Base + [...]uintptr{0x0, 0x10, 0x20, 0x40, 0x50, 0x60, 0x70, 0x80}[n]))
-}
+// ReadStatus reads STATUS n, 0 to 2: Counters 1 to 3: current value of the counter. While the counter is disabled it takes the reload value; software may also write it while running. Reset 0.
+func (p Timer) ReadStatus(n int) TmcCounter { return TmcCounter(reg.Read32(p.Base + index(n, 3)*0x10)) }
 
-// WriteStatus writes STATUS n, 0 to 7.
-func (p Timer) WriteStatus(n int, v TmcCounter) {
-	reg.Write32(p.Base+[...]uintptr{0x0, 0x10, 0x20, 0x40, 0x50, 0x60, 0x70, 0x80}[n], uint32(v))
-}
+// WriteStatus writes STATUS n, 0 to 2.
+func (p Timer) WriteStatus(n int, v TmcCounter) { reg.Write32(p.Base+index(n, 3)*0x10, uint32(v)) }
 
-// ReadReload reads RELOAD n, 0 to 7: Counter #1-#8 Reload Value Registers (TMC04/14/24/44/54/64/74/84). Init = 0.  Index n is timer n+1.  Loaded into STATUS when the counter reaches 0; a reload value of 2 counts 2, 1, 0, 2, 1, ...
+// ReadReload reads RELOAD n, 0 to 2: Counters 1 to 3: value loaded into the counter when it counts down to 0. Reset 0.
 func (p Timer) ReadReload(n int) TmcCounter {
-	return TmcCounter(reg.Read32(p.Base + 0x4 + [...]uintptr{0x0, 0x10, 0x20, 0x40, 0x50, 0x60, 0x70, 0x80}[n]))
+	return TmcCounter(reg.Read32(p.Base + 0x4 + index(n, 3)*0x10))
 }
 
-// WriteReload writes RELOAD n, 0 to 7.
-func (p Timer) WriteReload(n int, v TmcCounter) {
-	reg.Write32(p.Base+0x4+[...]uintptr{0x0, 0x10, 0x20, 0x40, 0x50, 0x60, 0x70, 0x80}[n], uint32(v))
-}
+// WriteReload writes RELOAD n, 0 to 2.
+func (p Timer) WriteReload(n int, v TmcCounter) { reg.Write32(p.Base+0x4+index(n, 3)*0x10, uint32(v)) }
 
-// ReadMatch1 reads MATCH1 n, 0 to 7: Counter #1-#8 First Matching Registers (TMC08/18/28/48/58/68/78/88). Init = 0.  Index n is timer n+1.  An edge triggered interrupt is generated when the counter equals this value.  For timers 5-8 the pulse output switches to 1 on this match.
+// ReadMatch1 reads MATCH1 n, 0 to 2: Counters 1 to 3: first match value: an edge interrupt comes when the counter equals it. Counters 5 to 8 set their pulse pin on this match. Reset 0.
 func (p Timer) ReadMatch1(n int) TmcCounter {
-	return TmcCounter(reg.Read32(p.Base + 0x8 + [...]uintptr{0x0, 0x10, 0x20, 0x40, 0x50, 0x60, 0x70, 0x80}[n]))
+	return TmcCounter(reg.Read32(p.Base + 0x8 + index(n, 3)*0x10))
 }
 
-// WriteMatch1 writes MATCH1 n, 0 to 7.
-func (p Timer) WriteMatch1(n int, v TmcCounter) {
-	reg.Write32(p.Base+0x8+[...]uintptr{0x0, 0x10, 0x20, 0x40, 0x50, 0x60, 0x70, 0x80}[n], uint32(v))
-}
+// WriteMatch1 writes MATCH1 n, 0 to 2.
+func (p Timer) WriteMatch1(n int, v TmcCounter) { reg.Write32(p.Base+0x8+index(n, 3)*0x10, uint32(v)) }
 
-// ReadMatch2 reads MATCH2 n, 0 to 7: Counter #1-#8 Second Matching Registers (TMC0C/1C/2C/4C/5C/6C/7C/8C). Init = 0.  Index n is timer n+1.  An edge triggered interrupt is generated when the counter equals this value.
+// ReadMatch2 reads MATCH2 n, 0 to 2: Counters 1 to 3: second match value: an edge interrupt comes when the counter equals it. Reset 0.
 func (p Timer) ReadMatch2(n int) TmcCounter {
-	return TmcCounter(reg.Read32(p.Base + 0xc + [...]uintptr{0x0, 0x10, 0x20, 0x40, 0x50, 0x60, 0x70, 0x80}[n]))
+	return TmcCounter(reg.Read32(p.Base + 0xc + index(n, 3)*0x10))
 }
 
-// WriteMatch2 writes MATCH2 n, 0 to 7.
-func (p Timer) WriteMatch2(n int, v TmcCounter) {
-	reg.Write32(p.Base+0xc+[...]uintptr{0x0, 0x10, 0x20, 0x40, 0x50, 0x60, 0x70, 0x80}[n], uint32(v))
-}
+// WriteMatch2 writes MATCH2 n, 0 to 2.
+func (p Timer) WriteMatch2(n int, v TmcCounter) { reg.Write32(p.Base+0xc+index(n, 3)*0x10, uint32(v)) }
 
-// ReadCtrl reads CTRL: Control Register (TMC30). Init = 0. Per-timer enable, clock select, overflow interrupt and pulse output enable.
+// ReadCtrl reads CTRL: Enable, clock, overflow interrupt and pulse output of each counter, 4 bits per counter. Reset 0.
 func (p Timer) ReadCtrl() TmcCtrl { return TmcCtrl(reg.Read32(p.Base + 0x30)) }
 
 // WriteCtrl writes CTRL.
 func (p Timer) WriteCtrl(v TmcCtrl) { reg.Write32(p.Base+0x30, uint32(v)) }
 
-// ReadCtrl2 reads CTRL2: Control Register 2 (TMC34). Init = 0. Sequence pulse generation for timers 3-8.  Only reset by power-on reset (SRST#) or a full chip watchdog reset.  The timers must be disabled in CTRL while the sequence runs.
+// ReadCtrl2 reads CTRL2: Sequence pulse outputs of counters 3 to 8. Reset only by the chip reset pin or a full chip watchdog reset. Reset 0.
 func (p Timer) ReadCtrl2() TmcCtrl2 { return TmcCtrl2(reg.Read32(p.Base + 0x34)) }
 
 // WriteCtrl2 writes CTRL2.
 func (p Timer) WriteCtrl2(v TmcCtrl2) { reg.Write32(p.Base+0x34, uint32(v)) }
 
+// ReadStatus4_8 reads STATUS_4_8 n, 0 to 4: Counters 4 to 8: current value of the counter. While the counter is disabled it takes the reload value; software may also write it while running. Reset 0.
+func (p Timer) ReadStatus4_8(n int) TmcCounter {
+	return TmcCounter(reg.Read32(p.Base + 0x40 + index(n, 5)*0x10))
+}
+
+// WriteStatus4_8 writes STATUS_4_8 n, 0 to 4.
+func (p Timer) WriteStatus4_8(n int, v TmcCounter) {
+	reg.Write32(p.Base+0x40+index(n, 5)*0x10, uint32(v))
+}
+
+// ReadReload4_8 reads RELOAD_4_8 n, 0 to 4: Counters 4 to 8: value loaded into the counter when it counts down to 0. Reset 0.
+func (p Timer) ReadReload4_8(n int) TmcCounter {
+	return TmcCounter(reg.Read32(p.Base + 0x44 + index(n, 5)*0x10))
+}
+
+// WriteReload4_8 writes RELOAD_4_8 n, 0 to 4.
+func (p Timer) WriteReload4_8(n int, v TmcCounter) {
+	reg.Write32(p.Base+0x44+index(n, 5)*0x10, uint32(v))
+}
+
+// ReadMatch1_4_8 reads MATCH1_4_8 n, 0 to 4: Counters 4 to 8: first match value: an edge interrupt comes when the counter equals it. Counters 5 to 8 set their pulse pin on this match. Reset 0.
+func (p Timer) ReadMatch1_4_8(n int) TmcCounter {
+	return TmcCounter(reg.Read32(p.Base + 0x48 + index(n, 5)*0x10))
+}
+
+// WriteMatch1_4_8 writes MATCH1_4_8 n, 0 to 4.
+func (p Timer) WriteMatch1_4_8(n int, v TmcCounter) {
+	reg.Write32(p.Base+0x48+index(n, 5)*0x10, uint32(v))
+}
+
+// ReadMatch2_4_8 reads MATCH2_4_8 n, 0 to 4: Counters 4 to 8: second match value: an edge interrupt comes when the counter equals it. Reset 0.
+func (p Timer) ReadMatch2_4_8(n int) TmcCounter {
+	return TmcCounter(reg.Read32(p.Base + 0x4c + index(n, 5)*0x10))
+}
+
+// WriteMatch2_4_8 writes MATCH2_4_8 n, 0 to 4.
+func (p Timer) WriteMatch2_4_8(n int, v TmcCounter) {
+	reg.Write32(p.Base+0x4c+index(n, 5)*0x10, uint32(v))
+}
+
 // TmcCounter: 32-bit counter, reload or match value.
 type TmcCounter uint32
 
-// Value returns VALUE: Counter value in ticks of the selected clock (PCLK or 1 MHz).
+// Value returns bits [31:0]: Counter ticks of the selected clock: PCLK cycles, or microseconds with the 1 MHz clock.
 func (v TmcCounter) Value() uint32 { return uint32(v) }
 
 // WithValue returns v with another Value.
 func (v TmcCounter) WithValue(x uint32) TmcCounter { return TmcCounter(x) }
 
-// TmcCtrl: Control Register (TMC30). 4 bits per timer, timer N starting at bit 4(N-1):
-// +0 EN        timer enable (disabled: counter, reload and interrupt
-// gated, STATUS loaded from RELOAD)
-// +1 CLK_SEL   clock source, 0 = PCLK (APB), 1 = 1 MHz
-// +2 OVF_INTR  interrupt when the counter reaches 0
-// +3 PULSE_EN  pulse output (timers 5-8 only; reserved for 1-4)
+// TmcCtrl: Four bits per counter. Counter N uses bits 4N-4 to 4N-1; bit 4N-1 exists for counters 5 to 8 only.
 type TmcCtrl uint32
 
-// T1En returns T1_EN: TMC30[0]: Timer 1 enable.
+// T1En returns bit [0]: 1 = counter 1 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
 func (v TmcCtrl) T1En() bool { return v&1 != 0 }
 
 // WithT1En returns v with another T1En.
@@ -89,7 +114,7 @@ func (v TmcCtrl) WithT1En(on bool) TmcCtrl {
 	return v &^ 1
 }
 
-// T1ClkSel returns T1_CLK_SEL: TMC30[1]: Timer 1 clock source. 0 = PCLK; 1 = 1 MHz.
+// T1ClkSel returns bit [1]: Clock of counter 1: 0 = PCLK, 1 = 1 MHz.
 func (v TmcCtrl) T1ClkSel() bool { return v&(1<<1) != 0 }
 
 // WithT1ClkSel returns v with another T1ClkSel.
@@ -100,7 +125,7 @@ func (v TmcCtrl) WithT1ClkSel(on bool) TmcCtrl {
 	return v &^ (1 << 1)
 }
 
-// T1OvfIntr returns T1_OVF_INTR: TMC30[2]: Timer 1 overflow interrupt enable.
+// T1OvfIntr returns bit [2]: 1 = interrupt when counter 1 counts down to 0.
 func (v TmcCtrl) T1OvfIntr() bool { return v&(1<<2) != 0 }
 
 // WithT1OvfIntr returns v with another T1OvfIntr.
@@ -111,7 +136,7 @@ func (v TmcCtrl) WithT1OvfIntr(on bool) TmcCtrl {
 	return v &^ (1 << 2)
 }
 
-// T2En returns T2_EN: TMC30[4]: Timer 2 enable.
+// T2En returns bit [4]: 1 = counter 2 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
 func (v TmcCtrl) T2En() bool { return v&(1<<4) != 0 }
 
 // WithT2En returns v with another T2En.
@@ -122,7 +147,7 @@ func (v TmcCtrl) WithT2En(on bool) TmcCtrl {
 	return v &^ (1 << 4)
 }
 
-// T2ClkSel returns T2_CLK_SEL: TMC30[5]: Timer 2 clock source. 0 = PCLK; 1 = 1 MHz.
+// T2ClkSel returns bit [5]: Clock of counter 2: 0 = PCLK, 1 = 1 MHz.
 func (v TmcCtrl) T2ClkSel() bool { return v&(1<<5) != 0 }
 
 // WithT2ClkSel returns v with another T2ClkSel.
@@ -133,7 +158,7 @@ func (v TmcCtrl) WithT2ClkSel(on bool) TmcCtrl {
 	return v &^ (1 << 5)
 }
 
-// T2OvfIntr returns T2_OVF_INTR: TMC30[6]: Timer 2 overflow interrupt enable.
+// T2OvfIntr returns bit [6]: 1 = interrupt when counter 2 counts down to 0.
 func (v TmcCtrl) T2OvfIntr() bool { return v&(1<<6) != 0 }
 
 // WithT2OvfIntr returns v with another T2OvfIntr.
@@ -144,7 +169,7 @@ func (v TmcCtrl) WithT2OvfIntr(on bool) TmcCtrl {
 	return v &^ (1 << 6)
 }
 
-// T3En returns T3_EN: TMC30[8]: Timer 3 enable.
+// T3En returns bit [8]: 1 = counter 3 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
 func (v TmcCtrl) T3En() bool { return v&(1<<8) != 0 }
 
 // WithT3En returns v with another T3En.
@@ -155,7 +180,7 @@ func (v TmcCtrl) WithT3En(on bool) TmcCtrl {
 	return v &^ (1 << 8)
 }
 
-// T3ClkSel returns T3_CLK_SEL: TMC30[9]: Timer 3 clock source. 0 = PCLK; 1 = 1 MHz.
+// T3ClkSel returns bit [9]: Clock of counter 3: 0 = PCLK, 1 = 1 MHz.
 func (v TmcCtrl) T3ClkSel() bool { return v&(1<<9) != 0 }
 
 // WithT3ClkSel returns v with another T3ClkSel.
@@ -166,7 +191,7 @@ func (v TmcCtrl) WithT3ClkSel(on bool) TmcCtrl {
 	return v &^ (1 << 9)
 }
 
-// T3OvfIntr returns T3_OVF_INTR: TMC30[10]: Timer 3 overflow interrupt enable.
+// T3OvfIntr returns bit [10]: 1 = interrupt when counter 3 counts down to 0.
 func (v TmcCtrl) T3OvfIntr() bool { return v&(1<<10) != 0 }
 
 // WithT3OvfIntr returns v with another T3OvfIntr.
@@ -177,7 +202,7 @@ func (v TmcCtrl) WithT3OvfIntr(on bool) TmcCtrl {
 	return v &^ (1 << 10)
 }
 
-// T4En returns T4_EN: TMC30[12]: Timer 4 enable.
+// T4En returns bit [12]: 1 = counter 4 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
 func (v TmcCtrl) T4En() bool { return v&(1<<12) != 0 }
 
 // WithT4En returns v with another T4En.
@@ -188,7 +213,7 @@ func (v TmcCtrl) WithT4En(on bool) TmcCtrl {
 	return v &^ (1 << 12)
 }
 
-// T4ClkSel returns T4_CLK_SEL: TMC30[13]: Timer 4 clock source. 0 = PCLK; 1 = 1 MHz.
+// T4ClkSel returns bit [13]: Clock of counter 4: 0 = PCLK, 1 = 1 MHz.
 func (v TmcCtrl) T4ClkSel() bool { return v&(1<<13) != 0 }
 
 // WithT4ClkSel returns v with another T4ClkSel.
@@ -199,7 +224,7 @@ func (v TmcCtrl) WithT4ClkSel(on bool) TmcCtrl {
 	return v &^ (1 << 13)
 }
 
-// T4OvfIntr returns T4_OVF_INTR: TMC30[14]: Timer 4 overflow interrupt enable.
+// T4OvfIntr returns bit [14]: 1 = interrupt when counter 4 counts down to 0.
 func (v TmcCtrl) T4OvfIntr() bool { return v&(1<<14) != 0 }
 
 // WithT4OvfIntr returns v with another T4OvfIntr.
@@ -210,7 +235,7 @@ func (v TmcCtrl) WithT4OvfIntr(on bool) TmcCtrl {
 	return v &^ (1 << 14)
 }
 
-// T5En returns T5_EN: TMC30[16]: Timer 5 enable.
+// T5En returns bit [16]: 1 = counter 5 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
 func (v TmcCtrl) T5En() bool { return v&(1<<16) != 0 }
 
 // WithT5En returns v with another T5En.
@@ -221,7 +246,7 @@ func (v TmcCtrl) WithT5En(on bool) TmcCtrl {
 	return v &^ (1 << 16)
 }
 
-// T5ClkSel returns T5_CLK_SEL: TMC30[17]: Timer 5 clock source. 0 = PCLK; 1 = 1 MHz.
+// T5ClkSel returns bit [17]: Clock of counter 5: 0 = PCLK, 1 = 1 MHz.
 func (v TmcCtrl) T5ClkSel() bool { return v&(1<<17) != 0 }
 
 // WithT5ClkSel returns v with another T5ClkSel.
@@ -232,7 +257,7 @@ func (v TmcCtrl) WithT5ClkSel(on bool) TmcCtrl {
 	return v &^ (1 << 17)
 }
 
-// T5OvfIntr returns T5_OVF_INTR: TMC30[18]: Timer 5 overflow interrupt enable.
+// T5OvfIntr returns bit [18]: 1 = interrupt when counter 5 counts down to 0.
 func (v TmcCtrl) T5OvfIntr() bool { return v&(1<<18) != 0 }
 
 // WithT5OvfIntr returns v with another T5OvfIntr.
@@ -243,7 +268,7 @@ func (v TmcCtrl) WithT5OvfIntr(on bool) TmcCtrl {
 	return v &^ (1 << 18)
 }
 
-// T5PulseEn returns T5_PULSE_EN: TMC30[19]: Timer 5 pulse generation and output enable.  The output switches to 1 on MATCH1 and back to 0 when the counter reaches 0.
+// T5PulseEn returns bit [19]: 1 = counter 5 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
 func (v TmcCtrl) T5PulseEn() bool { return v&(1<<19) != 0 }
 
 // WithT5PulseEn returns v with another T5PulseEn.
@@ -254,7 +279,7 @@ func (v TmcCtrl) WithT5PulseEn(on bool) TmcCtrl {
 	return v &^ (1 << 19)
 }
 
-// T6En returns T6_EN: TMC30[20]: Timer 6 enable.
+// T6En returns bit [20]: 1 = counter 6 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
 func (v TmcCtrl) T6En() bool { return v&(1<<20) != 0 }
 
 // WithT6En returns v with another T6En.
@@ -265,7 +290,7 @@ func (v TmcCtrl) WithT6En(on bool) TmcCtrl {
 	return v &^ (1 << 20)
 }
 
-// T6ClkSel returns T6_CLK_SEL: TMC30[21]: Timer 6 clock source. 0 = PCLK; 1 = 1 MHz.
+// T6ClkSel returns bit [21]: Clock of counter 6: 0 = PCLK, 1 = 1 MHz.
 func (v TmcCtrl) T6ClkSel() bool { return v&(1<<21) != 0 }
 
 // WithT6ClkSel returns v with another T6ClkSel.
@@ -276,7 +301,7 @@ func (v TmcCtrl) WithT6ClkSel(on bool) TmcCtrl {
 	return v &^ (1 << 21)
 }
 
-// T6OvfIntr returns T6_OVF_INTR: TMC30[22]: Timer 6 overflow interrupt enable.
+// T6OvfIntr returns bit [22]: 1 = interrupt when counter 6 counts down to 0.
 func (v TmcCtrl) T6OvfIntr() bool { return v&(1<<22) != 0 }
 
 // WithT6OvfIntr returns v with another T6OvfIntr.
@@ -287,7 +312,7 @@ func (v TmcCtrl) WithT6OvfIntr(on bool) TmcCtrl {
 	return v &^ (1 << 22)
 }
 
-// T6PulseEn returns T6_PULSE_EN: TMC30[23]: Timer 6 pulse generation and output enable.
+// T6PulseEn returns bit [23]: 1 = counter 6 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
 func (v TmcCtrl) T6PulseEn() bool { return v&(1<<23) != 0 }
 
 // WithT6PulseEn returns v with another T6PulseEn.
@@ -298,7 +323,7 @@ func (v TmcCtrl) WithT6PulseEn(on bool) TmcCtrl {
 	return v &^ (1 << 23)
 }
 
-// T7En returns T7_EN: TMC30[24]: Timer 7 enable.
+// T7En returns bit [24]: 1 = counter 7 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
 func (v TmcCtrl) T7En() bool { return v&(1<<24) != 0 }
 
 // WithT7En returns v with another T7En.
@@ -309,7 +334,7 @@ func (v TmcCtrl) WithT7En(on bool) TmcCtrl {
 	return v &^ (1 << 24)
 }
 
-// T7ClkSel returns T7_CLK_SEL: TMC30[25]: Timer 7 clock source. 0 = PCLK; 1 = 1 MHz.
+// T7ClkSel returns bit [25]: Clock of counter 7: 0 = PCLK, 1 = 1 MHz.
 func (v TmcCtrl) T7ClkSel() bool { return v&(1<<25) != 0 }
 
 // WithT7ClkSel returns v with another T7ClkSel.
@@ -320,7 +345,7 @@ func (v TmcCtrl) WithT7ClkSel(on bool) TmcCtrl {
 	return v &^ (1 << 25)
 }
 
-// T7OvfIntr returns T7_OVF_INTR: TMC30[26]: Timer 7 overflow interrupt enable.
+// T7OvfIntr returns bit [26]: 1 = interrupt when counter 7 counts down to 0.
 func (v TmcCtrl) T7OvfIntr() bool { return v&(1<<26) != 0 }
 
 // WithT7OvfIntr returns v with another T7OvfIntr.
@@ -331,7 +356,7 @@ func (v TmcCtrl) WithT7OvfIntr(on bool) TmcCtrl {
 	return v &^ (1 << 26)
 }
 
-// T7PulseEn returns T7_PULSE_EN: TMC30[27]: Timer 7 pulse generation and output enable.
+// T7PulseEn returns bit [27]: 1 = counter 7 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
 func (v TmcCtrl) T7PulseEn() bool { return v&(1<<27) != 0 }
 
 // WithT7PulseEn returns v with another T7PulseEn.
@@ -342,7 +367,7 @@ func (v TmcCtrl) WithT7PulseEn(on bool) TmcCtrl {
 	return v &^ (1 << 27)
 }
 
-// T8En returns T8_EN: TMC30[28]: Timer 8 enable.
+// T8En returns bit [28]: 1 = counter 8 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
 func (v TmcCtrl) T8En() bool { return v&(1<<28) != 0 }
 
 // WithT8En returns v with another T8En.
@@ -353,7 +378,7 @@ func (v TmcCtrl) WithT8En(on bool) TmcCtrl {
 	return v &^ (1 << 28)
 }
 
-// T8ClkSel returns T8_CLK_SEL: TMC30[29]: Timer 8 clock source. 0 = PCLK; 1 = 1 MHz.
+// T8ClkSel returns bit [29]: Clock of counter 8: 0 = PCLK, 1 = 1 MHz.
 func (v TmcCtrl) T8ClkSel() bool { return v&(1<<29) != 0 }
 
 // WithT8ClkSel returns v with another T8ClkSel.
@@ -364,7 +389,7 @@ func (v TmcCtrl) WithT8ClkSel(on bool) TmcCtrl {
 	return v &^ (1 << 29)
 }
 
-// T8OvfIntr returns T8_OVF_INTR: TMC30[30]: Timer 8 overflow interrupt enable.
+// T8OvfIntr returns bit [30]: 1 = interrupt when counter 8 counts down to 0.
 func (v TmcCtrl) T8OvfIntr() bool { return v&(1<<30) != 0 }
 
 // WithT8OvfIntr returns v with another T8OvfIntr.
@@ -375,7 +400,7 @@ func (v TmcCtrl) WithT8OvfIntr(on bool) TmcCtrl {
 	return v &^ (1 << 30)
 }
 
-// T8PulseEn returns T8_PULSE_EN: TMC30[31]: Timer 8 pulse generation and output enable.
+// T8PulseEn returns bit [31]: 1 = counter 8 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
 func (v TmcCtrl) T8PulseEn() bool { return v&(1<<31) != 0 }
 
 // WithT8PulseEn returns v with another T8PulseEn.
@@ -386,10 +411,10 @@ func (v TmcCtrl) WithT8PulseEn(on bool) TmcCtrl {
 	return v &^ (1 << 31)
 }
 
-// TmcCtrl2: Control Register 2 (TMC34): sequence pulse generation for timers 3-8. Bits [1:0], [9:8], [17:16] and [31:24] reserved. Sequence: disable the timers in CTRL, set RELOAD and the clock/ interrupt bits, set the initial output values (Tn_SEQ_INIT), enable the outputs (Tn_SEQ_OUT_EN), then start counting (Tn_SEQ_START).
+// TmcCtrl2: Sequence pulse of counters 3 to 8. The counters must be disabled in CTRL while a sequence runs.
 type TmcCtrl2 uint32
 
-// T3SeqOutEn returns T3_SEQ_OUT_EN: TMC34[2]: Timer 3 sequence pulse output enable.  When enabled the T3_SEQ_INIT value is driven; when disabled the pin is tri-stated.
+// T3SeqOutEn returns bit [2]: 1 = the pin of counter 3 is driven with the sequence level. 0 = pin is tri-stated.
 func (v TmcCtrl2) T3SeqOutEn() bool { return v&(1<<2) != 0 }
 
 // WithT3SeqOutEn returns v with another T3SeqOutEn.
@@ -400,7 +425,7 @@ func (v TmcCtrl2) WithT3SeqOutEn(on bool) TmcCtrl2 {
 	return v &^ (1 << 2)
 }
 
-// T4SeqOutEn returns T4_SEQ_OUT_EN: TMC34[3]: Timer 4 sequence pulse output enable.
+// T4SeqOutEn returns bit [3]: 1 = the pin of counter 4 is driven with the sequence level. 0 = pin is tri-stated.
 func (v TmcCtrl2) T4SeqOutEn() bool { return v&(1<<3) != 0 }
 
 // WithT4SeqOutEn returns v with another T4SeqOutEn.
@@ -411,7 +436,7 @@ func (v TmcCtrl2) WithT4SeqOutEn(on bool) TmcCtrl2 {
 	return v &^ (1 << 3)
 }
 
-// T5SeqOutEn returns T5_SEQ_OUT_EN: TMC34[4]: Timer 5 sequence pulse output enable.
+// T5SeqOutEn returns bit [4]: 1 = the pin of counter 5 is driven with the sequence level. 0 = pin is tri-stated.
 func (v TmcCtrl2) T5SeqOutEn() bool { return v&(1<<4) != 0 }
 
 // WithT5SeqOutEn returns v with another T5SeqOutEn.
@@ -422,7 +447,7 @@ func (v TmcCtrl2) WithT5SeqOutEn(on bool) TmcCtrl2 {
 	return v &^ (1 << 4)
 }
 
-// T6SeqOutEn returns T6_SEQ_OUT_EN: TMC34[5]: Timer 6 sequence pulse output enable.
+// T6SeqOutEn returns bit [5]: 1 = the pin of counter 6 is driven with the sequence level. 0 = pin is tri-stated.
 func (v TmcCtrl2) T6SeqOutEn() bool { return v&(1<<5) != 0 }
 
 // WithT6SeqOutEn returns v with another T6SeqOutEn.
@@ -433,7 +458,7 @@ func (v TmcCtrl2) WithT6SeqOutEn(on bool) TmcCtrl2 {
 	return v &^ (1 << 5)
 }
 
-// T7SeqOutEn returns T7_SEQ_OUT_EN: TMC34[6]: Timer 7 sequence pulse output enable.
+// T7SeqOutEn returns bit [6]: 1 = the pin of counter 7 is driven with the sequence level. 0 = pin is tri-stated.
 func (v TmcCtrl2) T7SeqOutEn() bool { return v&(1<<6) != 0 }
 
 // WithT7SeqOutEn returns v with another T7SeqOutEn.
@@ -444,7 +469,7 @@ func (v TmcCtrl2) WithT7SeqOutEn(on bool) TmcCtrl2 {
 	return v &^ (1 << 6)
 }
 
-// T8SeqOutEn returns T8_SEQ_OUT_EN: TMC34[7]: Timer 8 sequence pulse output enable.
+// T8SeqOutEn returns bit [7]: 1 = the pin of counter 8 is driven with the sequence level. 0 = pin is tri-stated.
 func (v TmcCtrl2) T8SeqOutEn() bool { return v&(1<<7) != 0 }
 
 // WithT8SeqOutEn returns v with another T8SeqOutEn.
@@ -455,7 +480,7 @@ func (v TmcCtrl2) WithT8SeqOutEn(on bool) TmcCtrl2 {
 	return v &^ (1 << 7)
 }
 
-// T3SeqStart returns T3_SEQ_START: TMC34[10]: Timer 3 sequence pulse start counting.  While 0 the counter holds the RELOAD value; when set it decrements, and on reaching 0 the output toggles and this bit clears itself.  A modify() of the register can set it again if timer 3 ends meanwhile.
+// T3SeqStart returns bit [10]: 1 = counter 3 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
 func (v TmcCtrl2) T3SeqStart() bool { return v&(1<<10) != 0 }
 
 // WithT3SeqStart returns v with another T3SeqStart.
@@ -466,7 +491,7 @@ func (v TmcCtrl2) WithT3SeqStart(on bool) TmcCtrl2 {
 	return v &^ (1 << 10)
 }
 
-// T4SeqStart returns T4_SEQ_START: TMC34[11]: Timer 4 sequence pulse start counting.
+// T4SeqStart returns bit [11]: 1 = counter 4 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
 func (v TmcCtrl2) T4SeqStart() bool { return v&(1<<11) != 0 }
 
 // WithT4SeqStart returns v with another T4SeqStart.
@@ -477,7 +502,7 @@ func (v TmcCtrl2) WithT4SeqStart(on bool) TmcCtrl2 {
 	return v &^ (1 << 11)
 }
 
-// T5SeqStart returns T5_SEQ_START: TMC34[12]: Timer 5 sequence pulse start counting.
+// T5SeqStart returns bit [12]: 1 = counter 5 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
 func (v TmcCtrl2) T5SeqStart() bool { return v&(1<<12) != 0 }
 
 // WithT5SeqStart returns v with another T5SeqStart.
@@ -488,7 +513,7 @@ func (v TmcCtrl2) WithT5SeqStart(on bool) TmcCtrl2 {
 	return v &^ (1 << 12)
 }
 
-// T6SeqStart returns T6_SEQ_START: TMC34[13]: Timer 6 sequence pulse start counting.
+// T6SeqStart returns bit [13]: 1 = counter 6 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
 func (v TmcCtrl2) T6SeqStart() bool { return v&(1<<13) != 0 }
 
 // WithT6SeqStart returns v with another T6SeqStart.
@@ -499,7 +524,7 @@ func (v TmcCtrl2) WithT6SeqStart(on bool) TmcCtrl2 {
 	return v &^ (1 << 13)
 }
 
-// T7SeqStart returns T7_SEQ_START: TMC34[14]: Timer 7 sequence pulse start counting.
+// T7SeqStart returns bit [14]: 1 = counter 7 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
 func (v TmcCtrl2) T7SeqStart() bool { return v&(1<<14) != 0 }
 
 // WithT7SeqStart returns v with another T7SeqStart.
@@ -510,7 +535,7 @@ func (v TmcCtrl2) WithT7SeqStart(on bool) TmcCtrl2 {
 	return v &^ (1 << 14)
 }
 
-// T8SeqStart returns T8_SEQ_START: TMC34[15]: Timer 8 sequence pulse start counting.
+// T8SeqStart returns bit [15]: 1 = counter 8 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
 func (v TmcCtrl2) T8SeqStart() bool { return v&(1<<15) != 0 }
 
 // WithT8SeqStart returns v with another T8SeqStart.
@@ -521,7 +546,7 @@ func (v TmcCtrl2) WithT8SeqStart(on bool) TmcCtrl2 {
 	return v &^ (1 << 15)
 }
 
-// T3SeqInit returns T3_SEQ_INIT: TMC34[18]: Timer 3 sequence pulse initial output value, toggled when the counter reaches 0.
+// T3SeqInit returns bit [18]: Sequence level of counter 3 before the count ends. It toggles when the counter reaches 0.
 func (v TmcCtrl2) T3SeqInit() bool { return v&(1<<18) != 0 }
 
 // WithT3SeqInit returns v with another T3SeqInit.
@@ -532,7 +557,7 @@ func (v TmcCtrl2) WithT3SeqInit(on bool) TmcCtrl2 {
 	return v &^ (1 << 18)
 }
 
-// T4SeqInit returns T4_SEQ_INIT: TMC34[19]: Timer 4 sequence pulse initial output value.
+// T4SeqInit returns bit [19]: Sequence level of counter 4 before the count ends. It toggles when the counter reaches 0.
 func (v TmcCtrl2) T4SeqInit() bool { return v&(1<<19) != 0 }
 
 // WithT4SeqInit returns v with another T4SeqInit.
@@ -543,7 +568,7 @@ func (v TmcCtrl2) WithT4SeqInit(on bool) TmcCtrl2 {
 	return v &^ (1 << 19)
 }
 
-// T5SeqInit returns T5_SEQ_INIT: TMC34[20]: Timer 5 sequence pulse initial output value.
+// T5SeqInit returns bit [20]: Sequence level of counter 5 before the count ends. It toggles when the counter reaches 0.
 func (v TmcCtrl2) T5SeqInit() bool { return v&(1<<20) != 0 }
 
 // WithT5SeqInit returns v with another T5SeqInit.
@@ -554,7 +579,7 @@ func (v TmcCtrl2) WithT5SeqInit(on bool) TmcCtrl2 {
 	return v &^ (1 << 20)
 }
 
-// T6SeqInit returns T6_SEQ_INIT: TMC34[21]: Timer 6 sequence pulse initial output value.
+// T6SeqInit returns bit [21]: Sequence level of counter 6 before the count ends. It toggles when the counter reaches 0.
 func (v TmcCtrl2) T6SeqInit() bool { return v&(1<<21) != 0 }
 
 // WithT6SeqInit returns v with another T6SeqInit.
@@ -565,7 +590,7 @@ func (v TmcCtrl2) WithT6SeqInit(on bool) TmcCtrl2 {
 	return v &^ (1 << 21)
 }
 
-// T7SeqInit returns T7_SEQ_INIT: TMC34[22]: Timer 7 sequence pulse initial output value.
+// T7SeqInit returns bit [22]: Sequence level of counter 7 before the count ends. It toggles when the counter reaches 0.
 func (v TmcCtrl2) T7SeqInit() bool { return v&(1<<22) != 0 }
 
 // WithT7SeqInit returns v with another T7SeqInit.
@@ -576,7 +601,7 @@ func (v TmcCtrl2) WithT7SeqInit(on bool) TmcCtrl2 {
 	return v &^ (1 << 22)
 }
 
-// T8SeqInit returns T8_SEQ_INIT: TMC34[23]: Timer 8 sequence pulse initial output value.
+// T8SeqInit returns bit [23]: Sequence level of counter 8 before the count ends. It toggles when the counter reaches 0.
 func (v TmcCtrl2) T8SeqInit() bool { return v&(1<<23) != 0 }
 
 // WithT8SeqInit returns v with another T8SeqInit.

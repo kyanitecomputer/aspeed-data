@@ -52233,7 +52233,7 @@ pub mod sgpio_slave_ast2500_v1 {
     }
 }
 pub mod timer_ast2400_v1 {
-    ///AST2400 Timer Controller (TMC). Base address: 0x1E78_2000. 8 x 32-bit decrementing timers.
+    ///Timer controller: eight down counters with reload, match interrupts, pulse and sequence outputs.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct TIMER {
         ptr: *mut u8,
@@ -52249,102 +52249,122 @@ pub mod timer_ast2400_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///Counter #1-#8 Status Registers (TMC00/10/20/40/50/60/70/80). Init = 0. Index n is timer n+1. Current counter value; loaded from RELOAD while the timer is disabled and decremented while enabled. Writable while enabled to set a new counting value.
+        ///Counters 1 to 3: current value of the counter. While the counter is disabled it takes the reload value; software may also write it while running. Reset 0.
         #[inline(always)]
         pub const fn STATUS(
             self,
             n: usize,
         ) -> crate::common::Reg<TMC_COUNTER, crate::common::RW> {
-            assert!(n < 8usize);
+            assert!(n < 3usize);
             unsafe {
                 crate::common::Reg::from_ptr(
-                    self
-                        .ptr
-                        .wrapping_add(
-                            0x0usize
-                                + ([
-                                    0usize, 16usize, 32usize, 64usize, 80usize, 96usize,
-                                    112usize, 128usize,
-                                ][n] as usize),
-                        ) as _,
+                    self.ptr.wrapping_add(0x0usize + n * 16usize) as _,
                 )
             }
         }
-        ///Counter #1-#8 Reload Value Registers (TMC04/14/24/44/54/64/74/84). Init = 0. Index n is timer n+1. Loaded into STATUS when the counter reaches 0; a reload value of 2 counts 2, 1, 0, 2, 1, ...
+        ///Counters 1 to 3: value loaded into the counter when it counts down to 0. Reset 0.
         #[inline(always)]
         pub const fn RELOAD(
             self,
             n: usize,
         ) -> crate::common::Reg<TMC_COUNTER, crate::common::RW> {
-            assert!(n < 8usize);
+            assert!(n < 3usize);
             unsafe {
                 crate::common::Reg::from_ptr(
-                    self
-                        .ptr
-                        .wrapping_add(
-                            0x04usize
-                                + ([
-                                    0usize, 16usize, 32usize, 64usize, 80usize, 96usize,
-                                    112usize, 128usize,
-                                ][n] as usize),
-                        ) as _,
+                    self.ptr.wrapping_add(0x04usize + n * 16usize) as _,
                 )
             }
         }
-        ///Counter #1-#8 First Matching Registers (TMC08/18/28/48/58/68/78/88). Init = 0. Index n is timer n+1. An edge triggered interrupt is generated when the counter equals this value. For timers 5-8 the pulse output switches to 1 on this match.
+        ///Counters 1 to 3: first match value: an edge interrupt comes when the counter equals it. Counters 5 to 8 set their pulse pin on this match. Reset 0.
         #[inline(always)]
         pub const fn MATCH1(
             self,
             n: usize,
         ) -> crate::common::Reg<TMC_COUNTER, crate::common::RW> {
-            assert!(n < 8usize);
+            assert!(n < 3usize);
             unsafe {
                 crate::common::Reg::from_ptr(
-                    self
-                        .ptr
-                        .wrapping_add(
-                            0x08usize
-                                + ([
-                                    0usize, 16usize, 32usize, 64usize, 80usize, 96usize,
-                                    112usize, 128usize,
-                                ][n] as usize),
-                        ) as _,
+                    self.ptr.wrapping_add(0x08usize + n * 16usize) as _,
                 )
             }
         }
-        ///Counter #1-#8 Second Matching Registers (TMC0C/1C/2C/4C/5C/6C/7C/8C). Init = 0. Index n is timer n+1. An edge triggered interrupt is generated when the counter equals this value.
+        ///Counters 1 to 3: second match value: an edge interrupt comes when the counter equals it. Reset 0.
         #[inline(always)]
         pub const fn MATCH2(
             self,
             n: usize,
         ) -> crate::common::Reg<TMC_COUNTER, crate::common::RW> {
-            assert!(n < 8usize);
+            assert!(n < 3usize);
             unsafe {
                 crate::common::Reg::from_ptr(
-                    self
-                        .ptr
-                        .wrapping_add(
-                            0x0cusize
-                                + ([
-                                    0usize, 16usize, 32usize, 64usize, 80usize, 96usize,
-                                    112usize, 128usize,
-                                ][n] as usize),
-                        ) as _,
+                    self.ptr.wrapping_add(0x0cusize + n * 16usize) as _,
                 )
             }
         }
-        ///Control Register (TMC30). Init = 0. Per-timer enable, clock select, overflow interrupt and pulse output enable.
+        ///Enable, clock, overflow interrupt and pulse output of each counter, 4 bits per counter. Reset 0.
         #[inline(always)]
         pub const fn CTRL(self) -> crate::common::Reg<TMC_CTRL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
             }
         }
-        ///Control Register 2 (TMC34). Init = 0. Sequence pulse generation for timers 3-8. Only reset by power-on reset (SRST#) or a full chip watchdog reset. The timers must be disabled in CTRL while the sequence runs.
+        ///Sequence pulse outputs of counters 3 to 8. Reset only by the chip reset pin or a full chip watchdog reset. Reset 0.
         #[inline(always)]
         pub const fn CTRL2(self) -> crate::common::Reg<TMC_CTRL2, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Counters 4 to 8: current value of the counter. While the counter is disabled it takes the reload value; software may also write it while running. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS_4_8(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TMC_COUNTER, crate::common::RW> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x40usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Counters 4 to 8: value loaded into the counter when it counts down to 0. Reset 0.
+        #[inline(always)]
+        pub const fn RELOAD_4_8(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TMC_COUNTER, crate::common::RW> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x44usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Counters 4 to 8: first match value: an edge interrupt comes when the counter equals it. Counters 5 to 8 set their pulse pin on this match. Reset 0.
+        #[inline(always)]
+        pub const fn MATCH1_4_8(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TMC_COUNTER, crate::common::RW> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x48usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Counters 4 to 8: second match value: an edge interrupt comes when the counter equals it. Reset 0.
+        #[inline(always)]
+        pub const fn MATCH2_4_8(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TMC_COUNTER, crate::common::RW> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x4cusize + n * 16usize) as _,
+                )
             }
         }
     }
@@ -52353,14 +52373,14 @@ pub mod timer_ast2400_v1 {
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct TMC_COUNTER(pub u32);
     impl TMC_COUNTER {
-        ///Counter value in ticks of the selected clock (PCLK or 1 MHz).
+        ///Bits \[31:0\]: Counter ticks of the selected clock: PCLK cycles, or microseconds with the 1 MHz clock.
         #[must_use]
         #[inline(always)]
         pub const fn VALUE(&self) -> u32 {
             let val = (self.0 >> 0usize) & 0xffff_ffff;
             val as u32
         }
-        ///Counter value in ticks of the selected clock (PCLK or 1 MHz).
+        ///Bits \[31:0\]: Counter ticks of the selected clock: PCLK cycles, or microseconds with the 1 MHz clock.
         #[inline(always)]
         pub const fn set_VALUE(&mut self, val: u32) {
             self.0 = (self.0 & !(0xffff_ffff << 0usize))
@@ -52384,343 +52404,343 @@ pub mod timer_ast2400_v1 {
             defmt::write!(f, "TMC_COUNTER {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
-    ///Control Register (TMC30). 4 bits per timer, timer N starting at bit 4(N-1): +0 EN timer enable (disabled: counter, reload and interrupt gated, STATUS loaded from RELOAD) +1 CLK_SEL clock source, 0 = PCLK (APB), 1 = 1 MHz +2 OVF_INTR interrupt when the counter reaches 0 +3 PULSE_EN pulse output (timers 5-8 only; reserved for 1-4)
+    ///Four bits per counter. Counter N uses bits 4N-4 to 4N-1; bit 4N-1 exists for counters 5 to 8 only.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct TMC_CTRL(pub u32);
     impl TMC_CTRL {
-        ///TMC30\[0\]: Timer 1 enable.
+        ///Bit \[0\]: 1 = counter 1 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[must_use]
         #[inline(always)]
         pub const fn T1_EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///TMC30\[0\]: Timer 1 enable.
+        ///Bit \[0\]: 1 = counter 1 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[inline(always)]
         pub const fn set_T1_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///TMC30\[1\]: Timer 1 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[1\]: Clock of counter 1: 0 = PCLK, 1 = 1 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn T1_CLK_SEL(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///TMC30\[1\]: Timer 1 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[1\]: Clock of counter 1: 0 = PCLK, 1 = 1 MHz.
         #[inline(always)]
         pub const fn set_T1_CLK_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///TMC30\[2\]: Timer 1 overflow interrupt enable.
+        ///Bit \[2\]: 1 = interrupt when counter 1 counts down to 0.
         #[must_use]
         #[inline(always)]
         pub const fn T1_OVF_INTR(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///TMC30\[2\]: Timer 1 overflow interrupt enable.
+        ///Bit \[2\]: 1 = interrupt when counter 1 counts down to 0.
         #[inline(always)]
         pub const fn set_T1_OVF_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///TMC30\[4\]: Timer 2 enable.
+        ///Bit \[4\]: 1 = counter 2 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[must_use]
         #[inline(always)]
         pub const fn T2_EN(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///TMC30\[4\]: Timer 2 enable.
+        ///Bit \[4\]: 1 = counter 2 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[inline(always)]
         pub const fn set_T2_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///TMC30\[5\]: Timer 2 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[5\]: Clock of counter 2: 0 = PCLK, 1 = 1 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn T2_CLK_SEL(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///TMC30\[5\]: Timer 2 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[5\]: Clock of counter 2: 0 = PCLK, 1 = 1 MHz.
         #[inline(always)]
         pub const fn set_T2_CLK_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///TMC30\[6\]: Timer 2 overflow interrupt enable.
+        ///Bit \[6\]: 1 = interrupt when counter 2 counts down to 0.
         #[must_use]
         #[inline(always)]
         pub const fn T2_OVF_INTR(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///TMC30\[6\]: Timer 2 overflow interrupt enable.
+        ///Bit \[6\]: 1 = interrupt when counter 2 counts down to 0.
         #[inline(always)]
         pub const fn set_T2_OVF_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///TMC30\[8\]: Timer 3 enable.
+        ///Bit \[8\]: 1 = counter 3 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[must_use]
         #[inline(always)]
         pub const fn T3_EN(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
-        ///TMC30\[8\]: Timer 3 enable.
+        ///Bit \[8\]: 1 = counter 3 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[inline(always)]
         pub const fn set_T3_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///TMC30\[9\]: Timer 3 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[9\]: Clock of counter 3: 0 = PCLK, 1 = 1 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn T3_CLK_SEL(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
-        ///TMC30\[9\]: Timer 3 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[9\]: Clock of counter 3: 0 = PCLK, 1 = 1 MHz.
         #[inline(always)]
         pub const fn set_T3_CLK_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///TMC30\[10\]: Timer 3 overflow interrupt enable.
+        ///Bit \[10\]: 1 = interrupt when counter 3 counts down to 0.
         #[must_use]
         #[inline(always)]
         pub const fn T3_OVF_INTR(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///TMC30\[10\]: Timer 3 overflow interrupt enable.
+        ///Bit \[10\]: 1 = interrupt when counter 3 counts down to 0.
         #[inline(always)]
         pub const fn set_T3_OVF_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
         }
-        ///TMC30\[12\]: Timer 4 enable.
+        ///Bit \[12\]: 1 = counter 4 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[must_use]
         #[inline(always)]
         pub const fn T4_EN(&self) -> bool {
             let val = (self.0 >> 12usize) & 0x01;
             val != 0
         }
-        ///TMC30\[12\]: Timer 4 enable.
+        ///Bit \[12\]: 1 = counter 4 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[inline(always)]
         pub const fn set_T4_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
         }
-        ///TMC30\[13\]: Timer 4 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[13\]: Clock of counter 4: 0 = PCLK, 1 = 1 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn T4_CLK_SEL(&self) -> bool {
             let val = (self.0 >> 13usize) & 0x01;
             val != 0
         }
-        ///TMC30\[13\]: Timer 4 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[13\]: Clock of counter 4: 0 = PCLK, 1 = 1 MHz.
         #[inline(always)]
         pub const fn set_T4_CLK_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
         }
-        ///TMC30\[14\]: Timer 4 overflow interrupt enable.
+        ///Bit \[14\]: 1 = interrupt when counter 4 counts down to 0.
         #[must_use]
         #[inline(always)]
         pub const fn T4_OVF_INTR(&self) -> bool {
             let val = (self.0 >> 14usize) & 0x01;
             val != 0
         }
-        ///TMC30\[14\]: Timer 4 overflow interrupt enable.
+        ///Bit \[14\]: 1 = interrupt when counter 4 counts down to 0.
         #[inline(always)]
         pub const fn set_T4_OVF_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
         }
-        ///TMC30\[16\]: Timer 5 enable.
+        ///Bit \[16\]: 1 = counter 5 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[must_use]
         #[inline(always)]
         pub const fn T5_EN(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
-        ///TMC30\[16\]: Timer 5 enable.
+        ///Bit \[16\]: 1 = counter 5 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[inline(always)]
         pub const fn set_T5_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
-        ///TMC30\[17\]: Timer 5 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[17\]: Clock of counter 5: 0 = PCLK, 1 = 1 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn T5_CLK_SEL(&self) -> bool {
             let val = (self.0 >> 17usize) & 0x01;
             val != 0
         }
-        ///TMC30\[17\]: Timer 5 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[17\]: Clock of counter 5: 0 = PCLK, 1 = 1 MHz.
         #[inline(always)]
         pub const fn set_T5_CLK_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
         }
-        ///TMC30\[18\]: Timer 5 overflow interrupt enable.
+        ///Bit \[18\]: 1 = interrupt when counter 5 counts down to 0.
         #[must_use]
         #[inline(always)]
         pub const fn T5_OVF_INTR(&self) -> bool {
             let val = (self.0 >> 18usize) & 0x01;
             val != 0
         }
-        ///TMC30\[18\]: Timer 5 overflow interrupt enable.
+        ///Bit \[18\]: 1 = interrupt when counter 5 counts down to 0.
         #[inline(always)]
         pub const fn set_T5_OVF_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
         }
-        ///TMC30\[19\]: Timer 5 pulse generation and output enable. The output switches to 1 on MATCH1 and back to 0 when the counter reaches 0.
+        ///Bit \[19\]: 1 = counter 5 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
         #[must_use]
         #[inline(always)]
         pub const fn T5_PULSE_EN(&self) -> bool {
             let val = (self.0 >> 19usize) & 0x01;
             val != 0
         }
-        ///TMC30\[19\]: Timer 5 pulse generation and output enable. The output switches to 1 on MATCH1 and back to 0 when the counter reaches 0.
+        ///Bit \[19\]: 1 = counter 5 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
         #[inline(always)]
         pub const fn set_T5_PULSE_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
         }
-        ///TMC30\[20\]: Timer 6 enable.
+        ///Bit \[20\]: 1 = counter 6 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[must_use]
         #[inline(always)]
         pub const fn T6_EN(&self) -> bool {
             let val = (self.0 >> 20usize) & 0x01;
             val != 0
         }
-        ///TMC30\[20\]: Timer 6 enable.
+        ///Bit \[20\]: 1 = counter 6 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[inline(always)]
         pub const fn set_T6_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
         }
-        ///TMC30\[21\]: Timer 6 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[21\]: Clock of counter 6: 0 = PCLK, 1 = 1 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn T6_CLK_SEL(&self) -> bool {
             let val = (self.0 >> 21usize) & 0x01;
             val != 0
         }
-        ///TMC30\[21\]: Timer 6 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[21\]: Clock of counter 6: 0 = PCLK, 1 = 1 MHz.
         #[inline(always)]
         pub const fn set_T6_CLK_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
         }
-        ///TMC30\[22\]: Timer 6 overflow interrupt enable.
+        ///Bit \[22\]: 1 = interrupt when counter 6 counts down to 0.
         #[must_use]
         #[inline(always)]
         pub const fn T6_OVF_INTR(&self) -> bool {
             let val = (self.0 >> 22usize) & 0x01;
             val != 0
         }
-        ///TMC30\[22\]: Timer 6 overflow interrupt enable.
+        ///Bit \[22\]: 1 = interrupt when counter 6 counts down to 0.
         #[inline(always)]
         pub const fn set_T6_OVF_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
         }
-        ///TMC30\[23\]: Timer 6 pulse generation and output enable.
+        ///Bit \[23\]: 1 = counter 6 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
         #[must_use]
         #[inline(always)]
         pub const fn T6_PULSE_EN(&self) -> bool {
             let val = (self.0 >> 23usize) & 0x01;
             val != 0
         }
-        ///TMC30\[23\]: Timer 6 pulse generation and output enable.
+        ///Bit \[23\]: 1 = counter 6 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
         #[inline(always)]
         pub const fn set_T6_PULSE_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
         }
-        ///TMC30\[24\]: Timer 7 enable.
+        ///Bit \[24\]: 1 = counter 7 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[must_use]
         #[inline(always)]
         pub const fn T7_EN(&self) -> bool {
             let val = (self.0 >> 24usize) & 0x01;
             val != 0
         }
-        ///TMC30\[24\]: Timer 7 enable.
+        ///Bit \[24\]: 1 = counter 7 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[inline(always)]
         pub const fn set_T7_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
         }
-        ///TMC30\[25\]: Timer 7 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[25\]: Clock of counter 7: 0 = PCLK, 1 = 1 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn T7_CLK_SEL(&self) -> bool {
             let val = (self.0 >> 25usize) & 0x01;
             val != 0
         }
-        ///TMC30\[25\]: Timer 7 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[25\]: Clock of counter 7: 0 = PCLK, 1 = 1 MHz.
         #[inline(always)]
         pub const fn set_T7_CLK_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
         }
-        ///TMC30\[26\]: Timer 7 overflow interrupt enable.
+        ///Bit \[26\]: 1 = interrupt when counter 7 counts down to 0.
         #[must_use]
         #[inline(always)]
         pub const fn T7_OVF_INTR(&self) -> bool {
             let val = (self.0 >> 26usize) & 0x01;
             val != 0
         }
-        ///TMC30\[26\]: Timer 7 overflow interrupt enable.
+        ///Bit \[26\]: 1 = interrupt when counter 7 counts down to 0.
         #[inline(always)]
         pub const fn set_T7_OVF_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
         }
-        ///TMC30\[27\]: Timer 7 pulse generation and output enable.
+        ///Bit \[27\]: 1 = counter 7 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
         #[must_use]
         #[inline(always)]
         pub const fn T7_PULSE_EN(&self) -> bool {
             let val = (self.0 >> 27usize) & 0x01;
             val != 0
         }
-        ///TMC30\[27\]: Timer 7 pulse generation and output enable.
+        ///Bit \[27\]: 1 = counter 7 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
         #[inline(always)]
         pub const fn set_T7_PULSE_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
         }
-        ///TMC30\[28\]: Timer 8 enable.
+        ///Bit \[28\]: 1 = counter 8 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[must_use]
         #[inline(always)]
         pub const fn T8_EN(&self) -> bool {
             let val = (self.0 >> 28usize) & 0x01;
             val != 0
         }
-        ///TMC30\[28\]: Timer 8 enable.
+        ///Bit \[28\]: 1 = counter 8 runs. 0 = it takes the reload value and holds, and its interrupts are blocked.
         #[inline(always)]
         pub const fn set_T8_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
         }
-        ///TMC30\[29\]: Timer 8 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[29\]: Clock of counter 8: 0 = PCLK, 1 = 1 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn T8_CLK_SEL(&self) -> bool {
             let val = (self.0 >> 29usize) & 0x01;
             val != 0
         }
-        ///TMC30\[29\]: Timer 8 clock source. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[29\]: Clock of counter 8: 0 = PCLK, 1 = 1 MHz.
         #[inline(always)]
         pub const fn set_T8_CLK_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
         }
-        ///TMC30\[30\]: Timer 8 overflow interrupt enable.
+        ///Bit \[30\]: 1 = interrupt when counter 8 counts down to 0.
         #[must_use]
         #[inline(always)]
         pub const fn T8_OVF_INTR(&self) -> bool {
             let val = (self.0 >> 30usize) & 0x01;
             val != 0
         }
-        ///TMC30\[30\]: Timer 8 overflow interrupt enable.
+        ///Bit \[30\]: 1 = interrupt when counter 8 counts down to 0.
         #[inline(always)]
         pub const fn set_T8_OVF_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
         }
-        ///TMC30\[31\]: Timer 8 pulse generation and output enable.
+        ///Bit \[31\]: 1 = counter 8 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
         #[must_use]
         #[inline(always)]
         pub const fn T8_PULSE_EN(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
-        ///TMC30\[31\]: Timer 8 pulse generation and output enable.
+        ///Bit \[31\]: 1 = counter 8 drives its pulse pin: high on a MATCH1 hit, low at 0. 0 = pin off.
         #[inline(always)]
         pub const fn set_T8_PULSE_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
@@ -52782,223 +52802,223 @@ pub mod timer_ast2400_v1 {
             )
         }
     }
-    ///Control Register 2 (TMC34): sequence pulse generation for timers 3-8. Bits \[1:0\], \[9:8\], \[17:16\] and \[31:24\] reserved. Sequence: disable the timers in CTRL, set RELOAD and the clock/ interrupt bits, set the initial output values (Tn_SEQ_INIT), enable the outputs (Tn_SEQ_OUT_EN), then start counting (Tn_SEQ_START).
+    ///Sequence pulse of counters 3 to 8. The counters must be disabled in CTRL while a sequence runs.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct TMC_CTRL2(pub u32);
     impl TMC_CTRL2 {
-        ///TMC34\[2\]: Timer 3 sequence pulse output enable. When enabled the T3_SEQ_INIT value is driven; when disabled the pin is tri-stated.
+        ///Bit \[2\]: 1 = the pin of counter 3 is driven with the sequence level. 0 = pin is tri-stated.
         #[must_use]
         #[inline(always)]
         pub const fn T3_SEQ_OUT_EN(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///TMC34\[2\]: Timer 3 sequence pulse output enable. When enabled the T3_SEQ_INIT value is driven; when disabled the pin is tri-stated.
+        ///Bit \[2\]: 1 = the pin of counter 3 is driven with the sequence level. 0 = pin is tri-stated.
         #[inline(always)]
         pub const fn set_T3_SEQ_OUT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///TMC34\[3\]: Timer 4 sequence pulse output enable.
+        ///Bit \[3\]: 1 = the pin of counter 4 is driven with the sequence level. 0 = pin is tri-stated.
         #[must_use]
         #[inline(always)]
         pub const fn T4_SEQ_OUT_EN(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///TMC34\[3\]: Timer 4 sequence pulse output enable.
+        ///Bit \[3\]: 1 = the pin of counter 4 is driven with the sequence level. 0 = pin is tri-stated.
         #[inline(always)]
         pub const fn set_T4_SEQ_OUT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
-        ///TMC34\[4\]: Timer 5 sequence pulse output enable.
+        ///Bit \[4\]: 1 = the pin of counter 5 is driven with the sequence level. 0 = pin is tri-stated.
         #[must_use]
         #[inline(always)]
         pub const fn T5_SEQ_OUT_EN(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///TMC34\[4\]: Timer 5 sequence pulse output enable.
+        ///Bit \[4\]: 1 = the pin of counter 5 is driven with the sequence level. 0 = pin is tri-stated.
         #[inline(always)]
         pub const fn set_T5_SEQ_OUT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///TMC34\[5\]: Timer 6 sequence pulse output enable.
+        ///Bit \[5\]: 1 = the pin of counter 6 is driven with the sequence level. 0 = pin is tri-stated.
         #[must_use]
         #[inline(always)]
         pub const fn T6_SEQ_OUT_EN(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///TMC34\[5\]: Timer 6 sequence pulse output enable.
+        ///Bit \[5\]: 1 = the pin of counter 6 is driven with the sequence level. 0 = pin is tri-stated.
         #[inline(always)]
         pub const fn set_T6_SEQ_OUT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///TMC34\[6\]: Timer 7 sequence pulse output enable.
+        ///Bit \[6\]: 1 = the pin of counter 7 is driven with the sequence level. 0 = pin is tri-stated.
         #[must_use]
         #[inline(always)]
         pub const fn T7_SEQ_OUT_EN(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///TMC34\[6\]: Timer 7 sequence pulse output enable.
+        ///Bit \[6\]: 1 = the pin of counter 7 is driven with the sequence level. 0 = pin is tri-stated.
         #[inline(always)]
         pub const fn set_T7_SEQ_OUT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///TMC34\[7\]: Timer 8 sequence pulse output enable.
+        ///Bit \[7\]: 1 = the pin of counter 8 is driven with the sequence level. 0 = pin is tri-stated.
         #[must_use]
         #[inline(always)]
         pub const fn T8_SEQ_OUT_EN(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///TMC34\[7\]: Timer 8 sequence pulse output enable.
+        ///Bit \[7\]: 1 = the pin of counter 8 is driven with the sequence level. 0 = pin is tri-stated.
         #[inline(always)]
         pub const fn set_T8_SEQ_OUT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///TMC34\[10\]: Timer 3 sequence pulse start counting. While 0 the counter holds the RELOAD value; when set it decrements, and on reaching 0 the output toggles and this bit clears itself. A modify() of the register can set it again if timer 3 ends meanwhile.
+        ///Bit \[10\]: 1 = counter 3 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[must_use]
         #[inline(always)]
         pub const fn T3_SEQ_START(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///TMC34\[10\]: Timer 3 sequence pulse start counting. While 0 the counter holds the RELOAD value; when set it decrements, and on reaching 0 the output toggles and this bit clears itself. A modify() of the register can set it again if timer 3 ends meanwhile.
+        ///Bit \[10\]: 1 = counter 3 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[inline(always)]
         pub const fn set_T3_SEQ_START(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
         }
-        ///TMC34\[11\]: Timer 4 sequence pulse start counting.
+        ///Bit \[11\]: 1 = counter 4 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[must_use]
         #[inline(always)]
         pub const fn T4_SEQ_START(&self) -> bool {
             let val = (self.0 >> 11usize) & 0x01;
             val != 0
         }
-        ///TMC34\[11\]: Timer 4 sequence pulse start counting.
+        ///Bit \[11\]: 1 = counter 4 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[inline(always)]
         pub const fn set_T4_SEQ_START(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
         }
-        ///TMC34\[12\]: Timer 5 sequence pulse start counting.
+        ///Bit \[12\]: 1 = counter 5 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[must_use]
         #[inline(always)]
         pub const fn T5_SEQ_START(&self) -> bool {
             let val = (self.0 >> 12usize) & 0x01;
             val != 0
         }
-        ///TMC34\[12\]: Timer 5 sequence pulse start counting.
+        ///Bit \[12\]: 1 = counter 5 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[inline(always)]
         pub const fn set_T5_SEQ_START(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
         }
-        ///TMC34\[13\]: Timer 6 sequence pulse start counting.
+        ///Bit \[13\]: 1 = counter 6 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[must_use]
         #[inline(always)]
         pub const fn T6_SEQ_START(&self) -> bool {
             let val = (self.0 >> 13usize) & 0x01;
             val != 0
         }
-        ///TMC34\[13\]: Timer 6 sequence pulse start counting.
+        ///Bit \[13\]: 1 = counter 6 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[inline(always)]
         pub const fn set_T6_SEQ_START(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
         }
-        ///TMC34\[14\]: Timer 7 sequence pulse start counting.
+        ///Bit \[14\]: 1 = counter 7 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[must_use]
         #[inline(always)]
         pub const fn T7_SEQ_START(&self) -> bool {
             let val = (self.0 >> 14usize) & 0x01;
             val != 0
         }
-        ///TMC34\[14\]: Timer 7 sequence pulse start counting.
+        ///Bit \[14\]: 1 = counter 7 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[inline(always)]
         pub const fn set_T7_SEQ_START(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
         }
-        ///TMC34\[15\]: Timer 8 sequence pulse start counting.
+        ///Bit \[15\]: 1 = counter 8 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[must_use]
         #[inline(always)]
         pub const fn T8_SEQ_START(&self) -> bool {
             let val = (self.0 >> 15usize) & 0x01;
             val != 0
         }
-        ///TMC34\[15\]: Timer 8 sequence pulse start counting.
+        ///Bit \[15\]: 1 = counter 8 counts down; its sequence level toggles at 0 and this bit clears itself. 0 = it holds the reload value.
         #[inline(always)]
         pub const fn set_T8_SEQ_START(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
         }
-        ///TMC34\[18\]: Timer 3 sequence pulse initial output value, toggled when the counter reaches 0.
+        ///Bit \[18\]: Sequence level of counter 3 before the count ends. It toggles when the counter reaches 0.
         #[must_use]
         #[inline(always)]
         pub const fn T3_SEQ_INIT(&self) -> bool {
             let val = (self.0 >> 18usize) & 0x01;
             val != 0
         }
-        ///TMC34\[18\]: Timer 3 sequence pulse initial output value, toggled when the counter reaches 0.
+        ///Bit \[18\]: Sequence level of counter 3 before the count ends. It toggles when the counter reaches 0.
         #[inline(always)]
         pub const fn set_T3_SEQ_INIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
         }
-        ///TMC34\[19\]: Timer 4 sequence pulse initial output value.
+        ///Bit \[19\]: Sequence level of counter 4 before the count ends. It toggles when the counter reaches 0.
         #[must_use]
         #[inline(always)]
         pub const fn T4_SEQ_INIT(&self) -> bool {
             let val = (self.0 >> 19usize) & 0x01;
             val != 0
         }
-        ///TMC34\[19\]: Timer 4 sequence pulse initial output value.
+        ///Bit \[19\]: Sequence level of counter 4 before the count ends. It toggles when the counter reaches 0.
         #[inline(always)]
         pub const fn set_T4_SEQ_INIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
         }
-        ///TMC34\[20\]: Timer 5 sequence pulse initial output value.
+        ///Bit \[20\]: Sequence level of counter 5 before the count ends. It toggles when the counter reaches 0.
         #[must_use]
         #[inline(always)]
         pub const fn T5_SEQ_INIT(&self) -> bool {
             let val = (self.0 >> 20usize) & 0x01;
             val != 0
         }
-        ///TMC34\[20\]: Timer 5 sequence pulse initial output value.
+        ///Bit \[20\]: Sequence level of counter 5 before the count ends. It toggles when the counter reaches 0.
         #[inline(always)]
         pub const fn set_T5_SEQ_INIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
         }
-        ///TMC34\[21\]: Timer 6 sequence pulse initial output value.
+        ///Bit \[21\]: Sequence level of counter 6 before the count ends. It toggles when the counter reaches 0.
         #[must_use]
         #[inline(always)]
         pub const fn T6_SEQ_INIT(&self) -> bool {
             let val = (self.0 >> 21usize) & 0x01;
             val != 0
         }
-        ///TMC34\[21\]: Timer 6 sequence pulse initial output value.
+        ///Bit \[21\]: Sequence level of counter 6 before the count ends. It toggles when the counter reaches 0.
         #[inline(always)]
         pub const fn set_T6_SEQ_INIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
         }
-        ///TMC34\[22\]: Timer 7 sequence pulse initial output value.
+        ///Bit \[22\]: Sequence level of counter 7 before the count ends. It toggles when the counter reaches 0.
         #[must_use]
         #[inline(always)]
         pub const fn T7_SEQ_INIT(&self) -> bool {
             let val = (self.0 >> 22usize) & 0x01;
             val != 0
         }
-        ///TMC34\[22\]: Timer 7 sequence pulse initial output value.
+        ///Bit \[22\]: Sequence level of counter 7 before the count ends. It toggles when the counter reaches 0.
         #[inline(always)]
         pub const fn set_T7_SEQ_INIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
         }
-        ///TMC34\[23\]: Timer 8 sequence pulse initial output value.
+        ///Bit \[23\]: Sequence level of counter 8 before the count ends. It toggles when the counter reaches 0.
         #[must_use]
         #[inline(always)]
         pub const fn T8_SEQ_INIT(&self) -> bool {
             let val = (self.0 >> 23usize) & 0x01;
             val != 0
         }
-        ///TMC34\[23\]: Timer 8 sequence pulse initial output value.
+        ///Bit \[23\]: Sequence level of counter 8 before the count ends. It toggles when the counter reaches 0.
         #[inline(always)]
         pub const fn set_T8_SEQ_INIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
