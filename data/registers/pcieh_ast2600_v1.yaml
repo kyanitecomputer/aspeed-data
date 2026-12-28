@@ -1,0 +1,476 @@
+# AST2600 PCIe host controller: two instances. The first (0x1E6ED000) works as a root complex or as a bridge, the second (0x1E6ED200) as a root complex.
+
+block/PCIEH:
+  description: >
+    PCIe Gen2 x1 controller that acts as the root complex or bridge. Sets what
+    its configuration space reports and shows the link state.
+  items:
+    - name: ID
+      description: >
+        Device and vendor ID the controller reports. Reset 0x11501A03.
+      byte_offset: 0x0
+      fieldset: PCIEH_ID
+
+    - name: CLASS_REV
+      description: >
+        Class code and revision the controller reports. Reset 0x06040006.
+      byte_offset: 0x4
+      fieldset: PCIEH_CLASS_REV
+
+    - name: LINK_CAP_CTRL
+      description: >
+        Link capability switches. Reset 0xD7040022.
+      byte_offset: 0x10
+      fieldset: PCIEH_LINK_CAP_CTRL
+
+    - name: HOTPLUG_CTRL
+      description: >
+        Hot-plug capability bits made visible. Reset 0.
+      byte_offset: 0x14
+      fieldset: PCIEH_HOTPLUG_CTRL
+
+    - name: MISC_CTRL2C
+      description: >
+        Miscellaneous control. Reset 0x500464FF.
+      byte_offset: 0x2c
+      fieldset: PCIEH_MISC_CTRL2C
+
+    - name: PORT_CTRL
+      description: >
+        Port type and reset control. Reset 0.
+      byte_offset: 0x30
+      fieldset: PCIEH_PORT_CTRL
+
+    - name: MISC_CTRL34
+      description: >
+        Miscellaneous control. Reset 0.
+      byte_offset: 0x34
+      fieldset: PCIEH_MISC_CTRL34
+
+    - name: KEY
+      description: >
+        Protection key and history of LTSSM state bit 4. Write 0xA8 to the low
+        byte to unlock, any other value locks. Reading gives bit 0 = unlock
+        status and bits 31:1 = bit 4 of the LTSSM state at times 31 to 1
+        (debug only). Reset 0.
+      byte_offset: 0x7c
+      fieldset: PCIEH_KEY
+
+    - name: LTSSM_HIST
+      description: >
+        Debug only. Link state history, 8 samples of 4 bits (bits 3:0 of the
+        state) per register. Sample k of register n is the time 24 - 8n + k,
+        so register 0 holds times 24 to 31. Reset 0x55.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x80
+      access: Read
+      fieldset: PCIEH_LTSSM_HIST
+
+    - name: PHY_CTRL
+      description: >
+        PHY reset. Reset 0.
+      byte_offset: 0xbc
+      fieldset: PCIEH_PHY_CTRL
+
+    - name: LINK_STATUS
+      description: >
+        Link state. Undefined after reset.
+      byte_offset: 0xc0
+      access: Read
+      fieldset: PCIEH_LINK_STATUS
+
+    - name: BRIDGE_STATUS
+      description: >
+        Reset pin and bridge numbers. Undefined after reset.
+      byte_offset: 0xc4
+      access: Read
+      fieldset: PCIEH_BRIDGE_STATUS
+
+    - name: LINK_INFO
+      description: >
+        Negotiated link. Valid only while LINK_STATUS.DL_UP is 1. Undefined
+        after reset.
+      byte_offset: 0xd0
+      access: Read
+      fieldset: PCIEH_LINK_INFO
+
+fieldset/PCIEH_ID:
+  description: >
+    Device and vendor ID the controller reports.
+  fields:
+    - name: VENDOR_ID
+      description: >
+        Bits [15:0]: Vendor ID.
+      bit_offset: 0
+      bit_size: 16
+    - name: DEVICE_ID
+      description: >
+        Bits [31:16]: Device ID.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/PCIEH_CLASS_REV:
+  description: >
+    Class code and revision the controller reports.
+  fields:
+    - name: REVISION
+      description: >
+        Bits [7:0]: Revision ID. Silicon steppings: 4 = A0, 5 = A1 and A2, 6 =
+        A3.
+      bit_offset: 0
+      bit_size: 8
+    - name: CLASS_CODE
+      description: >
+        Bits [31:8]: Class code.
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/PCIEH_LINK_CAP_CTRL:
+  description: >
+    Link capability switches.
+  fields:
+    - name: DLL_ACTIVE_REPORT
+      description: >
+        Bit [4]: Show data link layer link active reporting as supported.
+      bit_offset: 4
+      bit_size: 1
+    - name: ASPM_SUPPORT
+      description: >
+        Bits [25:24]: Power management states shown in the link capabilities.
+      bit_offset: 24
+      bit_size: 2
+
+fieldset/PCIEH_HOTPLUG_CTRL:
+  description: >
+    Hot-plug capability bits made visible.
+  fields:
+    - name: ATTN_BUTTON
+      description: >
+        Bit [0]: Make the attention button present bit accessible.
+      bit_offset: 0
+      bit_size: 1
+    - name: HP_SURPRISE
+      description: >
+        Bit [5]: Make the hot-plug surprise bit accessible.
+      bit_offset: 5
+      bit_size: 1
+    - name: HP_CAPABLE
+      description: >
+        Bit [6]: Make the hot-plug capable bit accessible.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/PCIEH_MISC_CTRL2C:
+  description: >
+    Miscellaneous control.
+  fields:
+    - name: DEEMPH_3P5DB
+      description: >
+        Bit [8]: Select 3.5 dB de-emphasis. Root complex only.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/PCIEH_PORT_CTRL:
+  description: >
+    Port type and reset control.
+  fields:
+    - name: SLOT_IMPL
+      description: >
+        Bit [1]: Report that the root complex has a slot.
+      bit_offset: 1
+      bit_size: 1
+    - name: PORT_TYPE
+      description: >
+        Bits [5:4]: Port type. Other values are reserved.
+      bit_offset: 4
+      bit_size: 2
+      enum: PCIEH_PORT_TYPE
+    - name: DIS_RC_SYNC_RST
+      description: >
+        Bit [20]: Do not reset the root complex synchronously when the link
+        goes from up to down.
+      bit_offset: 20
+      bit_size: 1
+
+fieldset/PCIEH_MISC_CTRL34:
+  description: >
+    Miscellaneous control.
+  fields:
+    - name: GEN1_ONLY
+      description: >
+        Bit [26]: Limit the link to Gen1 speed.
+      bit_offset: 26
+      bit_size: 1
+
+fieldset/PCIEH_KEY:
+  description: >
+    Protection key and history of LTSSM state bit 4. Write 0xA8 to the low
+    byte to unlock, any other value locks. Reading gives bit 0 = unlock status
+    and bits 31:1 = bit 4 of the LTSSM state at times 31 to 1 (debug only).
+  fields:
+    - name: KEY
+      description: >
+        Bits [7:0]: Key. Reads return the unlock status in bit 0 and debug
+        history in bits 7:1.
+      bit_offset: 0
+      bit_size: 8
+    - name: LTSSM4_HIST
+      description: >
+        Bits [31:8] (read-only): Debug only. Bit n is bit 4 of the link state
+        at time n.
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/PCIEH_LTSSM_HIST:
+  description: >
+    Debug only. Link state history, 8 samples of 4 bits (bits 3:0 of the
+    state) per register. Sample k of register n is the time 24 - 8n + k, so
+    register 0 holds times 24 to 31.
+  fields:
+    - name: SAMPLE0
+      description: >
+        Bits [3:0] (read-only): Link state at time 24 - 8n + 0.
+      bit_offset: 0
+      bit_size: 4
+    - name: SAMPLE1
+      description: >
+        Bits [7:4] (read-only): Link state at time 24 - 8n + 1.
+      bit_offset: 4
+      bit_size: 4
+    - name: SAMPLE2
+      description: >
+        Bits [11:8] (read-only): Link state at time 24 - 8n + 2.
+      bit_offset: 8
+      bit_size: 4
+    - name: SAMPLE3
+      description: >
+        Bits [15:12] (read-only): Link state at time 24 - 8n + 3.
+      bit_offset: 12
+      bit_size: 4
+    - name: SAMPLE4
+      description: >
+        Bits [19:16] (read-only): Link state at time 24 - 8n + 4.
+      bit_offset: 16
+      bit_size: 4
+    - name: SAMPLE5
+      description: >
+        Bits [23:20] (read-only): Link state at time 24 - 8n + 5.
+      bit_offset: 20
+      bit_size: 4
+    - name: SAMPLE6
+      description: >
+        Bits [27:24] (read-only): Link state at time 24 - 8n + 6.
+      bit_offset: 24
+      bit_size: 4
+    - name: SAMPLE7
+      description: >
+        Bits [31:28] (read-only): Link state at time 24 - 8n + 7.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/PCIEH_PHY_CTRL:
+  description: >
+    PHY reset.
+  fields:
+    - name: PHY_RESET
+      description: >
+        Bits [1:0]: Reset of the PHY.
+      bit_offset: 0
+      bit_size: 2
+      enum: PCIEH_PHY_RESET
+
+fieldset/PCIEH_LINK_STATUS:
+  description: >
+    Link state.
+  fields:
+    - name: DL_UP
+      description: >
+        Bit [5]: The data link layer is up.
+      bit_offset: 5
+      bit_size: 1
+    - name: LTSSM
+      description: >
+        Bits [12:8]: Current link training state. Debug only.
+      bit_offset: 8
+      bit_size: 5
+      enum: PCIEH_LTSSM
+
+fieldset/PCIEH_BRIDGE_STATUS:
+  description: >
+    Reset pin and bridge numbers.
+  fields:
+    - name: BRIDGE_DEV
+      description: >
+        Bits [4:0]: Bridge device number.
+      bit_offset: 0
+      bit_size: 5
+    - name: BRIDGE_BUS
+      description: >
+        Bits [12:5]: Bridge bus number.
+      bit_offset: 5
+      bit_size: 8
+    - name: PERST
+      description: >
+        Bit [19]: Level of the PERST# pin.
+      bit_offset: 19
+      bit_size: 1
+
+fieldset/PCIEH_LINK_INFO:
+  description: >
+    Negotiated link. Valid only while LINK_STATUS.DL_UP is 1.
+  fields:
+    - name: SPEED_2_5G
+      description: >
+        Bit [16]: The link speed is 2.5 GT/s.
+      bit_offset: 16
+      bit_size: 1
+    - name: SPEED_5G
+      description: >
+        Bit [17]: The link speed is 5.0 GT/s.
+      bit_offset: 17
+      bit_size: 1
+    - name: WIDTH_X1
+      description: >
+        Bit [20]: The link width is x1.
+      bit_offset: 20
+      bit_size: 1
+
+enum/PCIEH_PORT_TYPE:
+  description: >
+    Port type.
+  bit_size: 2
+  variants:
+    - name: BRIDGE
+      description: >
+        Bridge.
+      value: 0
+    - name: ROOT_PORT
+      description: >
+        Root port.
+      value: 3
+
+enum/PCIEH_PHY_RESET:
+  description: >
+    PHY reset.
+  bit_size: 2
+  variants:
+    - name: NORMAL
+      description: >
+        Normal operation.
+      value: 0
+    - name: RESET
+      description: >
+        Hold the PHY in reset.
+      value: 2
+
+enum/PCIEH_LTSSM:
+  description: >
+    Link training and status state machine state.
+  bit_size: 5
+  variants:
+    - name: DETECT_QUIET
+      description: >
+        detect quiet.
+      value: 0
+    - name: DETECT_ACTIVE
+      description: >
+        detect active.
+      value: 1
+    - name: POLLING_ACTIVE
+      description: >
+        polling active.
+      value: 2
+    - name: POLLING_COMPLIANCE
+      description: >
+        polling compliance.
+      value: 3
+    - name: POLLING_CONFIG
+      description: >
+        polling config.
+      value: 4
+    - name: CONFIG_LINK_WIDTH_START
+      description: >
+        config link width start.
+      value: 6
+    - name: CONFIG_LINK_ACCEPT
+      description: >
+        config link accept.
+      value: 7
+    - name: CONFIG_LANE_NUM_ACCEPT
+      description: >
+        config lane num accept.
+      value: 8
+    - name: CONFIG_LANE_NUM_WAIT
+      description: >
+        config lane num wait.
+      value: 9
+    - name: CONFIG_COMPLETE
+      description: >
+        config complete.
+      value: 10
+    - name: CONFIG_IDLE
+      description: >
+        config idle.
+      value: 11
+    - name: RECOVERY_RCV_LOCK
+      description: >
+        recovery rcv lock.
+      value: 12
+    - name: RECOVERY_RCV_CONFIG
+      description: >
+        recovery rcv config.
+      value: 13
+    - name: RECOVERY_IDLE
+      description: >
+        recovery idle.
+      value: 14
+    - name: L0
+      description: >
+        l0.
+      value: 15
+    - name: DISABLE
+      description: >
+        disable.
+      value: 16
+    - name: LOOPBACK_ENTRY
+      description: >
+        loopback entry.
+      value: 17
+    - name: LOOPBACK_ACTIVE
+      description: >
+        loopback active.
+      value: 18
+    - name: LOOPBACK_EXIT
+      description: >
+        loopback exit.
+      value: 19
+    - name: HOT_RESET
+      description: >
+        hot reset.
+      value: 20
+    - name: L0S
+      description: >
+        l0s.
+      value: 21
+    - name: L1_ENTRY
+      description: >
+        l1 entry.
+      value: 22
+    - name: L1_IDLE
+      description: >
+        l1 idle.
+      value: 23
+    - name: L2_IDLE
+      description: >
+        l2 idle.
+      value: 24
+    - name: L2_TRANSMIT_WAKE
+      description: >
+        l2 transmit wake.
+      value: 25
+    - name: RECOVERY_SPEED
+      description: >
+        recovery speed.
+      value: 26

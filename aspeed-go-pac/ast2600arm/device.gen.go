@@ -101,4 +101,8 @@ const (
 	MMBIBase = 0x1e6ee800
 	// Battery backed SRAM
 	BSRAMBase = 0x1e6ef000
+	// PCIe root complex or bridge
+	PCIEH0Base = 0x1e6ed000
+	// PCIe root complex
+	PCIEH1Base = 0x1e6ed200
 )
