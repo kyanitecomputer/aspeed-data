@@ -1,0 +1,586 @@
+# AST2500 hash and crypto engine at 0x1E6E3000, with an RSA engine. A hash engine and a crypto engine that run alone or cascaded (data goes through both in one pass).
+# All buffer addresses are DRAM addresses, bits 29:0. In cascaded mode CRYPTO_CMD.CASCADE and HASH_CMD.CASCADE must select the same mode,
+# or the engine may lock up.
+# The RSA engine computes A = X to the power e, modulo n. Its operands are in the extended SRAM at 0x1E720000 (offset 0x8000 e, 0x8200 X and the result A,
+# 0x8400 n', 0x8600 temporary 1, 0x8800 n, 0x8A00 temporary 2, 0x8C00 temporary 3). n' follows from R*R' - n*n' = 1 with R = 2 to the power of the bit number of n.
+
+block/HACE:
+  description: >
+    Hash, crypto and RSA engine: MD5, SHA-1, SHA-2 up to 256 bits and HMAC,
+    AES, DES and RC4. Starts when a command register is written, or from a
+    command queue in DRAM.
+  items:
+    - name: CRYPTO_SRC
+      description: >
+        Crypto source data address. In hash-first cascade mode it equals
+        HASH_SRC. Undefined after reset.
+      byte_offset: 0x0
+      fieldset: HACE_ADDR_BYTE
+
+    - name: CRYPTO_DST
+      description: >
+        Crypto destination data address. In crypto-first cascade mode it
+        equals HASH_SRC. Undefined after reset.
+      byte_offset: 0x4
+      fieldset: HACE_ADDR_BYTE
+
+    - name: CRYPTO_CTX
+      description: >
+        Crypto context buffer, 8-byte aligned. Holds the initial vector, the
+        key and the state, see the context layouts of the algorithms.
+        Undefined after reset.
+      byte_offset: 0x8
+      fieldset: HACE_ADDR_8
+
+    - name: CRYPTO_DATA_LEN
+      description: >
+        Length of the crypto data in bytes, at most 256 MiB - 1. 0 is not
+        valid. Alignment: RC4 any length, AES a multiple of 16, DES a multiple
+        of 8. In cascaded mode it equals HASH_DATA_LEN. Undefined after reset.
+      byte_offset: 0xc
+      fieldset: HACE_LEN
+
+    - name: CRYPTO_CMD
+      description: >
+        Crypto command. Writing it starts the engine. Reset 0.
+      byte_offset: 0x10
+      fieldset: HACE_CRYPTO_CMD
+
+    - name: SW_TAG
+      description: >
+        Software tag. A write can raise the interrupt SW_TAG_INT of STATUS.
+        Undefined after reset.
+      byte_offset: 0x18
+      fieldset: HACE_SW_TAG
+
+    - name: STATUS
+      description: >
+        Engine status and interrupt flags. Reset 0.
+      byte_offset: 0x1c
+      fieldset: HACE_STATUS
+
+    - name: HASH_SRC
+      description: >
+        Hash source data address. In cascaded mode it equals CRYPTO_DST
+        (crypto first) or CRYPTO_SRC (hash first). Undefined after reset.
+      byte_offset: 0x20
+      fieldset: HACE_ADDR_BYTE
+
+    - name: HASH_DIGEST_BASE
+      description: >
+        Buffer for the digest, 8-byte aligned. Size: MD5 16 bytes, SHA-1 20,
+        SHA-224 and SHA-256 32. Undefined after reset.
+      byte_offset: 0x24
+      fieldset: HACE_ADDR_8
+
+    - name: HASH_KEY_BASE
+      description: >
+        Buffer for the HMAC key that the HMAC_KEY command (HASH_CMD.CMD_MODE =
+        3) calculates, 64-byte aligned. It also holds the state of an
+        accumulative hash. Undefined after reset.
+      byte_offset: 0x28
+      fieldset: HACE_HASH_KEY_BASE
+
+    - name: HASH_DATA_LEN
+      description: >
+        Length in bytes of the hash data, at most 256 MiB - 1. Accumulative
+        mode: a multiple of 64 bytes, at least 64. Other modes: any length, 0
+        is valid. In cascaded mode it equals CRYPTO_DATA_LEN. Undefined after
+        reset.
+      byte_offset: 0x2c
+      fieldset: HACE_LEN
+
+    - name: HASH_CMD
+      description: >
+        Hash command. Writing it starts the engine. Reset 0.
+      byte_offset: 0x30
+      fieldset: HACE_HASH_CMD
+
+    - name: RSA_LEN
+      description: >
+        Bit numbers of the RSA operands. Undefined after reset.
+      byte_offset: 0x40
+      fieldset: HACE_RSA_LEN
+
+    - name: RSA_CMD
+      description: >
+        RSA command. Reset 0.
+      byte_offset: 0x4c
+      fieldset: HACE_RSA_CMD
+
+    - name: CQ_BASE
+      description: >
+        Command queue base address in DRAM, 8-byte aligned. Write before
+        enabling the queue. Undefined after reset.
+      byte_offset: 0x50
+      fieldset: HACE_CQ_BASE
+
+    - name: CQ_END_PTR
+      description: >
+        Command queue end pointer. Write before enabling the queue. Undefined
+        after reset.
+      byte_offset: 0x54
+      fieldset: HACE_CQ_END_PTR
+
+    - name: CQ_WRITE_PTR
+      description: >
+        Command queue write pointer. Write before enabling the queue.
+        Undefined after reset.
+      byte_offset: 0x58
+      fieldset: HACE_CQ_WRITE_PTR
+
+    - name: CQ_READ_PTR
+      description: >
+        Command queue read pointer. Reset 0.
+      byte_offset: 0x5c
+      access: Read
+      fieldset: HACE_CQ_READ_PTR
+
+    - name: FEATURE
+      description: >
+        Command queue and counter settings. Reset 0.
+      byte_offset: 0x60
+      fieldset: HACE_FEATURE
+
+fieldset/HACE_ADDR_BYTE:
+  description: >
+    Byte aligned buffer address.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [29:0]: Address bits 29:0.
+      bit_offset: 0
+      bit_size: 30
+
+fieldset/HACE_ADDR_8:
+  description: >
+    8-byte aligned buffer address.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [29:3]: Address bits 29:3.
+      bit_offset: 3
+      bit_size: 27
+
+fieldset/HACE_LEN:
+  description: >
+    Length in bytes.
+  fields:
+    - name: LEN
+      description: >
+        Bits [27:0]: Length.
+      bit_offset: 0
+      bit_size: 28
+
+fieldset/HACE_CRYPTO_CMD:
+  description: >
+    Crypto command. Writing it starts the engine.
+  fields:
+    - name: CASCADE
+      description: >
+        Bits [1:0]: Independent or cascaded operation.
+      bit_offset: 0
+      bit_size: 2
+      enum: HACE_CASCADE
+    - name: KEY_LEN
+      description: >
+        Bits [3:2]: Key size of AES. Ignored for RC4.
+      bit_offset: 2
+      bit_size: 2
+      enum: HACE_KEY_LEN
+    - name: OP_MODE
+      description: >
+        Bits [6:4]: Mode of AES and DES. Ignored for RC4. All modes but ECB
+        need an initial vector in the context.
+      bit_offset: 4
+      bit_size: 3
+      enum: HACE_OP_MODE
+    - name: ENC
+      description: >
+        Bit [7]: Direction: 0 = decrypt, 1 = encrypt.
+      bit_offset: 7
+      bit_size: 1
+    - name: ALGO_SEL
+      description: >
+        Bit [8]: Algorithm: 0 = AES or DES, 1 = RC4.
+      bit_offset: 8
+      bit_size: 1
+    - name: DIS_CTX_SAVE
+      description: >
+        Bit [9]: 1 = do not store the context in the buffer after the run.
+      bit_offset: 9
+      bit_size: 1
+    - name: DIS_CTX_LOAD
+      description: >
+        Bit [10]: 1 = do not load the context from the buffer before the run.
+      bit_offset: 10
+      bit_size: 1
+    - name: DIS_DATA
+      description: >
+        Bit [11]: 1 = do not read input or write output data.
+      bit_offset: 11
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [12]: 1 = interrupt when the command is done.
+      bit_offset: 12
+      bit_size: 1
+    - name: ENG_SEL
+      description: >
+        Bit [16]: Cipher: 0 = AES, 1 = DES.
+      bit_offset: 16
+      bit_size: 1
+    - name: TRIPLE_DES
+      description: >
+        Bit [17]: 0 = single DES, 1 = triple DES.
+      bit_offset: 17
+      bit_size: 1
+
+fieldset/HACE_SW_TAG:
+  description: >
+    Software tag. A write can raise the interrupt SW_TAG_INT of STATUS.
+  fields:
+    - name: TAG
+      description: >
+        Bits [27:0]: The tag value.
+      bit_offset: 0
+      bit_size: 28
+    - name: WAIT_HASH
+      description: >
+        Bit [28]: 1 = update the tag only when the hash engine is idle, 0 = at
+        once.
+      bit_offset: 28
+      bit_size: 1
+    - name: WAIT_CRYPTO
+      description: >
+        Bit [29]: 1 = update the tag only when the crypto engine is idle, 0 =
+        at once.
+      bit_offset: 29
+      bit_size: 1
+    - name: WAIT_RSA
+      description: >
+        Bit [30]: 1 = update the tag only when the RSA engine is idle, 0 = at
+        once.
+      bit_offset: 30
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [31]: 1 = interrupt on a write to this register.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/HACE_STATUS:
+  description: >
+    Engine status and interrupt flags.
+  fields:
+    - name: HASH_BUSY
+      description: >
+        Bit [0] (read-only): The hash engine is working.
+      bit_offset: 0
+      bit_size: 1
+    - name: CRYPTO_BUSY
+      description: >
+        Bit [1] (read-only): The crypto engine is working.
+      bit_offset: 1
+      bit_size: 1
+    - name: RSA_BUSY
+      description: >
+        Bit [2] (read-only): The RSA engine is working.
+      bit_offset: 2
+      bit_size: 1
+    - name: HASH_INT
+      description: >
+        Bit [9] (write 1 to clear): A hash command finished with
+        HASH_CMD.INT_EN set. Write 1 to clear.
+      bit_offset: 9
+      bit_size: 1
+    - name: CRYPTO_INT
+      description: >
+        Bit [12] (write 1 to clear): A crypto command finished with
+        CRYPTO_CMD.INT_EN set. Write 1 to clear.
+      bit_offset: 12
+      bit_size: 1
+    - name: RSA_INT
+      description: >
+        Bit [13] (write 1 to clear): An RSA command finished with
+        RSA_CMD.INT_EN set. Write 1 to clear.
+      bit_offset: 13
+      bit_size: 1
+    - name: SW_TAG_INT
+      description: >
+        Bit [15] (write 1 to clear): Software tag was written while
+        SW_TAG.INT_EN is set. Write 1 to clear.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/HACE_HASH_KEY_BASE:
+  description: >
+    Buffer for the HMAC key that the HMAC_KEY command (HASH_CMD.CMD_MODE = 3)
+    calculates, 64-byte aligned. It also holds the state of an accumulative
+    hash.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [29:6]: Address bits 29:6.
+      bit_offset: 6
+      bit_size: 24
+
+fieldset/HACE_HASH_CMD:
+  description: >
+    Hash command. Writing it starts the engine.
+  fields:
+    - name: CASCADE
+      description: >
+        Bits [1:0]: Independent or cascaded operation.
+      bit_offset: 0
+      bit_size: 2
+      enum: HACE_CASCADE
+    - name: BYTE_SWAP
+      description: >
+        Bits [3:2]: Byte order: little-endian for MD5, big-endian for the
+        others.
+      bit_offset: 2
+      bit_size: 2
+      enum: HACE_BYTE_SWAP
+    - name: ALGO
+      description: >
+        Bits [6:4]: Hash algorithm.
+      bit_offset: 4
+      bit_size: 3
+      enum: HACE_HASH_ALGO
+    - name: CMD_MODE
+      description: >
+        Bits [8:7]: What to calculate. The HMAC key command needs independent
+        cascade mode.
+      bit_offset: 7
+      bit_size: 2
+      enum: HACE_HASH_MODE
+    - name: INT_EN
+      description: >
+        Bit [9]: 1 = interrupt when the command is done.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/HACE_RSA_LEN:
+  description: >
+    Bit numbers of the RSA operands.
+  fields:
+    - name: EXP_BITS
+      description: >
+        Bits [11:0]: Effective bit number of the exponent e, at least 2.
+      bit_offset: 0
+      bit_size: 12
+    - name: MOD_BITS
+      description: >
+        Bits [27:16]: Effective bit number of the modulus n, at least 32.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/HACE_RSA_CMD:
+  description: >
+    RSA command.
+  fields:
+    - name: FIRE
+      description: >
+        Bit [11]: 1 = start the RSA engine.
+      bit_offset: 11
+      bit_size: 1
+    - name: SRAM_ENG
+      description: >
+        Bit [12]: 0 = the extended SRAM belongs to the CPU, 1 = to the RSA
+        engine.
+      bit_offset: 12
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [13]: 1 = interrupt when the command is done.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/HACE_CQ_BASE:
+  description: >
+    Command queue base address in DRAM, 8-byte aligned. Write before enabling
+    the queue.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [29:3]: Address bits 29:3.
+      bit_offset: 3
+      bit_size: 27
+
+fieldset/HACE_CQ_END_PTR:
+  description: >
+    Command queue end pointer. Write before enabling the queue.
+  fields:
+    - name: PTR
+      description: >
+        Bits [11:0]: Pointer bits 11:0.
+      bit_offset: 0
+      bit_size: 12
+
+fieldset/HACE_CQ_WRITE_PTR:
+  description: >
+    Command queue write pointer. Write before enabling the queue.
+  fields:
+    - name: PTR
+      description: >
+        Bits [11:0]: Pointer bits 11:0.
+      bit_offset: 0
+      bit_size: 12
+
+fieldset/HACE_CQ_READ_PTR:
+  description: >
+    Command queue read pointer.
+  fields:
+    - name: PTR
+      description: >
+        Bits [11:0] (read-only): Pointer bits 11:0.
+      bit_offset: 0
+      bit_size: 12
+
+fieldset/HACE_FEATURE:
+  description: >
+    Command queue and counter settings.
+  fields:
+    - name: CTR_64BIT
+      description: >
+        Bit [29]: Counter of AES and DES in CTR mode: 0 = 32 bits, 1 = 64
+        bits.
+      bit_offset: 29
+      bit_size: 1
+    - name: CQ_REG_WR
+      description: >
+        Bit [30]: Source of the register data for the registers CRYPTO_SRC to
+        SW_TAG and HASH_SRC to HASH_CMD: 0 = the APB bus, 1 = the command
+        queue.
+      bit_offset: 30
+      bit_size: 1
+    - name: CQ_EN
+      description: >
+        Bit [31]: 1 = run commands from the queue in DRAM.
+      bit_offset: 31
+      bit_size: 1
+
+enum/HACE_OP_MODE:
+  description: >
+    AES and DES mode.
+  bit_size: 3
+  variants:
+    - name: ECB
+      description: >
+        Electronic code book.
+      value: 0
+    - name: CBC
+      description: >
+        Cipher block chaining.
+      value: 1
+    - name: CFB
+      description: >
+        Cipher feedback.
+      value: 2
+    - name: OFB
+      description: >
+        Output feedback.
+      value: 3
+    - name: CTR
+      description: >
+        Counter.
+      value: 4
+
+enum/HACE_KEY_LEN:
+  description: >
+    AES key size.
+  bit_size: 2
+  variants:
+    - name: BITS_128
+      description: >
+        128 bits.
+      value: 0
+    - name: BITS_192
+      description: >
+        192 bits.
+      value: 1
+    - name: BITS_256
+      description: >
+        256 bits.
+      value: 2
+
+enum/HACE_CASCADE:
+  description: >
+    Operation of an engine.
+  bit_size: 2
+  variants:
+    - name: INDEPENDENT
+      description: >
+        Alone.
+      value: 0
+    - name: INDEPENDENT_ALT
+      description: >
+        Alone, same as 0.
+      value: 1
+    - name: CRYPTO_FIRST
+      description: >
+        Cascaded, the crypto engine runs first and its output is hashed.
+      value: 2
+    - name: HASH_FIRST
+      description: >
+        Cascaded, the hash engine runs first and its input is encrypted.
+      value: 3
+
+enum/HACE_HASH_MODE:
+  description: >
+    Hash command kind.
+  bit_size: 2
+  variants:
+    - name: DIGEST
+      description: >
+        Plain digest.
+      value: 0
+    - name: HMAC
+      description: >
+        Digest with HMAC.
+      value: 1
+    - name: ACCUMULATIVE
+      description: >
+        Digest in several commands, keeping the state between them.
+      value: 2
+    - name: HMAC_KEY
+      description: >
+        Calculate the HMAC key, stored in HASH_KEY_BASE.
+      value: 3
+
+enum/HACE_HASH_ALGO:
+  description: >
+    Hash algorithm.
+  bit_size: 3
+  variants:
+    - name: MD5
+      description: >
+        MD5.
+      value: 0
+    - name: SHA1
+      description: >
+        SHA-1.
+      value: 2
+    - name: SHA224
+      description: >
+        SHA-224.
+      value: 4
+    - name: SHA256
+      description: >
+        SHA-256.
+      value: 5
+
+enum/HACE_BYTE_SWAP:
+  description: >
+    Byte order.
+  bit_size: 2
+  variants:
+    - name: MD5_LE
+      description: >
+        MD5, little-endian.
+      value: 1
+    - name: SHA_BE
+      description: >
+        SHA-1 and SHA-2, big-endian.
+      value: 2
