@@ -183,6 +183,10 @@ const (
 	GPIO1Base = 0x14c0b000
 	// GPIO of the CPU die, 1.8 V
 	GPIO0Base = 0x12c11000
+	// Serial GPIO master 0
+	SGPIO0Base = 0x14c0c000
+	// Serial GPIO master 1
+	SGPIO1Base = 0x14c0d000
 )
 
 // Interrupt numbers.
