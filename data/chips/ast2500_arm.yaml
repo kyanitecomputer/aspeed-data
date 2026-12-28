@@ -282,6 +282,11 @@ peripherals:
     address: 0x1E6EF000
     description: "Battery backed SRAM"
 
+  - name:    PCIEH
+    block:   pcieh_ast2500_v1::PCIEH
+    address: 0x1E6ED000
+    description: "PCIe host controller"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

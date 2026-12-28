@@ -107,6 +107,8 @@ const (
 	P2xBase = 0x1e6f0000
 	// Battery backed SRAM
 	BSRAMBase = 0x1e6ef000
+	// PCIe host controller
+	PCIEHBase = 0x1e6ed000
 )
 
 // Interrupt numbers.

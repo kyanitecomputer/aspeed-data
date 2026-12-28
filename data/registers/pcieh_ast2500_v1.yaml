@@ -1,0 +1,143 @@
+# AST2500 PCIe host controller (PEHR) at 0x1E6ED000: Gen2 x1 controller that acts as a root port or as a bridge, one instance. Sets what its configuration space reports, gives indirect access to it and shows the link state.
+
+block/PCIEH:
+  description: >
+    PCIe Gen2 x1 controller that acts as the root port or bridge. Holds a few
+    settings and the link state.
+  items:
+    - name: CLASS_REV
+      description: >
+        Class code and revision the controller reports. Reset 0x06040004.
+      byte_offset: 0x4
+      fieldset: PCIEH_CLASS_REV
+
+    - name: PORT_CTRL
+      description: >
+        Port type. Reset 0.
+      byte_offset: 0x30
+      fieldset: PCIEH_PORT_CTRL
+
+    - name: CFG_DIN
+      description: >
+        Data word for the indirect configuration access. Reset 0.
+      byte_offset: 0x50
+      fieldset: PCIEH_VALUE32
+
+    - name: CFG_CTRL
+      description: >
+        Control of the indirect configuration access. Reset 0.
+      byte_offset: 0x58
+      fieldset: PCIEH_CFG_CTRL
+
+    - name: KEY
+      description: >
+        Protection key. Reset 0.
+      byte_offset: 0x7c
+      fieldset: PCIEH_KEY
+
+    - name: LINK_INFO
+      description: >
+        Negotiated link. Undefined after reset.
+      byte_offset: 0xd0
+      access: Read
+      fieldset: PCIEH_LINK_INFO
+
+fieldset/PCIEH_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/PCIEH_CLASS_REV:
+  description: >
+    Class code and revision the controller reports.
+  fields:
+    - name: REVISION
+      description: >
+        Bits [7:0]: Revision ID.
+      bit_offset: 0
+      bit_size: 8
+    - name: CLASS_CODE
+      description: >
+        Bits [31:8]: Class code.
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/PCIEH_PORT_CTRL:
+  description: >
+    Port type.
+  fields:
+    - name: PORT_TYPE
+      description: >
+        Bits [5:4]: Port type. Other values are reserved.
+      bit_offset: 4
+      bit_size: 2
+      enum: PCIEH_PORT_TYPE
+
+fieldset/PCIEH_CFG_CTRL:
+  description: >
+    Control of the indirect configuration access.
+  fields:
+    - name: CFG_ADDR
+      description: >
+        Bits [11:0]: Address of the configuration register.
+      bit_offset: 0
+      bit_size: 12
+    - name: CFG_RD_EN
+      description: >
+        Bit [12]: Enable the read of the register chosen by CFG_ADDR.
+      bit_offset: 12
+      bit_size: 1
+    - name: CFG_WR_EN
+      description: >
+        Bit [13]: Enable the write of CFG_DIN to the register chosen by
+        CFG_ADDR.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/PCIEH_KEY:
+  description: >
+    Protection key.
+  fields:
+    - name: KEY
+      description: >
+        Bits [7:0]: Write 0xA8 to unlock, any other value locks. Reading gives
+        the unlock status in bit 0: 1 = unlocked.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/PCIEH_LINK_INFO:
+  description: >
+    Negotiated link.
+  fields:
+    - name: SPEED_2_5G
+      description: >
+        Bit [16]: The link speed is 2.5 GT/s.
+      bit_offset: 16
+      bit_size: 1
+    - name: SPEED_5G
+      description: >
+        Bit [17]: The link speed is 5.0 GT/s.
+      bit_offset: 17
+      bit_size: 1
+    - name: WIDTH_X1
+      description: >
+        Bit [20]: The link width is x1.
+      bit_offset: 20
+      bit_size: 1
+
+enum/PCIEH_PORT_TYPE:
+  description: >
+    Port type.
+  bit_size: 2
+  variants:
+    - name: BRIDGE
+      description: >
+        Bridge.
+      value: 0
+    - name: ROOT_PORT
+      description: >
+        Root port.
+      value: 3
