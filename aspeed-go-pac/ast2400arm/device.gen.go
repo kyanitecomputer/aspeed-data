@@ -57,6 +57,8 @@ const (
 	JTAGBase = 0x1e6e4000
 	// Real time clock
 	RTCBase = 0x1e781000
+	// PWM and fan tachometer
+	PWMBase = 0x1e786000
 )
 
 // Interrupt numbers.

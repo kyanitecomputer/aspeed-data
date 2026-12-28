@@ -193,6 +193,10 @@ pub const WDT1: wdt_ast2400_v1::WDT = unsafe {
 pub const WDT2: wdt_ast2400_v1::WDT = unsafe {
     wdt_ast2400_v1::WDT::from_ptr(0x1e78_5020usize as _)
 };
+///PWM and fan tachometer
+pub const PWM: pwm_ast2400_v1::PWM = unsafe {
+    pwm_ast2400_v1::PWM::from_ptr(0x1e78_6000usize as _)
+};
 ///UART2 (LPC UART2, 16550, 4-byte stride)
 pub const UART2: uart_ast2500_v1::UART = unsafe {
     uart_ast2500_v1::UART::from_ptr(0x1e78_d000usize as _)
@@ -10179,6 +10183,2903 @@ pub mod mic_ast2400_v1 {
     impl defmt::Format for MIC_SUM_BASE {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "MIC_SUM_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+}
+pub mod pwm_ast2400_v1 {
+    ///PWM and fan tachometer controller.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for PWM {}
+    unsafe impl Sync for PWM {}
+    impl PWM {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///General control of the ports A to D and of the tachometer inputs. Bits 11:0 are 0 after reset, the rest is undefined. Undefined after reset.
+        #[inline(always)]
+        pub const fn GEN_CTRL(
+            self,
+        ) -> crate::common::Reg<PWM_GEN_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Clock and period of the types M and N. Undefined after reset.
+        #[inline(always)]
+        pub const fn CLK_CTRL(
+            self,
+        ) -> crate::common::Reg<PWM_CLK_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Rising and falling point of the ports A and B inside the period. Undefined after reset.
+        #[inline(always)]
+        pub const fn DUTY_AB(
+            self,
+        ) -> crate::common::Reg<PWM_DUTY_AB, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Rising and falling point of the ports C and D inside the period. Undefined after reset.
+        #[inline(always)]
+        pub const fn DUTY_CD(
+            self,
+        ) -> crate::common::Reg<PWM_DUTY_CD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Tachometer settings of type M. Undefined after reset.
+        #[inline(always)]
+        pub const fn TACH_CTRL_M(
+            self,
+        ) -> crate::common::Reg<PWM_TACH_CTRL_M, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Falling and rising point inside the tachometer period of type M. Undefined after reset.
+        #[inline(always)]
+        pub const fn TACH_POINTS_M(
+            self,
+        ) -> crate::common::Reg<PWM_TACH_POINTS_M, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Tachometer settings of type N. Undefined after reset.
+        #[inline(always)]
+        pub const fn TACH_CTRL_N(
+            self,
+        ) -> crate::common::Reg<PWM_TACH_CTRL_N, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Falling and rising point inside the tachometer period of type N. Undefined after reset.
+        #[inline(always)]
+        pub const fn TACH_POINTS_N(
+            self,
+        ) -> crate::common::Reg<PWM_TACH_POINTS_N, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Port that each tachometer input listens to, the two low bits of the port number. Bit 2 is in TACH_SRC_EXT. The port number is 0 = A to 7 = H. Undefined after reset.
+        #[inline(always)]
+        pub const fn TACH_SRC(
+            self,
+        ) -> crate::common::Reg<PWM_TACH_SRC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Start a tachometer reading. Write 0, then 1 to the bit of the input. Undefined after reset.
+        #[inline(always)]
+        pub const fn TRIGGER(
+            self,
+        ) -> crate::common::Reg<PWM_TRIGGER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Result of a tachometer reading. Undefined after reset.
+        #[inline(always)]
+        pub const fn RESULT(self) -> crate::common::Reg<PWM_RESULT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Interrupt enables of the tachometer inputs, the interrupt comes when a limit is passed. Undefined after reset.
+        #[inline(always)]
+        pub const fn INT_EN(self) -> crate::common::Reg<PWM_INT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Interrupt state of the tachometer inputs. Undefined after reset.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+        ) -> crate::common::Reg<PWM_INT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Tachometer limit of type M. The interrupt is raised when a measured value passes it. Undefined after reset.
+        #[inline(always)]
+        pub const fn LIMIT_M(
+            self,
+        ) -> crate::common::Reg<PWM_LIMIT_M, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Tachometer limit of type N. The interrupt is raised when a measured value passes it. Undefined after reset.
+        #[inline(always)]
+        pub const fn LIMIT_N(
+            self,
+        ) -> crate::common::Reg<PWM_LIMIT_N, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///General control of the ports E to H. Bits 31:16 and 11:0 are 0 after reset, bits 15:12 are undefined. Undefined after reset.
+        #[inline(always)]
+        pub const fn GEN_CTRL_EXT(
+            self,
+        ) -> crate::common::Reg<PWM_GEN_CTRL_EXT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Clock and period of type O. Undefined after reset.
+        #[inline(always)]
+        pub const fn CLK_CTRL_O(
+            self,
+        ) -> crate::common::Reg<PWM_CLK_CTRL_O, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Rising and falling point of the ports E and F inside the period. Undefined after reset.
+        #[inline(always)]
+        pub const fn DUTY_EF(
+            self,
+        ) -> crate::common::Reg<PWM_DUTY_EF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Rising and falling point of the ports G and H inside the period. Undefined after reset.
+        #[inline(always)]
+        pub const fn DUTY_GH(
+            self,
+        ) -> crate::common::Reg<PWM_DUTY_GH, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Tachometer settings of type O. Undefined after reset.
+        #[inline(always)]
+        pub const fn TACH_CTRL_O(
+            self,
+        ) -> crate::common::Reg<PWM_TACH_CTRL_O, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Falling and rising point inside the tachometer period of type O. Undefined after reset.
+        #[inline(always)]
+        pub const fn TACH_POINTS_O(
+            self,
+        ) -> crate::common::Reg<PWM_TACH_POINTS_O, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Port that each tachometer input listens to, bit 2 of the port number. Bits 1:0 are in TACH_SRC. Reset 0.
+        #[inline(always)]
+        pub const fn TACH_SRC_EXT(
+            self,
+        ) -> crate::common::Reg<PWM_TACH_SRC_EXT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Tachometer limit of type O. The interrupt is raised when a measured value passes it. Undefined after reset.
+        #[inline(always)]
+        pub const fn LIMIT_O(
+            self,
+        ) -> crate::common::Reg<PWM_LIMIT_O, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+    }
+    ///Clock and period of the types M and N.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_CLK_CTRL(pub u32);
+    impl PWM_CLK_CTRL {
+        ///Bits \[3:0\]: Type M clock divider, low part: divide by 2 times this value, 0 means 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M_DIV_L(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Type M clock divider, low part: divide by 2 times this value, 0 means 1.
+        #[inline(always)]
+        pub const fn set_M_DIV_L(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Type M clock divider, high part: divide by 2 to the power of this value, 0 to 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M_DIV_H(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Type M clock divider, high part: divide by 2 to the power of this value, 0 to 15.
+        #[inline(always)]
+        pub const fn set_M_DIV_H(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[15:8\]: Period of type M in PWM clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Period of type M in PWM clock cycles.
+        #[inline(always)]
+        pub const fn set_M_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[19:16\]: Type N clock divider, low part: divide by 2 times this value, 0 means 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn N_DIV_L(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Type N clock divider, low part: divide by 2 times this value, 0 means 1.
+        #[inline(always)]
+        pub const fn set_N_DIV_L(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Type N clock divider, high part: divide by 2 to the power of this value, 0 to 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn N_DIV_H(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Type N clock divider, high part: divide by 2 to the power of this value, 0 to 15.
+        #[inline(always)]
+        pub const fn set_N_DIV_H(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[31:24\]: Period of type N in PWM clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn N_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Period of type N in PWM clock cycles.
+        #[inline(always)]
+        pub const fn set_N_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for PWM_CLK_CTRL {
+        #[inline(always)]
+        fn default() -> PWM_CLK_CTRL {
+            PWM_CLK_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_CLK_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_CLK_CTRL")
+                .field("M_DIV_L", &self.M_DIV_L())
+                .field("M_DIV_H", &self.M_DIV_H())
+                .field("M_PERIOD", &self.M_PERIOD())
+                .field("N_DIV_L", &self.N_DIV_L())
+                .field("N_DIV_H", &self.N_DIV_H())
+                .field("N_PERIOD", &self.N_PERIOD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_CLK_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_CLK_CTRL {{ M_DIV_L: {=u8:?}, M_DIV_H: {=u8:?}, M_PERIOD: {=u8:?}, N_DIV_L: {=u8:?}, N_DIV_H: {=u8:?}, N_PERIOD: {=u8:?} }}",
+                self.M_DIV_L(), self.M_DIV_H(), self.M_PERIOD(), self.N_DIV_L(), self
+                .N_DIV_H(), self.N_PERIOD()
+            )
+        }
+    }
+    ///Clock and period of type O.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_CLK_CTRL_O(pub u32);
+    impl PWM_CLK_CTRL_O {
+        ///Bits \[3:0\]: Type O clock divider, low part: divide by 2 times this value, 0 means 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn O_DIV_L(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Type O clock divider, low part: divide by 2 times this value, 0 means 1.
+        #[inline(always)]
+        pub const fn set_O_DIV_L(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Type O clock divider, high part: divide by 2 to the power of this value, 0 to 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn O_DIV_H(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Type O clock divider, high part: divide by 2 to the power of this value, 0 to 15.
+        #[inline(always)]
+        pub const fn set_O_DIV_H(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[15:8\]: Period of type O in PWM clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn O_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Period of type O in PWM clock cycles.
+        #[inline(always)]
+        pub const fn set_O_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for PWM_CLK_CTRL_O {
+        #[inline(always)]
+        fn default() -> PWM_CLK_CTRL_O {
+            PWM_CLK_CTRL_O(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_CLK_CTRL_O {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_CLK_CTRL_O")
+                .field("O_DIV_L", &self.O_DIV_L())
+                .field("O_DIV_H", &self.O_DIV_H())
+                .field("O_PERIOD", &self.O_PERIOD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_CLK_CTRL_O {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_CLK_CTRL_O {{ O_DIV_L: {=u8:?}, O_DIV_H: {=u8:?}, O_PERIOD: {=u8:?} }}",
+                self.O_DIV_L(), self.O_DIV_H(), self.O_PERIOD()
+            )
+        }
+    }
+    ///Rising and falling point of the ports A and B inside the period.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_DUTY_AB(pub u32);
+    impl PWM_DUTY_AB {
+        ///Bits \[7:0\]: Rising point of port A.
+        #[must_use]
+        #[inline(always)]
+        pub const fn A_RISE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Rising point of port A.
+        #[inline(always)]
+        pub const fn set_A_RISE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Falling point of port A.
+        #[must_use]
+        #[inline(always)]
+        pub const fn A_FALL(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Falling point of port A.
+        #[inline(always)]
+        pub const fn set_A_FALL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Rising point of port B.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B_RISE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Rising point of port B.
+        #[inline(always)]
+        pub const fn set_B_RISE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Falling point of port B.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B_FALL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Falling point of port B.
+        #[inline(always)]
+        pub const fn set_B_FALL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for PWM_DUTY_AB {
+        #[inline(always)]
+        fn default() -> PWM_DUTY_AB {
+            PWM_DUTY_AB(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_DUTY_AB {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_DUTY_AB")
+                .field("A_RISE", &self.A_RISE())
+                .field("A_FALL", &self.A_FALL())
+                .field("B_RISE", &self.B_RISE())
+                .field("B_FALL", &self.B_FALL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_DUTY_AB {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_DUTY_AB {{ A_RISE: {=u8:?}, A_FALL: {=u8:?}, B_RISE: {=u8:?}, B_FALL: {=u8:?} }}",
+                self.A_RISE(), self.A_FALL(), self.B_RISE(), self.B_FALL()
+            )
+        }
+    }
+    ///Rising and falling point of the ports C and D inside the period.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_DUTY_CD(pub u32);
+    impl PWM_DUTY_CD {
+        ///Bits \[7:0\]: Rising point of port C.
+        #[must_use]
+        #[inline(always)]
+        pub const fn C_RISE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Rising point of port C.
+        #[inline(always)]
+        pub const fn set_C_RISE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Falling point of port C.
+        #[must_use]
+        #[inline(always)]
+        pub const fn C_FALL(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Falling point of port C.
+        #[inline(always)]
+        pub const fn set_C_FALL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Rising point of port D.
+        #[must_use]
+        #[inline(always)]
+        pub const fn D_RISE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Rising point of port D.
+        #[inline(always)]
+        pub const fn set_D_RISE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Falling point of port D.
+        #[must_use]
+        #[inline(always)]
+        pub const fn D_FALL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Falling point of port D.
+        #[inline(always)]
+        pub const fn set_D_FALL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for PWM_DUTY_CD {
+        #[inline(always)]
+        fn default() -> PWM_DUTY_CD {
+            PWM_DUTY_CD(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_DUTY_CD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_DUTY_CD")
+                .field("C_RISE", &self.C_RISE())
+                .field("C_FALL", &self.C_FALL())
+                .field("D_RISE", &self.D_RISE())
+                .field("D_FALL", &self.D_FALL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_DUTY_CD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_DUTY_CD {{ C_RISE: {=u8:?}, C_FALL: {=u8:?}, D_RISE: {=u8:?}, D_FALL: {=u8:?} }}",
+                self.C_RISE(), self.C_FALL(), self.D_RISE(), self.D_FALL()
+            )
+        }
+    }
+    ///Rising and falling point of the ports E and F inside the period.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_DUTY_EF(pub u32);
+    impl PWM_DUTY_EF {
+        ///Bits \[7:0\]: Rising point of port E.
+        #[must_use]
+        #[inline(always)]
+        pub const fn E_RISE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Rising point of port E.
+        #[inline(always)]
+        pub const fn set_E_RISE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Falling point of port E.
+        #[must_use]
+        #[inline(always)]
+        pub const fn E_FALL(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Falling point of port E.
+        #[inline(always)]
+        pub const fn set_E_FALL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Rising point of port F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn F_RISE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Rising point of port F.
+        #[inline(always)]
+        pub const fn set_F_RISE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Falling point of port F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn F_FALL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Falling point of port F.
+        #[inline(always)]
+        pub const fn set_F_FALL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for PWM_DUTY_EF {
+        #[inline(always)]
+        fn default() -> PWM_DUTY_EF {
+            PWM_DUTY_EF(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_DUTY_EF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_DUTY_EF")
+                .field("E_RISE", &self.E_RISE())
+                .field("E_FALL", &self.E_FALL())
+                .field("F_RISE", &self.F_RISE())
+                .field("F_FALL", &self.F_FALL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_DUTY_EF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_DUTY_EF {{ E_RISE: {=u8:?}, E_FALL: {=u8:?}, F_RISE: {=u8:?}, F_FALL: {=u8:?} }}",
+                self.E_RISE(), self.E_FALL(), self.F_RISE(), self.F_FALL()
+            )
+        }
+    }
+    ///Rising and falling point of the ports G and H inside the period.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_DUTY_GH(pub u32);
+    impl PWM_DUTY_GH {
+        ///Bits \[7:0\]: Rising point of port G.
+        #[must_use]
+        #[inline(always)]
+        pub const fn G_RISE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Rising point of port G.
+        #[inline(always)]
+        pub const fn set_G_RISE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Falling point of port G.
+        #[must_use]
+        #[inline(always)]
+        pub const fn G_FALL(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Falling point of port G.
+        #[inline(always)]
+        pub const fn set_G_FALL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Rising point of port H.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_RISE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Rising point of port H.
+        #[inline(always)]
+        pub const fn set_H_RISE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Falling point of port H.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_FALL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Falling point of port H.
+        #[inline(always)]
+        pub const fn set_H_FALL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for PWM_DUTY_GH {
+        #[inline(always)]
+        fn default() -> PWM_DUTY_GH {
+            PWM_DUTY_GH(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_DUTY_GH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_DUTY_GH")
+                .field("G_RISE", &self.G_RISE())
+                .field("G_FALL", &self.G_FALL())
+                .field("H_RISE", &self.H_RISE())
+                .field("H_FALL", &self.H_FALL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_DUTY_GH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_DUTY_GH {{ G_RISE: {=u8:?}, G_FALL: {=u8:?}, H_RISE: {=u8:?}, H_FALL: {=u8:?} }}",
+                self.G_RISE(), self.G_FALL(), self.H_RISE(), self.H_FALL()
+            )
+        }
+    }
+    ///General control of the ports A to D and of the tachometer inputs. Bits 11:0 are 0 after reset, the rest is undefined.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_GEN_CTRL(pub u32);
+    impl PWM_GEN_CTRL {
+        ///Bit \[0\]: 1 = the PWM and tachometer clock runs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the PWM and tachometer clock runs.
+        #[inline(always)]
+        pub const fn set_CLK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Clock source of the PWM and tachometer logic.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_SRC(&self) -> PWM_CLK_SRC {
+            let val = (self.0 >> 1usize) & 0x01;
+            PWM_CLK_SRC::from_bits(val as u8)
+        }
+        ///Bit \[1\]: Clock source of the PWM and tachometer logic.
+        #[inline(always)]
+        pub const fn set_CLK_SRC(&mut self, val: PWM_CLK_SRC) {
+            self.0 = (self.0 & !(0x01 << 1usize))
+                | (((val.to_bits() as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: High bit of the type of port A, see TYPE_LO_A.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_HI_A(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: High bit of the type of port A, see TYPE_LO_A.
+        #[inline(always)]
+        pub const fn set_TYPE_HI_A(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: High bit of the type of port B, see TYPE_LO_B.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_HI_B(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: High bit of the type of port B, see TYPE_LO_B.
+        #[inline(always)]
+        pub const fn set_TYPE_HI_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: High bit of the type of port C, see TYPE_LO_C.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_HI_C(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: High bit of the type of port C, see TYPE_LO_C.
+        #[inline(always)]
+        pub const fn set_TYPE_HI_C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: High bit of the type of port D, see TYPE_LO_D.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_HI_D(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: High bit of the type of port D, see TYPE_LO_D.
+        #[inline(always)]
+        pub const fn set_TYPE_HI_D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = port A is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_A(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = port A is on.
+        #[inline(always)]
+        pub const fn set_EN_A(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = port B is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_B(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = port B is on.
+        #[inline(always)]
+        pub const fn set_EN_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = port C is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_C(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = port C is on.
+        #[inline(always)]
+        pub const fn set_EN_C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = port D is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_D(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = port D is on.
+        #[inline(always)]
+        pub const fn set_EN_D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Low bit of the type of port A. The type is 2 x TYPE_HI_A + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_LO_A(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Low bit of the type of port A. The type is 2 x TYPE_HI_A + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[inline(always)]
+        pub const fn set_TYPE_LO_A(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Low bit of the type of port B. The type is 2 x TYPE_HI_B + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_LO_B(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Low bit of the type of port B. The type is 2 x TYPE_HI_B + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[inline(always)]
+        pub const fn set_TYPE_LO_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Low bit of the type of port C. The type is 2 x TYPE_HI_C + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_LO_C(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Low bit of the type of port C. The type is 2 x TYPE_HI_C + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[inline(always)]
+        pub const fn set_TYPE_LO_C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Low bit of the type of port D. The type is 2 x TYPE_HI_D + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_LO_D(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Low bit of the type of port D. The type is 2 x TYPE_HI_D + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[inline(always)]
+        pub const fn set_TYPE_LO_D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 1 = tachometer input 0 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH0_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = tachometer input 0 is on.
+        #[inline(always)]
+        pub const fn set_TACH0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = tachometer input 1 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH1_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = tachometer input 1 is on.
+        #[inline(always)]
+        pub const fn set_TACH1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = tachometer input 2 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH2_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = tachometer input 2 is on.
+        #[inline(always)]
+        pub const fn set_TACH2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 1 = tachometer input 3 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH3_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = tachometer input 3 is on.
+        #[inline(always)]
+        pub const fn set_TACH3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: 1 = tachometer input 4 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH4_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = tachometer input 4 is on.
+        #[inline(always)]
+        pub const fn set_TACH4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = tachometer input 5 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH5_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = tachometer input 5 is on.
+        #[inline(always)]
+        pub const fn set_TACH5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: 1 = tachometer input 6 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH6_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = tachometer input 6 is on.
+        #[inline(always)]
+        pub const fn set_TACH6_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: 1 = tachometer input 7 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH7_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = tachometer input 7 is on.
+        #[inline(always)]
+        pub const fn set_TACH7_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: 1 = tachometer input 8 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH8_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = tachometer input 8 is on.
+        #[inline(always)]
+        pub const fn set_TACH8_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = tachometer input 9 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH9_EN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = tachometer input 9 is on.
+        #[inline(always)]
+        pub const fn set_TACH9_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = tachometer input 10 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH10_EN(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = tachometer input 10 is on.
+        #[inline(always)]
+        pub const fn set_TACH10_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 1 = tachometer input 11 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH11_EN(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 1 = tachometer input 11 is on.
+        #[inline(always)]
+        pub const fn set_TACH11_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: 1 = tachometer input 12 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH12_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = tachometer input 12 is on.
+        #[inline(always)]
+        pub const fn set_TACH12_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: 1 = tachometer input 13 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH13_EN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: 1 = tachometer input 13 is on.
+        #[inline(always)]
+        pub const fn set_TACH13_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: 1 = tachometer input 14 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH14_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = tachometer input 14 is on.
+        #[inline(always)]
+        pub const fn set_TACH14_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: 1 = tachometer input 15 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH15_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = tachometer input 15 is on.
+        #[inline(always)]
+        pub const fn set_TACH15_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PWM_GEN_CTRL {
+        #[inline(always)]
+        fn default() -> PWM_GEN_CTRL {
+            PWM_GEN_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_GEN_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_GEN_CTRL")
+                .field("CLK_EN", &self.CLK_EN())
+                .field("CLK_SRC", &self.CLK_SRC())
+                .field("TYPE_HI_A", &self.TYPE_HI_A())
+                .field("TYPE_HI_B", &self.TYPE_HI_B())
+                .field("TYPE_HI_C", &self.TYPE_HI_C())
+                .field("TYPE_HI_D", &self.TYPE_HI_D())
+                .field("EN_A", &self.EN_A())
+                .field("EN_B", &self.EN_B())
+                .field("EN_C", &self.EN_C())
+                .field("EN_D", &self.EN_D())
+                .field("TYPE_LO_A", &self.TYPE_LO_A())
+                .field("TYPE_LO_B", &self.TYPE_LO_B())
+                .field("TYPE_LO_C", &self.TYPE_LO_C())
+                .field("TYPE_LO_D", &self.TYPE_LO_D())
+                .field("TACH0_EN", &self.TACH0_EN())
+                .field("TACH1_EN", &self.TACH1_EN())
+                .field("TACH2_EN", &self.TACH2_EN())
+                .field("TACH3_EN", &self.TACH3_EN())
+                .field("TACH4_EN", &self.TACH4_EN())
+                .field("TACH5_EN", &self.TACH5_EN())
+                .field("TACH6_EN", &self.TACH6_EN())
+                .field("TACH7_EN", &self.TACH7_EN())
+                .field("TACH8_EN", &self.TACH8_EN())
+                .field("TACH9_EN", &self.TACH9_EN())
+                .field("TACH10_EN", &self.TACH10_EN())
+                .field("TACH11_EN", &self.TACH11_EN())
+                .field("TACH12_EN", &self.TACH12_EN())
+                .field("TACH13_EN", &self.TACH13_EN())
+                .field("TACH14_EN", &self.TACH14_EN())
+                .field("TACH15_EN", &self.TACH15_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_GEN_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_GEN_CTRL {{ CLK_EN: {=bool:?}, CLK_SRC: {:?}, TYPE_HI_A: {=bool:?}, TYPE_HI_B: {=bool:?}, TYPE_HI_C: {=bool:?}, TYPE_HI_D: {=bool:?}, EN_A: {=bool:?}, EN_B: {=bool:?}, EN_C: {=bool:?}, EN_D: {=bool:?}, TYPE_LO_A: {=bool:?}, TYPE_LO_B: {=bool:?}, TYPE_LO_C: {=bool:?}, TYPE_LO_D: {=bool:?}, TACH0_EN: {=bool:?}, TACH1_EN: {=bool:?}, TACH2_EN: {=bool:?}, TACH3_EN: {=bool:?}, TACH4_EN: {=bool:?}, TACH5_EN: {=bool:?}, TACH6_EN: {=bool:?}, TACH7_EN: {=bool:?}, TACH8_EN: {=bool:?}, TACH9_EN: {=bool:?}, TACH10_EN: {=bool:?}, TACH11_EN: {=bool:?}, TACH12_EN: {=bool:?}, TACH13_EN: {=bool:?}, TACH14_EN: {=bool:?}, TACH15_EN: {=bool:?} }}",
+                self.CLK_EN(), self.CLK_SRC(), self.TYPE_HI_A(), self.TYPE_HI_B(), self
+                .TYPE_HI_C(), self.TYPE_HI_D(), self.EN_A(), self.EN_B(), self.EN_C(),
+                self.EN_D(), self.TYPE_LO_A(), self.TYPE_LO_B(), self.TYPE_LO_C(), self
+                .TYPE_LO_D(), self.TACH0_EN(), self.TACH1_EN(), self.TACH2_EN(), self
+                .TACH3_EN(), self.TACH4_EN(), self.TACH5_EN(), self.TACH6_EN(), self
+                .TACH7_EN(), self.TACH8_EN(), self.TACH9_EN(), self.TACH10_EN(), self
+                .TACH11_EN(), self.TACH12_EN(), self.TACH13_EN(), self.TACH14_EN(), self
+                .TACH15_EN()
+            )
+        }
+    }
+    ///General control of the ports E to H. Bits 31:16 and 11:0 are 0 after reset, bits 15:12 are undefined.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_GEN_CTRL_EXT(pub u32);
+    impl PWM_GEN_CTRL_EXT {
+        ///Bit \[4\]: High bit of the type of port E, see TYPE_LO_E.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_HI_E(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: High bit of the type of port E, see TYPE_LO_E.
+        #[inline(always)]
+        pub const fn set_TYPE_HI_E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: High bit of the type of port F, see TYPE_LO_F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_HI_F(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: High bit of the type of port F, see TYPE_LO_F.
+        #[inline(always)]
+        pub const fn set_TYPE_HI_F(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: High bit of the type of port G, see TYPE_LO_G.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_HI_G(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: High bit of the type of port G, see TYPE_LO_G.
+        #[inline(always)]
+        pub const fn set_TYPE_HI_G(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: High bit of the type of port H, see TYPE_LO_H.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_HI_H(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: High bit of the type of port H, see TYPE_LO_H.
+        #[inline(always)]
+        pub const fn set_TYPE_HI_H(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = port E is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_E(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = port E is on.
+        #[inline(always)]
+        pub const fn set_EN_E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = port F is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_F(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = port F is on.
+        #[inline(always)]
+        pub const fn set_EN_F(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = port G is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_G(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = port G is on.
+        #[inline(always)]
+        pub const fn set_EN_G(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = port H is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_H(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = port H is on.
+        #[inline(always)]
+        pub const fn set_EN_H(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Low bit of the type of port E. The type is 2 x TYPE_HI_E + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_LO_E(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Low bit of the type of port E. The type is 2 x TYPE_HI_E + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[inline(always)]
+        pub const fn set_TYPE_LO_E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Low bit of the type of port F. The type is 2 x TYPE_HI_F + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_LO_F(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Low bit of the type of port F. The type is 2 x TYPE_HI_F + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[inline(always)]
+        pub const fn set_TYPE_LO_F(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Low bit of the type of port G. The type is 2 x TYPE_HI_G + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_LO_G(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Low bit of the type of port G. The type is 2 x TYPE_HI_G + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[inline(always)]
+        pub const fn set_TYPE_LO_G(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Low bit of the type of port H. The type is 2 x TYPE_HI_H + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE_LO_H(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Low bit of the type of port H. The type is 2 x TYPE_HI_H + this bit: 0 = M, 1 = N, 2 or 3 = O.
+        #[inline(always)]
+        pub const fn set_TYPE_LO_H(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PWM_GEN_CTRL_EXT {
+        #[inline(always)]
+        fn default() -> PWM_GEN_CTRL_EXT {
+            PWM_GEN_CTRL_EXT(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_GEN_CTRL_EXT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_GEN_CTRL_EXT")
+                .field("TYPE_HI_E", &self.TYPE_HI_E())
+                .field("TYPE_HI_F", &self.TYPE_HI_F())
+                .field("TYPE_HI_G", &self.TYPE_HI_G())
+                .field("TYPE_HI_H", &self.TYPE_HI_H())
+                .field("EN_E", &self.EN_E())
+                .field("EN_F", &self.EN_F())
+                .field("EN_G", &self.EN_G())
+                .field("EN_H", &self.EN_H())
+                .field("TYPE_LO_E", &self.TYPE_LO_E())
+                .field("TYPE_LO_F", &self.TYPE_LO_F())
+                .field("TYPE_LO_G", &self.TYPE_LO_G())
+                .field("TYPE_LO_H", &self.TYPE_LO_H())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_GEN_CTRL_EXT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_GEN_CTRL_EXT {{ TYPE_HI_E: {=bool:?}, TYPE_HI_F: {=bool:?}, TYPE_HI_G: {=bool:?}, TYPE_HI_H: {=bool:?}, EN_E: {=bool:?}, EN_F: {=bool:?}, EN_G: {=bool:?}, EN_H: {=bool:?}, TYPE_LO_E: {=bool:?}, TYPE_LO_F: {=bool:?}, TYPE_LO_G: {=bool:?}, TYPE_LO_H: {=bool:?} }}",
+                self.TYPE_HI_E(), self.TYPE_HI_F(), self.TYPE_HI_G(), self.TYPE_HI_H(),
+                self.EN_E(), self.EN_F(), self.EN_G(), self.EN_H(), self.TYPE_LO_E(),
+                self.TYPE_LO_F(), self.TYPE_LO_G(), self.TYPE_LO_H()
+            )
+        }
+    }
+    ///Interrupt enables of the tachometer inputs, the interrupt comes when a limit is passed.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_INT_EN(pub u32);
+    impl PWM_INT_EN {
+        ///Bit \[0\]: 1 = interrupt on for tachometer input 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt on for tachometer input 0.
+        #[inline(always)]
+        pub const fn set_TACH0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt on for tachometer input 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt on for tachometer input 1.
+        #[inline(always)]
+        pub const fn set_TACH1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt on for tachometer input 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt on for tachometer input 2.
+        #[inline(always)]
+        pub const fn set_TACH2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt on for tachometer input 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt on for tachometer input 3.
+        #[inline(always)]
+        pub const fn set_TACH3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = interrupt on for tachometer input 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = interrupt on for tachometer input 4.
+        #[inline(always)]
+        pub const fn set_TACH4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = interrupt on for tachometer input 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = interrupt on for tachometer input 5.
+        #[inline(always)]
+        pub const fn set_TACH5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = interrupt on for tachometer input 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = interrupt on for tachometer input 6.
+        #[inline(always)]
+        pub const fn set_TACH6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = interrupt on for tachometer input 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = interrupt on for tachometer input 7.
+        #[inline(always)]
+        pub const fn set_TACH7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = interrupt on for tachometer input 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = interrupt on for tachometer input 8.
+        #[inline(always)]
+        pub const fn set_TACH8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = interrupt on for tachometer input 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = interrupt on for tachometer input 9.
+        #[inline(always)]
+        pub const fn set_TACH9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = interrupt on for tachometer input 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = interrupt on for tachometer input 10.
+        #[inline(always)]
+        pub const fn set_TACH10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = interrupt on for tachometer input 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = interrupt on for tachometer input 11.
+        #[inline(always)]
+        pub const fn set_TACH11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = interrupt on for tachometer input 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = interrupt on for tachometer input 12.
+        #[inline(always)]
+        pub const fn set_TACH12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = interrupt on for tachometer input 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = interrupt on for tachometer input 13.
+        #[inline(always)]
+        pub const fn set_TACH13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = interrupt on for tachometer input 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = interrupt on for tachometer input 14.
+        #[inline(always)]
+        pub const fn set_TACH14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = interrupt on for tachometer input 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = interrupt on for tachometer input 15.
+        #[inline(always)]
+        pub const fn set_TACH15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PWM_INT_EN {
+        #[inline(always)]
+        fn default() -> PWM_INT_EN {
+            PWM_INT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_INT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_INT_EN")
+                .field("TACH0", &self.TACH0())
+                .field("TACH1", &self.TACH1())
+                .field("TACH2", &self.TACH2())
+                .field("TACH3", &self.TACH3())
+                .field("TACH4", &self.TACH4())
+                .field("TACH5", &self.TACH5())
+                .field("TACH6", &self.TACH6())
+                .field("TACH7", &self.TACH7())
+                .field("TACH8", &self.TACH8())
+                .field("TACH9", &self.TACH9())
+                .field("TACH10", &self.TACH10())
+                .field("TACH11", &self.TACH11())
+                .field("TACH12", &self.TACH12())
+                .field("TACH13", &self.TACH13())
+                .field("TACH14", &self.TACH14())
+                .field("TACH15", &self.TACH15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_INT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_INT_EN {{ TACH0: {=bool:?}, TACH1: {=bool:?}, TACH2: {=bool:?}, TACH3: {=bool:?}, TACH4: {=bool:?}, TACH5: {=bool:?}, TACH6: {=bool:?}, TACH7: {=bool:?}, TACH8: {=bool:?}, TACH9: {=bool:?}, TACH10: {=bool:?}, TACH11: {=bool:?}, TACH12: {=bool:?}, TACH13: {=bool:?}, TACH14: {=bool:?}, TACH15: {=bool:?} }}",
+                self.TACH0(), self.TACH1(), self.TACH2(), self.TACH3(), self.TACH4(),
+                self.TACH5(), self.TACH6(), self.TACH7(), self.TACH8(), self.TACH9(),
+                self.TACH10(), self.TACH11(), self.TACH12(), self.TACH13(), self
+                .TACH14(), self.TACH15()
+            )
+        }
+    }
+    ///Interrupt state of the tachometer inputs.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_INT_STATUS(pub u32);
+    impl PWM_INT_STATUS {
+        ///Bit \[0\]: 1 = interrupt pending for tachometer input 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt pending for tachometer input 0.
+        #[inline(always)]
+        pub const fn set_TACH0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt pending for tachometer input 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt pending for tachometer input 1.
+        #[inline(always)]
+        pub const fn set_TACH1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt pending for tachometer input 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt pending for tachometer input 2.
+        #[inline(always)]
+        pub const fn set_TACH2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt pending for tachometer input 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt pending for tachometer input 3.
+        #[inline(always)]
+        pub const fn set_TACH3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = interrupt pending for tachometer input 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = interrupt pending for tachometer input 4.
+        #[inline(always)]
+        pub const fn set_TACH4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = interrupt pending for tachometer input 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = interrupt pending for tachometer input 5.
+        #[inline(always)]
+        pub const fn set_TACH5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = interrupt pending for tachometer input 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = interrupt pending for tachometer input 6.
+        #[inline(always)]
+        pub const fn set_TACH6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = interrupt pending for tachometer input 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = interrupt pending for tachometer input 7.
+        #[inline(always)]
+        pub const fn set_TACH7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = interrupt pending for tachometer input 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = interrupt pending for tachometer input 8.
+        #[inline(always)]
+        pub const fn set_TACH8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = interrupt pending for tachometer input 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = interrupt pending for tachometer input 9.
+        #[inline(always)]
+        pub const fn set_TACH9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = interrupt pending for tachometer input 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = interrupt pending for tachometer input 10.
+        #[inline(always)]
+        pub const fn set_TACH10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = interrupt pending for tachometer input 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = interrupt pending for tachometer input 11.
+        #[inline(always)]
+        pub const fn set_TACH11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = interrupt pending for tachometer input 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = interrupt pending for tachometer input 12.
+        #[inline(always)]
+        pub const fn set_TACH12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = interrupt pending for tachometer input 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = interrupt pending for tachometer input 13.
+        #[inline(always)]
+        pub const fn set_TACH13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = interrupt pending for tachometer input 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = interrupt pending for tachometer input 14.
+        #[inline(always)]
+        pub const fn set_TACH14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = interrupt pending for tachometer input 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = interrupt pending for tachometer input 15.
+        #[inline(always)]
+        pub const fn set_TACH15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PWM_INT_STATUS {
+        #[inline(always)]
+        fn default() -> PWM_INT_STATUS {
+            PWM_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_INT_STATUS")
+                .field("TACH0", &self.TACH0())
+                .field("TACH1", &self.TACH1())
+                .field("TACH2", &self.TACH2())
+                .field("TACH3", &self.TACH3())
+                .field("TACH4", &self.TACH4())
+                .field("TACH5", &self.TACH5())
+                .field("TACH6", &self.TACH6())
+                .field("TACH7", &self.TACH7())
+                .field("TACH8", &self.TACH8())
+                .field("TACH9", &self.TACH9())
+                .field("TACH10", &self.TACH10())
+                .field("TACH11", &self.TACH11())
+                .field("TACH12", &self.TACH12())
+                .field("TACH13", &self.TACH13())
+                .field("TACH14", &self.TACH14())
+                .field("TACH15", &self.TACH15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_INT_STATUS {{ TACH0: {=bool:?}, TACH1: {=bool:?}, TACH2: {=bool:?}, TACH3: {=bool:?}, TACH4: {=bool:?}, TACH5: {=bool:?}, TACH6: {=bool:?}, TACH7: {=bool:?}, TACH8: {=bool:?}, TACH9: {=bool:?}, TACH10: {=bool:?}, TACH11: {=bool:?}, TACH12: {=bool:?}, TACH13: {=bool:?}, TACH14: {=bool:?}, TACH15: {=bool:?} }}",
+                self.TACH0(), self.TACH1(), self.TACH2(), self.TACH3(), self.TACH4(),
+                self.TACH5(), self.TACH6(), self.TACH7(), self.TACH8(), self.TACH9(),
+                self.TACH10(), self.TACH11(), self.TACH12(), self.TACH13(), self
+                .TACH14(), self.TACH15()
+            )
+        }
+    }
+    ///Tachometer limit of type M. The interrupt is raised when a measured value passes it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_LIMIT_M(pub u32);
+    impl PWM_LIMIT_M {
+        ///Bits \[19:0\]: Limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\]: Limit.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+    }
+    impl Default for PWM_LIMIT_M {
+        #[inline(always)]
+        fn default() -> PWM_LIMIT_M {
+            PWM_LIMIT_M(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_LIMIT_M {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_LIMIT_M").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_LIMIT_M {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PWM_LIMIT_M {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Tachometer limit of type N. The interrupt is raised when a measured value passes it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_LIMIT_N(pub u32);
+    impl PWM_LIMIT_N {
+        ///Bits \[19:0\]: Limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\]: Limit.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+    }
+    impl Default for PWM_LIMIT_N {
+        #[inline(always)]
+        fn default() -> PWM_LIMIT_N {
+            PWM_LIMIT_N(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_LIMIT_N {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_LIMIT_N").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_LIMIT_N {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PWM_LIMIT_N {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Tachometer limit of type O. The interrupt is raised when a measured value passes it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_LIMIT_O(pub u32);
+    impl PWM_LIMIT_O {
+        ///Bits \[19:0\]: Limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\]: Limit.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+    }
+    impl Default for PWM_LIMIT_O {
+        #[inline(always)]
+        fn default() -> PWM_LIMIT_O {
+            PWM_LIMIT_O(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_LIMIT_O {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_LIMIT_O").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_LIMIT_O {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PWM_LIMIT_O {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Result of a tachometer reading.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_RESULT(pub u32);
+    impl PWM_RESULT {
+        ///Bits \[19:0\] (read-only): Measured value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\] (read-only): Measured value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+        ///Bit \[31\] (read-only): 1 = the measurement is complete, 0 = partial.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FULL(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): 1 = the measurement is complete, 0 = partial.
+        #[inline(always)]
+        pub const fn set_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PWM_RESULT {
+        #[inline(always)]
+        fn default() -> PWM_RESULT {
+            PWM_RESULT(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_RESULT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_RESULT")
+                .field("VALUE", &self.VALUE())
+                .field("FULL", &self.FULL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_RESULT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PWM_RESULT {{ VALUE: {=u32:?}, FULL: {=bool:?} }}", self.VALUE(),
+                self.FULL()
+            )
+        }
+    }
+    ///Tachometer settings of type M.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_TACH_CTRL_M(pub u32);
+    impl PWM_TACH_CTRL_M {
+        ///Bit \[0\]: 1 = the tachometer of type M is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the tachometer of type M is on.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[3:1\]: Tachometer clock divider of type M: divide by 4 to the power of this value + 1, so 4, 16, 64, 256 up to 65536.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV(&self) -> u8 {
+            let val = (self.0 >> 1usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[3:1\]: Tachometer clock divider of type M: divide by 4 to the power of this value + 1, so 4, 16, 64, 256 up to 65536.
+        #[inline(always)]
+        pub const fn set_CLK_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 1usize)) | (((val as u32) & 0x07) << 1usize);
+        }
+        ///Bits \[5:4\]: Edges that are measured.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> PWM_TACH_MODE {
+            let val = (self.0 >> 4usize) & 0x03;
+            PWM_TACH_MODE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Edges that are measured.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: PWM_TACH_MODE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[7\]: Flat mode enable of type M. What it does is not documented.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLAT_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Flat mode enable of type M. What it does is not documented.
+        #[inline(always)]
+        pub const fn set_FLAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[31:16\]: Tachometer period in cycles of the type M PWM clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIOD(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Tachometer period in cycles of the type M PWM clock.
+        #[inline(always)]
+        pub const fn set_PERIOD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for PWM_TACH_CTRL_M {
+        #[inline(always)]
+        fn default() -> PWM_TACH_CTRL_M {
+            PWM_TACH_CTRL_M(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_TACH_CTRL_M {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_TACH_CTRL_M")
+                .field("EN", &self.EN())
+                .field("CLK_DIV", &self.CLK_DIV())
+                .field("MODE", &self.MODE())
+                .field("FLAT_EN", &self.FLAT_EN())
+                .field("PERIOD", &self.PERIOD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_TACH_CTRL_M {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_TACH_CTRL_M {{ EN: {=bool:?}, CLK_DIV: {=u8:?}, MODE: {:?}, FLAT_EN: {=bool:?}, PERIOD: {=u16:?} }}",
+                self.EN(), self.CLK_DIV(), self.MODE(), self.FLAT_EN(), self.PERIOD()
+            )
+        }
+    }
+    ///Tachometer settings of type N.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_TACH_CTRL_N(pub u32);
+    impl PWM_TACH_CTRL_N {
+        ///Bit \[0\]: 1 = the tachometer of type N is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the tachometer of type N is on.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[3:1\]: Tachometer clock divider of type N: divide by 4 to the power of this value + 1, so 4, 16, 64, 256 up to 65536.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV(&self) -> u8 {
+            let val = (self.0 >> 1usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[3:1\]: Tachometer clock divider of type N: divide by 4 to the power of this value + 1, so 4, 16, 64, 256 up to 65536.
+        #[inline(always)]
+        pub const fn set_CLK_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 1usize)) | (((val as u32) & 0x07) << 1usize);
+        }
+        ///Bits \[5:4\]: Edges that are measured.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> PWM_TACH_MODE {
+            let val = (self.0 >> 4usize) & 0x03;
+            PWM_TACH_MODE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Edges that are measured.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: PWM_TACH_MODE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[7\]: Flat mode enable of type N. What it does is not documented.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLAT_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Flat mode enable of type N. What it does is not documented.
+        #[inline(always)]
+        pub const fn set_FLAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[31:16\]: Tachometer period in cycles of the type N PWM clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIOD(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Tachometer period in cycles of the type N PWM clock.
+        #[inline(always)]
+        pub const fn set_PERIOD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for PWM_TACH_CTRL_N {
+        #[inline(always)]
+        fn default() -> PWM_TACH_CTRL_N {
+            PWM_TACH_CTRL_N(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_TACH_CTRL_N {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_TACH_CTRL_N")
+                .field("EN", &self.EN())
+                .field("CLK_DIV", &self.CLK_DIV())
+                .field("MODE", &self.MODE())
+                .field("FLAT_EN", &self.FLAT_EN())
+                .field("PERIOD", &self.PERIOD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_TACH_CTRL_N {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_TACH_CTRL_N {{ EN: {=bool:?}, CLK_DIV: {=u8:?}, MODE: {:?}, FLAT_EN: {=bool:?}, PERIOD: {=u16:?} }}",
+                self.EN(), self.CLK_DIV(), self.MODE(), self.FLAT_EN(), self.PERIOD()
+            )
+        }
+    }
+    ///Tachometer settings of type O.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_TACH_CTRL_O(pub u32);
+    impl PWM_TACH_CTRL_O {
+        ///Bit \[0\]: 1 = the tachometer of type O is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the tachometer of type O is on.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[3:1\]: Tachometer clock divider of type O: divide by 4 to the power of this value + 1, so 4, 16, 64, 256 up to 65536.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV(&self) -> u8 {
+            let val = (self.0 >> 1usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[3:1\]: Tachometer clock divider of type O: divide by 4 to the power of this value + 1, so 4, 16, 64, 256 up to 65536.
+        #[inline(always)]
+        pub const fn set_CLK_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 1usize)) | (((val as u32) & 0x07) << 1usize);
+        }
+        ///Bits \[5:4\]: Edges that are measured.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> PWM_TACH_MODE {
+            let val = (self.0 >> 4usize) & 0x03;
+            PWM_TACH_MODE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Edges that are measured.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: PWM_TACH_MODE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[31:16\]: Tachometer period in cycles of the type O PWM clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIOD(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Tachometer period in cycles of the type O PWM clock.
+        #[inline(always)]
+        pub const fn set_PERIOD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for PWM_TACH_CTRL_O {
+        #[inline(always)]
+        fn default() -> PWM_TACH_CTRL_O {
+            PWM_TACH_CTRL_O(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_TACH_CTRL_O {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_TACH_CTRL_O")
+                .field("EN", &self.EN())
+                .field("CLK_DIV", &self.CLK_DIV())
+                .field("MODE", &self.MODE())
+                .field("PERIOD", &self.PERIOD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_TACH_CTRL_O {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_TACH_CTRL_O {{ EN: {=bool:?}, CLK_DIV: {=u8:?}, MODE: {:?}, PERIOD: {=u16:?} }}",
+                self.EN(), self.CLK_DIV(), self.MODE(), self.PERIOD()
+            )
+        }
+    }
+    ///Falling and rising point inside the tachometer period of type M.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_TACH_POINTS_M(pub u32);
+    impl PWM_TACH_POINTS_M {
+        ///Bits \[15:0\]: Rising point, in cycles of the type M PWM clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RISE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Rising point, in cycles of the type M PWM clock.
+        #[inline(always)]
+        pub const fn set_RISE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Falling point, in cycles of the type M PWM clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FALL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Falling point, in cycles of the type M PWM clock.
+        #[inline(always)]
+        pub const fn set_FALL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for PWM_TACH_POINTS_M {
+        #[inline(always)]
+        fn default() -> PWM_TACH_POINTS_M {
+            PWM_TACH_POINTS_M(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_TACH_POINTS_M {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_TACH_POINTS_M")
+                .field("RISE", &self.RISE())
+                .field("FALL", &self.FALL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_TACH_POINTS_M {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PWM_TACH_POINTS_M {{ RISE: {=u16:?}, FALL: {=u16:?} }}", self.RISE(),
+                self.FALL()
+            )
+        }
+    }
+    ///Falling and rising point inside the tachometer period of type N.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_TACH_POINTS_N(pub u32);
+    impl PWM_TACH_POINTS_N {
+        ///Bits \[15:0\]: Rising point, in cycles of the type N PWM clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RISE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Rising point, in cycles of the type N PWM clock.
+        #[inline(always)]
+        pub const fn set_RISE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Falling point, in cycles of the type N PWM clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FALL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Falling point, in cycles of the type N PWM clock.
+        #[inline(always)]
+        pub const fn set_FALL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for PWM_TACH_POINTS_N {
+        #[inline(always)]
+        fn default() -> PWM_TACH_POINTS_N {
+            PWM_TACH_POINTS_N(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_TACH_POINTS_N {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_TACH_POINTS_N")
+                .field("RISE", &self.RISE())
+                .field("FALL", &self.FALL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_TACH_POINTS_N {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PWM_TACH_POINTS_N {{ RISE: {=u16:?}, FALL: {=u16:?} }}", self.RISE(),
+                self.FALL()
+            )
+        }
+    }
+    ///Falling and rising point inside the tachometer period of type O.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_TACH_POINTS_O(pub u32);
+    impl PWM_TACH_POINTS_O {
+        ///Bits \[15:0\]: Rising point, in cycles of the type O PWM clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RISE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Rising point, in cycles of the type O PWM clock.
+        #[inline(always)]
+        pub const fn set_RISE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Falling point, in cycles of the type O PWM clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FALL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Falling point, in cycles of the type O PWM clock.
+        #[inline(always)]
+        pub const fn set_FALL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for PWM_TACH_POINTS_O {
+        #[inline(always)]
+        fn default() -> PWM_TACH_POINTS_O {
+            PWM_TACH_POINTS_O(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_TACH_POINTS_O {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_TACH_POINTS_O")
+                .field("RISE", &self.RISE())
+                .field("FALL", &self.FALL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_TACH_POINTS_O {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PWM_TACH_POINTS_O {{ RISE: {=u16:?}, FALL: {=u16:?} }}", self.RISE(),
+                self.FALL()
+            )
+        }
+    }
+    ///Port that each tachometer input listens to, the two low bits of the port number. Bit 2 is in TACH_SRC_EXT. The port number is 0 = A to 7 = H.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_TACH_SRC(pub u32);
+    impl PWM_TACH_SRC {
+        ///Bits \[1:0\]: Low bits of the port of tachometer input 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH0_SRC(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Low bits of the port of tachometer input 0.
+        #[inline(always)]
+        pub const fn set_TACH0_SRC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[25:24\]: Low bits of the port of tachometer input 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH12_SRC(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[25:24\]: Low bits of the port of tachometer input 12.
+        #[inline(always)]
+        pub const fn set_TACH12_SRC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 24usize)) | (((val as u32) & 0x03) << 24usize);
+        }
+        ///Bits \[27:26\]: Low bits of the port of tachometer input 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH13_SRC(&self) -> u8 {
+            let val = (self.0 >> 26usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[27:26\]: Low bits of the port of tachometer input 13.
+        #[inline(always)]
+        pub const fn set_TACH13_SRC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 26usize)) | (((val as u32) & 0x03) << 26usize);
+        }
+        ///Bits \[29:28\]: Low bits of the port of tachometer input 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH14_SRC(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[29:28\]: Low bits of the port of tachometer input 14.
+        #[inline(always)]
+        pub const fn set_TACH14_SRC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 28usize)) | (((val as u32) & 0x03) << 28usize);
+        }
+        ///Bits \[31:30\]: Low bits of the port of tachometer input 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH15_SRC(&self) -> u8 {
+            let val = (self.0 >> 30usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[31:30\]: Low bits of the port of tachometer input 15.
+        #[inline(always)]
+        pub const fn set_TACH15_SRC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 30usize)) | (((val as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for PWM_TACH_SRC {
+        #[inline(always)]
+        fn default() -> PWM_TACH_SRC {
+            PWM_TACH_SRC(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_TACH_SRC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_TACH_SRC")
+                .field("TACH0_SRC", &self.TACH0_SRC())
+                .field("TACH12_SRC", &self.TACH12_SRC())
+                .field("TACH13_SRC", &self.TACH13_SRC())
+                .field("TACH14_SRC", &self.TACH14_SRC())
+                .field("TACH15_SRC", &self.TACH15_SRC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_TACH_SRC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_TACH_SRC {{ TACH0_SRC: {=u8:?}, TACH12_SRC: {=u8:?}, TACH13_SRC: {=u8:?}, TACH14_SRC: {=u8:?}, TACH15_SRC: {=u8:?} }}",
+                self.TACH0_SRC(), self.TACH12_SRC(), self.TACH13_SRC(), self
+                .TACH14_SRC(), self.TACH15_SRC()
+            )
+        }
+    }
+    ///Port that each tachometer input listens to, bit 2 of the port number. Bits 1:0 are in TACH_SRC.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_TACH_SRC_EXT(pub u32);
+    impl PWM_TACH_SRC_EXT {
+        ///Bit \[0\]: High bit of the port of tachometer input 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH0_SRC_HI(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: High bit of the port of tachometer input 0.
+        #[inline(always)]
+        pub const fn set_TACH0_SRC_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[24\]: High bit of the port of tachometer input 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH12_SRC_HI(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: High bit of the port of tachometer input 12.
+        #[inline(always)]
+        pub const fn set_TACH12_SRC_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[26\]: High bit of the port of tachometer input 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH13_SRC_HI(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: High bit of the port of tachometer input 13.
+        #[inline(always)]
+        pub const fn set_TACH13_SRC_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[28\]: High bit of the port of tachometer input 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH14_SRC_HI(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: High bit of the port of tachometer input 14.
+        #[inline(always)]
+        pub const fn set_TACH14_SRC_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[30\]: High bit of the port of tachometer input 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH15_SRC_HI(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: High bit of the port of tachometer input 15.
+        #[inline(always)]
+        pub const fn set_TACH15_SRC_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+    }
+    impl Default for PWM_TACH_SRC_EXT {
+        #[inline(always)]
+        fn default() -> PWM_TACH_SRC_EXT {
+            PWM_TACH_SRC_EXT(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_TACH_SRC_EXT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_TACH_SRC_EXT")
+                .field("TACH0_SRC_HI", &self.TACH0_SRC_HI())
+                .field("TACH12_SRC_HI", &self.TACH12_SRC_HI())
+                .field("TACH13_SRC_HI", &self.TACH13_SRC_HI())
+                .field("TACH14_SRC_HI", &self.TACH14_SRC_HI())
+                .field("TACH15_SRC_HI", &self.TACH15_SRC_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_TACH_SRC_EXT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_TACH_SRC_EXT {{ TACH0_SRC_HI: {=bool:?}, TACH12_SRC_HI: {=bool:?}, TACH13_SRC_HI: {=bool:?}, TACH14_SRC_HI: {=bool:?}, TACH15_SRC_HI: {=bool:?} }}",
+                self.TACH0_SRC_HI(), self.TACH12_SRC_HI(), self.TACH13_SRC_HI(), self
+                .TACH14_SRC_HI(), self.TACH15_SRC_HI()
+            )
+        }
+    }
+    ///Start a tachometer reading. Write 0, then 1 to the bit of the input.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PWM_TRIGGER(pub u32);
+    impl PWM_TRIGGER {
+        ///Bit \[0\]: A rising edge of this bit starts a reading of tachometer input 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: A rising edge of this bit starts a reading of tachometer input 0.
+        #[inline(always)]
+        pub const fn set_TACH0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: A rising edge of this bit starts a reading of tachometer input 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: A rising edge of this bit starts a reading of tachometer input 1.
+        #[inline(always)]
+        pub const fn set_TACH1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: A rising edge of this bit starts a reading of tachometer input 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: A rising edge of this bit starts a reading of tachometer input 2.
+        #[inline(always)]
+        pub const fn set_TACH2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: A rising edge of this bit starts a reading of tachometer input 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: A rising edge of this bit starts a reading of tachometer input 3.
+        #[inline(always)]
+        pub const fn set_TACH3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: A rising edge of this bit starts a reading of tachometer input 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: A rising edge of this bit starts a reading of tachometer input 4.
+        #[inline(always)]
+        pub const fn set_TACH4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: A rising edge of this bit starts a reading of tachometer input 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: A rising edge of this bit starts a reading of tachometer input 5.
+        #[inline(always)]
+        pub const fn set_TACH5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: A rising edge of this bit starts a reading of tachometer input 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: A rising edge of this bit starts a reading of tachometer input 6.
+        #[inline(always)]
+        pub const fn set_TACH6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: A rising edge of this bit starts a reading of tachometer input 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: A rising edge of this bit starts a reading of tachometer input 7.
+        #[inline(always)]
+        pub const fn set_TACH7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: A rising edge of this bit starts a reading of tachometer input 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: A rising edge of this bit starts a reading of tachometer input 8.
+        #[inline(always)]
+        pub const fn set_TACH8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: A rising edge of this bit starts a reading of tachometer input 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: A rising edge of this bit starts a reading of tachometer input 9.
+        #[inline(always)]
+        pub const fn set_TACH9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: A rising edge of this bit starts a reading of tachometer input 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: A rising edge of this bit starts a reading of tachometer input 10.
+        #[inline(always)]
+        pub const fn set_TACH10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: A rising edge of this bit starts a reading of tachometer input 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: A rising edge of this bit starts a reading of tachometer input 11.
+        #[inline(always)]
+        pub const fn set_TACH11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: A rising edge of this bit starts a reading of tachometer input 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: A rising edge of this bit starts a reading of tachometer input 12.
+        #[inline(always)]
+        pub const fn set_TACH12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: A rising edge of this bit starts a reading of tachometer input 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: A rising edge of this bit starts a reading of tachometer input 13.
+        #[inline(always)]
+        pub const fn set_TACH13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: A rising edge of this bit starts a reading of tachometer input 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: A rising edge of this bit starts a reading of tachometer input 14.
+        #[inline(always)]
+        pub const fn set_TACH14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: A rising edge of this bit starts a reading of tachometer input 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACH15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: A rising edge of this bit starts a reading of tachometer input 15.
+        #[inline(always)]
+        pub const fn set_TACH15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PWM_TRIGGER {
+        #[inline(always)]
+        fn default() -> PWM_TRIGGER {
+            PWM_TRIGGER(0)
+        }
+    }
+    impl core::fmt::Debug for PWM_TRIGGER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PWM_TRIGGER")
+                .field("TACH0", &self.TACH0())
+                .field("TACH1", &self.TACH1())
+                .field("TACH2", &self.TACH2())
+                .field("TACH3", &self.TACH3())
+                .field("TACH4", &self.TACH4())
+                .field("TACH5", &self.TACH5())
+                .field("TACH6", &self.TACH6())
+                .field("TACH7", &self.TACH7())
+                .field("TACH8", &self.TACH8())
+                .field("TACH9", &self.TACH9())
+                .field("TACH10", &self.TACH10())
+                .field("TACH11", &self.TACH11())
+                .field("TACH12", &self.TACH12())
+                .field("TACH13", &self.TACH13())
+                .field("TACH14", &self.TACH14())
+                .field("TACH15", &self.TACH15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PWM_TRIGGER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PWM_TRIGGER {{ TACH0: {=bool:?}, TACH1: {=bool:?}, TACH2: {=bool:?}, TACH3: {=bool:?}, TACH4: {=bool:?}, TACH5: {=bool:?}, TACH6: {=bool:?}, TACH7: {=bool:?}, TACH8: {=bool:?}, TACH9: {=bool:?}, TACH10: {=bool:?}, TACH11: {=bool:?}, TACH12: {=bool:?}, TACH13: {=bool:?}, TACH14: {=bool:?}, TACH15: {=bool:?} }}",
+                self.TACH0(), self.TACH1(), self.TACH2(), self.TACH3(), self.TACH4(),
+                self.TACH5(), self.TACH6(), self.TACH7(), self.TACH8(), self.TACH9(),
+                self.TACH10(), self.TACH11(), self.TACH12(), self.TACH13(), self
+                .TACH14(), self.TACH15()
+            )
+        }
+    }
+    ///Clock source.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PWM_CLK_SRC {
+        ///24 MHz input clock.
+        CLK_24M = 0x0,
+        ///The memory clock.
+        MCLK = 0x01,
+    }
+    impl PWM_CLK_SRC {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PWM_CLK_SRC {
+            unsafe { core::mem::transmute(val & 0x01) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PWM_CLK_SRC {
+        #[inline(always)]
+        fn from(val: u8) -> PWM_CLK_SRC {
+            PWM_CLK_SRC::from_bits(val)
+        }
+    }
+    impl From<PWM_CLK_SRC> for u8 {
+        #[inline(always)]
+        fn from(val: PWM_CLK_SRC) -> u8 {
+            PWM_CLK_SRC::to_bits(val)
+        }
+    }
+    ///Measured edges.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PWM_TACH_MODE {
+        ///Falling edges.
+        FALLING = 0x0,
+        ///Rising edges.
+        RISING = 0x01,
+        ///Both edges.
+        BOTH = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl PWM_TACH_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PWM_TACH_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PWM_TACH_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> PWM_TACH_MODE {
+            PWM_TACH_MODE::from_bits(val)
+        }
+    }
+    impl From<PWM_TACH_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: PWM_TACH_MODE) -> u8 {
+            PWM_TACH_MODE::to_bits(val)
         }
     }
 }

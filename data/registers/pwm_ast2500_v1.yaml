@@ -1,0 +1,1218 @@
+# AST2500 PWM and fan tachometer controller at 0x1E786000: 8 PWM outputs (ports A to H, shared with GPIO pins) and 16 tachometer inputs.
+# There are three PWM types M, N and O. Each has its own PWM clock and period (CLK_CTRL, CLK_CTRL_O) and its own tachometer settings (TACH_CTRL_x,
+# TACH_POINTS_x, LIMIT_x). Every port picks a type with its two type bits (TYPE_HI_x:TYPE_LO_x: 0 = M, 1 = N, 2 or 3 = O); every tachometer input
+# picks the port whose PWM it listens to (TACH_SRC and TACH_SRC_EXT).
+# PWM clock = (24 MHz or MCLK) / (2 to the power DIV_H) / (2 x DIV_L, or 1 if DIV_L is 0). The period and the rising and falling points are in cycles of that clock.
+# Fan speed in RPM = 24 MHz * 60 / (2 * RESULT.VALUE * tachometer clock divider), for a fan with two pulses per revolution.
+
+block/PWM:
+  description: >
+    PWM and fan tachometer controller.
+  items:
+    - name: GEN_CTRL
+      description: >
+        General control of the ports A to D and of the tachometer inputs. Bits
+        11:0 are 0 after reset, the rest is undefined. Undefined after reset.
+      byte_offset: 0x0
+      fieldset: PWM_GEN_CTRL
+
+    - name: CLK_CTRL
+      description: >
+        Clock and period of the types M and N. Undefined after reset.
+      byte_offset: 0x4
+      fieldset: PWM_CLK_CTRL
+
+    - name: DUTY_AB
+      description: >
+        Rising and falling point of the ports A and B inside the period.
+        Undefined after reset.
+      byte_offset: 0x8
+      fieldset: PWM_DUTY_AB
+
+    - name: DUTY_CD
+      description: >
+        Rising and falling point of the ports C and D inside the period.
+        Undefined after reset.
+      byte_offset: 0xc
+      fieldset: PWM_DUTY_CD
+
+    - name: TACH_CTRL_M
+      description: >
+        Tachometer settings of type M. Undefined after reset.
+      byte_offset: 0x10
+      fieldset: PWM_TACH_CTRL_M
+
+    - name: TACH_POINTS_M
+      description: >
+        Falling and rising point inside the tachometer period of type M.
+        Undefined after reset.
+      byte_offset: 0x14
+      fieldset: PWM_TACH_POINTS_M
+
+    - name: TACH_CTRL_N
+      description: >
+        Tachometer settings of type N. Undefined after reset.
+      byte_offset: 0x18
+      fieldset: PWM_TACH_CTRL_N
+
+    - name: TACH_POINTS_N
+      description: >
+        Falling and rising point inside the tachometer period of type N.
+        Undefined after reset.
+      byte_offset: 0x1c
+      fieldset: PWM_TACH_POINTS_N
+
+    - name: TACH_SRC
+      description: >
+        Port that each tachometer input listens to, the two low bits of the
+        port number. Bit 2 is in TACH_SRC_EXT. The port number is 0 = A to 7 =
+        H. Undefined after reset.
+      byte_offset: 0x20
+      fieldset: PWM_TACH_SRC
+
+    - name: TRIGGER
+      description: >
+        Start a tachometer reading. Write 0, then 1 to the bit of the input.
+        Undefined after reset.
+      byte_offset: 0x28
+      fieldset: PWM_TRIGGER
+
+    - name: RESULT
+      description: >
+        Result of a tachometer reading. Undefined after reset.
+      byte_offset: 0x2c
+      access: Read
+      fieldset: PWM_RESULT
+
+    - name: INT_EN
+      description: >
+        Interrupt enables of the tachometer inputs, the interrupt comes when a
+        limit is passed. Undefined after reset.
+      byte_offset: 0x30
+      fieldset: PWM_INT_EN
+
+    - name: INT_STATUS
+      description: >
+        Interrupt state of the tachometer inputs. Undefined after reset.
+      byte_offset: 0x34
+      fieldset: PWM_INT_STATUS
+
+    - name: LIMIT_M
+      description: >
+        Tachometer limit of type M. The interrupt is raised when a measured
+        value passes it. Undefined after reset.
+      byte_offset: 0x38
+      fieldset: PWM_LIMIT_M
+
+    - name: LIMIT_N
+      description: >
+        Tachometer limit of type N. The interrupt is raised when a measured
+        value passes it. Undefined after reset.
+      byte_offset: 0x3c
+      fieldset: PWM_LIMIT_N
+
+    - name: GEN_CTRL_EXT
+      description: >
+        General control of the ports E to H. Bits 31:16 and 11:0 are 0 after
+        reset, bits 15:12 are undefined. Undefined after reset.
+      byte_offset: 0x40
+      fieldset: PWM_GEN_CTRL_EXT
+
+    - name: CLK_CTRL_O
+      description: >
+        Clock and period of type O. Undefined after reset.
+      byte_offset: 0x44
+      fieldset: PWM_CLK_CTRL_O
+
+    - name: DUTY_EF
+      description: >
+        Rising and falling point of the ports E and F inside the period.
+        Undefined after reset.
+      byte_offset: 0x48
+      fieldset: PWM_DUTY_EF
+
+    - name: DUTY_GH
+      description: >
+        Rising and falling point of the ports G and H inside the period.
+        Undefined after reset.
+      byte_offset: 0x4c
+      fieldset: PWM_DUTY_GH
+
+    - name: TACH_CTRL_O
+      description: >
+        Tachometer settings of type O. Undefined after reset.
+      byte_offset: 0x50
+      fieldset: PWM_TACH_CTRL_O
+
+    - name: TACH_POINTS_O
+      description: >
+        Falling and rising point inside the tachometer period of type O.
+        Undefined after reset.
+      byte_offset: 0x54
+      fieldset: PWM_TACH_POINTS_O
+
+    - name: TACH_SRC_EXT
+      description: >
+        Port that each tachometer input listens to, bit 2 of the port number.
+        Bits 1:0 are in TACH_SRC. Reset 0.
+      byte_offset: 0x60
+      fieldset: PWM_TACH_SRC_EXT
+
+    - name: LIMIT_O
+      description: >
+        Tachometer limit of type O. The interrupt is raised when a measured
+        value passes it. Undefined after reset.
+      byte_offset: 0x78
+      fieldset: PWM_LIMIT_O
+
+fieldset/PWM_GEN_CTRL:
+  description: >
+    General control of the ports A to D and of the tachometer inputs. Bits
+    11:0 are 0 after reset, the rest is undefined.
+  fields:
+    - name: CLK_EN
+      description: >
+        Bit [0]: 1 = the PWM and tachometer clock runs.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLK_SRC
+      description: >
+        Bit [1]: Clock source of the PWM and tachometer logic.
+      bit_offset: 1
+      bit_size: 1
+      enum: PWM_CLK_SRC
+    - name: TYPE_HI_A
+      description: >
+        Bit [4]: High bit of the type of port A, see TYPE_LO_A.
+      bit_offset: 4
+      bit_size: 1
+    - name: TYPE_HI_B
+      description: >
+        Bit [5]: High bit of the type of port B, see TYPE_LO_B.
+      bit_offset: 5
+      bit_size: 1
+    - name: TYPE_HI_C
+      description: >
+        Bit [6]: High bit of the type of port C, see TYPE_LO_C.
+      bit_offset: 6
+      bit_size: 1
+    - name: TYPE_HI_D
+      description: >
+        Bit [7]: High bit of the type of port D, see TYPE_LO_D.
+      bit_offset: 7
+      bit_size: 1
+    - name: EN_A
+      description: >
+        Bit [8]: 1 = port A is on.
+      bit_offset: 8
+      bit_size: 1
+    - name: EN_B
+      description: >
+        Bit [9]: 1 = port B is on.
+      bit_offset: 9
+      bit_size: 1
+    - name: EN_C
+      description: >
+        Bit [10]: 1 = port C is on.
+      bit_offset: 10
+      bit_size: 1
+    - name: EN_D
+      description: >
+        Bit [11]: 1 = port D is on.
+      bit_offset: 11
+      bit_size: 1
+    - name: TYPE_LO_A
+      description: >
+        Bit [12]: Low bit of the type of port A. The type is 2 x TYPE_HI_A +
+        this bit: 0 = M, 1 = N, 2 or 3 = O.
+      bit_offset: 12
+      bit_size: 1
+    - name: TYPE_LO_B
+      description: >
+        Bit [13]: Low bit of the type of port B. The type is 2 x TYPE_HI_B +
+        this bit: 0 = M, 1 = N, 2 or 3 = O.
+      bit_offset: 13
+      bit_size: 1
+    - name: TYPE_LO_C
+      description: >
+        Bit [14]: Low bit of the type of port C. The type is 2 x TYPE_HI_C +
+        this bit: 0 = M, 1 = N, 2 or 3 = O.
+      bit_offset: 14
+      bit_size: 1
+    - name: TYPE_LO_D
+      description: >
+        Bit [15]: Low bit of the type of port D. The type is 2 x TYPE_HI_D +
+        this bit: 0 = M, 1 = N, 2 or 3 = O.
+      bit_offset: 15
+      bit_size: 1
+    - name: TACH0_EN
+      description: >
+        Bit [16]: 1 = tachometer input 0 is on.
+      bit_offset: 16
+      bit_size: 1
+    - name: TACH1_EN
+      description: >
+        Bit [17]: 1 = tachometer input 1 is on.
+      bit_offset: 17
+      bit_size: 1
+    - name: TACH2_EN
+      description: >
+        Bit [18]: 1 = tachometer input 2 is on.
+      bit_offset: 18
+      bit_size: 1
+    - name: TACH3_EN
+      description: >
+        Bit [19]: 1 = tachometer input 3 is on.
+      bit_offset: 19
+      bit_size: 1
+    - name: TACH4_EN
+      description: >
+        Bit [20]: 1 = tachometer input 4 is on.
+      bit_offset: 20
+      bit_size: 1
+    - name: TACH5_EN
+      description: >
+        Bit [21]: 1 = tachometer input 5 is on.
+      bit_offset: 21
+      bit_size: 1
+    - name: TACH6_EN
+      description: >
+        Bit [22]: 1 = tachometer input 6 is on.
+      bit_offset: 22
+      bit_size: 1
+    - name: TACH7_EN
+      description: >
+        Bit [23]: 1 = tachometer input 7 is on.
+      bit_offset: 23
+      bit_size: 1
+    - name: TACH8_EN
+      description: >
+        Bit [24]: 1 = tachometer input 8 is on.
+      bit_offset: 24
+      bit_size: 1
+    - name: TACH9_EN
+      description: >
+        Bit [25]: 1 = tachometer input 9 is on.
+      bit_offset: 25
+      bit_size: 1
+    - name: TACH10_EN
+      description: >
+        Bit [26]: 1 = tachometer input 10 is on.
+      bit_offset: 26
+      bit_size: 1
+    - name: TACH11_EN
+      description: >
+        Bit [27]: 1 = tachometer input 11 is on.
+      bit_offset: 27
+      bit_size: 1
+    - name: TACH12_EN
+      description: >
+        Bit [28]: 1 = tachometer input 12 is on.
+      bit_offset: 28
+      bit_size: 1
+    - name: TACH13_EN
+      description: >
+        Bit [29]: 1 = tachometer input 13 is on.
+      bit_offset: 29
+      bit_size: 1
+    - name: TACH14_EN
+      description: >
+        Bit [30]: 1 = tachometer input 14 is on.
+      bit_offset: 30
+      bit_size: 1
+    - name: TACH15_EN
+      description: >
+        Bit [31]: 1 = tachometer input 15 is on.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/PWM_CLK_CTRL:
+  description: >
+    Clock and period of the types M and N.
+  fields:
+    - name: M_DIV_L
+      description: >
+        Bits [3:0]: Type M clock divider, low part: divide by 2 times this
+        value, 0 means 1.
+      bit_offset: 0
+      bit_size: 4
+    - name: M_DIV_H
+      description: >
+        Bits [7:4]: Type M clock divider, high part: divide by 2 to the power
+        of this value, 0 to 15.
+      bit_offset: 4
+      bit_size: 4
+    - name: M_PERIOD
+      description: >
+        Bits [15:8]: Period of type M in PWM clock cycles.
+      bit_offset: 8
+      bit_size: 8
+    - name: N_DIV_L
+      description: >
+        Bits [19:16]: Type N clock divider, low part: divide by 2 times this
+        value, 0 means 1.
+      bit_offset: 16
+      bit_size: 4
+    - name: N_DIV_H
+      description: >
+        Bits [23:20]: Type N clock divider, high part: divide by 2 to the
+        power of this value, 0 to 15.
+      bit_offset: 20
+      bit_size: 4
+    - name: N_PERIOD
+      description: >
+        Bits [31:24]: Period of type N in PWM clock cycles.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/PWM_DUTY_AB:
+  description: >
+    Rising and falling point of the ports A and B inside the period.
+  fields:
+    - name: A_RISE
+      description: >
+        Bits [7:0]: Rising point of port A.
+      bit_offset: 0
+      bit_size: 8
+    - name: A_FALL
+      description: >
+        Bits [15:8]: Falling point of port A.
+      bit_offset: 8
+      bit_size: 8
+    - name: B_RISE
+      description: >
+        Bits [23:16]: Rising point of port B.
+      bit_offset: 16
+      bit_size: 8
+    - name: B_FALL
+      description: >
+        Bits [31:24]: Falling point of port B.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/PWM_DUTY_CD:
+  description: >
+    Rising and falling point of the ports C and D inside the period.
+  fields:
+    - name: C_RISE
+      description: >
+        Bits [7:0]: Rising point of port C.
+      bit_offset: 0
+      bit_size: 8
+    - name: C_FALL
+      description: >
+        Bits [15:8]: Falling point of port C.
+      bit_offset: 8
+      bit_size: 8
+    - name: D_RISE
+      description: >
+        Bits [23:16]: Rising point of port D.
+      bit_offset: 16
+      bit_size: 8
+    - name: D_FALL
+      description: >
+        Bits [31:24]: Falling point of port D.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/PWM_TACH_CTRL_M:
+  description: >
+    Tachometer settings of type M.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 1 = the tachometer of type M is on.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLK_DIV
+      description: >
+        Bits [3:1]: Tachometer clock divider of type M: divide by 4 to the
+        power of this value + 1, so 4, 16, 64, 256 up to 65536.
+      bit_offset: 1
+      bit_size: 3
+    - name: MODE
+      description: >
+        Bits [5:4]: Edges that are measured.
+      bit_offset: 4
+      bit_size: 2
+      enum: PWM_TACH_MODE
+    - name: FLAT_EN
+      description: >
+        Bit [7]: Flat mode enable of type M. What it does is not documented.
+      bit_offset: 7
+      bit_size: 1
+    - name: PERIOD
+      description: >
+        Bits [31:16]: Tachometer period in cycles of the type M PWM clock.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/PWM_TACH_POINTS_M:
+  description: >
+    Falling and rising point inside the tachometer period of type M.
+  fields:
+    - name: RISE
+      description: >
+        Bits [15:0]: Rising point, in cycles of the type M PWM clock.
+      bit_offset: 0
+      bit_size: 16
+    - name: FALL
+      description: >
+        Bits [31:16]: Falling point, in cycles of the type M PWM clock.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/PWM_TACH_CTRL_N:
+  description: >
+    Tachometer settings of type N.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 1 = the tachometer of type N is on.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLK_DIV
+      description: >
+        Bits [3:1]: Tachometer clock divider of type N: divide by 4 to the
+        power of this value + 1, so 4, 16, 64, 256 up to 65536.
+      bit_offset: 1
+      bit_size: 3
+    - name: MODE
+      description: >
+        Bits [5:4]: Edges that are measured.
+      bit_offset: 4
+      bit_size: 2
+      enum: PWM_TACH_MODE
+    - name: FLAT_EN
+      description: >
+        Bit [7]: Flat mode enable of type N. What it does is not documented.
+      bit_offset: 7
+      bit_size: 1
+    - name: PERIOD
+      description: >
+        Bits [31:16]: Tachometer period in cycles of the type N PWM clock.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/PWM_TACH_POINTS_N:
+  description: >
+    Falling and rising point inside the tachometer period of type N.
+  fields:
+    - name: RISE
+      description: >
+        Bits [15:0]: Rising point, in cycles of the type N PWM clock.
+      bit_offset: 0
+      bit_size: 16
+    - name: FALL
+      description: >
+        Bits [31:16]: Falling point, in cycles of the type N PWM clock.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/PWM_TACH_CTRL_O:
+  description: >
+    Tachometer settings of type O.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 1 = the tachometer of type O is on.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLK_DIV
+      description: >
+        Bits [3:1]: Tachometer clock divider of type O: divide by 4 to the
+        power of this value + 1, so 4, 16, 64, 256 up to 65536.
+      bit_offset: 1
+      bit_size: 3
+    - name: MODE
+      description: >
+        Bits [5:4]: Edges that are measured.
+      bit_offset: 4
+      bit_size: 2
+      enum: PWM_TACH_MODE
+    - name: PERIOD
+      description: >
+        Bits [31:16]: Tachometer period in cycles of the type O PWM clock.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/PWM_TACH_POINTS_O:
+  description: >
+    Falling and rising point inside the tachometer period of type O.
+  fields:
+    - name: RISE
+      description: >
+        Bits [15:0]: Rising point, in cycles of the type O PWM clock.
+      bit_offset: 0
+      bit_size: 16
+    - name: FALL
+      description: >
+        Bits [31:16]: Falling point, in cycles of the type O PWM clock.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/PWM_TACH_SRC:
+  description: >
+    Port that each tachometer input listens to, the two low bits of the port
+    number. Bit 2 is in TACH_SRC_EXT. The port number is 0 = A to 7 = H.
+  fields:
+    - name: TACH0_SRC
+      description: >
+        Bits [1:0]: Low bits of the port of tachometer input 0.
+      bit_offset: 0
+      bit_size: 2
+    - name: TACH1_SRC
+      description: >
+        Bits [3:2]: Low bits of the port of tachometer input 1.
+      bit_offset: 2
+      bit_size: 2
+    - name: TACH2_SRC
+      description: >
+        Bits [5:4]: Low bits of the port of tachometer input 2.
+      bit_offset: 4
+      bit_size: 2
+    - name: TACH3_SRC
+      description: >
+        Bits [7:6]: Low bits of the port of tachometer input 3.
+      bit_offset: 6
+      bit_size: 2
+    - name: TACH4_SRC
+      description: >
+        Bits [9:8]: Low bits of the port of tachometer input 4.
+      bit_offset: 8
+      bit_size: 2
+    - name: TACH5_SRC
+      description: >
+        Bits [11:10]: Low bits of the port of tachometer input 5.
+      bit_offset: 10
+      bit_size: 2
+    - name: TACH6_SRC
+      description: >
+        Bits [13:12]: Low bits of the port of tachometer input 6.
+      bit_offset: 12
+      bit_size: 2
+    - name: TACH7_SRC
+      description: >
+        Bits [15:14]: Low bits of the port of tachometer input 7.
+      bit_offset: 14
+      bit_size: 2
+    - name: TACH8_SRC
+      description: >
+        Bits [17:16]: Low bits of the port of tachometer input 8.
+      bit_offset: 16
+      bit_size: 2
+    - name: TACH9_SRC
+      description: >
+        Bits [19:18]: Low bits of the port of tachometer input 9.
+      bit_offset: 18
+      bit_size: 2
+    - name: TACH10_SRC
+      description: >
+        Bits [21:20]: Low bits of the port of tachometer input 10.
+      bit_offset: 20
+      bit_size: 2
+    - name: TACH11_SRC
+      description: >
+        Bits [23:22]: Low bits of the port of tachometer input 11.
+      bit_offset: 22
+      bit_size: 2
+    - name: TACH12_SRC
+      description: >
+        Bits [25:24]: Low bits of the port of tachometer input 12.
+      bit_offset: 24
+      bit_size: 2
+    - name: TACH13_SRC
+      description: >
+        Bits [27:26]: Low bits of the port of tachometer input 13.
+      bit_offset: 26
+      bit_size: 2
+    - name: TACH14_SRC
+      description: >
+        Bits [29:28]: Low bits of the port of tachometer input 14.
+      bit_offset: 28
+      bit_size: 2
+    - name: TACH15_SRC
+      description: >
+        Bits [31:30]: Low bits of the port of tachometer input 15.
+      bit_offset: 30
+      bit_size: 2
+
+fieldset/PWM_TRIGGER:
+  description: >
+    Start a tachometer reading. Write 0, then 1 to the bit of the input.
+  fields:
+    - name: TACH0
+      description: >
+        Bit [0]: A rising edge of this bit starts a reading of tachometer
+        input 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: TACH1
+      description: >
+        Bit [1]: A rising edge of this bit starts a reading of tachometer
+        input 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: TACH2
+      description: >
+        Bit [2]: A rising edge of this bit starts a reading of tachometer
+        input 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: TACH3
+      description: >
+        Bit [3]: A rising edge of this bit starts a reading of tachometer
+        input 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: TACH4
+      description: >
+        Bit [4]: A rising edge of this bit starts a reading of tachometer
+        input 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: TACH5
+      description: >
+        Bit [5]: A rising edge of this bit starts a reading of tachometer
+        input 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: TACH6
+      description: >
+        Bit [6]: A rising edge of this bit starts a reading of tachometer
+        input 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: TACH7
+      description: >
+        Bit [7]: A rising edge of this bit starts a reading of tachometer
+        input 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: TACH8
+      description: >
+        Bit [8]: A rising edge of this bit starts a reading of tachometer
+        input 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: TACH9
+      description: >
+        Bit [9]: A rising edge of this bit starts a reading of tachometer
+        input 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: TACH10
+      description: >
+        Bit [10]: A rising edge of this bit starts a reading of tachometer
+        input 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: TACH11
+      description: >
+        Bit [11]: A rising edge of this bit starts a reading of tachometer
+        input 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: TACH12
+      description: >
+        Bit [12]: A rising edge of this bit starts a reading of tachometer
+        input 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: TACH13
+      description: >
+        Bit [13]: A rising edge of this bit starts a reading of tachometer
+        input 13.
+      bit_offset: 13
+      bit_size: 1
+    - name: TACH14
+      description: >
+        Bit [14]: A rising edge of this bit starts a reading of tachometer
+        input 14.
+      bit_offset: 14
+      bit_size: 1
+    - name: TACH15
+      description: >
+        Bit [15]: A rising edge of this bit starts a reading of tachometer
+        input 15.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PWM_RESULT:
+  description: >
+    Result of a tachometer reading.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [19:0] (read-only): Measured value.
+      bit_offset: 0
+      bit_size: 20
+    - name: FULL
+      description: >
+        Bit [31] (read-only): 1 = the measurement is complete, 0 = partial.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/PWM_INT_EN:
+  description: >
+    Interrupt enables of the tachometer inputs, the interrupt comes when a
+    limit is passed.
+  fields:
+    - name: TACH0
+      description: >
+        Bit [0]: 1 = interrupt on for tachometer input 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: TACH1
+      description: >
+        Bit [1]: 1 = interrupt on for tachometer input 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: TACH2
+      description: >
+        Bit [2]: 1 = interrupt on for tachometer input 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: TACH3
+      description: >
+        Bit [3]: 1 = interrupt on for tachometer input 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: TACH4
+      description: >
+        Bit [4]: 1 = interrupt on for tachometer input 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: TACH5
+      description: >
+        Bit [5]: 1 = interrupt on for tachometer input 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: TACH6
+      description: >
+        Bit [6]: 1 = interrupt on for tachometer input 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: TACH7
+      description: >
+        Bit [7]: 1 = interrupt on for tachometer input 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: TACH8
+      description: >
+        Bit [8]: 1 = interrupt on for tachometer input 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: TACH9
+      description: >
+        Bit [9]: 1 = interrupt on for tachometer input 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: TACH10
+      description: >
+        Bit [10]: 1 = interrupt on for tachometer input 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: TACH11
+      description: >
+        Bit [11]: 1 = interrupt on for tachometer input 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: TACH12
+      description: >
+        Bit [12]: 1 = interrupt on for tachometer input 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: TACH13
+      description: >
+        Bit [13]: 1 = interrupt on for tachometer input 13.
+      bit_offset: 13
+      bit_size: 1
+    - name: TACH14
+      description: >
+        Bit [14]: 1 = interrupt on for tachometer input 14.
+      bit_offset: 14
+      bit_size: 1
+    - name: TACH15
+      description: >
+        Bit [15]: 1 = interrupt on for tachometer input 15.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PWM_INT_STATUS:
+  description: >
+    Interrupt state of the tachometer inputs.
+  fields:
+    - name: TACH0
+      description: >
+        Bit [0]: 1 = interrupt pending for tachometer input 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: TACH1
+      description: >
+        Bit [1]: 1 = interrupt pending for tachometer input 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: TACH2
+      description: >
+        Bit [2]: 1 = interrupt pending for tachometer input 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: TACH3
+      description: >
+        Bit [3]: 1 = interrupt pending for tachometer input 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: TACH4
+      description: >
+        Bit [4]: 1 = interrupt pending for tachometer input 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: TACH5
+      description: >
+        Bit [5]: 1 = interrupt pending for tachometer input 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: TACH6
+      description: >
+        Bit [6]: 1 = interrupt pending for tachometer input 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: TACH7
+      description: >
+        Bit [7]: 1 = interrupt pending for tachometer input 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: TACH8
+      description: >
+        Bit [8]: 1 = interrupt pending for tachometer input 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: TACH9
+      description: >
+        Bit [9]: 1 = interrupt pending for tachometer input 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: TACH10
+      description: >
+        Bit [10]: 1 = interrupt pending for tachometer input 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: TACH11
+      description: >
+        Bit [11]: 1 = interrupt pending for tachometer input 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: TACH12
+      description: >
+        Bit [12]: 1 = interrupt pending for tachometer input 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: TACH13
+      description: >
+        Bit [13]: 1 = interrupt pending for tachometer input 13.
+      bit_offset: 13
+      bit_size: 1
+    - name: TACH14
+      description: >
+        Bit [14]: 1 = interrupt pending for tachometer input 14.
+      bit_offset: 14
+      bit_size: 1
+    - name: TACH15
+      description: >
+        Bit [15]: 1 = interrupt pending for tachometer input 15.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PWM_LIMIT_M:
+  description: >
+    Tachometer limit of type M. The interrupt is raised when a measured value
+    passes it.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [19:0]: Limit.
+      bit_offset: 0
+      bit_size: 20
+
+fieldset/PWM_LIMIT_N:
+  description: >
+    Tachometer limit of type N. The interrupt is raised when a measured value
+    passes it.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [19:0]: Limit.
+      bit_offset: 0
+      bit_size: 20
+
+fieldset/PWM_GEN_CTRL_EXT:
+  description: >
+    General control of the ports E to H. Bits 31:16 and 11:0 are 0 after
+    reset, bits 15:12 are undefined.
+  fields:
+    - name: TYPE_HI_E
+      description: >
+        Bit [4]: High bit of the type of port E, see TYPE_LO_E.
+      bit_offset: 4
+      bit_size: 1
+    - name: TYPE_HI_F
+      description: >
+        Bit [5]: High bit of the type of port F, see TYPE_LO_F.
+      bit_offset: 5
+      bit_size: 1
+    - name: TYPE_HI_G
+      description: >
+        Bit [6]: High bit of the type of port G, see TYPE_LO_G.
+      bit_offset: 6
+      bit_size: 1
+    - name: TYPE_HI_H
+      description: >
+        Bit [7]: High bit of the type of port H, see TYPE_LO_H.
+      bit_offset: 7
+      bit_size: 1
+    - name: EN_E
+      description: >
+        Bit [8]: 1 = port E is on.
+      bit_offset: 8
+      bit_size: 1
+    - name: EN_F
+      description: >
+        Bit [9]: 1 = port F is on.
+      bit_offset: 9
+      bit_size: 1
+    - name: EN_G
+      description: >
+        Bit [10]: 1 = port G is on.
+      bit_offset: 10
+      bit_size: 1
+    - name: EN_H
+      description: >
+        Bit [11]: 1 = port H is on.
+      bit_offset: 11
+      bit_size: 1
+    - name: TYPE_LO_E
+      description: >
+        Bit [12]: Low bit of the type of port E. The type is 2 x TYPE_HI_E +
+        this bit: 0 = M, 1 = N, 2 or 3 = O.
+      bit_offset: 12
+      bit_size: 1
+    - name: TYPE_LO_F
+      description: >
+        Bit [13]: Low bit of the type of port F. The type is 2 x TYPE_HI_F +
+        this bit: 0 = M, 1 = N, 2 or 3 = O.
+      bit_offset: 13
+      bit_size: 1
+    - name: TYPE_LO_G
+      description: >
+        Bit [14]: Low bit of the type of port G. The type is 2 x TYPE_HI_G +
+        this bit: 0 = M, 1 = N, 2 or 3 = O.
+      bit_offset: 14
+      bit_size: 1
+    - name: TYPE_LO_H
+      description: >
+        Bit [15]: Low bit of the type of port H. The type is 2 x TYPE_HI_H +
+        this bit: 0 = M, 1 = N, 2 or 3 = O.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PWM_CLK_CTRL_O:
+  description: >
+    Clock and period of type O.
+  fields:
+    - name: O_DIV_L
+      description: >
+        Bits [3:0]: Type O clock divider, low part: divide by 2 times this
+        value, 0 means 1.
+      bit_offset: 0
+      bit_size: 4
+    - name: O_DIV_H
+      description: >
+        Bits [7:4]: Type O clock divider, high part: divide by 2 to the power
+        of this value, 0 to 15.
+      bit_offset: 4
+      bit_size: 4
+    - name: O_PERIOD
+      description: >
+        Bits [15:8]: Period of type O in PWM clock cycles.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/PWM_DUTY_EF:
+  description: >
+    Rising and falling point of the ports E and F inside the period.
+  fields:
+    - name: E_RISE
+      description: >
+        Bits [7:0]: Rising point of port E.
+      bit_offset: 0
+      bit_size: 8
+    - name: E_FALL
+      description: >
+        Bits [15:8]: Falling point of port E.
+      bit_offset: 8
+      bit_size: 8
+    - name: F_RISE
+      description: >
+        Bits [23:16]: Rising point of port F.
+      bit_offset: 16
+      bit_size: 8
+    - name: F_FALL
+      description: >
+        Bits [31:24]: Falling point of port F.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/PWM_DUTY_GH:
+  description: >
+    Rising and falling point of the ports G and H inside the period.
+  fields:
+    - name: G_RISE
+      description: >
+        Bits [7:0]: Rising point of port G.
+      bit_offset: 0
+      bit_size: 8
+    - name: G_FALL
+      description: >
+        Bits [15:8]: Falling point of port G.
+      bit_offset: 8
+      bit_size: 8
+    - name: H_RISE
+      description: >
+        Bits [23:16]: Rising point of port H.
+      bit_offset: 16
+      bit_size: 8
+    - name: H_FALL
+      description: >
+        Bits [31:24]: Falling point of port H.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/PWM_TACH_SRC_EXT:
+  description: >
+    Port that each tachometer input listens to, bit 2 of the port number. Bits
+    1:0 are in TACH_SRC.
+  fields:
+    - name: TACH0_SRC_HI
+      description: >
+        Bit [0]: High bit of the port of tachometer input 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: TACH1_SRC_HI
+      description: >
+        Bit [2]: High bit of the port of tachometer input 1.
+      bit_offset: 2
+      bit_size: 1
+    - name: TACH2_SRC_HI
+      description: >
+        Bit [4]: High bit of the port of tachometer input 2.
+      bit_offset: 4
+      bit_size: 1
+    - name: TACH3_SRC_HI
+      description: >
+        Bit [6]: High bit of the port of tachometer input 3.
+      bit_offset: 6
+      bit_size: 1
+    - name: TACH4_SRC_HI
+      description: >
+        Bit [8]: High bit of the port of tachometer input 4.
+      bit_offset: 8
+      bit_size: 1
+    - name: TACH5_SRC_HI
+      description: >
+        Bit [10]: High bit of the port of tachometer input 5.
+      bit_offset: 10
+      bit_size: 1
+    - name: TACH6_SRC_HI
+      description: >
+        Bit [12]: High bit of the port of tachometer input 6.
+      bit_offset: 12
+      bit_size: 1
+    - name: TACH7_SRC_HI
+      description: >
+        Bit [14]: High bit of the port of tachometer input 7.
+      bit_offset: 14
+      bit_size: 1
+    - name: TACH8_SRC_HI
+      description: >
+        Bit [16]: High bit of the port of tachometer input 8.
+      bit_offset: 16
+      bit_size: 1
+    - name: TACH9_SRC_HI
+      description: >
+        Bit [18]: High bit of the port of tachometer input 9.
+      bit_offset: 18
+      bit_size: 1
+    - name: TACH10_SRC_HI
+      description: >
+        Bit [20]: High bit of the port of tachometer input 10.
+      bit_offset: 20
+      bit_size: 1
+    - name: TACH11_SRC_HI
+      description: >
+        Bit [22]: High bit of the port of tachometer input 11.
+      bit_offset: 22
+      bit_size: 1
+    - name: TACH12_SRC_HI
+      description: >
+        Bit [24]: High bit of the port of tachometer input 12.
+      bit_offset: 24
+      bit_size: 1
+    - name: TACH13_SRC_HI
+      description: >
+        Bit [26]: High bit of the port of tachometer input 13.
+      bit_offset: 26
+      bit_size: 1
+    - name: TACH14_SRC_HI
+      description: >
+        Bit [28]: High bit of the port of tachometer input 14.
+      bit_offset: 28
+      bit_size: 1
+    - name: TACH15_SRC_HI
+      description: >
+        Bit [30]: High bit of the port of tachometer input 15.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/PWM_LIMIT_O:
+  description: >
+    Tachometer limit of type O. The interrupt is raised when a measured value
+    passes it.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [19:0]: Limit.
+      bit_offset: 0
+      bit_size: 20
+
+enum/PWM_CLK_SRC:
+  description: >
+    Clock source.
+  bit_size: 1
+  variants:
+    - name: CLK_24M
+      description: >
+        24 MHz input clock.
+      value: 0
+    - name: MCLK
+      description: >
+        The memory clock.
+      value: 1
+
+enum/PWM_TACH_MODE:
+  description: >
+    Measured edges.
+  bit_size: 2
+  variants:
+    - name: FALLING
+      description: >
+        Falling edges.
+      value: 0
+    - name: RISING
+      description: >
+        Rising edges.
+      value: 1
+    - name: BOTH
+      description: >
+        Both edges.
+      value: 2
