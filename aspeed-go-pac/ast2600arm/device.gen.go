@@ -19,4 +19,20 @@ const (
 	SPI2Base = 0x1e631000
 	// Timers 1 to 8
 	TimerBase = 0x1e782000
+	// Watchdog 1
+	WDT1Base = 0x1e785000
+	// Watchdog 2
+	WDT2Base = 0x1e785040
+	// Watchdog 3
+	WDT3Base = 0x1e785080
+	// Watchdog 4
+	WDT4Base = 0x1e7850c0
+	// Watchdog 5
+	WDT5Base = 0x1e785100
+	// Watchdog 6
+	WDT6Base = 0x1e785140
+	// Watchdog 7
+	WDT7Base = 0x1e785180
+	// Watchdog 8
+	WDT8Base = 0x1e7851c0
 )

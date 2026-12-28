@@ -54,4 +54,44 @@ peripherals:
     address: 0x1E782000
     description: "Timers 1 to 8"
 
+  - name:    WDT1
+    block:   wdt_ast2600_v1::WDT
+    address: 0x1E785000
+    description: "Watchdog 1"
+
+  - name:    WDT2
+    block:   wdt_ast2600_v1::WDT
+    address: 0x1E785040
+    description: "Watchdog 2"
+
+  - name:    WDT3
+    block:   wdt_ast2600_v1::WDT
+    address: 0x1E785080
+    description: "Watchdog 3"
+
+  - name:    WDT4
+    block:   wdt_ast2600_v1::WDT
+    address: 0x1E7850C0
+    description: "Watchdog 4"
+
+  - name:    WDT5
+    block:   wdt_ast2600_v1::WDT
+    address: 0x1E785100
+    description: "Watchdog 5"
+
+  - name:    WDT6
+    block:   wdt_ast2600_v1::WDT
+    address: 0x1E785140
+    description: "Watchdog 6"
+
+  - name:    WDT7
+    block:   wdt_ast2600_v1::WDT
+    address: 0x1E785180
+    description: "Watchdog 7"
+
+  - name:    WDT8
+    block:   wdt_ast2600_v1::WDT
+    address: 0x1E7851C0
+    description: "Watchdog 8"
+
 interrupts: []
