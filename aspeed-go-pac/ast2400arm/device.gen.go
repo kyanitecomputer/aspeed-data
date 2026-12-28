@@ -73,6 +73,8 @@ const (
 	SGPIOBase = 0x1e780200
 	// Serial GPIO monitor
 	SGPIOSlaveBase = 0x1e780300
+	// SoC display controller
+	GFXBase = 0x1e6e6000
 )
 
 // Interrupt numbers.

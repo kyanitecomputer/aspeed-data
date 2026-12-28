@@ -169,6 +169,10 @@ pub const HACE: hace_ast2400_v1::HACE = unsafe {
 pub const JTAG: jtag_ast2400_v1::JTAG = unsafe {
     jtag_ast2400_v1::JTAG::from_ptr(0x1e6e_4000usize as _)
 };
+///SoC display controller
+pub const GFX: gfx_ast2400_v1::GFX = unsafe {
+    gfx_ast2400_v1::GFX::from_ptr(0x1e6e_6000usize as _)
+};
 ///SD/SDIO host controller with two slots
 pub const SDHCI: sdhci_ast2400_v1::SDHCI = unsafe {
     sdhci_ast2400_v1::SDHCI::from_ptr(0x1e74_0000usize as _)
@@ -3515,6 +3519,2605 @@ pub mod fmc_ast2400_v1 {
     impl defmt::Format for FMC_VALUE32 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "FMC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+}
+pub mod gfx_ast2400_v1 {
+    ///SoC display controller: frame buffer scan-out with a hardware cursor and an overlay (OSD).
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for GFX {}
+    unsafe impl Sync for GFX {}
+    impl GFX {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Display control and vertical interrupt. Reset 0x30000000.
+        #[inline(always)]
+        pub const fn CTRL1(self) -> crate::common::Reg<GFX_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Video DAC power, signature generator and interrupt line. Bits 7:0 are 0 after reset. Undefined after reset.
+        #[inline(always)]
+        pub const fn CTRL2(self) -> crate::common::Reg<GFX_CTRL2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Raster state and colour signatures of the picture. Undefined after reset.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<GFX_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Pixel clock PLL and DAC sense settings. Reset 0x00046515.
+        #[inline(always)]
+        pub const fn VPLL(self) -> crate::common::Reg<GFX_VPLL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///Horizontal size. Undefined after reset.
+        #[inline(always)]
+        pub const fn H_TOTAL(
+            self,
+        ) -> crate::common::Reg<GFX_H_TOTAL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Horizontal retrace. Undefined after reset.
+        #[inline(always)]
+        pub const fn H_RETRACE(
+            self,
+        ) -> crate::common::Reg<GFX_H_RETRACE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Vertical size. Undefined after reset.
+        #[inline(always)]
+        pub const fn V_TOTAL(
+            self,
+        ) -> crate::common::Reg<GFX_V_TOTAL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Vertical retrace. Undefined after reset.
+        #[inline(always)]
+        pub const fn V_RETRACE(
+            self,
+        ) -> crate::common::Reg<GFX_V_RETRACE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Start of the frame buffer. Undefined after reset.
+        #[inline(always)]
+        pub const fn START_ADDR(
+            self,
+        ) -> crate::common::Reg<GFX_START_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Line pitch and terminal count. Undefined after reset.
+        #[inline(always)]
+        pub const fn OFFSET(self) -> crate::common::Reg<GFX_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Fetch thresholds and top bits of the scaling factor. Undefined after reset.
+        #[inline(always)]
+        pub const fn THRESHOLD(
+            self,
+        ) -> crate::common::Reg<GFX_THRESHOLD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Low 16 bits of the horizontal scaling-up factor. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCALE(self) -> crate::common::Reg<GFX_SCALE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Start of the visible part of the cursor image. Undefined after reset.
+        #[inline(always)]
+        pub const fn CURSOR_OFFSET(
+            self,
+        ) -> crate::common::Reg<GFX_CURSOR_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Position of the cursor on the screen. The cursor moves when this register is written. Undefined after reset.
+        #[inline(always)]
+        pub const fn CURSOR_POS(
+            self,
+        ) -> crate::common::Reg<GFX_CURSOR_POS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Cursor pattern in memory. Undefined after reset.
+        #[inline(always)]
+        pub const fn CURSOR_ADDR(
+            self,
+        ) -> crate::common::Reg<GFX_CURSOR_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Fields named en3plane, plnBurst and pUStrAdr, no further detail is given. Undefined after reset.
+        #[inline(always)]
+        pub const fn PLANE_9C(
+            self,
+        ) -> crate::common::Reg<GFX_PLANE_9C, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///Horizontal extent of the overlay. Undefined after reset.
+        #[inline(always)]
+        pub const fn OSD_H(self) -> crate::common::Reg<GFX_OSD_H, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Vertical extent of the overlay. Undefined after reset.
+        #[inline(always)]
+        pub const fn OSD_V(self) -> crate::common::Reg<GFX_OSD_V, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
+            }
+        }
+        ///Overlay pattern in memory. Undefined after reset.
+        #[inline(always)]
+        pub const fn OSD_ADDR(
+            self,
+        ) -> crate::common::Reg<GFX_OSD_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
+            }
+        }
+        ///Overlay line pitch and terminal count. Undefined after reset.
+        #[inline(always)]
+        pub const fn OSD_OFFSET(
+            self,
+        ) -> crate::common::Reg<GFX_OSD_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xacusize) as _)
+            }
+        }
+        ///Overlay fetch thresholds and blending. Undefined after reset.
+        #[inline(always)]
+        pub const fn OSD_THRESHOLD(
+            self,
+        ) -> crate::common::Reg<GFX_OSD_THRESHOLD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Field named pVStrAdr, no further detail is given. Undefined after reset.
+        #[inline(always)]
+        pub const fn PLANE_B4(
+            self,
+        ) -> crate::common::Reg<GFX_PLANE_B4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Vertical count. Undefined after reset.
+        #[inline(always)]
+        pub const fn VCOUNT(self) -> crate::common::Reg<GFX_VCOUNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb8usize) as _)
+            }
+        }
+        ///Scratch register with no hardware effect. Reset 0.
+        #[inline(always)]
+        pub const fn SCRATCH(
+            self,
+        ) -> crate::common::Reg<GFX_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xbcusize) as _)
+            }
+        }
+        ///Horizontal scaling coefficients, eight 4-bit entries per register. Register 0 holds entries 0 to 7, register 1 holds entries 8 to 15. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCALE_COEF(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SCALE_COEF, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xc0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Overlay colour palette, two entries per register, entry 2n in the low half. Undefined after reset.
+        #[inline(always)]
+        pub const fn OSD_PALETTE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OSD_PALETTE_PAIR, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xe0usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Display control and vertical interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_CTRL1(pub u32);
+    impl GFX_CTRL1 {
+        ///Bit \[0\]: 1 = display on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = display on.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = show the hardware cursor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURSOR_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = show the hardware cursor.
+        #[inline(always)]
+        pub const fn set_CURSOR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = show the overlay.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OSD_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = show the overlay.
+        #[inline(always)]
+        pub const fn set_OSD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interlaced timing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERLACE_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interlaced timing.
+        #[inline(always)]
+        pub const fn set_INTERLACE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = scale up in the horizontal direction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCALE_X_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = scale up in the horizontal direction.
+        #[inline(always)]
+        pub const fn set_SCALE_X_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[6\]: Flag named EnVEFlip, no further detail is given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VE_FLIP(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Flag named EnVEFlip, no further detail is given.
+        #[inline(always)]
+        pub const fn set_VE_FLIP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bits \[9:7\]: Pixel format of the frame buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FORMAT(&self) -> GFX_FORMAT {
+            let val = (self.0 >> 7usize) & 0x07;
+            GFX_FORMAT::from_bits(val as u8)
+        }
+        ///Bits \[9:7\]: Pixel format of the frame buffer.
+        #[inline(always)]
+        pub const fn set_FORMAT(&mut self, val: GFX_FORMAT) {
+            self.0 = (self.0 & !(0x07 << 7usize))
+                | (((val.to_bits() as u32) & 0x07) << 7usize);
+        }
+        ///Bit \[10\]: Colour layout of the cursor pattern: 0 = XRGB4444, 1 = ARGB4444.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURSOR_FMT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Colour layout of the cursor pattern: 0 = XRGB4444, 1 = ARGB4444.
+        #[inline(always)]
+        pub const fn set_CURSOR_FMT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bits \[13:12\]: YUV conversion mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn YUV_MODE(&self) -> GFX_YUV_MODE {
+            let val = (self.0 >> 12usize) & 0x03;
+            GFX_YUV_MODE::from_bits(val as u8)
+        }
+        ///Bits \[13:12\]: YUV conversion mode.
+        #[inline(always)]
+        pub const fn set_YUV_MODE(&mut self, val: GFX_YUV_MODE) {
+            self.0 = (self.0 & !(0x03 << 12usize))
+                | (((val.to_bits() as u32) & 0x03) << 12usize);
+        }
+        ///Bit \[14\]: HDTV YUV enable, no further detail is given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HDTV_YUV_EN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: HDTV YUV enable, no further detail is given.
+        #[inline(always)]
+        pub const fn set_HDTV_YUV_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Tile mode enable, no further detail is given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TILE_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Tile mode enable, no further detail is given.
+        #[inline(always)]
+        pub const fn set_TILE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Horizontal sync polarity: 0 = positive, 1 = negative.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_NEG(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Horizontal sync polarity: 0 = positive, 1 = negative.
+        #[inline(always)]
+        pub const fn set_HSYNC_NEG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Vertical sync polarity: 0 = positive, 1 = negative.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_NEG(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Vertical sync polarity: 0 = positive, 1 = negative.
+        #[inline(always)]
+        pub const fn set_VSYNC_NEG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Horizontal sync off: 0 = disabled, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_OFF(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Horizontal sync off: 0 = disabled, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_HSYNC_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Vertical sync off: 0 = disabled, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_OFF(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Vertical sync off: 0 = disabled, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_VSYNC_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Screen off: 0 = disabled, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCREEN_OFF(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Screen off: 0 = disabled, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SCREEN_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Field sync polarity: 0 = positive, 1 = negative.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIELD_SYNC_NEG(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Field sync polarity: 0 = positive, 1 = negative.
+        #[inline(always)]
+        pub const fn set_FIELD_SYNC_NEG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Field sync off: 0 = disabled, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIELD_SYNC_OFF(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Field sync off: 0 = disabled, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_FIELD_SYNC_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Desk off: 0 = disabled, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESK_OFF(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Desk off: 0 = disabled, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_DESK_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[30\]: 1 = raise the vertical interrupt to the CPU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = raise the vertical interrupt to the CPU.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Vertical interrupt pending. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_STATUS(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Vertical interrupt pending. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_INT_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GFX_CTRL1 {
+        #[inline(always)]
+        fn default() -> GFX_CTRL1 {
+            GFX_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_CTRL1")
+                .field("EN", &self.EN())
+                .field("CURSOR_EN", &self.CURSOR_EN())
+                .field("OSD_EN", &self.OSD_EN())
+                .field("INTERLACE_EN", &self.INTERLACE_EN())
+                .field("SCALE_X_EN", &self.SCALE_X_EN())
+                .field("VE_FLIP", &self.VE_FLIP())
+                .field("FORMAT", &self.FORMAT())
+                .field("CURSOR_FMT", &self.CURSOR_FMT())
+                .field("YUV_MODE", &self.YUV_MODE())
+                .field("HDTV_YUV_EN", &self.HDTV_YUV_EN())
+                .field("TILE_EN", &self.TILE_EN())
+                .field("HSYNC_NEG", &self.HSYNC_NEG())
+                .field("VSYNC_NEG", &self.VSYNC_NEG())
+                .field("HSYNC_OFF", &self.HSYNC_OFF())
+                .field("VSYNC_OFF", &self.VSYNC_OFF())
+                .field("SCREEN_OFF", &self.SCREEN_OFF())
+                .field("FIELD_SYNC_NEG", &self.FIELD_SYNC_NEG())
+                .field("FIELD_SYNC_OFF", &self.FIELD_SYNC_OFF())
+                .field("DESK_OFF", &self.DESK_OFF())
+                .field("INT_EN", &self.INT_EN())
+                .field("INT_STATUS", &self.INT_STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX_CTRL1 {{ EN: {=bool:?}, CURSOR_EN: {=bool:?}, OSD_EN: {=bool:?}, INTERLACE_EN: {=bool:?}, SCALE_X_EN: {=bool:?}, VE_FLIP: {=bool:?}, FORMAT: {:?}, CURSOR_FMT: {=bool:?}, YUV_MODE: {:?}, HDTV_YUV_EN: {=bool:?}, TILE_EN: {=bool:?}, HSYNC_NEG: {=bool:?}, VSYNC_NEG: {=bool:?}, HSYNC_OFF: {=bool:?}, VSYNC_OFF: {=bool:?}, SCREEN_OFF: {=bool:?}, FIELD_SYNC_NEG: {=bool:?}, FIELD_SYNC_OFF: {=bool:?}, DESK_OFF: {=bool:?}, INT_EN: {=bool:?}, INT_STATUS: {=bool:?} }}",
+                self.EN(), self.CURSOR_EN(), self.OSD_EN(), self.INTERLACE_EN(), self
+                .SCALE_X_EN(), self.VE_FLIP(), self.FORMAT(), self.CURSOR_FMT(), self
+                .YUV_MODE(), self.HDTV_YUV_EN(), self.TILE_EN(), self.HSYNC_NEG(), self
+                .VSYNC_NEG(), self.HSYNC_OFF(), self.VSYNC_OFF(), self.SCREEN_OFF(), self
+                .FIELD_SYNC_NEG(), self.FIELD_SYNC_OFF(), self.DESK_OFF(), self.INT_EN(),
+                self.INT_STATUS()
+            )
+        }
+    }
+    ///Video DAC power, signature generator and interrupt line. Bits 7:0 are 0 after reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_CTRL2(pub u32);
+    impl GFX_CTRL2 {
+        ///Bit \[0\]: 1 = power on the video DAC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAC_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = power on the video DAC.
+        #[inline(always)]
+        pub const fn set_DAC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = DAC test mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAC_TEST_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = DAC test mode.
+        #[inline(always)]
+        pub const fn set_DAC_TEST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Start the RGB signature generator by a 0 to 1 transition.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIG_START(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Start the RGB signature generator by a 0 to 1 transition.
+        #[inline(always)]
+        pub const fn set_SIG_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Signature generator: 0 = busy, 1 = done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIG_DONE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Signature generator: 0 = busy, 1 = done.
+        #[inline(always)]
+        pub const fn set_SIG_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Test enable, no further detail is given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEST_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Test enable, no further detail is given.
+        #[inline(always)]
+        pub const fn set_TEST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Display FIFO full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_FULL(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Display FIFO full.
+        #[inline(always)]
+        pub const fn set_FIFO_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Digital output clocking: 0 = single edge, 1 = dual edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DVO_DUAL_EDGE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Digital output clocking: 0 = single edge, 1 = dual edge.
+        #[inline(always)]
+        pub const fn set_DVO_DUAL_EDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = enable the digital video output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DVO_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = enable the digital video output.
+        #[inline(always)]
+        pub const fn set_DVO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[19:8\]: Digital output test value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DVO_TEST(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[19:8\]: Digital output test value.
+        #[inline(always)]
+        pub const fn set_DVO_TEST(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 8usize))
+                | (((val as u32) & 0x0fff) << 8usize);
+        }
+        ///Bits \[31:20\]: Line number at which the vertical interrupt is raised.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_LINE(&self) -> u16 {
+            let val = (self.0 >> 20usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[31:20\]: Line number at which the vertical interrupt is raised.
+        #[inline(always)]
+        pub const fn set_INT_LINE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 20usize))
+                | (((val as u32) & 0x0fff) << 20usize);
+        }
+    }
+    impl Default for GFX_CTRL2 {
+        #[inline(always)]
+        fn default() -> GFX_CTRL2 {
+            GFX_CTRL2(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_CTRL2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_CTRL2")
+                .field("DAC_EN", &self.DAC_EN())
+                .field("DAC_TEST_EN", &self.DAC_TEST_EN())
+                .field("SIG_START", &self.SIG_START())
+                .field("SIG_DONE", &self.SIG_DONE())
+                .field("TEST_EN", &self.TEST_EN())
+                .field("FIFO_FULL", &self.FIFO_FULL())
+                .field("DVO_DUAL_EDGE", &self.DVO_DUAL_EDGE())
+                .field("DVO_EN", &self.DVO_EN())
+                .field("DVO_TEST", &self.DVO_TEST())
+                .field("INT_LINE", &self.INT_LINE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_CTRL2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX_CTRL2 {{ DAC_EN: {=bool:?}, DAC_TEST_EN: {=bool:?}, SIG_START: {=bool:?}, SIG_DONE: {=bool:?}, TEST_EN: {=bool:?}, FIFO_FULL: {=bool:?}, DVO_DUAL_EDGE: {=bool:?}, DVO_EN: {=bool:?}, DVO_TEST: {=u16:?}, INT_LINE: {=u16:?} }}",
+                self.DAC_EN(), self.DAC_TEST_EN(), self.SIG_START(), self.SIG_DONE(),
+                self.TEST_EN(), self.FIFO_FULL(), self.DVO_DUAL_EDGE(), self.DVO_EN(),
+                self.DVO_TEST(), self.INT_LINE()
+            )
+        }
+    }
+    ///Cursor pattern in memory.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_CURSOR_ADDR(pub u32);
+    impl GFX_CURSOR_ADDR {
+        ///Bit \[1\]: 1 = interlaced cursor mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERLACE_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interlaced cursor mode.
+        #[inline(always)]
+        pub const fn set_INTERLACE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[28:3\]: Address bits 28:3, so the pattern is 8-byte aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[28:3\]: Address bits 28:3, so the pattern is 8-byte aligned.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 3usize))
+                | (((val as u32) & 0x03ff_ffff) << 3usize);
+        }
+    }
+    impl Default for GFX_CURSOR_ADDR {
+        #[inline(always)]
+        fn default() -> GFX_CURSOR_ADDR {
+            GFX_CURSOR_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_CURSOR_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_CURSOR_ADDR")
+                .field("INTERLACE_EN", &self.INTERLACE_EN())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_CURSOR_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_CURSOR_ADDR {{ INTERLACE_EN: {=bool:?}, ADDR: {=u32:?} }}", self
+                .INTERLACE_EN(), self.ADDR()
+            )
+        }
+    }
+    ///Start of the visible part of the cursor image.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_CURSOR_OFFSET(pub u32);
+    impl GFX_CURSOR_OFFSET {
+        ///Bits \[5:0\]: X offset into the cursor pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn X_OFFSET(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: X offset into the cursor pattern.
+        #[inline(always)]
+        pub const fn set_X_OFFSET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[13:8\]: Y offset into the cursor pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y_OFFSET(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Y offset into the cursor pattern.
+        #[inline(always)]
+        pub const fn set_Y_OFFSET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+    }
+    impl Default for GFX_CURSOR_OFFSET {
+        #[inline(always)]
+        fn default() -> GFX_CURSOR_OFFSET {
+            GFX_CURSOR_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_CURSOR_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_CURSOR_OFFSET")
+                .field("X_OFFSET", &self.X_OFFSET())
+                .field("Y_OFFSET", &self.Y_OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_CURSOR_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_CURSOR_OFFSET {{ X_OFFSET: {=u8:?}, Y_OFFSET: {=u8:?} }}", self
+                .X_OFFSET(), self.Y_OFFSET()
+            )
+        }
+    }
+    ///Position of the cursor on the screen. The cursor moves when this register is written.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_CURSOR_POS(pub u32);
+    impl GFX_CURSOR_POS {
+        ///Bits \[12:0\]: X position, 13 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn X(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: X position, 13 bits.
+        #[inline(always)]
+        pub const fn set_X(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[27:16\]: Y position, 12 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Y position, 12 bits.
+        #[inline(always)]
+        pub const fn set_Y(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for GFX_CURSOR_POS {
+        #[inline(always)]
+        fn default() -> GFX_CURSOR_POS {
+            GFX_CURSOR_POS(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_CURSOR_POS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_CURSOR_POS")
+                .field("X", &self.X())
+                .field("Y", &self.Y())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_CURSOR_POS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_CURSOR_POS {{ X: {=u16:?}, Y: {=u16:?} }}", self.X(), self.Y()
+            )
+        }
+    }
+    ///Horizontal retrace.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_H_RETRACE(pub u32);
+    impl GFX_H_RETRACE {
+        ///Bits \[12:0\]: Pixel where the retrace starts, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_RETRACE_START(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Pixel where the retrace starts, minus 1.
+        #[inline(always)]
+        pub const fn set_H_RETRACE_START(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\]: Pixel where the retrace ends, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_RETRACE_END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\]: Pixel where the retrace ends, minus 1.
+        #[inline(always)]
+        pub const fn set_H_RETRACE_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for GFX_H_RETRACE {
+        #[inline(always)]
+        fn default() -> GFX_H_RETRACE {
+            GFX_H_RETRACE(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_H_RETRACE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_H_RETRACE")
+                .field("H_RETRACE_START", &self.H_RETRACE_START())
+                .field("H_RETRACE_END", &self.H_RETRACE_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_H_RETRACE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX_H_RETRACE {{ H_RETRACE_START: {=u16:?}, H_RETRACE_END: {=u16:?} }}",
+                self.H_RETRACE_START(), self.H_RETRACE_END()
+            )
+        }
+    }
+    ///Horizontal size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_H_TOTAL(pub u32);
+    impl GFX_H_TOTAL {
+        ///Bits \[12:0\]: Pixels of a whole line, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_TOTAL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Pixels of a whole line, minus 1.
+        #[inline(always)]
+        pub const fn set_H_TOTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\]: Last pixel of the visible line, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_DE_END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\]: Last pixel of the visible line, minus 1.
+        #[inline(always)]
+        pub const fn set_H_DE_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for GFX_H_TOTAL {
+        #[inline(always)]
+        fn default() -> GFX_H_TOTAL {
+            GFX_H_TOTAL(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_H_TOTAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_H_TOTAL")
+                .field("H_TOTAL", &self.H_TOTAL())
+                .field("H_DE_END", &self.H_DE_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_H_TOTAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_H_TOTAL {{ H_TOTAL: {=u16:?}, H_DE_END: {=u16:?} }}", self
+                .H_TOTAL(), self.H_DE_END()
+            )
+        }
+    }
+    ///Line pitch and terminal count.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_OFFSET(pub u32);
+    impl GFX_OFFSET {
+        ///Bits \[14:3\]: Distance between lines, bits 14:3, in units of 8 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PITCH(&self) -> u16 {
+            let val = (self.0 >> 3usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[14:3\]: Distance between lines, bits 14:3, in units of 8 bytes.
+        #[inline(always)]
+        pub const fn set_PITCH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 3usize))
+                | (((val as u32) & 0x0fff) << 3usize);
+        }
+        ///Bits \[27:16\]: Terminal count of a line fetch, not reduced by 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TERM_COUNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Terminal count of a line fetch, not reduced by 1.
+        #[inline(always)]
+        pub const fn set_TERM_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for GFX_OFFSET {
+        #[inline(always)]
+        fn default() -> GFX_OFFSET {
+            GFX_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_OFFSET")
+                .field("PITCH", &self.PITCH())
+                .field("TERM_COUNT", &self.TERM_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_OFFSET {{ PITCH: {=u16:?}, TERM_COUNT: {=u16:?} }}", self
+                .PITCH(), self.TERM_COUNT()
+            )
+        }
+    }
+    ///Overlay pattern in memory.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_OSD_ADDR(pub u32);
+    impl GFX_OSD_ADDR {
+        ///Bit \[1\]: 1 = interlaced overlay mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERLACE_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interlaced overlay mode.
+        #[inline(always)]
+        pub const fn set_INTERLACE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[28:3\]: Address bits 28:3, so the pattern is 8-byte aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[28:3\]: Address bits 28:3, so the pattern is 8-byte aligned.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 3usize))
+                | (((val as u32) & 0x03ff_ffff) << 3usize);
+        }
+    }
+    impl Default for GFX_OSD_ADDR {
+        #[inline(always)]
+        fn default() -> GFX_OSD_ADDR {
+            GFX_OSD_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_OSD_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_OSD_ADDR")
+                .field("INTERLACE_EN", &self.INTERLACE_EN())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_OSD_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_OSD_ADDR {{ INTERLACE_EN: {=bool:?}, ADDR: {=u32:?} }}", self
+                .INTERLACE_EN(), self.ADDR()
+            )
+        }
+    }
+    ///Horizontal extent of the overlay.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_OSD_H(pub u32);
+    impl GFX_OSD_H {
+        ///Bits \[12:0\]: Pixel where the overlay starts, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_START(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Pixel where the overlay starts, minus 1.
+        #[inline(always)]
+        pub const fn set_H_START(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\]: Pixel where the overlay ends.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\]: Pixel where the overlay ends.
+        #[inline(always)]
+        pub const fn set_H_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for GFX_OSD_H {
+        #[inline(always)]
+        fn default() -> GFX_OSD_H {
+            GFX_OSD_H(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_OSD_H {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_OSD_H")
+                .field("H_START", &self.H_START())
+                .field("H_END", &self.H_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_OSD_H {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_OSD_H {{ H_START: {=u16:?}, H_END: {=u16:?} }}", self.H_START(),
+                self.H_END()
+            )
+        }
+    }
+    ///Overlay line pitch and terminal count.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_OSD_OFFSET(pub u32);
+    impl GFX_OSD_OFFSET {
+        ///Bits \[11:3\]: Distance between overlay lines, bits 11:3, in units of 8 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PITCH(&self) -> u16 {
+            let val = (self.0 >> 3usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[11:3\]: Distance between overlay lines, bits 11:3, in units of 8 bytes.
+        #[inline(always)]
+        pub const fn set_PITCH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 3usize))
+                | (((val as u32) & 0x01ff) << 3usize);
+        }
+        ///Bits \[24:16\]: Terminal count of an overlay line fetch.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TERM_COUNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[24:16\]: Terminal count of an overlay line fetch.
+        #[inline(always)]
+        pub const fn set_TERM_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 16usize))
+                | (((val as u32) & 0x01ff) << 16usize);
+        }
+    }
+    impl Default for GFX_OSD_OFFSET {
+        #[inline(always)]
+        fn default() -> GFX_OSD_OFFSET {
+            GFX_OSD_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_OSD_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_OSD_OFFSET")
+                .field("PITCH", &self.PITCH())
+                .field("TERM_COUNT", &self.TERM_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_OSD_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_OSD_OFFSET {{ PITCH: {=u16:?}, TERM_COUNT: {=u16:?} }}", self
+                .PITCH(), self.TERM_COUNT()
+            )
+        }
+    }
+    ///Overlay fetch thresholds and blending.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_OSD_THRESHOLD(pub u32);
+    impl GFX_OSD_THRESHOLD {
+        ///Bits \[3:0\]: Low threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOW(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Low threshold.
+        #[inline(always)]
+        pub const fn set_LOW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[11:8\]: High threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HIGH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: High threshold.
+        #[inline(always)]
+        pub const fn set_HIGH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[19:16\]: Overlay blending level, 4 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALPHA(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Overlay blending level, 4 bits.
+        #[inline(always)]
+        pub const fn set_ALPHA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for GFX_OSD_THRESHOLD {
+        #[inline(always)]
+        fn default() -> GFX_OSD_THRESHOLD {
+            GFX_OSD_THRESHOLD(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_OSD_THRESHOLD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_OSD_THRESHOLD")
+                .field("LOW", &self.LOW())
+                .field("HIGH", &self.HIGH())
+                .field("ALPHA", &self.ALPHA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_OSD_THRESHOLD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_OSD_THRESHOLD {{ LOW: {=u8:?}, HIGH: {=u8:?}, ALPHA: {=u8:?} }}",
+                self.LOW(), self.HIGH(), self.ALPHA()
+            )
+        }
+    }
+    ///Vertical extent of the overlay.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_OSD_V(pub u32);
+    impl GFX_OSD_V {
+        ///Bits \[11:0\]: Line where the overlay starts, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_START(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Line where the overlay starts, minus 1.
+        #[inline(always)]
+        pub const fn set_V_START(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\]: Line where the overlay ends.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Line where the overlay ends.
+        #[inline(always)]
+        pub const fn set_V_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for GFX_OSD_V {
+        #[inline(always)]
+        fn default() -> GFX_OSD_V {
+            GFX_OSD_V(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_OSD_V {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_OSD_V")
+                .field("V_START", &self.V_START())
+                .field("V_END", &self.V_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_OSD_V {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_OSD_V {{ V_START: {=u16:?}, V_END: {=u16:?} }}", self.V_START(),
+                self.V_END()
+            )
+        }
+    }
+    ///Fields named en3plane, plnBurst and pUStrAdr, no further detail is given.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_PLANE_9C(pub u32);
+    impl GFX_PLANE_9C {
+        ///Bit \[0\]: Field named en3plane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_3PLANE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Field named en3plane.
+        #[inline(always)]
+        pub const fn set_EN_3PLANE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[2:1\]: Field named plnBurst.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLN_BURST(&self) -> u8 {
+            let val = (self.0 >> 1usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[2:1\]: Field named plnBurst.
+        #[inline(always)]
+        pub const fn set_PLN_BURST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 1usize)) | (((val as u32) & 0x03) << 1usize);
+        }
+        ///Bits \[28:3\]: Address bits 28:3, field named pUStrAdr.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PU_STR_ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[28:3\]: Address bits 28:3, field named pUStrAdr.
+        #[inline(always)]
+        pub const fn set_PU_STR_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 3usize))
+                | (((val as u32) & 0x03ff_ffff) << 3usize);
+        }
+    }
+    impl Default for GFX_PLANE_9C {
+        #[inline(always)]
+        fn default() -> GFX_PLANE_9C {
+            GFX_PLANE_9C(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_PLANE_9C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_PLANE_9C")
+                .field("EN_3PLANE", &self.EN_3PLANE())
+                .field("PLN_BURST", &self.PLN_BURST())
+                .field("PU_STR_ADDR", &self.PU_STR_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_PLANE_9C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX_PLANE_9C {{ EN_3PLANE: {=bool:?}, PLN_BURST: {=u8:?}, PU_STR_ADDR: {=u32:?} }}",
+                self.EN_3PLANE(), self.PLN_BURST(), self.PU_STR_ADDR()
+            )
+        }
+    }
+    ///Field named pVStrAdr, no further detail is given.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_PLANE_B4(pub u32);
+    impl GFX_PLANE_B4 {
+        ///Bits \[28:3\]: Address bits 28:3, field named pVStrAdr.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PV_STR_ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[28:3\]: Address bits 28:3, field named pVStrAdr.
+        #[inline(always)]
+        pub const fn set_PV_STR_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 3usize))
+                | (((val as u32) & 0x03ff_ffff) << 3usize);
+        }
+    }
+    impl Default for GFX_PLANE_B4 {
+        #[inline(always)]
+        fn default() -> GFX_PLANE_B4 {
+            GFX_PLANE_B4(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_PLANE_B4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_PLANE_B4")
+                .field("PV_STR_ADDR", &self.PV_STR_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_PLANE_B4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_PLANE_B4 {{ PV_STR_ADDR: {=u32:?} }}", self.PV_STR_ADDR()
+            )
+        }
+    }
+    ///Low 16 bits of the horizontal scaling-up factor.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_SCALE(pub u32);
+    impl GFX_SCALE {
+        ///Bits \[15:0\]: Horizontal scaling-up factor, bits 15:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCALE_X_LO(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Horizontal scaling-up factor, bits 15:0.
+        #[inline(always)]
+        pub const fn set_SCALE_X_LO(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for GFX_SCALE {
+        #[inline(always)]
+        fn default() -> GFX_SCALE {
+            GFX_SCALE(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_SCALE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_SCALE").field("SCALE_X_LO", &self.SCALE_X_LO()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_SCALE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GFX_SCALE {{ SCALE_X_LO: {=u16:?} }}", self.SCALE_X_LO())
+        }
+    }
+    ///Start of the frame buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_START_ADDR(pub u32);
+    impl GFX_START_ADDR {
+        ///Bit \[1\]: 1 = interlaced address mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERLACE_ADDR_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interlaced address mode.
+        #[inline(always)]
+        pub const fn set_INTERLACE_ADDR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[28:3\]: Address bits 28:3, so the buffer is 8-byte aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[28:3\]: Address bits 28:3, so the buffer is 8-byte aligned.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 3usize))
+                | (((val as u32) & 0x03ff_ffff) << 3usize);
+        }
+    }
+    impl Default for GFX_START_ADDR {
+        #[inline(always)]
+        fn default() -> GFX_START_ADDR {
+            GFX_START_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_START_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_START_ADDR")
+                .field("INTERLACE_ADDR_EN", &self.INTERLACE_ADDR_EN())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_START_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_START_ADDR {{ INTERLACE_ADDR_EN: {=bool:?}, ADDR: {=u32:?} }}",
+                self.INTERLACE_ADDR_EN(), self.ADDR()
+            )
+        }
+    }
+    ///Raster state and colour signatures of the picture.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_STATUS(pub u32);
+    impl GFX_STATUS {
+        ///Bit \[0\] (read-only): Vertical retrace signal, read back.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VRETRACE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Vertical retrace signal, read back.
+        #[inline(always)]
+        pub const fn set_VRETRACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Vertical display enable, read back.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VDE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Vertical display enable, read back.
+        #[inline(always)]
+        pub const fn set_VDE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Horizontal retrace signal, read back.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HRETRACE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Horizontal retrace signal, read back.
+        #[inline(always)]
+        pub const fn set_HRETRACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Horizontal display enable, read back.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HDE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Horizontal display enable, read back.
+        #[inline(always)]
+        pub const fn set_HDE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Odd field state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_FIELD(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Odd field state.
+        #[inline(always)]
+        pub const fn set_ODD_FIELD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Odd field sync state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_FIELD_SYNC(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Odd field sync state.
+        #[inline(always)]
+        pub const fn set_ODD_FIELD_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[7\]: 1 = enable DAC sense.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAC_SENSE_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = enable DAC sense.
+        #[inline(always)]
+        pub const fn set_DAC_SENSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[15:8\] (read-only): Blue signature.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLUE_SIG(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Blue signature.
+        #[inline(always)]
+        pub const fn set_BLUE_SIG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Green signature.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GREEN_SIG(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Green signature.
+        #[inline(always)]
+        pub const fn set_GREEN_SIG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Red signature.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RED_SIG(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Red signature.
+        #[inline(always)]
+        pub const fn set_RED_SIG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GFX_STATUS {
+        #[inline(always)]
+        fn default() -> GFX_STATUS {
+            GFX_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_STATUS")
+                .field("VRETRACE", &self.VRETRACE())
+                .field("VDE", &self.VDE())
+                .field("HRETRACE", &self.HRETRACE())
+                .field("HDE", &self.HDE())
+                .field("ODD_FIELD", &self.ODD_FIELD())
+                .field("ODD_FIELD_SYNC", &self.ODD_FIELD_SYNC())
+                .field("DAC_SENSE_EN", &self.DAC_SENSE_EN())
+                .field("BLUE_SIG", &self.BLUE_SIG())
+                .field("GREEN_SIG", &self.GREEN_SIG())
+                .field("RED_SIG", &self.RED_SIG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX_STATUS {{ VRETRACE: {=bool:?}, VDE: {=bool:?}, HRETRACE: {=bool:?}, HDE: {=bool:?}, ODD_FIELD: {=bool:?}, ODD_FIELD_SYNC: {=bool:?}, DAC_SENSE_EN: {=bool:?}, BLUE_SIG: {=u8:?}, GREEN_SIG: {=u8:?}, RED_SIG: {=u8:?} }}",
+                self.VRETRACE(), self.VDE(), self.HRETRACE(), self.HDE(), self
+                .ODD_FIELD(), self.ODD_FIELD_SYNC(), self.DAC_SENSE_EN(), self
+                .BLUE_SIG(), self.GREEN_SIG(), self.RED_SIG()
+            )
+        }
+    }
+    ///Fetch thresholds and top bits of the scaling factor.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_THRESHOLD(pub u32);
+    impl GFX_THRESHOLD {
+        ///Bits \[6:0\]: Low threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOW(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Low threshold.
+        #[inline(always)]
+        pub const fn set_LOW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bits \[14:8\]: High threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HIGH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: High threshold.
+        #[inline(always)]
+        pub const fn set_HIGH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bits \[17:16\]: Horizontal scaling-up factor, bits 17:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCALE_X_HI(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\]: Horizontal scaling-up factor, bits 17:16.
+        #[inline(always)]
+        pub const fn set_SCALE_X_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bit \[20\]: Flag named CRT2Y, no further detail is given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRT2Y(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Flag named CRT2Y, no further detail is given.
+        #[inline(always)]
+        pub const fn set_CRT2Y(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for GFX_THRESHOLD {
+        #[inline(always)]
+        fn default() -> GFX_THRESHOLD {
+            GFX_THRESHOLD(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_THRESHOLD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_THRESHOLD")
+                .field("LOW", &self.LOW())
+                .field("HIGH", &self.HIGH())
+                .field("SCALE_X_HI", &self.SCALE_X_HI())
+                .field("CRT2Y", &self.CRT2Y())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_THRESHOLD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX_THRESHOLD {{ LOW: {=u8:?}, HIGH: {=u8:?}, SCALE_X_HI: {=u8:?}, CRT2Y: {=bool:?} }}",
+                self.LOW(), self.HIGH(), self.SCALE_X_HI(), self.CRT2Y()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_VALUE32(pub u32);
+    impl GFX_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for GFX_VALUE32 {
+        #[inline(always)]
+        fn default() -> GFX_VALUE32 {
+            GFX_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GFX_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Vertical count.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_VCOUNT(pub u32);
+    impl GFX_VCOUNT {
+        ///Bits \[11:0\]: Vertical count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Vertical count.
+        #[inline(always)]
+        pub const fn set_VCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for GFX_VCOUNT {
+        #[inline(always)]
+        fn default() -> GFX_VCOUNT {
+            GFX_VCOUNT(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_VCOUNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_VCOUNT").field("VCNT", &self.VCNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_VCOUNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GFX_VCOUNT {{ VCNT: {=u16:?} }}", self.VCNT())
+        }
+    }
+    ///Pixel clock PLL and DAC sense settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_VPLL(pub u32);
+    impl GFX_VPLL {
+        ///Bits \[7:0\]: PLL numerator, 8 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NUM(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: PLL numerator, 8 bits.
+        #[inline(always)]
+        pub const fn set_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[12:8\]: PLL denominator, 5 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DENUM(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[12:8\]: PLL denominator, 5 bits.
+        #[inline(always)]
+        pub const fn set_DENUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 8usize)) | (((val as u32) & 0x1f) << 8usize);
+        }
+        ///Bits \[14:13\]: Post divider stage A.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POST_DIV_A(&self) -> GFX_PLL_DIV_A {
+            let val = (self.0 >> 13usize) & 0x03;
+            GFX_PLL_DIV_A::from_bits(val as u8)
+        }
+        ///Bits \[14:13\]: Post divider stage A.
+        #[inline(always)]
+        pub const fn set_POST_DIV_A(&mut self, val: GFX_PLL_DIV_A) {
+            self.0 = (self.0 & !(0x03 << 13usize))
+                | (((val.to_bits() as u32) & 0x03) << 13usize);
+        }
+        ///Bit \[16\]: 1 = power down the PLL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POWER_DOWN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = power down the PLL.
+        #[inline(always)]
+        pub const fn set_POWER_DOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = bypass the PLL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYPASS(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = bypass the PLL.
+        #[inline(always)]
+        pub const fn set_BYPASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bits \[19:18\]: Post divider stage B.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POST_DIV_B(&self) -> GFX_PLL_DIV_B {
+            let val = (self.0 >> 18usize) & 0x03;
+            GFX_PLL_DIV_B::from_bits(val as u8)
+        }
+        ///Bits \[19:18\]: Post divider stage B.
+        #[inline(always)]
+        pub const fn set_POST_DIV_B(&mut self, val: GFX_PLL_DIV_B) {
+            self.0 = (self.0 & !(0x03 << 18usize))
+                | (((val.to_bits() as u32) & 0x03) << 18usize);
+        }
+        ///Bits \[21:20\]: Post divider stage C, bits 1:0 of its setting. Bit 2 is POST_DIV_C2. The divide ratio is the setting plus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POST_DIV_C(&self) -> GFX_PLL_DIV_C {
+            let val = (self.0 >> 20usize) & 0x03;
+            GFX_PLL_DIV_C::from_bits(val as u8)
+        }
+        ///Bits \[21:20\]: Post divider stage C, bits 1:0 of its setting. Bit 2 is POST_DIV_C2. The divide ratio is the setting plus 1.
+        #[inline(always)]
+        pub const fn set_POST_DIV_C(&mut self, val: GFX_PLL_DIV_C) {
+            self.0 = (self.0 & !(0x03 << 20usize))
+                | (((val.to_bits() as u32) & 0x03) << 20usize);
+        }
+        ///Bit \[22\]: Post divider stage D.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POST_DIV_D(&self) -> GFX_PLL_DIV2 {
+            let val = (self.0 >> 22usize) & 0x01;
+            GFX_PLL_DIV2::from_bits(val as u8)
+        }
+        ///Bit \[22\]: Post divider stage D.
+        #[inline(always)]
+        pub const fn set_POST_DIV_D(&mut self, val: GFX_PLL_DIV2) {
+            self.0 = (self.0 & !(0x01 << 22usize))
+                | (((val.to_bits() as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Post divider stage C, bit 2 of its setting. See POST_DIV_C.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POST_DIV_C2(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Post divider stage C, bit 2 of its setting. See POST_DIV_C.
+        #[inline(always)]
+        pub const fn set_POST_DIV_C2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[29:28\]: Analog channel looked at by the DAC sense.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SENSE_CHANNEL(&self) -> GFX_SENSE_CHANNEL {
+            let val = (self.0 >> 28usize) & 0x03;
+            GFX_SENSE_CHANNEL::from_bits(val as u8)
+        }
+        ///Bits \[29:28\]: Analog channel looked at by the DAC sense.
+        #[inline(always)]
+        pub const fn set_SENSE_CHANNEL(&mut self, val: GFX_SENSE_CHANNEL) {
+            self.0 = (self.0 & !(0x03 << 28usize))
+                | (((val.to_bits() as u32) & 0x03) << 28usize);
+        }
+        ///Bits \[31:30\]: Edge used by the DAC sense.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SENSE_MODE(&self) -> GFX_SENSE_MODE {
+            let val = (self.0 >> 30usize) & 0x03;
+            GFX_SENSE_MODE::from_bits(val as u8)
+        }
+        ///Bits \[31:30\]: Edge used by the DAC sense.
+        #[inline(always)]
+        pub const fn set_SENSE_MODE(&mut self, val: GFX_SENSE_MODE) {
+            self.0 = (self.0 & !(0x03 << 30usize))
+                | (((val.to_bits() as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for GFX_VPLL {
+        #[inline(always)]
+        fn default() -> GFX_VPLL {
+            GFX_VPLL(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_VPLL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_VPLL")
+                .field("NUM", &self.NUM())
+                .field("DENUM", &self.DENUM())
+                .field("POST_DIV_A", &self.POST_DIV_A())
+                .field("POWER_DOWN", &self.POWER_DOWN())
+                .field("BYPASS", &self.BYPASS())
+                .field("POST_DIV_B", &self.POST_DIV_B())
+                .field("POST_DIV_C", &self.POST_DIV_C())
+                .field("POST_DIV_D", &self.POST_DIV_D())
+                .field("POST_DIV_C2", &self.POST_DIV_C2())
+                .field("SENSE_CHANNEL", &self.SENSE_CHANNEL())
+                .field("SENSE_MODE", &self.SENSE_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_VPLL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX_VPLL {{ NUM: {=u8:?}, DENUM: {=u8:?}, POST_DIV_A: {:?}, POWER_DOWN: {=bool:?}, BYPASS: {=bool:?}, POST_DIV_B: {:?}, POST_DIV_C: {:?}, POST_DIV_D: {:?}, POST_DIV_C2: {=bool:?}, SENSE_CHANNEL: {:?}, SENSE_MODE: {:?} }}",
+                self.NUM(), self.DENUM(), self.POST_DIV_A(), self.POWER_DOWN(), self
+                .BYPASS(), self.POST_DIV_B(), self.POST_DIV_C(), self.POST_DIV_D(), self
+                .POST_DIV_C2(), self.SENSE_CHANNEL(), self.SENSE_MODE()
+            )
+        }
+    }
+    ///Vertical retrace.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_V_RETRACE(pub u32);
+    impl GFX_V_RETRACE {
+        ///Bits \[11:0\]: Line where the retrace starts, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_RETRACE_START(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Line where the retrace starts, minus 1.
+        #[inline(always)]
+        pub const fn set_V_RETRACE_START(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\]: Line where the retrace ends, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_RETRACE_END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Line where the retrace ends, minus 1.
+        #[inline(always)]
+        pub const fn set_V_RETRACE_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for GFX_V_RETRACE {
+        #[inline(always)]
+        fn default() -> GFX_V_RETRACE {
+            GFX_V_RETRACE(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_V_RETRACE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_V_RETRACE")
+                .field("V_RETRACE_START", &self.V_RETRACE_START())
+                .field("V_RETRACE_END", &self.V_RETRACE_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_V_RETRACE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX_V_RETRACE {{ V_RETRACE_START: {=u16:?}, V_RETRACE_END: {=u16:?} }}",
+                self.V_RETRACE_START(), self.V_RETRACE_END()
+            )
+        }
+    }
+    ///Vertical size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_V_TOTAL(pub u32);
+    impl GFX_V_TOTAL {
+        ///Bits \[11:0\]: Lines of a whole frame, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_TOTAL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Lines of a whole frame, minus 1.
+        #[inline(always)]
+        pub const fn set_V_TOTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\]: Last visible line, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_DE_END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Last visible line, minus 1.
+        #[inline(always)]
+        pub const fn set_V_DE_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for GFX_V_TOTAL {
+        #[inline(always)]
+        fn default() -> GFX_V_TOTAL {
+            GFX_V_TOTAL(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_V_TOTAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_V_TOTAL")
+                .field("V_TOTAL", &self.V_TOTAL())
+                .field("V_DE_END", &self.V_DE_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_V_TOTAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_V_TOTAL {{ V_TOTAL: {=u16:?}, V_DE_END: {=u16:?} }}", self
+                .V_TOTAL(), self.V_DE_END()
+            )
+        }
+    }
+    ///Two palette entries.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OSD_PALETTE_PAIR(pub u32);
+    impl OSD_PALETTE_PAIR {
+        ///Bits \[15:0\]: Colour of the even entry, XRGB1555.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COLOR_EVEN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Colour of the even entry, XRGB1555.
+        #[inline(always)]
+        pub const fn set_COLOR_EVEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Colour of the odd entry, XRGB1555.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COLOR_ODD(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Colour of the odd entry, XRGB1555.
+        #[inline(always)]
+        pub const fn set_COLOR_ODD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for OSD_PALETTE_PAIR {
+        #[inline(always)]
+        fn default() -> OSD_PALETTE_PAIR {
+            OSD_PALETTE_PAIR(0)
+        }
+    }
+    impl core::fmt::Debug for OSD_PALETTE_PAIR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OSD_PALETTE_PAIR")
+                .field("COLOR_EVEN", &self.COLOR_EVEN())
+                .field("COLOR_ODD", &self.COLOR_ODD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OSD_PALETTE_PAIR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OSD_PALETTE_PAIR {{ COLOR_EVEN: {=u16:?}, COLOR_ODD: {=u16:?} }}",
+                self.COLOR_EVEN(), self.COLOR_ODD()
+            )
+        }
+    }
+    ///Eight scaling coefficients.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCALE_COEF(pub u32);
+    impl SCALE_COEF {
+        ///Bits \[3:0\]: Entry 0 of this register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COEF0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Entry 0 of this register.
+        #[inline(always)]
+        pub const fn set_COEF0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Entry 1 of this register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COEF1(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Entry 1 of this register.
+        #[inline(always)]
+        pub const fn set_COEF1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\]: Entry 2 of this register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COEF2(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Entry 2 of this register.
+        #[inline(always)]
+        pub const fn set_COEF2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: Entry 3 of this register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COEF3(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Entry 3 of this register.
+        #[inline(always)]
+        pub const fn set_COEF3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\]: Entry 4 of this register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COEF4(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Entry 4 of this register.
+        #[inline(always)]
+        pub const fn set_COEF4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Entry 5 of this register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COEF5(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Entry 5 of this register.
+        #[inline(always)]
+        pub const fn set_COEF5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[27:24\]: Entry 6 of this register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COEF6(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Entry 6 of this register.
+        #[inline(always)]
+        pub const fn set_COEF6(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[31:28\]: Entry 7 of this register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COEF7(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\]: Entry 7 of this register.
+        #[inline(always)]
+        pub const fn set_COEF7(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for SCALE_COEF {
+        #[inline(always)]
+        fn default() -> SCALE_COEF {
+            SCALE_COEF(0)
+        }
+    }
+    impl core::fmt::Debug for SCALE_COEF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCALE_COEF")
+                .field("COEF0", &self.COEF0())
+                .field("COEF1", &self.COEF1())
+                .field("COEF2", &self.COEF2())
+                .field("COEF3", &self.COEF3())
+                .field("COEF4", &self.COEF4())
+                .field("COEF5", &self.COEF5())
+                .field("COEF6", &self.COEF6())
+                .field("COEF7", &self.COEF7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCALE_COEF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCALE_COEF {{ COEF0: {=u8:?}, COEF1: {=u8:?}, COEF2: {=u8:?}, COEF3: {=u8:?}, COEF4: {=u8:?}, COEF5: {=u8:?}, COEF6: {=u8:?}, COEF7: {=u8:?} }}",
+                self.COEF0(), self.COEF1(), self.COEF2(), self.COEF3(), self.COEF4(),
+                self.COEF5(), self.COEF6(), self.COEF7()
+            )
+        }
+    }
+    ///Pixel format.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GFX_FORMAT {
+        ///16 bits per pixel, RGB output.
+        RGB565 = 0x0,
+        ///YUV 4:4:4 source, YUV output.
+        YUV444_YUV = 0x01,
+        ///32 bits per pixel, RGB output.
+        XRGB8888 = 0x02,
+        _RESERVED_3 = 0x03,
+        _RESERVED_4 = 0x04,
+        ///YUV 4:4:4 source, RGB output.
+        YUV444 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl GFX_FORMAT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GFX_FORMAT {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GFX_FORMAT {
+        #[inline(always)]
+        fn from(val: u8) -> GFX_FORMAT {
+            GFX_FORMAT::from_bits(val)
+        }
+    }
+    impl From<GFX_FORMAT> for u8 {
+        #[inline(always)]
+        fn from(val: GFX_FORMAT) -> u8 {
+            GFX_FORMAT::to_bits(val)
+        }
+    }
+    ///Post divider stage D.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GFX_PLL_DIV2 {
+        ///Divide by 1.
+        DIV1 = 0x0,
+        ///Divide by 2.
+        DIV2 = 0x01,
+    }
+    impl GFX_PLL_DIV2 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GFX_PLL_DIV2 {
+            unsafe { core::mem::transmute(val & 0x01) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GFX_PLL_DIV2 {
+        #[inline(always)]
+        fn from(val: u8) -> GFX_PLL_DIV2 {
+            GFX_PLL_DIV2::from_bits(val)
+        }
+    }
+    impl From<GFX_PLL_DIV2> for u8 {
+        #[inline(always)]
+        fn from(val: GFX_PLL_DIV2) -> u8 {
+            GFX_PLL_DIV2::to_bits(val)
+        }
+    }
+    ///Post divider stage A.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GFX_PLL_DIV_A {
+        _RESERVED_0 = 0x0,
+        ///Divide by 1.
+        DIV1 = 0x01,
+        ///Divide by 2.
+        DIV2 = 0x02,
+        ///Divide by 4.
+        DIV4 = 0x03,
+    }
+    impl GFX_PLL_DIV_A {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GFX_PLL_DIV_A {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GFX_PLL_DIV_A {
+        #[inline(always)]
+        fn from(val: u8) -> GFX_PLL_DIV_A {
+            GFX_PLL_DIV_A::from_bits(val)
+        }
+    }
+    impl From<GFX_PLL_DIV_A> for u8 {
+        #[inline(always)]
+        fn from(val: GFX_PLL_DIV_A) -> u8 {
+            GFX_PLL_DIV_A::to_bits(val)
+        }
+    }
+    ///Post divider stage B.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GFX_PLL_DIV_B {
+        ///Divide by 1.
+        DIV1 = 0x0,
+        ///Divide by 2.
+        DIV2 = 0x01,
+        ///Divide by 2.
+        DIV2_ALT = 0x02,
+        ///Divide by 4.
+        DIV4 = 0x03,
+    }
+    impl GFX_PLL_DIV_B {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GFX_PLL_DIV_B {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GFX_PLL_DIV_B {
+        #[inline(always)]
+        fn from(val: u8) -> GFX_PLL_DIV_B {
+            GFX_PLL_DIV_B::from_bits(val)
+        }
+    }
+    impl From<GFX_PLL_DIV_B> for u8 {
+        #[inline(always)]
+        fn from(val: GFX_PLL_DIV_B) -> u8 {
+            GFX_PLL_DIV_B::to_bits(val)
+        }
+    }
+    ///Low two bits of the setting of post divider stage C.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GFX_PLL_DIV_C {
+        ///Setting 0 or 4: divide by 1 or 5.
+        SET0 = 0x0,
+        ///Setting 1 or 5: divide by 2 or 6.
+        SET1 = 0x01,
+        ///Setting 2 or 6: divide by 3 or 7.
+        SET2 = 0x02,
+        ///Setting 3 or 7: divide by 4 or 8.
+        SET3 = 0x03,
+    }
+    impl GFX_PLL_DIV_C {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GFX_PLL_DIV_C {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GFX_PLL_DIV_C {
+        #[inline(always)]
+        fn from(val: u8) -> GFX_PLL_DIV_C {
+            GFX_PLL_DIV_C::from_bits(val)
+        }
+    }
+    impl From<GFX_PLL_DIV_C> for u8 {
+        #[inline(always)]
+        fn from(val: GFX_PLL_DIV_C) -> u8 {
+            GFX_PLL_DIV_C::to_bits(val)
+        }
+    }
+    ///Analog channel for the DAC sense.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GFX_SENSE_CHANNEL {
+        ///Red.
+        RED = 0x0,
+        ///Green.
+        GREEN = 0x01,
+        ///Blue.
+        BLUE = 0x02,
+        ///Vertical sync.
+        VSYNC = 0x03,
+    }
+    impl GFX_SENSE_CHANNEL {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GFX_SENSE_CHANNEL {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GFX_SENSE_CHANNEL {
+        #[inline(always)]
+        fn from(val: u8) -> GFX_SENSE_CHANNEL {
+            GFX_SENSE_CHANNEL::from_bits(val)
+        }
+    }
+    impl From<GFX_SENSE_CHANNEL> for u8 {
+        #[inline(always)]
+        fn from(val: GFX_SENSE_CHANNEL) -> u8 {
+            GFX_SENSE_CHANNEL::to_bits(val)
+        }
+    }
+    ///Edge that the DAC sense reacts to.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GFX_SENSE_MODE {
+        ///First line, rising edge.
+        FIRST_RISING = 0x0,
+        ///Second line, rising edge.
+        SECOND_RISING = 0x01,
+        ///First line, falling edge.
+        FIRST_FALLING = 0x02,
+        ///Second line, falling edge.
+        SECOND_FALLING = 0x03,
+    }
+    impl GFX_SENSE_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GFX_SENSE_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GFX_SENSE_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> GFX_SENSE_MODE {
+            GFX_SENSE_MODE::from_bits(val)
+        }
+    }
+    impl From<GFX_SENSE_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: GFX_SENSE_MODE) -> u8 {
+            GFX_SENSE_MODE::to_bits(val)
+        }
+    }
+    ///YUV conversion mode.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GFX_YUV_MODE {
+        ///Mode 0.
+        MODE0 = 0x0,
+        ///Mode 1.
+        MODE1 = 0x01,
+        ///Mode 2.
+        MODE2 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl GFX_YUV_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GFX_YUV_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GFX_YUV_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> GFX_YUV_MODE {
+            GFX_YUV_MODE::from_bits(val)
+        }
+    }
+    impl From<GFX_YUV_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: GFX_YUV_MODE) -> u8 {
+            GFX_YUV_MODE::to_bits(val)
         }
     }
 }

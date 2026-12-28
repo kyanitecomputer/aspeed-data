@@ -222,6 +222,11 @@ peripherals:
     address: 0x1E79E000
     description: "DMA for UART 1 to 4"
 
+  - name:    GFX
+    block:   gfx_ast2500_v1::GFX
+    address: 0x1E6E6000
+    description: "SoC display controller"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
