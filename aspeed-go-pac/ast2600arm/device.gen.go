@@ -189,4 +189,6 @@ const (
 	XVUART1Base = 0x1e787800
 	// Virtual UART 2 over PCIe, BMC side
 	XVUART2Base = 0x1e788800
+	// LPC controller
+	LPCBase = 0x1e789000
 )
