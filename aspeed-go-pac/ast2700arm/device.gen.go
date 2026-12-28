@@ -151,6 +151,12 @@ const (
 	Tafs1Base = 0x14c38200
 	// Common settings of the flash bridges
 	TafsgcBase = 0x140e0000
+	// Battery backed SRAM, 128 bytes
+	BSRAM0Base = 0x14c04000
+	// Battery backed SRAM, 128 bytes
+	BSRAM1Base = 0x14c04200
+	// Battery backed SRAM, 64 bytes
+	BSRAM2Base = 0x14c04400
 )
 
 // Interrupt numbers.
