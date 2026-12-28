@@ -4,36 +4,36 @@ package ast2500arm
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// FMC: AST2500 Firmware SPI Memory Controller (FMC). Base: 0x1E62_0000.  Three chip-enables (CE0 = boot flash). Flash memory mapped at 0x2000_0000-0x2FFF_FFFF.
+// FMC: Firmware SPI flash controller: boot flash with 3 chip selects, DMA, write protection, and command filtering.
 type FMC struct {
 	Base uintptr
 }
 
-// ReadCeType reads CE_TYPE: CE Type Setting Register (FMC00). Init = 0x8000_002A. Flash type and default write enable per CE.
+// ReadCeType reads CE_TYPE: Flash type and default write permission of the chip selects. Reset 0x8000002A.
 func (p FMC) ReadCeType() FMCCeType { return FMCCeType(reg.Read32(p.Base)) }
 
 // WriteCeType writes CE_TYPE.
 func (p FMC) WriteCeType(v FMCCeType) { reg.Write32(p.Base, uint32(v)) }
 
-// ReadCeCtrl reads CE_CTRL: CE Control Register (FMC04). Init = 0x0000_0700. Per-CE timing Div2 mode and SPI address mode.
+// ReadCeCtrl reads CE_CTRL: Address mode and slow timing of the chip selects. Reset 0x00000700.
 func (p FMC) ReadCeCtrl() FMCCeCtrl { return FMCCeCtrl(reg.Read32(p.Base + 0x4)) }
 
 // WriteCeCtrl writes CE_CTRL.
 func (p FMC) WriteCeCtrl(v FMCCeCtrl) { reg.Write32(p.Base+0x4, uint32(v)) }
 
-// ReadIRQCtrl reads IRQ_CTRL: Interrupt Control and Status Register (FMC08). Init = 0. The status bits are cleared by writing 1, so a modify() also acknowledges what is pending.
+// ReadIRQCtrl reads IRQ_CTRL: Interrupts and status. Reset 0.
 func (p FMC) ReadIRQCtrl() FMCIRQCtrl { return FMCIRQCtrl(reg.Read32(p.Base + 0x8)) }
 
 // WriteIRQCtrl writes IRQ_CTRL.
 func (p FMC) WriteIRQCtrl(v FMCIRQCtrl) { reg.Write32(p.Base+0x8, uint32(v)) }
 
-// ReadCmdCtrl reads CMD_CTRL: Command Control Register (FMC0C). Init = 0.
+// ReadCmdCtrl reads CMD_CTRL: Address and data bytes to leave out. Reset 0.
 func (p FMC) ReadCmdCtrl() FMCCmdCtrl { return FMCCmdCtrl(reg.Read32(p.Base + 0xc)) }
 
 // WriteCmdCtrl writes CMD_CTRL.
 func (p FMC) WriteCmdCtrl(v FMCCmdCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
 
-// ReadCeNCtrl reads CE_N_CTRL n, 0 to 2: CE0/CE1/CE2 Control Registers (FMC10/FMC14/FMC18). Init = 0. SPI flash interface layout.
+// ReadCeNCtrl reads CE_N_CTRL n, 0 to 2: Control of a chip select. Reset 0.
 func (p FMC) ReadCeNCtrl(n int) FMCCeNCtrl {
 	return FMCCeNCtrl(reg.Read32(p.Base + 0x10 + index(n, 3)*0x4))
 }
@@ -41,7 +41,7 @@ func (p FMC) ReadCeNCtrl(n int) FMCCeNCtrl {
 // WriteCeNCtrl writes CE_N_CTRL n, 0 to 2.
 func (p FMC) WriteCeNCtrl(n int, v FMCCeNCtrl) { reg.Write32(p.Base+0x10+index(n, 3)*0x4, uint32(v)) }
 
-// ReadCeNAddrRange reads CE_N_ADDR_RANGE n, 0 to 2: CE0/CE1/CE2 Address Decoding Range Registers (FMC30/FMC34/FMC38). Init = 0x5040_0000 / 0x5450_0000 / 0x5854_0000.
+// ReadCeNAddrRange reads CE_N_ADDR_RANGE n, 0 to 2: Address range of a chip select. After reset CE0 has 0x20000000 to 0x27FFFFFF (0x50400000), CE1 0x28000000 to 0x29FFFFFF (0x54500000) and CE2 0x2A000000 to 0x2BFFFFFF (0x58540000).
 func (p FMC) ReadCeNAddrRange(n int) FMCAddrRange {
 	return FMCAddrRange(reg.Read32(p.Base + 0x30 + index(n, 3)*0x4))
 }
@@ -51,58 +51,58 @@ func (p FMC) WriteCeNAddrRange(n int, v FMCAddrRange) {
 	reg.Write32(p.Base+0x30+index(n, 3)*0x4, uint32(v))
 }
 
-// ReadDummyCycleData reads DUMMY_CYCLE_DATA: SPI Dummy Cycle Data Register (FMC54). Init = 0. Data output at the head of dummy cycles, shared by all CEs.
+// ReadDummyCycleData reads DUMMY_CYCLE_DATA: Data during the dummy cycles. Reset 0.
 func (p FMC) ReadDummyCycleData() FMCDummyData { return FMCDummyData(reg.Read32(p.Base + 0x54)) }
 
 // WriteDummyCycleData writes DUMMY_CYCLE_DATA.
 func (p FMC) WriteDummyCycleData(v FMCDummyData) { reg.Write32(p.Base+0x54, uint32(v)) }
 
-// ReadDMACtrl reads DMA_CTRL: DMA Control/Status Register (FMC80). Init = 0. Enable sequence: set FMC84, FMC88, FMC8C, then FMC80[1:0].
+// ReadDMACtrl reads DMA_CTRL: DMA control. Reset 0.
 func (p FMC) ReadDMACtrl() FMCDMACtrl { return FMCDMACtrl(reg.Read32(p.Base + 0x80)) }
 
 // WriteDMACtrl writes DMA_CTRL.
 func (p FMC) WriteDMACtrl(v FMCDMACtrl) { reg.Write32(p.Base+0x80, uint32(v)) }
 
-// ReadDMAFlashAddr reads DMA_FLASH_ADDR: DMA Flash Side Address (FMC84). 4-byte aligned, valid range 0x2000_0000-0x2FFF_FFFF.  Reads return the current address.
+// ReadDMAFlashAddr reads DMA_FLASH_ADDR: Flash address of the DMA, a multiple of 4 inside 0x20000000 to 0x2FFFFFFF. The top 4 bits read as 2. Reads back the current address. A transfer must not cross the end of a chip select range. Undefined after reset.
 func (p FMC) ReadDMAFlashAddr() FMCValue32 { return FMCValue32(reg.Read32(p.Base + 0x84)) }
 
 // WriteDMAFlashAddr writes DMA_FLASH_ADDR.
 func (p FMC) WriteDMAFlashAddr(v FMCValue32) { reg.Write32(p.Base+0x84, uint32(v)) }
 
-// ReadDMADRAMAddr reads DMA_DRAM_ADDR: DMA DRAM Side Address (FMC88). 4-byte aligned, valid range 0x8000_0000-0xBFFF_FFFF.  Reads return the current address.
+// ReadDMADRAMAddr reads DMA_DRAM_ADDR: Memory address of the DMA, a multiple of 4 inside 0x80000000 to 0xBFFFFFFF. The top 2 bits read as 2. Reads back the current address. Undefined after reset.
 func (p FMC) ReadDMADRAMAddr() FMCValue32 { return FMCValue32(reg.Read32(p.Base + 0x88)) }
 
 // WriteDMADRAMAddr writes DMA_DRAM_ADDR.
 func (p FMC) WriteDMADRAMAddr(v FMCValue32) { reg.Write32(p.Base+0x88, uint32(v)) }
 
-// ReadDMALen reads DMA_LEN: DMA Length Register (FMC8C). Bits [24:2]: 0 = 4 bytes, 0x7F_FFFF = 32 MB.  Counts down to 0 while the DMA runs.
+// ReadDMALen reads DMA_LEN: Length of the DMA. Undefined after reset.
 func (p FMC) ReadDMALen() FMCDMALen { return FMCDMALen(reg.Read32(p.Base + 0x8c)) }
 
 // WriteDMALen writes DMA_LEN.
 func (p FMC) WriteDMALen(v FMCDMALen) { reg.Write32(p.Base+0x8c, uint32(v)) }
 
-// ReadDMAChecksum reads DMA_CHECKSUM: CheckSum Calculation Result (FMC90). Read-only. 32-bit accumulated flash read checksum; reset when DMA is disabled.
+// ReadDMAChecksum reads DMA_CHECKSUM: Sum of the 32-bit words read by the DMA. Cleared by switching the DMA off. Reset 0.
 func (p FMC) ReadDMAChecksum() FMCValue32 { return FMCValue32(reg.Read32(p.Base + 0x90)) }
 
-// ReadReadTiming reads READ_TIMING: SPI Flash Read Timing Compensation (FMC94). Init = 0. Applies to all CEs.
+// ReadReadTiming reads READ_TIMING: Read delay for each fast SPI clock, shared by all chip selects. Each nibble: bits 2:0 delay the input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3 adds 4 ns. Reset 0.
 func (p FMC) ReadReadTiming() FMCReadTiming { return FMCReadTiming(reg.Read32(p.Base + 0x94)) }
 
 // WriteReadTiming writes READ_TIMING.
 func (p FMC) WriteReadTiming(v FMCReadTiming) { reg.Write32(p.Base+0x94, uint32(v)) }
 
-// ReadSwStrapStatus reads SW_STRAP_STATUS: Software Strap Status (FMC9C). Init = 0. Write 0xAEED_FC20 to clear the full register.
+// ReadSwStrapStatus reads SW_STRAP_STATUS: Result of the flash address mode detection. Write 0xAEEDFC20 to clear the whole register. Clearing DONE alone makes the detection run again after the next watchdog reset. Reset 0.
 func (p FMC) ReadSwStrapStatus() FMCSwStrapStatus { return FMCSwStrapStatus(reg.Read32(p.Base + 0x9c)) }
 
 // WriteSwStrapStatus writes SW_STRAP_STATUS.
 func (p FMC) WriteSwStrapStatus(v FMCSwStrapStatus) { reg.Write32(p.Base+0x9c, uint32(v)) }
 
-// ReadCmdFilterCtrl reads CMD_FILTER_CTRL: Write Command Filter Control Register (FMCA0). Init = 0.
+// ReadCmdFilterCtrl reads CMD_FILTER_CTRL: Write command filter. When on, writes may only use the commands enabled here, and user mode stops working. Reads are limited to the usual read, status and ID commands: 03, 05, 0B, 0C, 13, 15, 3B, 3C, 5A, 90, 9F, B7, BB, BC, C5, C8 and E9 (hex). A refused command sets CMD_ABORT_STATUS. Use CE_CTRL and CMD_CTRL to select address and data bytes. Reset 0.
 func (p FMC) ReadCmdFilterCtrl() FMCCmdFilterCtrl { return FMCCmdFilterCtrl(reg.Read32(p.Base + 0xa0)) }
 
 // WriteCmdFilterCtrl writes CMD_FILTER_CTRL.
 func (p FMC) WriteCmdFilterCtrl(v FMCCmdFilterCtrl) { reg.Write32(p.Base+0xa0, uint32(v)) }
 
-// ReadWriteFilterCtrl reads WRITE_FILTER_CTRL: Write Address Filter Control Register (FMCA4). Init = 0.
+// ReadWriteFilterCtrl reads WRITE_FILTER_CTRL: Modes of the write address filters. The filters work with the default write bit of each chip select: if writing is off by default, a filter can allow it in its range; if it is on, a filter can block it. Filters apply to write commands with an address of 3 or 4 bytes, and turn user mode off. Reset 0.
 func (p FMC) ReadWriteFilterCtrl() FMCWriteFilterCtrl {
 	return FMCWriteFilterCtrl(reg.Read32(p.Base + 0xa4))
 }
@@ -110,19 +110,19 @@ func (p FMC) ReadWriteFilterCtrl() FMCWriteFilterCtrl {
 // WriteWriteFilterCtrl writes WRITE_FILTER_CTRL.
 func (p FMC) WriteWriteFilterCtrl(v FMCWriteFilterCtrl) { reg.Write32(p.Base+0xa4, uint32(v)) }
 
-// ReadLockSrst reads LOCK_SRST: Register Lock Control Register (SRST#) (FMCA8). Init = 0. Write-1 only; cleared only by SRST#.
+// ReadLockSrst reads LOCK_SRST: Locks registers against writes until the next SRST#. A bit can only be set. Reset 0.
 func (p FMC) ReadLockSrst() FMCLockCtrl { return FMCLockCtrl(reg.Read32(p.Base + 0xa8)) }
 
 // WriteLockSrst writes LOCK_SRST.
 func (p FMC) WriteLockSrst(v FMCLockCtrl) { reg.Write32(p.Base+0xa8, uint32(v)) }
 
-// ReadLockWDT reads LOCK_WDT: Register Lock Control Register (Watchdog) (FMCAC). Init = 0. Write-1 only; cleared only by watchdog reset.
+// ReadLockWDT reads LOCK_WDT: Locks registers against writes until the next watchdog reset. A bit can only be set. Reset 0.
 func (p FMC) ReadLockWDT() FMCLockCtrl { return FMCLockCtrl(reg.Read32(p.Base + 0xac)) }
 
 // WriteLockWDT writes LOCK_WDT.
 func (p FMC) WriteLockWDT(v FMCLockCtrl) { reg.Write32(p.Base+0xac, uint32(v)) }
 
-// ReadWriteAddrFilter reads WRITE_ADDR_FILTER n, 0 to 4: Write Address Filter Registers #1-#5 (FMCB0-FMCC0). Init = 0. Segment: lower limit <= address <= upper limit; mode in FMCA4.
+// ReadWriteAddrFilter reads WRITE_ADDR_FILTER n, 0 to 4: Address range of a write address filter. Bits 27:12 of the address, so the unit is 4 KB, both ends included. Reset 0.
 func (p FMC) ReadWriteAddrFilter(n int) FMCWriteAddrFilter {
 	return FMCWriteAddrFilter(reg.Read32(p.Base + 0xb0 + index(n, 5)*0x4))
 }
@@ -132,10 +132,105 @@ func (p FMC) WriteWriteAddrFilter(n int, v FMCWriteAddrFilter) {
 	reg.Write32(p.Base+0xb0+index(n, 5)*0x4, uint32(v))
 }
 
-// FMCAddrRange: CEx Address Decoding Range Register (FMC30-FMC38). Start and end are address bits A[30:23] (8 MB units); in each byte bits [7:6] hold A[30:29] and bits [5:0] hold A[28:23]. Valid segment: start <= address < end, within 0x2000_0000-0x2FFF_FFFF. CE0 start is read-only.  Segments must not overlap.
+// SPI: Host SPI flash controller, SPI1 at 0x1E630000 with window 0x30000000 and SPI2 at 0x1E631000 with window 0x38000000. 2 chip selects each.
+type SPI struct {
+	Base uintptr
+}
+
+// ReadCeType reads CE_TYPE: Default write permission of the chip selects. Reset 0x0000000A.
+func (p SPI) ReadCeType() SPICeType { return SPICeType(reg.Read32(p.Base)) }
+
+// WriteCeType writes CE_TYPE.
+func (p SPI) WriteCeType(v SPICeType) { reg.Write32(p.Base, uint32(v)) }
+
+// ReadCeCtrl reads CE_CTRL: Chip select swap, address mode and slow timing. To change CE_SWAP, write 0xAEED to bits 31:16 together with it to set it, or 0xEADE to clear it. The bit is not protected by the register locks. Reset 0x00000300.
+func (p SPI) ReadCeCtrl() SPICeCtrl { return SPICeCtrl(reg.Read32(p.Base + 0x4)) }
+
+// WriteCeCtrl writes CE_CTRL.
+func (p SPI) WriteCeCtrl(v SPICeCtrl) { reg.Write32(p.Base+0x4, uint32(v)) }
+
+// ReadIRQCtrl reads IRQ_CTRL: Interrupts and status. Reset 0.
+func (p SPI) ReadIRQCtrl() SPIIRQCtrl { return SPIIRQCtrl(reg.Read32(p.Base + 0x8)) }
+
+// WriteIRQCtrl writes IRQ_CTRL.
+func (p SPI) WriteIRQCtrl(v SPIIRQCtrl) { reg.Write32(p.Base+0x8, uint32(v)) }
+
+// ReadCmdCtrl reads CMD_CTRL: Address and data bytes to leave out. Reset 0.
+func (p SPI) ReadCmdCtrl() SPICmdCtrl { return SPICmdCtrl(reg.Read32(p.Base + 0xc)) }
+
+// WriteCmdCtrl writes CMD_CTRL.
+func (p SPI) WriteCmdCtrl(v SPICmdCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
+
+// ReadCeNCtrl reads CE_N_CTRL n, 0 to 1: Control of a chip select. Reset 0x00000200.
+func (p SPI) ReadCeNCtrl(n int) SPICeNCtrl {
+	return SPICeNCtrl(reg.Read32(p.Base + 0x10 + index(n, 2)*0x4))
+}
+
+// WriteCeNCtrl writes CE_N_CTRL n, 0 to 1.
+func (p SPI) WriteCeNCtrl(n int, v SPICeNCtrl) { reg.Write32(p.Base+0x10+index(n, 2)*0x4, uint32(v)) }
+
+// ReadCeNAddrRange reads CE_N_ADDR_RANGE n, 0 to 1: Address range of a chip select. After reset on SPI1 CE0 has 0x30000000 to 0x31FFFFFF (0x64600000) and CE1 0x32000000 to 0x37FFFFFF (0x70640000). On SPI2 the same plus 0x08000000 (0x74700000 and 0x80740000).
+func (p SPI) ReadCeNAddrRange(n int) SPIAddrRange {
+	return SPIAddrRange(reg.Read32(p.Base + 0x30 + index(n, 2)*0x4))
+}
+
+// WriteCeNAddrRange writes CE_N_ADDR_RANGE n, 0 to 1.
+func (p SPI) WriteCeNAddrRange(n int, v SPIAddrRange) {
+	reg.Write32(p.Base+0x30+index(n, 2)*0x4, uint32(v))
+}
+
+// ReadDummyCycleData reads DUMMY_CYCLE_DATA: Data during the dummy cycles. Reset 0.
+func (p SPI) ReadDummyCycleData() FMCDummyData { return FMCDummyData(reg.Read32(p.Base + 0x54)) }
+
+// WriteDummyCycleData writes DUMMY_CYCLE_DATA.
+func (p SPI) WriteDummyCycleData(v FMCDummyData) { reg.Write32(p.Base+0x54, uint32(v)) }
+
+// ReadReadTiming reads READ_TIMING: Read delay for each fast SPI clock, shared by both chip selects. Each nibble: bits 2:0 delay the input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3 adds 4 ns. Reset 0.
+func (p SPI) ReadReadTiming() SPIReadTiming { return SPIReadTiming(reg.Read32(p.Base + 0x94)) }
+
+// WriteReadTiming writes READ_TIMING.
+func (p SPI) WriteReadTiming(v SPIReadTiming) { reg.Write32(p.Base+0x94, uint32(v)) }
+
+// ReadCmdFilterCtrl reads CMD_FILTER_CTRL: Write command filter. When on, writes may only use the commands enabled here, and user mode stops working. Reads are limited to the usual read, status and ID commands: 03, 05, 0B, 0C, 13, 15, 3B, 3C, 5A, 90, 9F, B7, BB, BC, C5, C8 and E9 (hex). A refused command sets CMD_ABORT_STATUS. Use CE_CTRL and CMD_CTRL to select address and data bytes. Reset 0.
+func (p SPI) ReadCmdFilterCtrl() SPICmdFilterCtrl { return SPICmdFilterCtrl(reg.Read32(p.Base + 0xa0)) }
+
+// WriteCmdFilterCtrl writes CMD_FILTER_CTRL.
+func (p SPI) WriteCmdFilterCtrl(v SPICmdFilterCtrl) { reg.Write32(p.Base+0xa0, uint32(v)) }
+
+// ReadWriteFilterCtrl reads WRITE_FILTER_CTRL: Modes of the write address filters. The filters work with the default write bit of each chip select: if writing is off by default, a filter can allow it in its range; if it is on, a filter can block it. Filters apply to write commands with an address of 3 or 4 bytes, and turn user mode off. Reset 0.
+func (p SPI) ReadWriteFilterCtrl() SPIWriteFilterCtrl {
+	return SPIWriteFilterCtrl(reg.Read32(p.Base + 0xa4))
+}
+
+// WriteWriteFilterCtrl writes WRITE_FILTER_CTRL.
+func (p SPI) WriteWriteFilterCtrl(v SPIWriteFilterCtrl) { reg.Write32(p.Base+0xa4, uint32(v)) }
+
+// ReadLockSrst reads LOCK_SRST: Locks registers against writes until the next SRST#. A bit can only be set. Reset 0.
+func (p SPI) ReadLockSrst() SPILockCtrl { return SPILockCtrl(reg.Read32(p.Base + 0xa8)) }
+
+// WriteLockSrst writes LOCK_SRST.
+func (p SPI) WriteLockSrst(v SPILockCtrl) { reg.Write32(p.Base+0xa8, uint32(v)) }
+
+// ReadLockWDT reads LOCK_WDT: Locks registers against writes until the next watchdog reset. A bit can only be set. Reset 0.
+func (p SPI) ReadLockWDT() SPILockCtrl { return SPILockCtrl(reg.Read32(p.Base + 0xac)) }
+
+// WriteLockWDT writes LOCK_WDT.
+func (p SPI) WriteLockWDT(v SPILockCtrl) { reg.Write32(p.Base+0xac, uint32(v)) }
+
+// ReadWriteAddrFilter reads WRITE_ADDR_FILTER n, 0 to 4: Address range of a write address filter. Bits 27:12 of the address, so the unit is 4 KB, both ends included. Reset 0.
+func (p SPI) ReadWriteAddrFilter(n int) SPIWriteAddrFilter {
+	return SPIWriteAddrFilter(reg.Read32(p.Base + 0xb0 + index(n, 5)*0x4))
+}
+
+// WriteWriteAddrFilter writes WRITE_ADDR_FILTER n, 0 to 4.
+func (p SPI) WriteWriteAddrFilter(n int, v SPIWriteAddrFilter) {
+	reg.Write32(p.Base+0xb0+index(n, 5)*0x4, uint32(v))
+}
+
+// FMCAddrRange: Address range of a chip select. Ranges must not overlap. Unit is 8 MB, so the values are address bits 30:23.
 type FMCAddrRange uint32
 
-// Start returns START: FMC30[23:16]: Start address A[30:23] (address = START << 23).
+// Start returns bits [23:16]: First unit of the range. Fixed for CE0.
 func (v FMCAddrRange) Start() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithStart returns v with another Start.
@@ -143,16 +238,16 @@ func (v FMCAddrRange) WithStart(x uint8) FMCAddrRange {
 	return v&^(0xff<<16) | FMCAddrRange(x)&0xff<<16
 }
 
-// End returns END: FMC30[31:24]: End address A[30:23] (address = END << 23, exclusive).
+// End returns bits [31:24]: First unit past the range. The range is START up to, not including, END.
 func (v FMCAddrRange) End() uint8 { return uint8(v >> 24 & 0xff) }
 
 // WithEnd returns v with another End.
 func (v FMCAddrRange) WithEnd(x uint8) FMCAddrRange { return v&^(0xff<<24) | FMCAddrRange(x)&0xff<<24 }
 
-// FMCCeCtrl: CE Control Register (FMC04).
+// FMCCeCtrl: Address mode and slow timing of the chip selects.
 type FMCCeCtrl uint32
 
-// Ce0Addr4b returns CE0_ADDR_4B: FMC04[0]: CE0 SPI address mode. 0 = 3 bytes (<= 16 MB); 1 = 4 bytes.  Set by the power-up auto-detect on first boot.
+// Ce0Addr4b returns bit [0]: CE0: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses. Detected by the hardware at the first boot.
 func (v FMCCeCtrl) Ce0Addr4b() bool { return v&1 != 0 }
 
 // WithCe0Addr4b returns v with another Ce0Addr4b.
@@ -163,7 +258,7 @@ func (v FMCCeCtrl) WithCe0Addr4b(on bool) FMCCeCtrl {
 	return v &^ 1
 }
 
-// Ce1Addr4b returns CE1_ADDR_4B: FMC04[1]: CE1 SPI address mode (as CE0).
+// Ce1Addr4b returns bit [1]: CE1: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
 func (v FMCCeCtrl) Ce1Addr4b() bool { return v&(1<<1) != 0 }
 
 // WithCe1Addr4b returns v with another Ce1Addr4b.
@@ -174,7 +269,7 @@ func (v FMCCeCtrl) WithCe1Addr4b(on bool) FMCCeCtrl {
 	return v &^ (1 << 1)
 }
 
-// Ce2Addr4b returns CE2_ADDR_4B: FMC04[2]: CE2 SPI address mode (as CE0).
+// Ce2Addr4b returns bit [2]: CE2: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
 func (v FMCCeCtrl) Ce2Addr4b() bool { return v&(1<<2) != 0 }
 
 // WithCe2Addr4b returns v with another Ce2Addr4b.
@@ -185,7 +280,7 @@ func (v FMCCeCtrl) WithCe2Addr4b(on bool) FMCCeCtrl {
 	return v &^ (1 << 2)
 }
 
-// Ce0Div2 returns CE0_DIV2: FMC04[8]: Enable CE0 flash timing Div2 mode (half speed). For SPI it doubles the CE# inactive width; with CEx_CTRL[13] it divides the SPI clock by 4.
+// Ce0Div2 returns bit [8]: CE0: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
 func (v FMCCeCtrl) Ce0Div2() bool { return v&(1<<8) != 0 }
 
 // WithCe0Div2 returns v with another Ce0Div2.
@@ -196,7 +291,7 @@ func (v FMCCeCtrl) WithCe0Div2(on bool) FMCCeCtrl {
 	return v &^ (1 << 8)
 }
 
-// Ce1Div2 returns CE1_DIV2: FMC04[9]: Enable CE1 flash timing Div2 mode.
+// Ce1Div2 returns bit [9]: CE1: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
 func (v FMCCeCtrl) Ce1Div2() bool { return v&(1<<9) != 0 }
 
 // WithCe1Div2 returns v with another Ce1Div2.
@@ -207,7 +302,7 @@ func (v FMCCeCtrl) WithCe1Div2(on bool) FMCCeCtrl {
 	return v &^ (1 << 9)
 }
 
-// Ce2Div2 returns CE2_DIV2: FMC04[10]: Enable CE2 flash timing Div2 mode.
+// Ce2Div2 returns bit [10]: CE2: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
 func (v FMCCeCtrl) Ce2Div2() bool { return v&(1<<10) != 0 }
 
 // WithCe2Div2 returns v with another Ce2Div2.
@@ -218,16 +313,16 @@ func (v FMCCeCtrl) WithCe2Div2(on bool) FMCCeCtrl {
 	return v &^ (1 << 10)
 }
 
-// FMCCeNCtrl: CEx Control Register (FMC10-FMC18), SPI flash interface. Bit 31 reserved (keep 0); bit 4 reserved (clock mode 0/3 selection, mode 3 is not supported).
+// FMCCeNCtrl: Control of a chip select, SPI flash layout.
 type FMCCeNCtrl uint32
 
-// CmdMode returns CMD_MODE: FMC10[1:0]: Command mode. 00 = normal read (03h); 01 = read command; 10 = write command; 11 = user mode.
+// CmdMode returns bits [1:0]: 0 = read with command 0x03, 1 = read with the command in SPI_CMD, 2 = write with the command in SPI_CMD, 3 = user mode. In user mode every access to the window moves 1 to 4 bytes, lowest byte first, and the address only selects the chip select.
 func (v FMCCeNCtrl) CmdMode() uint8 { return uint8(v & 0x3) }
 
 // WithCmdMode returns v with another CmdMode.
 func (v FMCCeNCtrl) WithCmdMode(x uint8) FMCCeNCtrl { return v&^0x3 | FMCCeNCtrl(x)&0x3 }
 
-// CeStop returns CE_STOP: FMC10[2]: CE# stop active control. 1 = deassert CE# (ends a user mode command).
+// CeStop returns bit [2]: 1 = release CE# at once. In user mode CE# stays active until this is set.
 func (v FMCCeNCtrl) CeStop() bool { return v&(1<<2) != 0 }
 
 // WithCeStop returns v with another CeStop.
@@ -238,7 +333,7 @@ func (v FMCCeNCtrl) WithCeStop(on bool) FMCCeNCtrl {
 	return v &^ (1 << 2)
 }
 
-// DualDataIn returns DUAL_DATA_IN: FMC10[3]: Enable dual data input mode. Valid only when IO_MODE = 0.
+// DualDataIn returns bit [3]: 1 = take 2 data bits per clock when reading. Only with IO_MODE 0 and a flash that can do it.
 func (v FMCCeNCtrl) DualDataIn() bool { return v&(1<<3) != 0 }
 
 // WithDualDataIn returns v with another DualDataIn.
@@ -249,7 +344,7 @@ func (v FMCCeNCtrl) WithDualDataIn(on bool) FMCCeNCtrl {
 	return v &^ (1 << 3)
 }
 
-// BitOrder returns BIT_ORDER: FMC10[5]: 0 = MSB first (default); 1 = LSB first.
+// BitOrder returns bit [5]: 0 = most significant bit first (used for booting), 1 = least significant bit first.
 func (v FMCCeNCtrl) BitOrder() bool { return v&(1<<5) != 0 }
 
 // WithBitOrder returns v with another BitOrder.
@@ -260,19 +355,19 @@ func (v FMCCeNCtrl) WithBitOrder(on bool) FMCCeNCtrl {
 	return v &^ (1 << 5)
 }
 
-// DummyCyclesLo returns DUMMY_CYCLES_LO: FMC10[7:6]: Dummy bytes before data for fast read, low bits ({bit14, bits[7:6]} = 0-7 bytes).
+// DummyCyclesLo returns bits [7:6]: Low 2 bits of the number of dummy bytes of the read command.
 func (v FMCCeNCtrl) DummyCyclesLo() uint8 { return uint8(v >> 6 & 0x3) }
 
 // WithDummyCyclesLo returns v with another DummyCyclesLo.
 func (v FMCCeNCtrl) WithDummyCyclesLo(x uint8) FMCCeNCtrl { return v&^(0x3<<6) | FMCCeNCtrl(x)&0x3<<6 }
 
-// ClkFreqSel returns CLK_FREQ_SEL: FMC10[11:8]: SPI clock frequency selection. 0000 = HCLK/16 ... 0111 = HCLK/2; 1000 = HCLK/15 ... 1110 = HCLK/3; 1111 = HCLK.
+// ClkFreqSel returns bits [11:8]: SPI clock divider of HCLK: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2. 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1.
 func (v FMCCeNCtrl) ClkFreqSel() uint8 { return uint8(v >> 8 & 0xf) }
 
 // WithClkFreqSel returns v with another ClkFreqSel.
 func (v FMCCeNCtrl) WithClkFreqSel(x uint8) FMCCeNCtrl { return v&^(0xf<<8) | FMCCeNCtrl(x)&0xf<<8 }
 
-// DisableCmdMerge returns DISABLE_CMD_MERGE: FMC10[12]: Disable SPI flash read/write command merge.
+// DisableCmdMerge returns bit [12]: 1 = send a command for every access, which is slow. 0 = accesses to consecutive addresses within 256 HCLK cycles share one command.
 func (v FMCCeNCtrl) DisableCmdMerge() bool { return v&(1<<12) != 0 }
 
 // WithDisableCmdMerge returns v with another DisableCmdMerge.
@@ -283,7 +378,7 @@ func (v FMCCeNCtrl) WithDisableCmdMerge(on bool) FMCCeNCtrl {
 	return v &^ (1 << 12)
 }
 
-// ClkDiv4 returns CLK_DIV4: FMC10[13]: SPI clock divide-by-4 mode enable (with FMC04[10:8]).
+// ClkDiv4 returns bit [13]: 1 = divide the SPI clock by 4 more when the Div2 mode of this chip select is on, as set in CE_CTRL.
 func (v FMCCeNCtrl) ClkDiv4() bool { return v&(1<<13) != 0 }
 
 // WithClkDiv4 returns v with another ClkDiv4.
@@ -294,7 +389,7 @@ func (v FMCCeNCtrl) WithClkDiv4(on bool) FMCCeNCtrl {
 	return v &^ (1 << 13)
 }
 
-// DummyCyclesHi returns DUMMY_CYCLES_HI: FMC10[14]: Dummy bytes before data for fast read, high bit.
+// DummyCyclesHi returns bit [14]: Top bit of the number of dummy bytes of the read command, together with DUMMY_CYCLES_LO: 0 to 7 bytes. The IO mode affects the cycle count.
 func (v FMCCeNCtrl) DummyCyclesHi() bool { return v&(1<<14) != 0 }
 
 // WithDummyCyclesHi returns v with another DummyCyclesHi.
@@ -305,7 +400,7 @@ func (v FMCCeNCtrl) WithDummyCyclesHi(on bool) FMCCeNCtrl {
 	return v &^ (1 << 14)
 }
 
-// DummyCmdOut returns DUMMY_CMD_OUT: FMC10[15]: Dummy cycle command output. 1 = first dummy cycle has command output.
+// DummyCmdOut returns bit [15]: 1 = send the command byte also during the first dummy cycle.
 func (v FMCCeNCtrl) DummyCmdOut() bool { return v&(1<<15) != 0 }
 
 // WithDummyCmdOut returns v with another DummyCmdOut.
@@ -316,46 +411,46 @@ func (v FMCCeNCtrl) WithDummyCmdOut(on bool) FMCCeNCtrl {
 	return v &^ (1 << 15)
 }
 
-// SPICmd returns SPI_CMD: FMC10[23:16]: Command data for read/write command modes.
+// SPICmd returns bits [23:16]: Command byte of the read command and of the write command.
 func (v FMCCeNCtrl) SPICmd() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithSPICmd returns v with another SPICmd.
 func (v FMCCeNCtrl) WithSPICmd(x uint8) FMCCeNCtrl { return v&^(0xff<<16) | FMCCeNCtrl(x)&0xff<<16 }
 
-// CeInactive returns CE_INACTIVE: FMC10[27:24]: CE# inactive pulse width. 0000 = 16T, 0001 = 15T ... 1111 = 1T (1T = 1 HCLK); doubled by FMC04 Div2.
+// CeInactive returns bits [27:24]: Shortest time that CE# stays high: 16 - n HCLK cycles (0 = 16, 15 = 1). Doubles when the Div2 mode of this chip select is on.
 func (v FMCCeNCtrl) CeInactive() uint8 { return uint8(v >> 24 & 0xf) }
 
 // WithCeInactive returns v with another CeInactive.
 func (v FMCCeNCtrl) WithCeInactive(x uint8) FMCCeNCtrl { return v&^(0xf<<24) | FMCCeNCtrl(x)&0xf<<24 }
 
-// IOMode returns IO_MODE: FMC10[30:28]: IO mode. 000 = single bit (or bit 3); 010 = dual, data only; 011 = dual, including address and dummy; others reserved.
+// IOMode returns bits [30:28]: Data lines: 0 = one, 2 = two for the data, 3 = two for the address, dummy bytes and data. Also applies to user mode.
 func (v FMCCeNCtrl) IOMode() uint8 { return uint8(v >> 28 & 0x7) }
 
 // WithIOMode returns v with another IOMode.
 func (v FMCCeNCtrl) WithIOMode(x uint8) FMCCeNCtrl { return v&^(0x7<<28) | FMCCeNCtrl(x)&0x7<<28 }
 
-// FMCCeType: CE Type Setting Register (FMC00). Bit 31 reserved (reads 1).  The default write type works with the write address filters (FMCA4): if FMC00 disables writes, FMCA4 can enable them, and vice versa.
+// FMCCeType: Flash type and default write permission of the chip selects.
 type FMCCeType uint32
 
-// Ce0FlashType returns CE0_FLASH_TYPE: FMC00[1:0] (read-only): CE0 flash type. 10 = SPI.
+// Ce0FlashType returns bits [1:0] (read-only): CE0 flash: always 2, SPI.
 func (v FMCCeType) Ce0FlashType() uint8 { return uint8(v & 0x3) }
 
 // WithCe0FlashType returns v with another Ce0FlashType.
 func (v FMCCeType) WithCe0FlashType(x uint8) FMCCeType { return v&^0x3 | FMCCeType(x)&0x3 }
 
-// Ce1FlashType returns CE1_FLASH_TYPE: FMC00[3:2] (read-only): CE1 flash type. 10 = SPI.
+// Ce1FlashType returns bits [3:2] (read-only): CE1 flash: always 2, SPI.
 func (v FMCCeType) Ce1FlashType() uint8 { return uint8(v >> 2 & 0x3) }
 
 // WithCe1FlashType returns v with another Ce1FlashType.
 func (v FMCCeType) WithCe1FlashType(x uint8) FMCCeType { return v&^(0x3<<2) | FMCCeType(x)&0x3<<2 }
 
-// Ce2FlashType returns CE2_FLASH_TYPE: FMC00[5:4]: CE2 flash type. 0x = NOR; 1x = SPI.
+// Ce2FlashType returns bits [5:4]: CE2 flash: 0 or 1 = parallel NOR, 2 or 3 = SPI.
 func (v FMCCeType) Ce2FlashType() uint8 { return uint8(v >> 4 & 0x3) }
 
 // WithCe2FlashType returns v with another Ce2FlashType.
 func (v FMCCeType) WithCe2FlashType(x uint8) FMCCeType { return v&^(0x3<<4) | FMCCeType(x)&0x3<<4 }
 
-// Ce0DefaultWrite returns CE0_DEFAULT_WRITE: FMC00[16]: Enable CE0 default write type. 0 = write disabled by default; 1 = write enabled by default.
+// Ce0DefaultWrite returns bit [16]: CE0: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
 func (v FMCCeType) Ce0DefaultWrite() bool { return v&(1<<16) != 0 }
 
 // WithCe0DefaultWrite returns v with another Ce0DefaultWrite.
@@ -366,7 +461,7 @@ func (v FMCCeType) WithCe0DefaultWrite(on bool) FMCCeType {
 	return v &^ (1 << 16)
 }
 
-// Ce1DefaultWrite returns CE1_DEFAULT_WRITE: FMC00[17]: Enable CE1 default write type.
+// Ce1DefaultWrite returns bit [17]: CE1: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
 func (v FMCCeType) Ce1DefaultWrite() bool { return v&(1<<17) != 0 }
 
 // WithCe1DefaultWrite returns v with another Ce1DefaultWrite.
@@ -377,7 +472,7 @@ func (v FMCCeType) WithCe1DefaultWrite(on bool) FMCCeType {
 	return v &^ (1 << 17)
 }
 
-// Ce2DefaultWrite returns CE2_DEFAULT_WRITE: FMC00[18]: Enable CE2 default write type.
+// Ce2DefaultWrite returns bit [18]: CE2: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
 func (v FMCCeType) Ce2DefaultWrite() bool { return v&(1<<18) != 0 }
 
 // WithCe2DefaultWrite returns v with another Ce2DefaultWrite.
@@ -388,25 +483,25 @@ func (v FMCCeType) WithCe2DefaultWrite(on bool) FMCCeType {
 	return v &^ (1 << 18)
 }
 
-// FMCCmdCtrl: Command Control Register (FMC0C).
+// FMCCmdCtrl: Address and data bytes to leave out.
 type FMCCmdCtrl uint32
 
-// DataLaneDis returns DATA_LANE_DIS: FMC0C[3:0]: Data byte lane disable (bit n disables data byte n).
+// DataLaneDis returns bits [3:0]: Bit n leaves out byte n of the data. Useful for byte accesses with 4-byte commands.
 func (v FMCCmdCtrl) DataLaneDis() uint8 { return uint8(v & 0xf) }
 
 // WithDataLaneDis returns v with another DataLaneDis.
 func (v FMCCmdCtrl) WithDataLaneDis(x uint8) FMCCmdCtrl { return v&^0xf | FMCCmdCtrl(x)&0xf }
 
-// AddrLaneDis returns ADDR_LANE_DIS: FMC0C[7:4]: SPI address byte lane disable (bit n disables address byte n; byte 3 only in 4-byte mode).
+// AddrLaneDis returns bits [7:4]: Bit n leaves out byte n of the address; bit 3 is allowed in 4-byte mode only. Applies to read and write commands, not user mode. With all address and data bytes left out only the command is sent.
 func (v FMCCmdCtrl) AddrLaneDis() uint8 { return uint8(v >> 4 & 0xf) }
 
 // WithAddrLaneDis returns v with another AddrLaneDis.
 func (v FMCCmdCtrl) WithAddrLaneDis(x uint8) FMCCmdCtrl { return v&^(0xf<<4) | FMCCmdCtrl(x)&0xf<<4 }
 
-// FMCCmdFilterCtrl: Write Command Filter Control Register (FMCA0). When enabled, only the enabled write commands are accepted, user mode is disabled and read mode accepts a fixed command list.
+// FMCCmdFilterCtrl: Write command filter. When on, writes may only use the commands enabled here, and user mode stops working. Reads are limited to the usual read, status and ID commands: 03, 05, 0B, 0C, 13, 15, 3B, 3C, 5A, 90, 9F, B7, BB, BC, C5, C8 and E9 (hex). A refused command sets CMD_ABORT_STATUS. Use CE_CTRL and CMD_CTRL to select address and data bytes.
 type FMCCmdFilterCtrl uint32
 
-// En returns EN: FMCA0[0]: Enable write command filter.
+// En returns bit [0]: 1 = filter the write commands.
 func (v FMCCmdFilterCtrl) En() bool { return v&1 != 0 }
 
 // WithEn returns v with another En.
@@ -417,7 +512,7 @@ func (v FMCCmdFilterCtrl) WithEn(on bool) FMCCmdFilterCtrl {
 	return v &^ 1
 }
 
-// Cmd01 returns CMD_01: FMCA0[1]: Enable command 0x01 (Write Status Register).
+// Cmd01 returns bit [1]: 1 = allow command 0x01: write status register.
 func (v FMCCmdFilterCtrl) Cmd01() bool { return v&(1<<1) != 0 }
 
 // WithCmd01 returns v with another Cmd01.
@@ -428,7 +523,7 @@ func (v FMCCmdFilterCtrl) WithCmd01(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 1)
 }
 
-// Cmd02 returns CMD_02: FMCA0[2]: Enable command 0x02 + ADR3/4 (Page Program).
+// Cmd02 returns bit [2]: 1 = allow command 0x02: page program with a 3 or 4-byte address.
 func (v FMCCmdFilterCtrl) Cmd02() bool { return v&(1<<2) != 0 }
 
 // WithCmd02 returns v with another Cmd02.
@@ -439,7 +534,7 @@ func (v FMCCmdFilterCtrl) WithCmd02(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 2)
 }
 
-// Cmd04 returns CMD_04: FMCA0[3]: Enable command 0x04 (Write Disable).
+// Cmd04 returns bit [3]: 1 = allow command 0x04: write disable.
 func (v FMCCmdFilterCtrl) Cmd04() bool { return v&(1<<3) != 0 }
 
 // WithCmd04 returns v with another Cmd04.
@@ -450,7 +545,7 @@ func (v FMCCmdFilterCtrl) WithCmd04(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 3)
 }
 
-// Cmd06 returns CMD_06: FMCA0[4]: Enable command 0x06 (Write Enable).
+// Cmd06 returns bit [4]: 1 = allow command 0x06: write enable.
 func (v FMCCmdFilterCtrl) Cmd06() bool { return v&(1<<4) != 0 }
 
 // WithCmd06 returns v with another Cmd06.
@@ -461,7 +556,7 @@ func (v FMCCmdFilterCtrl) WithCmd06(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 4)
 }
 
-// Cmd12 returns CMD_12: FMCA0[5]: Enable command 0x12 + ADR4 (4B Page Program).
+// Cmd12 returns bit [5]: 1 = allow command 0x12: page program with a 4-byte address.
 func (v FMCCmdFilterCtrl) Cmd12() bool { return v&(1<<5) != 0 }
 
 // WithCmd12 returns v with another Cmd12.
@@ -472,7 +567,7 @@ func (v FMCCmdFilterCtrl) WithCmd12(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 5)
 }
 
-// Cmd20 returns CMD_20: FMCA0[6]: Enable command 0x20 + ADR3/4 (Sector Erase).
+// Cmd20 returns bit [6]: 1 = allow command 0x20: sector erase with a 3 or 4-byte address.
 func (v FMCCmdFilterCtrl) Cmd20() bool { return v&(1<<6) != 0 }
 
 // WithCmd20 returns v with another Cmd20.
@@ -483,7 +578,7 @@ func (v FMCCmdFilterCtrl) WithCmd20(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 6)
 }
 
-// Cmd21 returns CMD_21: FMCA0[7]: Enable command 0x21 + ADR4 (4B Sector Erase).
+// Cmd21 returns bit [7]: 1 = allow command 0x21: sector erase with a 4-byte address.
 func (v FMCCmdFilterCtrl) Cmd21() bool { return v&(1<<7) != 0 }
 
 // WithCmd21 returns v with another Cmd21.
@@ -494,7 +589,7 @@ func (v FMCCmdFilterCtrl) WithCmd21(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 7)
 }
 
-// Cmd50 returns CMD_50: FMCA0[8]: Enable command 0x50 (Clear Flag Status Register).
+// Cmd50 returns bit [8]: 1 = allow command 0x50: clear flag status register.
 func (v FMCCmdFilterCtrl) Cmd50() bool { return v&(1<<8) != 0 }
 
 // WithCmd50 returns v with another Cmd50.
@@ -505,7 +600,7 @@ func (v FMCCmdFilterCtrl) WithCmd50(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 8)
 }
 
-// Cmd52 returns CMD_52: FMCA0[9]: Enable command 0x52 + ADR3/4 (SubBlock Erase).
+// Cmd52 returns bit [9]: 1 = allow command 0x52: sub-block erase with a 3 or 4-byte address.
 func (v FMCCmdFilterCtrl) Cmd52() bool { return v&(1<<9) != 0 }
 
 // WithCmd52 returns v with another Cmd52.
@@ -516,7 +611,7 @@ func (v FMCCmdFilterCtrl) WithCmd52(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 9)
 }
 
-// Cmd5c returns CMD_5C: FMCA0[10]: Enable command 0x5C + ADR4 (4B SubBlock Erase).
+// Cmd5c returns bit [10]: 1 = allow command 0x5C: sub-block erase with a 4-byte address.
 func (v FMCCmdFilterCtrl) Cmd5c() bool { return v&(1<<10) != 0 }
 
 // WithCmd5c returns v with another Cmd5c.
@@ -527,7 +622,7 @@ func (v FMCCmdFilterCtrl) WithCmd5c(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 10)
 }
 
-// Cmd60 returns CMD_60: FMCA0[11]: Enable command 0x60 (Chip Erase).
+// Cmd60 returns bit [11]: 1 = allow command 0x60: chip erase.
 func (v FMCCmdFilterCtrl) Cmd60() bool { return v&(1<<11) != 0 }
 
 // WithCmd60 returns v with another Cmd60.
@@ -538,7 +633,7 @@ func (v FMCCmdFilterCtrl) WithCmd60(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 11)
 }
 
-// CmdC7 returns CMD_C7: FMCA0[12]: Enable command 0xC7 (Chip Erase).
+// CmdC7 returns bit [12]: 1 = allow command 0xC7: chip erase.
 func (v FMCCmdFilterCtrl) CmdC7() bool { return v&(1<<12) != 0 }
 
 // WithCmdC7 returns v with another CmdC7.
@@ -549,7 +644,7 @@ func (v FMCCmdFilterCtrl) WithCmdC7(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 12)
 }
 
-// CmdD8 returns CMD_D8: FMCA0[13]: Enable command 0xD8 + ADR3/4 (Block Erase).
+// CmdD8 returns bit [13]: 1 = allow command 0xD8: block erase with a 3 or 4-byte address.
 func (v FMCCmdFilterCtrl) CmdD8() bool { return v&(1<<13) != 0 }
 
 // WithCmdD8 returns v with another CmdD8.
@@ -560,7 +655,7 @@ func (v FMCCmdFilterCtrl) WithCmdD8(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 13)
 }
 
-// CmdDc returns CMD_DC: FMCA0[14]: Enable command 0xDC + ADR4 (4B Block Erase).
+// CmdDc returns bit [14]: 1 = allow command 0xDC: block erase with a 4-byte address.
 func (v FMCCmdFilterCtrl) CmdDc() bool { return v&(1<<14) != 0 }
 
 // WithCmdDc returns v with another CmdDc.
@@ -571,10 +666,10 @@ func (v FMCCmdFilterCtrl) WithCmdDc(on bool) FMCCmdFilterCtrl {
 	return v &^ (1 << 14)
 }
 
-// FMCDMACtrl: DMA Control/Status Register (FMC80).
+// FMCDMACtrl: DMA control.
 type FMCDMACtrl uint32
 
-// DMAEn returns DMA_EN: FMC80[0]: DMA enable. Clear to reset or disable the DMA.
+// DMAEn returns bit [0]: 1 = run. Set the three DMA registers first. Write 0 to stop or reset.
 func (v FMCDMACtrl) DMAEn() bool { return v&1 != 0 }
 
 // WithDMAEn returns v with another DMAEn.
@@ -585,7 +680,7 @@ func (v FMCDMACtrl) WithDMAEn(on bool) FMCDMACtrl {
 	return v &^ 1
 }
 
-// DMAWrite returns DMA_WRITE: FMC80[1]: DMA direction. 0 = flash to DRAM; 1 = DRAM to flash.
+// DMAWrite returns bit [1]: Direction: 0 = flash to memory, 1 = memory to flash.
 func (v FMCDMACtrl) DMAWrite() bool { return v&(1<<1) != 0 }
 
 // WithDMAWrite returns v with another DMAWrite.
@@ -596,7 +691,7 @@ func (v FMCDMACtrl) WithDMAWrite(on bool) FMCDMACtrl {
 	return v &^ (1 << 1)
 }
 
-// ChecksumOnly returns CHECKSUM_ONLY: FMC80[2]: Checksum accumulation only (valid when DMA_WRITE = 0).
+// ChecksumOnly returns bit [2]: 1 = read the flash only to add it up in DMA_CHECKSUM, not to store it. Only for reads.
 func (v FMCDMACtrl) ChecksumOnly() bool { return v&(1<<2) != 0 }
 
 // WithChecksumOnly returns v with another ChecksumOnly.
@@ -607,7 +702,7 @@ func (v FMCDMACtrl) WithChecksumOnly(on bool) FMCDMACtrl {
 	return v &^ (1 << 2)
 }
 
-// CalibMode returns CALIB_MODE: FMC80[3]: Calibration mode (use with CHECKSUM_ONLY = 1); SPI clock and read delay come from bits [11:4].
+// CalibMode returns bit [3]: 1 = use CALIB_CLK_FREQ and CALIB_DELAY instead of the normal clock and read timing. Set CHECKSUM_ONLY too.
 func (v FMCDMACtrl) CalibMode() bool { return v&(1<<3) != 0 }
 
 // WithCalibMode returns v with another CalibMode.
@@ -618,40 +713,40 @@ func (v FMCDMACtrl) WithCalibMode(on bool) FMCDMACtrl {
 	return v &^ (1 << 3)
 }
 
-// CalibClkFreq returns CALIB_CLK_FREQ: FMC80[7:4]: SPI clock frequency for calibration (encoding as CE_N_CTRL.CLK_FREQ_SEL).
+// CalibClkFreq returns bits [7:4]: Clock in calibration mode, coded like CE_N_CTRL.CLK_FREQ_SEL.
 func (v FMCDMACtrl) CalibClkFreq() uint8 { return uint8(v >> 4 & 0xf) }
 
 // WithCalibClkFreq returns v with another CalibClkFreq.
 func (v FMCDMACtrl) WithCalibClkFreq(x uint8) FMCDMACtrl { return v&^(0xf<<4) | FMCDMACtrl(x)&0xf<<4 }
 
-// CalibDelay returns CALIB_DELAY: FMC80[11:8]: SPI read data input delay for calibration (encoding as FMC94).
+// CalibDelay returns bits [11:8]: Read delay in calibration mode, coded like a nibble of READ_TIMING.
 func (v FMCDMACtrl) CalibDelay() uint8 { return uint8(v >> 8 & 0xf) }
 
 // WithCalibDelay returns v with another CalibDelay.
 func (v FMCDMACtrl) WithCalibDelay(x uint8) FMCDMACtrl { return v&^(0xf<<8) | FMCDMACtrl(x)&0xf<<8 }
 
-// FMCDMALen: DMA Length Register (FMC8C).  Bits [1:0], [31:25] reserved.
+// FMCDMALen: Length of the DMA.
 type FMCDMALen uint32
 
-// Len returns LEN: FMC8C[24:2]: DMA length in 4-byte words, minus one. 0 = 4 bytes; 0x7F_FFFF = 32 MB.
+// Len returns bits [24:2]: Bytes to move minus 4, in steps of 4: 0 = 4 bytes, 0x7FFFFF = 32 MB. Counts down to 0 while the DMA runs.
 func (v FMCDMALen) Len() uint32 { return uint32(v >> 2 & 0x7fffff) }
 
 // WithLen returns v with another Len.
 func (v FMCDMALen) WithLen(x uint32) FMCDMALen { return v&^(0x7fffff<<2) | FMCDMALen(x)&0x7fffff<<2 }
 
-// FMCDummyData: SPI Dummy Cycle Data Register (FMC54).
+// FMCDummyData: Data during the dummy cycles.
 type FMCDummyData uint32
 
-// Data returns DATA: FMC54[7:0]: SPI dummy cycle output data.
+// Data returns bits [7:0]: Byte that is sent at the start of the dummy cycles, the same for all chip selects.
 func (v FMCDummyData) Data() uint8 { return uint8(v & 0xff) }
 
 // WithData returns v with another Data.
 func (v FMCDummyData) WithData(x uint8) FMCDummyData { return v&^0xff | FMCDummyData(x)&0xff }
 
-// FMCIRQCtrl: Interrupt Control and Status Register (FMC08).
+// FMCIRQCtrl: Interrupts and status.
 type FMCIRQCtrl uint32
 
-// WriteProtectIRQEn returns WRITE_PROTECT_IRQ_EN: FMC08[1]: SPI write address protected interrupt enable.
+// WriteProtectIRQEn returns bit [1]: Interrupt on a refused write.
 func (v FMCIRQCtrl) WriteProtectIRQEn() bool { return v&(1<<1) != 0 }
 
 // WithWriteProtectIRQEn returns v with another WriteProtectIRQEn.
@@ -662,7 +757,7 @@ func (v FMCIRQCtrl) WithWriteProtectIRQEn(on bool) FMCIRQCtrl {
 	return v &^ (1 << 1)
 }
 
-// CmdAbortIRQEn returns CMD_ABORT_IRQ_EN: FMC08[2]: SPI command abort interrupt enable.
+// CmdAbortIRQEn returns bit [2]: Interrupt on a refused command.
 func (v FMCIRQCtrl) CmdAbortIRQEn() bool { return v&(1<<2) != 0 }
 
 // WithCmdAbortIRQEn returns v with another CmdAbortIRQEn.
@@ -673,7 +768,7 @@ func (v FMCIRQCtrl) WithCmdAbortIRQEn(on bool) FMCIRQCtrl {
 	return v &^ (1 << 2)
 }
 
-// DMAIRQEn returns DMA_IRQ_EN: FMC08[3]: DMA interrupt enable.
+// DMAIRQEn returns bit [3]: Interrupt when the DMA is done.
 func (v FMCIRQCtrl) DMAIRQEn() bool { return v&(1<<3) != 0 }
 
 // WithDMAIRQEn returns v with another DMAIRQEn.
@@ -684,7 +779,7 @@ func (v FMCIRQCtrl) WithDMAIRQEn(on bool) FMCIRQCtrl {
 	return v &^ (1 << 3)
 }
 
-// WriteProtectStatus returns WRITE_PROTECT_STATUS: FMC08[9]: SPI write address protected status (write 1 to clear).
+// WriteProtectStatus returns bit [9] (write 1 to clear): A write to a blocked address was refused.
 func (v FMCIRQCtrl) WriteProtectStatus() bool { return v&(1<<9) != 0 }
 
 // WithWriteProtectStatus returns v with another WriteProtectStatus.
@@ -695,7 +790,7 @@ func (v FMCIRQCtrl) WithWriteProtectStatus(on bool) FMCIRQCtrl {
 	return v &^ (1 << 9)
 }
 
-// CmdAbortStatus returns CMD_ABORT_STATUS: FMC08[10]: SPI command abort status (write 1 to clear).
+// CmdAbortStatus returns bit [10] (write 1 to clear): A command was refused: not allowed by the command filter, a write to a blocked address, or user mode while a filter is on.
 func (v FMCIRQCtrl) CmdAbortStatus() bool { return v&(1<<10) != 0 }
 
 // WithCmdAbortStatus returns v with another CmdAbortStatus.
@@ -706,7 +801,7 @@ func (v FMCIRQCtrl) WithCmdAbortStatus(on bool) FMCIRQCtrl {
 	return v &^ (1 << 10)
 }
 
-// DMAStatus returns DMA_STATUS: FMC08[11] (read-only): DMA status. 1 = DMA finished; cleared by disabling DMA.
+// DMAStatus returns bit [11] (read-only): 0 = DMA is running or off, 1 = done. Cleared by switching the DMA off.
 func (v FMCIRQCtrl) DMAStatus() bool { return v&(1<<11) != 0 }
 
 // WithDMAStatus returns v with another DMAStatus.
@@ -717,25 +812,25 @@ func (v FMCIRQCtrl) WithDMAStatus(on bool) FMCIRQCtrl {
 	return v &^ (1 << 11)
 }
 
-// FMCLockCtrl: Register Lock Control Register (FMCA8 / FMCAC). Bit n locks: 0 FMC00, 1 FMC04, 2 FMC10, 3 FMC14, 4 FMC18, 5 FMC30, 6 FMC34, 7 FMC38, 8 FMC9C, 9 FMCA0, 10 FMCA4, 11 FMCB0, 12 FMCB4, 13 FMCB8, 14 FMCBC, 15 FMCC0.
+// FMCLockCtrl: Registers to lock. Bit n locks one register, a set bit can only be cleared by the named reset.
 type FMCLockCtrl uint32
 
-// Lock returns bits [15:0]: Register write lock mask (write 1 only).
+// Lock returns bits [15:0]: Bit 0 CE_TYPE, 1 CE_CTRL, 2 to 4 CE_N_CTRL of CE0 to CE2, 5 to 7 CE_N_ADDR_RANGE of CE0 to CE2, 8 SW_STRAP_STATUS, 9 CMD_FILTER_CTRL, 10 WRITE_FILTER_CTRL, 11 to 15 WRITE_ADDR_FILTER 0 to 4.
 func (v FMCLockCtrl) Lock() uint16 { return uint16(v & 0xffff) }
 
 // WithLock returns v with another Lock.
 func (v FMCLockCtrl) WithLock(x uint16) FMCLockCtrl { return v&^0xffff | FMCLockCtrl(x)&0xffff }
 
-// FMCReadTiming: SPI Flash Read Timing Compensation (FMC94). Each 4-bit field: bit 3 = DI input delay 4 ns; bits [2:0] = 0-4 HCLK delay (others = 5 HCLK).
+// FMCReadTiming: Read delay for each fast SPI clock, shared by all chip selects. Each nibble: bits 2:0 delay the input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3 adds 4 ns.
 type FMCReadTiming uint32
 
-// HclkDiv1 returns HCLK_DIV1: FMC94[3:0]: Data input delay for SPICLK = HCLK.
+// HclkDiv1 returns bits [3:0]: Read delay for SPI clock = HCLK.
 func (v FMCReadTiming) HclkDiv1() uint8 { return uint8(v & 0xf) }
 
 // WithHclkDiv1 returns v with another HclkDiv1.
 func (v FMCReadTiming) WithHclkDiv1(x uint8) FMCReadTiming { return v&^0xf | FMCReadTiming(x)&0xf }
 
-// HclkDiv2 returns HCLK_DIV2: FMC94[7:4]: Data input delay for SPICLK = HCLK/2.
+// HclkDiv2 returns bits [7:4]: Read delay for SPI clock = HCLK / 2.
 func (v FMCReadTiming) HclkDiv2() uint8 { return uint8(v >> 4 & 0xf) }
 
 // WithHclkDiv2 returns v with another HclkDiv2.
@@ -743,7 +838,7 @@ func (v FMCReadTiming) WithHclkDiv2(x uint8) FMCReadTiming {
 	return v&^(0xf<<4) | FMCReadTiming(x)&0xf<<4
 }
 
-// HclkDiv3 returns HCLK_DIV3: FMC94[11:8]: Data input delay for SPICLK = HCLK/3.
+// HclkDiv3 returns bits [11:8]: Read delay for SPI clock = HCLK / 3.
 func (v FMCReadTiming) HclkDiv3() uint8 { return uint8(v >> 8 & 0xf) }
 
 // WithHclkDiv3 returns v with another HclkDiv3.
@@ -751,7 +846,7 @@ func (v FMCReadTiming) WithHclkDiv3(x uint8) FMCReadTiming {
 	return v&^(0xf<<8) | FMCReadTiming(x)&0xf<<8
 }
 
-// HclkDiv4 returns HCLK_DIV4: FMC94[15:12]: Data input delay for SPICLK = HCLK/4.
+// HclkDiv4 returns bits [15:12]: Read delay for SPI clock = HCLK / 4.
 func (v FMCReadTiming) HclkDiv4() uint8 { return uint8(v >> 12 & 0xf) }
 
 // WithHclkDiv4 returns v with another HclkDiv4.
@@ -759,7 +854,7 @@ func (v FMCReadTiming) WithHclkDiv4(x uint8) FMCReadTiming {
 	return v&^(0xf<<12) | FMCReadTiming(x)&0xf<<12
 }
 
-// HclkDiv5 returns HCLK_DIV5: FMC94[19:16]: Data input delay for SPICLK = HCLK/5.
+// HclkDiv5 returns bits [19:16]: Read delay for SPI clock = HCLK / 5.
 func (v FMCReadTiming) HclkDiv5() uint8 { return uint8(v >> 16 & 0xf) }
 
 // WithHclkDiv5 returns v with another HclkDiv5.
@@ -767,10 +862,10 @@ func (v FMCReadTiming) WithHclkDiv5(x uint8) FMCReadTiming {
 	return v&^(0xf<<16) | FMCReadTiming(x)&0xf<<16
 }
 
-// FMCSwStrapStatus: Software Strap Status (FMC9C).
+// FMCSwStrapStatus: Result of the flash address mode detection. Write 0xAEEDFC20 to clear the whole register. Clearing DONE alone makes the detection run again after the next watchdog reset.
 type FMCSwStrapStatus uint32
 
-// Done returns DONE: FMC9C[0]: Strap operation status. 1 = strapping done.  Clearing it forces the strap operation again on watchdog reset.
+// Done returns bit [0]: 1 = detection finished.
 func (v FMCSwStrapStatus) Done() bool { return v&1 != 0 }
 
 // WithDone returns v with another Done.
@@ -781,7 +876,7 @@ func (v FMCSwStrapStatus) WithDone(on bool) FMCSwStrapStatus {
 	return v &^ 1
 }
 
-// Fail returns FAIL: FMC9C[1] (read-only): Strap operation result. 0 = success; 1 = no valid strap code found.
+// Fail returns bit [1] (read-only): 1 = no valid strap code was found. The detection then runs again after every watchdog reset.
 func (v FMCSwStrapStatus) Fail() bool { return v&(1<<1) != 0 }
 
 // WithFail returns v with another Fail.
@@ -792,7 +887,7 @@ func (v FMCSwStrapStatus) WithFail(on bool) FMCSwStrapStatus {
 	return v &^ (1 << 1)
 }
 
-// ParityErrCount returns PARITY_ERR_COUNT: FMC9C[7:4] (read-only): Strap parity error command count.
+// ParityErrCount returns bits [7:4] (read-only): Number of strap commands with a parity error.
 func (v FMCSwStrapStatus) ParityErrCount() uint8 { return uint8(v >> 4 & 0xf) }
 
 // WithParityErrCount returns v with another ParityErrCount.
@@ -800,7 +895,7 @@ func (v FMCSwStrapStatus) WithParityErrCount(x uint8) FMCSwStrapStatus {
 	return v&^(0xf<<4) | FMCSwStrapStatus(x)&0xf<<4
 }
 
-// CmdCount returns CMD_COUNT: FMC9C[15:8] (read-only): Strap command count.
+// CmdCount returns bits [15:8] (read-only): Number of strap commands found.
 func (v FMCSwStrapStatus) CmdCount() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithCmdCount returns v with another CmdCount.
@@ -808,19 +903,19 @@ func (v FMCSwStrapStatus) WithCmdCount(x uint8) FMCSwStrapStatus {
 	return v&^(0xff<<8) | FMCSwStrapStatus(x)&0xff<<8
 }
 
-// FMCValue32: Plain 32-bit value.
+// FMCValue32: A plain 32-bit value.
 type FMCValue32 uint32
 
-// Value returns VALUE: 32-bit register value.
+// Value returns VALUE: The register value.
 func (v FMCValue32) Value() uint32 { return uint32(v) }
 
 // WithValue returns v with another Value.
 func (v FMCValue32) WithValue(x uint32) FMCValue32 { return FMCValue32(x) }
 
-// FMCWriteAddrFilter: Write Address Filter Register (FMCB0-FMCC0).
+// FMCWriteAddrFilter: Address range of a write address filter. Bits 27:12 of the address, so the unit is 4 KB, both ends included.
 type FMCWriteAddrFilter uint32
 
-// Lower returns bits [15:0]: Lower address limit, segment address bits [27:12].
+// Lower returns bits [15:0]: Lower limit of the range.
 func (v FMCWriteAddrFilter) Lower() uint16 { return uint16(v & 0xffff) }
 
 // WithLower returns v with another Lower.
@@ -828,7 +923,7 @@ func (v FMCWriteAddrFilter) WithLower(x uint16) FMCWriteAddrFilter {
 	return v&^0xffff | FMCWriteAddrFilter(x)&0xffff
 }
 
-// Upper returns bits [31:16]: Upper address limit, segment address bits [27:12].
+// Upper returns bits [31:16]: Upper limit of the range.
 func (v FMCWriteAddrFilter) Upper() uint16 { return uint16(v >> 16 & 0xffff) }
 
 // WithUpper returns v with another Upper.
@@ -836,10 +931,10 @@ func (v FMCWriteAddrFilter) WithUpper(x uint16) FMCWriteAddrFilter {
 	return v&^(0xffff<<16) | FMCWriteAddrFilter(x)&0xffff<<16
 }
 
-// FMCWriteFilterCtrl: Write Address Filter Control Register (FMCA4). Each 2-bit mode: 0x = NOP; 10 = write enabled; 11 = write disabled.
+// FMCWriteFilterCtrl: Modes of the write address filters. The filters work with the default write bit of each chip select: if writing is off by default, a filter can allow it in its range; if it is on, a filter can block it. Filters apply to write commands with an address of 3 or 4 bytes, and turn user mode off.
 type FMCWriteFilterCtrl uint32
 
-// Filter1Mode returns FILTER1_MODE: FMCA4[1:0]: Mode of write address filter #1.
+// Filter1Mode returns bits [1:0]: Filter 1: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
 func (v FMCWriteFilterCtrl) Filter1Mode() uint8 { return uint8(v & 0x3) }
 
 // WithFilter1Mode returns v with another Filter1Mode.
@@ -847,7 +942,7 @@ func (v FMCWriteFilterCtrl) WithFilter1Mode(x uint8) FMCWriteFilterCtrl {
 	return v&^0x3 | FMCWriteFilterCtrl(x)&0x3
 }
 
-// Filter2Mode returns FILTER2_MODE: FMCA4[3:2]: Mode of write address filter #2.
+// Filter2Mode returns bits [3:2]: Filter 2: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
 func (v FMCWriteFilterCtrl) Filter2Mode() uint8 { return uint8(v >> 2 & 0x3) }
 
 // WithFilter2Mode returns v with another Filter2Mode.
@@ -855,7 +950,7 @@ func (v FMCWriteFilterCtrl) WithFilter2Mode(x uint8) FMCWriteFilterCtrl {
 	return v&^(0x3<<2) | FMCWriteFilterCtrl(x)&0x3<<2
 }
 
-// Filter3Mode returns FILTER3_MODE: FMCA4[5:4]: Mode of write address filter #3.
+// Filter3Mode returns bits [5:4]: Filter 3: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
 func (v FMCWriteFilterCtrl) Filter3Mode() uint8 { return uint8(v >> 4 & 0x3) }
 
 // WithFilter3Mode returns v with another Filter3Mode.
@@ -863,7 +958,7 @@ func (v FMCWriteFilterCtrl) WithFilter3Mode(x uint8) FMCWriteFilterCtrl {
 	return v&^(0x3<<4) | FMCWriteFilterCtrl(x)&0x3<<4
 }
 
-// Filter4Mode returns FILTER4_MODE: FMCA4[7:6]: Mode of write address filter #4.
+// Filter4Mode returns bits [7:6]: Filter 4: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
 func (v FMCWriteFilterCtrl) Filter4Mode() uint8 { return uint8(v >> 6 & 0x3) }
 
 // WithFilter4Mode returns v with another Filter4Mode.
@@ -871,10 +966,568 @@ func (v FMCWriteFilterCtrl) WithFilter4Mode(x uint8) FMCWriteFilterCtrl {
 	return v&^(0x3<<6) | FMCWriteFilterCtrl(x)&0x3<<6
 }
 
-// Filter5Mode returns FILTER5_MODE: FMCA4[9:8]: Mode of write address filter #5.
+// Filter5Mode returns bits [9:8]: Filter 5: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
 func (v FMCWriteFilterCtrl) Filter5Mode() uint8 { return uint8(v >> 8 & 0x3) }
 
 // WithFilter5Mode returns v with another Filter5Mode.
 func (v FMCWriteFilterCtrl) WithFilter5Mode(x uint8) FMCWriteFilterCtrl {
 	return v&^(0x3<<8) | FMCWriteFilterCtrl(x)&0x3<<8
+}
+
+// SPIAddrRange: Address range of a chip select. Ranges must not overlap. Unit is 8 MB, so the values are address bits 30:23. The upper 4 bits of each value are fixed.
+type SPIAddrRange uint32
+
+// Start returns bits [23:16]: First unit of the range. Fixed for CE0.
+func (v SPIAddrRange) Start() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithStart returns v with another Start.
+func (v SPIAddrRange) WithStart(x uint8) SPIAddrRange {
+	return v&^(0xff<<16) | SPIAddrRange(x)&0xff<<16
+}
+
+// End returns bits [31:24]: First unit past the range. The range is START up to, not including, END. Fixed for CE1.
+func (v SPIAddrRange) End() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithEnd returns v with another End.
+func (v SPIAddrRange) WithEnd(x uint8) SPIAddrRange { return v&^(0xff<<24) | SPIAddrRange(x)&0xff<<24 }
+
+// SPICeCtrl: Chip select swap, address mode and slow timing. To change CE_SWAP, write 0xAEED to bits 31:16 together with it to set it, or 0xEADE to clear it. The bit is not protected by the register locks.
+type SPICeCtrl uint32
+
+// Ce0Addr4b returns bit [0]: CE0: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
+func (v SPICeCtrl) Ce0Addr4b() bool { return v&1 != 0 }
+
+// WithCe0Addr4b returns v with another Ce0Addr4b.
+func (v SPICeCtrl) WithCe0Addr4b(on bool) SPICeCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Ce1Addr4b returns bit [1]: CE1: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
+func (v SPICeCtrl) Ce1Addr4b() bool { return v&(1<<1) != 0 }
+
+// WithCe1Addr4b returns v with another Ce1Addr4b.
+func (v SPICeCtrl) WithCe1Addr4b(on bool) SPICeCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Ce0Div2 returns bit [8]: CE0: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
+func (v SPICeCtrl) Ce0Div2() bool { return v&(1<<8) != 0 }
+
+// WithCe0Div2 returns v with another Ce0Div2.
+func (v SPICeCtrl) WithCe0Div2(on bool) SPICeCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Ce1Div2 returns bit [9]: CE1: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
+func (v SPICeCtrl) Ce1Div2() bool { return v&(1<<9) != 0 }
+
+// WithCe1Div2 returns v with another Ce1Div2.
+func (v SPICeCtrl) WithCe1Div2(on bool) SPICeCtrl {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// CeSwap returns bit [31]: 1 = CE0 and CE1 swap all their registers: CE1 is controlled by the registers of CE0 and the other way round. On SPI1 it also swaps the pass-through chip selects.
+func (v SPICeCtrl) CeSwap() bool { return v&(1<<31) != 0 }
+
+// WithCeSwap returns v with another CeSwap.
+func (v SPICeCtrl) WithCeSwap(on bool) SPICeCtrl {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SPICeNCtrl: Control of a chip select.
+type SPICeNCtrl uint32
+
+// CmdMode returns bits [1:0]: 0 = read with command 0x03, 1 = read with the command in SPI_CMD, 2 = write with the command in SPI_CMD, 3 = user mode. In user mode every access to the window moves 1 to 4 bytes, lowest byte first, and the address only selects the chip select.
+func (v SPICeNCtrl) CmdMode() uint8 { return uint8(v & 0x3) }
+
+// WithCmdMode returns v with another CmdMode.
+func (v SPICeNCtrl) WithCmdMode(x uint8) SPICeNCtrl { return v&^0x3 | SPICeNCtrl(x)&0x3 }
+
+// CeStop returns bit [2]: 1 = release CE# at once. In user mode CE# stays active until this is set.
+func (v SPICeNCtrl) CeStop() bool { return v&(1<<2) != 0 }
+
+// WithCeStop returns v with another CeStop.
+func (v SPICeNCtrl) WithCeStop(on bool) SPICeNCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// DualDataIn returns bit [3]: 1 = take 2 data bits per clock when reading. Only with IO_MODE 0 and a flash that can do it.
+func (v SPICeNCtrl) DualDataIn() bool { return v&(1<<3) != 0 }
+
+// WithDualDataIn returns v with another DualDataIn.
+func (v SPICeNCtrl) WithDualDataIn(on bool) SPICeNCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// BitOrder returns bit [5]: 0 = most significant bit first (used for booting), 1 = least significant bit first.
+func (v SPICeNCtrl) BitOrder() bool { return v&(1<<5) != 0 }
+
+// WithBitOrder returns v with another BitOrder.
+func (v SPICeNCtrl) WithBitOrder(on bool) SPICeNCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// DummyCyclesLo returns bits [7:6]: Low 2 bits of the number of dummy bytes of the read command.
+func (v SPICeNCtrl) DummyCyclesLo() uint8 { return uint8(v >> 6 & 0x3) }
+
+// WithDummyCyclesLo returns v with another DummyCyclesLo.
+func (v SPICeNCtrl) WithDummyCyclesLo(x uint8) SPICeNCtrl { return v&^(0x3<<6) | SPICeNCtrl(x)&0x3<<6 }
+
+// ClkFreqSel returns bits [11:8]: SPI clock divider of HCLK: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2. 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1.
+func (v SPICeNCtrl) ClkFreqSel() uint8 { return uint8(v >> 8 & 0xf) }
+
+// WithClkFreqSel returns v with another ClkFreqSel.
+func (v SPICeNCtrl) WithClkFreqSel(x uint8) SPICeNCtrl { return v&^(0xf<<8) | SPICeNCtrl(x)&0xf<<8 }
+
+// DisableCmdMerge returns bit [12]: 1 = send a command for every access, which is slow. 0 = accesses to consecutive addresses within 256 HCLK cycles share one command.
+func (v SPICeNCtrl) DisableCmdMerge() bool { return v&(1<<12) != 0 }
+
+// WithDisableCmdMerge returns v with another DisableCmdMerge.
+func (v SPICeNCtrl) WithDisableCmdMerge(on bool) SPICeNCtrl {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// ClkDiv4 returns bit [13]: 1 = divide the SPI clock by 4 more when the Div2 mode of this chip select is on, as set in CE_CTRL.
+func (v SPICeNCtrl) ClkDiv4() bool { return v&(1<<13) != 0 }
+
+// WithClkDiv4 returns v with another ClkDiv4.
+func (v SPICeNCtrl) WithClkDiv4(on bool) SPICeNCtrl {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// DummyCyclesHi returns bit [14]: Top bit of the number of dummy bytes of the read command, together with DUMMY_CYCLES_LO: 0 to 7 bytes. The IO mode affects the cycle count.
+func (v SPICeNCtrl) DummyCyclesHi() bool { return v&(1<<14) != 0 }
+
+// WithDummyCyclesHi returns v with another DummyCyclesHi.
+func (v SPICeNCtrl) WithDummyCyclesHi(on bool) SPICeNCtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// DummyCmdOut returns bit [15]: 1 = send the command byte also during the first dummy cycle.
+func (v SPICeNCtrl) DummyCmdOut() bool { return v&(1<<15) != 0 }
+
+// WithDummyCmdOut returns v with another DummyCmdOut.
+func (v SPICeNCtrl) WithDummyCmdOut(on bool) SPICeNCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// SPICmd returns bits [23:16]: Command byte of the read command and of the write command.
+func (v SPICeNCtrl) SPICmd() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithSPICmd returns v with another SPICmd.
+func (v SPICeNCtrl) WithSPICmd(x uint8) SPICeNCtrl { return v&^(0xff<<16) | SPICeNCtrl(x)&0xff<<16 }
+
+// CeInactive returns bits [27:24]: Shortest time that CE# stays high: 16 - n HCLK cycles (0 = 16, 15 = 1). Doubles when the Div2 mode of this chip select is on.
+func (v SPICeNCtrl) CeInactive() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithCeInactive returns v with another CeInactive.
+func (v SPICeNCtrl) WithCeInactive(x uint8) SPICeNCtrl { return v&^(0xf<<24) | SPICeNCtrl(x)&0xf<<24 }
+
+// IOMode returns bits [29:28]: Data lines: 0 = one, 2 = two for the data, 3 = two for the address, dummy bytes and data. Also applies to user mode.
+func (v SPICeNCtrl) IOMode() uint8 { return uint8(v >> 28 & 0x3) }
+
+// WithIOMode returns v with another IOMode.
+func (v SPICeNCtrl) WithIOMode(x uint8) SPICeNCtrl { return v&^(0x3<<28) | SPICeNCtrl(x)&0x3<<28 }
+
+// SPICeType: Default write permission of the chip selects.
+type SPICeType uint32
+
+// Ce0DefaultWrite returns bit [16]: CE0: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
+func (v SPICeType) Ce0DefaultWrite() bool { return v&(1<<16) != 0 }
+
+// WithCe0DefaultWrite returns v with another Ce0DefaultWrite.
+func (v SPICeType) WithCe0DefaultWrite(on bool) SPICeType {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Ce1DefaultWrite returns bit [17]: CE1: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
+func (v SPICeType) Ce1DefaultWrite() bool { return v&(1<<17) != 0 }
+
+// WithCe1DefaultWrite returns v with another Ce1DefaultWrite.
+func (v SPICeType) WithCe1DefaultWrite(on bool) SPICeType {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// SPICmdCtrl: Address and data bytes to leave out.
+type SPICmdCtrl uint32
+
+// DataLaneDis returns bits [3:0]: Bit n leaves out byte n of the data. Useful for byte accesses with 4-byte commands.
+func (v SPICmdCtrl) DataLaneDis() uint8 { return uint8(v & 0xf) }
+
+// WithDataLaneDis returns v with another DataLaneDis.
+func (v SPICmdCtrl) WithDataLaneDis(x uint8) SPICmdCtrl { return v&^0xf | SPICmdCtrl(x)&0xf }
+
+// AddrLaneDis returns bits [7:4]: Bit n leaves out byte n of the address; bit 3 is allowed in 4-byte mode only. Applies to read and write commands, not user mode. With all address and data bytes left out only the command is sent.
+func (v SPICmdCtrl) AddrLaneDis() uint8 { return uint8(v >> 4 & 0xf) }
+
+// WithAddrLaneDis returns v with another AddrLaneDis.
+func (v SPICmdCtrl) WithAddrLaneDis(x uint8) SPICmdCtrl { return v&^(0xf<<4) | SPICmdCtrl(x)&0xf<<4 }
+
+// SPICmdFilterCtrl: Write command filter. When on, writes may only use the commands enabled here, and user mode stops working. Reads are limited to the usual read, status and ID commands: 03, 05, 0B, 0C, 13, 15, 3B, 3C, 5A, 90, 9F, B7, BB, BC, C5, C8 and E9 (hex). A refused command sets CMD_ABORT_STATUS. Use CE_CTRL and CMD_CTRL to select address and data bytes.
+type SPICmdFilterCtrl uint32
+
+// En returns bit [0]: 1 = filter the write commands.
+func (v SPICmdFilterCtrl) En() bool { return v&1 != 0 }
+
+// WithEn returns v with another En.
+func (v SPICmdFilterCtrl) WithEn(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Cmd01 returns bit [1]: 1 = allow command 0x01: write status register.
+func (v SPICmdFilterCtrl) Cmd01() bool { return v&(1<<1) != 0 }
+
+// WithCmd01 returns v with another Cmd01.
+func (v SPICmdFilterCtrl) WithCmd01(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Cmd02 returns bit [2]: 1 = allow command 0x02: page program with a 3 or 4-byte address.
+func (v SPICmdFilterCtrl) Cmd02() bool { return v&(1<<2) != 0 }
+
+// WithCmd02 returns v with another Cmd02.
+func (v SPICmdFilterCtrl) WithCmd02(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Cmd04 returns bit [3]: 1 = allow command 0x04: write disable.
+func (v SPICmdFilterCtrl) Cmd04() bool { return v&(1<<3) != 0 }
+
+// WithCmd04 returns v with another Cmd04.
+func (v SPICmdFilterCtrl) WithCmd04(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Cmd06 returns bit [4]: 1 = allow command 0x06: write enable.
+func (v SPICmdFilterCtrl) Cmd06() bool { return v&(1<<4) != 0 }
+
+// WithCmd06 returns v with another Cmd06.
+func (v SPICmdFilterCtrl) WithCmd06(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Cmd12 returns bit [5]: 1 = allow command 0x12: page program with a 4-byte address.
+func (v SPICmdFilterCtrl) Cmd12() bool { return v&(1<<5) != 0 }
+
+// WithCmd12 returns v with another Cmd12.
+func (v SPICmdFilterCtrl) WithCmd12(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Cmd20 returns bit [6]: 1 = allow command 0x20: sector erase with a 3 or 4-byte address.
+func (v SPICmdFilterCtrl) Cmd20() bool { return v&(1<<6) != 0 }
+
+// WithCmd20 returns v with another Cmd20.
+func (v SPICmdFilterCtrl) WithCmd20(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Cmd21 returns bit [7]: 1 = allow command 0x21: sector erase with a 4-byte address.
+func (v SPICmdFilterCtrl) Cmd21() bool { return v&(1<<7) != 0 }
+
+// WithCmd21 returns v with another Cmd21.
+func (v SPICmdFilterCtrl) WithCmd21(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Cmd50 returns bit [8]: 1 = allow command 0x50: clear flag status register.
+func (v SPICmdFilterCtrl) Cmd50() bool { return v&(1<<8) != 0 }
+
+// WithCmd50 returns v with another Cmd50.
+func (v SPICmdFilterCtrl) WithCmd50(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Cmd52 returns bit [9]: 1 = allow command 0x52: sub-block erase with a 3 or 4-byte address.
+func (v SPICmdFilterCtrl) Cmd52() bool { return v&(1<<9) != 0 }
+
+// WithCmd52 returns v with another Cmd52.
+func (v SPICmdFilterCtrl) WithCmd52(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Cmd5c returns bit [10]: 1 = allow command 0x5C: sub-block erase with a 4-byte address.
+func (v SPICmdFilterCtrl) Cmd5c() bool { return v&(1<<10) != 0 }
+
+// WithCmd5c returns v with another Cmd5c.
+func (v SPICmdFilterCtrl) WithCmd5c(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Cmd60 returns bit [11]: 1 = allow command 0x60: chip erase.
+func (v SPICmdFilterCtrl) Cmd60() bool { return v&(1<<11) != 0 }
+
+// WithCmd60 returns v with another Cmd60.
+func (v SPICmdFilterCtrl) WithCmd60(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// CmdC7 returns bit [12]: 1 = allow command 0xC7: chip erase.
+func (v SPICmdFilterCtrl) CmdC7() bool { return v&(1<<12) != 0 }
+
+// WithCmdC7 returns v with another CmdC7.
+func (v SPICmdFilterCtrl) WithCmdC7(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// CmdD8 returns bit [13]: 1 = allow command 0xD8: block erase with a 3 or 4-byte address.
+func (v SPICmdFilterCtrl) CmdD8() bool { return v&(1<<13) != 0 }
+
+// WithCmdD8 returns v with another CmdD8.
+func (v SPICmdFilterCtrl) WithCmdD8(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// CmdDc returns bit [14]: 1 = allow command 0xDC: block erase with a 4-byte address.
+func (v SPICmdFilterCtrl) CmdDc() bool { return v&(1<<14) != 0 }
+
+// WithCmdDc returns v with another CmdDc.
+func (v SPICmdFilterCtrl) WithCmdDc(on bool) SPICmdFilterCtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SPIIRQCtrl: Interrupts and status.
+type SPIIRQCtrl uint32
+
+// WriteProtectIRQEn returns bit [1]: Interrupt on a refused write.
+func (v SPIIRQCtrl) WriteProtectIRQEn() bool { return v&(1<<1) != 0 }
+
+// WithWriteProtectIRQEn returns v with another WriteProtectIRQEn.
+func (v SPIIRQCtrl) WithWriteProtectIRQEn(on bool) SPIIRQCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// CmdAbortIRQEn returns bit [2]: Interrupt on a refused command.
+func (v SPIIRQCtrl) CmdAbortIRQEn() bool { return v&(1<<2) != 0 }
+
+// WithCmdAbortIRQEn returns v with another CmdAbortIRQEn.
+func (v SPIIRQCtrl) WithCmdAbortIRQEn(on bool) SPIIRQCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WriteProtectStatus returns bit [9] (write 1 to clear): A write to a blocked address was refused.
+func (v SPIIRQCtrl) WriteProtectStatus() bool { return v&(1<<9) != 0 }
+
+// WithWriteProtectStatus returns v with another WriteProtectStatus.
+func (v SPIIRQCtrl) WithWriteProtectStatus(on bool) SPIIRQCtrl {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// CmdAbortStatus returns bit [10] (write 1 to clear): A command was refused: not allowed by the command filter, a write to a blocked address, or user mode while a filter is on.
+func (v SPIIRQCtrl) CmdAbortStatus() bool { return v&(1<<10) != 0 }
+
+// WithCmdAbortStatus returns v with another CmdAbortStatus.
+func (v SPIIRQCtrl) WithCmdAbortStatus(on bool) SPIIRQCtrl {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SPILockCtrl: Registers to lock. Bit n locks one register, a set bit can only be cleared by the named reset.
+type SPILockCtrl uint32
+
+// Lock returns bits [15:0]: Bit 0 CE_TYPE, 1 CE_CTRL, 2 and 3 CE_N_CTRL of CE0 and CE1, 5 and 6 CE_N_ADDR_RANGE of CE0 and CE1, 9 CMD_FILTER_CTRL, 10 WRITE_FILTER_CTRL, 11 to 15 WRITE_ADDR_FILTER 0 to 4.
+func (v SPILockCtrl) Lock() uint16 { return uint16(v & 0xffff) }
+
+// WithLock returns v with another Lock.
+func (v SPILockCtrl) WithLock(x uint16) SPILockCtrl { return v&^0xffff | SPILockCtrl(x)&0xffff }
+
+// SPIReadTiming: Read delay for each fast SPI clock, shared by both chip selects. Each nibble: bits 2:0 delay the input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3 adds 4 ns.
+type SPIReadTiming uint32
+
+// HclkDiv1 returns bits [3:0]: Read delay for SPI clock = HCLK.
+func (v SPIReadTiming) HclkDiv1() uint8 { return uint8(v & 0xf) }
+
+// WithHclkDiv1 returns v with another HclkDiv1.
+func (v SPIReadTiming) WithHclkDiv1(x uint8) SPIReadTiming { return v&^0xf | SPIReadTiming(x)&0xf }
+
+// HclkDiv2 returns bits [7:4]: Read delay for SPI clock = HCLK / 2.
+func (v SPIReadTiming) HclkDiv2() uint8 { return uint8(v >> 4 & 0xf) }
+
+// WithHclkDiv2 returns v with another HclkDiv2.
+func (v SPIReadTiming) WithHclkDiv2(x uint8) SPIReadTiming {
+	return v&^(0xf<<4) | SPIReadTiming(x)&0xf<<4
+}
+
+// HclkDiv3 returns bits [11:8]: Read delay for SPI clock = HCLK / 3.
+func (v SPIReadTiming) HclkDiv3() uint8 { return uint8(v >> 8 & 0xf) }
+
+// WithHclkDiv3 returns v with another HclkDiv3.
+func (v SPIReadTiming) WithHclkDiv3(x uint8) SPIReadTiming {
+	return v&^(0xf<<8) | SPIReadTiming(x)&0xf<<8
+}
+
+// HclkDiv4 returns bits [15:12]: Read delay for SPI clock = HCLK / 4.
+func (v SPIReadTiming) HclkDiv4() uint8 { return uint8(v >> 12 & 0xf) }
+
+// WithHclkDiv4 returns v with another HclkDiv4.
+func (v SPIReadTiming) WithHclkDiv4(x uint8) SPIReadTiming {
+	return v&^(0xf<<12) | SPIReadTiming(x)&0xf<<12
+}
+
+// HclkDiv5 returns bits [19:16]: Read delay for SPI clock = HCLK / 5.
+func (v SPIReadTiming) HclkDiv5() uint8 { return uint8(v >> 16 & 0xf) }
+
+// WithHclkDiv5 returns v with another HclkDiv5.
+func (v SPIReadTiming) WithHclkDiv5(x uint8) SPIReadTiming {
+	return v&^(0xf<<16) | SPIReadTiming(x)&0xf<<16
+}
+
+// SPIWriteAddrFilter: Address range of a write address filter. Bits 27:12 of the address, so the unit is 4 KB, both ends included.
+type SPIWriteAddrFilter uint32
+
+// Lower returns bits [15:0]: Lower limit of the range.
+func (v SPIWriteAddrFilter) Lower() uint16 { return uint16(v & 0xffff) }
+
+// WithLower returns v with another Lower.
+func (v SPIWriteAddrFilter) WithLower(x uint16) SPIWriteAddrFilter {
+	return v&^0xffff | SPIWriteAddrFilter(x)&0xffff
+}
+
+// Upper returns bits [31:16]: Upper limit of the range.
+func (v SPIWriteAddrFilter) Upper() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithUpper returns v with another Upper.
+func (v SPIWriteAddrFilter) WithUpper(x uint16) SPIWriteAddrFilter {
+	return v&^(0xffff<<16) | SPIWriteAddrFilter(x)&0xffff<<16
+}
+
+// SPIWriteFilterCtrl: Modes of the write address filters. The filters work with the default write bit of each chip select: if writing is off by default, a filter can allow it in its range; if it is on, a filter can block it. Filters apply to write commands with an address of 3 or 4 bytes, and turn user mode off.
+type SPIWriteFilterCtrl uint32
+
+// Filter1Mode returns bits [1:0]: Filter 1: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+func (v SPIWriteFilterCtrl) Filter1Mode() uint8 { return uint8(v & 0x3) }
+
+// WithFilter1Mode returns v with another Filter1Mode.
+func (v SPIWriteFilterCtrl) WithFilter1Mode(x uint8) SPIWriteFilterCtrl {
+	return v&^0x3 | SPIWriteFilterCtrl(x)&0x3
+}
+
+// Filter2Mode returns bits [3:2]: Filter 2: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+func (v SPIWriteFilterCtrl) Filter2Mode() uint8 { return uint8(v >> 2 & 0x3) }
+
+// WithFilter2Mode returns v with another Filter2Mode.
+func (v SPIWriteFilterCtrl) WithFilter2Mode(x uint8) SPIWriteFilterCtrl {
+	return v&^(0x3<<2) | SPIWriteFilterCtrl(x)&0x3<<2
+}
+
+// Filter3Mode returns bits [5:4]: Filter 3: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+func (v SPIWriteFilterCtrl) Filter3Mode() uint8 { return uint8(v >> 4 & 0x3) }
+
+// WithFilter3Mode returns v with another Filter3Mode.
+func (v SPIWriteFilterCtrl) WithFilter3Mode(x uint8) SPIWriteFilterCtrl {
+	return v&^(0x3<<4) | SPIWriteFilterCtrl(x)&0x3<<4
+}
+
+// Filter4Mode returns bits [7:6]: Filter 4: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+func (v SPIWriteFilterCtrl) Filter4Mode() uint8 { return uint8(v >> 6 & 0x3) }
+
+// WithFilter4Mode returns v with another Filter4Mode.
+func (v SPIWriteFilterCtrl) WithFilter4Mode(x uint8) SPIWriteFilterCtrl {
+	return v&^(0x3<<6) | SPIWriteFilterCtrl(x)&0x3<<6
+}
+
+// Filter5Mode returns bits [9:8]: Filter 5: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+func (v SPIWriteFilterCtrl) Filter5Mode() uint8 { return uint8(v >> 8 & 0x3) }
+
+// WithFilter5Mode returns v with another Filter5Mode.
+func (v SPIWriteFilterCtrl) WithFilter5Mode(x uint8) SPIWriteFilterCtrl {
+	return v&^(0x3<<8) | SPIWriteFilterCtrl(x)&0x3<<8
 }

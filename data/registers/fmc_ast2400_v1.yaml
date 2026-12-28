@@ -1,474 +1,984 @@
-# AST2400 Firmware SPI Memory Controller (FMC) registers.
-#
-# Base address: 0x1E62_0000 (ARM main-core view).
-# Flash decode window: 0x2000_0000-0x2FFF_FFFF (CE0 is also mapped at
-# 0x0000_0000 for booting).  Five chip-enables, each SPI, parallel NOR or
-# NAND; only the SPI layout of CEx_CTRL is modelled, and the NOR/NAND
-# registers (FMC50, FMC58-FMC7C) are left out.
-#
-# Compared to the AST2500 (fmc_ast2500_v1): five CEs instead of three, a
-# legacy static memory controller decode at 0x1600_0000 that FMC00[31]
-# disables, no command control register (FMC0C) and no software strap
-# status, write filter or register lock registers (FMC9C-FMCC0).  The CE
-# control, segment, DMA and read timing compensation registers share the
-# AST2500 layout; the DMA engine moves flash to DRAM at
-# 0x4000_0000-0x5FFF_FFFF.
+# AST2400 static memory controller (FMC) at 0x1E620000, with NOR, NAND and SPI flash on 5 chip selects, its older register set (SMC) at 0x16000000, and the host SPI controller (SPI) at 0x1E630000.
+# Flash windows: 0x20000000 to 0x2FFFFFFF for CE0 to CE4. CE0 also appears at address 0, where the CPU boots, and in the older windows 0x10000000 (NOR), 0x12000000 (NAND) and 0x14000000 (SPI) for the boot flash type.
+# Only the SPI flash layout of the control registers CE_N_CTRL and CE0_CTRL is described. For NOR and NAND flash the same registers hold timing values of their own, and CE_CTRL then selects 16-bit NOR data instead of 4-byte addresses.
+# In the second boot mode accesses to CE0 go to CE1.
 
 block/FMC:
   description: >
-    AST2400 Firmware SPI Memory Controller (FMC).
-    Base: 0x1E62_0000.  Five chip-enables (CE0 = boot flash).
-    Flash memory mapped at 0x2000_0000-0x2FFF_FFFF.
+    Static memory controller: NOR, NAND and SPI flash on 5 chip selects, with
+    DMA and NAND ECC.
   items:
     - name: CE_TYPE
       description: >
-        CE Type Setting Register (FMC00). Init = 0; the CE0/CE1 types are
-        loaded from the boot strap.  Flash type and write enable per CE.
-      byte_offset: 0x00
+        Flash type and default write permission of the chip selects. Reset 0.
+      byte_offset: 0x0
       fieldset: FMC_CE_TYPE
 
     - name: CE_CTRL
       description: >
-        CE Control Register (FMC04). Init = 0; the CE0/CE1 bits are loaded
-        from the straps.  Per-CE timing Div2 mode and SPI address mode.
-      byte_offset: 0x04
+        Address mode and slow timing of the chip selects. CE0 and CE1 start
+        with values from the straps. Reset 0.
+      byte_offset: 0x4
       fieldset: FMC_CE_CTRL
 
     - name: IRQ_CTRL
       description: >
-        Interrupt Control and Status Register (FMC08). Init = 0.
-        The status bits are cleared by writing 1, so a modify() also
-        acknowledges what is pending.
-      byte_offset: 0x08
+        Interrupts and status. Reset 0.
+      byte_offset: 0x8
       fieldset: FMC_IRQ_CTRL
 
     - name: CE_N_CTRL
       description: >
-        CE0-CE4 Control Registers (FMC10-FMC20). Init = 0.
-        SPI flash interface layout.
-      byte_offset: 0x10
-      fieldset: FMC_CE_N_CTRL
+        Control of a chip select. Same layout as CE0_CTRL of the older
+        register set. Reset 0.
       array:
         len: 5
-        stride: 4
+        stride: 0x4
+      byte_offset: 0x10
+      fieldset: FMC_CE_N_CTRL
 
     - name: CE_N_ADDR_RANGE
       description: >
-        CE0-CE4 Segment Address Registers (FMC30-FMC40).
-        Init = 0x4840_0000 / 0x4C48_0000 / 0x504C_0000 / 0x5450_0000 /
-        0x5854_0000.
-      byte_offset: 0x30
-      fieldset: FMC_ADDR_RANGE
+        Address range of a chip select. After reset CE0 has 0x20000000 to
+        0x23FFFFFF (0x48400000), CE1 0x24000000 to 0x25FFFFFF (0x4C480000),
+        CE2 0x26000000 to 0x27FFFFFF (0x504C0000), CE3 0x28000000 to
+        0x29FFFFFF (0x54500000), CE4 0x2A000000 to 0x2BFFFFFF (0x58540000).
       array:
         len: 5
-        stride: 4
+        stride: 0x4
+      byte_offset: 0x30
+      fieldset: FMC_ADDR_RANGE
+
+    - name: MISC_CTRL
+      description: >
+        Timers, NOR handshake and NAND pins. Same register as MISC_CTRL of the
+        older register set. Reset 0.
+      byte_offset: 0x50
+      fieldset: FMC_MISC_CTRL
 
     - name: DUMMY_CYCLE_DATA
       description: >
-        Misc. Control Register #2 (FMC54). Init = 0.
-        Data output at the head of dummy cycles, shared by all CEs.
+        Data during the dummy cycles. Reset 0.
       byte_offset: 0x54
       fieldset: FMC_DUMMY_DATA
 
+    - name: NAND_USER2
+      description: >
+        Pins in NAND user mode 2. Reset 0.
+      byte_offset: 0x58
+      fieldset: FMC_NAND_USER2
+
+    - name: NAND_ECC_CTRL
+      description: >
+        NAND ECC generation. Reset 0.
+      byte_offset: 0x5c
+      fieldset: FMC_NAND_ECC_CTRL
+
+    - name: NAND_ECC_GOLDEN
+      description: >
+        ECC values read from the flash, to check against the generated ones.
+        The three words form one 96-bit value, word 0 holds bits 31:0. Per
+        block, an ECC value has an even half (bits of even position, in the
+        low part) and an odd half. A 512-byte block has 24 bits and takes bits
+        23:0. 256-byte blocks have 22 bits each, block 1 in bits 21:0 and
+        block 2 in bits 43:22. 128-byte blocks have 20 bits each, blocks 1 to
+        4 in bits 19:0, 39:20, 59:40 and 79:60. Unused bits must be 0.
+        Undefined after reset.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x60
+      fieldset: FMC_VALUE32
+
+    - name: NAND_ECC_GEN
+      description: >
+        ECC values generated from the data. Same layout as NAND_ECC_GOLDEN.
+        Software may also write them. NAND_ECC_RESULT compares them with
+        NAND_ECC_GOLDEN. Undefined after reset.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x6c
+      fieldset: FMC_VALUE32
+
+    - name: NAND_ECC_RESULT
+      description: >
+        ECC check result. Register 0 covers data blocks 1 (low half) and 2
+        (high half), register 1 covers blocks 3 and 4. Undefined after reset.
+      array:
+        len: 2
+        stride: 0x4
+      byte_offset: 0x78
+      access: Read
+      fieldset: FMC_NAND_ECC_RESULT
+
     - name: DMA_CTRL
       description: >
-        DMA Control/Status Register (FMC80). Init = 0.
-        Enable sequence: set FMC84, FMC88, FMC8C, then FMC80[1:0].
+        DMA control. Reset 0.
       byte_offset: 0x80
       fieldset: FMC_DMA_CTRL
 
     - name: DMA_FLASH_ADDR
       description: >
-        DMA Flash Side Address (FMC84). 4-byte aligned, valid range
-        0x2000_0000-0x2FFF_FFFF.  Reads return the current address.
+        Flash address of the DMA, a multiple of 4 inside 0x20000000 to
+        0x2FFFFFFF. Reads back the current address. A transfer must not cross
+        the end of a chip select range. Undefined after reset.
       byte_offset: 0x84
       fieldset: FMC_VALUE32
 
     - name: DMA_DRAM_ADDR
       description: >
-        DMA DRAM Side Address (FMC88). 4-byte aligned, valid range
-        0x4000_0000-0x5FFF_FFFF.  Reads return the current address.
+        Memory address of the DMA, a multiple of 4 inside 0x40000000 to
+        0x5FFFFFFF. Reads back the current address. Undefined after reset.
       byte_offset: 0x88
       fieldset: FMC_VALUE32
 
     - name: DMA_LEN
       description: >
-        DMA Length Register (FMC8C). Bits [24:2]: 0 = 4 bytes,
-        0x7F_FFFF = 32 MB.  Counts down to 0 while the DMA runs.
-      byte_offset: 0x8C
+        Length of the DMA. Undefined after reset.
+      byte_offset: 0x8c
       fieldset: FMC_DMA_LEN
 
     - name: DMA_CHECKSUM
       description: >
-        CheckSum Calculation Result (FMC90). Read-only.
-        32-bit accumulated flash read checksum; reset when DMA is disabled.
+        Sum of the 32-bit words read by the DMA. Cleared by switching the DMA
+        off. Reset 0.
       byte_offset: 0x90
       access: Read
       fieldset: FMC_VALUE32
 
     - name: READ_TIMING
       description: >
-        SPI Flash Read Timing Compensation (FMC94). Init = 0.
-        Applies to all CEs.  Missing from the register summary but used by
-        the DMA calibration mode (FMC80[11:8]), with the AST2500 layout.
+        Read delay for each fast SPI clock, shared by all chip selects. Each
+        nibble: bits 2:0 delay the input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit
+        3 adds 4 ns. Reset 0.
       byte_offset: 0x94
       fieldset: FMC_READ_TIMING
 
-# ── Fieldsets ──────────────────────────────────────────────────────────────────
-
-fieldset/FMC_DMA_LEN:
-  description: DMA Length Register (FMC8C).  Bits [1:0], [31:25] reserved.
-  fields:
-    - name: LEN
+block/SMC:
+  description: >
+    Older register set of the static memory controller at 0x16000000, for old
+    boot code. Works for the boot flash only, on CE0, and can be switched off
+    in FMC.CE_TYPE.
+  items:
+    - name: CE_SEGMENT
       description: >
-        FMC8C[24:2]: DMA length in 4-byte words, minus one. 0 = 4 bytes;
-        0x7F_FFFF = 32 MB.
-      bit_offset: 2
-      bit_size: 23
+        Flash type codes and write permission of CE0. Reset 0x00000240.
+      byte_offset: 0x0
+      fieldset: SMC_CE_SEGMENT
+
+    - name: CE0_CTRL
+      description: >
+        Control of CE0. All three addresses are the same register. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x4
+      fieldset: FMC_CE_N_CTRL
+
+    - name: MISC_CTRL
+      description: >
+        Timers and pin handling of NOR and NAND flash. Same register as
+        FMC.MISC_CTRL. Reset 0.
+      byte_offset: 0x10
+      fieldset: FMC_MISC_CTRL
+
+block/SPI:
+  description: >
+    Host SPI flash controller at 0x1E630000 for one SPI flash.
+  items:
+    - name: CONFIG
+      description: >
+        Write permission and CE# timing. Reset 0.
+      byte_offset: 0x0
+      fieldset: SPI_CONFIG
+
+    - name: CTRL
+      description: >
+        Control of the flash interface. Reset 0.
+      byte_offset: 0x4
+      fieldset: SPI_CTRL
+
+    - name: DUMMY_CYCLE_DATA
+      description: >
+        Data during the dummy cycles. Undefined after reset.
+      byte_offset: 0x10
+      fieldset: FMC_DUMMY_DATA
+
+    - name: READ_TIMING
+      description: >
+        Read delay for each fast SPI clock. Each nibble: bits 2:0 delay the
+        input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3 adds 4 ns. Reset 0.
+      byte_offset: 0x14
+      fieldset: SPI_READ_TIMING
 
 fieldset/FMC_VALUE32:
-  description: Plain 32-bit value.
+  description: A plain 32-bit value.
   fields:
     - name: VALUE
-      description: 32-bit register value.
+      description: The register value.
       bit_offset: 0
       bit_size: 32
 
-fieldset/FMC_CE_TYPE:
-  description: CE Type Setting Register (FMC00).  Bits [30:21], [15:10] reserved.
+fieldset/FMC_ADDR_RANGE:
+  description: >
+    Address range of a chip select. Ranges must not overlap. Unit is 8 MB, so
+    the values are address bits 29:23.
   fields:
-    - name: CE0_FLASH_TYPE
-      description: "FMC00[1:0]: CE0 flash type. 00 = NOR; 01 = NAND; 10 = SPI."
-      bit_offset: 0
-      bit_size: 2
-    - name: CE1_FLASH_TYPE
-      description: "FMC00[3:2]: CE1 flash type. 00 = NOR; 01 = NAND; 10 = SPI."
-      bit_offset: 2
-      bit_size: 2
-    - name: CE2_FLASH_TYPE
-      description: "FMC00[5:4]: CE2 flash type. 00 = NOR; 01 = NAND; 10 = SPI."
-      bit_offset: 4
-      bit_size: 2
-    - name: CE3_FLASH_TYPE
-      description: "FMC00[7:6]: CE3 flash type. 00 = NOR; 01 = NAND; 10 = SPI."
-      bit_offset: 6
-      bit_size: 2
-    - name: CE4_FLASH_TYPE
-      description: "FMC00[9:8]: CE4 flash type. 00 = NOR; 01 = NAND; 10 = SPI."
-      bit_offset: 8
-      bit_size: 2
-    - name: CE0_DEFAULT_WRITE
+    - name: START
       description: >
-        FMC00[16]: Enable CE0 segment write.
-        0 = read-only segment; 1 = readable and writable.
+        Bits [22:16]: First unit of the range. Fixed for CE0.
       bit_offset: 16
-      bit_size: 1
-    - name: CE1_DEFAULT_WRITE
+      bit_size: 7
+    - name: END
       description: >
-        FMC00[17]: Enable CE1 segment write.
-        0 = read-only segment; 1 = readable and writable.
-      bit_offset: 17
-      bit_size: 1
-    - name: CE2_DEFAULT_WRITE
-      description: >
-        FMC00[18]: Enable CE2 segment write.
-        0 = read-only segment; 1 = readable and writable.
-      bit_offset: 18
-      bit_size: 1
-    - name: CE3_DEFAULT_WRITE
-      description: >
-        FMC00[19]: Enable CE3 segment write.
-        0 = read-only segment; 1 = readable and writable.
-      bit_offset: 19
-      bit_size: 1
-    - name: CE4_DEFAULT_WRITE
-      description: >
-        FMC00[20]: Enable CE4 segment write.
-        0 = read-only segment; 1 = readable and writable.
-      bit_offset: 20
-      bit_size: 1
-    - name: LEGACY_DIS
-      description: >
-        FMC00[31]: Disable the legacy register decoding at 0x1600_0000.
-      bit_offset: 31
-      bit_size: 1
+        Bits [30:24]: First unit past the range. The range is START up to, not
+        including, END.
+      bit_offset: 24
+      bit_size: 7
 
-fieldset/FMC_CE_CTRL:
-  description: CE Control Register (FMC04).  Bits [7:5], [31:13] reserved.
+fieldset/FMC_DUMMY_DATA:
+  description: >
+    Data during the dummy cycles.
   fields:
-    - name: CE0_ADDR_4B
+    - name: DATA
       description: >
-        FMC04[0]: CE0 extended control; for SPI the address mode.
-        0 = 3 bytes (<= 16 MB); 1 = 4 bytes.
+        Bits [7:0]: Byte that is sent at the start of the dummy cycles, the
+        same for all chip selects.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/FMC_MISC_CTRL:
+  description: >
+    Timers and pin handling of NOR and NAND flash.
+  fields:
+    - name: RB_EN
+      description: >
+        Bit [0]: 1 = the R/B# pin is in use. In boot mode the read wait is
+        ended by this pin or by the timer, whichever comes first.
       bit_offset: 0
       bit_size: 1
-    - name: CE1_ADDR_4B
-      description: >
-        FMC04[1]: CE1 extended control; for SPI the address mode.
-        0 = 3 bytes (<= 16 MB); 1 = 4 bytes.
-      bit_offset: 1
-      bit_size: 1
-    - name: CE2_ADDR_4B
-      description: >
-        FMC04[2]: CE2 extended control; for SPI the address mode.
-        0 = 3 bytes (<= 16 MB); 1 = 4 bytes.
-      bit_offset: 2
-      bit_size: 1
-    - name: CE3_ADDR_4B
-      description: >
-        FMC04[3]: CE3 extended control; for SPI the address mode.
-        0 = 3 bytes (<= 16 MB); 1 = 4 bytes.
-      bit_offset: 3
-      bit_size: 1
-    - name: CE4_ADDR_4B
-      description: >
-        FMC04[4]: CE4 extended control; for SPI the address mode.
-        0 = 3 bytes (<= 16 MB); 1 = 4 bytes.
-      bit_offset: 4
-      bit_size: 1
-    - name: CE0_DIV2
-      description: >
-        FMC04[8]: Enable CE0 flash timing Div2 mode (half speed).
-        For SPI it doubles the CE# inactive width; with CEx_CTRL[13] it
-        divides the SPI clock by 4.
-      bit_offset: 8
-      bit_size: 1
-    - name: CE1_DIV2
-      description: >
-        FMC04[9]: Enable CE1 flash timing Div2 mode (half speed).
-        For SPI it doubles the CE# inactive width; with CEx_CTRL[13] it
-        divides the SPI clock by 4.
-      bit_offset: 9
-      bit_size: 1
-    - name: CE2_DIV2
-      description: >
-        FMC04[10]: Enable CE2 flash timing Div2 mode (half speed).
-        For SPI it doubles the CE# inactive width; with CEx_CTRL[13] it
-        divides the SPI clock by 4.
-      bit_offset: 10
-      bit_size: 1
-    - name: CE3_DIV2
-      description: >
-        FMC04[11]: Enable CE3 flash timing Div2 mode (half speed).
-        For SPI it doubles the CE# inactive width; with CEx_CTRL[13] it
-        divides the SPI clock by 4.
-      bit_offset: 11
-      bit_size: 1
-    - name: CE4_DIV2
-      description: >
-        FMC04[12]: Enable CE4 flash timing Div2 mode (half speed).
-        For SPI it doubles the CE# inactive width; with CEx_CTRL[13] it
-        divides the SPI clock by 4.
-      bit_offset: 12
-      bit_size: 1
-
-fieldset/FMC_IRQ_CTRL:
-  description: Interrupt Control and Status Register (FMC08).
-  fields:
     - name: RB_IRQ_EN
-      description: "FMC08[0]: NAND R/B# rising edge interrupt enable."
-      bit_offset: 0
-      bit_size: 1
-    - name: NAND_TIMER_IRQ_EN
-      description: "FMC08[1]: NAND timer interrupt enable."
+      description: >
+        Bit [1]: Interrupt on a rising edge of the R/B# pin.
       bit_offset: 1
-      bit_size: 1
-    - name: NOR_ACK_TIMEOUT_IRQ_EN
-      description: "FMC08[2]: NOR ACK# control timeout interrupt enable."
-      bit_offset: 2
-      bit_size: 1
-    - name: DMA_IRQ_EN
-      description: "FMC08[3]: DMA interrupt enable."
-      bit_offset: 3
       bit_size: 1
     - name: RB_STATUS
-      description: "FMC08[8]: NAND R/B# rising edge detected (write 1 to clear)."
+      description: >
+        Bit [2] (write 1 to clear): A rising edge was seen on the R/B# pin.
+        Always 0 when the pin is not in use.
+      bit_offset: 2
+      bit_size: 1
+    - name: RB_INPUT
+      description: >
+        Bit [3] (read-only): Level of the R/B# pin: 0 = busy, 1 = ready.
+      bit_offset: 3
+      bit_size: 1
+    - name: WP_EN
+      description: >
+        Bit [4]: 1 = the WP# pin is driven. It needs an external pull-down.
+      bit_offset: 4
+      bit_size: 1
+    - name: WP_VALUE
+      description: >
+        Bit [5]: Level of the WP# pin, when the pin is in use: 0 = write off,
+        1 = write on.
+      bit_offset: 5
+      bit_size: 1
+    - name: NAND_TIMER_VALUE
+      description: >
+        Bits [18:8]: Time in units of 4 us. 0 = off.
       bit_offset: 8
+      bit_size: 11
+    - name: NAND_TIMER_EN
+      description: >
+        Bit [19]: 1 = timer runs, 0 = stopped and cleared. Only in user mode.
+        Start it in separate steps: set the value and clear the status, then
+        enable timer and interrupt, wait for the interrupt, disable the timer,
+        clear the status.
+      bit_offset: 19
+      bit_size: 1
+    - name: NAND_TIMER_IRQ_EN
+      description: >
+        Bit [20]: Interrupt when the NAND timer runs out.
+      bit_offset: 20
       bit_size: 1
     - name: NAND_TIMER_STATUS
-      description: "FMC08[9]: NAND timer timeout (write 1 to clear)."
-      bit_offset: 9
+      description: >
+        Bit [21] (write 1 to clear): The NAND timer ran out.
+      bit_offset: 21
+      bit_size: 1
+    - name: NOR_ACK_TIMEOUT_IRQ_EN
+      description: >
+        Bit [22]: Interrupt when the ACK# wait times out.
+      bit_offset: 22
       bit_size: 1
     - name: NOR_ACK_TIMEOUT_STATUS
-      description: "FMC08[10]: NOR ACK# control timeout (write 1 to clear)."
-      bit_offset: 10
-      bit_size: 1
-    - name: DMA_STATUS
       description: >
-        FMC08[11] (read-only): DMA status. 1 = DMA finished; cleared by
-        disabling DMA.
-      bit_offset: 11
+        Bit [23] (write 1 to clear): The ACK# wait of a NOR cycle timed out.
+      bit_offset: 23
       bit_size: 1
+    - name: NOR_TIMER
+      description: >
+        Bits [31:24]: Timer value of the NOR handshake modes, in the unit
+        chosen in the NOR control register.
+      bit_offset: 24
+      bit_size: 8
 
 fieldset/FMC_CE_N_CTRL:
   description: >
-    CEx Control Register (FMC10-FMC20), SPI flash interface.
-    Bit 31 reserved (keep 0).  NOR and
-    NAND chip selects use other layouts, not modelled here.
+    Control of a chip select, SPI flash layout.
   fields:
     - name: CMD_MODE
       description: >
-        FMC10[1:0]: Command mode. 00 = normal read (03h); 01 = read command;
-        10 = write command; 11 = user mode.
+        Bits [1:0]: 0 = read with command 0x03, 1 = fast read with the command
+        in SPI_CMD, 2 = write with the command in SPI_CMD, 3 = user mode. In
+        user mode every access to the window moves 1 to 4 bytes, lowest byte
+        first, and the address only selects the chip select.
       bit_offset: 0
       bit_size: 2
     - name: CE_STOP
       description: >
-        FMC10[2]: CE# stop active control. 1 = deassert CE# (ends a user
-        mode command).
+        Bit [2]: 1 = release CE# at once. In user mode CE# stays active until
+        this is set.
       bit_offset: 2
       bit_size: 1
     - name: DUAL_DATA_IN
       description: >
-        FMC10[3]: Enable dual data input mode. Valid only when IO_MODE = 0.
+        Bit [3]: 1 = take 2 data bits per clock when reading. Only with
+        IO_MODE 0 and a flash that can do it.
       bit_offset: 3
       bit_size: 1
     - name: CLOCK_MODE_3
-      description: "FMC10[4]: SPI clock mode. 0 = mode 0; 1 = mode 3."
+      description: >
+        Bit [4]: SPI clock idle level: 0 = low (mode 0), 1 = high (mode 3).
       bit_offset: 4
       bit_size: 1
     - name: BIT_ORDER
-      description: "FMC10[5]: 0 = MSB first (default); 1 = LSB first."
+      description: >
+        Bit [5]: 0 = most significant bit first (used for booting), 1 = least
+        significant bit first.
       bit_offset: 5
       bit_size: 1
     - name: DUMMY_CYCLES_LO
       description: >
-        FMC10[7:6]: Dummy bytes before data for fast read, low bits
-        ({bit14, bits[7:6]} = 0-7 bytes).
+        Bits [7:6]: Low 2 bits of the number of dummy bytes of the fast read
+        command.
       bit_offset: 6
       bit_size: 2
     - name: CLK_FREQ_SEL
       description: >
-        FMC10[11:8]: SPI clock frequency selection.
-        0000 = HCLK/16 ... 0111 = HCLK/2; 1000 = HCLK/15 ... 1110 = HCLK/3;
-        1111 = HCLK.
+        Bits [11:8]: SPI clock divider of HCLK: 0 to 7 = 16, 14, 12, 10, 8, 6,
+        4, 2. 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1.
       bit_offset: 8
       bit_size: 4
     - name: DISABLE_CMD_MERGE
-      description: "FMC10[12]: Disable SPI flash read/write command merge."
+      description: >
+        Bit [12]: 1 = send a command for every access, which is slow. 0 =
+        accesses to consecutive addresses within 256 clocks share one command.
       bit_offset: 12
       bit_size: 1
     - name: CLK_DIV4
       description: >
-        FMC10[13]: SPI clock divide-by-4 mode enable (with FMC04[12:8]).
+        Bit [13]: 1 = divide the SPI clock by 4 more when the Div2 mode of
+        this chip select is on, as set in CE_CTRL.
       bit_offset: 13
       bit_size: 1
     - name: DUMMY_CYCLES_HI
-      description: "FMC10[14]: Dummy bytes before data for fast read, high bit."
+      description: >
+        Bit [14]: Top bit of the number of dummy bytes of the fast read
+        command, together with DUMMY_CYCLES_LO: 0 to 7 bytes. The IO mode
+        affects the cycle count.
       bit_offset: 14
       bit_size: 1
     - name: DUMMY_CMD_OUT
       description: >
-        FMC10[15]: Dummy cycle command output. 1 = first dummy cycle has
-        command output.
+        Bit [15]: 1 = send the command byte also during the first dummy cycle.
       bit_offset: 15
       bit_size: 1
     - name: SPI_CMD
       description: >
-        FMC10[23:16]: Command data for read/write command modes.
+        Bits [23:16]: Command byte of the fast read command and of the write
+        command.
       bit_offset: 16
       bit_size: 8
     - name: CE_INACTIVE
       description: >
-        FMC10[27:24]: CE# inactive pulse width. 0000 = 16T, 0001 = 15T ...
-        1111 = 1T (1T = 1 HCLK); doubled by FMC04 Div2.
+        Bits [27:24]: Shortest time that CE# stays high: 16 - n HCLK cycles (0
+        = 16, 15 = 1). Doubles when the Div2 mode of this chip select is on.
       bit_offset: 24
       bit_size: 4
     - name: IO_MODE
       description: >
-        FMC10[30:28]: IO mode. 000 = single bit (or bit 3); 010 = dual,
-        data only; 011 = dual, including address and dummy; 100 = quad,
-        data only; 101 = quad, including address and dummy.
+        Bits [30:28]: Data lines: 0 = one, 2 = two for the data, 3 = two for
+        the address, dummy bytes and data, 4 = four for the data, 5 = four for
+        the address, dummy bytes and data. Also applies to user mode.
       bit_offset: 28
       bit_size: 3
 
-fieldset/FMC_ADDR_RANGE:
+fieldset/FMC_CE_TYPE:
   description: >
-    CEx Address Decoding Range Register (FMC30-FMC40).
-    Start and end are address bits A[30:23] (8 MB units); in each byte
-    bits [7:6] hold A[30:29] and bits [5:0] hold A[28:23].
-    Valid segment: start <= address < end, within 0x2000_0000-0x2FFF_FFFF.
-    Segments must not overlap.
+    Flash type and default write permission of the chip selects.
   fields:
-    - name: START
+    - name: CE0_FLASH_TYPE
       description: >
-        FMC30[23:16]: Start address A[30:23] (address = START << 23).
-      bit_offset: 16
-      bit_size: 8
-    - name: END
-      description: >
-        FMC30[31:24]: End address A[30:23] (address = END << 23,
-        exclusive).
-      bit_offset: 24
-      bit_size: 8
-
-fieldset/FMC_DUMMY_DATA:
-  description: SPI Dummy Cycle Data Register (FMC54).
-  fields:
-    - name: DATA
-      description: "FMC54[7:0]: SPI dummy cycle output data."
+        Bits [1:0]: CE0 flash: 0 = NOR, 1 = NAND, 2 = SPI. Taken from the boot
+        straps at reset.
       bit_offset: 0
-      bit_size: 8
+      bit_size: 2
+    - name: CE1_FLASH_TYPE
+      description: >
+        Bits [3:2]: CE1 flash: 0 = NOR, 1 = NAND, 2 = SPI. Taken from the boot
+        straps at reset.
+      bit_offset: 2
+      bit_size: 2
+    - name: CE2_FLASH_TYPE
+      description: >
+        Bits [5:4]: CE2 flash: 0 = NOR, 1 = NAND, 2 = SPI.
+      bit_offset: 4
+      bit_size: 2
+    - name: CE3_FLASH_TYPE
+      description: >
+        Bits [7:6]: CE3 flash: 0 = NOR, 1 = NAND, 2 = SPI.
+      bit_offset: 6
+      bit_size: 2
+    - name: CE4_FLASH_TYPE
+      description: >
+        Bits [9:8]: CE4 flash: 0 = NOR, 1 = NAND, 2 = SPI.
+      bit_offset: 8
+      bit_size: 2
+    - name: CE0_DEFAULT_WRITE
+      description: >
+        Bit [16]: CE0: 0 = the range is read only, 1 = it can be written.
+      bit_offset: 16
+      bit_size: 1
+    - name: CE1_DEFAULT_WRITE
+      description: >
+        Bit [17]: CE1: 0 = the range is read only, 1 = it can be written.
+      bit_offset: 17
+      bit_size: 1
+    - name: CE2_DEFAULT_WRITE
+      description: >
+        Bit [18]: CE2: 0 = the range is read only, 1 = it can be written.
+      bit_offset: 18
+      bit_size: 1
+    - name: CE3_DEFAULT_WRITE
+      description: >
+        Bit [19]: CE3: 0 = the range is read only, 1 = it can be written.
+      bit_offset: 19
+      bit_size: 1
+    - name: CE4_DEFAULT_WRITE
+      description: >
+        Bit [20]: CE4: 0 = the range is read only, 1 = it can be written.
+      bit_offset: 20
+      bit_size: 1
+    - name: LEGACY_DIS
+      description: >
+        Bit [31]: 1 = switch off the older register set at 0x16000000.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/FMC_CE_CTRL:
+  description: >
+    Address mode and slow timing of the chip selects. CE0 and CE1 start with
+    values from the straps.
+  fields:
+    - name: CE0_ADDR_4B
+      description: >
+        Bit [0]: CE0: SPI flash 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte
+        addresses. NOR flash 0 = 8-bit data, 1 = 16-bit data.
+      bit_offset: 0
+      bit_size: 1
+    - name: CE1_ADDR_4B
+      description: >
+        Bit [1]: CE1: SPI flash 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte
+        addresses. NOR flash 0 = 8-bit data, 1 = 16-bit data.
+      bit_offset: 1
+      bit_size: 1
+    - name: CE2_ADDR_4B
+      description: >
+        Bit [2]: CE2: SPI flash 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte
+        addresses. NOR flash 0 = 8-bit data, 1 = 16-bit data.
+      bit_offset: 2
+      bit_size: 1
+    - name: CE3_ADDR_4B
+      description: >
+        Bit [3]: CE3: SPI flash 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte
+        addresses. NOR flash 0 = 8-bit data, 1 = 16-bit data.
+      bit_offset: 3
+      bit_size: 1
+    - name: CE4_ADDR_4B
+      description: >
+        Bit [4]: CE4: SPI flash 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte
+        addresses. NOR flash 0 = 8-bit data, 1 = 16-bit data.
+      bit_offset: 4
+      bit_size: 1
+    - name: CE0_DIV2
+      description: >
+        Bit [8]: CE0: 1 = half speed, timing values double. SPI clock is
+        divided by 4 more when CLK_DIV4 is set too.
+      bit_offset: 8
+      bit_size: 1
+    - name: CE1_DIV2
+      description: >
+        Bit [9]: CE1: 1 = half speed, timing values double. SPI clock is
+        divided by 4 more when CLK_DIV4 is set too.
+      bit_offset: 9
+      bit_size: 1
+    - name: CE2_DIV2
+      description: >
+        Bit [10]: CE2: 1 = half speed, timing values double. SPI clock is
+        divided by 4 more when CLK_DIV4 is set too.
+      bit_offset: 10
+      bit_size: 1
+    - name: CE3_DIV2
+      description: >
+        Bit [11]: CE3: 1 = half speed, timing values double. SPI clock is
+        divided by 4 more when CLK_DIV4 is set too.
+      bit_offset: 11
+      bit_size: 1
+    - name: CE4_DIV2
+      description: >
+        Bit [12]: CE4: 1 = half speed, timing values double. SPI clock is
+        divided by 4 more when CLK_DIV4 is set too.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/FMC_IRQ_CTRL:
+  description: >
+    Interrupts and status.
+  fields:
+    - name: RB_IRQ_EN
+      description: >
+        Bit [0]: Interrupt on a rising edge of the R/B# pin.
+      bit_offset: 0
+      bit_size: 1
+    - name: NAND_TIMER_IRQ_EN
+      description: >
+        Bit [1]: Interrupt when the NAND timer runs out.
+      bit_offset: 1
+      bit_size: 1
+    - name: NOR_ACK_TIMEOUT_IRQ_EN
+      description: >
+        Bit [2]: Interrupt when the ACK# wait times out.
+      bit_offset: 2
+      bit_size: 1
+    - name: DMA_IRQ_EN
+      description: >
+        Bit [3]: Interrupt when the DMA is done.
+      bit_offset: 3
+      bit_size: 1
+    - name: RB_STATUS
+      description: >
+        Bit [8] (write 1 to clear): A rising edge was seen on the R/B# pin.
+        Always 0 when the pin is not in use.
+      bit_offset: 8
+      bit_size: 1
+    - name: NAND_TIMER_STATUS
+      description: >
+        Bit [9] (write 1 to clear): The NAND timer ran out.
+      bit_offset: 9
+      bit_size: 1
+    - name: NOR_ACK_TIMEOUT_STATUS
+      description: >
+        Bit [10] (write 1 to clear): The ACK# wait of a NOR cycle timed out.
+      bit_offset: 10
+      bit_size: 1
+    - name: DMA_STATUS
+      description: >
+        Bit [11] (read-only): 0 = DMA is running or off, 1 = done. Cleared by
+        switching the DMA off.
+      bit_offset: 11
+      bit_size: 1
+
+fieldset/FMC_NAND_USER2:
+  description: >
+    Pins in NAND user mode 2.
+  fields:
+    - name: CE
+      description: >
+        Bit [0]: NAND chip enable, inverted: 0 = inactive (pin high), 1 =
+        active (pin low).
+      bit_offset: 0
+      bit_size: 1
+    - name: CLE
+      description: >
+        Bit [1]: NAND CLE pin level: 0 = low, 1 = high.
+      bit_offset: 1
+      bit_size: 1
+    - name: ALE
+      description: >
+        Bit [2]: NAND ALE pin level: 0 = low, 1 = high.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/FMC_NAND_ECC_CTRL:
+  description: >
+    NAND ECC generation.
+  fields:
+    - name: BLOCK_SIZE
+      description: >
+        Bits [1:0]: Size of one ECC data block: 0 = 128 bytes, 1 = 256 bytes,
+        2 or 3 = 512 bytes. Calculated per 512 bytes, so 128 gives 4 blocks
+        per unit, 256 gives 2.
+      bit_offset: 0
+      bit_size: 2
+    - name: GEN_EN
+      description: >
+        Bit [2]: 1 = generate ECC for data transfers.
+      bit_offset: 2
+      bit_size: 1
+    - name: STATUS_RESET
+      description: >
+        Bit [3]: Write 1 to reset the ECC status buffer.
+      bit_offset: 3
+      bit_size: 1
+    - name: GEN_DONE
+      description: >
+        Bits [7:4] (read-only): Bit n set = the ECC of data block n+1 has been
+        generated.
+      bit_offset: 4
+      bit_size: 4
+    - name: GEN_BYTE_COUNT
+      description: >
+        Bits [16:8] (read-only): Number of data bytes that the ECC logic has
+        taken.
+      bit_offset: 8
+      bit_size: 9
+
+fieldset/FMC_NAND_ECC_RESULT:
+  description: >
+    ECC check result. Register 0 covers data blocks 1 (low half) and 2 (high
+    half), register 1 covers blocks 3 and 4.
+  fields:
+    - name: ODD_BIT_POS
+      description: >
+        Bits [2:0]: 1st block of the register: bit position of the wrong bit.
+      bit_offset: 0
+      bit_size: 3
+    - name: ODD_BYTE_POS
+      description: >
+        Bits [11:3]: 1st block of the register: byte position of the wrong
+        bit.
+      bit_offset: 3
+      bit_size: 9
+    - name: ODD_PASS
+      description: >
+        Bit [12]: 1st block of the register: 1 = check passed, 0 = an error
+        was found.
+      bit_offset: 12
+      bit_size: 1
+    - name: ODD_RECOV
+      description: >
+        Bit [13]: 1st block of the register: 1 bit of the data is wrong,
+        correct it at the position below.
+      bit_offset: 13
+      bit_size: 1
+    - name: ODD_FIELD_ERR
+      description: >
+        Bit [14]: 1st block of the register: the ECC value itself has 1 bit
+        wrong, no correction needed.
+      bit_offset: 14
+      bit_size: 1
+    - name: ODD_UNRECOV
+      description: >
+        Bit [15]: 1st block of the register: more than 1 bit is wrong, not
+        correctable.
+      bit_offset: 15
+      bit_size: 1
+    - name: EVEN_BIT_POS
+      description: >
+        Bits [18:16]: 2nd block of the register: bit position of the wrong
+        bit.
+      bit_offset: 16
+      bit_size: 3
+    - name: EVEN_BYTE_POS
+      description: >
+        Bits [27:19]: 2nd block of the register: byte position of the wrong
+        bit.
+      bit_offset: 19
+      bit_size: 9
+    - name: EVEN_PASS
+      description: >
+        Bit [28]: 2nd block of the register: 1 = check passed, 0 = an error
+        was found.
+      bit_offset: 28
+      bit_size: 1
+    - name: EVEN_RECOV
+      description: >
+        Bit [29]: 2nd block of the register: 1 bit of the data is wrong,
+        correct it at the position below.
+      bit_offset: 29
+      bit_size: 1
+    - name: EVEN_FIELD_ERR
+      description: >
+        Bit [30]: 2nd block of the register: the ECC value itself has 1 bit
+        wrong, no correction needed.
+      bit_offset: 30
+      bit_size: 1
+    - name: EVEN_UNRECOV
+      description: >
+        Bit [31]: 2nd block of the register: more than 1 bit is wrong, not
+        correctable.
+      bit_offset: 31
+      bit_size: 1
 
 fieldset/FMC_DMA_CTRL:
-  description: DMA Control/Status Register (FMC80).
+  description: >
+    DMA control.
   fields:
     - name: DMA_EN
-      description: "FMC80[0]: DMA enable. Clear to reset or disable the DMA."
+      description: >
+        Bit [0]: 1 = run. Set the three DMA registers first. Write 0 to stop
+        or reset.
       bit_offset: 0
       bit_size: 1
     - name: DMA_WRITE
       description: >
-        FMC80[1]: DMA direction. 0 = flash to DRAM; 1 = DRAM to flash.
+        Bit [1]: Direction: 0 = flash to memory, 1 = memory to flash.
       bit_offset: 1
       bit_size: 1
     - name: CHECKSUM_ONLY
       description: >
-        FMC80[2]: Checksum accumulation only (valid when DMA_WRITE = 0).
+        Bit [2]: 1 = read the flash only to add it up in DMA_CHECKSUM, not to
+        store it. Only for reads.
       bit_offset: 2
       bit_size: 1
     - name: CALIB_MODE
       description: >
-        FMC80[3]: Calibration mode (use with CHECKSUM_ONLY = 1); SPI clock
-        and read delay come from bits [11:4].
+        Bit [3]: 1 = use CALIB_CLK_FREQ and CALIB_DELAY instead of the normal
+        clock and read timing. Set CHECKSUM_ONLY too.
       bit_offset: 3
       bit_size: 1
     - name: CALIB_CLK_FREQ
       description: >
-        FMC80[7:4]: SPI clock frequency for calibration (encoding as
-        CE_N_CTRL.CLK_FREQ_SEL).
+        Bits [7:4]: Clock in calibration mode, coded like
+        CE_N_CTRL.CLK_FREQ_SEL.
       bit_offset: 4
       bit_size: 4
     - name: CALIB_DELAY
       description: >
-        FMC80[11:8]: SPI read data input delay for calibration (encoding as
-        FMC94).
+        Bits [11:8]: Read delay in calibration mode, coded like a nibble of
+        READ_TIMING.
       bit_offset: 8
       bit_size: 4
 
+fieldset/FMC_DMA_LEN:
+  description: >
+    Length of the DMA.
+  fields:
+    - name: LEN
+      description: >
+        Bits [24:2]: Bytes to move minus 4, in steps of 4: 0 = 4 bytes,
+        0x7FFFFF = 32 MB. Counts down to 0 while the DMA runs.
+      bit_offset: 2
+      bit_size: 23
+
 fieldset/FMC_READ_TIMING:
   description: >
-    SPI Flash Read Timing Compensation (FMC94).
-    Each 4-bit field: bit 3 = DI input delay 4 ns; bits [2:0] = 0-4 HCLK
-    delay (others = 5 HCLK).
+    Read delay for each fast SPI clock, shared by all chip selects. Each
+    nibble: bits 2:0 delay the input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3
+    adds 4 ns.
   fields:
     - name: HCLK_DIV1
-      description: "FMC94[3:0]: Data input delay for SPICLK = HCLK."
+      description: >
+        Bits [3:0]: Read delay for SPI clock = HCLK.
       bit_offset: 0
       bit_size: 4
     - name: HCLK_DIV2
-      description: "FMC94[7:4]: Data input delay for SPICLK = HCLK/2."
+      description: >
+        Bits [7:4]: Read delay for SPI clock = HCLK / 2.
       bit_offset: 4
       bit_size: 4
     - name: HCLK_DIV3
-      description: "FMC94[11:8]: Data input delay for SPICLK = HCLK/3."
+      description: >
+        Bits [11:8]: Read delay for SPI clock = HCLK / 3.
       bit_offset: 8
       bit_size: 4
     - name: HCLK_DIV4
-      description: "FMC94[15:12]: Data input delay for SPICLK = HCLK/4."
+      description: >
+        Bits [15:12]: Read delay for SPI clock = HCLK / 4.
       bit_offset: 12
       bit_size: 4
     - name: HCLK_DIV5
-      description: "FMC94[19:16]: Data input delay for SPICLK = HCLK/5."
+      description: >
+        Bits [19:16]: Read delay for SPI clock = HCLK / 5.
+      bit_offset: 16
+      bit_size: 4
+
+fieldset/SMC_CE_SEGMENT:
+  description: >
+    Flash type codes and write permission of CE0.
+  fields:
+    - name: SEGMENT_SIZE
+      description: >
+        Bits [1:0]: Segment size 0 = 32 MB. Not used.
+      bit_offset: 0
+      bit_size: 2
+    - name: CE0_TYPE_NOR
+      description: >
+        Bits [5:4]: Code of NOR flash: reads as 0.
+      bit_offset: 4
+      bit_size: 2
+    - name: CE0_TYPE_NAND
+      description: >
+        Bits [7:6]: Code of NAND flash: reads as 1.
+      bit_offset: 6
+      bit_size: 2
+    - name: CE0_TYPE_SPI
+      description: >
+        Bits [9:8]: Code of SPI flash: reads as 2.
+      bit_offset: 8
+      bit_size: 2
+    - name: CE0_WRITE_EN_A
+      description: >
+        Bit [10]: 1 = CE0 can be written. Same bit as bit 12.
+      bit_offset: 10
+      bit_size: 1
+    - name: CE0_WRITE_EN_B
+      description: >
+        Bit [11]: 1 = CE0 can be written. Same bit as bit 12.
+      bit_offset: 11
+      bit_size: 1
+    - name: CE0_WRITE_EN_C
+      description: >
+        Bit [12]: 1 = CE0 can be written. Writing 1 to any of the three bits
+        10 to 12 sets the same bit, DEFAULT_WRITE of CE0 in FMC.CE_TYPE.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/SPI_CONFIG:
+  description: >
+    Write permission and CE# timing.
+  fields:
+    - name: WRITE_EN
+      description: >
+        Bit [0]: 0 = the flash can only be read, 1 = it can also be written.
+      bit_offset: 0
+      bit_size: 1
+    - name: CE_INACTIVE_X2
+      description: >
+        Bit [1]: 1 = double the CE# inactive time. Loaded from the straps at
+        reset.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/SPI_CTRL:
+  description: >
+    Control of the flash interface.
+  fields:
+    - name: CMD_MODE
+      description: >
+        Bits [1:0]: 0 = read with command 0x03, 1 = fast read with the command
+        in SPI_CMD, 2 = write with the command in SPI_CMD, 3 = user mode. In
+        user mode every access to the window moves 1 to 4 bytes, lowest byte
+        first.
+      bit_offset: 0
+      bit_size: 2
+    - name: CE_STOP
+      description: >
+        Bit [2]: 1 = release CE# at once. In user mode CE# stays active until
+        this is set.
+      bit_offset: 2
+      bit_size: 1
+    - name: DUAL_DATA_IN
+      description: >
+        Bit [3]: 1 = take 2 data bits per clock when reading. Only with
+        IO_MODE 0 and a flash that can do it.
+      bit_offset: 3
+      bit_size: 1
+    - name: CLOCK_MODE_3
+      description: >
+        Bit [4]: SPI clock idle level: 0 = low (mode 0), 1 = high (mode 3).
+      bit_offset: 4
+      bit_size: 1
+    - name: BIT_ORDER
+      description: >
+        Bit [5]: 0 = most significant bit first (used for booting), 1 = least
+        significant bit first.
+      bit_offset: 5
+      bit_size: 1
+    - name: DUMMY_CYCLES_LO
+      description: >
+        Bits [7:6]: Low 2 bits of the number of dummy bytes of the fast read
+        command.
+      bit_offset: 6
+      bit_size: 2
+    - name: CLK_FREQ_SEL
+      description: >
+        Bits [11:8]: SPI clock divider of HCLK: 0 to 7 = 16, 14, 12, 10, 8, 6,
+        4, 2. 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1. The straps set it to the
+        highest clock below 20 MHz.
+      bit_offset: 8
+      bit_size: 4
+    - name: DISABLE_CMD_MERGE
+      description: >
+        Bit [12]: 1 = send a command for every access, which is slow. 0 =
+        accesses to consecutive addresses within 256 clocks share one command.
+      bit_offset: 12
+      bit_size: 1
+    - name: ADDR_4B
+      description: >
+        Bit [13]: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
+      bit_offset: 13
+      bit_size: 1
+    - name: DUMMY_CYCLES_HI
+      description: >
+        Bit [14]: Top bit of the number of dummy bytes of the fast read
+        command, together with DUMMY_CYCLES_LO: 0 to 7 bytes.
+      bit_offset: 14
+      bit_size: 1
+    - name: DUMMY_CMD_OUT
+      description: >
+        Bit [15]: 1 = send the command byte also during the first dummy cycle.
+      bit_offset: 15
+      bit_size: 1
+    - name: SPI_CMD
+      description: >
+        Bits [23:16]: Command byte of the fast read command and of the write
+        command.
+      bit_offset: 16
+      bit_size: 8
+    - name: CE_INACTIVE
+      description: >
+        Bits [27:24]: Shortest time that CE# stays high: 16 - n HCLK cycles (0
+        = 16, 15 = 1). Doubles when CONFIG.CE_INACTIVE_X2 is set.
+      bit_offset: 24
+      bit_size: 4
+    - name: IO_MODE
+      description: >
+        Bits [29:28]: Data lines: 0 = one, 2 = two for the data, 3 = two for
+        the address, dummy bytes and data. Also applies to user mode.
+      bit_offset: 28
+      bit_size: 2
+
+fieldset/SPI_READ_TIMING:
+  description: >
+    Read delay for each fast SPI clock. Each nibble: bits 2:0 delay the input
+    by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3 adds 4 ns.
+  fields:
+    - name: HCLK_DIV1
+      description: >
+        Bits [3:0]: Read delay for SPI clock = HCLK.
+      bit_offset: 0
+      bit_size: 4
+    - name: HCLK_DIV2
+      description: >
+        Bits [7:4]: Read delay for SPI clock = HCLK / 2.
+      bit_offset: 4
+      bit_size: 4
+    - name: HCLK_DIV3
+      description: >
+        Bits [11:8]: Read delay for SPI clock = HCLK / 3.
+      bit_offset: 8
+      bit_size: 4
+    - name: HCLK_DIV4
+      description: >
+        Bits [15:12]: Read delay for SPI clock = HCLK / 4.
+      bit_offset: 12
+      bit_size: 4
+    - name: HCLK_DIV5
+      description: >
+        Bits [19:16]: Read delay for SPI clock = HCLK / 5.
       bit_offset: 16
       bit_size: 4

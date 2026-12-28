@@ -248,6 +248,16 @@ peripherals:
     address: 0x1E78A000
     description: "I2C controllers"
 
+  - name:    SPI
+    block:   fmc_ast2400_v1::SPI
+    address: 0x1E630000
+    description: "SPI flash controller of the host firmware"
+
+  - name:    SMC
+    block:   fmc_ast2400_v1::SMC
+    address: 0x16000000
+    description: "Older register set of the boot flash controller, chip select 0 only"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

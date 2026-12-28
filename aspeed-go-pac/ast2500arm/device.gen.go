@@ -109,6 +109,10 @@ const (
 	BSRAMBase = 0x1e6ef000
 	// PCIe host controller
 	PCIEHBase = 0x1e6ed000
+	// SPI flash controller 1
+	SPI1Base = 0x1e630000
+	// SPI flash controller 2
+	SPI2Base = 0x1e631000
 )
 
 // Interrupt numbers.
