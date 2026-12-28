@@ -63,4 +63,6 @@ const (
 	RTCBase = 0x1e781000
 	// PWM and fan tachometer
 	PWMBase = 0x1e610000
+	// USB 2.0 virtual hub
+	USBHUBBase = 0x1e6a0000
 )
