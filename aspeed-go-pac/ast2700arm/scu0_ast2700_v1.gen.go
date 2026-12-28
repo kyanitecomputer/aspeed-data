@@ -684,6 +684,14 @@ func (p SCU0) ReadFreqHigh() SCU0FreqHigh { return SCU0FreqHigh(reg.Read32(p.Bas
 // WriteFreqHigh writes FREQ_HIGH.
 func (p SCU0) WriteFreqHigh(v SCU0FreqHigh) { reg.Write32(p.Base+0x3a8, uint32(v)) }
 
+// ReadDelayRingCtrl reads DELAY_RING_CTRL: Control of the programmable delay ring. What the two fields do is not known. Reset 0.
+func (p SCU0) ReadDelayRingCtrl() SCU0DelayRingCtrl {
+	return SCU0DelayRingCtrl(reg.Read32(p.Base + 0x3ac))
+}
+
+// WriteDelayRingCtrl writes DELAY_RING_CTRL.
+func (p SCU0) WriteDelayRingCtrl(v SCU0DelayRingCtrl) { reg.Write32(p.Base+0x3ac, uint32(v)) }
+
 // ReadFreqResult reads FREQ_RESULT: Result of the frequency measurement. Reset 0.
 func (p SCU0) ReadFreqResult() SCU0FreqResult { return SCU0FreqResult(reg.Read32(p.Base + 0x3b0)) }
 
@@ -710,6 +718,12 @@ func (p SCU0) ReadUSBCtrl() SCU0USBCtrl { return SCU0USBCtrl(reg.Read32(p.Base +
 
 // WriteUSBCtrl writes USB_CTRL.
 func (p SCU0) WriteUSBCtrl(v SCU0USBCtrl) { reg.Write32(p.Base+0x410, uint32(v)) }
+
+// ReadVGAPinCtrl reads VGA_PIN_CTRL: Pin selection of the VGA functions. Which pin a field selects is not known. Reset 0.
+func (p SCU0) ReadVGAPinCtrl() SCU0VGAPinCtrl { return SCU0VGAPinCtrl(reg.Read32(p.Base + 0x414)) }
+
+// WriteVGAPinCtrl writes VGA_PIN_CTRL.
+func (p SCU0) WriteVGAPinCtrl(v SCU0VGAPinCtrl) { reg.Write32(p.Base+0x414, uint32(v)) }
 
 // ReadPinmuxLock0 reads PINMUX_LOCK0: Write protection of PIN_CTRL1: bit n protects bit n. Write 1 to set a bit; only a reset clears it. Reset 0.
 func (p SCU0) ReadPinmuxLock0() SCU0PinmuxLock0 { return SCU0PinmuxLock0(reg.Read32(p.Base + 0x420)) }
@@ -3362,6 +3376,25 @@ func (v SCU0DebugCtrl) WithTestPortDis(on bool) SCU0DebugCtrl {
 		return v | 1<<12
 	}
 	return v &^ (1 << 12)
+}
+
+// SCU0DelayRingCtrl: Control of the programmable delay ring. What the two fields do is not known.
+type SCU0DelayRingCtrl uint32
+
+// CtrlLo returns bits [19:0]: Lower field, use not known.
+func (v SCU0DelayRingCtrl) CtrlLo() uint32 { return uint32(v & 0xfffff) }
+
+// WithCtrlLo returns v with another CtrlLo.
+func (v SCU0DelayRingCtrl) WithCtrlLo(x uint32) SCU0DelayRingCtrl {
+	return v&^0xfffff | SCU0DelayRingCtrl(x)&0xfffff
+}
+
+// CtrlHi returns bits [24:20]: Upper field, use not known.
+func (v SCU0DelayRingCtrl) CtrlHi() uint8 { return uint8(v >> 20 & 0x1f) }
+
+// WithCtrlHi returns v with another CtrlHi.
+func (v SCU0DelayRingCtrl) WithCtrlHi(x uint8) SCU0DelayRingCtrl {
+	return v&^(0x1f<<20) | SCU0DelayRingCtrl(x)&0x1f<<20
 }
 
 // SCU0EfuseCmd: Commands of the fuse controller.
@@ -11577,6 +11610,61 @@ func (v SCU0Value32) Value() uint32 { return uint32(v) }
 
 // WithValue returns v with another Value.
 func (v SCU0Value32) WithValue(x uint32) SCU0Value32 { return SCU0Value32(x) }
+
+// SCU0VGAPinCtrl: Pin selection of the VGA functions. Which pin a field selects is not known.
+type SCU0VGAPinCtrl uint32
+
+// Sel0 returns bits [5:0]: Selection for VGA pin functions.
+func (v SCU0VGAPinCtrl) Sel0() uint8 { return uint8(v & 0x3f) }
+
+// WithSel0 returns v with another Sel0.
+func (v SCU0VGAPinCtrl) WithSel0(x uint8) SCU0VGAPinCtrl { return v&^0x3f | SCU0VGAPinCtrl(x)&0x3f }
+
+// Sel1 returns bit [6]: Selection for a VGA pin function.
+func (v SCU0VGAPinCtrl) Sel1() bool { return v&(1<<6) != 0 }
+
+// WithSel1 returns v with another Sel1.
+func (v SCU0VGAPinCtrl) WithSel1(on bool) SCU0VGAPinCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Sel2 returns bit [7]: Selection for a VGA pin function.
+func (v SCU0VGAPinCtrl) Sel2() bool { return v&(1<<7) != 0 }
+
+// WithSel2 returns v with another Sel2.
+func (v SCU0VGAPinCtrl) WithSel2(on bool) SCU0VGAPinCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Sel3 returns bits [9:8]: Selection for a VGA pin function.
+func (v SCU0VGAPinCtrl) Sel3() uint8 { return uint8(v >> 8 & 0x3) }
+
+// WithSel3 returns v with another Sel3.
+func (v SCU0VGAPinCtrl) WithSel3(x uint8) SCU0VGAPinCtrl {
+	return v&^(0x3<<8) | SCU0VGAPinCtrl(x)&0x3<<8
+}
+
+// Sel4 returns bits [11:10]: Selection for a VGA pin function.
+func (v SCU0VGAPinCtrl) Sel4() uint8 { return uint8(v >> 10 & 0x3) }
+
+// WithSel4 returns v with another Sel4.
+func (v SCU0VGAPinCtrl) WithSel4(x uint8) SCU0VGAPinCtrl {
+	return v&^(0x3<<10) | SCU0VGAPinCtrl(x)&0x3<<10
+}
+
+// Sel5 returns bits [13:12]: Selection for a VGA pin function.
+func (v SCU0VGAPinCtrl) Sel5() uint8 { return uint8(v >> 12 & 0x3) }
+
+// WithSel5 returns v with another Sel5.
+func (v SCU0VGAPinCtrl) WithSel5(x uint8) SCU0VGAPinCtrl {
+	return v&^(0x3<<12) | SCU0VGAPinCtrl(x)&0x3<<12
+}
 
 // SCU0WriteProtect0: Write protection of registers, part 0. Write 1 to set a bit; only a reset clears it.
 type SCU0WriteProtect0 uint32

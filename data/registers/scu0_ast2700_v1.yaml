@@ -681,6 +681,13 @@ block/SCU0:
       byte_offset: 0x3a8
       fieldset: SCU0_FREQ_HIGH
 
+    - name: DELAY_RING_CTRL
+      description: >
+        Control of the programmable delay ring. What the two fields do is not
+        known. Reset 0.
+      byte_offset: 0x3ac
+      fieldset: SCU0_DELAY_RING_CTRL
+
     - name: FREQ_RESULT
       description: >
         Result of the frequency measurement. Reset 0.
@@ -713,6 +720,13 @@ block/SCU0:
         Use of the USB ports. Bits 13:11 are unknown. Reset 0xC000.
       byte_offset: 0x410
       fieldset: SCU0_USB_CTRL
+
+    - name: VGA_PIN_CTRL
+      description: >
+        Pin selection of the VGA functions. Which pin a field selects is not
+        known. Reset 0.
+      byte_offset: 0x414
+      fieldset: SCU0_VGA_PIN_CTRL
 
     - name: PINMUX_LOCK0
       description: >
@@ -5665,6 +5679,22 @@ fieldset/SCU0_FREQ_HIGH:
       bit_offset: 0
       bit_size: 18
 
+fieldset/SCU0_DELAY_RING_CTRL:
+  description: >
+    Control of the programmable delay ring. What the two fields do is not
+    known.
+  fields:
+    - name: CTRL_LO
+      description: >
+        Bits [19:0]: Lower field, use not known.
+      bit_offset: 0
+      bit_size: 20
+    - name: CTRL_HI
+      description: >
+        Bits [24:20]: Upper field, use not known.
+      bit_offset: 20
+      bit_size: 5
+
 fieldset/SCU0_FREQ_RESULT:
   description: >
     Result of the frequency measurement.
@@ -5915,6 +5945,42 @@ fieldset/SCU0_USB_CTRL:
       bit_offset: 28
       bit_size: 2
       enum: USB_PORT_MODE
+
+fieldset/SCU0_VGA_PIN_CTRL:
+  description: >
+    Pin selection of the VGA functions. Which pin a field selects is not
+    known.
+  fields:
+    - name: SEL0
+      description: >
+        Bits [5:0]: Selection for VGA pin functions.
+      bit_offset: 0
+      bit_size: 6
+    - name: SEL1
+      description: >
+        Bit [6]: Selection for a VGA pin function.
+      bit_offset: 6
+      bit_size: 1
+    - name: SEL2
+      description: >
+        Bit [7]: Selection for a VGA pin function.
+      bit_offset: 7
+      bit_size: 1
+    - name: SEL3
+      description: >
+        Bits [9:8]: Selection for a VGA pin function.
+      bit_offset: 8
+      bit_size: 2
+    - name: SEL4
+      description: >
+        Bits [11:10]: Selection for a VGA pin function.
+      bit_offset: 10
+      bit_size: 2
+    - name: SEL5
+      description: >
+        Bits [13:12]: Selection for a VGA pin function.
+      bit_offset: 12
+      bit_size: 2
 
 fieldset/SCU0_PINMUX_LOCK0:
   description: >
