@@ -1,0 +1,115 @@
+# AST2700 timer for the boot MCU (RISC-V) only: one 64-bit up counter with one match value, at 0x14C3_6000 on the I/O die.
+#
+# The counter runs from 0 to its maximum, there is no reload. An interrupt (edge) goes to the boot MCU when the counter equals MATCH.
+# CTRL has set semantics: writing 1 sets a bit, and only CTRL_CLR clears it.
+
+block/RVTIMER:
+  description: >
+    Timer of the boot MCU: 64-bit counter with a match value.
+  items:
+    - name: COUNT_LO
+      description: >
+        Counter, bits 31 to 0. Reset 0.
+      byte_offset: 0x0
+      fieldset: RVTIMER_VALUE32
+
+    - name: COUNT_HI
+      description: >
+        Counter, bits 63 to 32. Reset 0.
+      byte_offset: 0x4
+      fieldset: RVTIMER_VALUE32
+
+    - name: MATCH_LO
+      description: >
+        Match value, bits 31 to 0. Writing it also clears the interrupt event.
+        Reset 0.
+      byte_offset: 0x8
+      fieldset: RVTIMER_VALUE32
+
+    - name: MATCH_HI
+      description: >
+        Match value, bits 63 to 32. Writing it also clears the interrupt
+        event. Reset 0.
+      byte_offset: 0xc
+      fieldset: RVTIMER_VALUE32
+
+    - name: CTRL
+      description: >
+        Control and interrupt state. Write 1 to set a bit. Reset 0.
+      byte_offset: 0x10
+      fieldset: RVTIMER_CTRL
+
+    - name: CTRL_CLR
+      description: >
+        Clears the bits of CTRL that are written as 1. Bits 3 to 0 only. Reset
+        0.
+      byte_offset: 0x14
+      access: Write
+      fieldset: RVTIMER_CTRL
+
+    - name: WRITE_PROTECT
+      description: >
+        Locks registers against writes. A bit can only be set, then the
+        register is frozen. Reset 0.
+      byte_offset: 0x1c
+      fieldset: RVTIMER_WRITE_PROTECT
+
+fieldset/RVTIMER_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/RVTIMER_CTRL:
+  description: >
+    Control of the timer.
+  fields:
+    - name: INTR_EN
+      description: >
+        Bit [0]: 1 = timer and interrupt are on. While 0, the counter and the
+        interrupt are stopped.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLK_SEL
+      description: >
+        Bit [1]: Counting clock: 0 = APB bus clock, 1 = 1 MHz.
+      bit_offset: 1
+      bit_size: 1
+    - name: COUNT_CLR
+      description: >
+        Bit [3] (write-only): Writing 1 sets the counter to 0.
+      bit_offset: 3
+      bit_size: 1
+    - name: INTR_EVENT
+      description: >
+        Bit [16]: A timer interrupt is pending.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/RVTIMER_WRITE_PROTECT:
+  description: >
+    Locks registers against writes. A bit can only be set, then the register
+    is frozen.
+  fields:
+    - name: MATCH_LO_WP
+      description: >
+        Bit [2]: Locks MATCH_LO.
+      bit_offset: 2
+      bit_size: 1
+    - name: MATCH_HI_WP
+      description: >
+        Bit [3]: Locks MATCH_HI.
+      bit_offset: 3
+      bit_size: 1
+    - name: CTRL_WP
+      description: >
+        Bit [4]: Locks CTRL.
+      bit_offset: 4
+      bit_size: 1
+    - name: CTRL_CLR_WP
+      description: >
+        Bit [5]: Locks CTRL_CLR.
+      bit_offset: 5
+      bit_size: 1

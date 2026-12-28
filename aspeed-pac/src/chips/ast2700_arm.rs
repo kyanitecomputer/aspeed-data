@@ -839,6 +839,10 @@ pub const LTPI1: ltpi_ast2700_v1::LTPI = unsafe {
 pub const LTPI_GPIO1: ltpi_gpio_ast2700_v1::LTPI_GPIO = unsafe {
     ltpi_gpio_ast2700_v1::LTPI_GPIO::from_ptr(0x14c3_5c00usize as _)
 };
+///Timer of the boot MCU
+pub const MCU_TIMER: rvtimer_ast2700_v1::RVTIMER = unsafe {
+    rvtimer_ast2700_v1::RVTIMER::from_ptr(0x14c3_6000usize as _)
+};
 ///Flash bridge of eSPI 0
 pub const TAFS0: tafs_ast2700_v1::TAFS = unsafe {
     tafs_ast2700_v1::TAFS::from_ptr(0x14c3_8000usize as _)
@@ -76942,6 +76946,281 @@ pub mod rtc_ast2700_v1 {
                 f,
                 "RTC_TIME {{ SEC: {=u8:?}, MIN: {=u8:?}, HOUR: {=u8:?}, DAY: {=u8:?} }}",
                 self.SEC(), self.MIN(), self.HOUR(), self.DAY()
+            )
+        }
+    }
+}
+pub mod rvtimer_ast2700_v1 {
+    ///Timer of the boot MCU: 64-bit counter with a match value.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct RVTIMER {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for RVTIMER {}
+    unsafe impl Sync for RVTIMER {}
+    impl RVTIMER {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Counter, bits 31 to 0. Reset 0.
+        #[inline(always)]
+        pub const fn COUNT_LO(
+            self,
+        ) -> crate::common::Reg<RVTIMER_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Counter, bits 63 to 32. Reset 0.
+        #[inline(always)]
+        pub const fn COUNT_HI(
+            self,
+        ) -> crate::common::Reg<RVTIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Match value, bits 31 to 0. Writing it also clears the interrupt event. Reset 0.
+        #[inline(always)]
+        pub const fn MATCH_LO(
+            self,
+        ) -> crate::common::Reg<RVTIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Match value, bits 63 to 32. Writing it also clears the interrupt event. Reset 0.
+        #[inline(always)]
+        pub const fn MATCH_HI(
+            self,
+        ) -> crate::common::Reg<RVTIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Control and interrupt state. Write 1 to set a bit. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<RVTIMER_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Clears the bits of CTRL that are written as 1. Bits 3 to 0 only. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL_CLR(
+            self,
+        ) -> crate::common::Reg<RVTIMER_CTRL, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Locks registers against writes. A bit can only be set, then the register is frozen. Reset 0.
+        #[inline(always)]
+        pub const fn WRITE_PROTECT(
+            self,
+        ) -> crate::common::Reg<RVTIMER_WRITE_PROTECT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+    }
+    ///Control of the timer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct RVTIMER_CTRL(pub u32);
+    impl RVTIMER_CTRL {
+        ///Bit \[0\]: 1 = timer and interrupt are on. While 0, the counter and the interrupt are stopped.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = timer and interrupt are on. While 0, the counter and the interrupt are stopped.
+        #[inline(always)]
+        pub const fn set_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Counting clock: 0 = APB bus clock, 1 = 1 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Counting clock: 0 = APB bus clock, 1 = 1 MHz.
+        #[inline(always)]
+        pub const fn set_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\] (write-only): Writing 1 sets the counter to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT_CLR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Writing 1 sets the counter to 0.
+        #[inline(always)]
+        pub const fn set_COUNT_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[16\]: A timer interrupt is pending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EVENT(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: A timer interrupt is pending.
+        #[inline(always)]
+        pub const fn set_INTR_EVENT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for RVTIMER_CTRL {
+        #[inline(always)]
+        fn default() -> RVTIMER_CTRL {
+            RVTIMER_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for RVTIMER_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("RVTIMER_CTRL")
+                .field("INTR_EN", &self.INTR_EN())
+                .field("CLK_SEL", &self.CLK_SEL())
+                .field("COUNT_CLR", &self.COUNT_CLR())
+                .field("INTR_EVENT", &self.INTR_EVENT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for RVTIMER_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "RVTIMER_CTRL {{ INTR_EN: {=bool:?}, CLK_SEL: {=bool:?}, COUNT_CLR: {=bool:?}, INTR_EVENT: {=bool:?} }}",
+                self.INTR_EN(), self.CLK_SEL(), self.COUNT_CLR(), self.INTR_EVENT()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct RVTIMER_VALUE32(pub u32);
+    impl RVTIMER_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for RVTIMER_VALUE32 {
+        #[inline(always)]
+        fn default() -> RVTIMER_VALUE32 {
+            RVTIMER_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for RVTIMER_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("RVTIMER_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for RVTIMER_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "RVTIMER_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Locks registers against writes. A bit can only be set, then the register is frozen.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct RVTIMER_WRITE_PROTECT(pub u32);
+    impl RVTIMER_WRITE_PROTECT {
+        ///Bit \[2\]: Locks MATCH_LO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MATCH_LO_WP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Locks MATCH_LO.
+        #[inline(always)]
+        pub const fn set_MATCH_LO_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Locks MATCH_HI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MATCH_HI_WP(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Locks MATCH_HI.
+        #[inline(always)]
+        pub const fn set_MATCH_HI_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Locks CTRL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_WP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Locks CTRL.
+        #[inline(always)]
+        pub const fn set_CTRL_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Locks CTRL_CLR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_CLR_WP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Locks CTRL_CLR.
+        #[inline(always)]
+        pub const fn set_CTRL_CLR_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for RVTIMER_WRITE_PROTECT {
+        #[inline(always)]
+        fn default() -> RVTIMER_WRITE_PROTECT {
+            RVTIMER_WRITE_PROTECT(0)
+        }
+    }
+    impl core::fmt::Debug for RVTIMER_WRITE_PROTECT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("RVTIMER_WRITE_PROTECT")
+                .field("MATCH_LO_WP", &self.MATCH_LO_WP())
+                .field("MATCH_HI_WP", &self.MATCH_HI_WP())
+                .field("CTRL_WP", &self.CTRL_WP())
+                .field("CTRL_CLR_WP", &self.CTRL_CLR_WP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for RVTIMER_WRITE_PROTECT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "RVTIMER_WRITE_PROTECT {{ MATCH_LO_WP: {=bool:?}, MATCH_HI_WP: {=bool:?}, CTRL_WP: {=bool:?}, CTRL_CLR_WP: {=bool:?} }}",
+                self.MATCH_LO_WP(), self.MATCH_HI_WP(), self.CTRL_WP(), self
+                .CTRL_CLR_WP()
             )
         }
     }
