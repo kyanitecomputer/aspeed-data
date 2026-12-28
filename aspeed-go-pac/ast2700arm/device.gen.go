@@ -257,6 +257,8 @@ const (
 	Timer6Base = 0x12c10180
 	// Timer 7
 	Timer7Base = 0x12c101c0
+	// Timer of the boot MCU
+	MCUTimerBase = 0x14c36000
 )
 
 // Interrupt numbers.
