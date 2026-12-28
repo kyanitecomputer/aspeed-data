@@ -507,6 +507,10 @@ pub const MCTP1: mctp_ast2700_v1::MCTP = unsafe {
 pub const GFX: gfx_ast2700_v1::GFX = unsafe {
     gfx_ast2700_v1::GFX::from_ptr(0x12c0_9000usize as _)
 };
+///Controller of the SRAM with ECC
+pub const SMMC: smmc_ast2700_v1::SMMC = unsafe {
+    smmc_ast2700_v1::SMMC::from_ptr(0x12c0_e000usize as _)
+};
 ///Mailbox of the CPU die
 pub const IPC0: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x12c1_c000usize as _)
@@ -125877,6 +125881,252 @@ pub mod sgmii_ast2700_v1 {
         #[inline(always)]
         fn from(val: SgmiiSpeed) -> u8 {
             SgmiiSpeed::to_bits(val)
+        }
+    }
+}
+pub mod smmc_ast2700_v1 {
+    ///Controller of the ECC protected on-chip SRAM.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SMMC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SMMC {}
+    unsafe impl Sync for SMMC {}
+    impl SMMC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_EN(self) -> crate::common::Reg<SMMC_IRQ_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt flags of the ECC checker. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<SMMC_IRQ_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Memory access and ECC enable. Reset 0.
+        #[inline(always)]
+        pub const fn FUNC_CTL(
+            self,
+        ) -> crate::common::Reg<SMMC_FUNC_CTL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Debug information of the ECC logic. Reset 0.
+        #[inline(always)]
+        pub const fn ECC_RPT(
+            self,
+        ) -> crate::common::Reg<SMMC_ECC_RPT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+    }
+    ///Debug information of the ECC logic.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SMMC_ECC_RPT(pub u32);
+    impl SMMC_ECC_RPT {
+        ///Bits \[31:0\]: Debug value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Debug value.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SMMC_ECC_RPT {
+        #[inline(always)]
+        fn default() -> SMMC_ECC_RPT {
+            SMMC_ECC_RPT(0)
+        }
+    }
+    impl core::fmt::Debug for SMMC_ECC_RPT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SMMC_ECC_RPT").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SMMC_ECC_RPT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SMMC_ECC_RPT {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///Memory access and ECC enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SMMC_FUNC_CTL(pub u32);
+    impl SMMC_FUNC_CTL {
+        ///Bit \[0\]: Set to 1 to allow access to the memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Set to 1 to allow access to the memory.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[31:16\]: ECC enable. The value 3 turns ECC on for the whole memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_EN(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: ECC enable. The value 3 turns ECC on for the whole memory.
+        #[inline(always)]
+        pub const fn set_ECC_EN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SMMC_FUNC_CTL {
+        #[inline(always)]
+        fn default() -> SMMC_FUNC_CTL {
+            SMMC_FUNC_CTL(0)
+        }
+    }
+    impl core::fmt::Debug for SMMC_FUNC_CTL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SMMC_FUNC_CTL")
+                .field("EN", &self.EN())
+                .field("ECC_EN", &self.ECC_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SMMC_FUNC_CTL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SMMC_FUNC_CTL {{ EN: {=bool:?}, ECC_EN: {=u16:?} }}", self.EN(), self
+                .ECC_EN()
+            )
+        }
+    }
+    ///Interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SMMC_IRQ_EN(pub u32);
+    impl SMMC_IRQ_EN {
+        ///Bits \[15:0\]: One enable per bit of IRQ_STATUS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: One enable per bit of IRQ_STATUS.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SMMC_IRQ_EN {
+        #[inline(always)]
+        fn default() -> SMMC_IRQ_EN {
+            SMMC_IRQ_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SMMC_IRQ_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SMMC_IRQ_EN").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SMMC_IRQ_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SMMC_IRQ_EN {{ EN: {=u16:?} }}", self.EN())
+        }
+    }
+    ///Interrupt flags of the ECC checker.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SMMC_IRQ_STATUS(pub u32);
+    impl SMMC_IRQ_STATUS {
+        ///Bit \[0\] (write 1 to clear): Data passed the ECC check. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_PASS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Data passed the ECC check. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_ECC_PASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): An error was found and corrected. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_RECOVERED(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): An error was found and corrected. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_ECC_RECOVERED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): An error could not be corrected. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_FAIL(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): An error could not be corrected. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_ECC_FAIL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for SMMC_IRQ_STATUS {
+        #[inline(always)]
+        fn default() -> SMMC_IRQ_STATUS {
+            SMMC_IRQ_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SMMC_IRQ_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SMMC_IRQ_STATUS")
+                .field("ECC_PASS", &self.ECC_PASS())
+                .field("ECC_RECOVERED", &self.ECC_RECOVERED())
+                .field("ECC_FAIL", &self.ECC_FAIL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SMMC_IRQ_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SMMC_IRQ_STATUS {{ ECC_PASS: {=bool:?}, ECC_RECOVERED: {=bool:?}, ECC_FAIL: {=bool:?} }}",
+                self.ECC_PASS(), self.ECC_RECOVERED(), self.ECC_FAIL()
+            )
         }
     }
 }
