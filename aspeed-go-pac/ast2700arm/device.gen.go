@@ -237,6 +237,8 @@ const (
 	XhciaBase = 0x12030000
 	// USB 3.2 host controller of port B
 	XhcibBase = 0x12050000
+	// Message queues of PCIe node 0
+	H2b0Base = 0x1211a000
 )
 
 // Interrupt numbers.

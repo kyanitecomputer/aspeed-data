@@ -495,6 +495,10 @@ pub const H2X1: h2x_ast2700_v1::H2X = unsafe {
 pub const INTC0: intcg_ast2700_v1::INTCG = unsafe {
     intcg_ast2700_v1::INTCG::from_ptr(0x1210_0000usize as _)
 };
+///Message queues of PCIe node 0
+pub const H2B0: host2bmc_ast2700_v1::H2B = unsafe {
+    host2bmc_ast2700_v1::H2B::from_ptr(0x1211_a000usize as _)
+};
 ///Privilege controller of the CPU die
 pub const PRIC0: pric0_ast2700_v1::PRIC0 = unsafe {
     pric0_ast2700_v1::PRIC0::from_ptr(0x1214_0000usize as _)
@@ -46051,6 +46055,541 @@ pub mod hace_ast2700_v1 {
         #[inline(always)]
         fn from(val: HACE_SHA512_SEL) -> u8 {
             HACE_SHA512_SEL::to_bits(val)
+        }
+    }
+}
+pub mod host2bmc_ast2700_v1 {
+    ///Message queues between the BMC and the host. Base 0x1211A000 for controller #0, controller #1 has the same layout in its own window.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2B {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for H2B {}
+    unsafe impl Sync for H2B {}
+    impl H2B {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Host to BMC queue 1, next word written by the host. Reading removes it. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn H2BQ1_DATA(
+            self,
+        ) -> crate::common::Reg<H2B_H2BQ1_DATA, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Host to BMC queue 2, next word written by the host. Reading removes it. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn H2BQ2_DATA(
+            self,
+        ) -> crate::common::Reg<H2B_H2BQ2_DATA, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///BMC to host queue 1, a write adds a word for the host. Reset 0.
+        #[inline(always)]
+        pub const fn B2HQ1_DATA(
+            self,
+        ) -> crate::common::Reg<H2B_B2HQ1_DATA, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///BMC to host queue 2, a write adds a word for the host. Reset 0.
+        #[inline(always)]
+        pub const fn B2HQ2_DATA(
+            self,
+        ) -> crate::common::Reg<H2B_B2HQ2_DATA, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///BMC to host queue status and doorbell. Reset 0x05000000.
+        #[inline(always)]
+        pub const fn B2H_STATUS(
+            self,
+        ) -> crate::common::Reg<H2B_B2H_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Host to BMC queue status and doorbell. Reset 0x05000000.
+        #[inline(always)]
+        pub const fn H2B_STATUS(
+            self,
+        ) -> crate::common::Reg<H2B_H2B_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+    }
+    ///BMC to host queue 1, a write adds a word for the host.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2B_B2HQ1_DATA(pub u32);
+    impl H2B_B2HQ1_DATA {
+        ///Bits \[31:0\] (write-only): Queue word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (write-only): Queue word.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2B_B2HQ1_DATA {
+        #[inline(always)]
+        fn default() -> H2B_B2HQ1_DATA {
+            H2B_B2HQ1_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for H2B_B2HQ1_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2B_B2HQ1_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2B_B2HQ1_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2B_B2HQ1_DATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///BMC to host queue 2, a write adds a word for the host.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2B_B2HQ2_DATA(pub u32);
+    impl H2B_B2HQ2_DATA {
+        ///Bits \[31:0\] (write-only): Queue word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (write-only): Queue word.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2B_B2HQ2_DATA {
+        #[inline(always)]
+        fn default() -> H2B_B2HQ2_DATA {
+            H2B_B2HQ2_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for H2B_B2HQ2_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2B_B2HQ2_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2B_B2HQ2_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2B_B2HQ2_DATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///BMC to host queue status and doorbell.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2B_B2H_STATUS(pub u32);
+    impl H2B_B2H_STATUS {
+        ///Bit \[20\]: Raise the doorbell when queue 2 becomes empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q2_EMPTY_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Raise the doorbell when queue 2 becomes empty.
+        #[inline(always)]
+        pub const fn set_Q2_EMPTY_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Raise the doorbell when queue 2 becomes full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q2_FULL_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Raise the doorbell when queue 2 becomes full.
+        #[inline(always)]
+        pub const fn set_Q2_FULL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Raise the doorbell when queue 1 becomes empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q1_EMPTY_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Raise the doorbell when queue 1 becomes empty.
+        #[inline(always)]
+        pub const fn set_Q1_EMPTY_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Raise the doorbell when queue 1 becomes full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q1_FULL_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Raise the doorbell when queue 1 becomes full.
+        #[inline(always)]
+        pub const fn set_Q1_FULL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (read-only): Queue 2 is empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q2_EMPTY(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Queue 2 is empty.
+        #[inline(always)]
+        pub const fn set_Q2_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): Queue 2 is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q2_FULL(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): Queue 2 is full.
+        #[inline(always)]
+        pub const fn set_Q2_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): Queue 1 is empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q1_EMPTY(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): Queue 1 is empty.
+        #[inline(always)]
+        pub const fn set_Q1_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): Queue 1 is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q1_FULL(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): Queue 1 is full.
+        #[inline(always)]
+        pub const fn set_Q1_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[30\]: Let the doorbell interrupt the host over the PCIe link.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Let the doorbell interrupt the host over the PCIe link.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Raised by hardware from the unmasked status bits, software here can also set it to call the host. The host clears it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DOORBELL(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Raised by hardware from the unmasked status bits, software here can also set it to call the host. The host clears it.
+        #[inline(always)]
+        pub const fn set_DOORBELL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for H2B_B2H_STATUS {
+        #[inline(always)]
+        fn default() -> H2B_B2H_STATUS {
+            H2B_B2H_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for H2B_B2H_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2B_B2H_STATUS")
+                .field("Q2_EMPTY_EN", &self.Q2_EMPTY_EN())
+                .field("Q2_FULL_EN", &self.Q2_FULL_EN())
+                .field("Q1_EMPTY_EN", &self.Q1_EMPTY_EN())
+                .field("Q1_FULL_EN", &self.Q1_FULL_EN())
+                .field("Q2_EMPTY", &self.Q2_EMPTY())
+                .field("Q2_FULL", &self.Q2_FULL())
+                .field("Q1_EMPTY", &self.Q1_EMPTY())
+                .field("Q1_FULL", &self.Q1_FULL())
+                .field("INT_EN", &self.INT_EN())
+                .field("DOORBELL", &self.DOORBELL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2B_B2H_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "H2B_B2H_STATUS {{ Q2_EMPTY_EN: {=bool:?}, Q2_FULL_EN: {=bool:?}, Q1_EMPTY_EN: {=bool:?}, Q1_FULL_EN: {=bool:?}, Q2_EMPTY: {=bool:?}, Q2_FULL: {=bool:?}, Q1_EMPTY: {=bool:?}, Q1_FULL: {=bool:?}, INT_EN: {=bool:?}, DOORBELL: {=bool:?} }}",
+                self.Q2_EMPTY_EN(), self.Q2_FULL_EN(), self.Q1_EMPTY_EN(), self
+                .Q1_FULL_EN(), self.Q2_EMPTY(), self.Q2_FULL(), self.Q1_EMPTY(), self
+                .Q1_FULL(), self.INT_EN(), self.DOORBELL()
+            )
+        }
+    }
+    ///Host to BMC queue 1, next word written by the host. Reading removes it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2B_H2BQ1_DATA(pub u32);
+    impl H2B_H2BQ1_DATA {
+        ///Bits \[31:0\] (read-only): Queue word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Queue word.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2B_H2BQ1_DATA {
+        #[inline(always)]
+        fn default() -> H2B_H2BQ1_DATA {
+            H2B_H2BQ1_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for H2B_H2BQ1_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2B_H2BQ1_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2B_H2BQ1_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2B_H2BQ1_DATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///Host to BMC queue 2, next word written by the host. Reading removes it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2B_H2BQ2_DATA(pub u32);
+    impl H2B_H2BQ2_DATA {
+        ///Bits \[31:0\] (read-only): Queue word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Queue word.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2B_H2BQ2_DATA {
+        #[inline(always)]
+        fn default() -> H2B_H2BQ2_DATA {
+            H2B_H2BQ2_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for H2B_H2BQ2_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2B_H2BQ2_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2B_H2BQ2_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2B_H2BQ2_DATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///Host to BMC queue status and doorbell.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2B_H2B_STATUS(pub u32);
+    impl H2B_H2B_STATUS {
+        ///Bit \[20\]: Raise the doorbell when queue 2 becomes empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q2_EMPTY_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Raise the doorbell when queue 2 becomes empty.
+        #[inline(always)]
+        pub const fn set_Q2_EMPTY_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Raise the doorbell when queue 2 becomes full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q2_FULL_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Raise the doorbell when queue 2 becomes full.
+        #[inline(always)]
+        pub const fn set_Q2_FULL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Raise the doorbell when queue 1 becomes empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q1_EMPTY_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Raise the doorbell when queue 1 becomes empty.
+        #[inline(always)]
+        pub const fn set_Q1_EMPTY_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Raise the doorbell when queue 1 becomes full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q1_FULL_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Raise the doorbell when queue 1 becomes full.
+        #[inline(always)]
+        pub const fn set_Q1_FULL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (read-only): Queue 2 is empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q2_EMPTY(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Queue 2 is empty.
+        #[inline(always)]
+        pub const fn set_Q2_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): Queue 2 is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q2_FULL(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): Queue 2 is full.
+        #[inline(always)]
+        pub const fn set_Q2_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): Queue 1 is empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q1_EMPTY(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): Queue 1 is empty.
+        #[inline(always)]
+        pub const fn set_Q1_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): Queue 1 is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Q1_FULL(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): Queue 1 is full.
+        #[inline(always)]
+        pub const fn set_Q1_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[30\]: Let the doorbell interrupt the BMC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Let the doorbell interrupt the BMC.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Raised by hardware from the unmasked status bits, the host can also set it to call this side. Software here clears it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DOORBELL(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Raised by hardware from the unmasked status bits, the host can also set it to call this side. Software here clears it.
+        #[inline(always)]
+        pub const fn set_DOORBELL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for H2B_H2B_STATUS {
+        #[inline(always)]
+        fn default() -> H2B_H2B_STATUS {
+            H2B_H2B_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for H2B_H2B_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2B_H2B_STATUS")
+                .field("Q2_EMPTY_EN", &self.Q2_EMPTY_EN())
+                .field("Q2_FULL_EN", &self.Q2_FULL_EN())
+                .field("Q1_EMPTY_EN", &self.Q1_EMPTY_EN())
+                .field("Q1_FULL_EN", &self.Q1_FULL_EN())
+                .field("Q2_EMPTY", &self.Q2_EMPTY())
+                .field("Q2_FULL", &self.Q2_FULL())
+                .field("Q1_EMPTY", &self.Q1_EMPTY())
+                .field("Q1_FULL", &self.Q1_FULL())
+                .field("INT_EN", &self.INT_EN())
+                .field("DOORBELL", &self.DOORBELL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2B_H2B_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "H2B_H2B_STATUS {{ Q2_EMPTY_EN: {=bool:?}, Q2_FULL_EN: {=bool:?}, Q1_EMPTY_EN: {=bool:?}, Q1_FULL_EN: {=bool:?}, Q2_EMPTY: {=bool:?}, Q2_FULL: {=bool:?}, Q1_EMPTY: {=bool:?}, Q1_FULL: {=bool:?}, INT_EN: {=bool:?}, DOORBELL: {=bool:?} }}",
+                self.Q2_EMPTY_EN(), self.Q2_FULL_EN(), self.Q1_EMPTY_EN(), self
+                .Q1_FULL_EN(), self.Q2_EMPTY(), self.Q2_FULL(), self.Q1_EMPTY(), self
+                .Q1_FULL(), self.INT_EN(), self.DOORBELL()
+            )
         }
     }
 }
