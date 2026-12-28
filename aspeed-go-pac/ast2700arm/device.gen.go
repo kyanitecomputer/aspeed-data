@@ -53,6 +53,8 @@ const (
 	MAC2Base = 0x14070000
 	// SGMII of Ethernet MAC 2
 	SgmiiBase = 0x14c01000
+	// MDIO controllers 0 to 2
+	MDIOBase = 0x14040000
 )
 
 // Interrupt numbers.

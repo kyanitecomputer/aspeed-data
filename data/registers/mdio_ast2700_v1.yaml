@@ -1,0 +1,136 @@
+# AST2700 MDIO controllers: three in one block, one for each MAC. Each has a
+# control register that starts an access and a data register that returns
+# the result and sets the clock of the bus. Clause 22 and clause 45 PHYs work.
+
+block/MDIO:
+  description: >
+    MDIO controllers for Ethernet PHYs.
+  items:
+    - name: CTRL0
+      description: >
+        MDIO 0: start an access. Undefined after reset.
+      byte_offset: 0x0
+      fieldset: MDIO_CTRL
+
+    - name: DATA0
+      description: >
+        MDIO 0: result and timing. Reset 0xC0010000.
+      byte_offset: 0x4
+      fieldset: MDIO_DATA
+
+    - name: CTRL1
+      description: >
+        MDIO 1: start an access. Undefined after reset.
+      byte_offset: 0x8
+      fieldset: MDIO_CTRL
+
+    - name: DATA1
+      description: >
+        MDIO 1: result and timing. Reset 0xC0010000.
+      byte_offset: 0xc
+      fieldset: MDIO_DATA
+
+    - name: CTRL2
+      description: >
+        MDIO 2: start an access. Undefined after reset.
+      byte_offset: 0x10
+      fieldset: MDIO_CTRL
+
+    - name: DATA2
+      description: >
+        MDIO 2: result and timing. Reset 0xC0010000.
+      byte_offset: 0x14
+      fieldset: MDIO_DATA
+
+    - name: LINK_LEVEL
+      description: >
+        Active level of the link inputs: 0 = low, 1 = high. Reset 0.
+      byte_offset: 0x7c
+      fieldset: MDIO_LINK_LEVEL
+
+fieldset/MDIO_CTRL:
+  description: >
+    Access to a PHY.
+  fields:
+    - name: WRITE_DATA
+      description: >
+        Bits [15:0]: Data to write.
+      bit_offset: 0
+      bit_size: 16
+    - name: REG_ADDR
+      description: >
+        Bits [20:16]: Register, or device address in clause 45.
+      bit_offset: 16
+      bit_size: 5
+    - name: PHY_ADDR
+      description: >
+        Bits [25:21]: PHY address, or port address in clause 45.
+      bit_offset: 21
+      bit_size: 5
+    - name: OP
+      description: >
+        Bits [27:26]: Clause 22: 1 = write, 2 = read. Clause 45: 0 = address,
+        1 = write, 2 = read and go to the next address, 3 = read.
+      bit_offset: 26
+      bit_size: 2
+    - name: CLAUSE22
+      description: >
+        Bit [28]: Frame: 0 = clause 45, 1 = clause 22.
+      bit_offset: 28
+      bit_size: 1
+    - name: BUSY
+      description: >
+        Bit [31]: Write 1 to start; 0 when done.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/MDIO_DATA:
+  description: >
+    Result and timing.
+  fields:
+    - name: READ_DATA
+      description: >
+        Bits [15:0] (read-only): Data read.
+      bit_offset: 0
+      bit_size: 16
+    - name: IDLE
+      description: >
+        Bit [16] (read-only): The access is done, READ_DATA is valid.
+      bit_offset: 16
+      bit_size: 1
+    - name: LATCH_DELAY
+      description: >
+        Bits [22:20]: For debugging: sample 0 to 3 MDC cycles later, or 4 to 7
+        = 4 to 1 cycles earlier.
+      bit_offset: 20
+      bit_size: 3
+    - name: LATCH_FALLING
+      description: >
+        Bit [23]: For debugging: sample MDIO on the falling edge.
+      bit_offset: 23
+      bit_size: 1
+    - name: MDC_DIV
+      description: >
+        Bits [31:24]: Period of MDC: 2 * (n + 1) HCLK.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/MDIO_LINK_LEVEL:
+  description: >
+    Active level of the link inputs: 0 = low, 1 = high.
+  fields:
+    - name: MAC1LINK
+      description: >
+        Bit [0]: Pin MAC1LINK.
+      bit_offset: 0
+      bit_size: 1
+    - name: MAC2LINK
+      description: >
+        Bit [1]: Pin MAC2LINK.
+      bit_offset: 1
+      bit_size: 1
+    - name: MAC3LINK
+      description: >
+        Bit [2]: Pin MAC3LINK.
+      bit_offset: 2
+      bit_size: 1
