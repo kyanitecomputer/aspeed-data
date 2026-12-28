@@ -152,6 +152,11 @@ peripherals:
     address: 0x1E6C2000
     description: "Interrupt controller of the coprocessor"
 
+  - name:    HACE
+    block:   hace_ast2500_v1::HACE
+    address: 0x1E6E3000
+    description: "Hash and crypto engine"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

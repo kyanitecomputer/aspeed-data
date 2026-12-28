@@ -171,6 +171,10 @@ pub const SCU: scu_ast2500_v1::SCU = unsafe {
 pub const COPROC: coproc_v1::COPROC = unsafe {
     coproc_v1::COPROC::from_ptr(0x1e6e_2100usize as _)
 };
+///Hash and crypto engine
+pub const HACE: hace_ast2500_v1::HACE = unsafe {
+    hace_ast2500_v1::HACE::from_ptr(0x1e6e_3000usize as _)
+};
 ///Timer controller (TMC), 8 timers
 pub const TIMER: timer_ast2500_v1::TIMER = unsafe {
     timer_ast2500_v1::TIMER::from_ptr(0x1e78_2000usize as _)
@@ -4953,6 +4957,1378 @@ pub mod fmc_ast2500_v1 {
                 self.FILTER1_MODE(), self.FILTER2_MODE(), self.FILTER3_MODE(), self
                 .FILTER4_MODE(), self.FILTER5_MODE()
             )
+        }
+    }
+}
+pub mod hace_ast2500_v1 {
+    ///Hash, crypto and RSA engine: MD5, SHA-1, SHA-2 up to 256 bits and HMAC, AES, DES and RC4. Starts when a command register is written, or from a command queue in DRAM.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for HACE {}
+    unsafe impl Sync for HACE {}
+    impl HACE {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Crypto source data address. In hash-first cascade mode it equals HASH_SRC. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_SRC(
+            self,
+        ) -> crate::common::Reg<HACE_ADDR_BYTE, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Crypto destination data address. In crypto-first cascade mode it equals HASH_SRC. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_DST(
+            self,
+        ) -> crate::common::Reg<HACE_ADDR_BYTE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Crypto context buffer, 8-byte aligned. Holds the initial vector, the key and the state, see the context layouts of the algorithms. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_CTX(
+            self,
+        ) -> crate::common::Reg<HACE_ADDR_8, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Length of the crypto data in bytes, at most 256 MiB - 1. 0 is not valid. Alignment: RC4 any length, AES a multiple of 16, DES a multiple of 8. In cascaded mode it equals HASH_DATA_LEN. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_DATA_LEN(
+            self,
+        ) -> crate::common::Reg<HACE_LEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Crypto command. Writing it starts the engine. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_CMD(
+            self,
+        ) -> crate::common::Reg<HACE_CRYPTO_CMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Software tag. A write can raise the interrupt SW_TAG_INT of STATUS. Undefined after reset.
+        #[inline(always)]
+        pub const fn SW_TAG(self) -> crate::common::Reg<HACE_SW_TAG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Engine status and interrupt flags. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<HACE_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Hash source data address. In cascaded mode it equals CRYPTO_DST (crypto first) or CRYPTO_SRC (hash first). Undefined after reset.
+        #[inline(always)]
+        pub const fn HASH_SRC(
+            self,
+        ) -> crate::common::Reg<HACE_ADDR_BYTE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Buffer for the digest, 8-byte aligned. Size: MD5 16 bytes, SHA-1 20, SHA-224 and SHA-256 32. Undefined after reset.
+        #[inline(always)]
+        pub const fn HASH_DIGEST_BASE(
+            self,
+        ) -> crate::common::Reg<HACE_ADDR_8, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Buffer for the HMAC key that the HMAC_KEY command (HASH_CMD.CMD_MODE = 3) calculates, 64-byte aligned. It also holds the state of an accumulative hash. Undefined after reset.
+        #[inline(always)]
+        pub const fn HASH_KEY_BASE(
+            self,
+        ) -> crate::common::Reg<HACE_HASH_KEY_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Length in bytes of the hash data, at most 256 MiB - 1. Accumulative mode: a multiple of 64 bytes, at least 64. Other modes: any length, 0 is valid. In cascaded mode it equals CRYPTO_DATA_LEN. Undefined after reset.
+        #[inline(always)]
+        pub const fn HASH_DATA_LEN(
+            self,
+        ) -> crate::common::Reg<HACE_LEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Hash command. Writing it starts the engine. Reset 0.
+        #[inline(always)]
+        pub const fn HASH_CMD(
+            self,
+        ) -> crate::common::Reg<HACE_HASH_CMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Bit numbers of the RSA operands. Undefined after reset.
+        #[inline(always)]
+        pub const fn RSA_LEN(
+            self,
+        ) -> crate::common::Reg<HACE_RSA_LEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///RSA command. Reset 0.
+        #[inline(always)]
+        pub const fn RSA_CMD(
+            self,
+        ) -> crate::common::Reg<HACE_RSA_CMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Command queue base address in DRAM, 8-byte aligned. Write before enabling the queue. Undefined after reset.
+        #[inline(always)]
+        pub const fn CQ_BASE(
+            self,
+        ) -> crate::common::Reg<HACE_CQ_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Command queue end pointer. Write before enabling the queue. Undefined after reset.
+        #[inline(always)]
+        pub const fn CQ_END_PTR(
+            self,
+        ) -> crate::common::Reg<HACE_CQ_END_PTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Command queue write pointer. Write before enabling the queue. Undefined after reset.
+        #[inline(always)]
+        pub const fn CQ_WRITE_PTR(
+            self,
+        ) -> crate::common::Reg<HACE_CQ_WRITE_PTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Command queue read pointer. Reset 0.
+        #[inline(always)]
+        pub const fn CQ_READ_PTR(
+            self,
+        ) -> crate::common::Reg<HACE_CQ_READ_PTR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Command queue and counter settings. Reset 0.
+        #[inline(always)]
+        pub const fn FEATURE(
+            self,
+        ) -> crate::common::Reg<HACE_FEATURE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+    }
+    ///8-byte aligned buffer address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_ADDR_8(pub u32);
+    impl HACE_ADDR_8 {
+        ///Bits \[29:3\]: Address bits 29:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Address bits 29:3.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for HACE_ADDR_8 {
+        #[inline(always)]
+        fn default() -> HACE_ADDR_8 {
+            HACE_ADDR_8(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_ADDR_8 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_ADDR_8").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_ADDR_8 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "HACE_ADDR_8 {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Byte aligned buffer address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_ADDR_BYTE(pub u32);
+    impl HACE_ADDR_BYTE {
+        ///Bits \[29:0\]: Address bits 29:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[29:0\]: Address bits 29:0.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 0usize))
+                | (((val as u32) & 0x3fff_ffff) << 0usize);
+        }
+    }
+    impl Default for HACE_ADDR_BYTE {
+        #[inline(always)]
+        fn default() -> HACE_ADDR_BYTE {
+            HACE_ADDR_BYTE(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_ADDR_BYTE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_ADDR_BYTE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_ADDR_BYTE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "HACE_ADDR_BYTE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Command queue base address in DRAM, 8-byte aligned. Write before enabling the queue.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_CQ_BASE(pub u32);
+    impl HACE_CQ_BASE {
+        ///Bits \[29:3\]: Address bits 29:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Address bits 29:3.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for HACE_CQ_BASE {
+        #[inline(always)]
+        fn default() -> HACE_CQ_BASE {
+            HACE_CQ_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_CQ_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_CQ_BASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_CQ_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "HACE_CQ_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Command queue end pointer. Write before enabling the queue.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_CQ_END_PTR(pub u32);
+    impl HACE_CQ_END_PTR {
+        ///Bits \[11:0\]: Pointer bits 11:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Pointer bits 11:0.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for HACE_CQ_END_PTR {
+        #[inline(always)]
+        fn default() -> HACE_CQ_END_PTR {
+            HACE_CQ_END_PTR(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_CQ_END_PTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_CQ_END_PTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_CQ_END_PTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "HACE_CQ_END_PTR {{ PTR: {=u16:?} }}", self.PTR())
+        }
+    }
+    ///Command queue read pointer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_CQ_READ_PTR(pub u32);
+    impl HACE_CQ_READ_PTR {
+        ///Bits \[11:0\] (read-only): Pointer bits 11:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Pointer bits 11:0.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for HACE_CQ_READ_PTR {
+        #[inline(always)]
+        fn default() -> HACE_CQ_READ_PTR {
+            HACE_CQ_READ_PTR(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_CQ_READ_PTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_CQ_READ_PTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_CQ_READ_PTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "HACE_CQ_READ_PTR {{ PTR: {=u16:?} }}", self.PTR())
+        }
+    }
+    ///Command queue write pointer. Write before enabling the queue.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_CQ_WRITE_PTR(pub u32);
+    impl HACE_CQ_WRITE_PTR {
+        ///Bits \[11:0\]: Pointer bits 11:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Pointer bits 11:0.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for HACE_CQ_WRITE_PTR {
+        #[inline(always)]
+        fn default() -> HACE_CQ_WRITE_PTR {
+            HACE_CQ_WRITE_PTR(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_CQ_WRITE_PTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_CQ_WRITE_PTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_CQ_WRITE_PTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "HACE_CQ_WRITE_PTR {{ PTR: {=u16:?} }}", self.PTR())
+        }
+    }
+    ///Crypto command. Writing it starts the engine.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_CRYPTO_CMD(pub u32);
+    impl HACE_CRYPTO_CMD {
+        ///Bits \[1:0\]: Independent or cascaded operation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CASCADE(&self) -> HACE_CASCADE {
+            let val = (self.0 >> 0usize) & 0x03;
+            HACE_CASCADE::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Independent or cascaded operation.
+        #[inline(always)]
+        pub const fn set_CASCADE(&mut self, val: HACE_CASCADE) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Key size of AES. Ignored for RC4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY_LEN(&self) -> HACE_KEY_LEN {
+            let val = (self.0 >> 2usize) & 0x03;
+            HACE_KEY_LEN::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Key size of AES. Ignored for RC4.
+        #[inline(always)]
+        pub const fn set_KEY_LEN(&mut self, val: HACE_KEY_LEN) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[6:4\]: Mode of AES and DES. Ignored for RC4. All modes but ECB need an initial vector in the context.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OP_MODE(&self) -> HACE_OP_MODE {
+            let val = (self.0 >> 4usize) & 0x07;
+            HACE_OP_MODE::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Mode of AES and DES. Ignored for RC4. All modes but ECB need an initial vector in the context.
+        #[inline(always)]
+        pub const fn set_OP_MODE(&mut self, val: HACE_OP_MODE) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bit \[7\]: Direction: 0 = decrypt, 1 = encrypt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENC(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Direction: 0 = decrypt, 1 = encrypt.
+        #[inline(always)]
+        pub const fn set_ENC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Algorithm: 0 = AES or DES, 1 = RC4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALGO_SEL(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Algorithm: 0 = AES or DES, 1 = RC4.
+        #[inline(always)]
+        pub const fn set_ALGO_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = do not store the context in the buffer after the run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_CTX_SAVE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = do not store the context in the buffer after the run.
+        #[inline(always)]
+        pub const fn set_DIS_CTX_SAVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = do not load the context from the buffer before the run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_CTX_LOAD(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = do not load the context from the buffer before the run.
+        #[inline(always)]
+        pub const fn set_DIS_CTX_LOAD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = do not read input or write output data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_DATA(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = do not read input or write output data.
+        #[inline(always)]
+        pub const fn set_DIS_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = interrupt when the command is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = interrupt when the command is done.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: Cipher: 0 = AES, 1 = DES.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENG_SEL(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Cipher: 0 = AES, 1 = DES.
+        #[inline(always)]
+        pub const fn set_ENG_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 0 = single DES, 1 = triple DES.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIPLE_DES(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 0 = single DES, 1 = triple DES.
+        #[inline(always)]
+        pub const fn set_TRIPLE_DES(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for HACE_CRYPTO_CMD {
+        #[inline(always)]
+        fn default() -> HACE_CRYPTO_CMD {
+            HACE_CRYPTO_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_CRYPTO_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_CRYPTO_CMD")
+                .field("CASCADE", &self.CASCADE())
+                .field("KEY_LEN", &self.KEY_LEN())
+                .field("OP_MODE", &self.OP_MODE())
+                .field("ENC", &self.ENC())
+                .field("ALGO_SEL", &self.ALGO_SEL())
+                .field("DIS_CTX_SAVE", &self.DIS_CTX_SAVE())
+                .field("DIS_CTX_LOAD", &self.DIS_CTX_LOAD())
+                .field("DIS_DATA", &self.DIS_DATA())
+                .field("INT_EN", &self.INT_EN())
+                .field("ENG_SEL", &self.ENG_SEL())
+                .field("TRIPLE_DES", &self.TRIPLE_DES())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_CRYPTO_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "HACE_CRYPTO_CMD {{ CASCADE: {:?}, KEY_LEN: {:?}, OP_MODE: {:?}, ENC: {=bool:?}, ALGO_SEL: {=bool:?}, DIS_CTX_SAVE: {=bool:?}, DIS_CTX_LOAD: {=bool:?}, DIS_DATA: {=bool:?}, INT_EN: {=bool:?}, ENG_SEL: {=bool:?}, TRIPLE_DES: {=bool:?} }}",
+                self.CASCADE(), self.KEY_LEN(), self.OP_MODE(), self.ENC(), self
+                .ALGO_SEL(), self.DIS_CTX_SAVE(), self.DIS_CTX_LOAD(), self.DIS_DATA(),
+                self.INT_EN(), self.ENG_SEL(), self.TRIPLE_DES()
+            )
+        }
+    }
+    ///Command queue and counter settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_FEATURE(pub u32);
+    impl HACE_FEATURE {
+        ///Bit \[29\]: Counter of AES and DES in CTR mode: 0 = 32 bits, 1 = 64 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTR_64BIT(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Counter of AES and DES in CTR mode: 0 = 32 bits, 1 = 64 bits.
+        #[inline(always)]
+        pub const fn set_CTR_64BIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Source of the register data for the registers CRYPTO_SRC to SW_TAG and HASH_SRC to HASH_CMD: 0 = the APB bus, 1 = the command queue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CQ_REG_WR(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Source of the register data for the registers CRYPTO_SRC to SW_TAG and HASH_SRC to HASH_CMD: 0 = the APB bus, 1 = the command queue.
+        #[inline(always)]
+        pub const fn set_CQ_REG_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: 1 = run commands from the queue in DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CQ_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = run commands from the queue in DRAM.
+        #[inline(always)]
+        pub const fn set_CQ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for HACE_FEATURE {
+        #[inline(always)]
+        fn default() -> HACE_FEATURE {
+            HACE_FEATURE(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_FEATURE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_FEATURE")
+                .field("CTR_64BIT", &self.CTR_64BIT())
+                .field("CQ_REG_WR", &self.CQ_REG_WR())
+                .field("CQ_EN", &self.CQ_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_FEATURE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "HACE_FEATURE {{ CTR_64BIT: {=bool:?}, CQ_REG_WR: {=bool:?}, CQ_EN: {=bool:?} }}",
+                self.CTR_64BIT(), self.CQ_REG_WR(), self.CQ_EN()
+            )
+        }
+    }
+    ///Hash command. Writing it starts the engine.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_HASH_CMD(pub u32);
+    impl HACE_HASH_CMD {
+        ///Bits \[1:0\]: Independent or cascaded operation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CASCADE(&self) -> HACE_CASCADE {
+            let val = (self.0 >> 0usize) & 0x03;
+            HACE_CASCADE::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Independent or cascaded operation.
+        #[inline(always)]
+        pub const fn set_CASCADE(&mut self, val: HACE_CASCADE) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Byte order: little-endian for MD5, big-endian for the others.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE_SWAP(&self) -> HACE_BYTE_SWAP {
+            let val = (self.0 >> 2usize) & 0x03;
+            HACE_BYTE_SWAP::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Byte order: little-endian for MD5, big-endian for the others.
+        #[inline(always)]
+        pub const fn set_BYTE_SWAP(&mut self, val: HACE_BYTE_SWAP) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[6:4\]: Hash algorithm.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALGO(&self) -> HACE_HASH_ALGO {
+            let val = (self.0 >> 4usize) & 0x07;
+            HACE_HASH_ALGO::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Hash algorithm.
+        #[inline(always)]
+        pub const fn set_ALGO(&mut self, val: HACE_HASH_ALGO) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[8:7\]: What to calculate. The HMAC key command needs independent cascade mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_MODE(&self) -> HACE_HASH_MODE {
+            let val = (self.0 >> 7usize) & 0x03;
+            HACE_HASH_MODE::from_bits(val as u8)
+        }
+        ///Bits \[8:7\]: What to calculate. The HMAC key command needs independent cascade mode.
+        #[inline(always)]
+        pub const fn set_CMD_MODE(&mut self, val: HACE_HASH_MODE) {
+            self.0 = (self.0 & !(0x03 << 7usize))
+                | (((val.to_bits() as u32) & 0x03) << 7usize);
+        }
+        ///Bit \[9\]: 1 = interrupt when the command is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = interrupt when the command is done.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for HACE_HASH_CMD {
+        #[inline(always)]
+        fn default() -> HACE_HASH_CMD {
+            HACE_HASH_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_HASH_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_HASH_CMD")
+                .field("CASCADE", &self.CASCADE())
+                .field("BYTE_SWAP", &self.BYTE_SWAP())
+                .field("ALGO", &self.ALGO())
+                .field("CMD_MODE", &self.CMD_MODE())
+                .field("INT_EN", &self.INT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_HASH_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "HACE_HASH_CMD {{ CASCADE: {:?}, BYTE_SWAP: {:?}, ALGO: {:?}, CMD_MODE: {:?}, INT_EN: {=bool:?} }}",
+                self.CASCADE(), self.BYTE_SWAP(), self.ALGO(), self.CMD_MODE(), self
+                .INT_EN()
+            )
+        }
+    }
+    ///Buffer for the HMAC key that the HMAC_KEY command (HASH_CMD.CMD_MODE = 3) calculates, 64-byte aligned. It also holds the state of an accumulative hash.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_HASH_KEY_BASE(pub u32);
+    impl HACE_HASH_KEY_BASE {
+        ///Bits \[29:6\]: Address bits 29:6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 6usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:6\]: Address bits 29:6.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 6usize))
+                | (((val as u32) & 0x00ff_ffff) << 6usize);
+        }
+    }
+    impl Default for HACE_HASH_KEY_BASE {
+        #[inline(always)]
+        fn default() -> HACE_HASH_KEY_BASE {
+            HACE_HASH_KEY_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_HASH_KEY_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_HASH_KEY_BASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_HASH_KEY_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "HACE_HASH_KEY_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Length in bytes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_LEN(pub u32);
+    impl HACE_LEN {
+        ///Bits \[27:0\]: Length.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[27:0\]: Length.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 0usize))
+                | (((val as u32) & 0x0fff_ffff) << 0usize);
+        }
+    }
+    impl Default for HACE_LEN {
+        #[inline(always)]
+        fn default() -> HACE_LEN {
+            HACE_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_LEN").field("LEN", &self.LEN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "HACE_LEN {{ LEN: {=u32:?} }}", self.LEN())
+        }
+    }
+    ///RSA command.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_RSA_CMD(pub u32);
+    impl HACE_RSA_CMD {
+        ///Bit \[11\]: 1 = start the RSA engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIRE(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = start the RSA engine.
+        #[inline(always)]
+        pub const fn set_FIRE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 0 = the extended SRAM belongs to the CPU, 1 = to the RSA engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRAM_ENG(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 0 = the extended SRAM belongs to the CPU, 1 = to the RSA engine.
+        #[inline(always)]
+        pub const fn set_SRAM_ENG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = interrupt when the command is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = interrupt when the command is done.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for HACE_RSA_CMD {
+        #[inline(always)]
+        fn default() -> HACE_RSA_CMD {
+            HACE_RSA_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_RSA_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_RSA_CMD")
+                .field("FIRE", &self.FIRE())
+                .field("SRAM_ENG", &self.SRAM_ENG())
+                .field("INT_EN", &self.INT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_RSA_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "HACE_RSA_CMD {{ FIRE: {=bool:?}, SRAM_ENG: {=bool:?}, INT_EN: {=bool:?} }}",
+                self.FIRE(), self.SRAM_ENG(), self.INT_EN()
+            )
+        }
+    }
+    ///Bit numbers of the RSA operands.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_RSA_LEN(pub u32);
+    impl HACE_RSA_LEN {
+        ///Bits \[11:0\]: Effective bit number of the exponent e, at least 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXP_BITS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Effective bit number of the exponent e, at least 2.
+        #[inline(always)]
+        pub const fn set_EXP_BITS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\]: Effective bit number of the modulus n, at least 32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MOD_BITS(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Effective bit number of the modulus n, at least 32.
+        #[inline(always)]
+        pub const fn set_MOD_BITS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for HACE_RSA_LEN {
+        #[inline(always)]
+        fn default() -> HACE_RSA_LEN {
+            HACE_RSA_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_RSA_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_RSA_LEN")
+                .field("EXP_BITS", &self.EXP_BITS())
+                .field("MOD_BITS", &self.MOD_BITS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_RSA_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "HACE_RSA_LEN {{ EXP_BITS: {=u16:?}, MOD_BITS: {=u16:?} }}", self
+                .EXP_BITS(), self.MOD_BITS()
+            )
+        }
+    }
+    ///Engine status and interrupt flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_STATUS(pub u32);
+    impl HACE_STATUS {
+        ///Bit \[0\] (read-only): The hash engine is working.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HASH_BUSY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The hash engine is working.
+        #[inline(always)]
+        pub const fn set_HASH_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): The crypto engine is working.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRYPTO_BUSY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): The crypto engine is working.
+        #[inline(always)]
+        pub const fn set_CRYPTO_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): The RSA engine is working.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_BUSY(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): The RSA engine is working.
+        #[inline(always)]
+        pub const fn set_RSA_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[9\] (write 1 to clear): A hash command finished with HASH_CMD.INT_EN set. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HASH_INT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): A hash command finished with HASH_CMD.INT_EN set. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HASH_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[12\] (write 1 to clear): A crypto command finished with CRYPTO_CMD.INT_EN set. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRYPTO_INT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): A crypto command finished with CRYPTO_CMD.INT_EN set. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_CRYPTO_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): An RSA command finished with RSA_CMD.INT_EN set. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_INT(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): An RSA command finished with RSA_CMD.INT_EN set. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_RSA_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Software tag was written while SW_TAG.INT_EN is set. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_TAG_INT(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Software tag was written while SW_TAG.INT_EN is set. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SW_TAG_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for HACE_STATUS {
+        #[inline(always)]
+        fn default() -> HACE_STATUS {
+            HACE_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_STATUS")
+                .field("HASH_BUSY", &self.HASH_BUSY())
+                .field("CRYPTO_BUSY", &self.CRYPTO_BUSY())
+                .field("RSA_BUSY", &self.RSA_BUSY())
+                .field("HASH_INT", &self.HASH_INT())
+                .field("CRYPTO_INT", &self.CRYPTO_INT())
+                .field("RSA_INT", &self.RSA_INT())
+                .field("SW_TAG_INT", &self.SW_TAG_INT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "HACE_STATUS {{ HASH_BUSY: {=bool:?}, CRYPTO_BUSY: {=bool:?}, RSA_BUSY: {=bool:?}, HASH_INT: {=bool:?}, CRYPTO_INT: {=bool:?}, RSA_INT: {=bool:?}, SW_TAG_INT: {=bool:?} }}",
+                self.HASH_BUSY(), self.CRYPTO_BUSY(), self.RSA_BUSY(), self.HASH_INT(),
+                self.CRYPTO_INT(), self.RSA_INT(), self.SW_TAG_INT()
+            )
+        }
+    }
+    ///Software tag. A write can raise the interrupt SW_TAG_INT of STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct HACE_SW_TAG(pub u32);
+    impl HACE_SW_TAG {
+        ///Bits \[27:0\]: The tag value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[27:0\]: The tag value.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 0usize))
+                | (((val as u32) & 0x0fff_ffff) << 0usize);
+        }
+        ///Bit \[28\]: 1 = update the tag only when the hash engine is idle, 0 = at once.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAIT_HASH(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = update the tag only when the hash engine is idle, 0 = at once.
+        #[inline(always)]
+        pub const fn set_WAIT_HASH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: 1 = update the tag only when the crypto engine is idle, 0 = at once.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAIT_CRYPTO(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: 1 = update the tag only when the crypto engine is idle, 0 = at once.
+        #[inline(always)]
+        pub const fn set_WAIT_CRYPTO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: 1 = update the tag only when the RSA engine is idle, 0 = at once.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAIT_RSA(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = update the tag only when the RSA engine is idle, 0 = at once.
+        #[inline(always)]
+        pub const fn set_WAIT_RSA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: 1 = interrupt on a write to this register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = interrupt on a write to this register.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for HACE_SW_TAG {
+        #[inline(always)]
+        fn default() -> HACE_SW_TAG {
+            HACE_SW_TAG(0)
+        }
+    }
+    impl core::fmt::Debug for HACE_SW_TAG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("HACE_SW_TAG")
+                .field("TAG", &self.TAG())
+                .field("WAIT_HASH", &self.WAIT_HASH())
+                .field("WAIT_CRYPTO", &self.WAIT_CRYPTO())
+                .field("WAIT_RSA", &self.WAIT_RSA())
+                .field("INT_EN", &self.INT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for HACE_SW_TAG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "HACE_SW_TAG {{ TAG: {=u32:?}, WAIT_HASH: {=bool:?}, WAIT_CRYPTO: {=bool:?}, WAIT_RSA: {=bool:?}, INT_EN: {=bool:?} }}",
+                self.TAG(), self.WAIT_HASH(), self.WAIT_CRYPTO(), self.WAIT_RSA(), self
+                .INT_EN()
+            )
+        }
+    }
+    ///Byte order.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum HACE_BYTE_SWAP {
+        _RESERVED_0 = 0x0,
+        ///MD5, little-endian.
+        MD5_LE = 0x01,
+        ///SHA-1 and SHA-2, big-endian.
+        SHA_BE = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl HACE_BYTE_SWAP {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> HACE_BYTE_SWAP {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for HACE_BYTE_SWAP {
+        #[inline(always)]
+        fn from(val: u8) -> HACE_BYTE_SWAP {
+            HACE_BYTE_SWAP::from_bits(val)
+        }
+    }
+    impl From<HACE_BYTE_SWAP> for u8 {
+        #[inline(always)]
+        fn from(val: HACE_BYTE_SWAP) -> u8 {
+            HACE_BYTE_SWAP::to_bits(val)
+        }
+    }
+    ///Operation of an engine.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum HACE_CASCADE {
+        ///Alone.
+        INDEPENDENT = 0x0,
+        ///Alone, same as 0.
+        INDEPENDENT_ALT = 0x01,
+        ///Cascaded, the crypto engine runs first and its output is hashed.
+        CRYPTO_FIRST = 0x02,
+        ///Cascaded, the hash engine runs first and its input is encrypted.
+        HASH_FIRST = 0x03,
+    }
+    impl HACE_CASCADE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> HACE_CASCADE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for HACE_CASCADE {
+        #[inline(always)]
+        fn from(val: u8) -> HACE_CASCADE {
+            HACE_CASCADE::from_bits(val)
+        }
+    }
+    impl From<HACE_CASCADE> for u8 {
+        #[inline(always)]
+        fn from(val: HACE_CASCADE) -> u8 {
+            HACE_CASCADE::to_bits(val)
+        }
+    }
+    ///Hash algorithm.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum HACE_HASH_ALGO {
+        ///MD5.
+        MD5 = 0x0,
+        _RESERVED_1 = 0x01,
+        ///SHA-1.
+        SHA1 = 0x02,
+        _RESERVED_3 = 0x03,
+        ///SHA-224.
+        SHA224 = 0x04,
+        ///SHA-256.
+        SHA256 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl HACE_HASH_ALGO {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> HACE_HASH_ALGO {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for HACE_HASH_ALGO {
+        #[inline(always)]
+        fn from(val: u8) -> HACE_HASH_ALGO {
+            HACE_HASH_ALGO::from_bits(val)
+        }
+    }
+    impl From<HACE_HASH_ALGO> for u8 {
+        #[inline(always)]
+        fn from(val: HACE_HASH_ALGO) -> u8 {
+            HACE_HASH_ALGO::to_bits(val)
+        }
+    }
+    ///Hash command kind.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum HACE_HASH_MODE {
+        ///Plain digest.
+        DIGEST = 0x0,
+        ///Digest with HMAC.
+        HMAC = 0x01,
+        ///Digest in several commands, keeping the state between them.
+        ACCUMULATIVE = 0x02,
+        ///Calculate the HMAC key, stored in HASH_KEY_BASE.
+        HMAC_KEY = 0x03,
+    }
+    impl HACE_HASH_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> HACE_HASH_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for HACE_HASH_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> HACE_HASH_MODE {
+            HACE_HASH_MODE::from_bits(val)
+        }
+    }
+    impl From<HACE_HASH_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: HACE_HASH_MODE) -> u8 {
+            HACE_HASH_MODE::to_bits(val)
+        }
+    }
+    ///AES key size.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum HACE_KEY_LEN {
+        ///128 bits.
+        BITS_128 = 0x0,
+        ///192 bits.
+        BITS_192 = 0x01,
+        ///256 bits.
+        BITS_256 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl HACE_KEY_LEN {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> HACE_KEY_LEN {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for HACE_KEY_LEN {
+        #[inline(always)]
+        fn from(val: u8) -> HACE_KEY_LEN {
+            HACE_KEY_LEN::from_bits(val)
+        }
+    }
+    impl From<HACE_KEY_LEN> for u8 {
+        #[inline(always)]
+        fn from(val: HACE_KEY_LEN) -> u8 {
+            HACE_KEY_LEN::to_bits(val)
+        }
+    }
+    ///AES and DES mode.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum HACE_OP_MODE {
+        ///Electronic code book.
+        ECB = 0x0,
+        ///Cipher block chaining.
+        CBC = 0x01,
+        ///Cipher feedback.
+        CFB = 0x02,
+        ///Output feedback.
+        OFB = 0x03,
+        ///Counter.
+        CTR = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl HACE_OP_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> HACE_OP_MODE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for HACE_OP_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> HACE_OP_MODE {
+            HACE_OP_MODE::from_bits(val)
+        }
+    }
+    impl From<HACE_OP_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: HACE_OP_MODE) -> u8 {
+            HACE_OP_MODE::to_bits(val)
         }
     }
 }

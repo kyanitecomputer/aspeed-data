@@ -51,6 +51,8 @@ const (
 	SvicBase = 0x1e6c1000
 	// Interrupt controller of the coprocessor
 	CvicBase = 0x1e6c2000
+	// Hash and crypto engine
+	HACEBase = 0x1e6e3000
 )
 
 // Interrupt numbers.
