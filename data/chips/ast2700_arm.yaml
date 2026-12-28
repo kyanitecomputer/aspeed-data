@@ -319,6 +319,26 @@ peripherals:
     address: 0x14C02000
     description: "System control unit of the I/O die"
 
+  - name:    FMC_PROT
+    block:   sprot_ast2700_v1::SPROT
+    address: 0x14000800
+    description: "Access filter of the boot flash"
+
+  - name:    SPI0_PROT
+    block:   sprot_ast2700_v1::SPROT
+    address: 0x14010800
+    description: "Access filter of SPI 0"
+
+  - name:    SPI1_PROT
+    block:   sprot_ast2700_v1::SPROT
+    address: 0x14020800
+    description: "Access filter of SPI 1"
+
+  - name:    SPI2_PROT
+    block:   sprot_ast2700_v1::SPROT
+    address: 0x14030800
+    description: "Access filter of SPI 2"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
