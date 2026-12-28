@@ -64,6 +64,12 @@ block/SEC:
       byte_offset: 0x30
       fieldset: SEC_DMA_SRC_HI
 
+    - name: DMA_DST_HI
+      description: >
+        DMA destination address, upper bits. Undefined after reset.
+      byte_offset: 0x34
+      fieldset: SEC_DMA_DST_HI
+
     - name: DMA_SRC
       description: >
         DMA source address, low part. Undefined after reset.
@@ -260,6 +266,13 @@ block/SEC_HMAC:
         Write protection of this group. Reset 0.
       byte_offset: 0x304
       fieldset: SEC_HMAC_KEY_PROT
+
+    - name: ERR_ADDR
+      description: >
+        Address of the last HMAC check error, 16-byte aligned. Which bits hold
+        it is not certain, so it has no fields. Reset 0.
+      byte_offset: 0x308
+      fieldset: SEC_VALUE32
 
     - name: REGION_MAP
       description: >
@@ -558,6 +571,17 @@ fieldset/SEC_DMA_SRC_HI:
     - name: ADDR_HI
       description: >
         Bits [2:0]: Address bits 34:32.
+      bit_offset: 0
+      bit_size: 3
+
+fieldset/SEC_DMA_DST_HI:
+  description: >
+    DMA destination address, upper bits.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [2:0]: Address bits 34:32, assumed at the same place as in
+        DMA_SRC_HI.
       bit_offset: 0
       bit_size: 3
 
