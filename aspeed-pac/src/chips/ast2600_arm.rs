@@ -406,6 +406,10 @@ pub const I3C6: i3c_ast2600_v1::I3C = unsafe {
 pub const I2CS: i2c_ast2600_v1::I2CS_GLOBAL = unsafe {
     i2c_ast2600_v1::I2CS_GLOBAL::from_ptr(0x1e7a_8000usize as _)
 };
+///Security extension of the PCIe device
+pub const PCIESEC: pciesec_ast2600_v1::PCIESEC = unsafe {
+    pciesec_ast2600_v1::PCIESEC::from_ptr(0x1e7f_2000usize as _)
+};
 pub mod acry_ast2600_v1 {
     ///ECC and RSA engine.
     #[derive(Copy, Clone, Eq, PartialEq)]
@@ -86616,6 +86620,614 @@ pub mod pcieh_ast2600_v1 {
         #[inline(always)]
         fn from(val: PCIEH_PORT_TYPE) -> u8 {
             PCIEH_PORT_TYPE::to_bits(val)
+        }
+    }
+}
+pub mod pciesec_ast2600_v1 {
+    ///PCIe device security: digests, vendor specific capabilities and message mailbox.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIESEC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for PCIESEC {}
+    unsafe impl Sync for PCIESEC {}
+    impl PCIESEC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Header of the vendor specific capability 0x3E, which holds the digests. Resets to 0x2C010023, 0x05018086 and 0x0003003E.
+        #[inline(always)]
+        pub const fn DVSEC_3E(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Digest that the host can read. Reset 0x0000000D.
+        #[inline(always)]
+        pub const fn DIGEST_CTRL(
+            self,
+        ) -> crate::common::Reg<PCIESEC_DIGEST_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Words of the digest. Reset 0.
+        #[inline(always)]
+        pub const fn DIGEST(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Header of the vendor specific capability 0x2E, which holds the authentication mailbox. Resets to 0x80010023, 0x02418086 and 0x0000002E.
+        #[inline(always)]
+        pub const fn DVSEC_2E(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xc0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Header of the authentication. Reset 0x00000100.
+        #[inline(always)]
+        pub const fn AUTH_HEADER(
+            self,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xccusize) as _)
+            }
+        }
+        ///Capabilities of the authentication. Reset 0x01000900.
+        #[inline(always)]
+        pub const fn AUTH_CAP(
+            self,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///State of the authentication. Reset 0x00000021.
+        #[inline(always)]
+        pub const fn AUTH_STATUS(
+            self,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Last word that the host wrote to the mailbox. Reset 0.
+        #[inline(always)]
+        pub const fn MBOX_LAST(
+            self,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _)
+            }
+        }
+        ///Write pointers of the mailbox SRAM. Reset 0.
+        #[inline(always)]
+        pub const fn MBOX_WRITE(
+            self,
+        ) -> crate::common::Reg<PCIESEC_MBOX_WRITE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xdcusize) as _)
+            }
+        }
+        ///Read pointers of the mailbox SRAM. Reset 0.
+        #[inline(always)]
+        pub const fn MBOX_READ(
+            self,
+        ) -> crate::common::Reg<PCIESEC_MBOX_READ, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _)
+            }
+        }
+        ///Size of the answer for the host. Reset 0.
+        #[inline(always)]
+        pub const fn MBOX_READ_LEN(
+            self,
+        ) -> crate::common::Reg<PCIESEC_MBOX_READ_LEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe4usize) as _)
+            }
+        }
+        ///Value that the host wrote to offset 0x2CC of its configuration space. Reset 0.
+        #[inline(always)]
+        pub const fn SCRATCH_WRITE(
+            self,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe8usize) as _)
+            }
+        }
+        ///Value that the host reads at offset 0x2CC of its configuration space. Reset 0.
+        #[inline(always)]
+        pub const fn SCRATCH_READ(
+            self,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xecusize) as _)
+            }
+        }
+        ///Control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<PCIESEC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+        ///State and interrupts. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(
+            self,
+        ) -> crate::common::Reg<PCIESEC_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf4usize) as _)
+            }
+        }
+        ///Words of the capabilities that exist for the host, 0 to 31. Reset 0x000FFFFF.
+        #[inline(always)]
+        pub const fn VALID_LO(
+            self,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf8usize) as _)
+            }
+        }
+        ///Words of the capabilities that exist for the host, 32 to 63. Reset 0x017F0000.
+        #[inline(always)]
+        pub const fn VALID_HI(
+            self,
+        ) -> crate::common::Reg<PCIESEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xfcusize) as _)
+            }
+        }
+    }
+    ///Control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIESEC_CTRL(pub u32);
+    impl PCIESEC_CTRL {
+        ///Bits \[15:0\]: Interrupts to the BMC, one bit for each source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Interrupts to the BMC, one bit for each source.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[16\]: Turn the security extension off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISABLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Turn the security extension off.
+        #[inline(always)]
+        pub const fn set_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Enable the SRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRAM_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Enable the SRAM.
+        #[inline(always)]
+        pub const fn set_SRAM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Disable the writing side of the mailbox.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_DIS(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Disable the writing side of the mailbox.
+        #[inline(always)]
+        pub const fn set_WRITE_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Enable the reading side of the mailbox.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Enable the reading side of the mailbox.
+        #[inline(always)]
+        pub const fn set_READ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Use all 8 KiB of the SRAM as FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_8K(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Use all 8 KiB of the SRAM as FIFO.
+        #[inline(always)]
+        pub const fn set_FIFO_8K(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for PCIESEC_CTRL {
+        #[inline(always)]
+        fn default() -> PCIESEC_CTRL {
+            PCIESEC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PCIESEC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIESEC_CTRL")
+                .field("INT_EN", &self.INT_EN())
+                .field("DISABLE", &self.DISABLE())
+                .field("SRAM_EN", &self.SRAM_EN())
+                .field("WRITE_DIS", &self.WRITE_DIS())
+                .field("READ_EN", &self.READ_EN())
+                .field("FIFO_8K", &self.FIFO_8K())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIESEC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIESEC_CTRL {{ INT_EN: {=u16:?}, DISABLE: {=bool:?}, SRAM_EN: {=bool:?}, WRITE_DIS: {=bool:?}, READ_EN: {=bool:?}, FIFO_8K: {=bool:?} }}",
+                self.INT_EN(), self.DISABLE(), self.SRAM_EN(), self.WRITE_DIS(), self
+                .READ_EN(), self.FIFO_8K()
+            )
+        }
+    }
+    ///Digest that the host can read.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIESEC_DIGEST_CTRL(pub u32);
+    impl PCIESEC_DIGEST_CTRL {
+        ///Bits \[15:0\]: Hash algorithm, as numbered by the TCG.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALG_ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Hash algorithm, as numbered by the TCG.
+        #[inline(always)]
+        pub const fn set_ALG_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[23:16\]: Number of digests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Number of digests.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Selected digest.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Selected digest.
+        #[inline(always)]
+        pub const fn set_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for PCIESEC_DIGEST_CTRL {
+        #[inline(always)]
+        fn default() -> PCIESEC_DIGEST_CTRL {
+            PCIESEC_DIGEST_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PCIESEC_DIGEST_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIESEC_DIGEST_CTRL")
+                .field("ALG_ID", &self.ALG_ID())
+                .field("COUNT", &self.COUNT())
+                .field("SEL", &self.SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIESEC_DIGEST_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIESEC_DIGEST_CTRL {{ ALG_ID: {=u16:?}, COUNT: {=u8:?}, SEL: {=u8:?} }}",
+                self.ALG_ID(), self.COUNT(), self.SEL()
+            )
+        }
+    }
+    ///Read pointers of the mailbox SRAM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIESEC_MBOX_READ(pub u32);
+    impl PCIESEC_MBOX_READ {
+        ///Bits \[10:0\]: First position.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: First position.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\] (read-only): Where the next word comes from.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURRENT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\] (read-only): Where the next word comes from.
+        #[inline(always)]
+        pub const fn set_CURRENT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for PCIESEC_MBOX_READ {
+        #[inline(always)]
+        fn default() -> PCIESEC_MBOX_READ {
+            PCIESEC_MBOX_READ(0)
+        }
+    }
+    impl core::fmt::Debug for PCIESEC_MBOX_READ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIESEC_MBOX_READ")
+                .field("START", &self.START())
+                .field("CURRENT", &self.CURRENT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIESEC_MBOX_READ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PCIESEC_MBOX_READ {{ START: {=u16:?}, CURRENT: {=u16:?} }}", self
+                .START(), self.CURRENT()
+            )
+        }
+    }
+    ///Size of the answer for the host.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIESEC_MBOX_READ_LEN(pub u32);
+    impl PCIESEC_MBOX_READ_LEN {
+        ///Bits \[10:0\]: Length of the data to read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Length of the data to read.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+    }
+    impl Default for PCIESEC_MBOX_READ_LEN {
+        #[inline(always)]
+        fn default() -> PCIESEC_MBOX_READ_LEN {
+            PCIESEC_MBOX_READ_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for PCIESEC_MBOX_READ_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIESEC_MBOX_READ_LEN").field("LEN", &self.LEN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIESEC_MBOX_READ_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PCIESEC_MBOX_READ_LEN {{ LEN: {=u16:?} }}", self.LEN())
+        }
+    }
+    ///Write pointers of the mailbox SRAM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIESEC_MBOX_WRITE(pub u32);
+    impl PCIESEC_MBOX_WRITE {
+        ///Bits \[10:0\]: First position.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: First position.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\] (read-only): Where the next word goes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURRENT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\] (read-only): Where the next word goes.
+        #[inline(always)]
+        pub const fn set_CURRENT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for PCIESEC_MBOX_WRITE {
+        #[inline(always)]
+        fn default() -> PCIESEC_MBOX_WRITE {
+            PCIESEC_MBOX_WRITE(0)
+        }
+    }
+    impl core::fmt::Debug for PCIESEC_MBOX_WRITE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIESEC_MBOX_WRITE")
+                .field("START", &self.START())
+                .field("CURRENT", &self.CURRENT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIESEC_MBOX_WRITE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PCIESEC_MBOX_WRITE {{ START: {=u16:?}, CURRENT: {=u16:?} }}", self
+                .START(), self.CURRENT()
+            )
+        }
+    }
+    ///State and interrupts.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIESEC_STATUS(pub u32);
+    impl PCIESEC_STATUS {
+        ///Bits \[15:0\]: Pending interrupts to the BMC, one bit for each source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Pending interrupts to the BMC, one bit for each source.
+        #[inline(always)]
+        pub const fn set_INT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[23:16\] (read-only): What the host wrote to select a digest.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIGEST_SEL(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): What the host wrote to select a digest.
+        #[inline(always)]
+        pub const fn set_DIGEST_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[31\] (read-only): Bit 1 of offset 0x2D8 in the configuration space of the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_2D8_1(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Bit 1 of offset 0x2D8 in the configuration space of the host.
+        #[inline(always)]
+        pub const fn set_HOST_2D8_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PCIESEC_STATUS {
+        #[inline(always)]
+        fn default() -> PCIESEC_STATUS {
+            PCIESEC_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for PCIESEC_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIESEC_STATUS")
+                .field("INT", &self.INT())
+                .field("DIGEST_SEL", &self.DIGEST_SEL())
+                .field("HOST_2D8_1", &self.HOST_2D8_1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIESEC_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIESEC_STATUS {{ INT: {=u16:?}, DIGEST_SEL: {=u8:?}, HOST_2D8_1: {=bool:?} }}",
+                self.INT(), self.DIGEST_SEL(), self.HOST_2D8_1()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIESEC_VALUE32(pub u32);
+    impl PCIESEC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for PCIESEC_VALUE32 {
+        #[inline(always)]
+        fn default() -> PCIESEC_VALUE32 {
+            PCIESEC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for PCIESEC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIESEC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIESEC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PCIESEC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }
