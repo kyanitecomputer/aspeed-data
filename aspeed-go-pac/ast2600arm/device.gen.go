@@ -123,4 +123,6 @@ const (
 	GFX2DBase = 0x1e760000
 	// GPIO of the 3.3 V pins
 	GPIOBase = 0x1e780000
+	// GPIO of the 1.8 V pins
+	GPIO18Base = 0x1e780800
 )
