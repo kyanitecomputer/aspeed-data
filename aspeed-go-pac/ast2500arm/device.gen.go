@@ -47,6 +47,8 @@ const (
 	EHCI2Base = 0x1e6a3000
 	// USB 1.1 host controller
 	UHCIBase = 0x1e6b0000
+	// USB 1.1 HID device
+	USBHIDBase = 0x1e6e1000
 )
 
 // Interrupt numbers.
