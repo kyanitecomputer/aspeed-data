@@ -133,4 +133,6 @@ const (
 	SGPIOSlave1Base = 0x1e780700
 	// Serial GPIO monitor 2
 	SGPIOSlave2Base = 0x1e780740
+	// Secure boot and OTP controller
+	SECBase = 0x1e6f2000
 )

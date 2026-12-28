@@ -1,0 +1,1055 @@
+# AST2600 secure boot controller with OTP access, base 0x1E6F_2000.
+#
+# The OTP memory itself (the configuration words OTPCFG0 to OTPCFG31 and the data region) is not memory mapped.
+# It is read and programmed through OTP_ADDR, OTP_CMP_DATA and OTP_CMD_TRIG. The registers marked as internal
+# belong to the boot ROM; drivers leave them alone. Several registers have a write protect bit that can only be
+# set (writing 1 sets it, writing 0 does nothing) and stays set until reset.
+
+block/SEC:
+  description: >
+    Secure boot engine: OTP access, boot status and its counters, vault keys
+    and the crypto engine that the boot ROM drives.
+  items:
+    - name: PROT_KEY
+      description: >
+        Lock of the registers, in particular OTP_CMD_TRIG. Reset 0.
+      byte_offset: 0x0
+      fieldset: SEC_PROT_KEY
+
+    - name: OTP_CMD_TRIG
+      description: >
+        Starts an OTP command when the registers are unlocked. Command codes:
+        0x23B1E361 reads two words of the non-secure region into OTP_CMP_DATA1
+        and OTP_CMP_DATA2 (repaired by ECC when that is on). 0x23B1E362 writes
+        the OTP mode register. 0x23B1E363 compares four words against
+        OTP_CMP_DATA1 to OTP_CMP_DATA4 and reports the result in
+        ENGINE_STATUS.CMP_PASS. 0x23B1E364 programs. 0x23B1E365 precharges.
+        Reset 0.
+      byte_offset: 0x4
+      access: Write
+      fieldset: SEC_OTP_CMD_TRIG
+
+    - name: OTP_TIMING
+      description: >
+        OTP access times in units of 40 ns. Reset 0x04190760.
+      byte_offset: 0x8
+      fieldset: SEC_OTP_TIMING
+
+    - name: OTP_ADDR
+      description: >
+        Address for the OTP commands. Undefined after reset.
+      byte_offset: 0x10
+      fieldset: SEC_OTP_ADDR
+
+    - name: ENGINE_STATUS
+      description: >
+        Status of OTP and secure boot. Undefined after reset.
+      byte_offset: 0x14
+      access: Read
+      fieldset: SEC_ENGINE_STATUS
+
+    - name: OTP_PGM_STATUS
+      description: >
+        Write protection status of OTP programming. Undefined after reset.
+      byte_offset: 0x18
+      access: Read
+      fieldset: SEC_OTP_PGM_STATUS
+
+    - name: OTP_CMP_DATA1
+      description: >
+        First word for compare and result of a read, bits 31:0. Undefined
+        after reset.
+      byte_offset: 0x20
+      fieldset: SEC_VALUE32
+
+    - name: OTP_CMP_DATA2
+      description: >
+        Second word for compare and result of a read, bits 63:32. Undefined
+        after reset.
+      byte_offset: 0x24
+      fieldset: SEC_VALUE32
+
+    - name: OTP_CMP_DATA3
+      description: >
+        Third word for compare, bits 95:64. Undefined after reset.
+      byte_offset: 0x28
+      fieldset: SEC_VALUE32
+
+    - name: OTP_CMP_DATA4
+      description: >
+        Fourth word for compare, bits 127:96. Undefined after reset.
+      byte_offset: 0x2c
+      access: Read
+      fieldset: SEC_VALUE32
+
+    - name: OTPTRAP_LO
+      description: >
+        OTP strap value, bits 31:0. Reset 0.
+      byte_offset: 0x30
+      access: Read
+      fieldset: SEC_VALUE32
+
+    - name: OTPTRAP_HI
+      description: >
+        OTP strap value, bits 63:32. Reset 0.
+      byte_offset: 0x34
+      access: Read
+      fieldset: SEC_VALUE32
+
+    - name: OTP_QRR
+      description: >
+        Copy of the OTP repair words that also appear as OTPCFG8 and OTPCFG9.
+        Reset 0.
+      byte_offset: 0x38
+      access: Read
+      fieldset: SEC_VALUE32
+
+    - name: OTP_QSR
+      description: >
+        Copy of the OTP words that also appear as OTPCFG0 and OTPCFG1.
+        Undefined after reset.
+      byte_offset: 0x40
+      access: Read
+      fieldset: SEC_VALUE32
+
+    - name: OTP_QMR
+      description: >
+        Copy of the OTP QMR value. Undefined after reset.
+      byte_offset: 0x44
+      access: Read
+      fieldset: SEC_VALUE32
+
+    - name: OTP_QMRAB
+      description: >
+        Copies of the OTP QMRA and QMRB values. Reset 0.
+      byte_offset: 0x48
+      access: Read
+      fieldset: SEC_OTP_QMRAB
+
+    - name: EXTRA_PGM_PROT
+      description: >
+        Extra OTP region that cannot be programmed. Replaces the range of the
+        OTP configuration if it is larger. A new value is only taken if it is
+        larger than the old one. Reset 0.
+      byte_offset: 0x50
+      fieldset: SEC_EXTRA_PGM_PROT
+
+    - name: EXTRA_RD_PROT
+      description: >
+        Extra OTP region that cannot be read. Replaces the range of the OTP
+        configuration if it is larger. A new value is only taken if it is
+        larger than the old one. Reset 0.
+      byte_offset: 0x54
+      fieldset: SEC_EXTRA_RD_PROT
+
+    - name: INTERNAL_58
+      description: >
+        Internal to the boot ROM. Reset 3.
+      byte_offset: 0x58
+      fieldset: SEC_INTERNAL_58
+
+    - name: INTERNAL_5C
+      description: >
+        Internal to the boot ROM. Reset 0.
+      byte_offset: 0x5c
+      fieldset: SEC_INTERNAL_5C
+
+    - name: HW_REV_LO
+      description: >
+        Hardware revision, low word. Loaded from OTPCFG10 by the boot ROM,
+        which then protects it. Reset 0.
+      byte_offset: 0x60
+      fieldset: SEC_VALUE32
+
+    - name: HW_REV_HI
+      description: >
+        Hardware revision, high word. Loaded from OTPCFG11 by the boot ROM,
+        which then protects it. Reset 0.
+      byte_offset: 0x64
+      fieldset: SEC_VALUE32
+
+    - name: SW_REV_LO
+      description: >
+        Software revision, low word. Loaded from offset 0x10 of the secure
+        boot header by the boot ROM, which then protects it. Reset 0.
+      byte_offset: 0x68
+      fieldset: SEC_VALUE32
+
+    - name: SW_REV_HI
+      description: >
+        Software revision, high word. Loaded from offset 0x14 of the secure
+        boot header by the boot ROM, which then protects it. Reset 0.
+      byte_offset: 0x6c
+      fieldset: SEC_VALUE32
+
+    - name: SPI_BOOT_STATUS
+      description: >
+        Outcome of the secure boot from SPI. Reset 0.
+      byte_offset: 0x70
+      fieldset: SEC_SPI_BOOT_STATUS
+
+    - name: EMMC_BOOT_STATUS
+      description: >
+        Outcome of the secure boot from eMMC. Reset 0.
+      byte_offset: 0x74
+      fieldset: SEC_EMMC_BOOT_STATUS
+
+    - name: KEY_NUM
+      description: >
+        Number of the OTP key that made the boot succeed. Reset 0.
+      byte_offset: 0x78
+      fieldset: SEC_KEY_NUM
+
+    - name: INTERNAL_80
+      description: >
+        Internal to the boot ROM. Reset 0.
+      byte_offset: 0x80
+      fieldset: SEC_INTERNAL_80
+
+    - name: INTERNAL_84
+      description: >
+        Internal to the boot ROM. Reset 0.
+      byte_offset: 0x84
+      fieldset: SEC_INTERNAL_84
+
+    - name: ECC_CTRL
+      description: >
+        Switches OTP ECC off, only for failure analysis of the OTP memory.
+        Reset 0.
+      byte_offset: 0x88
+      fieldset: SEC_ECC_CTRL
+
+    - name: BOOT_COUNT
+      description: >
+        Counts finished secure boots, passed or failed. Reset by SRST#. Reset
+        0.
+      byte_offset: 0x90
+      access: Read
+      fieldset: SEC_BOOT_COUNT
+
+    - name: BOOT_COUNT2
+      description: >
+        Like BOOT_COUNT, but also counts boots from the virtual UART. Reset by
+        SRST#. Reset 0.
+      byte_offset: 0x94
+      access: Read
+      fieldset: SEC_BOOT_COUNT2
+
+    - name: INTERNAL_98
+      description: >
+        Internal to the boot ROM. Reset 0.
+      byte_offset: 0x98
+      fieldset: SEC_INTERNAL_98
+
+    - name: EMMC_WDT_CTRL
+      description: >
+        Watchdog of the eMMC boot, part 1. Reset 0.
+      byte_offset: 0xa0
+      fieldset: SEC_EMMC_WDT_CTRL
+
+    - name: EMMC_WDT_RELOAD_VAL
+      description: >
+        Watchdog of the eMMC boot, part 2. Reset 0.
+      byte_offset: 0xa4
+      fieldset: SEC_EMMC_WDT_RELOAD_VAL
+
+    - name: EMMC_WDT_TRIG
+      description: >
+        Watchdog of the eMMC boot, part 3. Reset 0.
+      byte_offset: 0xa8
+      fieldset: SEC_EMMC_WDT_TRIG
+
+    - name: INTERNAL_B0
+      description: >
+        Internal to the boot ROM. Reset 0.
+      byte_offset: 0xb0
+      fieldset: SEC_INTERNAL_B0
+
+    - name: INTERNAL_B4
+      description: >
+        Internal to the boot ROM. Reset 0.
+      byte_offset: 0xb4
+      fieldset: SEC_INTERNAL_B4
+
+    - name: DMA_TRIG
+      description: >
+        Starts the DMA of the boot MCU. Only the boot MCU uses it. Reset 0.
+      byte_offset: 0x800
+      fieldset: SEC_DMA_TRIG
+
+    - name: DMA_MODE
+      description: >
+        Mode of the DMA of the boot MCU. Only the boot MCU uses it. Reset 0.
+      byte_offset: 0x808
+      fieldset: SEC_DMA_MODE
+
+    - name: VAULT_KEY_CTRL
+      description: >
+        Vault keys: which one the hash and crypto engine uses and protection
+        against changes. Reset 0.
+      byte_offset: 0x80c
+      fieldset: SEC_VAULT_KEY_CTRL
+
+    - name: DIGEST_RESULT
+      description: >
+        Result of the digest check, valid while DIGEST_BUSY is 1. Reset 0.
+      byte_offset: 0x810
+      fieldset: SEC_DIGEST_RESULT
+
+    - name: DIGEST_BUSY
+      description: >
+        Digest check state. Reset 0.
+      byte_offset: 0x814
+      fieldset: SEC_DIGEST_BUSY
+
+    - name: SCE_EN
+      description: >
+        Secure crypto engine. Reset 0.
+      byte_offset: 0x820
+      fieldset: SEC_SCE_EN
+
+    - name: DMA_SRC
+      description: >
+        Source address of the DMA of the boot MCU. Undefined after reset.
+      byte_offset: 0x840
+      fieldset: SEC_DMA_SRC
+
+    - name: DMA_DST
+      description: >
+        Destination address of the DMA of the boot MCU. Undefined after reset.
+      byte_offset: 0x844
+      fieldset: SEC_DMA_DST
+
+    - name: DMA_SIZE
+      description: >
+        Size of the DMA transfer of the boot MCU. Undefined after reset.
+      byte_offset: 0x848
+      fieldset: SEC_DMA_SIZE
+
+    - name: GCM_AAD_SIZE
+      description: >
+        Size of the additional data in AES-GCM mode, set by the boot MCU.
+        Undefined after reset.
+      byte_offset: 0x854
+      fieldset: SEC_GCM_AAD_SIZE
+
+    - name: HASH_MODE
+      description: >
+        Mode of the hash engine, set by the boot MCU. Undefined after reset.
+      byte_offset: 0x858
+      fieldset: SEC_HASH_MODE
+
+    - name: HASH_FIRE
+      description: >
+        Any write starts the hash engine; used by the boot MCU. Reset 0.
+      byte_offset: 0x85c
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_MODE
+      description: >
+        Mode of the crypto engine, set by the boot MCU. Reset 0.
+      byte_offset: 0x860
+      fieldset: SEC_CRYPTO_MODE
+
+    - name: CRYPTO_DATA_SIZE
+      description: >
+        Size of the data block of the crypto engine, set by the boot MCU.
+        Undefined after reset.
+      byte_offset: 0x864
+      fieldset: SEC_CRYPTO_DATA_SIZE
+
+    - name: CRYPTO_TOTAL_SIZE
+      description: >
+        Total data size of the crypto engine, set by the boot MCU. Undefined
+        after reset.
+      byte_offset: 0x868
+      fieldset: SEC_CRYPTO_TOTAL_SIZE
+
+    - name: CRYPTO_KEY_LO_TRIG
+      description: >
+        Any write loads the lower 128 bits of the key from the key buffer;
+        used by the boot MCU. Reset 0.
+      byte_offset: 0x870
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_KEY_HI_TRIG
+      description: >
+        Any write loads the upper 128 bits of the key from the key buffer;
+        used by the boot MCU. Reset 0.
+      byte_offset: 0x874
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_IV_TRIG
+      description: >
+        Any write loads the initial vector from the key buffer; used by the
+        boot MCU. Reset 0.
+      byte_offset: 0x878
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_FIRE
+      description: >
+        Any write starts the crypto engine; used by the boot MCU. Reset 0.
+      byte_offset: 0x87c
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_DATA
+      description: >
+        Data for the crypto engine, 32 bits per register from the lowest; used
+        by the boot MCU. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x880
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_GHASH_TRIG
+      description: >
+        Any write loads the GHASH key; used by the boot MCU. Reset 0.
+      byte_offset: 0x890
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_KEY
+      description: >
+        Key or initial vector for the crypto engine, 32 bits per register from
+        the lowest; used by the boot MCU. Undefined after reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x8a0
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: IMG_DIGEST
+      description: >
+        Digest of the boot image, 32 bits per register from the lowest.
+        Undefined after reset.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x8c0
+      fieldset: SEC_VALUE32
+
+    - name: VAULT_KEY1
+      description: >
+        First vault key, 32 bits per register from the lowest. Undefined after
+        reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x900
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: VAULT_KEY2
+      description: >
+        Second vault key, 32 bits per register from the lowest. Undefined
+        after reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x920
+      access: Write
+      fieldset: SEC_VALUE32
+
+fieldset/SEC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SEC_PROT_KEY:
+  description: >
+    Lock of the registers, in particular OTP_CMD_TRIG.
+  fields:
+    - name: KEY
+      description: >
+        Bits [31:0]: Write 0x349FE38A to unlock, anything else locks. Reads 1
+        while unlocked, 0 while locked. Only the boot firmware should lock it.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SEC_OTP_CMD_TRIG:
+  description: >
+    Starts an OTP command when the registers are unlocked. Command codes:
+    0x23B1E361 reads two words of the non-secure region into OTP_CMP_DATA1 and
+    OTP_CMP_DATA2 (repaired by ECC when that is on). 0x23B1E362 writes the OTP
+    mode register. 0x23B1E363 compares four words against OTP_CMP_DATA1 to
+    OTP_CMP_DATA4 and reports the result in ENGINE_STATUS.CMP_PASS. 0x23B1E364
+    programs. 0x23B1E365 precharges.
+  fields:
+    - name: CMD
+      description: >
+        Bits [31:0] (write-only): Command code.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SEC_OTP_TIMING:
+  description: >
+    OTP access times in units of 40 ns.
+  fields:
+    - name: WR_CYCLE
+      description: >
+        Bits [15:0]: Write cycle time.
+      bit_offset: 0
+      bit_size: 16
+    - name: WR_WAIT
+      description: >
+        Bits [23:16]: Write wait time.
+      bit_offset: 16
+      bit_size: 8
+    - name: RD_CYCLE
+      description: >
+        Bits [27:24]: Read cycle time.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/SEC_OTP_ADDR:
+  description: >
+    Address for the OTP commands.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [15:0]: Address in the OTP memory.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SEC_ENGINE_STATUS:
+  description: >
+    Status of OTP and secure boot.
+  fields:
+    - name: CMP_PASS
+      description: >
+        Bit [0] (read-only): Result of the last compare command: 0 = failed, 1
+        = passed.
+      bit_offset: 0
+      bit_size: 1
+    - name: MEM_IDLE
+      description: >
+        Bit [1] (read-only): 0 = OTP memory busy, 1 = idle.
+      bit_offset: 1
+      bit_size: 1
+    - name: CTRL_IDLE
+      description: >
+        Bit [2] (read-only): 0 = OTP controller busy, 1 = idle.
+      bit_offset: 2
+      bit_size: 1
+    - name: CHARGE_PUMP_READY
+      description: >
+        Bit [3] (read-only): 1 = the charge pump of the OTP is ready.
+      bit_offset: 3
+      bit_size: 1
+    - name: BOOT_FLASH
+      description: >
+        Bit [5] (read-only): Boot source: 0 = UART, 1 = SPI or eMMC.
+      bit_offset: 5
+      bit_size: 1
+    - name: SECURE_BOOT
+      description: >
+        Bit [6] (read-only): 1 = secure boot is on.
+      bit_offset: 6
+      bit_size: 1
+    - name: LOW_SEC_KEY
+      description: >
+        Bit [7] (read-only): 1 = low security key mode is on.
+      bit_offset: 7
+      bit_size: 1
+    - name: PGM_PROTECT
+      description: >
+        Bit [8] (read-only): 1 = the address in OTP_ADDR is write protected.
+      bit_offset: 8
+      bit_size: 1
+    - name: PGM_PROTECTED
+      description: >
+        Bit [9] (read-only): 0 = the last program command was done, 1 = it was
+        refused because the address is write protected.
+      bit_offset: 9
+      bit_size: 1
+    - name: CRYPTO_BUSY
+      description: >
+        Bit [10] (read-only): 0 = crypto engine idle, 1 = busy.
+      bit_offset: 10
+      bit_size: 1
+    - name: KEY_EXP_DONE
+      description: >
+        Bit [11] (read-only): Key expansion of the crypto engine: 0 = busy, 1
+        = done.
+      bit_offset: 11
+      bit_size: 1
+    - name: ABR_IMAGE_SPI
+      description: >
+        Bit [12] (read-only): Image used with ABR when booting from SPI: 0 =
+        first, 1 = second.
+      bit_offset: 12
+      bit_size: 1
+    - name: ABR_IMAGE
+      description: >
+        Bit [13] (read-only): Image used with ABR: 0 = first, 1 = second.
+      bit_offset: 13
+      bit_size: 1
+    - name: BSPI_ABR
+      description: >
+        Bit [14] (read-only): Second boot image selection for SPI and eMMC is
+        enabled, same as bit 11 of the SCU boot strap register 510.
+      bit_offset: 14
+      bit_size: 1
+
+fieldset/SEC_OTP_PGM_STATUS:
+  description: >
+    Write protection status of OTP programming.
+  fields:
+    - name: PGM_PROTECT
+      description: >
+        Bit [0] (read-only): Same as ENGINE_STATUS.PGM_PROTECT.
+      bit_offset: 0
+      bit_size: 1
+    - name: PGM_PROTECTED
+      description: >
+        Bit [1] (read-only): Same as ENGINE_STATUS.PGM_PROTECTED.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/SEC_OTP_QMRAB:
+  description: >
+    Copies of the OTP QMRA and QMRB values.
+  fields:
+    - name: QMRA
+      description: >
+        Bits [15:0] (read-only): QMRA.
+      bit_offset: 0
+      bit_size: 16
+    - name: QMRB
+      description: >
+        Bits [31:16] (read-only): QMRB.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SEC_EXTRA_PGM_PROT:
+  description: >
+    Extra OTP region that cannot be programmed. Replaces the range of the OTP
+    configuration if it is larger. A new value is only taken if it is larger
+    than the old one.
+  fields:
+    - name: RANGE
+      description: >
+        Bits [5:0]: Size of the region in the same unit as the secure region.
+      bit_offset: 0
+      bit_size: 6
+    - name: LOCK
+      description: >
+        Bit [6]: Writing 1 freezes this register until reset.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/SEC_EXTRA_RD_PROT:
+  description: >
+    Extra OTP region that cannot be read. Replaces the range of the OTP
+    configuration if it is larger. A new value is only taken if it is larger
+    than the old one.
+  fields:
+    - name: RANGE
+      description: >
+        Bits [5:0]: Size of the region in the same unit as the secure region.
+      bit_offset: 0
+      bit_size: 6
+    - name: LOCK
+      description: >
+        Bit [6]: Writing 1 freezes this register until reset.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/SEC_INTERNAL_58:
+  description: >
+    Internal to the boot ROM.
+  fields:
+    - name: VALUE
+      description: >
+        Bit [0]: Internal.
+      bit_offset: 0
+      bit_size: 1
+    - name: LOCK
+      description: >
+        Bit [1]: Set by the boot ROM; freezes this register until reset.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/SEC_INTERNAL_5C:
+  description: >
+    Internal to the boot ROM.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [5:0]: Internal.
+      bit_offset: 0
+      bit_size: 6
+    - name: LOCK
+      description: >
+        Bit [6]: Set by the boot ROM; freezes this register until reset.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/SEC_SPI_BOOT_STATUS:
+  description: >
+    Outcome of the secure boot from SPI.
+  fields:
+    - name: STATUS
+      description: >
+        Bits [1:0]: 0 = not decided (also when secure boot is off or eMMC boot
+        is used), 1 = check failed, 3 = check passed.
+      bit_offset: 0
+      bit_size: 2
+    - name: LOCK
+      description: >
+        Bit [2]: Set by the boot ROM; freezes this register until reset.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/SEC_EMMC_BOOT_STATUS:
+  description: >
+    Outcome of the secure boot from eMMC.
+  fields:
+    - name: STATUS
+      description: >
+        Bits [1:0]: 0 = not decided (also when secure boot is off or SPI boot
+        is used), 1 = check failed, 3 = check passed.
+      bit_offset: 0
+      bit_size: 2
+    - name: LOCK
+      description: >
+        Bit [2]: Set by the boot ROM; freezes this register until reset.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/SEC_KEY_NUM:
+  description: >
+    Number of the OTP key that made the boot succeed.
+  fields:
+    - name: KEY_NUM
+      description: >
+        Bits [2:0]: Key number.
+      bit_offset: 0
+      bit_size: 3
+    - name: LOCK
+      description: >
+        Bit [8]: Set by the boot ROM; freezes this register until reset.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/SEC_INTERNAL_80:
+  description: >
+    Internal to the boot ROM.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [3:0]: Internal.
+      bit_offset: 0
+      bit_size: 4
+
+fieldset/SEC_INTERNAL_84:
+  description: >
+    Internal to the boot ROM.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [15:0]: Internal.
+      bit_offset: 0
+      bit_size: 16
+    - name: LOCK
+      description: >
+        Bit [16]: Set by the boot ROM; freezes this register until reset.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/SEC_ECC_CTRL:
+  description: >
+    Switches OTP ECC off, only for failure analysis of the OTP memory.
+  fields:
+    - name: USER_ECC_DIS
+      description: >
+        Bit [0]: 0 = ECC works, 1 = ECC of the user region is off.
+      bit_offset: 0
+      bit_size: 1
+    - name: SECURE_ECC_DIS
+      description: >
+        Bit [1]: 0 = ECC works, 1 = ECC of the secure region is off.
+      bit_offset: 1
+      bit_size: 1
+    - name: LOCK
+      description: >
+        Bit [2]: Writing 1 freezes this register until reset.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/SEC_BOOT_COUNT:
+  description: >
+    Counts finished secure boots, passed or failed. Reset by SRST#.
+  fields:
+    - name: COUNT
+      description: >
+        Bits [15:0] (read-only): Count.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SEC_BOOT_COUNT2:
+  description: >
+    Like BOOT_COUNT, but also counts boots from the virtual UART. Reset by
+    SRST#.
+  fields:
+    - name: COUNT
+      description: >
+        Bits [15:0] (read-only): Count.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SEC_INTERNAL_98:
+  description: >
+    Internal to the boot ROM.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [7:0]: Internal.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/SEC_EMMC_WDT_CTRL:
+  description: >
+    Watchdog of the eMMC boot, part 1.
+  fields:
+    - name: WDT_EN
+      description: >
+        Bit [0]: Run.
+      bit_offset: 0
+      bit_size: 1
+    - name: WDT2_BOOT2SEL
+      description: >
+        Bit [4] (read-only): Status of the second watchdog (boot source
+        select).
+      bit_offset: 4
+      bit_size: 1
+    - name: WDT2_ACC
+      description: >
+        Bits [15:8] (read-only): Status of the second watchdog (access).
+      bit_offset: 8
+      bit_size: 8
+    - name: WDT_BOOT_CLR
+      description: >
+        Bits [23:16] (write-only): Write 0xEA to clear the boot watchdog.
+      bit_offset: 16
+      bit_size: 8
+    - name: WDT_CLR
+      description: >
+        Bits [31:24] (write-only): Write 0xEA to clear the watchdog.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SEC_EMMC_WDT_RELOAD_VAL:
+  description: >
+    Watchdog of the eMMC boot, part 2.
+  fields:
+    - name: WDT_RELOAD_VAL
+      description: >
+        Bits [12:0]: Value that is loaded into the counter.
+      bit_offset: 0
+      bit_size: 13
+    - name: WDT2_CNT
+      description: >
+        Bits [31:16] (read-only): Count of the second watchdog.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SEC_EMMC_WDT_TRIG:
+  description: >
+    Watchdog of the eMMC boot, part 3.
+  fields:
+    - name: RELOAD
+      description: >
+        Bits [15:0] (write-only): Write 0x4755 to reload the counter.
+      bit_offset: 0
+      bit_size: 16
+    - name: TESTMODE
+      description: >
+        Bits [31:16] (write-only): Write 0xFAFA to set test mode, anything
+        else clears it.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SEC_INTERNAL_B0:
+  description: >
+    Internal to the boot ROM.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [29:0]: Internal.
+      bit_offset: 0
+      bit_size: 30
+
+fieldset/SEC_INTERNAL_B4:
+  description: >
+    Internal to the boot ROM.
+  fields:
+    - name: VALUE
+      description: >
+        Bit [0]: Internal.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/SEC_DMA_TRIG:
+  description: >
+    Starts the DMA of the boot MCU. Only the boot MCU uses it.
+  fields:
+    - name: START
+      description: >
+        Bit [0] (write-only): Write 1 to start.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/SEC_DMA_MODE:
+  description: >
+    Mode of the DMA of the boot MCU. Only the boot MCU uses it.
+  fields:
+    - name: MODE
+      description: >
+        Bits [5:0]: Mode.
+      bit_offset: 0
+      bit_size: 6
+
+fieldset/SEC_VAULT_KEY_CTRL:
+  description: >
+    Vault keys: which one the hash and crypto engine uses and protection
+    against changes.
+  fields:
+    - name: SEL
+      description: >
+        Bit [0]: Vault key for the hash and crypto engine: 0 = first, 1 =
+        second.
+      bit_offset: 0
+      bit_size: 1
+    - name: KEY_LOCK
+      description: >
+        Bit [1]: Writing 1 freezes the vault key registers until reset.
+      bit_offset: 1
+      bit_size: 1
+    - name: SEL_LOCK
+      description: >
+        Bit [2]: Writing 1 freezes bit 0 until reset.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/SEC_DIGEST_RESULT:
+  description: >
+    Result of the digest check, valid while DIGEST_BUSY is 1.
+  fields:
+    - name: PASS
+      description: >
+        Bit [0]: 0 = digest check failed, 1 = passed.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/SEC_DIGEST_BUSY:
+  description: >
+    Digest check state.
+  fields:
+    - name: BUSY
+      description: >
+        Bit [0]: 0 = idle, 1 = busy.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/SEC_SCE_EN:
+  description: >
+    Secure crypto engine.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 0 = off, 1 = on. While it is on, the hash and crypto engine
+        cannot be used.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/SEC_DMA_SRC:
+  description: >
+    Source address of the DMA of the boot MCU.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Word aligned address.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/SEC_DMA_DST:
+  description: >
+    Destination address of the DMA of the boot MCU.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Word aligned address.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/SEC_DMA_SIZE:
+  description: >
+    Size of the DMA transfer of the boot MCU.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [16:0]: Size.
+      bit_offset: 0
+      bit_size: 17
+
+fieldset/SEC_GCM_AAD_SIZE:
+  description: >
+    Size of the additional data in AES-GCM mode, set by the boot MCU.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [16:4]: Size.
+      bit_offset: 4
+      bit_size: 13
+
+fieldset/SEC_HASH_MODE:
+  description: >
+    Mode of the hash engine, set by the boot MCU.
+  fields:
+    - name: MODE
+      description: >
+        Bits [7:0]: Mode.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/SEC_CRYPTO_MODE:
+  description: >
+    Mode of the crypto engine, set by the boot MCU.
+  fields:
+    - name: MODE
+      description: >
+        Bits [7:0]: Mode.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/SEC_CRYPTO_DATA_SIZE:
+  description: >
+    Size of the data block of the crypto engine, set by the boot MCU.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [16:4]: Size.
+      bit_offset: 4
+      bit_size: 13
+
+fieldset/SEC_CRYPTO_TOTAL_SIZE:
+  description: >
+    Total data size of the crypto engine, set by the boot MCU.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [12:0]: Size.
+      bit_offset: 0
+      bit_size: 13

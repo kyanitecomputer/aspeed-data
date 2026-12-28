@@ -146,6 +146,10 @@ pub const MMBI: mmbi_ast2600_v1::MMBI = unsafe {
 pub const BSRAM: bsram_ast2600_v1::BSRAM = unsafe {
     bsram_ast2600_v1::BSRAM::from_ptr(0x1e6e_f000usize as _)
 };
+///Secure boot and OTP controller
+pub const SEC: sec_ast2600_v1::SEC = unsafe {
+    sec_ast2600_v1::SEC::from_ptr(0x1e6f_2000usize as _)
+};
 ///Link between the dies, host side
 pub const SLI_HOST: sli_ast2600_v1::SLI_HOST = unsafe {
     sli_ast2600_v1::SLI_HOST::from_ptr(0x1e6f_3000usize as _)
@@ -93732,6 +93736,2575 @@ pub mod sdmc_ast2600_v1 {
         #[inline(always)]
         fn from(val: VgaMemSize) -> u8 {
             VgaMemSize::to_bits(val)
+        }
+    }
+}
+pub mod sec_ast2600_v1 {
+    ///Secure boot engine: OTP access, boot status and its counters, vault keys and the crypto engine that the boot ROM drives.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SEC {}
+    unsafe impl Sync for SEC {}
+    impl SEC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Lock of the registers, in particular OTP_CMD_TRIG. Reset 0.
+        #[inline(always)]
+        pub const fn PROT_KEY(
+            self,
+        ) -> crate::common::Reg<SEC_PROT_KEY, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Starts an OTP command when the registers are unlocked. Command codes: 0x23B1E361 reads two words of the non-secure region into OTP_CMP_DATA1 and OTP_CMP_DATA2 (repaired by ECC when that is on). 0x23B1E362 writes the OTP mode register. 0x23B1E363 compares four words against OTP_CMP_DATA1 to OTP_CMP_DATA4 and reports the result in ENGINE_STATUS.CMP_PASS. 0x23B1E364 programs. 0x23B1E365 precharges. Reset 0.
+        #[inline(always)]
+        pub const fn OTP_CMD_TRIG(
+            self,
+        ) -> crate::common::Reg<SEC_OTP_CMD_TRIG, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///OTP access times in units of 40 ns. Reset 0x04190760.
+        #[inline(always)]
+        pub const fn OTP_TIMING(
+            self,
+        ) -> crate::common::Reg<SEC_OTP_TIMING, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Address for the OTP commands. Undefined after reset.
+        #[inline(always)]
+        pub const fn OTP_ADDR(
+            self,
+        ) -> crate::common::Reg<SEC_OTP_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Status of OTP and secure boot. Undefined after reset.
+        #[inline(always)]
+        pub const fn ENGINE_STATUS(
+            self,
+        ) -> crate::common::Reg<SEC_ENGINE_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Write protection status of OTP programming. Undefined after reset.
+        #[inline(always)]
+        pub const fn OTP_PGM_STATUS(
+            self,
+        ) -> crate::common::Reg<SEC_OTP_PGM_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///First word for compare and result of a read, bits 31:0. Undefined after reset.
+        #[inline(always)]
+        pub const fn OTP_CMP_DATA1(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Second word for compare and result of a read, bits 63:32. Undefined after reset.
+        #[inline(always)]
+        pub const fn OTP_CMP_DATA2(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Third word for compare, bits 95:64. Undefined after reset.
+        #[inline(always)]
+        pub const fn OTP_CMP_DATA3(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Fourth word for compare, bits 127:96. Undefined after reset.
+        #[inline(always)]
+        pub const fn OTP_CMP_DATA4(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///OTP strap value, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn OTPTRAP_LO(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///OTP strap value, bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn OTPTRAP_HI(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Copy of the OTP repair words that also appear as OTPCFG8 and OTPCFG9. Reset 0.
+        #[inline(always)]
+        pub const fn OTP_QRR(self) -> crate::common::Reg<SEC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Copy of the OTP words that also appear as OTPCFG0 and OTPCFG1. Undefined after reset.
+        #[inline(always)]
+        pub const fn OTP_QSR(self) -> crate::common::Reg<SEC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Copy of the OTP QMR value. Undefined after reset.
+        #[inline(always)]
+        pub const fn OTP_QMR(self) -> crate::common::Reg<SEC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Copies of the OTP QMRA and QMRB values. Reset 0.
+        #[inline(always)]
+        pub const fn OTP_QMRAB(
+            self,
+        ) -> crate::common::Reg<SEC_OTP_QMRAB, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Extra OTP region that cannot be programmed. Replaces the range of the OTP configuration if it is larger. A new value is only taken if it is larger than the old one. Reset 0.
+        #[inline(always)]
+        pub const fn EXTRA_PGM_PROT(
+            self,
+        ) -> crate::common::Reg<SEC_EXTRA_PGM_PROT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Extra OTP region that cannot be read. Replaces the range of the OTP configuration if it is larger. A new value is only taken if it is larger than the old one. Reset 0.
+        #[inline(always)]
+        pub const fn EXTRA_RD_PROT(
+            self,
+        ) -> crate::common::Reg<SEC_EXTRA_RD_PROT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Internal to the boot ROM. Reset 3.
+        #[inline(always)]
+        pub const fn INTERNAL_58(
+            self,
+        ) -> crate::common::Reg<SEC_INTERNAL_58, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Internal to the boot ROM. Reset 0.
+        #[inline(always)]
+        pub const fn INTERNAL_5C(
+            self,
+        ) -> crate::common::Reg<SEC_INTERNAL_5C, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Hardware revision, low word. Loaded from OTPCFG10 by the boot ROM, which then protects it. Reset 0.
+        #[inline(always)]
+        pub const fn HW_REV_LO(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Hardware revision, high word. Loaded from OTPCFG11 by the boot ROM, which then protects it. Reset 0.
+        #[inline(always)]
+        pub const fn HW_REV_HI(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Software revision, low word. Loaded from offset 0x10 of the secure boot header by the boot ROM, which then protects it. Reset 0.
+        #[inline(always)]
+        pub const fn SW_REV_LO(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Software revision, high word. Loaded from offset 0x14 of the secure boot header by the boot ROM, which then protects it. Reset 0.
+        #[inline(always)]
+        pub const fn SW_REV_HI(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///Outcome of the secure boot from SPI. Reset 0.
+        #[inline(always)]
+        pub const fn SPI_BOOT_STATUS(
+            self,
+        ) -> crate::common::Reg<SEC_SPI_BOOT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Outcome of the secure boot from eMMC. Reset 0.
+        #[inline(always)]
+        pub const fn EMMC_BOOT_STATUS(
+            self,
+        ) -> crate::common::Reg<SEC_EMMC_BOOT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Number of the OTP key that made the boot succeed. Reset 0.
+        #[inline(always)]
+        pub const fn KEY_NUM(
+            self,
+        ) -> crate::common::Reg<SEC_KEY_NUM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Internal to the boot ROM. Reset 0.
+        #[inline(always)]
+        pub const fn INTERNAL_80(
+            self,
+        ) -> crate::common::Reg<SEC_INTERNAL_80, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Internal to the boot ROM. Reset 0.
+        #[inline(always)]
+        pub const fn INTERNAL_84(
+            self,
+        ) -> crate::common::Reg<SEC_INTERNAL_84, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Switches OTP ECC off, only for failure analysis of the OTP memory. Reset 0.
+        #[inline(always)]
+        pub const fn ECC_CTRL(
+            self,
+        ) -> crate::common::Reg<SEC_ECC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Counts finished secure boots, passed or failed. Reset by SRST#. Reset 0.
+        #[inline(always)]
+        pub const fn BOOT_COUNT(
+            self,
+        ) -> crate::common::Reg<SEC_BOOT_COUNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Like BOOT_COUNT, but also counts boots from the virtual UART. Reset by SRST#. Reset 0.
+        #[inline(always)]
+        pub const fn BOOT_COUNT2(
+            self,
+        ) -> crate::common::Reg<SEC_BOOT_COUNT2, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Internal to the boot ROM. Reset 0.
+        #[inline(always)]
+        pub const fn INTERNAL_98(
+            self,
+        ) -> crate::common::Reg<SEC_INTERNAL_98, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Watchdog of the eMMC boot, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn EMMC_WDT_CTRL(
+            self,
+        ) -> crate::common::Reg<SEC_EMMC_WDT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Watchdog of the eMMC boot, part 2. Reset 0.
+        #[inline(always)]
+        pub const fn EMMC_WDT_RELOAD_VAL(
+            self,
+        ) -> crate::common::Reg<SEC_EMMC_WDT_RELOAD_VAL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
+            }
+        }
+        ///Watchdog of the eMMC boot, part 3. Reset 0.
+        #[inline(always)]
+        pub const fn EMMC_WDT_TRIG(
+            self,
+        ) -> crate::common::Reg<SEC_EMMC_WDT_TRIG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
+            }
+        }
+        ///Internal to the boot ROM. Reset 0.
+        #[inline(always)]
+        pub const fn INTERNAL_B0(
+            self,
+        ) -> crate::common::Reg<SEC_INTERNAL_B0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Internal to the boot ROM. Reset 0.
+        #[inline(always)]
+        pub const fn INTERNAL_B4(
+            self,
+        ) -> crate::common::Reg<SEC_INTERNAL_B4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Starts the DMA of the boot MCU. Only the boot MCU uses it. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_TRIG(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_TRIG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0800usize) as _)
+            }
+        }
+        ///Mode of the DMA of the boot MCU. Only the boot MCU uses it. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_MODE(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_MODE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0808usize) as _)
+            }
+        }
+        ///Vault keys: which one the hash and crypto engine uses and protection against changes. Reset 0.
+        #[inline(always)]
+        pub const fn VAULT_KEY_CTRL(
+            self,
+        ) -> crate::common::Reg<SEC_VAULT_KEY_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x080cusize) as _)
+            }
+        }
+        ///Result of the digest check, valid while DIGEST_BUSY is 1. Reset 0.
+        #[inline(always)]
+        pub const fn DIGEST_RESULT(
+            self,
+        ) -> crate::common::Reg<SEC_DIGEST_RESULT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0810usize) as _)
+            }
+        }
+        ///Digest check state. Reset 0.
+        #[inline(always)]
+        pub const fn DIGEST_BUSY(
+            self,
+        ) -> crate::common::Reg<SEC_DIGEST_BUSY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0814usize) as _)
+            }
+        }
+        ///Secure crypto engine. Reset 0.
+        #[inline(always)]
+        pub const fn SCE_EN(self) -> crate::common::Reg<SEC_SCE_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0820usize) as _)
+            }
+        }
+        ///Source address of the DMA of the boot MCU. Undefined after reset.
+        #[inline(always)]
+        pub const fn DMA_SRC(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_SRC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0840usize) as _)
+            }
+        }
+        ///Destination address of the DMA of the boot MCU. Undefined after reset.
+        #[inline(always)]
+        pub const fn DMA_DST(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_DST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0844usize) as _)
+            }
+        }
+        ///Size of the DMA transfer of the boot MCU. Undefined after reset.
+        #[inline(always)]
+        pub const fn DMA_SIZE(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0848usize) as _)
+            }
+        }
+        ///Size of the additional data in AES-GCM mode, set by the boot MCU. Undefined after reset.
+        #[inline(always)]
+        pub const fn GCM_AAD_SIZE(
+            self,
+        ) -> crate::common::Reg<SEC_GCM_AAD_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0854usize) as _)
+            }
+        }
+        ///Mode of the hash engine, set by the boot MCU. Undefined after reset.
+        #[inline(always)]
+        pub const fn HASH_MODE(
+            self,
+        ) -> crate::common::Reg<SEC_HASH_MODE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0858usize) as _)
+            }
+        }
+        ///Any write starts the hash engine; used by the boot MCU. Reset 0.
+        #[inline(always)]
+        pub const fn HASH_FIRE(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x085cusize) as _)
+            }
+        }
+        ///Mode of the crypto engine, set by the boot MCU. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_MODE(
+            self,
+        ) -> crate::common::Reg<SEC_CRYPTO_MODE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0860usize) as _)
+            }
+        }
+        ///Size of the data block of the crypto engine, set by the boot MCU. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_DATA_SIZE(
+            self,
+        ) -> crate::common::Reg<SEC_CRYPTO_DATA_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0864usize) as _)
+            }
+        }
+        ///Total data size of the crypto engine, set by the boot MCU. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_TOTAL_SIZE(
+            self,
+        ) -> crate::common::Reg<SEC_CRYPTO_TOTAL_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0868usize) as _)
+            }
+        }
+        ///Any write loads the lower 128 bits of the key from the key buffer; used by the boot MCU. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_KEY_LO_TRIG(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0870usize) as _)
+            }
+        }
+        ///Any write loads the upper 128 bits of the key from the key buffer; used by the boot MCU. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_KEY_HI_TRIG(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0874usize) as _)
+            }
+        }
+        ///Any write loads the initial vector from the key buffer; used by the boot MCU. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_IV_TRIG(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0878usize) as _)
+            }
+        }
+        ///Any write starts the crypto engine; used by the boot MCU. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_FIRE(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x087cusize) as _)
+            }
+        }
+        ///Data for the crypto engine, 32 bits per register from the lowest; used by the boot MCU. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0880usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Any write loads the GHASH key; used by the boot MCU. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_GHASH_TRIG(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0890usize) as _)
+            }
+        }
+        ///Key or initial vector for the crypto engine, 32 bits per register from the lowest; used by the boot MCU. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_KEY(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x08a0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Digest of the boot image, 32 bits per register from the lowest. Undefined after reset.
+        #[inline(always)]
+        pub const fn IMG_DIGEST(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x08c0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///First vault key, 32 bits per register from the lowest. Undefined after reset.
+        #[inline(always)]
+        pub const fn VAULT_KEY1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0900usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Second vault key, 32 bits per register from the lowest. Undefined after reset.
+        #[inline(always)]
+        pub const fn VAULT_KEY2(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0920usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Counts finished secure boots, passed or failed. Reset by SRST#.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_BOOT_COUNT(pub u32);
+    impl SEC_BOOT_COUNT {
+        ///Bits \[15:0\] (read-only): Count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Count.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SEC_BOOT_COUNT {
+        #[inline(always)]
+        fn default() -> SEC_BOOT_COUNT {
+            SEC_BOOT_COUNT(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_BOOT_COUNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_BOOT_COUNT").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_BOOT_COUNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_BOOT_COUNT {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///Like BOOT_COUNT, but also counts boots from the virtual UART. Reset by SRST#.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_BOOT_COUNT2(pub u32);
+    impl SEC_BOOT_COUNT2 {
+        ///Bits \[15:0\] (read-only): Count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Count.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SEC_BOOT_COUNT2 {
+        #[inline(always)]
+        fn default() -> SEC_BOOT_COUNT2 {
+            SEC_BOOT_COUNT2(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_BOOT_COUNT2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_BOOT_COUNT2").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_BOOT_COUNT2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_BOOT_COUNT2 {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///Size of the data block of the crypto engine, set by the boot MCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_CRYPTO_DATA_SIZE(pub u32);
+    impl SEC_CRYPTO_DATA_SIZE {
+        ///Bits \[16:4\]: Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[16:4\]: Size.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 4usize))
+                | (((val as u32) & 0x1fff) << 4usize);
+        }
+    }
+    impl Default for SEC_CRYPTO_DATA_SIZE {
+        #[inline(always)]
+        fn default() -> SEC_CRYPTO_DATA_SIZE {
+            SEC_CRYPTO_DATA_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_CRYPTO_DATA_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_CRYPTO_DATA_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_CRYPTO_DATA_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_CRYPTO_DATA_SIZE {{ SIZE: {=u16:?} }}", self.SIZE())
+        }
+    }
+    ///Mode of the crypto engine, set by the boot MCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_CRYPTO_MODE(pub u32);
+    impl SEC_CRYPTO_MODE {
+        ///Bits \[7:0\]: Mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Mode.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for SEC_CRYPTO_MODE {
+        #[inline(always)]
+        fn default() -> SEC_CRYPTO_MODE {
+            SEC_CRYPTO_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_CRYPTO_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_CRYPTO_MODE").field("MODE", &self.MODE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_CRYPTO_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_CRYPTO_MODE {{ MODE: {=u8:?} }}", self.MODE())
+        }
+    }
+    ///Total data size of the crypto engine, set by the boot MCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_CRYPTO_TOTAL_SIZE(pub u32);
+    impl SEC_CRYPTO_TOTAL_SIZE {
+        ///Bits \[12:0\]: Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Size.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+    }
+    impl Default for SEC_CRYPTO_TOTAL_SIZE {
+        #[inline(always)]
+        fn default() -> SEC_CRYPTO_TOTAL_SIZE {
+            SEC_CRYPTO_TOTAL_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_CRYPTO_TOTAL_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_CRYPTO_TOTAL_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_CRYPTO_TOTAL_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_CRYPTO_TOTAL_SIZE {{ SIZE: {=u16:?} }}", self.SIZE())
+        }
+    }
+    ///Digest check state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DIGEST_BUSY(pub u32);
+    impl SEC_DIGEST_BUSY {
+        ///Bit \[0\]: 0 = idle, 1 = busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = idle, 1 = busy.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SEC_DIGEST_BUSY {
+        #[inline(always)]
+        fn default() -> SEC_DIGEST_BUSY {
+            SEC_DIGEST_BUSY(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DIGEST_BUSY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DIGEST_BUSY").field("BUSY", &self.BUSY()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DIGEST_BUSY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DIGEST_BUSY {{ BUSY: {=bool:?} }}", self.BUSY())
+        }
+    }
+    ///Result of the digest check, valid while DIGEST_BUSY is 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DIGEST_RESULT(pub u32);
+    impl SEC_DIGEST_RESULT {
+        ///Bit \[0\]: 0 = digest check failed, 1 = passed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PASS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = digest check failed, 1 = passed.
+        #[inline(always)]
+        pub const fn set_PASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SEC_DIGEST_RESULT {
+        #[inline(always)]
+        fn default() -> SEC_DIGEST_RESULT {
+            SEC_DIGEST_RESULT(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DIGEST_RESULT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DIGEST_RESULT").field("PASS", &self.PASS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DIGEST_RESULT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DIGEST_RESULT {{ PASS: {=bool:?} }}", self.PASS())
+        }
+    }
+    ///Destination address of the DMA of the boot MCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_DST(pub u32);
+    impl SEC_DMA_DST {
+        ///Bits \[31:2\]: Word aligned address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Word aligned address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for SEC_DMA_DST {
+        #[inline(always)]
+        fn default() -> SEC_DMA_DST {
+            SEC_DMA_DST(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_DST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_DST").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_DST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_DST {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Mode of the DMA of the boot MCU. Only the boot MCU uses it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_MODE(pub u32);
+    impl SEC_DMA_MODE {
+        ///Bits \[5:0\]: Mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Mode.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+    }
+    impl Default for SEC_DMA_MODE {
+        #[inline(always)]
+        fn default() -> SEC_DMA_MODE {
+            SEC_DMA_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_MODE").field("MODE", &self.MODE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_MODE {{ MODE: {=u8:?} }}", self.MODE())
+        }
+    }
+    ///Size of the DMA transfer of the boot MCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_SIZE(pub u32);
+    impl SEC_DMA_SIZE {
+        ///Bits \[16:0\]: Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[16:0\]: Size.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 0usize))
+                | (((val as u32) & 0x0001_ffff) << 0usize);
+        }
+    }
+    impl Default for SEC_DMA_SIZE {
+        #[inline(always)]
+        fn default() -> SEC_DMA_SIZE {
+            SEC_DMA_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_SIZE {{ SIZE: {=u32:?} }}", self.SIZE())
+        }
+    }
+    ///Source address of the DMA of the boot MCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_SRC(pub u32);
+    impl SEC_DMA_SRC {
+        ///Bits \[31:2\]: Word aligned address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Word aligned address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for SEC_DMA_SRC {
+        #[inline(always)]
+        fn default() -> SEC_DMA_SRC {
+            SEC_DMA_SRC(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_SRC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_SRC").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_SRC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_SRC {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Starts the DMA of the boot MCU. Only the boot MCU uses it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_TRIG(pub u32);
+    impl SEC_DMA_TRIG {
+        ///Bit \[0\] (write-only): Write 1 to start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to start.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SEC_DMA_TRIG {
+        #[inline(always)]
+        fn default() -> SEC_DMA_TRIG {
+            SEC_DMA_TRIG(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_TRIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_TRIG").field("START", &self.START()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_TRIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_TRIG {{ START: {=bool:?} }}", self.START())
+        }
+    }
+    ///Switches OTP ECC off, only for failure analysis of the OTP memory.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_ECC_CTRL(pub u32);
+    impl SEC_ECC_CTRL {
+        ///Bit \[0\]: 0 = ECC works, 1 = ECC of the user region is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USER_ECC_DIS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = ECC works, 1 = ECC of the user region is off.
+        #[inline(always)]
+        pub const fn set_USER_ECC_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 0 = ECC works, 1 = ECC of the secure region is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SECURE_ECC_DIS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 0 = ECC works, 1 = ECC of the secure region is off.
+        #[inline(always)]
+        pub const fn set_SECURE_ECC_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Writing 1 freezes this register until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Writing 1 freezes this register until reset.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for SEC_ECC_CTRL {
+        #[inline(always)]
+        fn default() -> SEC_ECC_CTRL {
+            SEC_ECC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_ECC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_ECC_CTRL")
+                .field("USER_ECC_DIS", &self.USER_ECC_DIS())
+                .field("SECURE_ECC_DIS", &self.SECURE_ECC_DIS())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_ECC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_ECC_CTRL {{ USER_ECC_DIS: {=bool:?}, SECURE_ECC_DIS: {=bool:?}, LOCK: {=bool:?} }}",
+                self.USER_ECC_DIS(), self.SECURE_ECC_DIS(), self.LOCK()
+            )
+        }
+    }
+    ///Outcome of the secure boot from eMMC.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_EMMC_BOOT_STATUS(pub u32);
+    impl SEC_EMMC_BOOT_STATUS {
+        ///Bits \[1:0\]: 0 = not decided (also when secure boot is off or SPI boot is used), 1 = check failed, 3 = check passed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: 0 = not decided (also when secure boot is off or SPI boot is used), 1 = check failed, 3 = check passed.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[2\]: Set by the boot ROM; freezes this register until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Set by the boot ROM; freezes this register until reset.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for SEC_EMMC_BOOT_STATUS {
+        #[inline(always)]
+        fn default() -> SEC_EMMC_BOOT_STATUS {
+            SEC_EMMC_BOOT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_EMMC_BOOT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_EMMC_BOOT_STATUS")
+                .field("STATUS", &self.STATUS())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_EMMC_BOOT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_EMMC_BOOT_STATUS {{ STATUS: {=u8:?}, LOCK: {=bool:?} }}", self
+                .STATUS(), self.LOCK()
+            )
+        }
+    }
+    ///Watchdog of the eMMC boot, part 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_EMMC_WDT_CTRL(pub u32);
+    impl SEC_EMMC_WDT_CTRL {
+        ///Bit \[0\]: Run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Run.
+        #[inline(always)]
+        pub const fn set_WDT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): Status of the second watchdog (boot source select).
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT2_BOOT2SEL(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Status of the second watchdog (boot source select).
+        #[inline(always)]
+        pub const fn set_WDT2_BOOT2SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[15:8\] (read-only): Status of the second watchdog (access).
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT2_ACC(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Status of the second watchdog (access).
+        #[inline(always)]
+        pub const fn set_WDT2_ACC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (write-only): Write 0xEA to clear the boot watchdog.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_BOOT_CLR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (write-only): Write 0xEA to clear the boot watchdog.
+        #[inline(always)]
+        pub const fn set_WDT_BOOT_CLR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (write-only): Write 0xEA to clear the watchdog.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_CLR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (write-only): Write 0xEA to clear the watchdog.
+        #[inline(always)]
+        pub const fn set_WDT_CLR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SEC_EMMC_WDT_CTRL {
+        #[inline(always)]
+        fn default() -> SEC_EMMC_WDT_CTRL {
+            SEC_EMMC_WDT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_EMMC_WDT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_EMMC_WDT_CTRL")
+                .field("WDT_EN", &self.WDT_EN())
+                .field("WDT2_BOOT2SEL", &self.WDT2_BOOT2SEL())
+                .field("WDT2_ACC", &self.WDT2_ACC())
+                .field("WDT_BOOT_CLR", &self.WDT_BOOT_CLR())
+                .field("WDT_CLR", &self.WDT_CLR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_EMMC_WDT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_EMMC_WDT_CTRL {{ WDT_EN: {=bool:?}, WDT2_BOOT2SEL: {=bool:?}, WDT2_ACC: {=u8:?}, WDT_BOOT_CLR: {=u8:?}, WDT_CLR: {=u8:?} }}",
+                self.WDT_EN(), self.WDT2_BOOT2SEL(), self.WDT2_ACC(), self
+                .WDT_BOOT_CLR(), self.WDT_CLR()
+            )
+        }
+    }
+    ///Watchdog of the eMMC boot, part 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_EMMC_WDT_RELOAD_VAL(pub u32);
+    impl SEC_EMMC_WDT_RELOAD_VAL {
+        ///Bits \[12:0\]: Value that is loaded into the counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_RELOAD_VAL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Value that is loaded into the counter.
+        #[inline(always)]
+        pub const fn set_WDT_RELOAD_VAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[31:16\] (read-only): Count of the second watchdog.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT2_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Count of the second watchdog.
+        #[inline(always)]
+        pub const fn set_WDT2_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SEC_EMMC_WDT_RELOAD_VAL {
+        #[inline(always)]
+        fn default() -> SEC_EMMC_WDT_RELOAD_VAL {
+            SEC_EMMC_WDT_RELOAD_VAL(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_EMMC_WDT_RELOAD_VAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_EMMC_WDT_RELOAD_VAL")
+                .field("WDT_RELOAD_VAL", &self.WDT_RELOAD_VAL())
+                .field("WDT2_CNT", &self.WDT2_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_EMMC_WDT_RELOAD_VAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_EMMC_WDT_RELOAD_VAL {{ WDT_RELOAD_VAL: {=u16:?}, WDT2_CNT: {=u16:?} }}",
+                self.WDT_RELOAD_VAL(), self.WDT2_CNT()
+            )
+        }
+    }
+    ///Watchdog of the eMMC boot, part 3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_EMMC_WDT_TRIG(pub u32);
+    impl SEC_EMMC_WDT_TRIG {
+        ///Bits \[15:0\] (write-only): Write 0x4755 to reload the counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RELOAD(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (write-only): Write 0x4755 to reload the counter.
+        #[inline(always)]
+        pub const fn set_RELOAD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\] (write-only): Write 0xFAFA to set test mode, anything else clears it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TESTMODE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (write-only): Write 0xFAFA to set test mode, anything else clears it.
+        #[inline(always)]
+        pub const fn set_TESTMODE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SEC_EMMC_WDT_TRIG {
+        #[inline(always)]
+        fn default() -> SEC_EMMC_WDT_TRIG {
+            SEC_EMMC_WDT_TRIG(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_EMMC_WDT_TRIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_EMMC_WDT_TRIG")
+                .field("RELOAD", &self.RELOAD())
+                .field("TESTMODE", &self.TESTMODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_EMMC_WDT_TRIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_EMMC_WDT_TRIG {{ RELOAD: {=u16:?}, TESTMODE: {=u16:?} }}", self
+                .RELOAD(), self.TESTMODE()
+            )
+        }
+    }
+    ///Status of OTP and secure boot.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_ENGINE_STATUS(pub u32);
+    impl SEC_ENGINE_STATUS {
+        ///Bit \[0\] (read-only): Result of the last compare command: 0 = failed, 1 = passed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMP_PASS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Result of the last compare command: 0 = failed, 1 = passed.
+        #[inline(always)]
+        pub const fn set_CMP_PASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 0 = OTP memory busy, 1 = idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MEM_IDLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 0 = OTP memory busy, 1 = idle.
+        #[inline(always)]
+        pub const fn set_MEM_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): 0 = OTP controller busy, 1 = idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_IDLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): 0 = OTP controller busy, 1 = idle.
+        #[inline(always)]
+        pub const fn set_CTRL_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): 1 = the charge pump of the OTP is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CHARGE_PUMP_READY(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): 1 = the charge pump of the OTP is ready.
+        #[inline(always)]
+        pub const fn set_CHARGE_PUMP_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[5\] (read-only): Boot source: 0 = UART, 1 = SPI or eMMC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BOOT_FLASH(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Boot source: 0 = UART, 1 = SPI or eMMC.
+        #[inline(always)]
+        pub const fn set_BOOT_FLASH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): 1 = secure boot is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SECURE_BOOT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): 1 = secure boot is on.
+        #[inline(always)]
+        pub const fn set_SECURE_BOOT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): 1 = low security key mode is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOW_SEC_KEY(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): 1 = low security key mode is on.
+        #[inline(always)]
+        pub const fn set_LOW_SEC_KEY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): 1 = the address in OTP_ADDR is write protected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PGM_PROTECT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): 1 = the address in OTP_ADDR is write protected.
+        #[inline(always)]
+        pub const fn set_PGM_PROTECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): 0 = the last program command was done, 1 = it was refused because the address is write protected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PGM_PROTECTED(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): 0 = the last program command was done, 1 = it was refused because the address is write protected.
+        #[inline(always)]
+        pub const fn set_PGM_PROTECTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): 0 = crypto engine idle, 1 = busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRYPTO_BUSY(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): 0 = crypto engine idle, 1 = busy.
+        #[inline(always)]
+        pub const fn set_CRYPTO_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Key expansion of the crypto engine: 0 = busy, 1 = done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY_EXP_DONE(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Key expansion of the crypto engine: 0 = busy, 1 = done.
+        #[inline(always)]
+        pub const fn set_KEY_EXP_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Image used with ABR when booting from SPI: 0 = first, 1 = second.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABR_IMAGE_SPI(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Image used with ABR when booting from SPI: 0 = first, 1 = second.
+        #[inline(always)]
+        pub const fn set_ABR_IMAGE_SPI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Image used with ABR: 0 = first, 1 = second.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABR_IMAGE(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Image used with ABR: 0 = first, 1 = second.
+        #[inline(always)]
+        pub const fn set_ABR_IMAGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Second boot image selection for SPI and eMMC is enabled, same as bit 11 of the SCU boot strap register 510.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BSPI_ABR(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Second boot image selection for SPI and eMMC is enabled, same as bit 11 of the SCU boot strap register 510.
+        #[inline(always)]
+        pub const fn set_BSPI_ABR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+    }
+    impl Default for SEC_ENGINE_STATUS {
+        #[inline(always)]
+        fn default() -> SEC_ENGINE_STATUS {
+            SEC_ENGINE_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_ENGINE_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_ENGINE_STATUS")
+                .field("CMP_PASS", &self.CMP_PASS())
+                .field("MEM_IDLE", &self.MEM_IDLE())
+                .field("CTRL_IDLE", &self.CTRL_IDLE())
+                .field("CHARGE_PUMP_READY", &self.CHARGE_PUMP_READY())
+                .field("BOOT_FLASH", &self.BOOT_FLASH())
+                .field("SECURE_BOOT", &self.SECURE_BOOT())
+                .field("LOW_SEC_KEY", &self.LOW_SEC_KEY())
+                .field("PGM_PROTECT", &self.PGM_PROTECT())
+                .field("PGM_PROTECTED", &self.PGM_PROTECTED())
+                .field("CRYPTO_BUSY", &self.CRYPTO_BUSY())
+                .field("KEY_EXP_DONE", &self.KEY_EXP_DONE())
+                .field("ABR_IMAGE_SPI", &self.ABR_IMAGE_SPI())
+                .field("ABR_IMAGE", &self.ABR_IMAGE())
+                .field("BSPI_ABR", &self.BSPI_ABR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_ENGINE_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_ENGINE_STATUS {{ CMP_PASS: {=bool:?}, MEM_IDLE: {=bool:?}, CTRL_IDLE: {=bool:?}, CHARGE_PUMP_READY: {=bool:?}, BOOT_FLASH: {=bool:?}, SECURE_BOOT: {=bool:?}, LOW_SEC_KEY: {=bool:?}, PGM_PROTECT: {=bool:?}, PGM_PROTECTED: {=bool:?}, CRYPTO_BUSY: {=bool:?}, KEY_EXP_DONE: {=bool:?}, ABR_IMAGE_SPI: {=bool:?}, ABR_IMAGE: {=bool:?}, BSPI_ABR: {=bool:?} }}",
+                self.CMP_PASS(), self.MEM_IDLE(), self.CTRL_IDLE(), self
+                .CHARGE_PUMP_READY(), self.BOOT_FLASH(), self.SECURE_BOOT(), self
+                .LOW_SEC_KEY(), self.PGM_PROTECT(), self.PGM_PROTECTED(), self
+                .CRYPTO_BUSY(), self.KEY_EXP_DONE(), self.ABR_IMAGE_SPI(), self
+                .ABR_IMAGE(), self.BSPI_ABR()
+            )
+        }
+    }
+    ///Extra OTP region that cannot be programmed. Replaces the range of the OTP configuration if it is larger. A new value is only taken if it is larger than the old one.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_EXTRA_PGM_PROT(pub u32);
+    impl SEC_EXTRA_PGM_PROT {
+        ///Bits \[5:0\]: Size of the region in the same unit as the secure region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RANGE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Size of the region in the same unit as the secure region.
+        #[inline(always)]
+        pub const fn set_RANGE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[6\]: Writing 1 freezes this register until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Writing 1 freezes this register until reset.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for SEC_EXTRA_PGM_PROT {
+        #[inline(always)]
+        fn default() -> SEC_EXTRA_PGM_PROT {
+            SEC_EXTRA_PGM_PROT(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_EXTRA_PGM_PROT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_EXTRA_PGM_PROT")
+                .field("RANGE", &self.RANGE())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_EXTRA_PGM_PROT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_EXTRA_PGM_PROT {{ RANGE: {=u8:?}, LOCK: {=bool:?} }}", self
+                .RANGE(), self.LOCK()
+            )
+        }
+    }
+    ///Extra OTP region that cannot be read. Replaces the range of the OTP configuration if it is larger. A new value is only taken if it is larger than the old one.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_EXTRA_RD_PROT(pub u32);
+    impl SEC_EXTRA_RD_PROT {
+        ///Bits \[5:0\]: Size of the region in the same unit as the secure region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RANGE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Size of the region in the same unit as the secure region.
+        #[inline(always)]
+        pub const fn set_RANGE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[6\]: Writing 1 freezes this register until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Writing 1 freezes this register until reset.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for SEC_EXTRA_RD_PROT {
+        #[inline(always)]
+        fn default() -> SEC_EXTRA_RD_PROT {
+            SEC_EXTRA_RD_PROT(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_EXTRA_RD_PROT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_EXTRA_RD_PROT")
+                .field("RANGE", &self.RANGE())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_EXTRA_RD_PROT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_EXTRA_RD_PROT {{ RANGE: {=u8:?}, LOCK: {=bool:?} }}", self
+                .RANGE(), self.LOCK()
+            )
+        }
+    }
+    ///Size of the additional data in AES-GCM mode, set by the boot MCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_GCM_AAD_SIZE(pub u32);
+    impl SEC_GCM_AAD_SIZE {
+        ///Bits \[16:4\]: Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[16:4\]: Size.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 4usize))
+                | (((val as u32) & 0x1fff) << 4usize);
+        }
+    }
+    impl Default for SEC_GCM_AAD_SIZE {
+        #[inline(always)]
+        fn default() -> SEC_GCM_AAD_SIZE {
+            SEC_GCM_AAD_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_GCM_AAD_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_GCM_AAD_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_GCM_AAD_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_GCM_AAD_SIZE {{ SIZE: {=u16:?} }}", self.SIZE())
+        }
+    }
+    ///Mode of the hash engine, set by the boot MCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_HASH_MODE(pub u32);
+    impl SEC_HASH_MODE {
+        ///Bits \[7:0\]: Mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Mode.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for SEC_HASH_MODE {
+        #[inline(always)]
+        fn default() -> SEC_HASH_MODE {
+            SEC_HASH_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_HASH_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_HASH_MODE").field("MODE", &self.MODE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_HASH_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_HASH_MODE {{ MODE: {=u8:?} }}", self.MODE())
+        }
+    }
+    ///Internal to the boot ROM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_INTERNAL_58(pub u32);
+    impl SEC_INTERNAL_58 {
+        ///Bit \[0\]: Internal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Internal.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Set by the boot ROM; freezes this register until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Set by the boot ROM; freezes this register until reset.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for SEC_INTERNAL_58 {
+        #[inline(always)]
+        fn default() -> SEC_INTERNAL_58 {
+            SEC_INTERNAL_58(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_INTERNAL_58 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_INTERNAL_58")
+                .field("VALUE", &self.VALUE())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_INTERNAL_58 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_INTERNAL_58 {{ VALUE: {=bool:?}, LOCK: {=bool:?} }}", self
+                .VALUE(), self.LOCK()
+            )
+        }
+    }
+    ///Internal to the boot ROM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_INTERNAL_5C(pub u32);
+    impl SEC_INTERNAL_5C {
+        ///Bits \[5:0\]: Internal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Internal.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[6\]: Set by the boot ROM; freezes this register until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Set by the boot ROM; freezes this register until reset.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for SEC_INTERNAL_5C {
+        #[inline(always)]
+        fn default() -> SEC_INTERNAL_5C {
+            SEC_INTERNAL_5C(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_INTERNAL_5C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_INTERNAL_5C")
+                .field("VALUE", &self.VALUE())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_INTERNAL_5C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_INTERNAL_5C {{ VALUE: {=u8:?}, LOCK: {=bool:?} }}", self.VALUE(),
+                self.LOCK()
+            )
+        }
+    }
+    ///Internal to the boot ROM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_INTERNAL_80(pub u32);
+    impl SEC_INTERNAL_80 {
+        ///Bits \[3:0\]: Internal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Internal.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+    }
+    impl Default for SEC_INTERNAL_80 {
+        #[inline(always)]
+        fn default() -> SEC_INTERNAL_80 {
+            SEC_INTERNAL_80(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_INTERNAL_80 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_INTERNAL_80").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_INTERNAL_80 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_INTERNAL_80 {{ VALUE: {=u8:?} }}", self.VALUE())
+        }
+    }
+    ///Internal to the boot ROM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_INTERNAL_84(pub u32);
+    impl SEC_INTERNAL_84 {
+        ///Bits \[15:0\]: Internal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Internal.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[16\]: Set by the boot ROM; freezes this register until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Set by the boot ROM; freezes this register until reset.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for SEC_INTERNAL_84 {
+        #[inline(always)]
+        fn default() -> SEC_INTERNAL_84 {
+            SEC_INTERNAL_84(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_INTERNAL_84 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_INTERNAL_84")
+                .field("VALUE", &self.VALUE())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_INTERNAL_84 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_INTERNAL_84 {{ VALUE: {=u16:?}, LOCK: {=bool:?} }}", self
+                .VALUE(), self.LOCK()
+            )
+        }
+    }
+    ///Internal to the boot ROM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_INTERNAL_98(pub u32);
+    impl SEC_INTERNAL_98 {
+        ///Bits \[7:0\]: Internal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Internal.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for SEC_INTERNAL_98 {
+        #[inline(always)]
+        fn default() -> SEC_INTERNAL_98 {
+            SEC_INTERNAL_98(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_INTERNAL_98 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_INTERNAL_98").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_INTERNAL_98 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_INTERNAL_98 {{ VALUE: {=u8:?} }}", self.VALUE())
+        }
+    }
+    ///Internal to the boot ROM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_INTERNAL_B0(pub u32);
+    impl SEC_INTERNAL_B0 {
+        ///Bits \[29:0\]: Internal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[29:0\]: Internal.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 0usize))
+                | (((val as u32) & 0x3fff_ffff) << 0usize);
+        }
+    }
+    impl Default for SEC_INTERNAL_B0 {
+        #[inline(always)]
+        fn default() -> SEC_INTERNAL_B0 {
+            SEC_INTERNAL_B0(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_INTERNAL_B0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_INTERNAL_B0").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_INTERNAL_B0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_INTERNAL_B0 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Internal to the boot ROM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_INTERNAL_B4(pub u32);
+    impl SEC_INTERNAL_B4 {
+        ///Bit \[0\]: Internal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Internal.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SEC_INTERNAL_B4 {
+        #[inline(always)]
+        fn default() -> SEC_INTERNAL_B4 {
+            SEC_INTERNAL_B4(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_INTERNAL_B4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_INTERNAL_B4").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_INTERNAL_B4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_INTERNAL_B4 {{ VALUE: {=bool:?} }}", self.VALUE())
+        }
+    }
+    ///Number of the OTP key that made the boot succeed.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_KEY_NUM(pub u32);
+    impl SEC_KEY_NUM {
+        ///Bits \[2:0\]: Key number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY_NUM(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Key number.
+        #[inline(always)]
+        pub const fn set_KEY_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bit \[8\]: Set by the boot ROM; freezes this register until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Set by the boot ROM; freezes this register until reset.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for SEC_KEY_NUM {
+        #[inline(always)]
+        fn default() -> SEC_KEY_NUM {
+            SEC_KEY_NUM(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_KEY_NUM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_KEY_NUM")
+                .field("KEY_NUM", &self.KEY_NUM())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_KEY_NUM {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_KEY_NUM {{ KEY_NUM: {=u8:?}, LOCK: {=bool:?} }}", self.KEY_NUM(),
+                self.LOCK()
+            )
+        }
+    }
+    ///Address for the OTP commands.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_OTP_ADDR(pub u32);
+    impl SEC_OTP_ADDR {
+        ///Bits \[15:0\]: Address in the OTP memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Address in the OTP memory.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SEC_OTP_ADDR {
+        #[inline(always)]
+        fn default() -> SEC_OTP_ADDR {
+            SEC_OTP_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_OTP_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_OTP_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_OTP_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_OTP_ADDR {{ ADDR: {=u16:?} }}", self.ADDR())
+        }
+    }
+    ///Starts an OTP command when the registers are unlocked. Command codes: 0x23B1E361 reads two words of the non-secure region into OTP_CMP_DATA1 and OTP_CMP_DATA2 (repaired by ECC when that is on). 0x23B1E362 writes the OTP mode register. 0x23B1E363 compares four words against OTP_CMP_DATA1 to OTP_CMP_DATA4 and reports the result in ENGINE_STATUS.CMP_PASS. 0x23B1E364 programs. 0x23B1E365 precharges.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_OTP_CMD_TRIG(pub u32);
+    impl SEC_OTP_CMD_TRIG {
+        ///Bits \[31:0\] (write-only): Command code.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (write-only): Command code.
+        #[inline(always)]
+        pub const fn set_CMD(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SEC_OTP_CMD_TRIG {
+        #[inline(always)]
+        fn default() -> SEC_OTP_CMD_TRIG {
+            SEC_OTP_CMD_TRIG(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_OTP_CMD_TRIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_OTP_CMD_TRIG").field("CMD", &self.CMD()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_OTP_CMD_TRIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_OTP_CMD_TRIG {{ CMD: {=u32:?} }}", self.CMD())
+        }
+    }
+    ///Write protection status of OTP programming.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_OTP_PGM_STATUS(pub u32);
+    impl SEC_OTP_PGM_STATUS {
+        ///Bit \[0\] (read-only): Same as ENGINE_STATUS.PGM_PROTECT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PGM_PROTECT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Same as ENGINE_STATUS.PGM_PROTECT.
+        #[inline(always)]
+        pub const fn set_PGM_PROTECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Same as ENGINE_STATUS.PGM_PROTECTED.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PGM_PROTECTED(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Same as ENGINE_STATUS.PGM_PROTECTED.
+        #[inline(always)]
+        pub const fn set_PGM_PROTECTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for SEC_OTP_PGM_STATUS {
+        #[inline(always)]
+        fn default() -> SEC_OTP_PGM_STATUS {
+            SEC_OTP_PGM_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_OTP_PGM_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_OTP_PGM_STATUS")
+                .field("PGM_PROTECT", &self.PGM_PROTECT())
+                .field("PGM_PROTECTED", &self.PGM_PROTECTED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_OTP_PGM_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_OTP_PGM_STATUS {{ PGM_PROTECT: {=bool:?}, PGM_PROTECTED: {=bool:?} }}",
+                self.PGM_PROTECT(), self.PGM_PROTECTED()
+            )
+        }
+    }
+    ///Copies of the OTP QMRA and QMRB values.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_OTP_QMRAB(pub u32);
+    impl SEC_OTP_QMRAB {
+        ///Bits \[15:0\] (read-only): QMRA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn QMRA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): QMRA.
+        #[inline(always)]
+        pub const fn set_QMRA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\] (read-only): QMRB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn QMRB(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): QMRB.
+        #[inline(always)]
+        pub const fn set_QMRB(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SEC_OTP_QMRAB {
+        #[inline(always)]
+        fn default() -> SEC_OTP_QMRAB {
+            SEC_OTP_QMRAB(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_OTP_QMRAB {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_OTP_QMRAB")
+                .field("QMRA", &self.QMRA())
+                .field("QMRB", &self.QMRB())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_OTP_QMRAB {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_OTP_QMRAB {{ QMRA: {=u16:?}, QMRB: {=u16:?} }}", self.QMRA(),
+                self.QMRB()
+            )
+        }
+    }
+    ///OTP access times in units of 40 ns.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_OTP_TIMING(pub u32);
+    impl SEC_OTP_TIMING {
+        ///Bits \[15:0\]: Write cycle time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_CYCLE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Write cycle time.
+        #[inline(always)]
+        pub const fn set_WR_CYCLE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[23:16\]: Write wait time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_WAIT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Write wait time.
+        #[inline(always)]
+        pub const fn set_WR_WAIT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[27:24\]: Read cycle time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_CYCLE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Read cycle time.
+        #[inline(always)]
+        pub const fn set_RD_CYCLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+    }
+    impl Default for SEC_OTP_TIMING {
+        #[inline(always)]
+        fn default() -> SEC_OTP_TIMING {
+            SEC_OTP_TIMING(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_OTP_TIMING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_OTP_TIMING")
+                .field("WR_CYCLE", &self.WR_CYCLE())
+                .field("WR_WAIT", &self.WR_WAIT())
+                .field("RD_CYCLE", &self.RD_CYCLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_OTP_TIMING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_OTP_TIMING {{ WR_CYCLE: {=u16:?}, WR_WAIT: {=u8:?}, RD_CYCLE: {=u8:?} }}",
+                self.WR_CYCLE(), self.WR_WAIT(), self.RD_CYCLE()
+            )
+        }
+    }
+    ///Lock of the registers, in particular OTP_CMD_TRIG.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_PROT_KEY(pub u32);
+    impl SEC_PROT_KEY {
+        ///Bits \[31:0\]: Write 0x349FE38A to unlock, anything else locks. Reads 1 while unlocked, 0 while locked. Only the boot firmware should lock it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Write 0x349FE38A to unlock, anything else locks. Reads 1 while unlocked, 0 while locked. Only the boot firmware should lock it.
+        #[inline(always)]
+        pub const fn set_KEY(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SEC_PROT_KEY {
+        #[inline(always)]
+        fn default() -> SEC_PROT_KEY {
+            SEC_PROT_KEY(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_PROT_KEY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_PROT_KEY").field("KEY", &self.KEY()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_PROT_KEY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_PROT_KEY {{ KEY: {=u32:?} }}", self.KEY())
+        }
+    }
+    ///Secure crypto engine.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_SCE_EN(pub u32);
+    impl SEC_SCE_EN {
+        ///Bit \[0\]: 0 = off, 1 = on. While it is on, the hash and crypto engine cannot be used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = off, 1 = on. While it is on, the hash and crypto engine cannot be used.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SEC_SCE_EN {
+        #[inline(always)]
+        fn default() -> SEC_SCE_EN {
+            SEC_SCE_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_SCE_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_SCE_EN").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_SCE_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_SCE_EN {{ EN: {=bool:?} }}", self.EN())
+        }
+    }
+    ///Outcome of the secure boot from SPI.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_SPI_BOOT_STATUS(pub u32);
+    impl SEC_SPI_BOOT_STATUS {
+        ///Bits \[1:0\]: 0 = not decided (also when secure boot is off or eMMC boot is used), 1 = check failed, 3 = check passed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: 0 = not decided (also when secure boot is off or eMMC boot is used), 1 = check failed, 3 = check passed.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[2\]: Set by the boot ROM; freezes this register until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Set by the boot ROM; freezes this register until reset.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for SEC_SPI_BOOT_STATUS {
+        #[inline(always)]
+        fn default() -> SEC_SPI_BOOT_STATUS {
+            SEC_SPI_BOOT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_SPI_BOOT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_SPI_BOOT_STATUS")
+                .field("STATUS", &self.STATUS())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_SPI_BOOT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_SPI_BOOT_STATUS {{ STATUS: {=u8:?}, LOCK: {=bool:?} }}", self
+                .STATUS(), self.LOCK()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_VALUE32(pub u32);
+    impl SEC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SEC_VALUE32 {
+        #[inline(always)]
+        fn default() -> SEC_VALUE32 {
+            SEC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Vault keys: which one the hash and crypto engine uses and protection against changes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_VAULT_KEY_CTRL(pub u32);
+    impl SEC_VAULT_KEY_CTRL {
+        ///Bit \[0\]: Vault key for the hash and crypto engine: 0 = first, 1 = second.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Vault key for the hash and crypto engine: 0 = first, 1 = second.
+        #[inline(always)]
+        pub const fn set_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Writing 1 freezes the vault key registers until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY_LOCK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Writing 1 freezes the vault key registers until reset.
+        #[inline(always)]
+        pub const fn set_KEY_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Writing 1 freezes bit 0 until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_LOCK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Writing 1 freezes bit 0 until reset.
+        #[inline(always)]
+        pub const fn set_SEL_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for SEC_VAULT_KEY_CTRL {
+        #[inline(always)]
+        fn default() -> SEC_VAULT_KEY_CTRL {
+            SEC_VAULT_KEY_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_VAULT_KEY_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_VAULT_KEY_CTRL")
+                .field("SEL", &self.SEL())
+                .field("KEY_LOCK", &self.KEY_LOCK())
+                .field("SEL_LOCK", &self.SEL_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_VAULT_KEY_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_VAULT_KEY_CTRL {{ SEL: {=bool:?}, KEY_LOCK: {=bool:?}, SEL_LOCK: {=bool:?} }}",
+                self.SEL(), self.KEY_LOCK(), self.SEL_LOCK()
+            )
         }
     }
 }

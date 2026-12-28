@@ -339,4 +339,9 @@ peripherals:
     address: 0x1E780740
     description: "Serial GPIO monitor 2"
 
+  - name:    SEC
+    block:   sec_ast2600_v1::SEC
+    address: 0x1E6F2000
+    description: "Secure boot and OTP controller"
+
 interrupts: []
