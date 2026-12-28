@@ -31,6 +31,8 @@ const (
 	UART3Base = 0x1e78e000
 	// UART4 (LPC UART4, 16550, 4-byte stride)
 	UART4Base = 0x1e78f000
+	// AHB bus controller
+	AHBCBase = 0x1e600000
 )
 
 // Interrupt numbers.

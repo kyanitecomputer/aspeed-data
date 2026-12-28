@@ -107,6 +107,10 @@ pub enum Interrupt {
     ///59 - SPI flash controllers
     SPI = 59,
 }
+///AHB bus controller
+pub const AHBC: ahbc_ast2500_v1::AHBC = unsafe {
+    ahbc_ast2500_v1::AHBC::from_ptr(0x1e60_0000usize as _)
+};
 ///Firmware SPI memory controller (FMC)
 pub const FMC: fmc_ast2500_v1::FMC = unsafe {
     fmc_ast2500_v1::FMC::from_ptr(0x1e62_0000usize as _)
@@ -159,6 +163,1210 @@ pub const UART3: uart_ast2500_v1::UART = unsafe {
 pub const UART4: uart_ast2500_v1::UART = unsafe {
     uart_ast2500_v1::UART::from_ptr(0x1e78_f000usize as _)
 };
+pub mod ahbc_ast2500_v1 {
+    ///AHB bus controller: arbiter, address remap, bus-lock watchdog and command recorder.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for AHBC {}
+    unsafe impl Sync for AHBC {}
+    impl AHBC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Protection key. Write 0xAEED1A03 to unlock the key protected registers (PRIORITY, INT_CTRL bits 15:0, TARGET_DISABLE, REMAP, WDT_RELOAD). Any other value locks them again. Reset 0.
+        #[inline(always)]
+        pub const fn KEY(self) -> crate::common::Reg<AHBC_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Bus command recorder: watches one address and writes what it sees to a log buffer in memory. Reset 0.
+        #[inline(always)]
+        pub const fn LOG_CTRL(
+            self,
+        ) -> crate::common::Reg<AHBC_LOG_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Start of the log buffer, which also holds the write position. Write it only while POLL_EN is 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn LOG_BASE(
+            self,
+        ) -> crate::common::Reg<AHBC_LOG_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Address to watch, word aligned. Write it only while POLL_EN is 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn POLL_ADDR(
+            self,
+        ) -> crate::common::Reg<AHBC_POLL_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///State of the hardware FIFO of the recorder. Reset 0.
+        #[inline(always)]
+        pub const fn FIFO_STATUS(
+            self,
+        ) -> crate::common::Reg<AHBC_FIFO_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Bytes collected so far for the next FIFO word. Undefined after reset.
+        #[inline(always)]
+        pub const fn FIFO_MERGE(
+            self,
+        ) -> crate::common::Reg<AHBC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Stages of the recorder FIFO, 0 to 7. Undefined after reset.
+        #[inline(always)]
+        pub const fn FIFO(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<AHBC_VALUE32, crate::common::R> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x60usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Arbiter level of each bus master. Key protected. Masters at the higher level win over those at the lower level, inside a level they take turns. Reset 0x1.
+        #[inline(always)]
+        pub const fn PRIORITY(
+            self,
+        ) -> crate::common::Reg<AHBC_PRIORITY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Bus lock interrupt. Bits 15:0 are key protected. Reset 0.
+        #[inline(always)]
+        pub const fn INT_CTRL(
+            self,
+        ) -> crate::common::Reg<AHBC_INT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Switches targets of the bus off, so that they cannot hold it. Key protected. The watchdog sets the bit of a target that kept the bus busy for too long. The upper half only reports which APB device was stuck. Reset 0.
+        #[inline(always)]
+        pub const fn TARGET_DISABLE(
+            self,
+        ) -> crate::common::Reg<AHBC_TARGET_DISABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Address remapping, to speed up code fetches. Key protected. Reset 0.
+        #[inline(always)]
+        pub const fn REMAP(self) -> crate::common::Reg<AHBC_REMAP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Bus watchdog counter, in HCLK cycles. It counts down while the bus is busy and reloads from WDT_RELOAD when the bus is idle. At 0 the target that holds the bus is switched off in TARGET_DISABLE. Reset 0xC000.
+        #[inline(always)]
+        pub const fn WDT_COUNT(
+            self,
+        ) -> crate::common::Reg<AHBC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Reload value of the bus watchdog, 15:0. 0 turns the watchdog off. Key protected. Reset 0xC000.
+        #[inline(always)]
+        pub const fn WDT_RELOAD(
+            self,
+        ) -> crate::common::Reg<AHBC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+    }
+    ///State of the hardware FIFO of the recorder.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_FIFO_STATUS(pub u32);
+    impl AHBC_FIFO_STATUS {
+        ///Bits \[1:0\] (read-only): Number of bytes in the merge register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MERGE_IDX(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\] (read-only): Number of bytes in the merge register.
+        #[inline(always)]
+        pub const fn set_MERGE_IDX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[6:4\] (read-only): Stage that is read next.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPTR(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\] (read-only): Stage that is read next.
+        #[inline(always)]
+        pub const fn set_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[10:8\] (read-only): Stage that is written next.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WPTR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\] (read-only): Stage that is written next.
+        #[inline(always)]
+        pub const fn set_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[15:12\] (read-only): Number of stages in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Number of stages in use.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+    }
+    impl Default for AHBC_FIFO_STATUS {
+        #[inline(always)]
+        fn default() -> AHBC_FIFO_STATUS {
+            AHBC_FIFO_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_FIFO_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_FIFO_STATUS")
+                .field("MERGE_IDX", &self.MERGE_IDX())
+                .field("RPTR", &self.RPTR())
+                .field("WPTR", &self.WPTR())
+                .field("LEN", &self.LEN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_FIFO_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_FIFO_STATUS {{ MERGE_IDX: {=u8:?}, RPTR: {=u8:?}, WPTR: {=u8:?}, LEN: {=u8:?} }}",
+                self.MERGE_IDX(), self.RPTR(), self.WPTR(), self.LEN()
+            )
+        }
+    }
+    ///Bus lock interrupt. Bits 15:0 are key protected.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_INT_CTRL(pub u32);
+    impl AHBC_INT_CTRL {
+        ///Bit \[0\]: Raise the interrupt when BUS_LOCK_STATUS is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_LOCK_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Raise the interrupt when BUS_LOCK_STATUS is set.
+        #[inline(always)]
+        pub const fn set_BUS_LOCK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[16\] (write 1 to clear): A target held the bus until the watchdog gave up. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_LOCK_STATUS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): A target held the bus until the watchdog gave up. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_BUS_LOCK_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for AHBC_INT_CTRL {
+        #[inline(always)]
+        fn default() -> AHBC_INT_CTRL {
+            AHBC_INT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_INT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_INT_CTRL")
+                .field("BUS_LOCK_EN", &self.BUS_LOCK_EN())
+                .field("BUS_LOCK_STATUS", &self.BUS_LOCK_STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_INT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_INT_CTRL {{ BUS_LOCK_EN: {=bool:?}, BUS_LOCK_STATUS: {=bool:?} }}",
+                self.BUS_LOCK_EN(), self.BUS_LOCK_STATUS()
+            )
+        }
+    }
+    ///Start of the log buffer, which also holds the write position. Write it only while POLL_EN is 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_LOG_BASE(pub u32);
+    impl AHBC_LOG_BASE {
+        ///Bit \[0\]: 1 = the buffer was filled once and writing started again from its start. A write clears it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRAPPED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the buffer was filled once and writing started again from its start. A write clears it.
+        #[inline(always)]
+        pub const fn set_WRAPPED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[31:2\]: Buffer address in the upper bits, the position of the next write in the lower bits. The split depends on LOG_CTRL.BUF_SIZE: a 4 KiB buffer keeps the address in 31:12 and the position in 11:2, each doubling of the size moves the split up by one bit. The new data goes to the position, so the last data written is just below it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Buffer address in the upper bits, the position of the next write in the lower bits. The split depends on LOG_CTRL.BUF_SIZE: a 4 KiB buffer keeps the address in 31:12 and the position in 11:2, each doubling of the size moves the split up by one bit. The new data goes to the position, so the last data written is just below it.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for AHBC_LOG_BASE {
+        #[inline(always)]
+        fn default() -> AHBC_LOG_BASE {
+            AHBC_LOG_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_LOG_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_LOG_BASE")
+                .field("WRAPPED", &self.WRAPPED())
+                .field("PTR", &self.PTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_LOG_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "AHBC_LOG_BASE {{ WRAPPED: {=bool:?}, PTR: {=u32:?} }}", self
+                .WRAPPED(), self.PTR()
+            )
+        }
+    }
+    ///Bus command recorder: watches one address and writes what it sees to a log buffer in memory.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_LOG_CTRL(pub u32);
+    impl AHBC_LOG_CTRL {
+        ///Bit \[0\]: 1 = record. Writing 0 resets the FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POLL_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = record. Writing 0 resets the FIFO.
+        #[inline(always)]
+        pub const fn set_POLL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Command to watch: 0 = reads, 1 = writes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POLL_MODE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Command to watch: 0 = reads, 1 = writes.
+        #[inline(always)]
+        pub const fn set_POLL_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to move the data waiting in the hardware FIFO to the log buffer. A last item that is not a full 32-bit word stays behind.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLUSH(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to move the data waiting in the hardware FIFO to the log buffer. A last item that is not a full 32-bit word stays behind.
+        #[inline(always)]
+        pub const fn set_FLUSH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[6:4\]: Which part of the watched word is recorded.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POLL_SIZE(&self) -> AHBC_POLL_SIZE {
+            let val = (self.0 >> 4usize) & 0x07;
+            AHBC_POLL_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Which part of the watched word is recorded.
+        #[inline(always)]
+        pub const fn set_POLL_SIZE(&mut self, val: AHBC_POLL_SIZE) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[10:8\]: Size of the log buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_SIZE(&self) -> AHBC_LOG_SIZE {
+            let val = (self.0 >> 8usize) & 0x07;
+            AHBC_LOG_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[10:8\]: Size of the log buffer.
+        #[inline(always)]
+        pub const fn set_BUF_SIZE(&mut self, val: AHBC_LOG_SIZE) {
+            self.0 = (self.0 & !(0x07 << 8usize))
+                | (((val.to_bits() as u32) & 0x07) << 8usize);
+        }
+    }
+    impl Default for AHBC_LOG_CTRL {
+        #[inline(always)]
+        fn default() -> AHBC_LOG_CTRL {
+            AHBC_LOG_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_LOG_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_LOG_CTRL")
+                .field("POLL_EN", &self.POLL_EN())
+                .field("POLL_MODE", &self.POLL_MODE())
+                .field("FLUSH", &self.FLUSH())
+                .field("POLL_SIZE", &self.POLL_SIZE())
+                .field("BUF_SIZE", &self.BUF_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_LOG_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_LOG_CTRL {{ POLL_EN: {=bool:?}, POLL_MODE: {=bool:?}, FLUSH: {=bool:?}, POLL_SIZE: {:?}, BUF_SIZE: {:?} }}",
+                self.POLL_EN(), self.POLL_MODE(), self.FLUSH(), self.POLL_SIZE(), self
+                .BUF_SIZE()
+            )
+        }
+    }
+    ///Address to watch, word aligned. Write it only while POLL_EN is 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_POLL_ADDR(pub u32);
+    impl AHBC_POLL_ADDR {
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for AHBC_POLL_ADDR {
+        #[inline(always)]
+        fn default() -> AHBC_POLL_ADDR {
+            AHBC_POLL_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_POLL_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_POLL_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_POLL_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "AHBC_POLL_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Arbiter level of each bus master. Key protected. Masters at the higher level win over those at the lower level, inside a level they take turns.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_PRIORITY(pub u32);
+    impl AHBC_PRIORITY {
+        ///Bit \[0\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBC(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_AHBC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ARM_CPU(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_ARM_CPU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_PCIE_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_LPC_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLASH_DMA(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_FLASH_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI_SLAVE_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_SPI_SLAVE_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COPROCESSOR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_COPROCESSOR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_ESPI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART_DMA(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_UART_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for AHBC_PRIORITY {
+        #[inline(always)]
+        fn default() -> AHBC_PRIORITY {
+            AHBC_PRIORITY(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_PRIORITY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_PRIORITY")
+                .field("AHBC", &self.AHBC())
+                .field("ARM_CPU", &self.ARM_CPU())
+                .field("PCIE_BRIDGE", &self.PCIE_BRIDGE())
+                .field("LPC_BRIDGE", &self.LPC_BRIDGE())
+                .field("FLASH_DMA", &self.FLASH_DMA())
+                .field("SPI_SLAVE_BRIDGE", &self.SPI_SLAVE_BRIDGE())
+                .field("COPROCESSOR", &self.COPROCESSOR())
+                .field("ESPI", &self.ESPI())
+                .field("UART_DMA", &self.UART_DMA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_PRIORITY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_PRIORITY {{ AHBC: {=bool:?}, ARM_CPU: {=bool:?}, PCIE_BRIDGE: {=bool:?}, LPC_BRIDGE: {=bool:?}, FLASH_DMA: {=bool:?}, SPI_SLAVE_BRIDGE: {=bool:?}, COPROCESSOR: {=bool:?}, ESPI: {=bool:?}, UART_DMA: {=bool:?} }}",
+                self.AHBC(), self.ARM_CPU(), self.PCIE_BRIDGE(), self.LPC_BRIDGE(), self
+                .FLASH_DMA(), self.SPI_SLAVE_BRIDGE(), self.COPROCESSOR(), self.ESPI(),
+                self.UART_DMA()
+            )
+        }
+    }
+    ///Address remapping, to speed up code fetches. Key protected.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_REMAP(pub u32);
+    impl AHBC_REMAP {
+        ///Bit \[0\]: Remap of the low 256 MiB boot area: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BOOT_REMAP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Remap of the low 256 MiB boot area: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_BOOT_REMAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: Map 0x70000000 to 0x7FFFFFFF to the LPC plus host controller: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Map 0x70000000 to 0x7FFFFFFF to the LPC plus host controller: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_LPC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Map 0x70000000 to 0x7FFFFFFF to the PCIe host controller: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Map 0x70000000 to 0x7FFFFFFF to the PCIe host controller: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_PCIE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for AHBC_REMAP {
+        #[inline(always)]
+        fn default() -> AHBC_REMAP {
+            AHBC_REMAP(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_REMAP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_REMAP")
+                .field("BOOT_REMAP", &self.BOOT_REMAP())
+                .field("LPC_EN", &self.LPC_EN())
+                .field("PCIE_EN", &self.PCIE_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_REMAP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_REMAP {{ BOOT_REMAP: {=bool:?}, LPC_EN: {=bool:?}, PCIE_EN: {=bool:?} }}",
+                self.BOOT_REMAP(), self.LPC_EN(), self.PCIE_EN()
+            )
+        }
+    }
+    ///Switches targets of the bus off, so that they cannot hold it. Key protected. The watchdog sets the bit of a target that kept the bus busy for too long. The upper half only reports which APB device was stuck.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_TARGET_DISABLE(pub u32);
+    impl AHBC_TARGET_DISABLE {
+        ///Bit \[0\]: Switch off the target: LPC plus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_LPC_PLUS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Switch off the target: LPC plus.
+        #[inline(always)]
+        pub const fn set_DIS_LPC_PLUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Switch off the target: SRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_SRAM(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Switch off the target: SRAM.
+        #[inline(always)]
+        pub const fn set_DIS_SRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Switch off the target: memory integrity check controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_MIC(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Switch off the target: memory integrity check controller.
+        #[inline(always)]
+        pub const fn set_DIS_MIC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Switch off the target: Ethernet MAC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_MAC(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Switch off the target: Ethernet MAC.
+        #[inline(always)]
+        pub const fn set_DIS_MAC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Switch off the target: USB 1.1 host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_USB_HOST(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Switch off the target: USB 1.1 host.
+        #[inline(always)]
+        pub const fn set_DIS_USB_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Switch off the target: USB 2.0 port 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_USB2_PORT1(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Switch off the target: USB 2.0 port 1.
+        #[inline(always)]
+        pub const fn set_DIS_USB2_PORT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Switch off the target: interrupt controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_VIC(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Switch off the target: interrupt controller.
+        #[inline(always)]
+        pub const fn set_DIS_VIC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Switch off the target: APB bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_APB_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Switch off the target: APB bridge.
+        #[inline(always)]
+        pub const fn set_DIS_APB_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Switch off the target: video engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_VIDEO(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Switch off the target: video engine.
+        #[inline(always)]
+        pub const fn set_DIS_VIDEO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Switch off the target: 2D engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_ENGINE_2D(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Switch off the target: 2D engine.
+        #[inline(always)]
+        pub const fn set_DIS_ENGINE_2D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Switch off the target: SD and SDIO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_SDIO(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Switch off the target: SD and SDIO.
+        #[inline(always)]
+        pub const fn set_DIS_SDIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Switch off the target: firmware flash.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_FLASH(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Switch off the target: firmware flash.
+        #[inline(always)]
+        pub const fn set_DIS_FLASH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Switch off the target: AHB to DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_DRAM(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Switch off the target: AHB to DRAM.
+        #[inline(always)]
+        pub const fn set_DIS_DRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Switch off the target: SPI2 and SPI3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_SPI23(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Switch off the target: SPI2 and SPI3.
+        #[inline(always)]
+        pub const fn set_DIS_SPI23(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[15\]: Switch off the target: USB 2.0 port 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_USB2_PORT2(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Switch off the target: USB 2.0 port 2.
+        #[inline(always)]
+        pub const fn set_DIS_USB2_PORT2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (read-only): The memory controller was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_MMC(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): The memory controller was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_MMC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): The XDMA engine was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_XDMA(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): The XDMA engine was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_XDMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): eSPI was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_ESPI(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): eSPI was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_ESPI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): The boot SRAM was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_BRAM(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): The boot SRAM was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_BRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (read-only): The P2X block was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P2X(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): The P2X block was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_P2X(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (read-only): UART1 was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_UART1(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (read-only): UART1 was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_UART1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (read-only): UART2 was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_UART2(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (read-only): UART2 was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_UART2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (read-only): UART3 was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_UART3(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (read-only): UART3 was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_UART3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (read-only): UART4 was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_UART4(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): UART4 was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_UART4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): The LPC block was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_LPC(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): The LPC block was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_LPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): The I2C block was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_I2C(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): The I2C block was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_I2C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): The APB bridge to PCI was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_APB_PCI(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): The APB bridge to PCI was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_APB_PCI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): The APB bridge to LPC was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_APB_LPC(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): The APB bridge to LPC was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_APB_LPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): The APB bridge to PCIe was stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_APB_PCIE(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): The APB bridge to PCIe was stuck.
+        #[inline(always)]
+        pub const fn set_LOCK_APB_PCIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for AHBC_TARGET_DISABLE {
+        #[inline(always)]
+        fn default() -> AHBC_TARGET_DISABLE {
+            AHBC_TARGET_DISABLE(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_TARGET_DISABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_TARGET_DISABLE")
+                .field("DIS_LPC_PLUS", &self.DIS_LPC_PLUS())
+                .field("DIS_SRAM", &self.DIS_SRAM())
+                .field("DIS_MIC", &self.DIS_MIC())
+                .field("DIS_MAC", &self.DIS_MAC())
+                .field("DIS_USB_HOST", &self.DIS_USB_HOST())
+                .field("DIS_USB2_PORT1", &self.DIS_USB2_PORT1())
+                .field("DIS_VIC", &self.DIS_VIC())
+                .field("DIS_APB_BRIDGE", &self.DIS_APB_BRIDGE())
+                .field("DIS_VIDEO", &self.DIS_VIDEO())
+                .field("DIS_ENGINE_2D", &self.DIS_ENGINE_2D())
+                .field("DIS_SDIO", &self.DIS_SDIO())
+                .field("DIS_FLASH", &self.DIS_FLASH())
+                .field("DIS_DRAM", &self.DIS_DRAM())
+                .field("DIS_SPI23", &self.DIS_SPI23())
+                .field("DIS_USB2_PORT2", &self.DIS_USB2_PORT2())
+                .field("LOCK_MMC", &self.LOCK_MMC())
+                .field("LOCK_XDMA", &self.LOCK_XDMA())
+                .field("LOCK_ESPI", &self.LOCK_ESPI())
+                .field("LOCK_BRAM", &self.LOCK_BRAM())
+                .field("LOCK_P2X", &self.LOCK_P2X())
+                .field("LOCK_UART1", &self.LOCK_UART1())
+                .field("LOCK_UART2", &self.LOCK_UART2())
+                .field("LOCK_UART3", &self.LOCK_UART3())
+                .field("LOCK_UART4", &self.LOCK_UART4())
+                .field("LOCK_LPC", &self.LOCK_LPC())
+                .field("LOCK_I2C", &self.LOCK_I2C())
+                .field("LOCK_APB_PCI", &self.LOCK_APB_PCI())
+                .field("LOCK_APB_LPC", &self.LOCK_APB_LPC())
+                .field("LOCK_APB_PCIE", &self.LOCK_APB_PCIE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_TARGET_DISABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_TARGET_DISABLE {{ DIS_LPC_PLUS: {=bool:?}, DIS_SRAM: {=bool:?}, DIS_MIC: {=bool:?}, DIS_MAC: {=bool:?}, DIS_USB_HOST: {=bool:?}, DIS_USB2_PORT1: {=bool:?}, DIS_VIC: {=bool:?}, DIS_APB_BRIDGE: {=bool:?}, DIS_VIDEO: {=bool:?}, DIS_ENGINE_2D: {=bool:?}, DIS_SDIO: {=bool:?}, DIS_FLASH: {=bool:?}, DIS_DRAM: {=bool:?}, DIS_SPI23: {=bool:?}, DIS_USB2_PORT2: {=bool:?}, LOCK_MMC: {=bool:?}, LOCK_XDMA: {=bool:?}, LOCK_ESPI: {=bool:?}, LOCK_BRAM: {=bool:?}, LOCK_P2X: {=bool:?}, LOCK_UART1: {=bool:?}, LOCK_UART2: {=bool:?}, LOCK_UART3: {=bool:?}, LOCK_UART4: {=bool:?}, LOCK_LPC: {=bool:?}, LOCK_I2C: {=bool:?}, LOCK_APB_PCI: {=bool:?}, LOCK_APB_LPC: {=bool:?}, LOCK_APB_PCIE: {=bool:?} }}",
+                self.DIS_LPC_PLUS(), self.DIS_SRAM(), self.DIS_MIC(), self.DIS_MAC(),
+                self.DIS_USB_HOST(), self.DIS_USB2_PORT1(), self.DIS_VIC(), self
+                .DIS_APB_BRIDGE(), self.DIS_VIDEO(), self.DIS_ENGINE_2D(), self
+                .DIS_SDIO(), self.DIS_FLASH(), self.DIS_DRAM(), self.DIS_SPI23(), self
+                .DIS_USB2_PORT2(), self.LOCK_MMC(), self.LOCK_XDMA(), self.LOCK_ESPI(),
+                self.LOCK_BRAM(), self.LOCK_P2X(), self.LOCK_UART1(), self.LOCK_UART2(),
+                self.LOCK_UART3(), self.LOCK_UART4(), self.LOCK_LPC(), self.LOCK_I2C(),
+                self.LOCK_APB_PCI(), self.LOCK_APB_LPC(), self.LOCK_APB_PCIE()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_VALUE32(pub u32);
+    impl AHBC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for AHBC_VALUE32 {
+        #[inline(always)]
+        fn default() -> AHBC_VALUE32 {
+            AHBC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "AHBC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Size of the log buffer.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum AHBC_LOG_SIZE {
+        ///4 KiB.
+        SIZE_4K = 0x0,
+        ///8 KiB.
+        SIZE_8K = 0x01,
+        ///16 KiB.
+        SIZE_16K = 0x02,
+        ///32 KiB.
+        SIZE_32K = 0x03,
+        ///128 KiB.
+        SIZE_128K = 0x04,
+        ///256 KiB.
+        SIZE_256K = 0x05,
+        ///512 KiB.
+        SIZE_512K = 0x06,
+        ///1 MiB.
+        SIZE_1M = 0x07,
+    }
+    impl AHBC_LOG_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> AHBC_LOG_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for AHBC_LOG_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> AHBC_LOG_SIZE {
+            AHBC_LOG_SIZE::from_bits(val)
+        }
+    }
+    impl From<AHBC_LOG_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: AHBC_LOG_SIZE) -> u8 {
+            AHBC_LOG_SIZE::to_bits(val)
+        }
+    }
+    ///Recorded part of the watched word.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum AHBC_POLL_SIZE {
+        ///Byte, bits 7:0.
+        BYTE0 = 0x0,
+        ///Byte, bits 15:8.
+        BYTE1 = 0x01,
+        ///Byte, bits 23:16.
+        BYTE2 = 0x02,
+        ///Byte, bits 31:24.
+        BYTE3 = 0x03,
+        ///Half word, bits 15:0.
+        HALF_LOW = 0x04,
+        ///Half word, bits 31:16.
+        HALF_HIGH = 0x05,
+        ///Whole word.
+        WORD = 0x06,
+        ///Whole word, same as 6.
+        WORD_ALT = 0x07,
+    }
+    impl AHBC_POLL_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> AHBC_POLL_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for AHBC_POLL_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> AHBC_POLL_SIZE {
+            AHBC_POLL_SIZE::from_bits(val)
+        }
+    }
+    impl From<AHBC_POLL_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: AHBC_POLL_SIZE) -> u8 {
+            AHBC_POLL_SIZE::to_bits(val)
+        }
+    }
+}
 pub mod common {
     use core::marker::PhantomData;
     #[derive(Copy, Clone, PartialEq, Eq)]

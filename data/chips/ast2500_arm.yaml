@@ -5,7 +5,7 @@
 # firmware.  Peripheral addresses are ARM physical addresses.
 #
 # Compare data/chips/ast2500.yaml, which describes the embedded ColdFire
-# coprocessor (C header output, 24-bit segment-mapped addresses).
+# coprocessor (24-bit segment-mapped addresses).
 #
 # CPU: ARM1176JZF-S, built as ARMv5TE (armv5te-none-eabi) because
 #      LDREX/STREX hang on this SoC while the MMU is off.
@@ -91,6 +91,11 @@ peripherals:
     block:   uart_ast2500_v1::UART
     address: 0x1E78F000
     description: "UART4 (LPC UART4, 16550, 4-byte stride)"
+
+  - name:    AHBC
+    block:   ahbc_ast2500_v1::AHBC
+    address: 0x1E600000
+    description: "AHB bus controller"
 
 # Inputs of the VIC.
 interrupts:
