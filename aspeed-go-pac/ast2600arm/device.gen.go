@@ -191,4 +191,6 @@ const (
 	XVUART2Base = 0x1e788800
 	// LPC controller
 	LPCBase = 0x1e789000
+	// Mailbox between BMC and host
+	MBOXBase = 0x1e789200
 )

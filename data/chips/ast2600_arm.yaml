@@ -484,4 +484,9 @@ peripherals:
     address: 0x1E789000
     description: "LPC controller"
 
+  - name:    MBOX
+    block:   mbox_ast2600_v1::MBOX
+    address: 0x1E789200
+    description: "Mailbox between BMC and host"
+
 interrupts: []
