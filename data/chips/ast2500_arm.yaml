@@ -267,6 +267,11 @@ peripherals:
     address: 0x1E789200
     description: "Mailbox between the BMC and the host"
 
+  - name:    I2C
+    block:   i2c_ast2500_v1::I2C_GLOBAL
+    address: 0x1E78A000
+    description: "I2C controllers"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
