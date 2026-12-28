@@ -206,6 +206,14 @@ pub const SGPIO1: sgpio_ast2600_v1::SGPIO = unsafe {
 pub const SGPIO2: sgpio_ast2600_v1::SGPIO = unsafe {
     sgpio_ast2600_v1::SGPIO::from_ptr(0x1e78_0600usize as _)
 };
+///Serial GPIO monitor 1
+pub const SGPIO_SLAVE1: sgpio_slave_ast2600_v1::SGPIO_SLAVE = unsafe {
+    sgpio_slave_ast2600_v1::SGPIO_SLAVE::from_ptr(0x1e78_0700usize as _)
+};
+///Serial GPIO monitor 2
+pub const SGPIO_SLAVE2: sgpio_slave_ast2600_v1::SGPIO_SLAVE = unsafe {
+    sgpio_slave_ast2600_v1::SGPIO_SLAVE::from_ptr(0x1e78_0740usize as _)
+};
 ///GPIO of the 1.8 V pins
 pub const GPIO18: gpio18_ast2600_v1::GPIO18 = unsafe {
     gpio18_ast2600_v1::GPIO18::from_ptr(0x1e78_0800usize as _)
@@ -94808,6 +94816,256 @@ pub mod sgpio_ast2600_v1 {
                 f,
                 "SGPIO_TOLERANT {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
                 self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+}
+pub mod sgpio_slave_ast2600_v1 {
+    ///Serial GPIO slave monitor: captures the frames that an initiator and a target exchange.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SGPIO_SLAVE {}
+    unsafe impl Sync for SGPIO_SLAVE {}
+    impl SGPIO_SLAVE {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Data from the initiator, parts 1 to 3. Reset 0.
+        #[inline(always)]
+        pub const fn INITIATOR_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SGPIO_SLAVE_INITIATOR_DATA, crate::common::R> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Data from the target, parts 1 to 3. Reset 0.
+        #[inline(always)]
+        pub const fn TARGET_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SGPIO_SLAVE_TARGET_DATA, crate::common::R> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0cusize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Monitor status. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Interrupt enable and status for new frames. Reset 0.
+        #[inline(always)]
+        pub const fn INT(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_INT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+    }
+    ///Frame data.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_INITIATOR_DATA(pub u32);
+    impl SGPIO_SLAVE_INITIATOR_DATA {
+        ///Bits \[31:0\] (read-only): Data bits of the last frame sent by the initiator.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Data bits of the last frame sent by the initiator.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_INITIATOR_DATA {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_INITIATOR_DATA {
+            SGPIO_SLAVE_INITIATOR_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_INITIATOR_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_INITIATOR_DATA")
+                .field("VALUE", &self.VALUE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_INITIATOR_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_SLAVE_INITIATOR_DATA {{ VALUE: {=u32:?} }}", self.VALUE()
+            )
+        }
+    }
+    ///Frame interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_INT(pub u32);
+    impl SGPIO_SLAVE_INT {
+        ///Bit \[0\] (write 1 to clear): A new frame arrived. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NEW_FRAME(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): A new frame arrived. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_NEW_FRAME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[16\]: 1 = raise an interrupt on a new frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = raise an interrupt on a new frame.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_INT {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_INT {
+            SGPIO_SLAVE_INT(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_INT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_INT")
+                .field("NEW_FRAME", &self.NEW_FRAME())
+                .field("INT_EN", &self.INT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_INT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_SLAVE_INT {{ NEW_FRAME: {=bool:?}, INT_EN: {=bool:?} }}", self
+                .NEW_FRAME(), self.INT_EN()
+            )
+        }
+    }
+    ///Monitor status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_STATUS(pub u32);
+    impl SGPIO_SLAVE_STATUS {
+        ///Bit \[0\] (read-only): 1 = the data registers hold a complete frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALID_FRAME(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = the data registers hold a complete frame.
+        #[inline(always)]
+        pub const fn set_VALID_FRAME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[19:16\]: Pattern of the SLoad line that marks a frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLOAD_PATTERN(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Pattern of the SLoad line that marks a frame.
+        #[inline(always)]
+        pub const fn set_SLOAD_PATTERN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_STATUS {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_STATUS {
+            SGPIO_SLAVE_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_STATUS")
+                .field("VALID_FRAME", &self.VALID_FRAME())
+                .field("SLOAD_PATTERN", &self.SLOAD_PATTERN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_SLAVE_STATUS {{ VALID_FRAME: {=bool:?}, SLOAD_PATTERN: {=u8:?} }}",
+                self.VALID_FRAME(), self.SLOAD_PATTERN()
+            )
+        }
+    }
+    ///Frame data.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_TARGET_DATA(pub u32);
+    impl SGPIO_SLAVE_TARGET_DATA {
+        ///Bits \[31:0\] (read-only): Data bits of the last frame sent by the target.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Data bits of the last frame sent by the target.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_TARGET_DATA {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_TARGET_DATA {
+            SGPIO_SLAVE_TARGET_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_TARGET_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_TARGET_DATA")
+                .field("VALUE", &self.VALUE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_TARGET_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_SLAVE_TARGET_DATA {{ VALUE: {=u32:?} }}", self.VALUE()
             )
         }
     }

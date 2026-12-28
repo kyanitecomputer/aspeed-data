@@ -329,4 +329,14 @@ peripherals:
     address: 0x1E780600
     description: "Serial GPIO master 2"
 
+  - name:    SGPIO_SLAVE1
+    block:   sgpio_slave_ast2600_v1::SGPIO_SLAVE
+    address: 0x1E780700
+    description: "Serial GPIO monitor 1"
+
+  - name:    SGPIO_SLAVE2
+    block:   sgpio_slave_ast2600_v1::SGPIO_SLAVE
+    address: 0x1E780740
+    description: "Serial GPIO monitor 2"
+
 interrupts: []
