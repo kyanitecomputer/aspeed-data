@@ -1,0 +1,302 @@
+# AST2400 and AST2400 and AST2500 mailbox, BMC side: 16 data bytes, 16 message status bits and two-way interrupts between the BMC and the host.
+# Instance: MBOX 0x1E789200 (the registers sit inside the LPC controller address range). The host reaches the same bytes
+# through I/O ports of its Super I/O; those are not described here.
+
+block/MBOX:
+  description: >
+    Mailbox shared by the BMC and the host: data bytes, message status bits,
+    interrupts both ways.
+  items:
+    - name: DATA0
+      description: >
+        Data bytes 0, 4, 8 and 12. Element n holds byte 4n. Bits 31:8 show
+        bytes 4n + 3 to 4n + 1 for reading, write those bytes through DATA1 to
+        DATA3. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x10
+      byte_offset: 0x0
+      fieldset: MBOX_DATA0
+
+    - name: DATA1
+      description: >
+        Data bytes 1, 5, 9 and 13. Element n holds byte 4n + 1. The host can
+        read and write it too. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x10
+      byte_offset: 0x4
+      fieldset: MBOX_BYTE
+
+    - name: DATA2
+      description: >
+        Data bytes 2, 6, 10 and 14. Element n holds byte 4n + 2. The host can
+        read and write it too. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x10
+      byte_offset: 0x8
+      fieldset: MBOX_BYTE
+
+    - name: DATA3
+      description: >
+        Data bytes 3, 7, 11 and 15. Element n holds byte 4n + 3. The host can
+        read and write it too. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x10
+      byte_offset: 0xc
+      fieldset: MBOX_BYTE
+
+    - name: STATUS0
+      description: >
+        Message status bits 7:0, bits 15:8 for reading, and copies of the
+        interrupt flags of both sides. Write 1 to clear a bit of 7:0. Reset 0.
+      byte_offset: 0x40
+      fieldset: MBOX_STATUS0
+
+    - name: STATUS1
+      description: >
+        Message status bits 15:8. Write 1 to clear a bit. The host can clear
+        them too. Reset 0.
+      byte_offset: 0x44
+      fieldset: MBOX_STATUS1
+
+    - name: BMC_CTRL
+      description: >
+        Interrupt control of the BMC side. Reset 0.
+      byte_offset: 0x48
+      fieldset: MBOX_BMC_CTRL
+
+    - name: HOST_CTRL
+      description: >
+        Interrupt control of the host side, as the BMC sees it. Reset 0.
+      byte_offset: 0x4c
+      access: Read
+      fieldset: MBOX_HOST_CTRL
+
+    - name: BMC_INT_EN0
+      description: >
+        Interrupt enables of the BMC for status bits 7:0 and 15:8, and the
+        enables of the host. Reset 0.
+      byte_offset: 0x50
+      fieldset: MBOX_BMC_INT_EN0
+
+    - name: BMC_INT_EN1
+      description: >
+        Interrupt enables of the BMC for status bits 15:8. Reset 0.
+      byte_offset: 0x54
+      fieldset: MBOX_BMC_INT_EN1
+
+    - name: HOST_INT_EN0
+      description: >
+        Interrupt enables of the host for status bits 7:0, set by the host.
+        Reset 0.
+      byte_offset: 0x58
+      access: Read
+      fieldset: MBOX_HOST_INT_EN0
+
+    - name: HOST_INT_EN1
+      description: >
+        Interrupt enables of the host for status bits 15:8, set by the host.
+        Reset 0.
+      byte_offset: 0x5c
+      access: Read
+      fieldset: MBOX_HOST_INT_EN1
+
+fieldset/MBOX_BYTE:
+  description: >
+    One data byte.
+  fields:
+    - name: BYTE
+      description: >
+        Bits [7:0]: Byte value.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/MBOX_DATA0:
+  description: >
+    Data bytes 0, 4, 8 and 12. Element n holds byte 4n. Bits 31:8 show bytes
+    4n + 3 to 4n + 1 for reading, write those bytes through DATA1 to DATA3.
+  fields:
+    - name: BYTE0
+      description: >
+        Bits [7:0]: Byte 4n. The host can read and write it too.
+      bit_offset: 0
+      bit_size: 8
+    - name: BYTE1
+      description: >
+        Bits [15:8] (read-only): Byte 4n + 1.
+      bit_offset: 8
+      bit_size: 8
+    - name: BYTE2
+      description: >
+        Bits [23:16] (read-only): Byte 4n + 2.
+      bit_offset: 16
+      bit_size: 8
+    - name: BYTE3
+      description: >
+        Bits [31:24] (read-only): Byte 4n + 3.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/MBOX_STATUS0:
+  description: >
+    Message status bits 7:0, bits 15:8 for reading, and copies of the
+    interrupt flags of both sides. Write 1 to clear a bit of 7:0.
+  fields:
+    - name: BITS7_0
+      description: >
+        Bits [7:0] (write 1 to clear): Status bits 7:0. The host can clear
+        them too.
+      bit_offset: 0
+      bit_size: 8
+    - name: BITS15_8
+      description: >
+        Bits [15:8] (read-only): Status bits 15:8.
+      bit_offset: 8
+      bit_size: 8
+    - name: BMC_TRIGGER
+      description: >
+        Bit [16]: Copy of BMC_CTRL.TRIGGER.
+      bit_offset: 16
+      bit_size: 1
+    - name: BMC_MASK
+      description: >
+        Bit [17]: Copy of BMC_CTRL.MASK.
+      bit_offset: 17
+      bit_size: 1
+    - name: BMC_STS
+      description: >
+        Bit [23]: Copy of BMC_CTRL.STS, the host's interrupt to the BMC.
+      bit_offset: 23
+      bit_size: 1
+    - name: HOST_TRIGGER
+      description: >
+        Bit [24] (read-only): Set by the host to raise an interrupt to the
+        BMC.
+      bit_offset: 24
+      bit_size: 1
+    - name: HOST_MASK
+      description: >
+        Bit [25] (read-only): The host's mask for the interrupt that the BMC
+        raises to it.
+      bit_offset: 25
+      bit_size: 1
+    - name: HOST_STS
+      description: >
+        Bit [31] (read-only): Status of the interrupt that the BMC raised to
+        the host.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/MBOX_STATUS1:
+  description: >
+    Message status bits 15:8. Write 1 to clear a bit. The host can clear them
+    too.
+  fields:
+    - name: BITS
+      description: >
+        Bits [7:0] (write 1 to clear): Status bits 15:8, 1 = set.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/MBOX_BMC_CTRL:
+  description: >
+    Interrupt control of the BMC side.
+  fields:
+    - name: TRIGGER
+      description: >
+        Bit [0]: 1 = raise an interrupt to the host and set the host's status
+        bit.
+      bit_offset: 0
+      bit_size: 1
+    - name: MASK
+      description: >
+        Bit [1]: 1 = mask the interrupt to the BMC that STS would raise.
+      bit_offset: 1
+      bit_size: 1
+    - name: STS
+      description: >
+        Bit [7] (write 1 to clear): Set when the host raised an interrupt to
+        the BMC. Write 1 to clear.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/MBOX_HOST_CTRL:
+  description: >
+    Interrupt control of the host side, as the BMC sees it.
+  fields:
+    - name: TRIGGER
+      description: >
+        Bit [0] (read-only): The host raises an interrupt to the BMC.
+      bit_offset: 0
+      bit_size: 1
+    - name: MASK
+      description: >
+        Bit [1] (read-only): The host masks the interrupt to itself.
+      bit_offset: 1
+      bit_size: 1
+    - name: STS
+      description: >
+        Bit [7] (read-only): The host interrupt status, set after the BMC
+        raised an interrupt to the host.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/MBOX_BMC_INT_EN0:
+  description: >
+    Interrupt enables of the BMC for status bits 7:0 and 15:8, and the enables
+    of the host.
+  fields:
+    - name: EN7_0
+      description: >
+        Bits [7:0]: 1 = interrupt the BMC when this status bit of 7:0 is set.
+      bit_offset: 0
+      bit_size: 8
+    - name: EN15_8
+      description: >
+        Bits [15:8]: 1 = interrupt the BMC when this status bit of 15:8 is
+        set. Also reachable through BMC_INT_EN1.
+      bit_offset: 8
+      bit_size: 8
+    - name: HOST_EN7_0
+      description: >
+        Bits [23:16] (read-only): Enables of the host for status bits 7:0.
+      bit_offset: 16
+      bit_size: 8
+    - name: HOST_EN15_8
+      description: >
+        Bits [31:24] (read-only): Enables of the host for status bits 15:8.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/MBOX_BMC_INT_EN1:
+  description: >
+    Interrupt enables of the BMC for status bits 15:8.
+  fields:
+    - name: EN
+      description: >
+        Bits [7:0]: 1 = interrupt the BMC when the matching status bit is set.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/MBOX_HOST_INT_EN0:
+  description: >
+    Interrupt enables of the host for status bits 7:0, set by the host.
+  fields:
+    - name: EN
+      description: >
+        Bits [7:0] (read-only): Enables for the matching status bits.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/MBOX_HOST_INT_EN1:
+  description: >
+    Interrupt enables of the host for status bits 15:8, set by the host.
+  fields:
+    - name: EN
+      description: >
+        Bits [7:0] (read-only): Enables for the matching status bits.
+      bit_offset: 0
+      bit_size: 8

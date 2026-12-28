@@ -262,6 +262,11 @@ peripherals:
     address: 0x1E6EC000
     description: "LPC+ bus master"
 
+  - name:    MBOX
+    block:   mbox_ast2500_v1::MBOX
+    address: 0x1E789200
+    description: "Mailbox between the BMC and the host"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
