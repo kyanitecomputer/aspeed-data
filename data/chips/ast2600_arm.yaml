@@ -99,4 +99,24 @@ peripherals:
     address: 0x1E650000
     description: "MDIO controllers 1 to 4"
 
+  - name:    MAC1
+    block:   mac_ast2600_v1::MAC
+    address: 0x1E660000
+    description: "Ethernet MAC 1"
+
+  - name:    MAC2
+    block:   mac_ast2600_v1::MAC
+    address: 0x1E680000
+    description: "Ethernet MAC 2"
+
+  - name:    MAC3
+    block:   mac_ast2600_v1::MAC
+    address: 0x1E670000
+    description: "Ethernet MAC 3"
+
+  - name:    MAC4
+    block:   mac_ast2600_v1::MAC
+    address: 0x1E690000
+    description: "Ethernet MAC 4"
+
 interrupts: []

@@ -37,4 +37,12 @@ const (
 	WDT8Base = 0x1e7851c0
 	// MDIO controllers 1 to 4
 	MDIOBase = 0x1e650000
+	// Ethernet MAC 1
+	MAC1Base = 0x1e660000
+	// Ethernet MAC 2
+	MAC2Base = 0x1e680000
+	// Ethernet MAC 3
+	MAC3Base = 0x1e670000
+	// Ethernet MAC 4
+	MAC4Base = 0x1e690000
 )
