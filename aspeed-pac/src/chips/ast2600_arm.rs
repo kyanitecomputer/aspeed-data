@@ -58,6 +58,10 @@ pub const SDMC: sdmc_ast2600_v1::SDMC = unsafe {
 pub const SCU: scu_ast2600_v1::SCU = unsafe {
     scu_ast2600_v1::SCU::from_ptr(0x1e6e_2000usize as _)
 };
+///ECC and RSA engine
+pub const ACRY: acry_ast2600_v1::ACRY = unsafe {
+    acry_ast2600_v1::ACRY::from_ptr(0x1e6f_a000usize as _)
+};
 ///Timers 1 to 8
 pub const TIMER: timer_ast2600_v1::TIMER = unsafe {
     timer_ast2600_v1::TIMER::from_ptr(0x1e78_2000usize as _)
@@ -98,6 +102,848 @@ pub const WDT7: wdt_ast2600_v1::WDT = unsafe {
 pub const WDT8: wdt_ast2600_v1::WDT = unsafe {
     wdt_ast2600_v1::WDT::from_ptr(0x1e78_51c0usize as _)
 };
+pub mod acry_ast2600_v1 {
+    ///ECC and RSA engine.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ACRY {}
+    unsafe impl Sync for ACRY {}
+    impl ACRY {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Start and DMA control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<ACRY_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Indexes of ECC program steps, two to a register. Register n holds steps 2n (low half) and 2n+1 (high half). Reset 0.
+        #[inline(always)]
+        pub const fn ECC_PROG_IDX(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ACRY_PAIR, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x04usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///ECC parameters, two to a register. Register n holds parameters 2n (low half) and 2n+1 (high half). Reset 0.
+        #[inline(always)]
+        pub const fn ECC_PARAM(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ACRY_PAIR, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x24usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///ECC settings. Reset 0.
+        #[inline(always)]
+        pub const fn ECC_CTRL(
+            self,
+        ) -> crate::common::Reg<ACRY_ECC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Engine selection, memory access and power. Reset 0.
+        #[inline(always)]
+        pub const fn ENGINE_CTRL(
+            self,
+        ) -> crate::common::Reg<ACRY_ENGINE_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///DRAM address of the DMA transfer. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_DRAM_BASE(
+            self,
+        ) -> crate::common::Reg<ACRY_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Destination and length of the DMA transfer. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_DEST_LEN(
+            self,
+        ) -> crate::common::Reg<ACRY_DMA_DEST_LEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///DMA read burst. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_BURST(
+            self,
+        ) -> crate::common::Reg<ACRY_DMA_BURST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Sizes of the RSA operands in bits. Reset 0.
+        #[inline(always)]
+        pub const fn RSA_BITS(
+            self,
+        ) -> crate::common::Reg<ACRY_RSA_BITS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Interrupt enables of the RSA engine. Reset 0.
+        #[inline(always)]
+        pub const fn INT_EN(self) -> crate::common::Reg<ACRY_INT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03f8usize) as _)
+            }
+        }
+        ///Interrupt state of the RSA engine. The way to clear a flag is unknown, so the bits are plain read-write. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+        ) -> crate::common::Reg<ACRY_INT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03fcusize) as _)
+            }
+        }
+    }
+    ///Start and DMA control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_CTRL(pub u32);
+    impl ACRY_CTRL {
+        ///Bit \[0\]: Start the RSA engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_START(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Start the RSA engine.
+        #[inline(always)]
+        pub const fn set_RSA_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Move RSA data by DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_DMA_DATA(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Move RSA data by DMA.
+        #[inline(always)]
+        pub const fn set_RSA_DMA_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Start the ECC engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_START(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Start the ECC engine.
+        #[inline(always)]
+        pub const fn set_ECC_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Move the ECC program by DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_DMA_PROG(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Move the ECC program by DMA.
+        #[inline(always)]
+        pub const fn set_ECC_DMA_PROG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Move ECC data by DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_DMA_DATA(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Move ECC data by DMA.
+        #[inline(always)]
+        pub const fn set_ECC_DMA_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for ACRY_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_CTRL {
+            ACRY_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_CTRL")
+                .field("RSA_START", &self.RSA_START())
+                .field("RSA_DMA_DATA", &self.RSA_DMA_DATA())
+                .field("ECC_START", &self.ECC_START())
+                .field("ECC_DMA_PROG", &self.ECC_DMA_PROG())
+                .field("ECC_DMA_DATA", &self.ECC_DMA_DATA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ACRY_CTRL {{ RSA_START: {=bool:?}, RSA_DMA_DATA: {=bool:?}, ECC_START: {=bool:?}, ECC_DMA_PROG: {=bool:?}, ECC_DMA_DATA: {=bool:?} }}",
+                self.RSA_START(), self.RSA_DMA_DATA(), self.ECC_START(), self
+                .ECC_DMA_PROG(), self.ECC_DMA_DATA()
+            )
+        }
+    }
+    ///DMA read burst.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_DMA_BURST(pub u32);
+    impl ACRY_DMA_BURST {
+        ///Bits \[3:0\]: Length of a DRAM read burst of the DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BURST(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Length of a DRAM read burst of the DMA.
+        #[inline(always)]
+        pub const fn set_BURST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+    }
+    impl Default for ACRY_DMA_BURST {
+        #[inline(always)]
+        fn default() -> ACRY_DMA_BURST {
+            ACRY_DMA_BURST(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_DMA_BURST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_DMA_BURST").field("BURST", &self.BURST()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_DMA_BURST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_DMA_BURST {{ BURST: {=u8:?} }}", self.BURST())
+        }
+    }
+    ///Destination and length of the DMA transfer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_DMA_DEST_LEN(pub u32);
+    impl ACRY_DMA_DEST_LEN {
+        ///Bits \[15:0\]: Length of the data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Length of the data.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Destination address of the DMA transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEST(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Destination address of the DMA transfer.
+        #[inline(always)]
+        pub const fn set_DEST(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for ACRY_DMA_DEST_LEN {
+        #[inline(always)]
+        fn default() -> ACRY_DMA_DEST_LEN {
+            ACRY_DMA_DEST_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_DMA_DEST_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_DMA_DEST_LEN")
+                .field("LEN", &self.LEN())
+                .field("DEST", &self.DEST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_DMA_DEST_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ACRY_DMA_DEST_LEN {{ LEN: {=u16:?}, DEST: {=u16:?} }}", self.LEN(),
+                self.DEST()
+            )
+        }
+    }
+    ///ECC settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_ECC_CTRL(pub u32);
+    impl ACRY_ECC_CTRL {
+        ///Bits \[3:0\]: Index of the ECC program entry to run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROG_IDX(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Index of the ECC program entry to run.
+        #[inline(always)]
+        pub const fn set_PROG_IDX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[5:4\]: Prime field of the curve.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURVE(&self) -> ACRY_CURVE {
+            let val = (self.0 >> 4usize) & 0x03;
+            ACRY_CURVE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Prime field of the curve.
+        #[inline(always)]
+        pub const fn set_CURVE(&mut self, val: ACRY_CURVE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[8\]: ECC parallel multiplier.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MUL_PARALLEL(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: ECC parallel multiplier.
+        #[inline(always)]
+        pub const fn set_MUL_PARALLEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: Value of the FLAG field of F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLAG_F(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Value of the FLAG field of F.
+        #[inline(always)]
+        pub const fn set_FLAG_F(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: ECC long multiplier.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MUL_LONG(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: ECC long multiplier.
+        #[inline(always)]
+        pub const fn set_MUL_LONG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for ACRY_ECC_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_ECC_CTRL {
+            ACRY_ECC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_ECC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_ECC_CTRL")
+                .field("PROG_IDX", &self.PROG_IDX())
+                .field("CURVE", &self.CURVE())
+                .field("MUL_PARALLEL", &self.MUL_PARALLEL())
+                .field("FLAG_F", &self.FLAG_F())
+                .field("MUL_LONG", &self.MUL_LONG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_ECC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ACRY_ECC_CTRL {{ PROG_IDX: {=u8:?}, CURVE: {:?}, MUL_PARALLEL: {=bool:?}, FLAG_F: {=bool:?}, MUL_LONG: {=bool:?} }}",
+                self.PROG_IDX(), self.CURVE(), self.MUL_PARALLEL(), self.FLAG_F(), self
+                .MUL_LONG()
+            )
+        }
+    }
+    ///Engine selection, memory access and power.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_ENGINE_CTRL(pub u32);
+    impl ACRY_ENGINE_CTRL {
+        ///Bit \[0\]: 1 = RSA engine is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_DISABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = RSA engine is off.
+        #[inline(always)]
+        pub const fn set_RSA_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = ECC engine is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_DISABLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = ECC engine is off.
+        #[inline(always)]
+        pub const fn set_ECC_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[5:4\]: Engine mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> ACRY_MODE {
+            let val = (self.0 >> 4usize) & 0x03;
+            ACRY_MODE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Engine mode.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: ACRY_MODE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[8\]: 1 = the ECC data memory can be read and written from the AHB bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_DMEM_AHB(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = the ECC data memory can be read and written from the AHB bus.
+        #[inline(always)]
+        pub const fn set_ECC_DMEM_AHB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[16\]: Power down the ECC program memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_PMEM_PD(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Power down the ECC program memory.
+        #[inline(always)]
+        pub const fn set_ECC_PMEM_PD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Power down the ECC data memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_DMEM_PD(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Power down the ECC data memory.
+        #[inline(always)]
+        pub const fn set_ECC_DMEM_PD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Power down the RSA data memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_DMEM_PD(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Power down the RSA data memory.
+        #[inline(always)]
+        pub const fn set_RSA_DMEM_PD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+    }
+    impl Default for ACRY_ENGINE_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_ENGINE_CTRL {
+            ACRY_ENGINE_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_ENGINE_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_ENGINE_CTRL")
+                .field("RSA_DISABLE", &self.RSA_DISABLE())
+                .field("ECC_DISABLE", &self.ECC_DISABLE())
+                .field("MODE", &self.MODE())
+                .field("ECC_DMEM_AHB", &self.ECC_DMEM_AHB())
+                .field("ECC_PMEM_PD", &self.ECC_PMEM_PD())
+                .field("ECC_DMEM_PD", &self.ECC_DMEM_PD())
+                .field("RSA_DMEM_PD", &self.RSA_DMEM_PD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_ENGINE_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ACRY_ENGINE_CTRL {{ RSA_DISABLE: {=bool:?}, ECC_DISABLE: {=bool:?}, MODE: {:?}, ECC_DMEM_AHB: {=bool:?}, ECC_PMEM_PD: {=bool:?}, ECC_DMEM_PD: {=bool:?}, RSA_DMEM_PD: {=bool:?} }}",
+                self.RSA_DISABLE(), self.ECC_DISABLE(), self.MODE(), self.ECC_DMEM_AHB(),
+                self.ECC_PMEM_PD(), self.ECC_DMEM_PD(), self.RSA_DMEM_PD()
+            )
+        }
+    }
+    ///Interrupt enables of the RSA engine.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_INT_EN(pub u32);
+    impl ACRY_INT_EN {
+        ///Bit \[1\]: Interrupt when the RSA calculation is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENG_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Interrupt when the RSA calculation is done.
+        #[inline(always)]
+        pub const fn set_ENG_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt when the RSA data is loaded.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt when the RSA data is loaded.
+        #[inline(always)]
+        pub const fn set_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for ACRY_INT_EN {
+        #[inline(always)]
+        fn default() -> ACRY_INT_EN {
+            ACRY_INT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_INT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_INT_EN")
+                .field("ENG_EN", &self.ENG_EN())
+                .field("DMA_EN", &self.DMA_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_INT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ACRY_INT_EN {{ ENG_EN: {=bool:?}, DMA_EN: {=bool:?} }}", self
+                .ENG_EN(), self.DMA_EN()
+            )
+        }
+    }
+    ///Interrupt state of the RSA engine. The way to clear a flag is unknown, so the bits are plain read-write.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_INT_STATUS(pub u32);
+    impl ACRY_INT_STATUS {
+        ///Bit \[1\]: The RSA calculation is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENG_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: The RSA calculation is done.
+        #[inline(always)]
+        pub const fn set_ENG_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: The RSA data is loaded.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_DONE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: The RSA data is loaded.
+        #[inline(always)]
+        pub const fn set_DMA_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for ACRY_INT_STATUS {
+        #[inline(always)]
+        fn default() -> ACRY_INT_STATUS {
+            ACRY_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_INT_STATUS")
+                .field("ENG_DONE", &self.ENG_DONE())
+                .field("DMA_DONE", &self.DMA_DONE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ACRY_INT_STATUS {{ ENG_DONE: {=bool:?}, DMA_DONE: {=bool:?} }}", self
+                .ENG_DONE(), self.DMA_DONE()
+            )
+        }
+    }
+    ///Two 16-bit entries.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_PAIR(pub u32);
+    impl ACRY_PAIR {
+        ///Bits \[15:0\]: Entry of the even number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOW(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Entry of the even number.
+        #[inline(always)]
+        pub const fn set_LOW(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Entry of the odd number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HIGH(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Entry of the odd number.
+        #[inline(always)]
+        pub const fn set_HIGH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for ACRY_PAIR {
+        #[inline(always)]
+        fn default() -> ACRY_PAIR {
+            ACRY_PAIR(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_PAIR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_PAIR")
+                .field("LOW", &self.LOW())
+                .field("HIGH", &self.HIGH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_PAIR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ACRY_PAIR {{ LOW: {=u16:?}, HIGH: {=u16:?} }}", self.LOW(), self
+                .HIGH()
+            )
+        }
+    }
+    ///Sizes of the RSA operands in bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_RSA_BITS(pub u32);
+    impl ACRY_RSA_BITS {
+        ///Bits \[15:0\]: Bits of the modulus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M_BITS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bits of the modulus.
+        #[inline(always)]
+        pub const fn set_M_BITS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Bits of the exponent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn E_BITS(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Bits of the exponent.
+        #[inline(always)]
+        pub const fn set_E_BITS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for ACRY_RSA_BITS {
+        #[inline(always)]
+        fn default() -> ACRY_RSA_BITS {
+            ACRY_RSA_BITS(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_RSA_BITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_RSA_BITS")
+                .field("M_BITS", &self.M_BITS())
+                .field("E_BITS", &self.E_BITS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_RSA_BITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ACRY_RSA_BITS {{ M_BITS: {=u16:?}, E_BITS: {=u16:?} }}", self
+                .M_BITS(), self.E_BITS()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_VALUE32(pub u32);
+    impl ACRY_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ACRY_VALUE32 {
+        #[inline(always)]
+        fn default() -> ACRY_VALUE32 {
+            ACRY_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Curve.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ACRY_CURVE {
+        ///NIST P-192.
+        P192 = 0x0,
+        ///NIST P-224.
+        P224 = 0x01,
+        ///NIST P-256.
+        P256 = 0x02,
+        ///NIST P-384.
+        P384 = 0x03,
+    }
+    impl ACRY_CURVE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ACRY_CURVE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ACRY_CURVE {
+        #[inline(always)]
+        fn from(val: u8) -> ACRY_CURVE {
+            ACRY_CURVE::from_bits(val)
+        }
+    }
+    impl From<ACRY_CURVE> for u8 {
+        #[inline(always)]
+        fn from(val: ACRY_CURVE) -> u8 {
+            ACRY_CURVE::to_bits(val)
+        }
+    }
+    ///Engine mode.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ACRY_MODE {
+        _RESERVED_0 = 0x0,
+        _RESERVED_1 = 0x01,
+        ///ECC, the default of the hardware.
+        ECC = 0x02,
+        ///RSA.
+        RSA = 0x03,
+    }
+    impl ACRY_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ACRY_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ACRY_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> ACRY_MODE {
+            ACRY_MODE::from_bits(val)
+        }
+    }
+    impl From<ACRY_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: ACRY_MODE) -> u8 {
+            ACRY_MODE::to_bits(val)
+        }
+    }
+}
 pub mod ahbc_ast2600_v1 {
     ///AHB bus controller: arbiter, address remap, bus-lock watchdog, command recorder and access protection of address ranges.
     #[derive(Copy, Clone, Eq, PartialEq)]
