@@ -184,4 +184,14 @@ peripherals:
     address: 0x1E6B0000
     description: "USB 1.1 host controller"
 
+  - name:    EHCI1
+    block:   ehci_ast2600_v1::EHCI
+    address: 0x1E6A1000
+    description: "USB 2.0 host controller, port A"
+
+  - name:    EHCI2
+    block:   ehci_ast2600_v1::EHCI
+    address: 0x1E6A3000
+    description: "USB 2.0 host controller, port B"
+
 interrupts: []
