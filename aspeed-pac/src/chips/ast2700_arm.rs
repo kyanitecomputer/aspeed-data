@@ -655,6 +655,14 @@ pub const LTPI1: ltpi_ast2700_v1::LTPI = unsafe {
 pub const LTPI_GPIO1: ltpi_gpio_ast2700_v1::LTPI_GPIO = unsafe {
     ltpi_gpio_ast2700_v1::LTPI_GPIO::from_ptr(0x14c3_5c00usize as _)
 };
+///Flash bridge of eSPI 0
+pub const TAFS0: tafs_ast2700_v1::TAFS = unsafe {
+    tafs_ast2700_v1::TAFS::from_ptr(0x14c3_8000usize as _)
+};
+///Flash bridge of eSPI 1
+pub const TAFS1: tafs_ast2700_v1::TAFS = unsafe {
+    tafs_ast2700_v1::TAFS::from_ptr(0x14c3_8200usize as _)
+};
 ///Mailbox of the I/O die
 pub const IPC1: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x14c3_9000usize as _)
@@ -129138,6 +129146,416 @@ pub mod sprot_ast2700_v1 {
         #[inline(always)]
         fn from(val: SPROT_MASTER_ID) -> u8 {
             SPROT_MASTER_ID::to_bits(val)
+        }
+    }
+}
+pub mod tafs_ast2700_v1 {
+    ///Bridge between the eSPI flash channel and a SPI controller or a memory area.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TAFS {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for TAFS {}
+    unsafe impl Sync for TAFS {}
+    impl TAFS {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Mode and command control. Reset 0x1.
+        #[inline(always)]
+        pub const fn CFG(self) -> crate::common::Reg<TAFS_CFG, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Write-once locks. A bit can be set to 1 but not cleared until the next power reset. Reset 0.
+        #[inline(always)]
+        pub const fn WLOCK(self) -> crate::common::Reg<TAFS_WLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Address base of the SPI controller, used in SPI mode. Bits 39:32 are in MISC. Read-only after LOCK_BASE is set. Reset 0x10000.
+        #[inline(always)]
+        pub const fn CBASE(self) -> crate::common::Reg<TAFS_CBASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Address base of the memory area, used in both modes. Bits 39:32 are in MISC. Read-only after LOCK_BASE is set. Reset 0.
+        #[inline(always)]
+        pub const fn MBASE(self) -> crate::common::Reg<TAFS_MBASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Command setting for the read command in SPI mode. Read-only after LOCK_CMD is set. Reset 0x00130703.
+        #[inline(always)]
+        pub const fn CSET_READ(
+            self,
+        ) -> crate::common::Reg<TAFS_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Command setting for the write enable command in SPI mode. Read-only after LOCK_CMD is set. Reset 0x0006071E.
+        #[inline(always)]
+        pub const fn CSET_WRITE_ENABLE(
+            self,
+        ) -> crate::common::Reg<TAFS_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Command setting for the page program command in SPI mode. Read-only after LOCK_CMD is set. Reset 0x00120703.
+        #[inline(always)]
+        pub const fn CSET_PAGE_PROGRAM(
+            self,
+        ) -> crate::common::Reg<TAFS_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Command setting for the read status command in SPI mode. Read-only after LOCK_CMD is set. Reset 0x00050715.
+        #[inline(always)]
+        pub const fn CSET_READ_STATUS(
+            self,
+        ) -> crate::common::Reg<TAFS_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Command setting for the erase command of a segment in SPI mode. Read-only after LOCK_CMD is set. Reset 0x0021070E.
+        #[inline(always)]
+        pub const fn CSET_ERASE_SEGMENT(
+            self,
+        ) -> crate::common::Reg<TAFS_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Command setting for the 32 KB erase command in SPI mode. Read-only after LOCK_CMD is set. Reset 0x005C070E.
+        #[inline(always)]
+        pub const fn CSET_ERASE_32K(
+            self,
+        ) -> crate::common::Reg<TAFS_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Command setting for the 64 KB erase command in SPI mode. Read-only after LOCK_CMD is set. Reset 0x00DC070E.
+        #[inline(always)]
+        pub const fn CSET_ERASE_64K(
+            self,
+        ) -> crate::common::Reg<TAFS_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///High address bits of the two base addresses. Read-only after LOCK_CMD is set. Reset 0.
+        #[inline(always)]
+        pub const fn MISC(self) -> crate::common::Reg<TAFS_MISC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///General purpose information word. Reset 0.
+        #[inline(always)]
+        pub const fn INFO(self) -> crate::common::Reg<TAFS_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Debug value. Reset 0.
+        #[inline(always)]
+        pub const fn DBG(self) -> crate::common::Reg<TAFS_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+    }
+    ///Address base of the SPI controller, used in SPI mode. Bits 39:32 are in MISC. Read-only after LOCK_BASE is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TAFS_CBASE(pub u32);
+    impl TAFS_CBASE {
+        ///Bits \[31:0\]: Base address bits 31:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Base address bits 31:0.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for TAFS_CBASE {
+        #[inline(always)]
+        fn default() -> TAFS_CBASE {
+            TAFS_CBASE(0)
+        }
+    }
+    impl core::fmt::Debug for TAFS_CBASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TAFS_CBASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TAFS_CBASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "TAFS_CBASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Mode and command control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TAFS_CFG(pub u32);
+    impl TAFS_CFG {
+        ///Bit \[0\]: Mode: 1 = SPI mode, 0 = DDR mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Mode: 1 = SPI mode, 0 = DDR mode.
+        #[inline(always)]
+        pub const fn set_CMD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Stop the command engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_STOP(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Stop the command engine.
+        #[inline(always)]
+        pub const fn set_CMD_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for TAFS_CFG {
+        #[inline(always)]
+        fn default() -> TAFS_CFG {
+            TAFS_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for TAFS_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TAFS_CFG")
+                .field("CMD_EN", &self.CMD_EN())
+                .field("CMD_STOP", &self.CMD_STOP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TAFS_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "TAFS_CFG {{ CMD_EN: {=bool:?}, CMD_STOP: {=bool:?} }}", self
+                .CMD_EN(), self.CMD_STOP()
+            )
+        }
+    }
+    ///Address base of the memory area, used in both modes. Bits 39:32 are in MISC. Read-only after LOCK_BASE is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TAFS_MBASE(pub u32);
+    impl TAFS_MBASE {
+        ///Bits \[31:0\]: Base address bits 31:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Base address bits 31:0.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for TAFS_MBASE {
+        #[inline(always)]
+        fn default() -> TAFS_MBASE {
+            TAFS_MBASE(0)
+        }
+    }
+    impl core::fmt::Debug for TAFS_MBASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TAFS_MBASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TAFS_MBASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "TAFS_MBASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///High address bits of the two base addresses. Read-only after LOCK_CMD is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TAFS_MISC(pub u32);
+    impl TAFS_MISC {
+        ///Bits \[7:0\]: Bits 39:32 of the SPI controller base.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CBASE_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Bits 39:32 of the SPI controller base.
+        #[inline(always)]
+        pub const fn set_CBASE_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Bits 39:32 of the memory base. Example: for 0x40_0003_0000 write 0x4 here and 0x30000 to MBASE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBASE_HI(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Bits 39:32 of the memory base. Example: for 0x40_0003_0000 write 0x4 here and 0x30000 to MBASE.
+        #[inline(always)]
+        pub const fn set_MBASE_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for TAFS_MISC {
+        #[inline(always)]
+        fn default() -> TAFS_MISC {
+            TAFS_MISC(0)
+        }
+    }
+    impl core::fmt::Debug for TAFS_MISC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TAFS_MISC")
+                .field("CBASE_HI", &self.CBASE_HI())
+                .field("MBASE_HI", &self.MBASE_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TAFS_MISC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "TAFS_MISC {{ CBASE_HI: {=u8:?}, MBASE_HI: {=u8:?} }}", self
+                .CBASE_HI(), self.MBASE_HI()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TAFS_VALUE32(pub u32);
+    impl TAFS_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for TAFS_VALUE32 {
+        #[inline(always)]
+        fn default() -> TAFS_VALUE32 {
+            TAFS_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for TAFS_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TAFS_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TAFS_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "TAFS_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Write-once locks. A bit can be set to 1 but not cleared until the next power reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TAFS_WLOCK(pub u32);
+    impl TAFS_WLOCK {
+        ///Bit \[0\]: Lock the controller and memory base addresses (CBASE and MBASE).
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_BASE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Lock the controller and memory base addresses (CBASE and MBASE).
+        #[inline(always)]
+        pub const fn set_LOCK_BASE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Lock the command settings and the high address bits (CSET registers and MISC).
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_CMD(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Lock the command settings and the high address bits (CSET registers and MISC).
+        #[inline(always)]
+        pub const fn set_LOCK_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Further lock bits without a known effect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SPARE(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Further lock bits without a known effect.
+        #[inline(always)]
+        pub const fn set_LOCK_SPARE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+    }
+    impl Default for TAFS_WLOCK {
+        #[inline(always)]
+        fn default() -> TAFS_WLOCK {
+            TAFS_WLOCK(0)
+        }
+    }
+    impl core::fmt::Debug for TAFS_WLOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TAFS_WLOCK")
+                .field("LOCK_BASE", &self.LOCK_BASE())
+                .field("LOCK_CMD", &self.LOCK_CMD())
+                .field("LOCK_SPARE", &self.LOCK_SPARE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TAFS_WLOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "TAFS_WLOCK {{ LOCK_BASE: {=bool:?}, LOCK_CMD: {=bool:?}, LOCK_SPARE: {=u8:?} }}",
+                self.LOCK_BASE(), self.LOCK_CMD(), self.LOCK_SPARE()
+            )
         }
     }
 }

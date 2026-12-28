@@ -145,6 +145,10 @@ const (
 	MMBI0Base = 0x14c05800
 	// Memory mapped mailboxes of eSPI 1
 	MMBI1Base = 0x14c06800
+	// Flash bridge of eSPI 0
+	Tafs0Base = 0x14c38000
+	// Flash bridge of eSPI 1
+	Tafs1Base = 0x14c38200
 )
 
 // Interrupt numbers.
