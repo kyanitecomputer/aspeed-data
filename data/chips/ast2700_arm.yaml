@@ -84,6 +84,11 @@ peripherals:
     address: 0x14100000
     description: "Privilege controller of the I/O die"
 
+  - name:    OTP
+    block:   otp_ast2700_v1::OTP
+    address: 0x14C07000
+    description: "One-time programmable memory"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

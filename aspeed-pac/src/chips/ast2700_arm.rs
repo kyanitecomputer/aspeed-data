@@ -431,6 +431,10 @@ pub const SPI2: spi_ast2700_v1::SPI = unsafe {
 pub const PRIC1: pric1_ast2700_v1::PRIC1 = unsafe {
     pric1_ast2700_v1::PRIC1::from_ptr(0x1410_0000usize as _)
 };
+///One-time programmable memory
+pub const OTP: otp_ast2700_v1::OTP = unsafe {
+    otp_ast2700_v1::OTP::from_ptr(0x14c0_7000usize as _)
+};
 pub mod common {
     use core::marker::PhantomData;
     #[derive(Copy, Clone, PartialEq, Eq)]
@@ -1923,6 +1927,2144 @@ pub mod darb_ast2700_v1 {
         #[inline(always)]
         fn from(val: PageSize) -> u8 {
             PageSize::to_bits(val)
+        }
+    }
+}
+pub mod otp_ast2700_v1 {
+    ///One-time-programmable memory controller: command lanes, region protection per master, rollback-protection and key registers, interrupts.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for OTP {}
+    unsafe impl Sync for OTP {}
+    impl OTP {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Unlock key. Write 0x349FE38A before the first command. Reset 0.
+        #[inline(always)]
+        pub const fn KEY(self) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Command of the lane: writing a command code starts it. Lanes 0 to 5 belong to masters 0 to 5. Reset 0.
+        #[inline(always)]
+        pub const fn CMD(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_CMD, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x04usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Write data word 0 of the lane. Bits 15:0 are the word to program, the whole register is used by compare and by programming of more than 16 bits. Reset 0.
+        #[inline(always)]
+        pub const fn WDATA0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x08usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Write data word 1 of the lane, used by compare and by programming of more than 16 bits. Reset 0.
+        #[inline(always)]
+        pub const fn WDATA1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0cusize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Write data word 2 of the lane, used by compare and by programming of more than 16 bits. Reset 0.
+        #[inline(always)]
+        pub const fn WDATA2(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x10usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Write data word 3 of the lane, used by compare and by programming of more than 16 bits. Reset 0.
+        #[inline(always)]
+        pub const fn WDATA3(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x14usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Result of the last command of the lane. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_STATUS, crate::common::R> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x18usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Word address of the lane. Reset 0.
+        #[inline(always)]
+        pub const fn ADDR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_ADDR, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1cusize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Read data of the lane. Reset 0.
+        #[inline(always)]
+        pub const fn RDATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_RDATA, crate::common::R> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x20usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Boot result. Reset 0.
+        #[inline(always)]
+        pub const fn DBG00(self) -> crate::common::Reg<OTP_DBG00, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///ECC and bit-repair code of the last successful read. Reset 0.
+        #[inline(always)]
+        pub const fn DBG01(self) -> crate::common::Reg<OTP_DBG01, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc8usize) as _)
+            }
+        }
+        ///Identity of the master that accesses the controller, used by the hardware to check writes. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER_PID(
+            self,
+        ) -> crate::common::Reg<OTP_MASTER_PID, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Error correction of OTP commands. Reset 0.
+        #[inline(always)]
+        pub const fn ECC_EN(self) -> crate::common::Reg<OTP_ECC_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Locks command codes of all lanes. A bit can only be set, not cleared. Reset 0.
+        #[inline(always)]
+        pub const fn CMD_LOCK(
+            self,
+        ) -> crate::common::Reg<OTP_CMD_LOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _)
+            }
+        }
+        ///Debug resets of internal state machines. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RST(self) -> crate::common::Reg<OTP_SW_RST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xdcusize) as _)
+            }
+        }
+        ///Debug adjustment of the bus slave IDs used inside the controller. Reset 0x0002003A.
+        #[inline(always)]
+        pub const fn SLV_ID(self) -> crate::common::Reg<OTP_SLV_ID, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _)
+            }
+        }
+        ///Debug bypass of steps in the read and program sequences. Reset 0.
+        #[inline(always)]
+        pub const fn PMC_CQ(self) -> crate::common::Reg<OTP_PMC_CQ, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe4usize) as _)
+            }
+        }
+        ///FPGA test only: clears one word of the OTP. Reset 0.
+        #[inline(always)]
+        pub const fn CLR_FPGA(
+            self,
+        ) -> crate::common::Reg<OTP_CLR_FPGA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+        ///Access of masters to the ROM patch region. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn REGION_ROM_PATCH(
+            self,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _)
+            }
+        }
+        ///Access of masters to the configuration region. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn REGION_OTPCFG(
+            self,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///Access of masters to the hardware strap region. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn REGION_OTPSTRAP(
+            self,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _)
+            }
+        }
+        ///Access of masters to the flash strap region. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn REGION_FLASHSTRAP(
+            self,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x010cusize) as _)
+            }
+        }
+        ///Access of masters to a secure (key) region. LOCK also freezes the range register of the region. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn REGION_SECURE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0120usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Start and size of a secure region. Reset 0x0C000000.
+        #[inline(always)]
+        pub const fn REGION_SECURE_RANGE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_REGION_RANGE, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0124usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Access of masters to a user data region. LOCK also freezes the range register of the region. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn REGION_USR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0140usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Start and size of a user region. Reset 0x0BC00000.
+        #[inline(always)]
+        pub const fn REGION_USR_RANGE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_REGION_RANGE, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0144usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Access of masters to a Caliptra region. LOCK also freezes the range register of the region. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn REGION_CALIPTRA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0160usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Start and size of a Caliptra region. Reset 0x03800000.
+        #[inline(always)]
+        pub const fn REGION_CALIPTRA_RANGE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<OTP_REGION_RANGE, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0164usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Access of masters to the SoC security version numbers. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn RBP_SOC_SVN(
+            self,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0180usize) as _)
+            }
+        }
+        ///Access of masters to the SoC key retire bits. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn RBP_SOC_KEYRETIRE(
+            self,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0184usize) as _)
+            }
+        }
+        ///Access of masters to the Caliptra security version numbers. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn RBP_CALIP_SVN(
+            self,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0188usize) as _)
+            }
+        }
+        ///Access of masters to the Caliptra key retire bits. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn RBP_CALIP_KEYRETIRE(
+            self,
+        ) -> crate::common::Reg<OTP_REGION_PERM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x018cusize) as _)
+            }
+        }
+        ///Locks of the PUF areas. A bit can only be set, not cleared. Reset 0.
+        #[inline(always)]
+        pub const fn PUF(self) -> crate::common::Reg<OTP_PUF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01a0usize) as _)
+            }
+        }
+        ///Master IDs that write commands of lanes 0 to 3 accept. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn MASTER_ID(
+            self,
+        ) -> crate::common::Reg<OTP_MASTER_ID, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01b0usize) as _)
+            }
+        }
+        ///Master IDs that write commands of lanes 4 and 5 accept, and the lock. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn MASTER_ID_EXT(
+            self,
+        ) -> crate::common::Reg<OTP_MASTER_ID_EXT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01b4usize) as _)
+            }
+        }
+        ///Master IDs that read commands of lanes 0 to 3 accept. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn R_MASTER_ID(
+            self,
+        ) -> crate::common::Reg<OTP_MASTER_ID, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01b8usize) as _)
+            }
+        }
+        ///Master IDs that read commands of lanes 4 and 5 accept, and the lock. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn R_MASTER_ID_EXT(
+            self,
+        ) -> crate::common::Reg<OTP_MASTER_ID_EXT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01bcusize) as _)
+            }
+        }
+        ///SoC ECC key register. Reset 0.
+        #[inline(always)]
+        pub const fn SOC_ECCKEY(
+            self,
+        ) -> crate::common::Reg<OTP_WORD16_WLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01c0usize) as _)
+            }
+        }
+        ///Secure boot switch. Reset 0.
+        #[inline(always)]
+        pub const fn SEC_BOOT_EN(
+            self,
+        ) -> crate::common::Reg<OTP_SEC_BOOT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01c4usize) as _)
+            }
+        }
+        ///SoC LMS key register. Reset 0.
+        #[inline(always)]
+        pub const fn SOC_KEY(
+            self,
+        ) -> crate::common::Reg<OTP_WORD16_WLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01c8usize) as _)
+            }
+        }
+        ///Caliptra manufacturer key register. Reset 0.
+        #[inline(always)]
+        pub const fn CALIPTRA_MANU_KEY(
+            self,
+        ) -> crate::common::Reg<OTP_WORD16_WLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01ccusize) as _)
+            }
+        }
+        ///Caliptra owner key register. Reset 0.
+        #[inline(always)]
+        pub const fn CALIPTRA_OWNER_KEY(
+            self,
+        ) -> crate::common::Reg<OTP_WORD16_WLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01d0usize) as _)
+            }
+        }
+        ///Firmware hardware revision ID, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn FW_ID_LSB(
+            self,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01d4usize) as _)
+            }
+        }
+        ///Firmware hardware revision ID, bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn FW_ID_MSB(
+            self,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01d8usize) as _)
+            }
+        }
+        ///Caliptra FMC security version number. Reset 0.
+        #[inline(always)]
+        pub const fn CALIP_FMC_SVN(
+            self,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01dcusize) as _)
+            }
+        }
+        ///Caliptra runtime security version number, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn CALIP_RUNTIME_SVN0(
+            self,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01e0usize) as _)
+            }
+        }
+        ///Caliptra runtime security version number, bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn CALIP_RUNTIME_SVN1(
+            self,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01e4usize) as _)
+            }
+        }
+        ///Caliptra runtime security version number, bits 95:64. Reset 0.
+        #[inline(always)]
+        pub const fn CALIP_RUNTIME_SVN2(
+            self,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01e8usize) as _)
+            }
+        }
+        ///Caliptra runtime security version number, bits 127:96. Reset 0.
+        #[inline(always)]
+        pub const fn CALIP_RUNTIME_SVN3(
+            self,
+        ) -> crate::common::Reg<OTP_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01ecusize) as _)
+            }
+        }
+        ///Write locks of the version number registers. A bit can only be set, not cleared. Reset 0.
+        #[inline(always)]
+        pub const fn SVN_WLOCK(
+            self,
+        ) -> crate::common::Reg<OTP_SVN_WLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01f0usize) as _)
+            }
+        }
+        ///Interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_EN(self) -> crate::common::Reg<OTP_INTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0200usize) as _)
+            }
+        }
+        ///Interrupt causes. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STS(
+            self,
+        ) -> crate::common::Reg<OTP_INTR_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0204usize) as _)
+            }
+        }
+        ///Master ID that may use the interrupt info registers. Reset 0xFF.
+        #[inline(always)]
+        pub const fn INTR_MID(
+            self,
+        ) -> crate::common::Reg<OTP_INTR_MID, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0208usize) as _)
+            }
+        }
+        ///Details of the last failed command. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_FUNC_INFO(
+            self,
+        ) -> crate::common::Reg<OTP_INTR_INFO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x020cusize) as _)
+            }
+        }
+        ///Details of the last access to a lane of another master. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_M_INFO(
+            self,
+        ) -> crate::common::Reg<OTP_INTR_INFO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0210usize) as _)
+            }
+        }
+        ///Details of the last access that a region rule refused. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_R_INFO(
+            self,
+        ) -> crate::common::Reg<OTP_INTR_INFO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0214usize) as _)
+            }
+        }
+    }
+    ///Word address of the lane.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_ADDR(pub u32);
+    impl OTP_ADDR {
+        ///Bits \[15:0\]: OTP word address of the next command. Only 13 bits are valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WORD(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: OTP word address of the next command. Only 13 bits are valid.
+        #[inline(always)]
+        pub const fn set_WORD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for OTP_ADDR {
+        #[inline(always)]
+        fn default() -> OTP_ADDR {
+            OTP_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_ADDR").field("WORD", &self.WORD()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "OTP_ADDR {{ WORD: {=u16:?} }}", self.WORD())
+        }
+    }
+    ///FPGA test only: clears one word of the OTP.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_CLR_FPGA(pub u32);
+    impl OTP_CLR_FPGA {
+        ///Bits \[12:0\]: Word address to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Word address to clear.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bit \[31\]: Set to 1 and back to 0 to clear the word at ADDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Set to 1 and back to 0 to clear the word at ADDR.
+        #[inline(always)]
+        pub const fn set_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for OTP_CLR_FPGA {
+        #[inline(always)]
+        fn default() -> OTP_CLR_FPGA {
+            OTP_CLR_FPGA(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_CLR_FPGA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_CLR_FPGA")
+                .field("ADDR", &self.ADDR())
+                .field("CLR", &self.CLR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_CLR_FPGA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_CLR_FPGA {{ ADDR: {=u16:?}, CLR: {=bool:?} }}", self.ADDR(), self
+                .CLR()
+            )
+        }
+    }
+    ///A command code.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_CMD(pub u32);
+    impl OTP_CMD {
+        ///Bits \[31:0\]: Command code. Other values do nothing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> OTP_CMD_CODE {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            OTP_CMD_CODE::from_bits(val as u32)
+        }
+        ///Bits \[31:0\]: Command code. Other values do nothing.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: OTP_CMD_CODE) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val.to_bits() as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for OTP_CMD {
+        #[inline(always)]
+        fn default() -> OTP_CMD {
+            OTP_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_CMD").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "OTP_CMD {{ VALUE: {:?} }}", self.VALUE())
+        }
+    }
+    ///Locks command codes of all lanes. A bit can only be set, not cleared.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_CMD_LOCK(pub u32);
+    impl OTP_CMD_LOCK {
+        ///Bit \[0\]: Set to refuse compare commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMP_LOCK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Set to refuse compare commands.
+        #[inline(always)]
+        pub const fn set_CMP_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Set to refuse program commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROG_LOCK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Set to refuse program commands.
+        #[inline(always)]
+        pub const fn set_PROG_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for OTP_CMD_LOCK {
+        #[inline(always)]
+        fn default() -> OTP_CMD_LOCK {
+            OTP_CMD_LOCK(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_CMD_LOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_CMD_LOCK")
+                .field("CMP_LOCK", &self.CMP_LOCK())
+                .field("PROG_LOCK", &self.PROG_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_CMD_LOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_CMD_LOCK {{ CMP_LOCK: {=bool:?}, PROG_LOCK: {=bool:?} }}", self
+                .CMP_LOCK(), self.PROG_LOCK()
+            )
+        }
+    }
+    ///Boot result.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_DBG00(pub u32);
+    impl OTP_DBG00 {
+        ///Bit \[0\]: Boot failed: 0 = booted, 1 = failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BOOT_FAIL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Boot failed: 0 = booted, 1 = failed.
+        #[inline(always)]
+        pub const fn set_BOOT_FAIL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for OTP_DBG00 {
+        #[inline(always)]
+        fn default() -> OTP_DBG00 {
+            OTP_DBG00(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_DBG00 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_DBG00").field("BOOT_FAIL", &self.BOOT_FAIL()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_DBG00 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "OTP_DBG00 {{ BOOT_FAIL: {=bool:?} }}", self.BOOT_FAIL())
+        }
+    }
+    ///ECC and bit-repair code of the last successful read.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_DBG01(pub u32);
+    impl OTP_DBG01 {
+        ///Bits \[7:0\]: Bits 7:6 are the bit-repair code, bits 5:0 the ECC code.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Bits 7:6 are the bit-repair code, bits 5:0 the ECC code.
+        #[inline(always)]
+        pub const fn set_CODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for OTP_DBG01 {
+        #[inline(always)]
+        fn default() -> OTP_DBG01 {
+            OTP_DBG01(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_DBG01 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_DBG01").field("CODE", &self.CODE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_DBG01 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "OTP_DBG01 {{ CODE: {=u8:?} }}", self.CODE())
+        }
+    }
+    ///Error correction of OTP commands.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_ECC_EN(pub u32);
+    impl OTP_ECC_EN {
+        ///Bit \[0\]: Commands use ECC and bit repair, except in the rollback-protection and strap regions. A word can then be programmed only once.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECCBRP_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Commands use ECC and bit repair, except in the rollback-protection and strap regions. A word can then be programmed only once.
+        #[inline(always)]
+        pub const fn set_ECCBRP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Use the soak program mode when programming.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOAKPROG_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Use the soak program mode when programming.
+        #[inline(always)]
+        pub const fn set_SOAKPROG_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for OTP_ECC_EN {
+        #[inline(always)]
+        fn default() -> OTP_ECC_EN {
+            OTP_ECC_EN(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_ECC_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_ECC_EN")
+                .field("ECCBRP_EN", &self.ECCBRP_EN())
+                .field("SOAKPROG_EN", &self.SOAKPROG_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_ECC_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_ECC_EN {{ ECCBRP_EN: {=bool:?}, SOAKPROG_EN: {=bool:?} }}", self
+                .ECCBRP_EN(), self.SOAKPROG_EN()
+            )
+        }
+    }
+    ///Interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_INTR(pub u32);
+    impl OTP_INTR {
+        ///Bit \[0\]: Interrupt when a command fails.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FUNC(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Interrupt when a command fails.
+        #[inline(always)]
+        pub const fn set_FUNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Interrupt when a master uses a lane that is not its own.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Interrupt when a master uses a lane that is not its own.
+        #[inline(always)]
+        pub const fn set_MASTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt when a region rule refuses an access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt when a region rule refuses an access.
+        #[inline(always)]
+        pub const fn set_REGION(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for OTP_INTR {
+        #[inline(always)]
+        fn default() -> OTP_INTR {
+            OTP_INTR(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_INTR")
+                .field("FUNC", &self.FUNC())
+                .field("MASTER", &self.MASTER())
+                .field("REGION", &self.REGION())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "OTP_INTR {{ FUNC: {=bool:?}, MASTER: {=bool:?}, REGION: {=bool:?} }}",
+                self.FUNC(), self.MASTER(), self.REGION()
+            )
+        }
+    }
+    ///Details of an access that raised an interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_INTR_INFO(pub u32);
+    impl OTP_INTR_INFO {
+        ///Bits \[12:0\] (read-only): Word address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\] (read-only): Word address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[23:16\] (read-only): Master that issued it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_ID(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Master that issued it.
+        #[inline(always)]
+        pub const fn set_MASTER_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[24\] (read-only): The command was a program.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_W(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): The command was a program.
+        #[inline(always)]
+        pub const fn set_CMD_W(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): The command was a read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_R(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): The command was a read.
+        #[inline(always)]
+        pub const fn set_CMD_R(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): The command was a compare.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_CMP(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): The command was a compare.
+        #[inline(always)]
+        pub const fn set_CMD_CMP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): The command was a program of more than 16 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_MULTI_WRITE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): The command was a program of more than 16 bits.
+        #[inline(always)]
+        pub const fn set_CMD_MULTI_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+    }
+    impl Default for OTP_INTR_INFO {
+        #[inline(always)]
+        fn default() -> OTP_INTR_INFO {
+            OTP_INTR_INFO(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_INTR_INFO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_INTR_INFO")
+                .field("ADDR", &self.ADDR())
+                .field("MASTER_ID", &self.MASTER_ID())
+                .field("CMD_W", &self.CMD_W())
+                .field("CMD_R", &self.CMD_R())
+                .field("CMD_CMP", &self.CMD_CMP())
+                .field("CMD_MULTI_WRITE", &self.CMD_MULTI_WRITE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_INTR_INFO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "OTP_INTR_INFO {{ ADDR: {=u16:?}, MASTER_ID: {=u8:?}, CMD_W: {=bool:?}, CMD_R: {=bool:?}, CMD_CMP: {=bool:?}, CMD_MULTI_WRITE: {=bool:?} }}",
+                self.ADDR(), self.MASTER_ID(), self.CMD_W(), self.CMD_R(), self
+                .CMD_CMP(), self.CMD_MULTI_WRITE()
+            )
+        }
+    }
+    ///Master ID that may use the interrupt info registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_INTR_MID(pub u32);
+    impl OTP_INTR_MID {
+        ///Bits \[7:0\]: Bit 7 disables the ID check, bit 6 is the secure flag, bits 5:0 the master ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Bit 7 disables the ID check, bit 6 is the secure flag, bits 5:0 the master ID.
+        #[inline(always)]
+        pub const fn set_MASTER_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bit \[31\]: Set to freeze this register. Cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Set to freeze this register. Cannot be cleared.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for OTP_INTR_MID {
+        #[inline(always)]
+        fn default() -> OTP_INTR_MID {
+            OTP_INTR_MID(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_INTR_MID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_INTR_MID")
+                .field("MASTER_ID", &self.MASTER_ID())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_INTR_MID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_INTR_MID {{ MASTER_ID: {=u8:?}, LOCK: {=bool:?} }}", self
+                .MASTER_ID(), self.LOCK()
+            )
+        }
+    }
+    ///Interrupt causes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_INTR_STS(pub u32);
+    impl OTP_INTR_STS {
+        ///Bit \[0\] (read-only): A command failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FUNC(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): A command failed.
+        #[inline(always)]
+        pub const fn set_FUNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): A master used a lane that is not its own.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): A master used a lane that is not its own.
+        #[inline(always)]
+        pub const fn set_MASTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): A region rule refused an access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): A region rule refused an access.
+        #[inline(always)]
+        pub const fn set_REGION(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for OTP_INTR_STS {
+        #[inline(always)]
+        fn default() -> OTP_INTR_STS {
+            OTP_INTR_STS(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_INTR_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_INTR_STS")
+                .field("FUNC", &self.FUNC())
+                .field("MASTER", &self.MASTER())
+                .field("REGION", &self.REGION())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_INTR_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "OTP_INTR_STS {{ FUNC: {=bool:?}, MASTER: {=bool:?}, REGION: {=bool:?} }}",
+                self.FUNC(), self.MASTER(), self.REGION()
+            )
+        }
+    }
+    ///Four master ID entries.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_MASTER_ID(pub u32);
+    impl OTP_MASTER_ID {
+        ///Bits \[7:0\]: Entry 0, same layout as entry 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Entry 0, same layout as entry 3.
+        #[inline(always)]
+        pub const fn set_ID0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Entry 1, same layout as entry 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Entry 1, same layout as entry 3.
+        #[inline(always)]
+        pub const fn set_ID1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Entry 2, same layout as entry 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Entry 2, same layout as entry 3.
+        #[inline(always)]
+        pub const fn set_ID2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Entry 3: bit 7 disables the ID check, bit 6 is the secure flag, bits 5:0 the master ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Entry 3: bit 7 disables the ID check, bit 6 is the secure flag, bits 5:0 the master ID.
+        #[inline(always)]
+        pub const fn set_ID3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for OTP_MASTER_ID {
+        #[inline(always)]
+        fn default() -> OTP_MASTER_ID {
+            OTP_MASTER_ID(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_MASTER_ID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_MASTER_ID")
+                .field("ID0", &self.ID0())
+                .field("ID1", &self.ID1())
+                .field("ID2", &self.ID2())
+                .field("ID3", &self.ID3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_MASTER_ID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "OTP_MASTER_ID {{ ID0: {=u8:?}, ID1: {=u8:?}, ID2: {=u8:?}, ID3: {=u8:?} }}",
+                self.ID0(), self.ID1(), self.ID2(), self.ID3()
+            )
+        }
+    }
+    ///Two more master ID entries.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_MASTER_ID_EXT(pub u32);
+    impl OTP_MASTER_ID_EXT {
+        ///Bits \[7:0\]: Entry 4, same layout as entry 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID4(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Entry 4, same layout as entry 5.
+        #[inline(always)]
+        pub const fn set_ID4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Entry 5: bit 7 disables the ID check, bit 6 is the secure flag, bits 5:0 the master ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID5(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Entry 5: bit 7 disables the ID check, bit 6 is the secure flag, bits 5:0 the master ID.
+        #[inline(always)]
+        pub const fn set_ID5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[31\]: Set to freeze all six entries. Cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Set to freeze all six entries. Cannot be cleared.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for OTP_MASTER_ID_EXT {
+        #[inline(always)]
+        fn default() -> OTP_MASTER_ID_EXT {
+            OTP_MASTER_ID_EXT(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_MASTER_ID_EXT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_MASTER_ID_EXT")
+                .field("ID4", &self.ID4())
+                .field("ID5", &self.ID5())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_MASTER_ID_EXT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_MASTER_ID_EXT {{ ID4: {=u8:?}, ID5: {=u8:?}, LOCK: {=bool:?} }}",
+                self.ID4(), self.ID5(), self.LOCK()
+            )
+        }
+    }
+    ///Identity of the master that accesses the controller, used by the hardware to check writes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_MASTER_PID(pub u32);
+    impl OTP_MASTER_PID {
+        ///Bits \[5:0\] (read-only): Master ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\] (read-only): Master ID.
+        #[inline(always)]
+        pub const fn set_PID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[10:9\] (read-only): Security level of the master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSECURE(&self) -> u8 {
+            let val = (self.0 >> 9usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[10:9\] (read-only): Security level of the master.
+        #[inline(always)]
+        pub const fn set_PSECURE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 9usize)) | (((val as u32) & 0x03) << 9usize);
+        }
+    }
+    impl Default for OTP_MASTER_PID {
+        #[inline(always)]
+        fn default() -> OTP_MASTER_PID {
+            OTP_MASTER_PID(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_MASTER_PID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_MASTER_PID")
+                .field("PID", &self.PID())
+                .field("PSECURE", &self.PSECURE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_MASTER_PID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_MASTER_PID {{ PID: {=u8:?}, PSECURE: {=u8:?} }}", self.PID(),
+                self.PSECURE()
+            )
+        }
+    }
+    ///Debug bypass of steps in the read and program sequences.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_PMC_CQ(pub u32);
+    impl OTP_PMC_CQ {
+        ///Bit \[0\]: 1 = skip setting the PMC and DAP requests during a program.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYP_PROG_PMCDAP_RQCQ(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = skip setting the PMC and DAP requests during a program.
+        #[inline(always)]
+        pub const fn set_BYP_PROG_PMCDAP_RQCQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = skip setting the PMC exit entry code during a program.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYP_PROG_PMC_EXITENTRY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = skip setting the PMC exit entry code during a program.
+        #[inline(always)]
+        pub const fn set_BYP_PROG_PMC_EXITENTRY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = skip setting the ECC and bit-repair config of the DAP during a read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYP_READ_DAP_RQ(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = skip setting the ECC and bit-repair config of the DAP during a read.
+        #[inline(always)]
+        pub const fn set_BYP_READ_DAP_RQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for OTP_PMC_CQ {
+        #[inline(always)]
+        fn default() -> OTP_PMC_CQ {
+            OTP_PMC_CQ(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_PMC_CQ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_PMC_CQ")
+                .field("BYP_PROG_PMCDAP_RQCQ", &self.BYP_PROG_PMCDAP_RQCQ())
+                .field("BYP_PROG_PMC_EXITENTRY", &self.BYP_PROG_PMC_EXITENTRY())
+                .field("BYP_READ_DAP_RQ", &self.BYP_READ_DAP_RQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_PMC_CQ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "OTP_PMC_CQ {{ BYP_PROG_PMCDAP_RQCQ: {=bool:?}, BYP_PROG_PMC_EXITENTRY: {=bool:?}, BYP_READ_DAP_RQ: {=bool:?} }}",
+                self.BYP_PROG_PMCDAP_RQCQ(), self.BYP_PROG_PMC_EXITENTRY(), self
+                .BYP_READ_DAP_RQ()
+            )
+        }
+    }
+    ///Locks of the PUF areas. A bit can only be set, not cleared.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_PUF(pub u32);
+    impl OTP_PUF {
+        ///Bit \[0\]: Set to block writes of the software PUF area, words 0x1F80 to 0x1FBF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_PUF_WLOCK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Set to block writes of the software PUF area, words 0x1F80 to 0x1FBF.
+        #[inline(always)]
+        pub const fn set_SW_PUF_WLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Set to block writes of the hardware PUF area, words 0x1FC0 to 0x1FFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_PUF_WLOCK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Set to block writes of the hardware PUF area, words 0x1FC0 to 0x1FFF.
+        #[inline(always)]
+        pub const fn set_HW_PUF_WLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[8\]: Set to block reads of the software PUF area.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_PUF_RLOCK(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Set to block reads of the software PUF area.
+        #[inline(always)]
+        pub const fn set_SW_PUF_RLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for OTP_PUF {
+        #[inline(always)]
+        fn default() -> OTP_PUF {
+            OTP_PUF(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_PUF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_PUF")
+                .field("SW_PUF_WLOCK", &self.SW_PUF_WLOCK())
+                .field("HW_PUF_WLOCK", &self.HW_PUF_WLOCK())
+                .field("SW_PUF_RLOCK", &self.SW_PUF_RLOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_PUF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "OTP_PUF {{ SW_PUF_WLOCK: {=bool:?}, HW_PUF_WLOCK: {=bool:?}, SW_PUF_RLOCK: {=bool:?} }}",
+                self.SW_PUF_WLOCK(), self.HW_PUF_WLOCK(), self.SW_PUF_RLOCK()
+            )
+        }
+    }
+    ///Read data of the lane.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_RDATA(pub u32);
+    impl OTP_RDATA {
+        ///Bits \[15:0\]: The word that the last read command fetched. Reads 0xBEEF if the lane does not belong to the master that reads it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WORD(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: The word that the last read command fetched. Reads 0xBEEF if the lane does not belong to the master that reads it.
+        #[inline(always)]
+        pub const fn set_WORD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for OTP_RDATA {
+        #[inline(always)]
+        fn default() -> OTP_RDATA {
+            OTP_RDATA(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_RDATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_RDATA").field("WORD", &self.WORD()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_RDATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "OTP_RDATA {{ WORD: {=u16:?} }}", self.WORD())
+        }
+    }
+    ///Rights of the bus masters on one region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_REGION_PERM(pub u32);
+    impl OTP_REGION_PERM {
+        ///Bits \[7:0\]: Read enable, one bit per master: bit n is master n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Read enable, one bit per master: bit n is master n.
+        #[inline(always)]
+        pub const fn set_REN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Write enable, one bit per master: bit n is master n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WEN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Write enable, one bit per master: bit n is master n.
+        #[inline(always)]
+        pub const fn set_WEN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[31\]: Set to freeze the WEN and REN bits. Cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Set to freeze the WEN and REN bits. Cannot be cleared.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for OTP_REGION_PERM {
+        #[inline(always)]
+        fn default() -> OTP_REGION_PERM {
+            OTP_REGION_PERM(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_REGION_PERM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_REGION_PERM")
+                .field("REN", &self.REN())
+                .field("WEN", &self.WEN())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_REGION_PERM {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_REGION_PERM {{ REN: {=u8:?}, WEN: {=u8:?}, LOCK: {=bool:?} }}",
+                self.REN(), self.WEN(), self.LOCK()
+            )
+        }
+    }
+    ///Place of a region in the OTP.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_REGION_RANGE(pub u32);
+    impl OTP_REGION_RANGE {
+        ///Bits \[15:0\]: First word of the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START_OFFSET(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: First word of the region.
+        #[inline(always)]
+        pub const fn set_START_OFFSET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Size of the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Size of the region.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for OTP_REGION_RANGE {
+        #[inline(always)]
+        fn default() -> OTP_REGION_RANGE {
+            OTP_REGION_RANGE(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_REGION_RANGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_REGION_RANGE")
+                .field("START_OFFSET", &self.START_OFFSET())
+                .field("SIZE", &self.SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_REGION_RANGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_REGION_RANGE {{ START_OFFSET: {=u16:?}, SIZE: {=u16:?} }}", self
+                .START_OFFSET(), self.SIZE()
+            )
+        }
+    }
+    ///Secure boot switch.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_SEC_BOOT_EN(pub u32);
+    impl OTP_SEC_BOOT_EN {
+        ///Bit \[0\]: 1 = secure boot is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = secure boot is on.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[31\]: Set to freeze this register. Cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Set to freeze this register. Cannot be cleared.
+        #[inline(always)]
+        pub const fn set_WLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for OTP_SEC_BOOT_EN {
+        #[inline(always)]
+        fn default() -> OTP_SEC_BOOT_EN {
+            OTP_SEC_BOOT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_SEC_BOOT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_SEC_BOOT_EN")
+                .field("EN", &self.EN())
+                .field("WLOCK", &self.WLOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_SEC_BOOT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_SEC_BOOT_EN {{ EN: {=bool:?}, WLOCK: {=bool:?} }}", self.EN(),
+                self.WLOCK()
+            )
+        }
+    }
+    ///Debug adjustment of the bus slave IDs used inside the controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_SLV_ID(pub u32);
+    impl OTP_SLV_ID {
+        ///Bits \[5:0\]: Slave ID of the PMC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PMC_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Slave ID of the PMC.
+        #[inline(always)]
+        pub const fn set_PMC_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[21:16\]: Slave ID of the DAP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAP_ID(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Slave ID of the DAP.
+        #[inline(always)]
+        pub const fn set_DAP_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+    }
+    impl Default for OTP_SLV_ID {
+        #[inline(always)]
+        fn default() -> OTP_SLV_ID {
+            OTP_SLV_ID(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_SLV_ID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_SLV_ID")
+                .field("PMC_ID", &self.PMC_ID())
+                .field("DAP_ID", &self.DAP_ID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_SLV_ID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_SLV_ID {{ PMC_ID: {=u8:?}, DAP_ID: {=u8:?} }}", self.PMC_ID(),
+                self.DAP_ID()
+            )
+        }
+    }
+    ///Lane status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_STATUS(pub u32);
+    impl OTP_STATUS {
+        ///Bit \[0\] (read-only): 1 = a command runs, 0 = idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = a command runs, 0 = idle.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): Result of the last command. Valid when BUSY is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESULT(&self) -> OTP_RESULT {
+            let val = (self.0 >> 4usize) & 0x0f;
+            OTP_RESULT::from_bits(val as u8)
+        }
+        ///Bits \[7:4\] (read-only): Result of the last command. Valid when BUSY is 0.
+        #[inline(always)]
+        pub const fn set_RESULT(&mut self, val: OTP_RESULT) {
+            self.0 = (self.0 & !(0x0f << 4usize))
+                | (((val.to_bits() as u32) & 0x0f) << 4usize);
+        }
+    }
+    impl Default for OTP_STATUS {
+        #[inline(always)]
+        fn default() -> OTP_STATUS {
+            OTP_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_STATUS")
+                .field("BUSY", &self.BUSY())
+                .field("RESULT", &self.RESULT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_STATUS {{ BUSY: {=bool:?}, RESULT: {:?} }}", self.BUSY(), self
+                .RESULT()
+            )
+        }
+    }
+    ///Write locks of the version number registers. A bit can only be set, not cleared.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_SVN_WLOCK(pub u32);
+    impl OTP_SVN_WLOCK {
+        ///Bit \[0\]: Set to freeze FW_ID_LSB and FW_ID_MSB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_HRID_WLOCK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Set to freeze FW_ID_LSB and FW_ID_MSB.
+        #[inline(always)]
+        pub const fn set_FW_HRID_WLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Set to freeze CALIP_FMC_SVN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CALIPTRA_FMC_SVN_WLOCK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Set to freeze CALIP_FMC_SVN.
+        #[inline(always)]
+        pub const fn set_CALIPTRA_FMC_SVN_WLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Set to freeze CALIP_RUNTIME_SVN0 to 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CALIPTRA_RUNTIME_SVN_WLOCK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Set to freeze CALIP_RUNTIME_SVN0 to 3.
+        #[inline(always)]
+        pub const fn set_CALIPTRA_RUNTIME_SVN_WLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for OTP_SVN_WLOCK {
+        #[inline(always)]
+        fn default() -> OTP_SVN_WLOCK {
+            OTP_SVN_WLOCK(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_SVN_WLOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_SVN_WLOCK")
+                .field("FW_HRID_WLOCK", &self.FW_HRID_WLOCK())
+                .field("CALIPTRA_FMC_SVN_WLOCK", &self.CALIPTRA_FMC_SVN_WLOCK())
+                .field("CALIPTRA_RUNTIME_SVN_WLOCK", &self.CALIPTRA_RUNTIME_SVN_WLOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_SVN_WLOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "OTP_SVN_WLOCK {{ FW_HRID_WLOCK: {=bool:?}, CALIPTRA_FMC_SVN_WLOCK: {=bool:?}, CALIPTRA_RUNTIME_SVN_WLOCK: {=bool:?} }}",
+                self.FW_HRID_WLOCK(), self.CALIPTRA_FMC_SVN_WLOCK(), self
+                .CALIPTRA_RUNTIME_SVN_WLOCK()
+            )
+        }
+    }
+    ///Debug resets of internal state machines.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_SW_RST(pub u32);
+    impl OTP_SW_RST {
+        ///Bit \[0\]: Clears the boot state machine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_BOOT_FSM(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Clears the boot state machine.
+        #[inline(always)]
+        pub const fn set_CLR_BOOT_FSM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Clears the serial bus master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_SBPI_MASTER(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Clears the serial bus master.
+        #[inline(always)]
+        pub const fn set_CLR_SBPI_MASTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Clears the command state machine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_CMD_FSM(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Clears the command state machine.
+        #[inline(always)]
+        pub const fn set_CLR_CMD_FSM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for OTP_SW_RST {
+        #[inline(always)]
+        fn default() -> OTP_SW_RST {
+            OTP_SW_RST(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_SW_RST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_SW_RST")
+                .field("CLR_BOOT_FSM", &self.CLR_BOOT_FSM())
+                .field("CLR_SBPI_MASTER", &self.CLR_SBPI_MASTER())
+                .field("CLR_CMD_FSM", &self.CLR_CMD_FSM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_SW_RST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "OTP_SW_RST {{ CLR_BOOT_FSM: {=bool:?}, CLR_SBPI_MASTER: {=bool:?}, CLR_CMD_FSM: {=bool:?} }}",
+                self.CLR_BOOT_FSM(), self.CLR_SBPI_MASTER(), self.CLR_CMD_FSM()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_VALUE32(pub u32);
+    impl OTP_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for OTP_VALUE32 {
+        #[inline(always)]
+        fn default() -> OTP_VALUE32 {
+            OTP_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "OTP_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///A 16-bit value with a write lock.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct OTP_WORD16_WLOCK(pub u32);
+    impl OTP_WORD16_WLOCK {
+        ///Bits \[15:0\]: The value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: The value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[31\]: Set to freeze the value. Cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Set to freeze the value. Cannot be cleared.
+        #[inline(always)]
+        pub const fn set_WLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for OTP_WORD16_WLOCK {
+        #[inline(always)]
+        fn default() -> OTP_WORD16_WLOCK {
+            OTP_WORD16_WLOCK(0)
+        }
+    }
+    impl core::fmt::Debug for OTP_WORD16_WLOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("OTP_WORD16_WLOCK")
+                .field("VALUE", &self.VALUE())
+                .field("WLOCK", &self.WLOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_WORD16_WLOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "OTP_WORD16_WLOCK {{ VALUE: {=u16:?}, WLOCK: {=bool:?} }}", self
+                .VALUE(), self.WLOCK()
+            )
+        }
+    }
+    ///Command codes of CMD.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct OTP_CMD_CODE(u32);
+    impl OTP_CMD_CODE {
+        ///Read the word at ADDR into RDATA.
+        pub const READ: Self = Self(0x23b1_e361);
+        ///Compare the 128 bits at ADDR with WDATA0 to 3.
+        pub const COMPARE: Self = Self(0x23b1_e363);
+        ///Program the word at ADDR with WDATA0 bits 15:0.
+        pub const PROGRAM: Self = Self(0x23b1_e364);
+        ///Program with more than 16 bits. Only for the words 0x3E4, 0x3E8 and 0x3EA.
+        pub const PROGRAM_OVER16: Self = Self(0x23b1_e365);
+    }
+    impl OTP_CMD_CODE {
+        pub const fn from_bits(val: u32) -> OTP_CMD_CODE {
+            Self(val & 0xffff_ffff)
+        }
+        pub const fn to_bits(self) -> u32 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for OTP_CMD_CODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x23b1_e361 => f.write_str("READ"),
+                0x23b1_e363 => f.write_str("COMPARE"),
+                0x23b1_e364 => f.write_str("PROGRAM"),
+                0x23b1_e365 => f.write_str("PROGRAM_OVER16"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for OTP_CMD_CODE {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x23b1_e361 => defmt::write!(f, "READ"),
+                0x23b1_e363 => defmt::write!(f, "COMPARE"),
+                0x23b1_e364 => defmt::write!(f, "PROGRAM"),
+                0x23b1_e365 => defmt::write!(f, "PROGRAM_OVER16"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u32> for OTP_CMD_CODE {
+        #[inline(always)]
+        fn from(val: u32) -> OTP_CMD_CODE {
+            OTP_CMD_CODE::from_bits(val)
+        }
+    }
+    impl From<OTP_CMD_CODE> for u32 {
+        #[inline(always)]
+        fn from(val: OTP_CMD_CODE) -> u32 {
+            OTP_CMD_CODE::to_bits(val)
+        }
+    }
+    ///Result of a command.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum OTP_RESULT {
+        ///Done.
+        PASS = 0x0,
+        ///Programming failed or the soak limit was exceeded.
+        FAIL = 0x01,
+        ///The data differs. Cannot happen when ECC and bit repair are off.
+        COMPARE_MISMATCH = 0x02,
+        ///The command is not allowed: the region is write or read protected.
+        PROTECTED = 0x03,
+        ///The master used the command registers of another lane.
+        MASTER_ERROR = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+        _RESERVED_8 = 0x08,
+        _RESERVED_9 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl OTP_RESULT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> OTP_RESULT {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for OTP_RESULT {
+        #[inline(always)]
+        fn from(val: u8) -> OTP_RESULT {
+            OTP_RESULT::from_bits(val)
+        }
+    }
+    impl From<OTP_RESULT> for u8 {
+        #[inline(always)]
+        fn from(val: OTP_RESULT) -> u8 {
+            OTP_RESULT::to_bits(val)
         }
     }
 }

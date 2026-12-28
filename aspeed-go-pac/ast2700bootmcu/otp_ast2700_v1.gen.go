@@ -4,629 +4,469 @@ package ast2700bootmcu
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// OTP: ASPEED AST2700 one-time-programmable memory controller. OTP read/write commands operate on 16-bit OTP word offsets.
+// OTP: One-time-programmable memory controller: command lanes, region protection per master, rollback-protection and key registers, interrupts.
 type OTP struct {
 	Base uintptr
 }
 
-// ReadKey reads KEY: Unlock key register. Write 0x349FE38A before commands.
-func (p OTP) ReadKey() Key { return Key(reg.Read32(p.Base)) }
+// ReadKey reads KEY: Unlock key. Write 0x349FE38A before the first command. Reset 0.
+func (p OTP) ReadKey() OTPValue32 { return OTPValue32(reg.Read32(p.Base)) }
 
 // WriteKey writes KEY.
-func (p OTP) WriteKey(v Key) { reg.Write32(p.Base, uint32(v)) }
+func (p OTP) WriteKey(v OTPValue32) { reg.Write32(p.Base, uint32(v)) }
 
-// ReadCmd reads CMD: Master command register.
-func (p OTP) ReadCmd() Cmd { return Cmd(reg.Read32(p.Base + 0x4)) }
+// ReadCmd reads CMD n, 0 to 5: Command of the lane: writing a command code starts it. Lanes 0 to 5 belong to masters 0 to 5. Reset 0.
+func (p OTP) ReadCmd(n int) OTPCmd { return OTPCmd(reg.Read32(p.Base + 0x4 + index(n, 6)*0x20)) }
 
-// WriteCmd writes CMD.
-func (p OTP) WriteCmd(v Cmd) { reg.Write32(p.Base+0x4, uint32(v)) }
+// WriteCmd writes CMD n, 0 to 5.
+func (p OTP) WriteCmd(n int, v OTPCmd) { reg.Write32(p.Base+0x4+index(n, 6)*0x20, uint32(v)) }
 
-// ReadWdata0 reads WDATA0: Write-data word 0.
-func (p OTP) ReadWdata0() uint32 { return reg.Read32(p.Base + 0x8) }
+// ReadWdata0 reads WDATA0 n, 0 to 5: Write data word 0 of the lane. Bits 15:0 are the word to program, the whole register is used by compare and by programming of more than 16 bits. Reset 0.
+func (p OTP) ReadWdata0(n int) OTPValue32 {
+	return OTPValue32(reg.Read32(p.Base + 0x8 + index(n, 6)*0x20))
+}
 
-// WriteWdata0 writes WDATA0.
-func (p OTP) WriteWdata0(v uint32) { reg.Write32(p.Base+0x8, v) }
+// WriteWdata0 writes WDATA0 n, 0 to 5.
+func (p OTP) WriteWdata0(n int, v OTPValue32) { reg.Write32(p.Base+0x8+index(n, 6)*0x20, uint32(v)) }
 
-// ReadWdata1 reads WDATA1: Write-data word 1.
-func (p OTP) ReadWdata1() uint32 { return reg.Read32(p.Base + 0xc) }
+// ReadWdata1 reads WDATA1 n, 0 to 5: Write data word 1 of the lane, used by compare and by programming of more than 16 bits. Reset 0.
+func (p OTP) ReadWdata1(n int) OTPValue32 {
+	return OTPValue32(reg.Read32(p.Base + 0xc + index(n, 6)*0x20))
+}
 
-// WriteWdata1 writes WDATA1.
-func (p OTP) WriteWdata1(v uint32) { reg.Write32(p.Base+0xc, v) }
+// WriteWdata1 writes WDATA1 n, 0 to 5.
+func (p OTP) WriteWdata1(n int, v OTPValue32) { reg.Write32(p.Base+0xc+index(n, 6)*0x20, uint32(v)) }
 
-// ReadWdata2 reads WDATA2: Write-data word 2.
-func (p OTP) ReadWdata2() uint32 { return reg.Read32(p.Base + 0x10) }
+// ReadWdata2 reads WDATA2 n, 0 to 5: Write data word 2 of the lane, used by compare and by programming of more than 16 bits. Reset 0.
+func (p OTP) ReadWdata2(n int) OTPValue32 {
+	return OTPValue32(reg.Read32(p.Base + 0x10 + index(n, 6)*0x20))
+}
 
-// WriteWdata2 writes WDATA2.
-func (p OTP) WriteWdata2(v uint32) { reg.Write32(p.Base+0x10, v) }
+// WriteWdata2 writes WDATA2 n, 0 to 5.
+func (p OTP) WriteWdata2(n int, v OTPValue32) { reg.Write32(p.Base+0x10+index(n, 6)*0x20, uint32(v)) }
 
-// ReadWdata3 reads WDATA3: Write-data word 3.
-func (p OTP) ReadWdata3() uint32 { return reg.Read32(p.Base + 0x14) }
+// ReadWdata3 reads WDATA3 n, 0 to 5: Write data word 3 of the lane, used by compare and by programming of more than 16 bits. Reset 0.
+func (p OTP) ReadWdata3(n int) OTPValue32 {
+	return OTPValue32(reg.Read32(p.Base + 0x14 + index(n, 6)*0x20))
+}
 
-// WriteWdata3 writes WDATA3.
-func (p OTP) WriteWdata3(v uint32) { reg.Write32(p.Base+0x14, v) }
+// WriteWdata3 writes WDATA3 n, 0 to 5.
+func (p OTP) WriteWdata3(n int, v OTPValue32) { reg.Write32(p.Base+0x14+index(n, 6)*0x20, uint32(v)) }
 
-// ReadStatus reads STATUS: Command status; bit 0 set while busy, bits 7:4 hold result.
-func (p OTP) ReadStatus() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0x18)) }
+// ReadStatus reads STATUS n, 0 to 5: Result of the last command of the lane. Reset 0.
+func (p OTP) ReadStatus(n int) OTPStatus {
+	return OTPStatus(reg.Read32(p.Base + 0x18 + index(n, 6)*0x20))
+}
 
-// WriteStatus writes STATUS.
-func (p OTP) WriteStatus(v OTPStatus) { reg.Write32(p.Base+0x18, uint32(v)) }
+// ReadAddr reads ADDR n, 0 to 5: Word address of the lane. Reset 0.
+func (p OTP) ReadAddr(n int) OTPAddr { return OTPAddr(reg.Read32(p.Base + 0x1c + index(n, 6)*0x20)) }
 
-// ReadAddr reads ADDR: OTP word address for command.
-func (p OTP) ReadAddr() OTPAddr { return OTPAddr(reg.Read32(p.Base + 0x1c)) }
+// WriteAddr writes ADDR n, 0 to 5.
+func (p OTP) WriteAddr(n int, v OTPAddr) { reg.Write32(p.Base+0x1c+index(n, 6)*0x20, uint32(v)) }
 
-// WriteAddr writes ADDR.
-func (p OTP) WriteAddr(v OTPAddr) { reg.Write32(p.Base+0x1c, uint32(v)) }
+// ReadRdata reads RDATA n, 0 to 5: Read data of the lane. Reset 0.
+func (p OTP) ReadRdata(n int) OTPRdata { return OTPRdata(reg.Read32(p.Base + 0x20 + index(n, 6)*0x20)) }
 
-// ReadRdata reads RDATA: Read-data register; low 16 bits contain one OTP word.
-func (p OTP) ReadRdata() Rdata { return Rdata(reg.Read32(p.Base + 0x20)) }
+// ReadDbg00 reads DBG00: Boot result. Reset 0.
+func (p OTP) ReadDbg00() OTPDbg00 { return OTPDbg00(reg.Read32(p.Base + 0xc4)) }
 
-// ReadCmdM1 reads CMD_M1: Master 1 command register.
-func (p OTP) ReadCmdM1() Cmd { return Cmd(reg.Read32(p.Base + 0x24)) }
+// ReadDbg01 reads DBG01: ECC and bit-repair code of the last successful read. Reset 0.
+func (p OTP) ReadDbg01() OTPDbg01 { return OTPDbg01(reg.Read32(p.Base + 0xc8)) }
 
-// WriteCmdM1 writes CMD_M1.
-func (p OTP) WriteCmdM1(v Cmd) { reg.Write32(p.Base+0x24, uint32(v)) }
+// ReadMasterPid reads MASTER_PID: Identity of the master that accesses the controller, used by the hardware to check writes. Reset 0.
+func (p OTP) ReadMasterPid() OTPMasterPid { return OTPMasterPid(reg.Read32(p.Base + 0xd0)) }
 
-// ReadWdataM1 reads WDATA_M1 n, 0 to 3: Master 1 write-data words.
-func (p OTP) ReadWdataM1(n int) uint32 { return reg.Read32(p.Base + 0x28 + index(n, 4)*0x4) }
-
-// WriteWdataM1 writes WDATA_M1 n, 0 to 3.
-func (p OTP) WriteWdataM1(n int, v uint32) { reg.Write32(p.Base+0x28+index(n, 4)*0x4, v) }
-
-// ReadStatusM1 reads STATUS_M1: Master 1 command status register.
-func (p OTP) ReadStatusM1() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0x38)) }
-
-// ReadAddrM1 reads ADDR_M1: Master 1 OTP word address register.
-func (p OTP) ReadAddrM1() OTPAddr { return OTPAddr(reg.Read32(p.Base + 0x3c)) }
-
-// WriteAddrM1 writes ADDR_M1.
-func (p OTP) WriteAddrM1(v OTPAddr) { reg.Write32(p.Base+0x3c, uint32(v)) }
-
-// ReadRdataM1 reads RDATA_M1: Master 1 read-data register.
-func (p OTP) ReadRdataM1() Rdata { return Rdata(reg.Read32(p.Base + 0x40)) }
-
-// ReadCmdM2 reads CMD_M2: Master 2 command register.
-func (p OTP) ReadCmdM2() Cmd { return Cmd(reg.Read32(p.Base + 0x44)) }
-
-// WriteCmdM2 writes CMD_M2.
-func (p OTP) WriteCmdM2(v Cmd) { reg.Write32(p.Base+0x44, uint32(v)) }
-
-// ReadWdataM2 reads WDATA_M2 n, 0 to 3: Master 2 write-data words.
-func (p OTP) ReadWdataM2(n int) uint32 { return reg.Read32(p.Base + 0x48 + index(n, 4)*0x4) }
-
-// WriteWdataM2 writes WDATA_M2 n, 0 to 3.
-func (p OTP) WriteWdataM2(n int, v uint32) { reg.Write32(p.Base+0x48+index(n, 4)*0x4, v) }
-
-// ReadStatusM2 reads STATUS_M2: Master 2 command status register.
-func (p OTP) ReadStatusM2() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0x58)) }
-
-// ReadAddrM2 reads ADDR_M2: Master 2 OTP word address register.
-func (p OTP) ReadAddrM2() OTPAddr { return OTPAddr(reg.Read32(p.Base + 0x5c)) }
-
-// WriteAddrM2 writes ADDR_M2.
-func (p OTP) WriteAddrM2(v OTPAddr) { reg.Write32(p.Base+0x5c, uint32(v)) }
-
-// ReadRdataM2 reads RDATA_M2: Master 2 read-data register.
-func (p OTP) ReadRdataM2() Rdata { return Rdata(reg.Read32(p.Base + 0x60)) }
-
-// ReadCmdM3 reads CMD_M3: Master 3 command register.
-func (p OTP) ReadCmdM3() Cmd { return Cmd(reg.Read32(p.Base + 0x64)) }
-
-// WriteCmdM3 writes CMD_M3.
-func (p OTP) WriteCmdM3(v Cmd) { reg.Write32(p.Base+0x64, uint32(v)) }
-
-// ReadWdataM3 reads WDATA_M3 n, 0 to 3: Master 3 write-data words.
-func (p OTP) ReadWdataM3(n int) uint32 { return reg.Read32(p.Base + 0x68 + index(n, 4)*0x4) }
-
-// WriteWdataM3 writes WDATA_M3 n, 0 to 3.
-func (p OTP) WriteWdataM3(n int, v uint32) { reg.Write32(p.Base+0x68+index(n, 4)*0x4, v) }
-
-// ReadStatusM3 reads STATUS_M3: Master 3 command status register.
-func (p OTP) ReadStatusM3() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0x78)) }
-
-// ReadAddrM3 reads ADDR_M3: Master 3 OTP word address register.
-func (p OTP) ReadAddrM3() OTPAddr { return OTPAddr(reg.Read32(p.Base + 0x7c)) }
-
-// WriteAddrM3 writes ADDR_M3.
-func (p OTP) WriteAddrM3(v OTPAddr) { reg.Write32(p.Base+0x7c, uint32(v)) }
-
-// ReadRdataM3 reads RDATA_M3: Master 3 read-data register.
-func (p OTP) ReadRdataM3() Rdata { return Rdata(reg.Read32(p.Base + 0x80)) }
-
-// ReadCmdM4 reads CMD_M4: Master 4 command register.
-func (p OTP) ReadCmdM4() Cmd { return Cmd(reg.Read32(p.Base + 0x84)) }
-
-// WriteCmdM4 writes CMD_M4.
-func (p OTP) WriteCmdM4(v Cmd) { reg.Write32(p.Base+0x84, uint32(v)) }
-
-// ReadWdataM4 reads WDATA_M4 n, 0 to 3: Master 4 write-data words.
-func (p OTP) ReadWdataM4(n int) uint32 { return reg.Read32(p.Base + 0x88 + index(n, 4)*0x4) }
-
-// WriteWdataM4 writes WDATA_M4 n, 0 to 3.
-func (p OTP) WriteWdataM4(n int, v uint32) { reg.Write32(p.Base+0x88+index(n, 4)*0x4, v) }
-
-// ReadStatusM4 reads STATUS_M4: Master 4 command status register.
-func (p OTP) ReadStatusM4() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0x98)) }
-
-// ReadAddrM4 reads ADDR_M4: Master 4 OTP word address register.
-func (p OTP) ReadAddrM4() OTPAddr { return OTPAddr(reg.Read32(p.Base + 0x9c)) }
-
-// WriteAddrM4 writes ADDR_M4.
-func (p OTP) WriteAddrM4(v OTPAddr) { reg.Write32(p.Base+0x9c, uint32(v)) }
-
-// ReadRdataM4 reads RDATA_M4: Master 4 read-data register.
-func (p OTP) ReadRdataM4() Rdata { return Rdata(reg.Read32(p.Base + 0xa0)) }
-
-// ReadCmdM5 reads CMD_M5: Master 5 command register.
-func (p OTP) ReadCmdM5() Cmd { return Cmd(reg.Read32(p.Base + 0xa4)) }
-
-// WriteCmdM5 writes CMD_M5.
-func (p OTP) WriteCmdM5(v Cmd) { reg.Write32(p.Base+0xa4, uint32(v)) }
-
-// ReadWdataM5 reads WDATA_M5 n, 0 to 3: Master 5 write-data words.
-func (p OTP) ReadWdataM5(n int) uint32 { return reg.Read32(p.Base + 0xa8 + index(n, 4)*0x4) }
-
-// WriteWdataM5 writes WDATA_M5 n, 0 to 3.
-func (p OTP) WriteWdataM5(n int, v uint32) { reg.Write32(p.Base+0xa8+index(n, 4)*0x4, v) }
-
-// ReadStatusM5 reads STATUS_M5: Master 5 command status register.
-func (p OTP) ReadStatusM5() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0xb8)) }
-
-// ReadAddrM5 reads ADDR_M5: Master 5 OTP word address register.
-func (p OTP) ReadAddrM5() OTPAddr { return OTPAddr(reg.Read32(p.Base + 0xbc)) }
-
-// WriteAddrM5 writes ADDR_M5.
-func (p OTP) WriteAddrM5(v OTPAddr) { reg.Write32(p.Base+0xbc, uint32(v)) }
-
-// ReadRdataM5 reads RDATA_M5: Master 5 read-data register.
-func (p OTP) ReadRdataM5() Rdata { return Rdata(reg.Read32(p.Base + 0xc0)) }
-
-// ReadDbg00 reads DBG00.
-func (p OTP) ReadDbg00() uint32 { return reg.Read32(p.Base + 0xc4) }
-
-// ReadDbg01 reads DBG01.
-func (p OTP) ReadDbg01() uint32 { return reg.Read32(p.Base + 0xc8) }
-
-// ReadMasterPid reads MASTER_PID.
-func (p OTP) ReadMasterPid() MasterPid { return MasterPid(reg.Read32(p.Base + 0xd0)) }
-
-// ReadECCEn reads ECC_EN: ECC enable control. Bit 0 enables ECC-aware accesses.
-func (p OTP) ReadECCEn() ECCEn { return ECCEn(reg.Read32(p.Base + 0xd4)) }
+// ReadECCEn reads ECC_EN: Error correction of OTP commands. Reset 0.
+func (p OTP) ReadECCEn() OTPECCEn { return OTPECCEn(reg.Read32(p.Base + 0xd4)) }
 
 // WriteECCEn writes ECC_EN.
-func (p OTP) WriteECCEn(v ECCEn) { reg.Write32(p.Base+0xd4, uint32(v)) }
+func (p OTP) WriteECCEn(v OTPECCEn) { reg.Write32(p.Base+0xd4, uint32(v)) }
 
-// ReadCmdLock reads CMD_LOCK.
-func (p OTP) ReadCmdLock() CmdLock { return CmdLock(reg.Read32(p.Base + 0xd8)) }
+// ReadCmdLock reads CMD_LOCK: Locks command codes of all lanes. A bit can only be set, not cleared. Reset 0.
+func (p OTP) ReadCmdLock() OTPCmdLock { return OTPCmdLock(reg.Read32(p.Base + 0xd8)) }
 
 // WriteCmdLock writes CMD_LOCK.
-func (p OTP) WriteCmdLock(v CmdLock) { reg.Write32(p.Base+0xd8, uint32(v)) }
+func (p OTP) WriteCmdLock(v OTPCmdLock) { reg.Write32(p.Base+0xd8, uint32(v)) }
 
-// ReadSwRst reads SW_RST.
-func (p OTP) ReadSwRst() SwRst { return SwRst(reg.Read32(p.Base + 0xdc)) }
+// ReadSwRst reads SW_RST: Debug resets of internal state machines. Reset 0.
+func (p OTP) ReadSwRst() OTPSwRst { return OTPSwRst(reg.Read32(p.Base + 0xdc)) }
 
 // WriteSwRst writes SW_RST.
-func (p OTP) WriteSwRst(v SwRst) { reg.Write32(p.Base+0xdc, uint32(v)) }
+func (p OTP) WriteSwRst(v OTPSwRst) { reg.Write32(p.Base+0xdc, uint32(v)) }
 
-// ReadSlvID reads SLV_ID.
-func (p OTP) ReadSlvID() SlvID { return SlvID(reg.Read32(p.Base + 0xe0)) }
+// ReadSlvID reads SLV_ID: Debug adjustment of the bus slave IDs used inside the controller. Reset 0x0002003A.
+func (p OTP) ReadSlvID() OTPSlvID { return OTPSlvID(reg.Read32(p.Base + 0xe0)) }
 
 // WriteSlvID writes SLV_ID.
-func (p OTP) WriteSlvID(v SlvID) { reg.Write32(p.Base+0xe0, uint32(v)) }
+func (p OTP) WriteSlvID(v OTPSlvID) { reg.Write32(p.Base+0xe0, uint32(v)) }
 
-// ReadPmcCq reads PMC_CQ.
-func (p OTP) ReadPmcCq() PmcCq { return PmcCq(reg.Read32(p.Base + 0xe4)) }
+// ReadPmcCq reads PMC_CQ: Debug bypass of steps in the read and program sequences. Reset 0.
+func (p OTP) ReadPmcCq() OTPPmcCq { return OTPPmcCq(reg.Read32(p.Base + 0xe4)) }
 
 // WritePmcCq writes PMC_CQ.
-func (p OTP) WritePmcCq(v PmcCq) { reg.Write32(p.Base+0xe4, uint32(v)) }
+func (p OTP) WritePmcCq(v OTPPmcCq) { reg.Write32(p.Base+0xe4, uint32(v)) }
 
-// ReadFpga reads FPGA.
-func (p OTP) ReadFpga() uint32 { return reg.Read32(p.Base + 0xec) }
-
-// WriteFpga writes FPGA.
-func (p OTP) WriteFpga(v uint32) { reg.Write32(p.Base+0xec, v) }
-
-// ReadClrFpga reads CLR_FPGA.
-func (p OTP) ReadClrFpga() ROMClr { return ROMClr(reg.Read32(p.Base + 0xf0)) }
+// ReadClrFpga reads CLR_FPGA: FPGA test only: clears one word of the OTP. Reset 0.
+func (p OTP) ReadClrFpga() OTPClrFpga { return OTPClrFpga(reg.Read32(p.Base + 0xf0)) }
 
 // WriteClrFpga writes CLR_FPGA.
-func (p OTP) WriteClrFpga(v ROMClr) { reg.Write32(p.Base+0xf0, uint32(v)) }
+func (p OTP) WriteClrFpga(v OTPClrFpga) { reg.Write32(p.Base+0xf0, uint32(v)) }
 
-// ReadRegionROMPatch reads REGION_ROM_PATCH.
-func (p OTP) ReadRegionROMPatch() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x100)) }
+// ReadRegionROMPatch reads REGION_ROM_PATCH: Access of masters to the ROM patch region. Reset 0xFFFF.
+func (p OTP) ReadRegionROMPatch() OTPRegionPerm { return OTPRegionPerm(reg.Read32(p.Base + 0x100)) }
 
 // WriteRegionROMPatch writes REGION_ROM_PATCH.
-func (p OTP) WriteRegionROMPatch(v RegionPerm) { reg.Write32(p.Base+0x100, uint32(v)) }
+func (p OTP) WriteRegionROMPatch(v OTPRegionPerm) { reg.Write32(p.Base+0x100, uint32(v)) }
 
-// ReadRegionOtpcfg reads REGION_OTPCFG.
-func (p OTP) ReadRegionOtpcfg() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x104)) }
+// ReadRegionOtpcfg reads REGION_OTPCFG: Access of masters to the configuration region. Reset 0xFFFF.
+func (p OTP) ReadRegionOtpcfg() OTPRegionPerm { return OTPRegionPerm(reg.Read32(p.Base + 0x104)) }
 
 // WriteRegionOtpcfg writes REGION_OTPCFG.
-func (p OTP) WriteRegionOtpcfg(v RegionPerm) { reg.Write32(p.Base+0x104, uint32(v)) }
+func (p OTP) WriteRegionOtpcfg(v OTPRegionPerm) { reg.Write32(p.Base+0x104, uint32(v)) }
 
-// ReadRegionOtpstrap reads REGION_OTPSTRAP.
-func (p OTP) ReadRegionOtpstrap() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x108)) }
+// ReadRegionOtpstrap reads REGION_OTPSTRAP: Access of masters to the hardware strap region. Reset 0xFFFF.
+func (p OTP) ReadRegionOtpstrap() OTPRegionPerm { return OTPRegionPerm(reg.Read32(p.Base + 0x108)) }
 
 // WriteRegionOtpstrap writes REGION_OTPSTRAP.
-func (p OTP) WriteRegionOtpstrap(v RegionPerm) { reg.Write32(p.Base+0x108, uint32(v)) }
+func (p OTP) WriteRegionOtpstrap(v OTPRegionPerm) { reg.Write32(p.Base+0x108, uint32(v)) }
 
-// ReadRegionOtpstrapExt reads REGION_OTPSTRAP_EXT.
-func (p OTP) ReadRegionOtpstrapExt() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x10c)) }
+// ReadRegionFlashstrap reads REGION_FLASHSTRAP: Access of masters to the flash strap region. Reset 0xFFFF.
+func (p OTP) ReadRegionFlashstrap() OTPRegionPerm { return OTPRegionPerm(reg.Read32(p.Base + 0x10c)) }
 
-// WriteRegionOtpstrapExt writes REGION_OTPSTRAP_EXT.
-func (p OTP) WriteRegionOtpstrapExt(v RegionPerm) { reg.Write32(p.Base+0x10c, uint32(v)) }
+// WriteRegionFlashstrap writes REGION_FLASHSTRAP.
+func (p OTP) WriteRegionFlashstrap(v OTPRegionPerm) { reg.Write32(p.Base+0x10c, uint32(v)) }
 
-// ReadRegionSecure0 reads REGION_SECURE0.
-func (p OTP) ReadRegionSecure0() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x120)) }
+// ReadRegionSecure reads REGION_SECURE n, 0 to 3: Access of masters to a secure (key) region. LOCK also freezes the range register of the region. Reset 0xFFFF.
+func (p OTP) ReadRegionSecure(n int) OTPRegionPerm {
+	return OTPRegionPerm(reg.Read32(p.Base + 0x120 + index(n, 4)*0x8))
+}
 
-// WriteRegionSecure0 writes REGION_SECURE0.
-func (p OTP) WriteRegionSecure0(v RegionPerm) { reg.Write32(p.Base+0x120, uint32(v)) }
+// WriteRegionSecure writes REGION_SECURE n, 0 to 3.
+func (p OTP) WriteRegionSecure(n int, v OTPRegionPerm) {
+	reg.Write32(p.Base+0x120+index(n, 4)*0x8, uint32(v))
+}
 
-// ReadRegionSecure0Range reads REGION_SECURE0_RANGE.
-func (p OTP) ReadRegionSecure0Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x124)) }
+// ReadRegionSecureRange reads REGION_SECURE_RANGE n, 0 to 3: Start and size of a secure region. Reset 0x0C000000.
+func (p OTP) ReadRegionSecureRange(n int) OTPRegionRange {
+	return OTPRegionRange(reg.Read32(p.Base + 0x124 + index(n, 4)*0x8))
+}
 
-// WriteRegionSecure0Range writes REGION_SECURE0_RANGE.
-func (p OTP) WriteRegionSecure0Range(v RegionRange) { reg.Write32(p.Base+0x124, uint32(v)) }
+// WriteRegionSecureRange writes REGION_SECURE_RANGE n, 0 to 3.
+func (p OTP) WriteRegionSecureRange(n int, v OTPRegionRange) {
+	reg.Write32(p.Base+0x124+index(n, 4)*0x8, uint32(v))
+}
 
-// ReadRegionSecure1 reads REGION_SECURE1.
-func (p OTP) ReadRegionSecure1() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x128)) }
+// ReadRegionUsr reads REGION_USR n, 0 to 3: Access of masters to a user data region. LOCK also freezes the range register of the region. Reset 0xFFFF.
+func (p OTP) ReadRegionUsr(n int) OTPRegionPerm {
+	return OTPRegionPerm(reg.Read32(p.Base + 0x140 + index(n, 4)*0x8))
+}
 
-// WriteRegionSecure1 writes REGION_SECURE1.
-func (p OTP) WriteRegionSecure1(v RegionPerm) { reg.Write32(p.Base+0x128, uint32(v)) }
+// WriteRegionUsr writes REGION_USR n, 0 to 3.
+func (p OTP) WriteRegionUsr(n int, v OTPRegionPerm) {
+	reg.Write32(p.Base+0x140+index(n, 4)*0x8, uint32(v))
+}
 
-// ReadRegionSecure1Range reads REGION_SECURE1_RANGE.
-func (p OTP) ReadRegionSecure1Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x12c)) }
+// ReadRegionUsrRange reads REGION_USR_RANGE n, 0 to 3: Start and size of a user region. Reset 0x0BC00000.
+func (p OTP) ReadRegionUsrRange(n int) OTPRegionRange {
+	return OTPRegionRange(reg.Read32(p.Base + 0x144 + index(n, 4)*0x8))
+}
 
-// WriteRegionSecure1Range writes REGION_SECURE1_RANGE.
-func (p OTP) WriteRegionSecure1Range(v RegionRange) { reg.Write32(p.Base+0x12c, uint32(v)) }
+// WriteRegionUsrRange writes REGION_USR_RANGE n, 0 to 3.
+func (p OTP) WriteRegionUsrRange(n int, v OTPRegionRange) {
+	reg.Write32(p.Base+0x144+index(n, 4)*0x8, uint32(v))
+}
 
-// ReadRegionSecure2 reads REGION_SECURE2.
-func (p OTP) ReadRegionSecure2() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x130)) }
+// ReadRegionCaliptra reads REGION_CALIPTRA n, 0 to 3: Access of masters to a Caliptra region. LOCK also freezes the range register of the region. Reset 0xFFFF.
+func (p OTP) ReadRegionCaliptra(n int) OTPRegionPerm {
+	return OTPRegionPerm(reg.Read32(p.Base + 0x160 + index(n, 4)*0x8))
+}
 
-// WriteRegionSecure2 writes REGION_SECURE2.
-func (p OTP) WriteRegionSecure2(v RegionPerm) { reg.Write32(p.Base+0x130, uint32(v)) }
+// WriteRegionCaliptra writes REGION_CALIPTRA n, 0 to 3.
+func (p OTP) WriteRegionCaliptra(n int, v OTPRegionPerm) {
+	reg.Write32(p.Base+0x160+index(n, 4)*0x8, uint32(v))
+}
 
-// ReadRegionSecure2Range reads REGION_SECURE2_RANGE.
-func (p OTP) ReadRegionSecure2Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x134)) }
+// ReadRegionCaliptraRange reads REGION_CALIPTRA_RANGE n, 0 to 3: Start and size of a Caliptra region. Reset 0x03800000.
+func (p OTP) ReadRegionCaliptraRange(n int) OTPRegionRange {
+	return OTPRegionRange(reg.Read32(p.Base + 0x164 + index(n, 4)*0x8))
+}
 
-// WriteRegionSecure2Range writes REGION_SECURE2_RANGE.
-func (p OTP) WriteRegionSecure2Range(v RegionRange) { reg.Write32(p.Base+0x134, uint32(v)) }
+// WriteRegionCaliptraRange writes REGION_CALIPTRA_RANGE n, 0 to 3.
+func (p OTP) WriteRegionCaliptraRange(n int, v OTPRegionRange) {
+	reg.Write32(p.Base+0x164+index(n, 4)*0x8, uint32(v))
+}
 
-// ReadRegionSecure3 reads REGION_SECURE3.
-func (p OTP) ReadRegionSecure3() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x138)) }
-
-// WriteRegionSecure3 writes REGION_SECURE3.
-func (p OTP) WriteRegionSecure3(v RegionPerm) { reg.Write32(p.Base+0x138, uint32(v)) }
-
-// ReadRegionSecure3Range reads REGION_SECURE3_RANGE.
-func (p OTP) ReadRegionSecure3Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x13c)) }
-
-// WriteRegionSecure3Range writes REGION_SECURE3_RANGE.
-func (p OTP) WriteRegionSecure3Range(v RegionRange) { reg.Write32(p.Base+0x13c, uint32(v)) }
-
-// ReadRegionUsr0 reads REGION_USR0.
-func (p OTP) ReadRegionUsr0() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x140)) }
-
-// WriteRegionUsr0 writes REGION_USR0.
-func (p OTP) WriteRegionUsr0(v RegionPerm) { reg.Write32(p.Base+0x140, uint32(v)) }
-
-// ReadRegionUsr0Range reads REGION_USR0_RANGE.
-func (p OTP) ReadRegionUsr0Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x144)) }
-
-// WriteRegionUsr0Range writes REGION_USR0_RANGE.
-func (p OTP) WriteRegionUsr0Range(v RegionRange) { reg.Write32(p.Base+0x144, uint32(v)) }
-
-// ReadRegionUsr1 reads REGION_USR1.
-func (p OTP) ReadRegionUsr1() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x148)) }
-
-// WriteRegionUsr1 writes REGION_USR1.
-func (p OTP) WriteRegionUsr1(v RegionPerm) { reg.Write32(p.Base+0x148, uint32(v)) }
-
-// ReadRegionUsr1Range reads REGION_USR1_RANGE.
-func (p OTP) ReadRegionUsr1Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x14c)) }
-
-// WriteRegionUsr1Range writes REGION_USR1_RANGE.
-func (p OTP) WriteRegionUsr1Range(v RegionRange) { reg.Write32(p.Base+0x14c, uint32(v)) }
-
-// ReadRegionUsr2 reads REGION_USR2.
-func (p OTP) ReadRegionUsr2() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x150)) }
-
-// WriteRegionUsr2 writes REGION_USR2.
-func (p OTP) WriteRegionUsr2(v RegionPerm) { reg.Write32(p.Base+0x150, uint32(v)) }
-
-// ReadRegionUsr2Range reads REGION_USR2_RANGE.
-func (p OTP) ReadRegionUsr2Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x154)) }
-
-// WriteRegionUsr2Range writes REGION_USR2_RANGE.
-func (p OTP) WriteRegionUsr2Range(v RegionRange) { reg.Write32(p.Base+0x154, uint32(v)) }
-
-// ReadRegionUsr3 reads REGION_USR3.
-func (p OTP) ReadRegionUsr3() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x158)) }
-
-// WriteRegionUsr3 writes REGION_USR3.
-func (p OTP) WriteRegionUsr3(v RegionPerm) { reg.Write32(p.Base+0x158, uint32(v)) }
-
-// ReadRegionUsr3Range reads REGION_USR3_RANGE.
-func (p OTP) ReadRegionUsr3Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x15c)) }
-
-// WriteRegionUsr3Range writes REGION_USR3_RANGE.
-func (p OTP) WriteRegionUsr3Range(v RegionRange) { reg.Write32(p.Base+0x15c, uint32(v)) }
-
-// ReadRegionCaliptra0 reads REGION_CALIPTRA0.
-func (p OTP) ReadRegionCaliptra0() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x160)) }
-
-// WriteRegionCaliptra0 writes REGION_CALIPTRA0.
-func (p OTP) WriteRegionCaliptra0(v RegionPerm) { reg.Write32(p.Base+0x160, uint32(v)) }
-
-// ReadRegionCaliptra0Range reads REGION_CALIPTRA0_RANGE.
-func (p OTP) ReadRegionCaliptra0Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x164)) }
-
-// WriteRegionCaliptra0Range writes REGION_CALIPTRA0_RANGE.
-func (p OTP) WriteRegionCaliptra0Range(v RegionRange) { reg.Write32(p.Base+0x164, uint32(v)) }
-
-// ReadRegionCaliptra1 reads REGION_CALIPTRA1.
-func (p OTP) ReadRegionCaliptra1() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x168)) }
-
-// WriteRegionCaliptra1 writes REGION_CALIPTRA1.
-func (p OTP) WriteRegionCaliptra1(v RegionPerm) { reg.Write32(p.Base+0x168, uint32(v)) }
-
-// ReadRegionCaliptra1Range reads REGION_CALIPTRA1_RANGE.
-func (p OTP) ReadRegionCaliptra1Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x16c)) }
-
-// WriteRegionCaliptra1Range writes REGION_CALIPTRA1_RANGE.
-func (p OTP) WriteRegionCaliptra1Range(v RegionRange) { reg.Write32(p.Base+0x16c, uint32(v)) }
-
-// ReadRegionCaliptra2 reads REGION_CALIPTRA2.
-func (p OTP) ReadRegionCaliptra2() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x170)) }
-
-// WriteRegionCaliptra2 writes REGION_CALIPTRA2.
-func (p OTP) WriteRegionCaliptra2(v RegionPerm) { reg.Write32(p.Base+0x170, uint32(v)) }
-
-// ReadRegionCaliptra2Range reads REGION_CALIPTRA2_RANGE.
-func (p OTP) ReadRegionCaliptra2Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x174)) }
-
-// WriteRegionCaliptra2Range writes REGION_CALIPTRA2_RANGE.
-func (p OTP) WriteRegionCaliptra2Range(v RegionRange) { reg.Write32(p.Base+0x174, uint32(v)) }
-
-// ReadRegionCaliptra3 reads REGION_CALIPTRA3.
-func (p OTP) ReadRegionCaliptra3() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x178)) }
-
-// WriteRegionCaliptra3 writes REGION_CALIPTRA3.
-func (p OTP) WriteRegionCaliptra3(v RegionPerm) { reg.Write32(p.Base+0x178, uint32(v)) }
-
-// ReadRegionCaliptra3Range reads REGION_CALIPTRA3_RANGE.
-func (p OTP) ReadRegionCaliptra3Range() RegionRange { return RegionRange(reg.Read32(p.Base + 0x17c)) }
-
-// WriteRegionCaliptra3Range writes REGION_CALIPTRA3_RANGE.
-func (p OTP) WriteRegionCaliptra3Range(v RegionRange) { reg.Write32(p.Base+0x17c, uint32(v)) }
-
-// ReadRbpSOCSvn reads RBP_SOC_SVN.
-func (p OTP) ReadRbpSOCSvn() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x180)) }
+// ReadRbpSOCSvn reads RBP_SOC_SVN: Access of masters to the SoC security version numbers. Reset 0xFFFF.
+func (p OTP) ReadRbpSOCSvn() OTPRegionPerm { return OTPRegionPerm(reg.Read32(p.Base + 0x180)) }
 
 // WriteRbpSOCSvn writes RBP_SOC_SVN.
-func (p OTP) WriteRbpSOCSvn(v RegionPerm) { reg.Write32(p.Base+0x180, uint32(v)) }
+func (p OTP) WriteRbpSOCSvn(v OTPRegionPerm) { reg.Write32(p.Base+0x180, uint32(v)) }
 
-// ReadRbpSOCKeyretire reads RBP_SOC_KEYRETIRE.
-func (p OTP) ReadRbpSOCKeyretire() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x184)) }
+// ReadRbpSOCKeyretire reads RBP_SOC_KEYRETIRE: Access of masters to the SoC key retire bits. Reset 0xFFFF.
+func (p OTP) ReadRbpSOCKeyretire() OTPRegionPerm { return OTPRegionPerm(reg.Read32(p.Base + 0x184)) }
 
 // WriteRbpSOCKeyretire writes RBP_SOC_KEYRETIRE.
-func (p OTP) WriteRbpSOCKeyretire(v RegionPerm) { reg.Write32(p.Base+0x184, uint32(v)) }
+func (p OTP) WriteRbpSOCKeyretire(v OTPRegionPerm) { reg.Write32(p.Base+0x184, uint32(v)) }
 
-// ReadRbpCalipSvn reads RBP_CALIP_SVN.
-func (p OTP) ReadRbpCalipSvn() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x188)) }
+// ReadRbpCalipSvn reads RBP_CALIP_SVN: Access of masters to the Caliptra security version numbers. Reset 0xFFFF.
+func (p OTP) ReadRbpCalipSvn() OTPRegionPerm { return OTPRegionPerm(reg.Read32(p.Base + 0x188)) }
 
 // WriteRbpCalipSvn writes RBP_CALIP_SVN.
-func (p OTP) WriteRbpCalipSvn(v RegionPerm) { reg.Write32(p.Base+0x188, uint32(v)) }
+func (p OTP) WriteRbpCalipSvn(v OTPRegionPerm) { reg.Write32(p.Base+0x188, uint32(v)) }
 
-// ReadRbpCalipKeyretire reads RBP_CALIP_KEYRETIRE.
-func (p OTP) ReadRbpCalipKeyretire() RegionPerm { return RegionPerm(reg.Read32(p.Base + 0x18c)) }
+// ReadRbpCalipKeyretire reads RBP_CALIP_KEYRETIRE: Access of masters to the Caliptra key retire bits. Reset 0xFFFF.
+func (p OTP) ReadRbpCalipKeyretire() OTPRegionPerm { return OTPRegionPerm(reg.Read32(p.Base + 0x18c)) }
 
 // WriteRbpCalipKeyretire writes RBP_CALIP_KEYRETIRE.
-func (p OTP) WriteRbpCalipKeyretire(v RegionPerm) { reg.Write32(p.Base+0x18c, uint32(v)) }
+func (p OTP) WriteRbpCalipKeyretire(v OTPRegionPerm) { reg.Write32(p.Base+0x18c, uint32(v)) }
 
-// ReadPuf reads PUF.
-func (p OTP) ReadPuf() Puf { return Puf(reg.Read32(p.Base + 0x1a0)) }
+// ReadPuf reads PUF: Locks of the PUF areas. A bit can only be set, not cleared. Reset 0.
+func (p OTP) ReadPuf() OTPPuf { return OTPPuf(reg.Read32(p.Base + 0x1a0)) }
 
 // WritePuf writes PUF.
-func (p OTP) WritePuf(v Puf) { reg.Write32(p.Base+0x1a0, uint32(v)) }
+func (p OTP) WritePuf(v OTPPuf) { reg.Write32(p.Base+0x1a0, uint32(v)) }
 
-// ReadMasterID reads MASTER_ID.
-func (p OTP) ReadMasterID() MasterID { return MasterID(reg.Read32(p.Base + 0x1b0)) }
+// ReadMasterID reads MASTER_ID: Master IDs that write commands of lanes 0 to 3 accept. Reset 0xFFFFFFFF.
+func (p OTP) ReadMasterID() OTPMasterID { return OTPMasterID(reg.Read32(p.Base + 0x1b0)) }
 
 // WriteMasterID writes MASTER_ID.
-func (p OTP) WriteMasterID(v MasterID) { reg.Write32(p.Base+0x1b0, uint32(v)) }
+func (p OTP) WriteMasterID(v OTPMasterID) { reg.Write32(p.Base+0x1b0, uint32(v)) }
 
-// ReadMasterIDExt reads MASTER_ID_EXT.
-func (p OTP) ReadMasterIDExt() MasterIDExt { return MasterIDExt(reg.Read32(p.Base + 0x1b4)) }
+// ReadMasterIDExt reads MASTER_ID_EXT: Master IDs that write commands of lanes 4 and 5 accept, and the lock. Reset 0xFFFF.
+func (p OTP) ReadMasterIDExt() OTPMasterIDExt { return OTPMasterIDExt(reg.Read32(p.Base + 0x1b4)) }
 
 // WriteMasterIDExt writes MASTER_ID_EXT.
-func (p OTP) WriteMasterIDExt(v MasterIDExt) { reg.Write32(p.Base+0x1b4, uint32(v)) }
+func (p OTP) WriteMasterIDExt(v OTPMasterIDExt) { reg.Write32(p.Base+0x1b4, uint32(v)) }
 
-// ReadRMasterID reads R_MASTER_ID.
-func (p OTP) ReadRMasterID() MasterID { return MasterID(reg.Read32(p.Base + 0x1b8)) }
+// ReadRMasterID reads R_MASTER_ID: Master IDs that read commands of lanes 0 to 3 accept. Reset 0xFFFFFFFF.
+func (p OTP) ReadRMasterID() OTPMasterID { return OTPMasterID(reg.Read32(p.Base + 0x1b8)) }
 
 // WriteRMasterID writes R_MASTER_ID.
-func (p OTP) WriteRMasterID(v MasterID) { reg.Write32(p.Base+0x1b8, uint32(v)) }
+func (p OTP) WriteRMasterID(v OTPMasterID) { reg.Write32(p.Base+0x1b8, uint32(v)) }
 
-// ReadRMasterIDExt reads R_MASTER_ID_EXT.
-func (p OTP) ReadRMasterIDExt() MasterIDExt { return MasterIDExt(reg.Read32(p.Base + 0x1bc)) }
+// ReadRMasterIDExt reads R_MASTER_ID_EXT: Master IDs that read commands of lanes 4 and 5 accept, and the lock. Reset 0xFFFF.
+func (p OTP) ReadRMasterIDExt() OTPMasterIDExt { return OTPMasterIDExt(reg.Read32(p.Base + 0x1bc)) }
 
 // WriteRMasterIDExt writes R_MASTER_ID_EXT.
-func (p OTP) WriteRMasterIDExt(v MasterIDExt) { reg.Write32(p.Base+0x1bc, uint32(v)) }
+func (p OTP) WriteRMasterIDExt(v OTPMasterIDExt) { reg.Write32(p.Base+0x1bc, uint32(v)) }
 
-// ReadSOCEcckey reads SOC_ECCKEY.
-func (p OTP) ReadSOCEcckey() Word16Wlock { return Word16Wlock(reg.Read32(p.Base + 0x1c0)) }
+// ReadSOCEcckey reads SOC_ECCKEY: SoC ECC key register. Reset 0.
+func (p OTP) ReadSOCEcckey() OTPWord16Wlock { return OTPWord16Wlock(reg.Read32(p.Base + 0x1c0)) }
 
 // WriteSOCEcckey writes SOC_ECCKEY.
-func (p OTP) WriteSOCEcckey(v Word16Wlock) { reg.Write32(p.Base+0x1c0, uint32(v)) }
+func (p OTP) WriteSOCEcckey(v OTPWord16Wlock) { reg.Write32(p.Base+0x1c0, uint32(v)) }
 
-// ReadSECBootEn reads SEC_BOOT_EN.
-func (p OTP) ReadSECBootEn() SECBootEn { return SECBootEn(reg.Read32(p.Base + 0x1c4)) }
+// ReadSECBootEn reads SEC_BOOT_EN: Secure boot switch. Reset 0.
+func (p OTP) ReadSECBootEn() OTPSECBootEn { return OTPSECBootEn(reg.Read32(p.Base + 0x1c4)) }
 
 // WriteSECBootEn writes SEC_BOOT_EN.
-func (p OTP) WriteSECBootEn(v SECBootEn) { reg.Write32(p.Base+0x1c4, uint32(v)) }
+func (p OTP) WriteSECBootEn(v OTPSECBootEn) { reg.Write32(p.Base+0x1c4, uint32(v)) }
 
-// ReadSOCKey reads SOC_KEY.
-func (p OTP) ReadSOCKey() Word16Wlock { return Word16Wlock(reg.Read32(p.Base + 0x1c8)) }
+// ReadSOCKey reads SOC_KEY: SoC LMS key register. Reset 0.
+func (p OTP) ReadSOCKey() OTPWord16Wlock { return OTPWord16Wlock(reg.Read32(p.Base + 0x1c8)) }
 
 // WriteSOCKey writes SOC_KEY.
-func (p OTP) WriteSOCKey(v Word16Wlock) { reg.Write32(p.Base+0x1c8, uint32(v)) }
+func (p OTP) WriteSOCKey(v OTPWord16Wlock) { reg.Write32(p.Base+0x1c8, uint32(v)) }
 
-// ReadCaliptraManuKey reads CALIPTRA_MANU_KEY.
-func (p OTP) ReadCaliptraManuKey() Word16Wlock { return Word16Wlock(reg.Read32(p.Base + 0x1cc)) }
+// ReadCaliptraManuKey reads CALIPTRA_MANU_KEY: Caliptra manufacturer key register. Reset 0.
+func (p OTP) ReadCaliptraManuKey() OTPWord16Wlock { return OTPWord16Wlock(reg.Read32(p.Base + 0x1cc)) }
 
 // WriteCaliptraManuKey writes CALIPTRA_MANU_KEY.
-func (p OTP) WriteCaliptraManuKey(v Word16Wlock) { reg.Write32(p.Base+0x1cc, uint32(v)) }
+func (p OTP) WriteCaliptraManuKey(v OTPWord16Wlock) { reg.Write32(p.Base+0x1cc, uint32(v)) }
 
-// ReadCaliptraOwnerKey reads CALIPTRA_OWNER_KEY.
-func (p OTP) ReadCaliptraOwnerKey() Word16Wlock { return Word16Wlock(reg.Read32(p.Base + 0x1d0)) }
+// ReadCaliptraOwnerKey reads CALIPTRA_OWNER_KEY: Caliptra owner key register. Reset 0.
+func (p OTP) ReadCaliptraOwnerKey() OTPWord16Wlock { return OTPWord16Wlock(reg.Read32(p.Base + 0x1d0)) }
 
 // WriteCaliptraOwnerKey writes CALIPTRA_OWNER_KEY.
-func (p OTP) WriteCaliptraOwnerKey(v Word16Wlock) { reg.Write32(p.Base+0x1d0, uint32(v)) }
+func (p OTP) WriteCaliptraOwnerKey(v OTPWord16Wlock) { reg.Write32(p.Base+0x1d0, uint32(v)) }
 
-// ReadFwIDLsb reads FW_ID_LSB.
-func (p OTP) ReadFwIDLsb() uint32 { return reg.Read32(p.Base + 0x1d4) }
+// ReadFwIDLsb reads FW_ID_LSB: Firmware hardware revision ID, bits 31:0. Reset 0.
+func (p OTP) ReadFwIDLsb() OTPValue32 { return OTPValue32(reg.Read32(p.Base + 0x1d4)) }
 
 // WriteFwIDLsb writes FW_ID_LSB.
-func (p OTP) WriteFwIDLsb(v uint32) { reg.Write32(p.Base+0x1d4, v) }
+func (p OTP) WriteFwIDLsb(v OTPValue32) { reg.Write32(p.Base+0x1d4, uint32(v)) }
 
-// ReadFwIDMsb reads FW_ID_MSB.
-func (p OTP) ReadFwIDMsb() uint32 { return reg.Read32(p.Base + 0x1d8) }
+// ReadFwIDMsb reads FW_ID_MSB: Firmware hardware revision ID, bits 63:32. Reset 0.
+func (p OTP) ReadFwIDMsb() OTPValue32 { return OTPValue32(reg.Read32(p.Base + 0x1d8)) }
 
 // WriteFwIDMsb writes FW_ID_MSB.
-func (p OTP) WriteFwIDMsb(v uint32) { reg.Write32(p.Base+0x1d8, v) }
+func (p OTP) WriteFwIDMsb(v OTPValue32) { reg.Write32(p.Base+0x1d8, uint32(v)) }
 
-// ReadCalipFMCSvn reads CALIP_FMC_SVN.
-func (p OTP) ReadCalipFMCSvn() uint32 { return reg.Read32(p.Base + 0x1dc) }
+// ReadCalipFMCSvn reads CALIP_FMC_SVN: Caliptra FMC security version number. Reset 0.
+func (p OTP) ReadCalipFMCSvn() OTPValue32 { return OTPValue32(reg.Read32(p.Base + 0x1dc)) }
 
 // WriteCalipFMCSvn writes CALIP_FMC_SVN.
-func (p OTP) WriteCalipFMCSvn(v uint32) { reg.Write32(p.Base+0x1dc, v) }
+func (p OTP) WriteCalipFMCSvn(v OTPValue32) { reg.Write32(p.Base+0x1dc, uint32(v)) }
 
-// ReadCalipRuntimeSvn0 reads CALIP_RUNTIME_SVN0.
-func (p OTP) ReadCalipRuntimeSvn0() uint32 { return reg.Read32(p.Base + 0x1e0) }
+// ReadCalipRuntimeSvn0 reads CALIP_RUNTIME_SVN0: Caliptra runtime security version number, bits 31:0. Reset 0.
+func (p OTP) ReadCalipRuntimeSvn0() OTPValue32 { return OTPValue32(reg.Read32(p.Base + 0x1e0)) }
 
 // WriteCalipRuntimeSvn0 writes CALIP_RUNTIME_SVN0.
-func (p OTP) WriteCalipRuntimeSvn0(v uint32) { reg.Write32(p.Base+0x1e0, v) }
+func (p OTP) WriteCalipRuntimeSvn0(v OTPValue32) { reg.Write32(p.Base+0x1e0, uint32(v)) }
 
-// ReadCalipRuntimeSvn1 reads CALIP_RUNTIME_SVN1.
-func (p OTP) ReadCalipRuntimeSvn1() uint32 { return reg.Read32(p.Base + 0x1e4) }
+// ReadCalipRuntimeSvn1 reads CALIP_RUNTIME_SVN1: Caliptra runtime security version number, bits 63:32. Reset 0.
+func (p OTP) ReadCalipRuntimeSvn1() OTPValue32 { return OTPValue32(reg.Read32(p.Base + 0x1e4)) }
 
 // WriteCalipRuntimeSvn1 writes CALIP_RUNTIME_SVN1.
-func (p OTP) WriteCalipRuntimeSvn1(v uint32) { reg.Write32(p.Base+0x1e4, v) }
+func (p OTP) WriteCalipRuntimeSvn1(v OTPValue32) { reg.Write32(p.Base+0x1e4, uint32(v)) }
 
-// ReadCalipRuntimeSvn2 reads CALIP_RUNTIME_SVN2.
-func (p OTP) ReadCalipRuntimeSvn2() uint32 { return reg.Read32(p.Base + 0x1e8) }
+// ReadCalipRuntimeSvn2 reads CALIP_RUNTIME_SVN2: Caliptra runtime security version number, bits 95:64. Reset 0.
+func (p OTP) ReadCalipRuntimeSvn2() OTPValue32 { return OTPValue32(reg.Read32(p.Base + 0x1e8)) }
 
 // WriteCalipRuntimeSvn2 writes CALIP_RUNTIME_SVN2.
-func (p OTP) WriteCalipRuntimeSvn2(v uint32) { reg.Write32(p.Base+0x1e8, v) }
+func (p OTP) WriteCalipRuntimeSvn2(v OTPValue32) { reg.Write32(p.Base+0x1e8, uint32(v)) }
 
-// ReadCalipRuntimeSvn3 reads CALIP_RUNTIME_SVN3.
-func (p OTP) ReadCalipRuntimeSvn3() uint32 { return reg.Read32(p.Base + 0x1ec) }
+// ReadCalipRuntimeSvn3 reads CALIP_RUNTIME_SVN3: Caliptra runtime security version number, bits 127:96. Reset 0.
+func (p OTP) ReadCalipRuntimeSvn3() OTPValue32 { return OTPValue32(reg.Read32(p.Base + 0x1ec)) }
 
 // WriteCalipRuntimeSvn3 writes CALIP_RUNTIME_SVN3.
-func (p OTP) WriteCalipRuntimeSvn3(v uint32) { reg.Write32(p.Base+0x1ec, v) }
+func (p OTP) WriteCalipRuntimeSvn3(v OTPValue32) { reg.Write32(p.Base+0x1ec, uint32(v)) }
 
-// ReadSvnWlock reads SVN_WLOCK.
-func (p OTP) ReadSvnWlock() SvnWlock { return SvnWlock(reg.Read32(p.Base + 0x1f0)) }
+// ReadSvnWlock reads SVN_WLOCK: Write locks of the version number registers. A bit can only be set, not cleared. Reset 0.
+func (p OTP) ReadSvnWlock() OTPSvnWlock { return OTPSvnWlock(reg.Read32(p.Base + 0x1f0)) }
 
 // WriteSvnWlock writes SVN_WLOCK.
-func (p OTP) WriteSvnWlock(v SvnWlock) { reg.Write32(p.Base+0x1f0, uint32(v)) }
+func (p OTP) WriteSvnWlock(v OTPSvnWlock) { reg.Write32(p.Base+0x1f0, uint32(v)) }
 
-// ReadIntrEn reads INTR_EN.
+// ReadIntrEn reads INTR_EN: Interrupt enables. Reset 0.
 func (p OTP) ReadIntrEn() OTPIntr { return OTPIntr(reg.Read32(p.Base + 0x200)) }
 
 // WriteIntrEn writes INTR_EN.
 func (p OTP) WriteIntrEn(v OTPIntr) { reg.Write32(p.Base+0x200, uint32(v)) }
 
-// ReadIntrSts reads INTR_STS.
-func (p OTP) ReadIntrSts() OTPIntr { return OTPIntr(reg.Read32(p.Base + 0x204)) }
+// ReadIntrSts reads INTR_STS: Interrupt causes. Reset 0.
+func (p OTP) ReadIntrSts() OTPIntrSts { return OTPIntrSts(reg.Read32(p.Base + 0x204)) }
 
-// ReadIntrMid reads INTR_MID.
-func (p OTP) ReadIntrMid() IntrMid { return IntrMid(reg.Read32(p.Base + 0x208)) }
+// ReadIntrMid reads INTR_MID: Master ID that may use the interrupt info registers. Reset 0xFF.
+func (p OTP) ReadIntrMid() OTPIntrMid { return OTPIntrMid(reg.Read32(p.Base + 0x208)) }
 
 // WriteIntrMid writes INTR_MID.
-func (p OTP) WriteIntrMid(v IntrMid) { reg.Write32(p.Base+0x208, uint32(v)) }
+func (p OTP) WriteIntrMid(v OTPIntrMid) { reg.Write32(p.Base+0x208, uint32(v)) }
 
-// ReadIntrFuncInfo reads INTR_FUNC_INFO.
-func (p OTP) ReadIntrFuncInfo() IntrInfo { return IntrInfo(reg.Read32(p.Base + 0x20c)) }
+// ReadIntrFuncInfo reads INTR_FUNC_INFO: Details of the last failed command. Reset 0.
+func (p OTP) ReadIntrFuncInfo() OTPIntrInfo { return OTPIntrInfo(reg.Read32(p.Base + 0x20c)) }
 
-// ReadIntrMInfo reads INTR_M_INFO.
-func (p OTP) ReadIntrMInfo() IntrInfo { return IntrInfo(reg.Read32(p.Base + 0x210)) }
+// ReadIntrMInfo reads INTR_M_INFO: Details of the last access to a lane of another master. Reset 0.
+func (p OTP) ReadIntrMInfo() OTPIntrInfo { return OTPIntrInfo(reg.Read32(p.Base + 0x210)) }
 
-// ReadIntrRInfo reads INTR_R_INFO.
-func (p OTP) ReadIntrRInfo() IntrInfo { return IntrInfo(reg.Read32(p.Base + 0x214)) }
+// ReadIntrRInfo reads INTR_R_INFO: Details of the last access that a region rule refused. Reset 0.
+func (p OTP) ReadIntrRInfo() OTPIntrInfo { return OTPIntrInfo(reg.Read32(p.Base + 0x214)) }
 
-// OTPAddr.
+// OTPAddr: Word address of the lane.
 type OTPAddr uint32
 
-// Word returns WORD: OTP word address; valid range is 13 bits.
-func (v OTPAddr) Word() uint16 { return uint16(v & 0x1fff) }
+// Word returns bits [15:0]: OTP word address of the next command. Only 13 bits are valid.
+func (v OTPAddr) Word() uint16 { return uint16(v & 0xffff) }
 
 // WithWord returns v with another Word.
-func (v OTPAddr) WithWord(x uint16) OTPAddr { return v&^0x1fff | OTPAddr(x)&0x1fff }
+func (v OTPAddr) WithWord(x uint16) OTPAddr { return v&^0xffff | OTPAddr(x)&0xffff }
 
-// Cmd.
-type Cmd uint32
+// OTPClrFpga: FPGA test only: clears one word of the OTP.
+type OTPClrFpga uint32
 
-// Value returns VALUE: Command trigger value; read=0x23b1e361, compare=0x23b1e363, program=0x23b1e364, program-over-16b=0x23b1e365.
-func (v Cmd) Value() uint32 { return uint32(v) }
+// Addr returns bits [12:0]: Word address to clear.
+func (v OTPClrFpga) Addr() uint16 { return uint16(v & 0x1fff) }
+
+// WithAddr returns v with another Addr.
+func (v OTPClrFpga) WithAddr(x uint16) OTPClrFpga { return v&^0x1fff | OTPClrFpga(x)&0x1fff }
+
+// Clr returns bit [31]: Set to 1 and back to 0 to clear the word at ADDR.
+func (v OTPClrFpga) Clr() bool { return v&(1<<31) != 0 }
+
+// WithClr returns v with another Clr.
+func (v OTPClrFpga) WithClr(on bool) OTPClrFpga {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// OTPCmd: A command code.
+type OTPCmd uint32
+
+// Value returns bits [31:0]: Command code. Other values do nothing.
+func (v OTPCmd) Value() OTPCmdCode { return OTPCmdCode(v) }
 
 // WithValue returns v with another Value.
-func (v Cmd) WithValue(x uint32) Cmd { return Cmd(x) }
+func (v OTPCmd) WithValue(x OTPCmdCode) OTPCmd { return OTPCmd(x) }
 
-// CmdLock.
-type CmdLock uint32
+// OTPCmdLock: Locks command codes of all lanes. A bit can only be set, not cleared.
+type OTPCmdLock uint32
 
-// CmpLock returns CMP_LOCK.
-func (v CmdLock) CmpLock() bool { return v&1 != 0 }
+// CmpLock returns bit [0]: Set to refuse compare commands.
+func (v OTPCmdLock) CmpLock() bool { return v&1 != 0 }
 
 // WithCmpLock returns v with another CmpLock.
-func (v CmdLock) WithCmpLock(on bool) CmdLock {
+func (v OTPCmdLock) WithCmpLock(on bool) OTPCmdLock {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// ProgLock returns PROG_LOCK.
-func (v CmdLock) ProgLock() bool { return v&(1<<1) != 0 }
+// ProgLock returns bit [1]: Set to refuse program commands.
+func (v OTPCmdLock) ProgLock() bool { return v&(1<<1) != 0 }
 
 // WithProgLock returns v with another ProgLock.
-func (v CmdLock) WithProgLock(on bool) CmdLock {
+func (v OTPCmdLock) WithProgLock(on bool) OTPCmdLock {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// ECCEn.
-type ECCEn uint32
+// OTPDbg00: Boot result.
+type OTPDbg00 uint32
 
-// EccbrpEn returns ECCBRP_EN.
-func (v ECCEn) EccbrpEn() bool { return v&1 != 0 }
+// BootFail returns bit [0]: Boot failed: 0 = booted, 1 = failed.
+func (v OTPDbg00) BootFail() bool { return v&1 != 0 }
 
-// WithEccbrpEn returns v with another EccbrpEn.
-func (v ECCEn) WithEccbrpEn(on bool) ECCEn {
+// WithBootFail returns v with another BootFail.
+func (v OTPDbg00) WithBootFail(on bool) OTPDbg00 {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// SoakprogEn returns SOAKPROG_EN.
-func (v ECCEn) SoakprogEn() bool { return v&(1<<1) != 0 }
+// OTPDbg01: ECC and bit-repair code of the last successful read.
+type OTPDbg01 uint32
+
+// Code returns bits [7:0]: Bits 7:6 are the bit-repair code, bits 5:0 the ECC code.
+func (v OTPDbg01) Code() uint8 { return uint8(v & 0xff) }
+
+// WithCode returns v with another Code.
+func (v OTPDbg01) WithCode(x uint8) OTPDbg01 { return v&^0xff | OTPDbg01(x)&0xff }
+
+// OTPECCEn: Error correction of OTP commands.
+type OTPECCEn uint32
+
+// EccbrpEn returns bit [0]: Commands use ECC and bit repair, except in the rollback-protection and strap regions. A word can then be programmed only once.
+func (v OTPECCEn) EccbrpEn() bool { return v&1 != 0 }
+
+// WithEccbrpEn returns v with another EccbrpEn.
+func (v OTPECCEn) WithEccbrpEn(on bool) OTPECCEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SoakprogEn returns bit [1]: Use the soak program mode when programming.
+func (v OTPECCEn) SoakprogEn() bool { return v&(1<<1) != 0 }
 
 // WithSoakprogEn returns v with another SoakprogEn.
-func (v ECCEn) WithSoakprogEn(on bool) ECCEn {
+func (v OTPECCEn) WithSoakprogEn(on bool) OTPECCEn {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// OTPIntr.
+// OTPIntr: Interrupt enables.
 type OTPIntr uint32
 
-// Func returns FUNC.
+// Func returns bit [0]: Interrupt when a command fails.
 func (v OTPIntr) Func() bool { return v&1 != 0 }
 
 // WithFunc returns v with another Func.
@@ -637,7 +477,7 @@ func (v OTPIntr) WithFunc(on bool) OTPIntr {
 	return v &^ 1
 }
 
-// Master returns MASTER.
+// Master returns bit [1]: Interrupt when a master uses a lane that is not its own.
 func (v OTPIntr) Master() bool { return v&(1<<1) != 0 }
 
 // WithMaster returns v with another Master.
@@ -648,7 +488,7 @@ func (v OTPIntr) WithMaster(on bool) OTPIntr {
 	return v &^ (1 << 1)
 }
 
-// Region returns REGION.
+// Region returns bit [2]: Interrupt when a region rule refuses an access.
 func (v OTPIntr) Region() bool { return v&(1<<2) != 0 }
 
 // WithRegion returns v with another Region.
@@ -659,350 +499,363 @@ func (v OTPIntr) WithRegion(on bool) OTPIntr {
 	return v &^ (1 << 2)
 }
 
-// IntrInfo.
-type IntrInfo uint32
+// OTPIntrInfo: Details of an access that raised an interrupt.
+type OTPIntrInfo uint32
 
-// Addr returns ADDR.
-func (v IntrInfo) Addr() uint16 { return uint16(v & 0x1fff) }
+// Addr returns bits [12:0] (read-only): Word address.
+func (v OTPIntrInfo) Addr() uint16 { return uint16(v & 0x1fff) }
 
 // WithAddr returns v with another Addr.
-func (v IntrInfo) WithAddr(x uint16) IntrInfo { return v&^0x1fff | IntrInfo(x)&0x1fff }
+func (v OTPIntrInfo) WithAddr(x uint16) OTPIntrInfo { return v&^0x1fff | OTPIntrInfo(x)&0x1fff }
 
-// MasterID returns MASTER_ID.
-func (v IntrInfo) MasterID() uint8 { return uint8(v >> 16 & 0xff) }
+// MasterID returns bits [23:16] (read-only): Master that issued it.
+func (v OTPIntrInfo) MasterID() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithMasterID returns v with another MasterID.
-func (v IntrInfo) WithMasterID(x uint8) IntrInfo { return v&^(0xff<<16) | IntrInfo(x)&0xff<<16 }
+func (v OTPIntrInfo) WithMasterID(x uint8) OTPIntrInfo {
+	return v&^(0xff<<16) | OTPIntrInfo(x)&0xff<<16
+}
 
-// CmdW returns CMD_W.
-func (v IntrInfo) CmdW() bool { return v&(1<<24) != 0 }
+// CmdW returns bit [24] (read-only): The command was a program.
+func (v OTPIntrInfo) CmdW() bool { return v&(1<<24) != 0 }
 
 // WithCmdW returns v with another CmdW.
-func (v IntrInfo) WithCmdW(on bool) IntrInfo {
+func (v OTPIntrInfo) WithCmdW(on bool) OTPIntrInfo {
 	if on {
 		return v | 1<<24
 	}
 	return v &^ (1 << 24)
 }
 
-// CmdR returns CMD_R.
-func (v IntrInfo) CmdR() bool { return v&(1<<25) != 0 }
+// CmdR returns bit [25] (read-only): The command was a read.
+func (v OTPIntrInfo) CmdR() bool { return v&(1<<25) != 0 }
 
 // WithCmdR returns v with another CmdR.
-func (v IntrInfo) WithCmdR(on bool) IntrInfo {
+func (v OTPIntrInfo) WithCmdR(on bool) OTPIntrInfo {
 	if on {
 		return v | 1<<25
 	}
 	return v &^ (1 << 25)
 }
 
-// CmdCmp returns CMD_CMP.
-func (v IntrInfo) CmdCmp() bool { return v&(1<<26) != 0 }
+// CmdCmp returns bit [26] (read-only): The command was a compare.
+func (v OTPIntrInfo) CmdCmp() bool { return v&(1<<26) != 0 }
 
 // WithCmdCmp returns v with another CmdCmp.
-func (v IntrInfo) WithCmdCmp(on bool) IntrInfo {
+func (v OTPIntrInfo) WithCmdCmp(on bool) OTPIntrInfo {
 	if on {
 		return v | 1<<26
 	}
 	return v &^ (1 << 26)
 }
 
-// CmdMultiWrite returns CMD_MULTI_WRITE.
-func (v IntrInfo) CmdMultiWrite() bool { return v&(1<<27) != 0 }
+// CmdMultiWrite returns bit [27] (read-only): The command was a program of more than 16 bits.
+func (v OTPIntrInfo) CmdMultiWrite() bool { return v&(1<<27) != 0 }
 
 // WithCmdMultiWrite returns v with another CmdMultiWrite.
-func (v IntrInfo) WithCmdMultiWrite(on bool) IntrInfo {
+func (v OTPIntrInfo) WithCmdMultiWrite(on bool) OTPIntrInfo {
 	if on {
 		return v | 1<<27
 	}
 	return v &^ (1 << 27)
 }
 
-// IntrMid.
-type IntrMid uint32
+// OTPIntrMid: Master ID that may use the interrupt info registers.
+type OTPIntrMid uint32
 
-// MasterID returns MASTER_ID.
-func (v IntrMid) MasterID() uint8 { return uint8(v & 0xff) }
+// MasterID returns bits [7:0]: Bit 7 disables the ID check, bit 6 is the secure flag, bits 5:0 the master ID.
+func (v OTPIntrMid) MasterID() uint8 { return uint8(v & 0xff) }
 
 // WithMasterID returns v with another MasterID.
-func (v IntrMid) WithMasterID(x uint8) IntrMid { return v&^0xff | IntrMid(x)&0xff }
+func (v OTPIntrMid) WithMasterID(x uint8) OTPIntrMid { return v&^0xff | OTPIntrMid(x)&0xff }
 
-// Lock returns LOCK.
-func (v IntrMid) Lock() bool { return v&(1<<31) != 0 }
+// Lock returns bit [31]: Set to freeze this register. Cannot be cleared.
+func (v OTPIntrMid) Lock() bool { return v&(1<<31) != 0 }
 
 // WithLock returns v with another Lock.
-func (v IntrMid) WithLock(on bool) IntrMid {
+func (v OTPIntrMid) WithLock(on bool) OTPIntrMid {
 	if on {
 		return v | 1<<31
 	}
 	return v &^ (1 << 31)
 }
 
-// Key.
-type Key uint32
+// OTPIntrSts: Interrupt causes.
+type OTPIntrSts uint32
 
-// Value returns VALUE.
-func (v Key) Value() uint32 { return uint32(v) }
+// Func returns bit [0] (read-only): A command failed.
+func (v OTPIntrSts) Func() bool { return v&1 != 0 }
 
-// WithValue returns v with another Value.
-func (v Key) WithValue(x uint32) Key { return Key(x) }
-
-// MasterID.
-type MasterID uint32
-
-// ID0 returns ID0.
-func (v MasterID) ID0() uint8 { return uint8(v & 0xff) }
-
-// WithID0 returns v with another ID0.
-func (v MasterID) WithID0(x uint8) MasterID { return v&^0xff | MasterID(x)&0xff }
-
-// ID1 returns ID1.
-func (v MasterID) ID1() uint8 { return uint8(v >> 8 & 0xff) }
-
-// WithID1 returns v with another ID1.
-func (v MasterID) WithID1(x uint8) MasterID { return v&^(0xff<<8) | MasterID(x)&0xff<<8 }
-
-// ID2 returns ID2.
-func (v MasterID) ID2() uint8 { return uint8(v >> 16 & 0xff) }
-
-// WithID2 returns v with another ID2.
-func (v MasterID) WithID2(x uint8) MasterID { return v&^(0xff<<16) | MasterID(x)&0xff<<16 }
-
-// ID3 returns ID3.
-func (v MasterID) ID3() uint8 { return uint8(v >> 24 & 0xff) }
-
-// WithID3 returns v with another ID3.
-func (v MasterID) WithID3(x uint8) MasterID { return v&^(0xff<<24) | MasterID(x)&0xff<<24 }
-
-// MasterIDExt.
-type MasterIDExt uint32
-
-// ID4 returns ID4.
-func (v MasterIDExt) ID4() uint8 { return uint8(v & 0xff) }
-
-// WithID4 returns v with another ID4.
-func (v MasterIDExt) WithID4(x uint8) MasterIDExt { return v&^0xff | MasterIDExt(x)&0xff }
-
-// ID5 returns ID5.
-func (v MasterIDExt) ID5() uint8 { return uint8(v >> 8 & 0xff) }
-
-// WithID5 returns v with another ID5.
-func (v MasterIDExt) WithID5(x uint8) MasterIDExt { return v&^(0xff<<8) | MasterIDExt(x)&0xff<<8 }
-
-// Lock returns LOCK.
-func (v MasterIDExt) Lock() bool { return v&(1<<31) != 0 }
-
-// WithLock returns v with another Lock.
-func (v MasterIDExt) WithLock(on bool) MasterIDExt {
-	if on {
-		return v | 1<<31
-	}
-	return v &^ (1 << 31)
-}
-
-// MasterPid.
-type MasterPid uint32
-
-// Pid returns PID.
-func (v MasterPid) Pid() uint8 { return uint8(v & 0x3f) }
-
-// WithPid returns v with another Pid.
-func (v MasterPid) WithPid(x uint8) MasterPid { return v&^0x3f | MasterPid(x)&0x3f }
-
-// Psecure returns PSECURE.
-func (v MasterPid) Psecure() uint8 { return uint8(v >> 9 & 0x3) }
-
-// WithPsecure returns v with another Psecure.
-func (v MasterPid) WithPsecure(x uint8) MasterPid { return v&^(0x3<<9) | MasterPid(x)&0x3<<9 }
-
-// PmcCq.
-type PmcCq uint32
-
-// BypProgPmcdapRqcq returns BYP_PROG_PMCDAP_RQCQ.
-func (v PmcCq) BypProgPmcdapRqcq() bool { return v&1 != 0 }
-
-// WithBypProgPmcdapRqcq returns v with another BypProgPmcdapRqcq.
-func (v PmcCq) WithBypProgPmcdapRqcq(on bool) PmcCq {
+// WithFunc returns v with another Func.
+func (v OTPIntrSts) WithFunc(on bool) OTPIntrSts {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// BypProgPmcExitentry returns BYP_PROG_PMC_EXITENTRY.
-func (v PmcCq) BypProgPmcExitentry() bool { return v&(1<<1) != 0 }
+// Master returns bit [1] (read-only): A master used a lane that is not its own.
+func (v OTPIntrSts) Master() bool { return v&(1<<1) != 0 }
 
-// WithBypProgPmcExitentry returns v with another BypProgPmcExitentry.
-func (v PmcCq) WithBypProgPmcExitentry(on bool) PmcCq {
+// WithMaster returns v with another Master.
+func (v OTPIntrSts) WithMaster(on bool) OTPIntrSts {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// BypReadDapRq returns BYP_READ_DAP_RQ.
-func (v PmcCq) BypReadDapRq() bool { return v&(1<<2) != 0 }
+// Region returns bit [2] (read-only): A region rule refused an access.
+func (v OTPIntrSts) Region() bool { return v&(1<<2) != 0 }
 
-// WithBypReadDapRq returns v with another BypReadDapRq.
-func (v PmcCq) WithBypReadDapRq(on bool) PmcCq {
+// WithRegion returns v with another Region.
+func (v OTPIntrSts) WithRegion(on bool) OTPIntrSts {
 	if on {
 		return v | 1<<2
 	}
 	return v &^ (1 << 2)
 }
 
-// Puf.
-type Puf uint32
+// OTPMasterID: Four master ID entries.
+type OTPMasterID uint32
 
-// SwPufWlock returns SW_PUF_WLOCK.
-func (v Puf) SwPufWlock() bool { return v&1 != 0 }
+// ID0 returns bits [7:0]: Entry 0, same layout as entry 3.
+func (v OTPMasterID) ID0() uint8 { return uint8(v & 0xff) }
 
-// WithSwPufWlock returns v with another SwPufWlock.
-func (v Puf) WithSwPufWlock(on bool) Puf {
+// WithID0 returns v with another ID0.
+func (v OTPMasterID) WithID0(x uint8) OTPMasterID { return v&^0xff | OTPMasterID(x)&0xff }
+
+// ID1 returns bits [15:8]: Entry 1, same layout as entry 3.
+func (v OTPMasterID) ID1() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithID1 returns v with another ID1.
+func (v OTPMasterID) WithID1(x uint8) OTPMasterID { return v&^(0xff<<8) | OTPMasterID(x)&0xff<<8 }
+
+// ID2 returns bits [23:16]: Entry 2, same layout as entry 3.
+func (v OTPMasterID) ID2() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithID2 returns v with another ID2.
+func (v OTPMasterID) WithID2(x uint8) OTPMasterID { return v&^(0xff<<16) | OTPMasterID(x)&0xff<<16 }
+
+// ID3 returns bits [31:24]: Entry 3: bit 7 disables the ID check, bit 6 is the secure flag, bits 5:0 the master ID.
+func (v OTPMasterID) ID3() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithID3 returns v with another ID3.
+func (v OTPMasterID) WithID3(x uint8) OTPMasterID { return v&^(0xff<<24) | OTPMasterID(x)&0xff<<24 }
+
+// OTPMasterIDExt: Two more master ID entries.
+type OTPMasterIDExt uint32
+
+// ID4 returns bits [7:0]: Entry 4, same layout as entry 5.
+func (v OTPMasterIDExt) ID4() uint8 { return uint8(v & 0xff) }
+
+// WithID4 returns v with another ID4.
+func (v OTPMasterIDExt) WithID4(x uint8) OTPMasterIDExt { return v&^0xff | OTPMasterIDExt(x)&0xff }
+
+// ID5 returns bits [15:8]: Entry 5: bit 7 disables the ID check, bit 6 is the secure flag, bits 5:0 the master ID.
+func (v OTPMasterIDExt) ID5() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithID5 returns v with another ID5.
+func (v OTPMasterIDExt) WithID5(x uint8) OTPMasterIDExt {
+	return v&^(0xff<<8) | OTPMasterIDExt(x)&0xff<<8
+}
+
+// Lock returns bit [31]: Set to freeze all six entries. Cannot be cleared.
+func (v OTPMasterIDExt) Lock() bool { return v&(1<<31) != 0 }
+
+// WithLock returns v with another Lock.
+func (v OTPMasterIDExt) WithLock(on bool) OTPMasterIDExt {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// OTPMasterPid: Identity of the master that accesses the controller, used by the hardware to check writes.
+type OTPMasterPid uint32
+
+// Pid returns bits [5:0] (read-only): Master ID.
+func (v OTPMasterPid) Pid() uint8 { return uint8(v & 0x3f) }
+
+// WithPid returns v with another Pid.
+func (v OTPMasterPid) WithPid(x uint8) OTPMasterPid { return v&^0x3f | OTPMasterPid(x)&0x3f }
+
+// Psecure returns bits [10:9] (read-only): Security level of the master.
+func (v OTPMasterPid) Psecure() uint8 { return uint8(v >> 9 & 0x3) }
+
+// WithPsecure returns v with another Psecure.
+func (v OTPMasterPid) WithPsecure(x uint8) OTPMasterPid { return v&^(0x3<<9) | OTPMasterPid(x)&0x3<<9 }
+
+// OTPPmcCq: Debug bypass of steps in the read and program sequences.
+type OTPPmcCq uint32
+
+// BypProgPmcdapRqcq returns bit [0]: 1 = skip setting the PMC and DAP requests during a program.
+func (v OTPPmcCq) BypProgPmcdapRqcq() bool { return v&1 != 0 }
+
+// WithBypProgPmcdapRqcq returns v with another BypProgPmcdapRqcq.
+func (v OTPPmcCq) WithBypProgPmcdapRqcq(on bool) OTPPmcCq {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// HwPufWlock returns HW_PUF_WLOCK.
-func (v Puf) HwPufWlock() bool { return v&(1<<1) != 0 }
+// BypProgPmcExitentry returns bit [1]: 1 = skip setting the PMC exit entry code during a program.
+func (v OTPPmcCq) BypProgPmcExitentry() bool { return v&(1<<1) != 0 }
 
-// WithHwPufWlock returns v with another HwPufWlock.
-func (v Puf) WithHwPufWlock(on bool) Puf {
+// WithBypProgPmcExitentry returns v with another BypProgPmcExitentry.
+func (v OTPPmcCq) WithBypProgPmcExitentry(on bool) OTPPmcCq {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// SwPufRlock returns SW_PUF_RLOCK.
-func (v Puf) SwPufRlock() bool { return v&(1<<8) != 0 }
+// BypReadDapRq returns bit [2]: 1 = skip setting the ECC and bit-repair config of the DAP during a read.
+func (v OTPPmcCq) BypReadDapRq() bool { return v&(1<<2) != 0 }
 
-// WithSwPufRlock returns v with another SwPufRlock.
-func (v Puf) WithSwPufRlock(on bool) Puf {
+// WithBypReadDapRq returns v with another BypReadDapRq.
+func (v OTPPmcCq) WithBypReadDapRq(on bool) OTPPmcCq {
 	if on {
-		return v | 1<<8
+		return v | 1<<2
 	}
-	return v &^ (1 << 8)
+	return v &^ (1 << 2)
 }
 
-// Rdata.
-type Rdata uint32
+// OTPPuf: Locks of the PUF areas. A bit can only be set, not cleared.
+type OTPPuf uint32
 
-// Word returns WORD: OTP read data word; reads 0xbeef on master mismatch.
-func (v Rdata) Word() uint16 { return uint16(v & 0xffff) }
+// SwPufWlock returns bit [0]: Set to block writes of the software PUF area, words 0x1F80 to 0x1FBF.
+func (v OTPPuf) SwPufWlock() bool { return v&1 != 0 }
 
-// WithWord returns v with another Word.
-func (v Rdata) WithWord(x uint16) Rdata { return v&^0xffff | Rdata(x)&0xffff }
-
-// RegionPerm.
-type RegionPerm uint32
-
-// Ren returns REN: Per-master read enable bitmap.
-func (v RegionPerm) Ren() uint8 { return uint8(v & 0xff) }
-
-// WithRen returns v with another Ren.
-func (v RegionPerm) WithRen(x uint8) RegionPerm { return v&^0xff | RegionPerm(x)&0xff }
-
-// Wen returns WEN: Per-master write enable bitmap.
-func (v RegionPerm) Wen() uint8 { return uint8(v >> 8 & 0xff) }
-
-// WithWen returns v with another Wen.
-func (v RegionPerm) WithWen(x uint8) RegionPerm { return v&^(0xff<<8) | RegionPerm(x)&0xff<<8 }
-
-// Lock returns LOCK: Lock permission fields until reset.
-func (v RegionPerm) Lock() bool { return v&(1<<31) != 0 }
-
-// WithLock returns v with another Lock.
-func (v RegionPerm) WithLock(on bool) RegionPerm {
-	if on {
-		return v | 1<<31
-	}
-	return v &^ (1 << 31)
-}
-
-// RegionRange.
-type RegionRange uint32
-
-// StartOffset returns START_OFFSET.
-func (v RegionRange) StartOffset() uint16 { return uint16(v & 0xffff) }
-
-// WithStartOffset returns v with another StartOffset.
-func (v RegionRange) WithStartOffset(x uint16) RegionRange { return v&^0xffff | RegionRange(x)&0xffff }
-
-// Size returns SIZE.
-func (v RegionRange) Size() uint16 { return uint16(v >> 16 & 0xffff) }
-
-// WithSize returns v with another Size.
-func (v RegionRange) WithSize(x uint16) RegionRange {
-	return v&^(0xffff<<16) | RegionRange(x)&0xffff<<16
-}
-
-// ROMClr.
-type ROMClr uint32
-
-// Addr returns ADDR.
-func (v ROMClr) Addr() uint16 { return uint16(v & 0x1fff) }
-
-// WithAddr returns v with another Addr.
-func (v ROMClr) WithAddr(x uint16) ROMClr { return v&^0x1fff | ROMClr(x)&0x1fff }
-
-// Clr returns CLR.
-func (v ROMClr) Clr() bool { return v&(1<<31) != 0 }
-
-// WithClr returns v with another Clr.
-func (v ROMClr) WithClr(on bool) ROMClr {
-	if on {
-		return v | 1<<31
-	}
-	return v &^ (1 << 31)
-}
-
-// SECBootEn.
-type SECBootEn uint32
-
-// En returns EN.
-func (v SECBootEn) En() bool { return v&1 != 0 }
-
-// WithEn returns v with another En.
-func (v SECBootEn) WithEn(on bool) SECBootEn {
+// WithSwPufWlock returns v with another SwPufWlock.
+func (v OTPPuf) WithSwPufWlock(on bool) OTPPuf {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// Wlock returns WLOCK.
-func (v SECBootEn) Wlock() bool { return v&(1<<31) != 0 }
+// HwPufWlock returns bit [1]: Set to block writes of the hardware PUF area, words 0x1FC0 to 0x1FFF.
+func (v OTPPuf) HwPufWlock() bool { return v&(1<<1) != 0 }
 
-// WithWlock returns v with another Wlock.
-func (v SECBootEn) WithWlock(on bool) SECBootEn {
+// WithHwPufWlock returns v with another HwPufWlock.
+func (v OTPPuf) WithHwPufWlock(on bool) OTPPuf {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SwPufRlock returns bit [8]: Set to block reads of the software PUF area.
+func (v OTPPuf) SwPufRlock() bool { return v&(1<<8) != 0 }
+
+// WithSwPufRlock returns v with another SwPufRlock.
+func (v OTPPuf) WithSwPufRlock(on bool) OTPPuf {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// OTPRdata: Read data of the lane.
+type OTPRdata uint32
+
+// Word returns bits [15:0]: The word that the last read command fetched. Reads 0xBEEF if the lane does not belong to the master that reads it.
+func (v OTPRdata) Word() uint16 { return uint16(v & 0xffff) }
+
+// WithWord returns v with another Word.
+func (v OTPRdata) WithWord(x uint16) OTPRdata { return v&^0xffff | OTPRdata(x)&0xffff }
+
+// OTPRegionPerm: Rights of the bus masters on one region.
+type OTPRegionPerm uint32
+
+// Ren returns bits [7:0]: Read enable, one bit per master: bit n is master n.
+func (v OTPRegionPerm) Ren() uint8 { return uint8(v & 0xff) }
+
+// WithRen returns v with another Ren.
+func (v OTPRegionPerm) WithRen(x uint8) OTPRegionPerm { return v&^0xff | OTPRegionPerm(x)&0xff }
+
+// Wen returns bits [15:8]: Write enable, one bit per master: bit n is master n.
+func (v OTPRegionPerm) Wen() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithWen returns v with another Wen.
+func (v OTPRegionPerm) WithWen(x uint8) OTPRegionPerm { return v&^(0xff<<8) | OTPRegionPerm(x)&0xff<<8 }
+
+// Lock returns bit [31]: Set to freeze the WEN and REN bits. Cannot be cleared.
+func (v OTPRegionPerm) Lock() bool { return v&(1<<31) != 0 }
+
+// WithLock returns v with another Lock.
+func (v OTPRegionPerm) WithLock(on bool) OTPRegionPerm {
 	if on {
 		return v | 1<<31
 	}
 	return v &^ (1 << 31)
 }
 
-// SlvID.
-type SlvID uint32
+// OTPRegionRange: Place of a region in the OTP.
+type OTPRegionRange uint32
 
-// PmcID returns PMC_ID.
-func (v SlvID) PmcID() uint8 { return uint8(v & 0x3f) }
+// StartOffset returns bits [15:0]: First word of the region.
+func (v OTPRegionRange) StartOffset() uint16 { return uint16(v & 0xffff) }
+
+// WithStartOffset returns v with another StartOffset.
+func (v OTPRegionRange) WithStartOffset(x uint16) OTPRegionRange {
+	return v&^0xffff | OTPRegionRange(x)&0xffff
+}
+
+// Size returns bits [31:16]: Size of the region.
+func (v OTPRegionRange) Size() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithSize returns v with another Size.
+func (v OTPRegionRange) WithSize(x uint16) OTPRegionRange {
+	return v&^(0xffff<<16) | OTPRegionRange(x)&0xffff<<16
+}
+
+// OTPSECBootEn: Secure boot switch.
+type OTPSECBootEn uint32
+
+// En returns bit [0]: 1 = secure boot is on.
+func (v OTPSECBootEn) En() bool { return v&1 != 0 }
+
+// WithEn returns v with another En.
+func (v OTPSECBootEn) WithEn(on bool) OTPSECBootEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Wlock returns bit [31]: Set to freeze this register. Cannot be cleared.
+func (v OTPSECBootEn) Wlock() bool { return v&(1<<31) != 0 }
+
+// WithWlock returns v with another Wlock.
+func (v OTPSECBootEn) WithWlock(on bool) OTPSECBootEn {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// OTPSlvID: Debug adjustment of the bus slave IDs used inside the controller.
+type OTPSlvID uint32
+
+// PmcID returns bits [5:0]: Slave ID of the PMC.
+func (v OTPSlvID) PmcID() uint8 { return uint8(v & 0x3f) }
 
 // WithPmcID returns v with another PmcID.
-func (v SlvID) WithPmcID(x uint8) SlvID { return v&^0x3f | SlvID(x)&0x3f }
+func (v OTPSlvID) WithPmcID(x uint8) OTPSlvID { return v&^0x3f | OTPSlvID(x)&0x3f }
 
-// DapID returns DAP_ID.
-func (v SlvID) DapID() uint8 { return uint8(v >> 16 & 0x3f) }
+// DapID returns bits [21:16]: Slave ID of the DAP.
+func (v OTPSlvID) DapID() uint8 { return uint8(v >> 16 & 0x3f) }
 
 // WithDapID returns v with another DapID.
-func (v SlvID) WithDapID(x uint8) SlvID { return v&^(0x3f<<16) | SlvID(x)&0x3f<<16 }
+func (v OTPSlvID) WithDapID(x uint8) OTPSlvID { return v&^(0x3f<<16) | OTPSlvID(x)&0x3f<<16 }
 
-// OTPStatus.
+// OTPStatus: Lane status.
 type OTPStatus uint32
 
-// Busy returns BUSY.
+// Busy returns bit [0] (read-only): 1 = a command runs, 0 = idle.
 func (v OTPStatus) Busy() bool { return v&1 != 0 }
 
 // WithBusy returns v with another Busy.
@@ -1013,100 +866,141 @@ func (v OTPStatus) WithBusy(on bool) OTPStatus {
 	return v &^ 1
 }
 
-// CmdSts returns CMD_STS.
-func (v OTPStatus) CmdSts() uint8 { return uint8(v >> 4 & 0xf) }
+// Result returns bits [7:4] (read-only): Result of the last command. Valid when BUSY is 0.
+func (v OTPStatus) Result() OTPResult { return OTPResult(v >> 4 & 0xf) }
 
-// WithCmdSts returns v with another CmdSts.
-func (v OTPStatus) WithCmdSts(x uint8) OTPStatus { return v&^(0xf<<4) | OTPStatus(x)&0xf<<4 }
+// WithResult returns v with another Result.
+func (v OTPStatus) WithResult(x OTPResult) OTPStatus { return v&^(0xf<<4) | OTPStatus(x)&0xf<<4 }
 
-// SvnWlock.
-type SvnWlock uint32
+// OTPSvnWlock: Write locks of the version number registers. A bit can only be set, not cleared.
+type OTPSvnWlock uint32
 
-// FwHridWlock returns FW_HRID_WLOCK.
-func (v SvnWlock) FwHridWlock() bool { return v&1 != 0 }
+// FwHridWlock returns bit [0]: Set to freeze FW_ID_LSB and FW_ID_MSB.
+func (v OTPSvnWlock) FwHridWlock() bool { return v&1 != 0 }
 
 // WithFwHridWlock returns v with another FwHridWlock.
-func (v SvnWlock) WithFwHridWlock(on bool) SvnWlock {
+func (v OTPSvnWlock) WithFwHridWlock(on bool) OTPSvnWlock {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// CaliptraFMCSvnWlock returns CALIPTRA_FMC_SVN_WLOCK.
-func (v SvnWlock) CaliptraFMCSvnWlock() bool { return v&(1<<1) != 0 }
+// CaliptraFMCSvnWlock returns bit [1]: Set to freeze CALIP_FMC_SVN.
+func (v OTPSvnWlock) CaliptraFMCSvnWlock() bool { return v&(1<<1) != 0 }
 
 // WithCaliptraFMCSvnWlock returns v with another CaliptraFMCSvnWlock.
-func (v SvnWlock) WithCaliptraFMCSvnWlock(on bool) SvnWlock {
+func (v OTPSvnWlock) WithCaliptraFMCSvnWlock(on bool) OTPSvnWlock {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// CaliptraRuntimeSvnWlock returns CALIPTRA_RUNTIME_SVN_WLOCK.
-func (v SvnWlock) CaliptraRuntimeSvnWlock() bool { return v&(1<<2) != 0 }
+// CaliptraRuntimeSvnWlock returns bit [2]: Set to freeze CALIP_RUNTIME_SVN0 to 3.
+func (v OTPSvnWlock) CaliptraRuntimeSvnWlock() bool { return v&(1<<2) != 0 }
 
 // WithCaliptraRuntimeSvnWlock returns v with another CaliptraRuntimeSvnWlock.
-func (v SvnWlock) WithCaliptraRuntimeSvnWlock(on bool) SvnWlock {
+func (v OTPSvnWlock) WithCaliptraRuntimeSvnWlock(on bool) OTPSvnWlock {
 	if on {
 		return v | 1<<2
 	}
 	return v &^ (1 << 2)
 }
 
-// SwRst.
-type SwRst uint32
+// OTPSwRst: Debug resets of internal state machines.
+type OTPSwRst uint32
 
-// ClrBootFsm returns CLR_BOOT_FSM.
-func (v SwRst) ClrBootFsm() bool { return v&1 != 0 }
+// ClrBootFsm returns bit [0]: Clears the boot state machine.
+func (v OTPSwRst) ClrBootFsm() bool { return v&1 != 0 }
 
 // WithClrBootFsm returns v with another ClrBootFsm.
-func (v SwRst) WithClrBootFsm(on bool) SwRst {
+func (v OTPSwRst) WithClrBootFsm(on bool) OTPSwRst {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// ClrSbpiMaster returns CLR_SBPI_MASTER.
-func (v SwRst) ClrSbpiMaster() bool { return v&(1<<1) != 0 }
+// ClrSbpiMaster returns bit [1]: Clears the serial bus master.
+func (v OTPSwRst) ClrSbpiMaster() bool { return v&(1<<1) != 0 }
 
 // WithClrSbpiMaster returns v with another ClrSbpiMaster.
-func (v SwRst) WithClrSbpiMaster(on bool) SwRst {
+func (v OTPSwRst) WithClrSbpiMaster(on bool) OTPSwRst {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// ClrCmdFsm returns CLR_CMD_FSM.
-func (v SwRst) ClrCmdFsm() bool { return v&(1<<2) != 0 }
+// ClrCmdFsm returns bit [2]: Clears the command state machine.
+func (v OTPSwRst) ClrCmdFsm() bool { return v&(1<<2) != 0 }
 
 // WithClrCmdFsm returns v with another ClrCmdFsm.
-func (v SwRst) WithClrCmdFsm(on bool) SwRst {
+func (v OTPSwRst) WithClrCmdFsm(on bool) OTPSwRst {
 	if on {
 		return v | 1<<2
 	}
 	return v &^ (1 << 2)
 }
 
-// Word16Wlock.
-type Word16Wlock uint32
+// OTPValue32: A plain 32-bit value.
+type OTPValue32 uint32
 
-// Value returns VALUE.
-func (v Word16Wlock) Value() uint16 { return uint16(v & 0xffff) }
+// Value returns VALUE: The register value.
+func (v OTPValue32) Value() uint32 { return uint32(v) }
 
 // WithValue returns v with another Value.
-func (v Word16Wlock) WithValue(x uint16) Word16Wlock { return v&^0xffff | Word16Wlock(x)&0xffff }
+func (v OTPValue32) WithValue(x uint32) OTPValue32 { return OTPValue32(x) }
 
-// Wlock returns WLOCK.
-func (v Word16Wlock) Wlock() bool { return v&(1<<31) != 0 }
+// OTPWord16Wlock: A 16-bit value with a write lock.
+type OTPWord16Wlock uint32
+
+// Value returns bits [15:0]: The value.
+func (v OTPWord16Wlock) Value() uint16 { return uint16(v & 0xffff) }
+
+// WithValue returns v with another Value.
+func (v OTPWord16Wlock) WithValue(x uint16) OTPWord16Wlock {
+	return v&^0xffff | OTPWord16Wlock(x)&0xffff
+}
+
+// Wlock returns bit [31]: Set to freeze the value. Cannot be cleared.
+func (v OTPWord16Wlock) Wlock() bool { return v&(1<<31) != 0 }
 
 // WithWlock returns v with another Wlock.
-func (v Word16Wlock) WithWlock(on bool) Word16Wlock {
+func (v OTPWord16Wlock) WithWlock(on bool) OTPWord16Wlock {
 	if on {
 		return v | 1<<31
 	}
 	return v &^ (1 << 31)
 }
+
+// OTPCmdCode: Command codes of CMD.
+type OTPCmdCode uint32
+
+const (
+	// Read the word at ADDR into RDATA.
+	OTPCmdCodeRead OTPCmdCode = 598860641
+	// Compare the 128 bits at ADDR with WDATA0 to 3.
+	OTPCmdCodeCompare OTPCmdCode = 598860643
+	// Program the word at ADDR with WDATA0 bits 15:0.
+	OTPCmdCodeProgram OTPCmdCode = 598860644
+	// Program with more than 16 bits. Only for the words 0x3E4, 0x3E8 and 0x3EA.
+	OTPCmdCodeProgramOver16 OTPCmdCode = 598860645
+)
+
+// OTPResult: Result of a command.
+type OTPResult uint8
+
+const (
+	// Done.
+	OTPResultPass OTPResult = 0
+	// Programming failed or the soak limit was exceeded.
+	OTPResultFail OTPResult = 1
+	// The data differs. Cannot happen when ECC and bit repair are off.
+	OTPResultCompareMismatch OTPResult = 2
+	// The command is not allowed: the region is write or read protected.
+	OTPResultProtected OTPResult = 3
+	// The master used the command registers of another lane.
+	OTPResultMasterError OTPResult = 4
+)
