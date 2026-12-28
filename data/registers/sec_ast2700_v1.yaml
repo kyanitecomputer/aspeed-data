@@ -1,0 +1,987 @@
+# AST2750 secure extension controller on the CPU die at 0x12C1F000. Two register groups share that base: a DMA bridge with
+# AES, SHA and vault keys (offsets 0x000 to 0x23C, block SEC) and the DRAM HMAC monitor (offsets 0x300 to 0x3BC, block SEC_HMAC).
+# Registers marked as write-once-set (a 1 stays until reset) are plain read-write here: only writing 1 has an effect.
+# Many registers belong to the secure boot microcontroller; other masters leave them alone.
+
+block/SEC:
+  description: >
+    Secure extension: DMA bridge to non-DRAM regions with an AES and a hash
+    engine, vault keys and key buffers.
+  items:
+    - name: DMA_EN
+      description: >
+        Secure extension DMA start. Reset 0.
+      byte_offset: 0x0
+      access: Write
+      fieldset: SEC_DMA_EN
+
+    - name: STATUS
+      description: >
+        Secure extension status. Reset 0.
+      byte_offset: 0x4
+      access: Read
+      fieldset: SEC_STATUS
+
+    - name: DMA_MODE
+      description: >
+        Operation of the secure extension DMA. Reset 0.
+      byte_offset: 0x8
+      fieldset: SEC_DMA_MODE
+
+    - name: VAULT_KEY_CTRL
+      description: >
+        Vault key selection and its locks. Reset 0.
+      byte_offset: 0xc
+      fieldset: SEC_VAULT_KEY_CTRL
+
+    - name: DIGEST_RESULT
+      description: >
+        Result of the hardware digest check. Reset 0.
+      byte_offset: 0x10
+      fieldset: SEC_DIGEST_RESULT
+
+    - name: DIGEST_CHECK_READY
+      description: >
+        Hardware digest check state. Reset 0.
+      byte_offset: 0x14
+      fieldset: SEC_DIGEST_CHECK_READY
+
+    - name: ACCESS_CTRL
+      description: >
+        Write protection of the registers of this group. Reset 0.
+      byte_offset: 0x18
+      fieldset: SEC_ACCESS_CTRL
+
+    - name: CRYPTO_EN
+      description: >
+        Secure crypto engine. Reset 0.
+      byte_offset: 0x20
+      fieldset: SEC_CRYPTO_EN
+
+    - name: DMA_SRC_HI
+      description: >
+        DMA source address, upper bits. Undefined after reset.
+      byte_offset: 0x30
+      fieldset: SEC_DMA_SRC_HI
+
+    - name: DMA_SRC
+      description: >
+        DMA source address, low part. Undefined after reset.
+      byte_offset: 0x40
+      fieldset: SEC_DMA_SRC
+
+    - name: DMA_DST
+      description: >
+        DMA destination address, low part. Undefined after reset.
+      byte_offset: 0x44
+      fieldset: SEC_DMA_DST
+
+    - name: DMA_SIZE
+      description: >
+        Size of the DMA transfer. Undefined after reset.
+      byte_offset: 0x48
+      fieldset: SEC_DMA_SIZE
+
+    - name: GCM_AAD_SIZE
+      description: >
+        Size of the additional authenticated data of AES-GCM, like the
+        register of the hash and crypto block. Undefined after reset.
+      byte_offset: 0x54
+      fieldset: SEC_GCM_AAD_SIZE
+
+    - name: HASH_MODE
+      description: >
+        Hash settings. The fields follow the hash command of the hash and
+        crypto block. Undefined after reset.
+      byte_offset: 0x58
+      fieldset: SEC_HASH_MODE
+
+    - name: HASH_FIRE
+      description: >
+        Write any value to start the hash engine. Used by the secure boot
+        microcontroller. Reset 0.
+      byte_offset: 0x5c
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_MODE
+      description: >
+        AES settings. The fields follow the crypto command of the hash and
+        crypto block; only AES exists. Reset 0.
+      byte_offset: 0x60
+      fieldset: SEC_CRYPTO_MODE
+
+    - name: CRYPTO_DATA_SIZE
+      description: >
+        Size of the crypto data, like the register of the hash and crypto
+        block. Undefined after reset.
+      byte_offset: 0x64
+      fieldset: SEC_CRYPTO_DATA_SIZE
+
+    - name: CRYPTO_TOTAL_SIZE
+      description: >
+        Number of 16-byte blocks of the crypto data minus 1. Undefined after
+        reset.
+      byte_offset: 0x68
+      fieldset: SEC_CRYPTO_TOTAL_SIZE
+
+    - name: CRYPTO_KEY_LO_FIRE
+      description: >
+        Write any value to load the low 128 bits of the key from CRYPTO_KEY.
+        Used by the secure boot microcontroller. Reset 0.
+      byte_offset: 0x70
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_KEY_HI_FIRE
+      description: >
+        Write any value to load the high 128 bits of the key from CRYPTO_KEY.
+        Used by the secure boot microcontroller. Reset 0.
+      byte_offset: 0x74
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_IV_FIRE
+      description: >
+        Write any value to load the vector from CRYPTO_KEY. Used by the secure
+        boot microcontroller. Reset 0.
+      byte_offset: 0x78
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_FIRE
+      description: >
+        Write any value to start the crypto engine. Used by the secure boot
+        microcontroller. Reset 0.
+      byte_offset: 0x7c
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_DATA
+      description: >
+        Data block for the crypto engine, four 32-bit words, lowest first.
+        Used by the secure boot microcontroller. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x80
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: GHASH_KEY_FIRE
+      description: >
+        Write any value to load the AES-GCM GHASH key. Used by the secure boot
+        microcontroller. Reset 0.
+      byte_offset: 0x90
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: CRYPTO_KEY
+      description: >
+        Key of the crypto engine, eight 32-bit words, lowest first. The first
+        four words also carry the vector. Used by the secure boot
+        microcontroller. Undefined after reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0xa0
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: VAULT_KEY0
+      description: >
+        Vault key 0, eight 32-bit words, lowest first. Cannot be read.
+        Undefined after reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x100
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: VAULT_KEY1
+      description: >
+        Vault key 1, eight 32-bit words, lowest first. Cannot be read.
+        Undefined after reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x120
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: VAULT_KEY2
+      description: >
+        Vault key 2, eight 32-bit words, lowest first. Cannot be read.
+        Undefined after reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x180
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: VAULT_KEY3
+      description: >
+        Vault key 3, eight 32-bit words, lowest first. Cannot be read.
+        Undefined after reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x1a0
+      access: Write
+      fieldset: SEC_VALUE32
+
+    - name: DIGEST
+      description: >
+        Result of the hash or HMAC digest, sixteen 32-bit words. Undefined
+        after reset.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x200
+      access: Read
+      fieldset: SEC_VALUE32
+
+block/SEC_HMAC:
+  description: >
+    DRAM HMAC monitor: protects up to four DRAM regions with HMAC values and
+    blocks access after a mismatch. Registers at 0x12C1F000 plus the offsets
+    shown.
+  items:
+    - name: CTRL
+      description: >
+        Monitor control and region state. Reset 0.
+      byte_offset: 0x300
+      fieldset: SEC_HMAC_CTRL
+
+    - name: KEY_PROT
+      description: >
+        Write protection of this group. Reset 0.
+      byte_offset: 0x304
+      fieldset: SEC_HMAC_KEY_PROT
+
+    - name: REGION_MAP
+      description: >
+        Mapping and size of region 0 to 3. The region maps the matching
+        address window to DRAM; 1.5 times the DRAM size must be reserved for
+        the HMAC values. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x310
+      fieldset: SEC_HMAC_MAP
+
+    - name: REGION_MASTER
+      description: >
+        Masters allowed to access region 0 to 3. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x320
+      fieldset: SEC_HMAC_MASTER
+
+    - name: INT_EN
+      description: >
+        Interrupt enables, one per region. Reset 0.
+      byte_offset: 0x330
+      fieldset: SEC_HMAC_INT_EN
+
+    - name: INT_STATUS
+      description: >
+        Interrupt status, one per region. Reset 0.
+      byte_offset: 0x334
+      fieldset: SEC_HMAC_INT_STATUS
+
+    - name: KEY
+      description: >
+        HMAC keys of region 0 to 3, eight 32-bit words each, lowest first.
+        Region n uses words 8n to 8n+7. Cannot be read. Undefined after reset.
+      array:
+        len: 32
+        stride: 0x4
+      byte_offset: 0x340
+      access: Write
+      fieldset: SEC_VALUE32
+
+fieldset/SEC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SEC_HMAC_MAP:
+  description: >
+    Region mapping.
+  fields:
+    - name: BASE
+      description: >
+        Bits [17:0]: DRAM start of the region in units of 64 KiB (address bits
+        33:16).
+      bit_offset: 0
+      bit_size: 18
+    - name: SIZE
+      description: >
+        Bits [30:18]: Region size in units of 64 KiB, minus 1.
+      bit_offset: 18
+      bit_size: 13
+
+fieldset/SEC_HMAC_MASTER:
+  description: >
+    Allowed masters of a region.
+  fields:
+    - name: ID0
+      description: >
+        Bits [5:0]: First allowed master ID.
+      bit_offset: 0
+      bit_size: 6
+    - name: ID1
+      description: >
+        Bits [11:6]: Second allowed master ID.
+      bit_offset: 6
+      bit_size: 6
+    - name: ID2
+      description: >
+        Bits [17:12]: Third allowed master ID.
+      bit_offset: 12
+      bit_size: 6
+    - name: ID3
+      description: >
+        Bits [23:18]: Fourth allowed master ID.
+      bit_offset: 18
+      bit_size: 6
+    - name: SECURE_ID0
+      description: >
+        Bit [24]: 1 = master ID 0 may only access securely.
+      bit_offset: 24
+      bit_size: 1
+    - name: SECURE_ID1
+      description: >
+        Bit [25]: 1 = master ID 1 may only access securely.
+      bit_offset: 25
+      bit_size: 1
+    - name: SECURE_ID2
+      description: >
+        Bit [26]: 1 = master ID 2 may only access securely.
+      bit_offset: 26
+      bit_size: 1
+    - name: SECURE_ID3
+      description: >
+        Bit [27]: 1 = master ID 3 may only access securely.
+      bit_offset: 27
+      bit_size: 1
+
+fieldset/SEC_DMA_EN:
+  description: >
+    Secure extension DMA start.
+  fields:
+    - name: START
+      description: >
+        Bit [0] (write-only): 1 = start secure extension mode.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/SEC_STATUS:
+  description: >
+    Secure extension status.
+  fields:
+    - name: DMA_IDLE
+      description: >
+        Bit [0] (read-only): 0 = DMA busy, 1 = idle.
+      bit_offset: 0
+      bit_size: 1
+    - name: DIGEST_READY
+      description: >
+        Bit [1] (read-only): 0 = hash or HMAC digest not ready, 1 = ready.
+      bit_offset: 1
+      bit_size: 1
+    - name: CRYPTO_IDLE
+      description: >
+        Bit [2] (read-only): 0 = crypto engine busy, 1 = idle.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/SEC_DMA_MODE:
+  description: >
+    Operation of the secure extension DMA.
+  fields:
+    - name: DW_MODE
+      description: >
+        Bit [0]: 1 = DMA moves double words.
+      bit_offset: 0
+      bit_size: 1
+    - name: SHA_MODE
+      description: >
+        Bit [1]: 1 = SHA operation on the hash engine.
+      bit_offset: 1
+      bit_size: 1
+    - name: RSA_WRITE
+      description: >
+        Bit [2]: 1 = RSA engine in write mode.
+      bit_offset: 2
+      bit_size: 1
+    - name: RSA_READ
+      description: >
+        Bit [3]: 1 = RSA engine in read mode.
+      bit_offset: 3
+      bit_size: 1
+    - name: AUTO_DIGEST_CHECK
+      description: >
+        Bit [4]: 1 = compare the digest by hardware. Read the result in
+        DIGEST_RESULT.
+      bit_offset: 4
+      bit_size: 1
+    - name: AES_MODE
+      description: >
+        Bit [5]: 1 = AES operation.
+      bit_offset: 5
+      bit_size: 1
+    - name: GCM_TAG
+      description: >
+        Bit [8]: 1 = AES-GCM mode: produce or check the tag.
+      bit_offset: 8
+      bit_size: 1
+    - name: GCM_AAD
+      description: >
+        Bit [9]: 1 = AES-GCM mode: process additional authenticated data.
+      bit_offset: 9
+      bit_size: 1
+    - name: DIGEST_WRITE
+      description: >
+        Bit [10]: 1 = write the digest to the destination.
+      bit_offset: 10
+      bit_size: 1
+    - name: HMAC_KEY_GEN
+      description: >
+        Bit [11]: 1 = HMAC key generation mode.
+      bit_offset: 11
+      bit_size: 1
+
+fieldset/SEC_VAULT_KEY_CTRL:
+  description: >
+    Vault key selection and its locks.
+  fields:
+    - name: KEY_SEL
+      description: >
+        Bits [1:0]: Vault key (0 to 3) that the AES engine of the hash and
+        crypto block uses.
+      bit_offset: 0
+      bit_size: 2
+    - name: WR_LOCK
+      description: >
+        Bit [2]: 1 = the vault key registers can no longer be written. Once
+        set it stays set until reset.
+      bit_offset: 2
+      bit_size: 1
+    - name: SEL_LOCK
+      description: >
+        Bit [3]: 1 = KEY_SEL can no longer be written. Once set it stays set
+        until reset.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/SEC_DIGEST_RESULT:
+  description: >
+    Result of the hardware digest check.
+  fields:
+    - name: PASS
+      description: >
+        Bit [0]: Valid when DIGEST_CHECK_READY.READY is 1: 0 = digest check
+        failed, 1 = passed.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/SEC_DIGEST_CHECK_READY:
+  description: >
+    Hardware digest check state.
+  fields:
+    - name: READY
+      description: >
+        Bit [0]: 0 = digest check not ready, 1 = ready. CRYPTO_MODE must be 0
+        while a hardware check runs.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/SEC_ACCESS_CTRL:
+  description: >
+    Write protection of the registers of this group.
+  fields:
+    - name: PSP_SEC_WR
+      description: >
+        Bit [0]: 1 = secure writes of the PSP are allowed while PROT_EN is 1.
+      bit_offset: 0
+      bit_size: 1
+    - name: PSP_WR
+      description: >
+        Bit [1]: 1 = the PSP may write while PROT_EN is 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: SSP_WR
+      description: >
+        Bit [2]: 1 = the SSP may write while PROT_EN is 1.
+      bit_offset: 2
+      bit_size: 1
+    - name: TSP_WR
+      description: >
+        Bit [3]: 1 = the TSP may write while PROT_EN is 1.
+      bit_offset: 3
+      bit_size: 1
+    - name: PROT_EN
+      description: >
+        Bit [4]: 1 = write protection of the registers is on. The bits below
+        then decide who may write.
+      bit_offset: 4
+      bit_size: 1
+    - name: LOCK
+      description: >
+        Bit [5]: 1 = ACCESS_CTRL bits 4:0 can no longer be written.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/SEC_CRYPTO_EN:
+  description: >
+    Secure crypto engine.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [0]: 0 = off, 1 = on. While on, the hash and crypto block is taken
+        over and cannot be used.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/SEC_DMA_SRC_HI:
+  description: >
+    DMA source address, upper bits.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [2:0]: Address bits 34:32.
+      bit_offset: 0
+      bit_size: 3
+
+fieldset/SEC_DMA_SRC:
+  description: >
+    DMA source address, low part.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Address bits 31:2.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/SEC_DMA_DST:
+  description: >
+    DMA destination address, low part.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Address bits 31:2.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/SEC_DMA_SIZE:
+  description: >
+    Size of the DMA transfer.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [16:0]: Transfer size.
+      bit_offset: 0
+      bit_size: 17
+
+fieldset/SEC_GCM_AAD_SIZE:
+  description: >
+    Size of the additional authenticated data of AES-GCM, like the register of
+    the hash and crypto block.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [16:4]: Size.
+      bit_offset: 4
+      bit_size: 13
+
+fieldset/SEC_HASH_MODE:
+  description: >
+    Hash settings. The fields follow the hash command of the hash and crypto
+    block.
+  fields:
+    - name: SHA256
+      description: >
+        Bit [0]: 1 = SHA-256 mode.
+      bit_offset: 0
+      bit_size: 1
+    - name: SHA512
+      description: >
+        Bit [1]: 1 = SHA-512 mode.
+      bit_offset: 1
+      bit_size: 1
+    - name: BYTE_SWAP
+      description: >
+        Bits [3:2]: Byte order.
+      bit_offset: 2
+      bit_size: 2
+      enum: SEC_BYTE_SWAP
+    - name: ALGO
+      description: >
+        Bits [6:4]: Hash algorithm.
+      bit_offset: 4
+      bit_size: 3
+      enum: SEC_HASH_ALGO
+    - name: CMD_MODE
+      description: >
+        Bits [8:7]: What to calculate.
+      bit_offset: 7
+      bit_size: 2
+      enum: SEC_HASH_MODE_VALUE
+    - name: SHA512_SEL
+      description: >
+        Bits [11:10]: Variant when the SHA-512 series is used.
+      bit_offset: 10
+      bit_size: 2
+      enum: SEC_SHA512_SEL
+    - name: ACC_FIRST
+      description: >
+        Bit [13]: 1 = first block of an accumulative hash.
+      bit_offset: 13
+      bit_size: 1
+    - name: ACC_LAST
+      description: >
+        Bit [14]: 1 = last block of an accumulative hash.
+      bit_offset: 14
+      bit_size: 1
+
+fieldset/SEC_CRYPTO_MODE:
+  description: >
+    AES settings. The fields follow the crypto command of the hash and crypto
+    block; only AES exists.
+  fields:
+    - name: KEY_SRC
+      description: >
+        Bit [0]: Key source: 0 = key buffer CRYPTO_KEY, with the vector in the
+        first four words of it. 1 is not to be used.
+      bit_offset: 0
+      bit_size: 1
+    - name: FORCE_IDLE
+      description: >
+        Bit [1]: 1 = force the AES engine idle.
+      bit_offset: 1
+      bit_size: 1
+    - name: KEY_LEN
+      description: >
+        Bits [3:2]: AES key size: 0 = 128 bits, 1 = 192, 2 = 256.
+      bit_offset: 2
+      bit_size: 2
+    - name: OP_MODE
+      description: >
+        Bits [6:4]: AES mode: 0 = ECB, 1 = CBC, 2 = CFB, 3 = OFB, 4 = CTR, 5 =
+        GCM.
+      bit_offset: 4
+      bit_size: 3
+    - name: ENC
+      description: >
+        Bit [7]: Direction: 0 = decrypt, 1 = encrypt.
+      bit_offset: 7
+      bit_size: 1
+    - name: KEY_EXP_SEL
+      description: >
+        Bit [13]: AES key expansion: 0 = software, 1 = hardware.
+      bit_offset: 13
+      bit_size: 1
+    - name: CTR_BITS
+      description: >
+        Bits [15:14]: Counter width of the CTR mode: 0 = 128 bits, 1 = 96, 2 =
+        64, 3 = 32.
+      bit_offset: 14
+      bit_size: 2
+    - name: GHASH_PAD_ORDER
+      description: >
+        Bit [22]: Order of the length fields in the last GHASH block: 0 =
+        len(A) then len(D), 1 = len(D) then len(A).
+      bit_offset: 22
+      bit_size: 1
+    - name: GHASH_XOR_DIS
+      description: >
+        Bit [23]: 0 = XOR the GHASH result with the GCTR output, 1 = do not.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/SEC_CRYPTO_DATA_SIZE:
+  description: >
+    Size of the crypto data, like the register of the hash and crypto block.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [16:4]: Size.
+      bit_offset: 4
+      bit_size: 13
+
+fieldset/SEC_CRYPTO_TOTAL_SIZE:
+  description: >
+    Number of 16-byte blocks of the crypto data minus 1.
+  fields:
+    - name: BLOCKS
+      description: >
+        Bits [12:0]: Block count minus 1. Must equal CRYPTO_DATA_SIZE divided
+        by 16, minus 1.
+      bit_offset: 0
+      bit_size: 13
+
+fieldset/SEC_HMAC_CTRL:
+  description: >
+    Monitor control and region state.
+  fields:
+    - name: CLEAR_CACHE
+      description: >
+        Bit [0]: 1 = clear the HMAC cache.
+      bit_offset: 0
+      bit_size: 1
+    - name: REGIONS
+      description: >
+        Bits [3:2]: Number of regions. Their address windows are fixed.
+      bit_offset: 2
+      bit_size: 2
+      enum: SEC_HMAC_REGIONS
+    - name: MONITOR_EN0
+      description: >
+        Bit [4]: 1 = disable access to region 0 after an HMAC error.
+      bit_offset: 4
+      bit_size: 1
+    - name: MONITOR_EN1
+      description: >
+        Bit [5]: 1 = disable access to region 1 after an HMAC error.
+      bit_offset: 5
+      bit_size: 1
+    - name: MONITOR_EN2
+      description: >
+        Bit [6]: 1 = disable access to region 2 after an HMAC error.
+      bit_offset: 6
+      bit_size: 1
+    - name: MONITOR_EN3
+      description: >
+        Bit [7]: 1 = disable access to region 3 after an HMAC error.
+      bit_offset: 7
+      bit_size: 1
+    - name: ALGO
+      description: >
+        Bits [9:8]: HMAC algorithm.
+      bit_offset: 8
+      bit_size: 2
+      enum: SEC_HMAC_ALGO
+    - name: ADDR_PAD
+      description: >
+        Bit [10]: 1 = add the address to the HMAC calculation.
+      bit_offset: 10
+      bit_size: 1
+    - name: LOCKED0
+      description: >
+        Bit [12] (read-only): 1 = region 0 had an HMAC error and is locked,
+        accesses to it are ignored.
+      bit_offset: 12
+      bit_size: 1
+    - name: LOCKED1
+      description: >
+        Bit [13] (read-only): 1 = region 1 had an HMAC error and is locked,
+        accesses to it are ignored.
+      bit_offset: 13
+      bit_size: 1
+    - name: LOCKED2
+      description: >
+        Bit [14] (read-only): 1 = region 2 had an HMAC error and is locked,
+        accesses to it are ignored.
+      bit_offset: 14
+      bit_size: 1
+    - name: LOCKED3
+      description: >
+        Bit [15] (read-only): 1 = region 3 had an HMAC error and is locked,
+        accesses to it are ignored.
+      bit_offset: 15
+      bit_size: 1
+    - name: ERR_LOG
+      description: >
+        Bit [16] (read-only): 1 = an HMAC check error was logged.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/SEC_HMAC_KEY_PROT:
+  description: >
+    Write protection of this group.
+  fields:
+    - name: LOCK
+      description: >
+        Bit [0]: 1 = all registers of this group except INT_EN and INT_STATUS
+        can no longer be written. Once set it stays set until reset.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/SEC_HMAC_INT_EN:
+  description: >
+    Interrupt enables, one per region.
+  fields:
+    - name: REGION0
+      description: >
+        Bit [0]: 1 = interrupt when an HMAC check of region 0 fails.
+      bit_offset: 0
+      bit_size: 1
+    - name: REGION1
+      description: >
+        Bit [1]: 1 = interrupt when an HMAC check of region 1 fails.
+      bit_offset: 1
+      bit_size: 1
+    - name: REGION2
+      description: >
+        Bit [2]: 1 = interrupt when an HMAC check of region 2 fails.
+      bit_offset: 2
+      bit_size: 1
+    - name: REGION3
+      description: >
+        Bit [3]: 1 = interrupt when an HMAC check of region 3 fails.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/SEC_HMAC_INT_STATUS:
+  description: >
+    Interrupt status, one per region.
+  fields:
+    - name: REGION0
+      description: >
+        Bit [0] (write 1 to clear): An HMAC check of region 0 failed. Write 1
+        to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: REGION1
+      description: >
+        Bit [1] (write 1 to clear): An HMAC check of region 1 failed. Write 1
+        to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: REGION2
+      description: >
+        Bit [2] (write 1 to clear): An HMAC check of region 2 failed. Write 1
+        to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: REGION3
+      description: >
+        Bit [3] (write 1 to clear): An HMAC check of region 3 failed. Write 1
+        to clear.
+      bit_offset: 3
+      bit_size: 1
+
+enum/SEC_SHA512_SEL:
+  description: >
+    SHA-512 series member.
+  bit_size: 2
+  variants:
+    - name: SHA512
+      description: >
+        SHA-512.
+      value: 0
+    - name: SHA384
+      description: >
+        SHA-384.
+      value: 1
+    - name: SHA512_256
+      description: >
+        SHA-512/256.
+      value: 2
+    - name: SHA512_224
+      description: >
+        SHA-512/224.
+      value: 3
+
+enum/SEC_HASH_MODE_VALUE:
+  description: >
+    Hash command kind.
+  bit_size: 2
+  variants:
+    - name: DIGEST
+      description: >
+        Plain digest.
+      value: 0
+    - name: HMAC
+      description: >
+        Digest with HMAC.
+      value: 1
+    - name: ACCUMULATIVE
+      description: >
+        Digest in several steps.
+      value: 2
+    - name: HMAC_KEY
+      description: >
+        Calculate the HMAC key.
+      value: 3
+
+enum/SEC_HASH_ALGO:
+  description: >
+    Hash algorithm.
+  bit_size: 3
+  variants:
+    - name: MD5
+      description: >
+        MD5.
+      value: 0
+    - name: SHA1
+      description: >
+        SHA-1.
+      value: 2
+    - name: SHA224
+      description: >
+        SHA-224.
+      value: 4
+    - name: SHA256
+      description: >
+        SHA-256.
+      value: 5
+    - name: SHA512_SERIES
+      description: >
+        SHA-384, SHA-512 and variants, chosen by SHA512_SEL.
+      value: 6
+
+enum/SEC_BYTE_SWAP:
+  description: >
+    Byte order.
+  bit_size: 2
+  variants:
+    - name: MD5_LE
+      description: >
+        MD5, little-endian.
+      value: 1
+    - name: SHA_BE
+      description: >
+        SHA-1 and SHA-2, big-endian.
+      value: 2
+
+enum/SEC_HMAC_ALGO:
+  description: >
+    HMAC algorithm.
+  bit_size: 2
+  variants:
+    - name: SHA256
+      description: >
+        HMAC with SHA-256.
+      value: 0
+
+enum/SEC_HMAC_REGIONS:
+  description: >
+    Number of monitored regions.
+  bit_size: 2
+  variants:
+    - name: NONE
+      description: >
+        No region.
+      value: 0
+    - name: ONE
+      description: >
+        One region at 0xC0000000, up to 512 MiB.
+      value: 1
+    - name: TWO
+      description: >
+        Two regions at 0xC0000000 and 0xD0000000, up to 256 MiB each.
+      value: 2
+    - name: FOUR
+      description: >
+        Four regions at 0xC0000000, 0xC8000000, 0xD0000000 and 0xD8000000, up
+        to 128 MiB each.
+      value: 3

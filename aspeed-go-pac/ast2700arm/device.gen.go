@@ -101,6 +101,10 @@ const (
 	ACRYSm4Base = 0x12080f80
 	// Elliptic curve engine
 	ECCBase = 0x12c1e000
+	// Secure extension: DMA, vault and key buffers
+	SECBase = 0x12c1f000
+	// DRAM HMAC monitor
+	SECHMACBase = 0x12c1f000
 )
 
 // Interrupt numbers.

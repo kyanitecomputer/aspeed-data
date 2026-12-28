@@ -479,6 +479,14 @@ pub const IPC0: ipc_ast2700_v1::IPC = unsafe {
 pub const ECC: ecc_ast2700_v1::ECC = unsafe {
     ecc_ast2700_v1::ECC::from_ptr(0x12c1_e000usize as _)
 };
+///Secure extension: DMA, vault and key buffers
+pub const SEC: sec_ast2700_v1::SEC = unsafe {
+    sec_ast2700_v1::SEC::from_ptr(0x12c1_f000usize as _)
+};
+///DRAM HMAC monitor
+pub const SEC_HMAC: sec_ast2700_v1::SEC_HMAC = unsafe {
+    sec_ast2700_v1::SEC_HMAC::from_ptr(0x12c1_f000usize as _)
+};
 ///Boot flash controller
 pub const FMC: spi_ast2700_v1::SPI = unsafe {
     spi_ast2700_v1::SPI::from_ptr(0x1400_0000usize as _)
@@ -65150,6 +65158,2328 @@ pub mod sdrammc_ast2700_v1 {
         #[inline(always)]
         fn from(val: PageHitLimit) -> u8 {
             PageHitLimit::to_bits(val)
+        }
+    }
+}
+pub mod sec_ast2700_v1 {
+    ///Secure extension: DMA bridge to non-DRAM regions with an AES and a hash engine, vault keys and key buffers.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SEC {}
+    unsafe impl Sync for SEC {}
+    impl SEC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Secure extension DMA start. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_EN(self) -> crate::common::Reg<SEC_DMA_EN, crate::common::W> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Secure extension status. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<SEC_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Operation of the secure extension DMA. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_MODE(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_MODE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Vault key selection and its locks. Reset 0.
+        #[inline(always)]
+        pub const fn VAULT_KEY_CTRL(
+            self,
+        ) -> crate::common::Reg<SEC_VAULT_KEY_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Result of the hardware digest check. Reset 0.
+        #[inline(always)]
+        pub const fn DIGEST_RESULT(
+            self,
+        ) -> crate::common::Reg<SEC_DIGEST_RESULT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Hardware digest check state. Reset 0.
+        #[inline(always)]
+        pub const fn DIGEST_CHECK_READY(
+            self,
+        ) -> crate::common::Reg<SEC_DIGEST_CHECK_READY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Write protection of the registers of this group. Reset 0.
+        #[inline(always)]
+        pub const fn ACCESS_CTRL(
+            self,
+        ) -> crate::common::Reg<SEC_ACCESS_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Secure crypto engine. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_EN(
+            self,
+        ) -> crate::common::Reg<SEC_CRYPTO_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///DMA source address, upper bits. Undefined after reset.
+        #[inline(always)]
+        pub const fn DMA_SRC_HI(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_SRC_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///DMA source address, low part. Undefined after reset.
+        #[inline(always)]
+        pub const fn DMA_SRC(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_SRC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///DMA destination address, low part. Undefined after reset.
+        #[inline(always)]
+        pub const fn DMA_DST(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_DST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Size of the DMA transfer. Undefined after reset.
+        #[inline(always)]
+        pub const fn DMA_SIZE(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Size of the additional authenticated data of AES-GCM, like the register of the hash and crypto block. Undefined after reset.
+        #[inline(always)]
+        pub const fn GCM_AAD_SIZE(
+            self,
+        ) -> crate::common::Reg<SEC_GCM_AAD_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Hash settings. The fields follow the hash command of the hash and crypto block. Undefined after reset.
+        #[inline(always)]
+        pub const fn HASH_MODE(
+            self,
+        ) -> crate::common::Reg<SEC_HASH_MODE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Write any value to start the hash engine. Used by the secure boot microcontroller. Reset 0.
+        #[inline(always)]
+        pub const fn HASH_FIRE(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///AES settings. The fields follow the crypto command of the hash and crypto block; only AES exists. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_MODE(
+            self,
+        ) -> crate::common::Reg<SEC_CRYPTO_MODE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Size of the crypto data, like the register of the hash and crypto block. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_DATA_SIZE(
+            self,
+        ) -> crate::common::Reg<SEC_CRYPTO_DATA_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Number of 16-byte blocks of the crypto data minus 1. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_TOTAL_SIZE(
+            self,
+        ) -> crate::common::Reg<SEC_CRYPTO_TOTAL_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Write any value to load the low 128 bits of the key from CRYPTO_KEY. Used by the secure boot microcontroller. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_KEY_LO_FIRE(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Write any value to load the high 128 bits of the key from CRYPTO_KEY. Used by the secure boot microcontroller. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_KEY_HI_FIRE(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Write any value to load the vector from CRYPTO_KEY. Used by the secure boot microcontroller. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_IV_FIRE(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Write any value to start the crypto engine. Used by the secure boot microcontroller. Reset 0.
+        #[inline(always)]
+        pub const fn CRYPTO_FIRE(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Data block for the crypto engine, four 32-bit words, lowest first. Used by the secure boot microcontroller. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Write any value to load the AES-GCM GHASH key. Used by the secure boot microcontroller. Reset 0.
+        #[inline(always)]
+        pub const fn GHASH_KEY_FIRE(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Key of the crypto engine, eight 32-bit words, lowest first. The first four words also carry the vector. Used by the secure boot microcontroller. Undefined after reset.
+        #[inline(always)]
+        pub const fn CRYPTO_KEY(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xa0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Vault key 0, eight 32-bit words, lowest first. Cannot be read. Undefined after reset.
+        #[inline(always)]
+        pub const fn VAULT_KEY0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Vault key 1, eight 32-bit words, lowest first. Cannot be read. Undefined after reset.
+        #[inline(always)]
+        pub const fn VAULT_KEY1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0120usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Vault key 2, eight 32-bit words, lowest first. Cannot be read. Undefined after reset.
+        #[inline(always)]
+        pub const fn VAULT_KEY2(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0180usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Vault key 3, eight 32-bit words, lowest first. Cannot be read. Undefined after reset.
+        #[inline(always)]
+        pub const fn VAULT_KEY3(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01a0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Result of the hash or HMAC digest, sixteen 32-bit words. Undefined after reset.
+        #[inline(always)]
+        pub const fn DIGEST(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::R> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0200usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///DRAM HMAC monitor: protects up to four DRAM regions with HMAC values and blocks access after a mismatch. Registers at 0x12C1F000 plus the offsets shown.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_HMAC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SEC_HMAC {}
+    unsafe impl Sync for SEC_HMAC {}
+    impl SEC_HMAC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Monitor control and region state. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<SEC_HMAC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0300usize) as _)
+            }
+        }
+        ///Write protection of this group. Reset 0.
+        #[inline(always)]
+        pub const fn KEY_PROT(
+            self,
+        ) -> crate::common::Reg<SEC_HMAC_KEY_PROT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0304usize) as _)
+            }
+        }
+        ///Mapping and size of region 0 to 3. The region maps the matching address window to DRAM; 1.5 times the DRAM size must be reserved for the HMAC values. Undefined after reset.
+        #[inline(always)]
+        pub const fn REGION_MAP(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_HMAC_MAP, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0310usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Masters allowed to access region 0 to 3. Undefined after reset.
+        #[inline(always)]
+        pub const fn REGION_MASTER(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_HMAC_MASTER, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0320usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Interrupt enables, one per region. Reset 0.
+        #[inline(always)]
+        pub const fn INT_EN(
+            self,
+        ) -> crate::common::Reg<SEC_HMAC_INT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0330usize) as _)
+            }
+        }
+        ///Interrupt status, one per region. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+        ) -> crate::common::Reg<SEC_HMAC_INT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0334usize) as _)
+            }
+        }
+        ///HMAC keys of region 0 to 3, eight 32-bit words each, lowest first. Region n uses words 8n to 8n+7. Cannot be read. Undefined after reset.
+        #[inline(always)]
+        pub const fn KEY(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::W> {
+            assert!(n < 32usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0340usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Write protection of the registers of this group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_ACCESS_CTRL(pub u32);
+    impl SEC_ACCESS_CTRL {
+        ///Bit \[0\]: 1 = secure writes of the PSP are allowed while PROT_EN is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SEC_WR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = secure writes of the PSP are allowed while PROT_EN is 1.
+        #[inline(always)]
+        pub const fn set_PSP_SEC_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = the PSP may write while PROT_EN is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_WR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = the PSP may write while PROT_EN is 1.
+        #[inline(always)]
+        pub const fn set_PSP_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = the SSP may write while PROT_EN is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_WR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = the SSP may write while PROT_EN is 1.
+        #[inline(always)]
+        pub const fn set_SSP_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = the TSP may write while PROT_EN is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_WR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = the TSP may write while PROT_EN is 1.
+        #[inline(always)]
+        pub const fn set_TSP_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = write protection of the registers is on. The bits below then decide who may write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = write protection of the registers is on. The bits below then decide who may write.
+        #[inline(always)]
+        pub const fn set_PROT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = ACCESS_CTRL bits 4:0 can no longer be written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = ACCESS_CTRL bits 4:0 can no longer be written.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for SEC_ACCESS_CTRL {
+        #[inline(always)]
+        fn default() -> SEC_ACCESS_CTRL {
+            SEC_ACCESS_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_ACCESS_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_ACCESS_CTRL")
+                .field("PSP_SEC_WR", &self.PSP_SEC_WR())
+                .field("PSP_WR", &self.PSP_WR())
+                .field("SSP_WR", &self.SSP_WR())
+                .field("TSP_WR", &self.TSP_WR())
+                .field("PROT_EN", &self.PROT_EN())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_ACCESS_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_ACCESS_CTRL {{ PSP_SEC_WR: {=bool:?}, PSP_WR: {=bool:?}, SSP_WR: {=bool:?}, TSP_WR: {=bool:?}, PROT_EN: {=bool:?}, LOCK: {=bool:?} }}",
+                self.PSP_SEC_WR(), self.PSP_WR(), self.SSP_WR(), self.TSP_WR(), self
+                .PROT_EN(), self.LOCK()
+            )
+        }
+    }
+    ///Size of the crypto data, like the register of the hash and crypto block.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_CRYPTO_DATA_SIZE(pub u32);
+    impl SEC_CRYPTO_DATA_SIZE {
+        ///Bits \[16:4\]: Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[16:4\]: Size.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 4usize))
+                | (((val as u32) & 0x1fff) << 4usize);
+        }
+    }
+    impl Default for SEC_CRYPTO_DATA_SIZE {
+        #[inline(always)]
+        fn default() -> SEC_CRYPTO_DATA_SIZE {
+            SEC_CRYPTO_DATA_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_CRYPTO_DATA_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_CRYPTO_DATA_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_CRYPTO_DATA_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_CRYPTO_DATA_SIZE {{ SIZE: {=u16:?} }}", self.SIZE())
+        }
+    }
+    ///Secure crypto engine.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_CRYPTO_EN(pub u32);
+    impl SEC_CRYPTO_EN {
+        ///Bit \[0\]: 0 = off, 1 = on. While on, the hash and crypto block is taken over and cannot be used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = off, 1 = on. While on, the hash and crypto block is taken over and cannot be used.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SEC_CRYPTO_EN {
+        #[inline(always)]
+        fn default() -> SEC_CRYPTO_EN {
+            SEC_CRYPTO_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_CRYPTO_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_CRYPTO_EN").field("ENABLE", &self.ENABLE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_CRYPTO_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_CRYPTO_EN {{ ENABLE: {=bool:?} }}", self.ENABLE())
+        }
+    }
+    ///AES settings. The fields follow the crypto command of the hash and crypto block; only AES exists.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_CRYPTO_MODE(pub u32);
+    impl SEC_CRYPTO_MODE {
+        ///Bit \[0\]: Key source: 0 = key buffer CRYPTO_KEY, with the vector in the first four words of it. 1 is not to be used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY_SRC(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Key source: 0 = key buffer CRYPTO_KEY, with the vector in the first four words of it. 1 is not to be used.
+        #[inline(always)]
+        pub const fn set_KEY_SRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = force the AES engine idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FORCE_IDLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = force the AES engine idle.
+        #[inline(always)]
+        pub const fn set_FORCE_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: AES key size: 0 = 128 bits, 1 = 192, 2 = 256.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY_LEN(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: AES key size: 0 = 128 bits, 1 = 192, 2 = 256.
+        #[inline(always)]
+        pub const fn set_KEY_LEN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[6:4\]: AES mode: 0 = ECB, 1 = CBC, 2 = CFB, 3 = OFB, 4 = CTR, 5 = GCM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OP_MODE(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\]: AES mode: 0 = ECB, 1 = CBC, 2 = CFB, 3 = OFB, 4 = CTR, 5 = GCM.
+        #[inline(always)]
+        pub const fn set_OP_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bit \[7\]: Direction: 0 = decrypt, 1 = encrypt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENC(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Direction: 0 = decrypt, 1 = encrypt.
+        #[inline(always)]
+        pub const fn set_ENC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[13\]: AES key expansion: 0 = software, 1 = hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY_EXP_SEL(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: AES key expansion: 0 = software, 1 = hardware.
+        #[inline(always)]
+        pub const fn set_KEY_EXP_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bits \[15:14\]: Counter width of the CTR mode: 0 = 128 bits, 1 = 96, 2 = 64, 3 = 32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTR_BITS(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\]: Counter width of the CTR mode: 0 = 128 bits, 1 = 96, 2 = 64, 3 = 32.
+        #[inline(always)]
+        pub const fn set_CTR_BITS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bit \[22\]: Order of the length fields in the last GHASH block: 0 = len(A) then len(D), 1 = len(D) then len(A).
+        #[must_use]
+        #[inline(always)]
+        pub const fn GHASH_PAD_ORDER(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Order of the length fields in the last GHASH block: 0 = len(A) then len(D), 1 = len(D) then len(A).
+        #[inline(always)]
+        pub const fn set_GHASH_PAD_ORDER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: 0 = XOR the GHASH result with the GCTR output, 1 = do not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GHASH_XOR_DIS(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 0 = XOR the GHASH result with the GCTR output, 1 = do not.
+        #[inline(always)]
+        pub const fn set_GHASH_XOR_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for SEC_CRYPTO_MODE {
+        #[inline(always)]
+        fn default() -> SEC_CRYPTO_MODE {
+            SEC_CRYPTO_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_CRYPTO_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_CRYPTO_MODE")
+                .field("KEY_SRC", &self.KEY_SRC())
+                .field("FORCE_IDLE", &self.FORCE_IDLE())
+                .field("KEY_LEN", &self.KEY_LEN())
+                .field("OP_MODE", &self.OP_MODE())
+                .field("ENC", &self.ENC())
+                .field("KEY_EXP_SEL", &self.KEY_EXP_SEL())
+                .field("CTR_BITS", &self.CTR_BITS())
+                .field("GHASH_PAD_ORDER", &self.GHASH_PAD_ORDER())
+                .field("GHASH_XOR_DIS", &self.GHASH_XOR_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_CRYPTO_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_CRYPTO_MODE {{ KEY_SRC: {=bool:?}, FORCE_IDLE: {=bool:?}, KEY_LEN: {=u8:?}, OP_MODE: {=u8:?}, ENC: {=bool:?}, KEY_EXP_SEL: {=bool:?}, CTR_BITS: {=u8:?}, GHASH_PAD_ORDER: {=bool:?}, GHASH_XOR_DIS: {=bool:?} }}",
+                self.KEY_SRC(), self.FORCE_IDLE(), self.KEY_LEN(), self.OP_MODE(), self
+                .ENC(), self.KEY_EXP_SEL(), self.CTR_BITS(), self.GHASH_PAD_ORDER(), self
+                .GHASH_XOR_DIS()
+            )
+        }
+    }
+    ///Number of 16-byte blocks of the crypto data minus 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_CRYPTO_TOTAL_SIZE(pub u32);
+    impl SEC_CRYPTO_TOTAL_SIZE {
+        ///Bits \[12:0\]: Block count minus 1. Must equal CRYPTO_DATA_SIZE divided by 16, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCKS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Block count minus 1. Must equal CRYPTO_DATA_SIZE divided by 16, minus 1.
+        #[inline(always)]
+        pub const fn set_BLOCKS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+    }
+    impl Default for SEC_CRYPTO_TOTAL_SIZE {
+        #[inline(always)]
+        fn default() -> SEC_CRYPTO_TOTAL_SIZE {
+            SEC_CRYPTO_TOTAL_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_CRYPTO_TOTAL_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_CRYPTO_TOTAL_SIZE")
+                .field("BLOCKS", &self.BLOCKS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_CRYPTO_TOTAL_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_CRYPTO_TOTAL_SIZE {{ BLOCKS: {=u16:?} }}", self.BLOCKS()
+            )
+        }
+    }
+    ///Hardware digest check state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DIGEST_CHECK_READY(pub u32);
+    impl SEC_DIGEST_CHECK_READY {
+        ///Bit \[0\]: 0 = digest check not ready, 1 = ready. CRYPTO_MODE must be 0 while a hardware check runs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = digest check not ready, 1 = ready. CRYPTO_MODE must be 0 while a hardware check runs.
+        #[inline(always)]
+        pub const fn set_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SEC_DIGEST_CHECK_READY {
+        #[inline(always)]
+        fn default() -> SEC_DIGEST_CHECK_READY {
+            SEC_DIGEST_CHECK_READY(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DIGEST_CHECK_READY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DIGEST_CHECK_READY")
+                .field("READY", &self.READY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DIGEST_CHECK_READY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_DIGEST_CHECK_READY {{ READY: {=bool:?} }}", self.READY()
+            )
+        }
+    }
+    ///Result of the hardware digest check.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DIGEST_RESULT(pub u32);
+    impl SEC_DIGEST_RESULT {
+        ///Bit \[0\]: Valid when DIGEST_CHECK_READY.READY is 1: 0 = digest check failed, 1 = passed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PASS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Valid when DIGEST_CHECK_READY.READY is 1: 0 = digest check failed, 1 = passed.
+        #[inline(always)]
+        pub const fn set_PASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SEC_DIGEST_RESULT {
+        #[inline(always)]
+        fn default() -> SEC_DIGEST_RESULT {
+            SEC_DIGEST_RESULT(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DIGEST_RESULT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DIGEST_RESULT").field("PASS", &self.PASS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DIGEST_RESULT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DIGEST_RESULT {{ PASS: {=bool:?} }}", self.PASS())
+        }
+    }
+    ///DMA destination address, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_DST(pub u32);
+    impl SEC_DMA_DST {
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for SEC_DMA_DST {
+        #[inline(always)]
+        fn default() -> SEC_DMA_DST {
+            SEC_DMA_DST(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_DST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_DST").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_DST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_DST {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Secure extension DMA start.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_EN(pub u32);
+    impl SEC_DMA_EN {
+        ///Bit \[0\] (write-only): 1 = start secure extension mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): 1 = start secure extension mode.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SEC_DMA_EN {
+        #[inline(always)]
+        fn default() -> SEC_DMA_EN {
+            SEC_DMA_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_EN").field("START", &self.START()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_EN {{ START: {=bool:?} }}", self.START())
+        }
+    }
+    ///Operation of the secure extension DMA.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_MODE(pub u32);
+    impl SEC_DMA_MODE {
+        ///Bit \[0\]: 1 = DMA moves double words.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DW_MODE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = DMA moves double words.
+        #[inline(always)]
+        pub const fn set_DW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = SHA operation on the hash engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHA_MODE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = SHA operation on the hash engine.
+        #[inline(always)]
+        pub const fn set_SHA_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = RSA engine in write mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_WRITE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = RSA engine in write mode.
+        #[inline(always)]
+        pub const fn set_RSA_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = RSA engine in read mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_READ(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = RSA engine in read mode.
+        #[inline(always)]
+        pub const fn set_RSA_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = compare the digest by hardware. Read the result in DIGEST_RESULT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_DIGEST_CHECK(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = compare the digest by hardware. Read the result in DIGEST_RESULT.
+        #[inline(always)]
+        pub const fn set_AUTO_DIGEST_CHECK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = AES operation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AES_MODE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = AES operation.
+        #[inline(always)]
+        pub const fn set_AES_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[8\]: 1 = AES-GCM mode: produce or check the tag.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GCM_TAG(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = AES-GCM mode: produce or check the tag.
+        #[inline(always)]
+        pub const fn set_GCM_TAG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = AES-GCM mode: process additional authenticated data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GCM_AAD(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = AES-GCM mode: process additional authenticated data.
+        #[inline(always)]
+        pub const fn set_GCM_AAD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = write the digest to the destination.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIGEST_WRITE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = write the digest to the destination.
+        #[inline(always)]
+        pub const fn set_DIGEST_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = HMAC key generation mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HMAC_KEY_GEN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = HMAC key generation mode.
+        #[inline(always)]
+        pub const fn set_HMAC_KEY_GEN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+    }
+    impl Default for SEC_DMA_MODE {
+        #[inline(always)]
+        fn default() -> SEC_DMA_MODE {
+            SEC_DMA_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_MODE")
+                .field("DW_MODE", &self.DW_MODE())
+                .field("SHA_MODE", &self.SHA_MODE())
+                .field("RSA_WRITE", &self.RSA_WRITE())
+                .field("RSA_READ", &self.RSA_READ())
+                .field("AUTO_DIGEST_CHECK", &self.AUTO_DIGEST_CHECK())
+                .field("AES_MODE", &self.AES_MODE())
+                .field("GCM_TAG", &self.GCM_TAG())
+                .field("GCM_AAD", &self.GCM_AAD())
+                .field("DIGEST_WRITE", &self.DIGEST_WRITE())
+                .field("HMAC_KEY_GEN", &self.HMAC_KEY_GEN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_DMA_MODE {{ DW_MODE: {=bool:?}, SHA_MODE: {=bool:?}, RSA_WRITE: {=bool:?}, RSA_READ: {=bool:?}, AUTO_DIGEST_CHECK: {=bool:?}, AES_MODE: {=bool:?}, GCM_TAG: {=bool:?}, GCM_AAD: {=bool:?}, DIGEST_WRITE: {=bool:?}, HMAC_KEY_GEN: {=bool:?} }}",
+                self.DW_MODE(), self.SHA_MODE(), self.RSA_WRITE(), self.RSA_READ(), self
+                .AUTO_DIGEST_CHECK(), self.AES_MODE(), self.GCM_TAG(), self.GCM_AAD(),
+                self.DIGEST_WRITE(), self.HMAC_KEY_GEN()
+            )
+        }
+    }
+    ///Size of the DMA transfer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_SIZE(pub u32);
+    impl SEC_DMA_SIZE {
+        ///Bits \[16:0\]: Transfer size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[16:0\]: Transfer size.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 0usize))
+                | (((val as u32) & 0x0001_ffff) << 0usize);
+        }
+    }
+    impl Default for SEC_DMA_SIZE {
+        #[inline(always)]
+        fn default() -> SEC_DMA_SIZE {
+            SEC_DMA_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_SIZE {{ SIZE: {=u32:?} }}", self.SIZE())
+        }
+    }
+    ///DMA source address, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_SRC(pub u32);
+    impl SEC_DMA_SRC {
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for SEC_DMA_SRC {
+        #[inline(always)]
+        fn default() -> SEC_DMA_SRC {
+            SEC_DMA_SRC(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_SRC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_SRC").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_SRC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_SRC {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///DMA source address, upper bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_SRC_HI(pub u32);
+    impl SEC_DMA_SRC_HI {
+        ///Bits \[2:0\]: Address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+    }
+    impl Default for SEC_DMA_SRC_HI {
+        #[inline(always)]
+        fn default() -> SEC_DMA_SRC_HI {
+            SEC_DMA_SRC_HI(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_SRC_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_SRC_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_SRC_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_SRC_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
+        }
+    }
+    ///Size of the additional authenticated data of AES-GCM, like the register of the hash and crypto block.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_GCM_AAD_SIZE(pub u32);
+    impl SEC_GCM_AAD_SIZE {
+        ///Bits \[16:4\]: Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[16:4\]: Size.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 4usize))
+                | (((val as u32) & 0x1fff) << 4usize);
+        }
+    }
+    impl Default for SEC_GCM_AAD_SIZE {
+        #[inline(always)]
+        fn default() -> SEC_GCM_AAD_SIZE {
+            SEC_GCM_AAD_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_GCM_AAD_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_GCM_AAD_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_GCM_AAD_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_GCM_AAD_SIZE {{ SIZE: {=u16:?} }}", self.SIZE())
+        }
+    }
+    ///Hash settings. The fields follow the hash command of the hash and crypto block.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_HASH_MODE(pub u32);
+    impl SEC_HASH_MODE {
+        ///Bit \[0\]: 1 = SHA-256 mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHA256(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = SHA-256 mode.
+        #[inline(always)]
+        pub const fn set_SHA256(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = SHA-512 mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHA512(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = SHA-512 mode.
+        #[inline(always)]
+        pub const fn set_SHA512(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Byte order.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE_SWAP(&self) -> SEC_BYTE_SWAP {
+            let val = (self.0 >> 2usize) & 0x03;
+            SEC_BYTE_SWAP::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Byte order.
+        #[inline(always)]
+        pub const fn set_BYTE_SWAP(&mut self, val: SEC_BYTE_SWAP) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[6:4\]: Hash algorithm.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALGO(&self) -> SEC_HASH_ALGO {
+            let val = (self.0 >> 4usize) & 0x07;
+            SEC_HASH_ALGO::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Hash algorithm.
+        #[inline(always)]
+        pub const fn set_ALGO(&mut self, val: SEC_HASH_ALGO) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[8:7\]: What to calculate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_MODE(&self) -> SEC_HASH_MODE_VALUE {
+            let val = (self.0 >> 7usize) & 0x03;
+            SEC_HASH_MODE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[8:7\]: What to calculate.
+        #[inline(always)]
+        pub const fn set_CMD_MODE(&mut self, val: SEC_HASH_MODE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 7usize))
+                | (((val.to_bits() as u32) & 0x03) << 7usize);
+        }
+        ///Bits \[11:10\]: Variant when the SHA-512 series is used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHA512_SEL(&self) -> SEC_SHA512_SEL {
+            let val = (self.0 >> 10usize) & 0x03;
+            SEC_SHA512_SEL::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: Variant when the SHA-512 series is used.
+        #[inline(always)]
+        pub const fn set_SHA512_SEL(&mut self, val: SEC_SHA512_SEL) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bit \[13\]: 1 = first block of an accumulative hash.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACC_FIRST(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = first block of an accumulative hash.
+        #[inline(always)]
+        pub const fn set_ACC_FIRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = last block of an accumulative hash.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACC_LAST(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = last block of an accumulative hash.
+        #[inline(always)]
+        pub const fn set_ACC_LAST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+    }
+    impl Default for SEC_HASH_MODE {
+        #[inline(always)]
+        fn default() -> SEC_HASH_MODE {
+            SEC_HASH_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_HASH_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_HASH_MODE")
+                .field("SHA256", &self.SHA256())
+                .field("SHA512", &self.SHA512())
+                .field("BYTE_SWAP", &self.BYTE_SWAP())
+                .field("ALGO", &self.ALGO())
+                .field("CMD_MODE", &self.CMD_MODE())
+                .field("SHA512_SEL", &self.SHA512_SEL())
+                .field("ACC_FIRST", &self.ACC_FIRST())
+                .field("ACC_LAST", &self.ACC_LAST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_HASH_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_HASH_MODE {{ SHA256: {=bool:?}, SHA512: {=bool:?}, BYTE_SWAP: {:?}, ALGO: {:?}, CMD_MODE: {:?}, SHA512_SEL: {:?}, ACC_FIRST: {=bool:?}, ACC_LAST: {=bool:?} }}",
+                self.SHA256(), self.SHA512(), self.BYTE_SWAP(), self.ALGO(), self
+                .CMD_MODE(), self.SHA512_SEL(), self.ACC_FIRST(), self.ACC_LAST()
+            )
+        }
+    }
+    ///Monitor control and region state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_HMAC_CTRL(pub u32);
+    impl SEC_HMAC_CTRL {
+        ///Bit \[0\]: 1 = clear the HMAC cache.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_CACHE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = clear the HMAC cache.
+        #[inline(always)]
+        pub const fn set_CLEAR_CACHE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[3:2\]: Number of regions. Their address windows are fixed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGIONS(&self) -> SEC_HMAC_REGIONS {
+            let val = (self.0 >> 2usize) & 0x03;
+            SEC_HMAC_REGIONS::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Number of regions. Their address windows are fixed.
+        #[inline(always)]
+        pub const fn set_REGIONS(&mut self, val: SEC_HMAC_REGIONS) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bit \[4\]: 1 = disable access to region 0 after an HMAC error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MONITOR_EN0(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = disable access to region 0 after an HMAC error.
+        #[inline(always)]
+        pub const fn set_MONITOR_EN0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = disable access to region 1 after an HMAC error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MONITOR_EN1(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = disable access to region 1 after an HMAC error.
+        #[inline(always)]
+        pub const fn set_MONITOR_EN1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = disable access to region 2 after an HMAC error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MONITOR_EN2(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = disable access to region 2 after an HMAC error.
+        #[inline(always)]
+        pub const fn set_MONITOR_EN2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = disable access to region 3 after an HMAC error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MONITOR_EN3(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = disable access to region 3 after an HMAC error.
+        #[inline(always)]
+        pub const fn set_MONITOR_EN3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[9:8\]: HMAC algorithm.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALGO(&self) -> SEC_HMAC_ALGO {
+            let val = (self.0 >> 8usize) & 0x03;
+            SEC_HMAC_ALGO::from_bits(val as u8)
+        }
+        ///Bits \[9:8\]: HMAC algorithm.
+        #[inline(always)]
+        pub const fn set_ALGO(&mut self, val: SEC_HMAC_ALGO) {
+            self.0 = (self.0 & !(0x03 << 8usize))
+                | (((val.to_bits() as u32) & 0x03) << 8usize);
+        }
+        ///Bit \[10\]: 1 = add the address to the HMAC calculation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_PAD(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = add the address to the HMAC calculation.
+        #[inline(always)]
+        pub const fn set_ADDR_PAD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[12\] (read-only): 1 = region 0 had an HMAC error and is locked, accesses to it are ignored.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCKED0(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): 1 = region 0 had an HMAC error and is locked, accesses to it are ignored.
+        #[inline(always)]
+        pub const fn set_LOCKED0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): 1 = region 1 had an HMAC error and is locked, accesses to it are ignored.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCKED1(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): 1 = region 1 had an HMAC error and is locked, accesses to it are ignored.
+        #[inline(always)]
+        pub const fn set_LOCKED1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): 1 = region 2 had an HMAC error and is locked, accesses to it are ignored.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCKED2(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): 1 = region 2 had an HMAC error and is locked, accesses to it are ignored.
+        #[inline(always)]
+        pub const fn set_LOCKED2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): 1 = region 3 had an HMAC error and is locked, accesses to it are ignored.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCKED3(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): 1 = region 3 had an HMAC error and is locked, accesses to it are ignored.
+        #[inline(always)]
+        pub const fn set_LOCKED3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (read-only): 1 = an HMAC check error was logged.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_LOG(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): 1 = an HMAC check error was logged.
+        #[inline(always)]
+        pub const fn set_ERR_LOG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for SEC_HMAC_CTRL {
+        #[inline(always)]
+        fn default() -> SEC_HMAC_CTRL {
+            SEC_HMAC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_HMAC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_HMAC_CTRL")
+                .field("CLEAR_CACHE", &self.CLEAR_CACHE())
+                .field("REGIONS", &self.REGIONS())
+                .field("MONITOR_EN0", &self.MONITOR_EN0())
+                .field("MONITOR_EN1", &self.MONITOR_EN1())
+                .field("MONITOR_EN2", &self.MONITOR_EN2())
+                .field("MONITOR_EN3", &self.MONITOR_EN3())
+                .field("ALGO", &self.ALGO())
+                .field("ADDR_PAD", &self.ADDR_PAD())
+                .field("LOCKED0", &self.LOCKED0())
+                .field("LOCKED1", &self.LOCKED1())
+                .field("LOCKED2", &self.LOCKED2())
+                .field("LOCKED3", &self.LOCKED3())
+                .field("ERR_LOG", &self.ERR_LOG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_HMAC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_HMAC_CTRL {{ CLEAR_CACHE: {=bool:?}, REGIONS: {:?}, MONITOR_EN0: {=bool:?}, MONITOR_EN1: {=bool:?}, MONITOR_EN2: {=bool:?}, MONITOR_EN3: {=bool:?}, ALGO: {:?}, ADDR_PAD: {=bool:?}, LOCKED0: {=bool:?}, LOCKED1: {=bool:?}, LOCKED2: {=bool:?}, LOCKED3: {=bool:?}, ERR_LOG: {=bool:?} }}",
+                self.CLEAR_CACHE(), self.REGIONS(), self.MONITOR_EN0(), self
+                .MONITOR_EN1(), self.MONITOR_EN2(), self.MONITOR_EN3(), self.ALGO(), self
+                .ADDR_PAD(), self.LOCKED0(), self.LOCKED1(), self.LOCKED2(), self
+                .LOCKED3(), self.ERR_LOG()
+            )
+        }
+    }
+    ///Interrupt enables, one per region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_HMAC_INT_EN(pub u32);
+    impl SEC_HMAC_INT_EN {
+        ///Bit \[0\]: 1 = interrupt when an HMAC check of region 0 fails.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt when an HMAC check of region 0 fails.
+        #[inline(always)]
+        pub const fn set_REGION0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt when an HMAC check of region 1 fails.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt when an HMAC check of region 1 fails.
+        #[inline(always)]
+        pub const fn set_REGION1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt when an HMAC check of region 2 fails.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt when an HMAC check of region 2 fails.
+        #[inline(always)]
+        pub const fn set_REGION2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt when an HMAC check of region 3 fails.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt when an HMAC check of region 3 fails.
+        #[inline(always)]
+        pub const fn set_REGION3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for SEC_HMAC_INT_EN {
+        #[inline(always)]
+        fn default() -> SEC_HMAC_INT_EN {
+            SEC_HMAC_INT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_HMAC_INT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_HMAC_INT_EN")
+                .field("REGION0", &self.REGION0())
+                .field("REGION1", &self.REGION1())
+                .field("REGION2", &self.REGION2())
+                .field("REGION3", &self.REGION3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_HMAC_INT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_HMAC_INT_EN {{ REGION0: {=bool:?}, REGION1: {=bool:?}, REGION2: {=bool:?}, REGION3: {=bool:?} }}",
+                self.REGION0(), self.REGION1(), self.REGION2(), self.REGION3()
+            )
+        }
+    }
+    ///Interrupt status, one per region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_HMAC_INT_STATUS(pub u32);
+    impl SEC_HMAC_INT_STATUS {
+        ///Bit \[0\] (write 1 to clear): An HMAC check of region 0 failed. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): An HMAC check of region 0 failed. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_REGION0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): An HMAC check of region 1 failed. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): An HMAC check of region 1 failed. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_REGION1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): An HMAC check of region 2 failed. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): An HMAC check of region 2 failed. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_REGION2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): An HMAC check of region 3 failed. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): An HMAC check of region 3 failed. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_REGION3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for SEC_HMAC_INT_STATUS {
+        #[inline(always)]
+        fn default() -> SEC_HMAC_INT_STATUS {
+            SEC_HMAC_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_HMAC_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_HMAC_INT_STATUS")
+                .field("REGION0", &self.REGION0())
+                .field("REGION1", &self.REGION1())
+                .field("REGION2", &self.REGION2())
+                .field("REGION3", &self.REGION3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_HMAC_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_HMAC_INT_STATUS {{ REGION0: {=bool:?}, REGION1: {=bool:?}, REGION2: {=bool:?}, REGION3: {=bool:?} }}",
+                self.REGION0(), self.REGION1(), self.REGION2(), self.REGION3()
+            )
+        }
+    }
+    ///Write protection of this group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_HMAC_KEY_PROT(pub u32);
+    impl SEC_HMAC_KEY_PROT {
+        ///Bit \[0\]: 1 = all registers of this group except INT_EN and INT_STATUS can no longer be written. Once set it stays set until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = all registers of this group except INT_EN and INT_STATUS can no longer be written. Once set it stays set until reset.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SEC_HMAC_KEY_PROT {
+        #[inline(always)]
+        fn default() -> SEC_HMAC_KEY_PROT {
+            SEC_HMAC_KEY_PROT(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_HMAC_KEY_PROT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_HMAC_KEY_PROT").field("LOCK", &self.LOCK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_HMAC_KEY_PROT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_HMAC_KEY_PROT {{ LOCK: {=bool:?} }}", self.LOCK())
+        }
+    }
+    ///Region mapping.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_HMAC_MAP(pub u32);
+    impl SEC_HMAC_MAP {
+        ///Bits \[17:0\]: DRAM start of the region in units of 64 KiB (address bits 33:16).
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\]: DRAM start of the region in units of 64 KiB (address bits 33:16).
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+        ///Bits \[30:18\]: Region size in units of 64 KiB, minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 18usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[30:18\]: Region size in units of 64 KiB, minus 1.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 18usize))
+                | (((val as u32) & 0x1fff) << 18usize);
+        }
+    }
+    impl Default for SEC_HMAC_MAP {
+        #[inline(always)]
+        fn default() -> SEC_HMAC_MAP {
+            SEC_HMAC_MAP(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_HMAC_MAP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_HMAC_MAP")
+                .field("BASE", &self.BASE())
+                .field("SIZE", &self.SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_HMAC_MAP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SEC_HMAC_MAP {{ BASE: {=u32:?}, SIZE: {=u16:?} }}", self.BASE(), self
+                .SIZE()
+            )
+        }
+    }
+    ///Allowed masters of a region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_HMAC_MASTER(pub u32);
+    impl SEC_HMAC_MASTER {
+        ///Bits \[5:0\]: First allowed master ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: First allowed master ID.
+        #[inline(always)]
+        pub const fn set_ID0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[11:6\]: Second allowed master ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID1(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[11:6\]: Second allowed master ID.
+        #[inline(always)]
+        pub const fn set_ID1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 6usize)) | (((val as u32) & 0x3f) << 6usize);
+        }
+        ///Bits \[17:12\]: Third allowed master ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID2(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[17:12\]: Third allowed master ID.
+        #[inline(always)]
+        pub const fn set_ID2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 12usize)) | (((val as u32) & 0x3f) << 12usize);
+        }
+        ///Bits \[23:18\]: Fourth allowed master ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID3(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[23:18\]: Fourth allowed master ID.
+        #[inline(always)]
+        pub const fn set_ID3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 18usize)) | (((val as u32) & 0x3f) << 18usize);
+        }
+        ///Bit \[24\]: 1 = master ID 0 may only access securely.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SECURE_ID0(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = master ID 0 may only access securely.
+        #[inline(always)]
+        pub const fn set_SECURE_ID0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = master ID 1 may only access securely.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SECURE_ID1(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = master ID 1 may only access securely.
+        #[inline(always)]
+        pub const fn set_SECURE_ID1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = master ID 2 may only access securely.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SECURE_ID2(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = master ID 2 may only access securely.
+        #[inline(always)]
+        pub const fn set_SECURE_ID2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 1 = master ID 3 may only access securely.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SECURE_ID3(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 1 = master ID 3 may only access securely.
+        #[inline(always)]
+        pub const fn set_SECURE_ID3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+    }
+    impl Default for SEC_HMAC_MASTER {
+        #[inline(always)]
+        fn default() -> SEC_HMAC_MASTER {
+            SEC_HMAC_MASTER(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_HMAC_MASTER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_HMAC_MASTER")
+                .field("ID0", &self.ID0())
+                .field("ID1", &self.ID1())
+                .field("ID2", &self.ID2())
+                .field("ID3", &self.ID3())
+                .field("SECURE_ID0", &self.SECURE_ID0())
+                .field("SECURE_ID1", &self.SECURE_ID1())
+                .field("SECURE_ID2", &self.SECURE_ID2())
+                .field("SECURE_ID3", &self.SECURE_ID3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_HMAC_MASTER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_HMAC_MASTER {{ ID0: {=u8:?}, ID1: {=u8:?}, ID2: {=u8:?}, ID3: {=u8:?}, SECURE_ID0: {=bool:?}, SECURE_ID1: {=bool:?}, SECURE_ID2: {=bool:?}, SECURE_ID3: {=bool:?} }}",
+                self.ID0(), self.ID1(), self.ID2(), self.ID3(), self.SECURE_ID0(), self
+                .SECURE_ID1(), self.SECURE_ID2(), self.SECURE_ID3()
+            )
+        }
+    }
+    ///Secure extension status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_STATUS(pub u32);
+    impl SEC_STATUS {
+        ///Bit \[0\] (read-only): 0 = DMA busy, 1 = idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 0 = DMA busy, 1 = idle.
+        #[inline(always)]
+        pub const fn set_DMA_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 0 = hash or HMAC digest not ready, 1 = ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIGEST_READY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 0 = hash or HMAC digest not ready, 1 = ready.
+        #[inline(always)]
+        pub const fn set_DIGEST_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): 0 = crypto engine busy, 1 = idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRYPTO_IDLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): 0 = crypto engine busy, 1 = idle.
+        #[inline(always)]
+        pub const fn set_CRYPTO_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for SEC_STATUS {
+        #[inline(always)]
+        fn default() -> SEC_STATUS {
+            SEC_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_STATUS")
+                .field("DMA_IDLE", &self.DMA_IDLE())
+                .field("DIGEST_READY", &self.DIGEST_READY())
+                .field("CRYPTO_IDLE", &self.CRYPTO_IDLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_STATUS {{ DMA_IDLE: {=bool:?}, DIGEST_READY: {=bool:?}, CRYPTO_IDLE: {=bool:?} }}",
+                self.DMA_IDLE(), self.DIGEST_READY(), self.CRYPTO_IDLE()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_VALUE32(pub u32);
+    impl SEC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SEC_VALUE32 {
+        #[inline(always)]
+        fn default() -> SEC_VALUE32 {
+            SEC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Vault key selection and its locks.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_VAULT_KEY_CTRL(pub u32);
+    impl SEC_VAULT_KEY_CTRL {
+        ///Bits \[1:0\]: Vault key (0 to 3) that the AES engine of the hash and crypto block uses.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY_SEL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Vault key (0 to 3) that the AES engine of the hash and crypto block uses.
+        #[inline(always)]
+        pub const fn set_KEY_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[2\]: 1 = the vault key registers can no longer be written. Once set it stays set until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_LOCK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = the vault key registers can no longer be written. Once set it stays set until reset.
+        #[inline(always)]
+        pub const fn set_WR_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = KEY_SEL can no longer be written. Once set it stays set until reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_LOCK(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = KEY_SEL can no longer be written. Once set it stays set until reset.
+        #[inline(always)]
+        pub const fn set_SEL_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for SEC_VAULT_KEY_CTRL {
+        #[inline(always)]
+        fn default() -> SEC_VAULT_KEY_CTRL {
+            SEC_VAULT_KEY_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_VAULT_KEY_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_VAULT_KEY_CTRL")
+                .field("KEY_SEL", &self.KEY_SEL())
+                .field("WR_LOCK", &self.WR_LOCK())
+                .field("SEL_LOCK", &self.SEL_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_VAULT_KEY_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEC_VAULT_KEY_CTRL {{ KEY_SEL: {=u8:?}, WR_LOCK: {=bool:?}, SEL_LOCK: {=bool:?} }}",
+                self.KEY_SEL(), self.WR_LOCK(), self.SEL_LOCK()
+            )
+        }
+    }
+    ///Byte order.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SEC_BYTE_SWAP {
+        _RESERVED_0 = 0x0,
+        ///MD5, little-endian.
+        MD5_LE = 0x01,
+        ///SHA-1 and SHA-2, big-endian.
+        SHA_BE = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl SEC_BYTE_SWAP {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SEC_BYTE_SWAP {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SEC_BYTE_SWAP {
+        #[inline(always)]
+        fn from(val: u8) -> SEC_BYTE_SWAP {
+            SEC_BYTE_SWAP::from_bits(val)
+        }
+    }
+    impl From<SEC_BYTE_SWAP> for u8 {
+        #[inline(always)]
+        fn from(val: SEC_BYTE_SWAP) -> u8 {
+            SEC_BYTE_SWAP::to_bits(val)
+        }
+    }
+    ///Hash algorithm.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SEC_HASH_ALGO {
+        ///MD5.
+        MD5 = 0x0,
+        _RESERVED_1 = 0x01,
+        ///SHA-1.
+        SHA1 = 0x02,
+        _RESERVED_3 = 0x03,
+        ///SHA-224.
+        SHA224 = 0x04,
+        ///SHA-256.
+        SHA256 = 0x05,
+        ///SHA-384, SHA-512 and variants, chosen by SHA512_SEL.
+        SHA512_SERIES = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl SEC_HASH_ALGO {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SEC_HASH_ALGO {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SEC_HASH_ALGO {
+        #[inline(always)]
+        fn from(val: u8) -> SEC_HASH_ALGO {
+            SEC_HASH_ALGO::from_bits(val)
+        }
+    }
+    impl From<SEC_HASH_ALGO> for u8 {
+        #[inline(always)]
+        fn from(val: SEC_HASH_ALGO) -> u8 {
+            SEC_HASH_ALGO::to_bits(val)
+        }
+    }
+    ///Hash command kind.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SEC_HASH_MODE_VALUE {
+        ///Plain digest.
+        DIGEST = 0x0,
+        ///Digest with HMAC.
+        HMAC = 0x01,
+        ///Digest in several steps.
+        ACCUMULATIVE = 0x02,
+        ///Calculate the HMAC key.
+        HMAC_KEY = 0x03,
+    }
+    impl SEC_HASH_MODE_VALUE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SEC_HASH_MODE_VALUE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SEC_HASH_MODE_VALUE {
+        #[inline(always)]
+        fn from(val: u8) -> SEC_HASH_MODE_VALUE {
+            SEC_HASH_MODE_VALUE::from_bits(val)
+        }
+    }
+    impl From<SEC_HASH_MODE_VALUE> for u8 {
+        #[inline(always)]
+        fn from(val: SEC_HASH_MODE_VALUE) -> u8 {
+            SEC_HASH_MODE_VALUE::to_bits(val)
+        }
+    }
+    ///HMAC algorithm.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SEC_HMAC_ALGO {
+        ///HMAC with SHA-256.
+        SHA256 = 0x0,
+        _RESERVED_1 = 0x01,
+        _RESERVED_2 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl SEC_HMAC_ALGO {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SEC_HMAC_ALGO {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SEC_HMAC_ALGO {
+        #[inline(always)]
+        fn from(val: u8) -> SEC_HMAC_ALGO {
+            SEC_HMAC_ALGO::from_bits(val)
+        }
+    }
+    impl From<SEC_HMAC_ALGO> for u8 {
+        #[inline(always)]
+        fn from(val: SEC_HMAC_ALGO) -> u8 {
+            SEC_HMAC_ALGO::to_bits(val)
+        }
+    }
+    ///Number of monitored regions.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SEC_HMAC_REGIONS {
+        ///No region.
+        NONE = 0x0,
+        ///One region at 0xC0000000, up to 512 MiB.
+        ONE = 0x01,
+        ///Two regions at 0xC0000000 and 0xD0000000, up to 256 MiB each.
+        TWO = 0x02,
+        ///Four regions at 0xC0000000, 0xC8000000, 0xD0000000 and 0xD8000000, up to 128 MiB each.
+        FOUR = 0x03,
+    }
+    impl SEC_HMAC_REGIONS {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SEC_HMAC_REGIONS {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SEC_HMAC_REGIONS {
+        #[inline(always)]
+        fn from(val: u8) -> SEC_HMAC_REGIONS {
+            SEC_HMAC_REGIONS::from_bits(val)
+        }
+    }
+    impl From<SEC_HMAC_REGIONS> for u8 {
+        #[inline(always)]
+        fn from(val: SEC_HMAC_REGIONS) -> u8 {
+            SEC_HMAC_REGIONS::to_bits(val)
+        }
+    }
+    ///SHA-512 series member.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SEC_SHA512_SEL {
+        ///SHA-512.
+        SHA512 = 0x0,
+        ///SHA-384.
+        SHA384 = 0x01,
+        ///SHA-512/256.
+        SHA512_256 = 0x02,
+        ///SHA-512/224.
+        SHA512_224 = 0x03,
+    }
+    impl SEC_SHA512_SEL {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SEC_SHA512_SEL {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SEC_SHA512_SEL {
+        #[inline(always)]
+        fn from(val: u8) -> SEC_SHA512_SEL {
+            SEC_SHA512_SEL::from_bits(val)
+        }
+    }
+    impl From<SEC_SHA512_SEL> for u8 {
+        #[inline(always)]
+        fn from(val: SEC_SHA512_SEL) -> u8 {
+            SEC_SHA512_SEL::to_bits(val)
         }
     }
 }
