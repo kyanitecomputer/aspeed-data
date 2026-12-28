@@ -45,4 +45,6 @@ const (
 	MAC3Base = 0x1e670000
 	// Ethernet MAC 4
 	MAC4Base = 0x1e690000
+	// AHB bus controller
+	AHBCBase = 0x1e600000
 )
