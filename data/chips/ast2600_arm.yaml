@@ -34,4 +34,19 @@ peripherals:
     address: 0x1E784000
     description: "UART5 (BMC debug UART, 16550, 4-byte stride)"
 
+  - name:    FMC
+    block:   fmc_ast2600_v1::FMC
+    address: 0x1E620000
+    description: "Firmware memory controller (boot SPI flash)"
+
+  - name:    SPI1
+    block:   fmc_ast2600_v1::SPI
+    address: 0x1E630000
+    description: "SPI controller 1 (flash of the host)"
+
+  - name:    SPI2
+    block:   fmc_ast2600_v1::SPI
+    address: 0x1E631000
+    description: "SPI controller 2"
+
 interrupts: []
