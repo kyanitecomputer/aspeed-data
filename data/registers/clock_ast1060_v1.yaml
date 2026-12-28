@@ -18,14 +18,12 @@
 #   Write 1 to SCU084 to CLEAR (un-stop = enable the clock).
 #   Same for SCU090/SCU094.
 #
-# Clock enable sequence (from datasheet):
+# Clock enable sequence:
 #   1. Assert reset (SCU050 bit = 1)
 #   2. Delay 100 µs
 #   3. Un-stop clock (write 1 to SCU084/SCU094)
 #   4. Delay 10 ms
 #   5. Deassert reset (write 1 to SCU054)
-#
-# Sources:
 
 block/SCU:
   description: >
@@ -88,7 +86,7 @@ block/SCU:
       byte_offset: 0x054
       fieldset: SCU_RESET2
 
-    # ── Clock stop control (functional bits only documented here) ─────────────
+    # ── Clock stop control (functional bits only) ─────────────
     - name: CLKSTOP1_SET
       description: >
         Clock stop control set 1 (SCU080). RW1S: write 1 to STOP a clock.
@@ -474,7 +472,7 @@ fieldset/SCU_CACHE_INVAL:
   description: CM4F cache invalidation control (SCUA54).
   fields:
     - name: INVAL
-      description: Write to trigger cache invalidation (exact encoding per datasheet).
+      description: Write to trigger cache invalidation.
       bit_offset: 0
       bit_size: 32
 

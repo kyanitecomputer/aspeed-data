@@ -19,12 +19,8 @@
 #  10. Run BIST to verify DRAM
 #  11. Lock (PROTECT = 0xDEADDEAD)
 #
-# Note: DWC DDR PHY PUB register programming is intentionally excluded —
-# the datasheet states "detailed PHY configuration falls outside the scope
-# of this document; refer to the software SDK" (§26.4.1).  PHY training
-# is performed by loading prebuilt firmware (IMEM/DMEM) from the ASTH
-# prebuilt table and triggering it via MAIN_CTRL.INIT_TRIGGER.
-#
+# The registers of the DWC DDR PHY are not part of this block. The PHY trains
+# with its own firmware (IMEM/DMEM), started by MAIN_CTRL.INIT_TRIGGER.
 
 block/SDRAMMC:
   description: >

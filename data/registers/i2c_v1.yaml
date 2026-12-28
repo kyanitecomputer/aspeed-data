@@ -24,7 +24,7 @@
 #   I2CS38  0x38  Slave DMA TX buffer base address
 #   I2CS3C  0x3C  Slave DMA RX buffer base address
 #   I2CS40  0x40  Slave device address (up to 3 addresses)
-#   I2CM48  0x48  Master DMA actual length status (offset 0x44 not documented)
+#   I2CM48  0x48  Master DMA actual length status (offset 0x44 is reserved)
 #   I2CS4C  0x4C  Slave DMA actual length status
 #   I2CC50  0x50  Current DMA address (read-only status)
 #   I2CC54  0x54  Current DMA remaining length (read-only status)
@@ -34,8 +34,6 @@
 #   Pool mode: use per-channel I2CBUFF SRAM (32 bytes max); see i2cbuff_v1.yaml.
 #   DMA mode: use SDRAM buffers via I2CM30/34 or I2CS38/3C (up to 4096 bytes).
 #   Pool and DMA are mutually exclusive per channel.
-#
-# Sources:
 
 block/I2C:
   description: >
@@ -175,7 +173,7 @@ block/I2C:
       byte_offset: 0x40
       fieldset: I2C_SLAVE_ADDR
 
-    # 0x44: not documented (reserved gap between I2CS40 and I2CM48)
+    # 0x44: reserved
 
     - name: MASTER_DMA_STATUS
       description: >

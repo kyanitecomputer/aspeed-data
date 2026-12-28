@@ -20,7 +20,6 @@
 #   SEGn_CACHE_EN enables caching for the window mapped by SEGn_BASE.
 #   A cached window that a DMA engine writes needs its lines dropped by
 #   writing addresses to 0x1E60_8000 (instruction) or 0x1E60_8004 (data).
-#
 
 block/COPROC:
   description: >

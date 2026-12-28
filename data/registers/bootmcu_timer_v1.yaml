@@ -5,7 +5,6 @@
 # interrupt when COUNT reaches MATCH. Writing MATCH_L/H clears CTRL.INTR_STS.
 #
 # Interrupt: IRQ 7 from riscv,cpu-intc (machine timer interrupt, MTIP).
-#
 
 block/TIMER:
   description: >

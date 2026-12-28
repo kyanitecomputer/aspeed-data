@@ -13,8 +13,6 @@
 #   0x06C  WDT2_RESTART        — write 0x4755 to restart WDT2
 #   0x0C8  WRITE_ADDR_FILTER7  — 7th write address filter range (FMC only)
 #   0x0CC  WRITE_ADDR_FILTER8  — 8th write address filter range (FMC only)
-#
-# Sources:
 
 block/FMC:
   description: >
@@ -772,7 +770,7 @@ fieldset/SPI_CE_N_CTRL:
       bit_offset: 6
       bit_size: 2
     - name: CLK_FREQ_SEL
-      description: SPI clock frequency within base clock period (see datasheet Table 13.5).
+      description: "Clock period: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2 HCLK, 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1 HCLK. CLK_BASE adds to it."
       bit_offset: 8
       bit_size: 4
     - name: DISABLE_CMD_MERGE

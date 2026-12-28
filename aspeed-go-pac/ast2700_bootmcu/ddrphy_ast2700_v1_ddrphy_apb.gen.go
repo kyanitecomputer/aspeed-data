@@ -4,7 +4,7 @@ package pac
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// DdrphyAst2700V1DDRPHYAPB DWC DDR PHY APB register aperture. PHY register addresses are 16-bit word addresses; the BootMCU byte offset is APB address * 2. The public datasheet leaves PUB/training details to the SDK, while the internal bring-up notes identify the INITENG, UCT mailbox, and DRTUB control sub-windows below.
+// DdrphyAst2700V1DDRPHYAPB DWC DDR PHY APB register aperture. PHY register addresses are 16-bit word addresses; the BootMCU byte offset is APB address * 2. It contains the INITENG, UCT mailbox and DRTUB control windows below.
 type DdrphyAst2700V1DDRPHYAPB struct {
     Base uintptr
 }

@@ -14,8 +14,6 @@
 #   Offset 0x08 is write→FCR, read→IIR.
 #   The PAC register is named FCR_IIR.  Reads return IIR bits; writes
 #   configure the FIFO.  HAL code interprets the returned value as IIR.
-#
-#   ast2600.md v1.6  Chapter 8 – UART (16550-compatible)
 
 block/UART:
   description: >

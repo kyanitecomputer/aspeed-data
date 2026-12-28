@@ -4,7 +4,7 @@
 # hub with up to 7 downstream virtual ports, each an independent gadget, plus a
 # shared pool of up to 21 generic endpoints. 64-bit bus-master DMA.
 #
-# Controller instances (base addresses, from aspeed-g7.dtsi):
+# Controller instances:
 #   Die0 / SoC0 (GIC SPI IRQs, SCU0 @ 0x12c0_2000):
 #     vhuba0  0x1206_0000  IRQ 33  clk PORTAUSB2CLK  rst PORTA_VHUB_EHCI  (DC-SCM)
 #     vhuba1  0x1201_1000  IRQ 32  clk PORTAUSB2CLK  rst PORTA_VHUB
@@ -25,10 +25,6 @@
 # Downstream DMA uses 2-word little-endian descriptors (generic EPs, IN only in
 # the reference driver): w0 = buffer DMA address; w1 = length[11:0] +
 # SPID_DATA[15:14] + IN_INTERRUPT[31].
-#
-# Sources: linux/drivers/usb/gadget/udc/aspeed-vhub/vhub.h,
-#          u-boot/drivers/misc/ast_usb.c,
-#          zephyr/drivers/usb/udc/udc_aspeed.c (identical IP register model).
 
 # ── Global / root-hub register block ──────────────────────────────────────────
 
@@ -134,7 +130,7 @@ block/VHUB:
     - name: PHY_CTRL
       description: >
         USB PHY control/status #1 (base + 0x800). Carries the CPU/IO-die SRAM
-        access-enable bits used during bring-up and the FIFO force-retry quirk
+        access-enable bits used during start-up and the FIFO force-retry quirk
         for AST2700 SoC0 vHub0/vHubB0.
       byte_offset: 0x800
       fieldset: VHUB_PHY
@@ -430,7 +426,7 @@ fieldset/VHUB_EP1_CTRL:
 
 fieldset/VHUB_PHY:
   description: >
-    USB PHY control/status #1 (base + 0x800). During bring-up the driver sets
+    USB PHY control/status #1 (base + 0x800). At start-up the driver sets
     the die-specific SRAM access-enable bits and, on the affected parts, the
     FIFO force-retry quirk.
   fields:

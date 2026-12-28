@@ -7,8 +7,6 @@
 #
 # Cascade mode: engines can be chained — crypto-first-hash-second or vice versa.
 # Command Queue: DMA-driven command queue (DRAM-based, up to 32 entries).
-#
-# Sources:
 
 block/HACE:
   description: >

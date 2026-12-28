@@ -9,8 +9,6 @@
 #   0x14 + (N-1)*0x10 : I3CNReg1  — Slave identity (static addr, inst_id, mode)
 #   0x18 + (N-1)*0x10 : I3CNDbg1  — Debug signals (read-only)
 #   0x1C + (N-1)*0x10 : I3CNDbg2  — Debug: IO levels and FSM state
-#
-# Sources:
 
 block/I3CGLOBAL:
   description: >

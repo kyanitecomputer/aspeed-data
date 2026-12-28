@@ -21,9 +21,6 @@
 #   bits [31:28] = timer 8: same pattern
 #
 # TMC34 bit layout: bit N-1 = timer N interrupt event (N = 1..8)
-#
-# Sources:
-#   ast2600.md v1.6  Chapter 43 – Timer/Counter (TMC00–TMC8C, TMC30–TMC3C)
 
 block/TIMER:
   description: >

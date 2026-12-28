@@ -14,8 +14,6 @@
 #
 # Each half supports 4 message IDs (0–3).  A message ID carries a 32-byte
 # payload in its DATA registers and is triggered/acknowledged via TRIG/STATUS.
-#
-#
 
 block/CHAN:
   description: >

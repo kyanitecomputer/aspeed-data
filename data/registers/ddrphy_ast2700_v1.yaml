@@ -3,9 +3,8 @@
 block/DDRPHY_APB:
   description: >
     DWC DDR PHY APB register aperture. PHY register addresses are 16-bit word
-    addresses; the BootMCU byte offset is APB address * 2. The public datasheet
-    leaves PUB/training details to the SDK, while the internal bring-up notes
-    identify the INITENG, UCT mailbox, and DRTUB control sub-windows below.
+    addresses; the BootMCU byte offset is APB address * 2. It
+    contains the INITENG, UCT mailbox and DRTUB control windows below.
   items:
     - name: WORD
       description: 16-bit PHY APB word array covering PUB, INITENG, UCT, and DRTUB windows.

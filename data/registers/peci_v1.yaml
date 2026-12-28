@@ -9,10 +9,6 @@
 #   Host sends: address + write_length + command + FCS
 #   Device responds: read_data + FCS
 #   Maximum payload: 32 bytes each direction.
-#
-# Sources:
-#   drivers/peci/controller/peci-aspeed.c  (Linux 6.12.3)
-#   ast2600_ssp.md  / ast2600.md  Chapter — PECI Controller
 
 block/PECI:
   description: >

@@ -1,9 +1,6 @@
 # Faraday FTGMAC100 Gigabit Ethernet MAC registers.
 #
-# Sources:
-#   - linux/drivers/net/ethernet/faraday/ftgmac100.h
-#   - u-boot/drivers/net/ftgmac100.h
-# AST2700 adds 64-bit ring base address registers at 0x178..0x18c.
+# The AST2700 adds 64-bit ring base address registers at 0x178..0x18c.
 
 block/FTGMAC100:
   description: Faraday FTGMAC100 Gigabit Ethernet MAC register block.

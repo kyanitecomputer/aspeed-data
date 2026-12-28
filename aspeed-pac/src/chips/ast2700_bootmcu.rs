@@ -266,7 +266,7 @@ pub const SPI_XIP: xip_ast2700_v1::XIP = unsafe {
     xip_ast2700_v1::XIP::from_ptr(0x2000_0000usize as _)
 };
 pub mod ahbc_ast2700_v1 {
-    ///AST2700 CPU-die and IO-die AHB matrix debug/control registers. Most fields are reserved in the public datasheet; timeout controls are named because BootMCU disables them while calibrating SLI links.
+    ///AST2700 CPU-die and IO-die AHB matrix debug/control registers. Most fields are reserved. The BootMCU disables the timeouts while it calibrates the SLI links.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct AHBC {
         ptr: *mut u8,
@@ -1608,7 +1608,7 @@ pub mod common {
     }
 }
 pub mod ddrphy_ast2700_v1 {
-    ///DWC DDR PHY APB register aperture. PHY register addresses are 16-bit word addresses; the BootMCU byte offset is APB address * 2. The public datasheet leaves PUB/training details to the SDK, while the internal bring-up notes identify the INITENG, UCT mailbox, and DRTUB control sub-windows below.
+    ///DWC DDR PHY APB register aperture. PHY register addresses are 16-bit word addresses; the BootMCU byte offset is APB address * 2. It contains the INITENG, UCT mailbox and DRTUB control windows below.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct DDRPHY_APB {
         ptr: *mut u8,
@@ -21837,7 +21837,7 @@ pub mod usb_vhub_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
             }
         }
-        ///USB PHY control/status #1 (base + 0x800). Carries the CPU/IO-die SRAM access-enable bits used during bring-up and the FIFO force-retry quirk for AST2700 SoC0 vHub0/vHubB0.
+        ///USB PHY control/status #1 (base + 0x800). Carries the CPU/IO-die SRAM access-enable bits used during start-up and the FIFO force-retry quirk for AST2700 SoC0 vHub0/vHubB0.
         #[inline(always)]
         pub const fn PHY_CTRL(self) -> crate::common::Reg<VHUB_PHY, crate::common::RW> {
             unsafe {
@@ -23247,7 +23247,7 @@ pub mod usb_vhub_ast2700_v1 {
             )
         }
     }
-    ///USB PHY control/status #1 (base + 0x800). During bring-up the driver sets the die-specific SRAM access-enable bits and, on the affected parts, the FIFO force-retry quirk.
+    ///USB PHY control/status #1 (base + 0x800). At start-up the driver sets the die-specific SRAM access-enable bits and, on the affected parts, the FIFO force-retry quirk.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct VHUB_PHY(pub u32);

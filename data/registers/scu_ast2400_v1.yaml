@@ -1,7 +1,7 @@
 # AST2400 System Control Unit (SCU) registers.
 #
 # Base address: 0x1E6E_2000 (ARM main-core view).
-# This file models the SCU registers needed for early ARM bring-up:
+# This file has the SCU registers that early start-up needs:
 # protection key, H-PLL, the VGA/firmware handshake (DRAM init status),
 # hardware strap and silicon revision.  The coprocessor control registers
 # (SCU100-SCU118) are a separate block (coproc_v2).
@@ -194,7 +194,7 @@ fieldset/SCU_VGA_HANDSHAKE0:
     - name: FW_HANDSHAKE
       description: >
         SCU40[31:24]: Firmware / SLT handshake.
-        0x5A = embedded Linux booted properly.
+        0x5A = the operating system has started.
       bit_offset: 24
       bit_size: 8
 

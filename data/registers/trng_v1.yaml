@@ -12,9 +12,6 @@
 #   2. Clear RNG_DISABLE (bit 0) and set RNG_MODE (bits[5:1] = 0x18).
 #   3. Write CTRL back.
 #   4. Poll CTRL.RNG_READY until 1, then read DATA.
-#
-#   zephyr/drivers/entropy/entropy_aspeed_trng.c
-#   zephyr/dts/arm/aspeed/ast10x0.dtsi  (node: rng@7e6e2530)
 
 block/TRNG:
   description: >

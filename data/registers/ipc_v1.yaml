@@ -12,8 +12,6 @@
 #   - Channels triggered by CA7 (pending for CM3 to acknowledge).
 #   - Channels triggered by CM3 still waiting for CA7 to acknowledge.
 # Polling STATUS after TRIG write allows the CM3 to wait for CA7 completion.
-#
-#   ast2600_ssp.md v0.1f  Section 3.9 – IPC registers
 
 block/IPC:
   description: >

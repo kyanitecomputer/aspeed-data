@@ -15,8 +15,6 @@
 #
 # The vault keys (SEC900-93C) are write-only staging registers for HACE.
 # Select which vault key HACE uses via SEC80C[0].
-#
-# Sources:
 
 block/SECURE:
   description: >

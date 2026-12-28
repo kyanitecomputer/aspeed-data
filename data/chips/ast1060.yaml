@@ -10,7 +10,6 @@
 #   0x9000_0000 – 0x9FFF_FFFF : SPI1 flash memory-mapped window
 #   0xB000_0000 – 0xBFFF_FFFF : SPI2 flash memory-mapped window
 #   0x7E6x_xxxx / 0x7E7x_xxxx : Peripheral registers
-#
 
 name:               AST1060
 family:             ast10xx

@@ -2414,14 +2414,14 @@ pub mod scu_ast2400_v1 {
         pub const fn set_CUSTOMER_DEF(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
         }
-        ///SCU40\[31:24\]: Firmware / SLT handshake. 0x5A = embedded Linux booted properly.
+        ///SCU40\[31:24\]: Firmware / SLT handshake. 0x5A = the operating system has started.
         #[must_use]
         #[inline(always)]
         pub const fn FW_HANDSHAKE(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0xff;
             val as u8
         }
-        ///SCU40\[31:24\]: Firmware / SLT handshake. 0x5A = embedded Linux booted properly.
+        ///SCU40\[31:24\]: Firmware / SLT handshake. 0x5A = the operating system has started.
         #[inline(always)]
         pub const fn set_FW_HANDSHAKE(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);

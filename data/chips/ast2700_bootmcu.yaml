@@ -19,7 +19,6 @@
 #   which is handled by riscv-rt's _machine_timer hook, NOT through the
 #   external interrupt dispatch table.
 #   UART12 and IPC1 use polling; no external IRQs assigned.
-#
 
 name:   AST2700_BOOTMCU
 family: ast27xx
@@ -327,8 +326,8 @@ peripherals:
     description: "IO-die VGA link retimer"
 
   # ── USB virtual-hub (vHub) gadget controllers ────────────────────────────────
-  # The BootMCU/u-boot bootusb DFU recovery path drives a vHub directly; the
-  # DC-SCM board enables vHubA0/vHubB0/vHubC as gadget ports (see
+  # A USB (DFU) recovery boot drives a vHub directly; the DC-SCM
+  # board enables vHubA0/vHubB0/vHubC as gadget ports (see
   # usb_vhub_ast2700_v1.yaml for the register model and per-port clock/reset).
   - name:    VHUBA0
     block:   usb_vhub_ast2700_v1::VHUB

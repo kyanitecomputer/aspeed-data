@@ -11,7 +11,6 @@
 #   0x0C: reserved
 #   0x20: reserved
 #   0x30, 0x34: reserved
-#
 
 block/CVIC:
   description: >

@@ -2,10 +2,6 @@
 #
 # The CLOCK peripheral base is the SCU base: 0x7E6E_2000 (CM3 view).
 # Offsets are SCU register offsets.
-#
-#   ast2600.md    v1.6   SCU080/084/090/094 – Clock Stop Control
-#   ast2600.md    v1.6   SCU200/210         – HPLL / APLL parameters
-#   ast2600.md    v1.6   SCU300/310/314     – Clock selection
 
 block/CLOCK:
   description: >
@@ -80,8 +76,7 @@ fieldset/CLK_STOP0:
   description: >
     Clock Stop Control, Group 0 (SCU080 / SCU084).
     Each bit controls one clock gate.  Writing the SET register stops the
-    clock; writing the CLR register starts it.  Bit positions match
-    ASPEED_CLK_GRP_0_OFFSET values from ast26xx_clock.h.
+    clock; writing the CLR register starts it.
   fields:
     - name: MCLK
       description: Memory controller clock (MCLK).

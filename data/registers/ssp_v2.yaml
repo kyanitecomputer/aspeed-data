@@ -39,9 +39,6 @@
 #    SCU14C: System SRAM virtual size
 #    SCU150: DRAM virtual start
 #    SCU154: DRAM virtual size
-#
-#   ast2700_ssp.pdf v0.1h  (SSP registers)
-#   ast2700_tsp.pdf v0.1f  (TSP registers — same layout, different base)
 
 # ── Register block ────────────────────────────────────────────────────────────
 

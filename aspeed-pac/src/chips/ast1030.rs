@@ -2969,14 +2969,14 @@ pub mod fmc_v1 {
         pub const fn set_DUMMY_CYCLES_LO(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
         }
-        ///SPI clock frequency within base clock period (see datasheet Table 13.5).
+        ///Clock period: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2 HCLK, 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1 HCLK. CLK_BASE adds to it.
         #[must_use]
         #[inline(always)]
         pub const fn CLK_FREQ_SEL(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x0f;
             val as u8
         }
-        ///SPI clock frequency within base clock period (see datasheet Table 13.5).
+        ///Clock period: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2 HCLK, 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1 HCLK. CLK_BASE adds to it.
         #[inline(always)]
         pub const fn set_CLK_FREQ_SEL(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
@@ -9247,14 +9247,14 @@ pub mod i3c_v1 {
         pub const fn set_CMD_ATTR(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
         }
-        ///Remaining 29 bits — layout varies by CMD_ATTR. See datasheet Table 29.2.
+        ///Remaining 29 bits — layout varies by CMD_ATTR.
         #[must_use]
         #[inline(always)]
         pub const fn DATA(&self) -> u32 {
             let val = (self.0 >> 3usize) & 0x1fff_ffff;
             val as u32
         }
-        ///Remaining 29 bits — layout varies by CMD_ATTR. See datasheet Table 29.2.
+        ///Remaining 29 bits — layout varies by CMD_ATTR.
         #[inline(always)]
         pub const fn set_DATA(&mut self, val: u32) {
             self.0 = (self.0 & !(0x1fff_ffff << 3usize))
@@ -11008,14 +11008,14 @@ pub mod i3c_v1 {
         pub const fn set_CM_TFR_STATUS(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
         }
-        ///Current master transfer FSM state (see datasheet for full encoding).
+        ///Current master transfer FSM state.
         #[must_use]
         #[inline(always)]
         pub const fn CM_TFR_ST_STATUS(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0x3f;
             val as u8
         }
-        ///Current master transfer FSM state (see datasheet for full encoding).
+        ///Current master transfer FSM state.
         #[inline(always)]
         pub const fn set_CM_TFR_ST_STATUS(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
