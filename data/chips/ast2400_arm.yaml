@@ -128,6 +128,21 @@ peripherals:
     address: 0x1E6E1000
     description: "USB 1.1 HID device"
 
+  - name:    VIC
+    block:   vic_ast2400_v1::VIC
+    address: 0x1E6C0000
+    description: "Interrupt controller of the ARM core"
+
+  - name:    SVIC
+    block:   vic_ast2400_v1::SVIC
+    address: 0x1E6C1000
+    description: "Interrupt controller towards the host, through the LPC serial interrupt"
+
+  - name:    CVIC
+    block:   vic_ast2400_v1::CVIC
+    address: 0x1E6C2000
+    description: "Interrupt controller of the coprocessor"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
