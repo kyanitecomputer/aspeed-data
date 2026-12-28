@@ -203,4 +203,6 @@ const (
 	I2CSBase = 0x1e7a8000
 	// PECI controller
 	PECIBase = 0x1e78b000
+	// USB 2.0 host controller that the host sees on PCIe
+	EHCIPCIBase = 0x1e6a1800
 )
