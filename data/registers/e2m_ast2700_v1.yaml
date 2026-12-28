@@ -11,6 +11,11 @@ block/E2M:
     PCIe to memory bridge: address remap, header registers, read and write
     DMA, write monitors.
   items:
+    - name: RST
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0x0
+
     - name: LOCK
       description: >
         Write lock. Reset 0.

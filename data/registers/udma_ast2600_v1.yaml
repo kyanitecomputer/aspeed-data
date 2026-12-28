@@ -18,6 +18,12 @@ block/UDMA:
       byte_offset: 0x4
       fieldset: UDMA_CHANNELS
 
+    - name: RESERVED_08
+      description: >
+        Reserved. Undefined after reset.
+      byte_offset: 0x8
+      access: Read
+
     - name: TIMEOUT
       description: >
         Time-out timer shared by all channels. Undefined after reset.

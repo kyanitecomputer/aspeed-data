@@ -47709,6 +47709,20 @@ pub mod h2x_ast2600_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
             }
         }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_28(self) -> crate::common::Reg<u32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_2C(self) -> crate::common::Reg<u32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
         ///Device and vendor ID of the bridge. Reset 0x26001A03.
         #[inline(always)]
         pub const fn CFG_ID(self) -> crate::common::Reg<H2X_CFG_ID, crate::common::RW> {
@@ -88691,6 +88705,13 @@ pub mod pwm_ast2600_v1 {
         ) -> crate::common::Reg<PWM_DUTY_GATE, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_108(self) -> crate::common::Reg<u32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _)
             }
         }
         ///Tachometer interrupt state, bit n for channel n. Clear it in TACH_STATUS of that channel. Reset 0.
@@ -135900,6 +135921,13 @@ pub mod udma_ast2600_v1 {
         ) -> crate::common::Reg<UDMA_CHANNELS, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Reserved. Undefined after reset.
+        #[inline(always)]
+        pub const fn RESERVED_08(self) -> crate::common::Reg<u32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
             }
         }
         ///Time-out timer shared by all channels. Undefined after reset.

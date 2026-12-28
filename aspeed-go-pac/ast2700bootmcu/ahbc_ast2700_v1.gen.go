@@ -27,6 +27,12 @@ func (p AHBC) ReadPortStatus4(n int) uint32 { return reg.Read32(p.Base + 0x10 + 
 // ReadPortStatus5 reads PORT_STATUS5 n, 0 to 7: Per-port reserved debug/status register 5.
 func (p AHBC) ReadPortStatus5(n int) uint32 { return reg.Read32(p.Base + 0x14 + index(n, 8)*0x40) }
 
+// ReadPortStatus6 reads PORT_STATUS6 n, 0 to 7: Per-port reserved debug/status register 6.
+func (p AHBC) ReadPortStatus6(n int) uint32 { return reg.Read32(p.Base + 0x18 + index(n, 8)*0x40) }
+
+// ReadPortStatus7 reads PORT_STATUS7 n, 0 to 7: Per-port reserved debug/status register 7.
+func (p AHBC) ReadPortStatus7(n int) uint32 { return reg.Read32(p.Base + 0x1c + index(n, 8)*0x40) }
+
 // ReadTimeoutClear reads TIMEOUT_CLEAR n, 0 to 7: Per-port timeout clear registers.
 func (p AHBC) ReadTimeoutClear(n int) uint32 { return reg.Read32(p.Base + 0x30 + index(n, 8)*0x40) }
 

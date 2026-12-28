@@ -18,6 +18,12 @@ block/PWM:
       byte_offset: 0x104
       fieldset: PWM_DUTY_GATE
 
+    - name: RESERVED_108
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0x108
+      access: Read
+
     - name: TACH_INT_STATUS
       description: >
         Tachometer interrupt state, bit n for channel n. Clear it in

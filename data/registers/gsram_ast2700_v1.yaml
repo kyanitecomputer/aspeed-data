@@ -33,6 +33,11 @@ block/GSRAM:
       byte_offset: 0xc
       fieldset: GSRAM_GWLOCK
 
+    - name: OADDR_BASE
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0x10
+
     - name: MAP_ADDR0
       description: >
         Start of the write-once region. Reset 0x00FF00FE.

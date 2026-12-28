@@ -24,6 +24,9 @@ func (p PWM) ReadDutyGate() PWMDutyGate { return PWMDutyGate(reg.Read32(p.Base +
 // WriteDutyGate writes DUTY_GATE.
 func (p PWM) WriteDutyGate(v PWMDutyGate) { reg.Write32(p.Base+0x104, uint32(v)) }
 
+// ReadReserved108 reads RESERVED_108: Reserved. Reset 0.
+func (p PWM) ReadReserved108() uint32 { return reg.Read32(p.Base + 0x108) }
+
 // ReadTachIntStatus reads TACH_INT_STATUS: Tachometer interrupt state, bit n for channel n. Clear it in TACH_STATUS of that channel. Reset 0.
 func (p PWM) ReadTachIntStatus() PWMTachIntStatus {
 	return PWMTachIntStatus(reg.Read32(p.Base + 0x10c))

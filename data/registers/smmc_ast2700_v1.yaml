@@ -5,6 +5,11 @@ block/SMMC:
   description: >
     Controller of the ECC protected on-chip SRAM.
   items:
+    - name: RST
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0x0
+
     - name: IRQ_EN
       description: >
         Interrupt enables. Reset 0.
@@ -22,6 +27,11 @@ block/SMMC:
         Memory access and ECC enable. Reset 0.
       byte_offset: 0x10
       fieldset: SMMC_FUNC_CTL
+
+    - name: ECC_RNG
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0x20
 
     - name: ECC_RPT
       description: >

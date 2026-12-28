@@ -26,6 +26,11 @@ block/H2X:
       byte_offset: 0x8
       fieldset: H2X_STATUS
 
+    - name: RESERVED_1C
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0x1c
+
     - name: CFGI_CTRL
       description: >
         Internal configuration access: request. Fill CFGI_DATA first for a
@@ -137,6 +142,41 @@ block/H2X:
         Address that the device writes to raise an MSI. Reset 0.
       byte_offset: 0x7c
       fieldset: H2X_MSI_BAR
+
+    - name: RESERVED_E0
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0xe0
+
+    - name: RESERVED_EC
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0xec
+      access: Read
+
+    - name: RESERVED_F0
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0xf0
+      access: Read
+
+    - name: RESERVED_F4
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0xf4
+      access: Read
+
+    - name: RESERVED_F8
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0xf8
+      access: Read
+
+    - name: RESERVED_FC
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0xfc
+      access: Read
 
 fieldset/H2X_CTRL:
   description: >
