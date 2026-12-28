@@ -111,4 +111,6 @@ const (
 	SLIClientBase = 0x1e6f3800
 	// Video engine
 	VideoBase = 0x1e700000
+	// Write protection of the SRAM
+	SRAMCtrlBase = 0x1e720000
 )

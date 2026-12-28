@@ -162,6 +162,10 @@ pub const ACRY: acry_ast2600_v1::ACRY = unsafe {
 pub const VIDEO: video_ast2600_v1::VIDEO = unsafe {
     video_ast2600_v1::VIDEO::from_ptr(0x1e70_0000usize as _)
 };
+///Write protection of the SRAM
+pub const SRAM_CTRL: sram_ast2600_v1::SRAM = unsafe {
+    sram_ast2600_v1::SRAM::from_ptr(0x1e72_0000usize as _)
+};
 ///SD and SDIO host controller
 pub const SDHCI: sdhci_ast2600_v1::SDHCI = unsafe {
     sdhci_ast2600_v1::SDHCI::from_ptr(0x1e74_0000usize as _)
@@ -78537,6 +78541,74 @@ pub mod sli_ast2600_v1 {
         #[inline(always)]
         fn from(val: SLI_RD_SIZE_VALUE) -> u8 {
             SLI_RD_SIZE_VALUE::to_bits(val)
+        }
+    }
+}
+pub mod sram_ast2600_v1 {
+    ///SRAM write protection status of the 1 KB write-once area.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SRAM {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SRAM {}
+    unsafe impl Sync for SRAM {}
+    impl SRAM {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Lock bits of the write-once area. Register N, bit M covers the byte at offset N*32+M from 0x1001_6000. 1 = already written and locked, 0 = can still be written. Cleared by a CPU reset. Reset 0.
+        #[inline(always)]
+        pub const fn WP_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SRAM_VALUE32, crate::common::R> {
+            assert!(n < 32usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SRAM_VALUE32(pub u32);
+    impl SRAM_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SRAM_VALUE32 {
+        #[inline(always)]
+        fn default() -> SRAM_VALUE32 {
+            SRAM_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for SRAM_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SRAM_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SRAM_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SRAM_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }

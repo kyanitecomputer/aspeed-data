@@ -1,0 +1,28 @@
+# AST2600 on-chip SRAM controller. The SRAM itself is at 0x1000_0000: 64 KB with
+# parity (word access only), 24 KB at 0x1001_0000 and a 1 KB write-once area at
+# 0x1001_6000. These registers only report which bytes of the write-once area
+# are locked. Each byte of that area can be written once until the next CPU reset.
+
+block/SRAM:
+  description: >
+    SRAM write protection status of the 1 KB write-once area.
+  items:
+    - name: WP_STATUS
+      description: >
+        Lock bits of the write-once area. Register N, bit M covers the byte at
+        offset N*32+M from 0x1001_6000. 1 = already written and locked, 0 =
+        can still be written. Cleared by a CPU reset. Reset 0.
+      array:
+        len: 32
+        stride: 0x4
+      byte_offset: 0x0
+      access: Read
+      fieldset: SRAM_VALUE32
+
+fieldset/SRAM_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
