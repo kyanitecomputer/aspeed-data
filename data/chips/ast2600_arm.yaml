@@ -319,4 +319,14 @@ peripherals:
     address: 0x1E780800
     description: "GPIO of the 1.8 V pins"
 
+  - name:    SGPIO1
+    block:   sgpio_ast2600_v1::SGPIO
+    address: 0x1E780500
+    description: "Serial GPIO master 1"
+
+  - name:    SGPIO2
+    block:   sgpio_ast2600_v1::SGPIO
+    address: 0x1E780600
+    description: "Serial GPIO master 2"
+
 interrupts: []
