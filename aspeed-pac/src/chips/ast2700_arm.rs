@@ -663,6 +663,10 @@ pub const OTP: otp_ast2700_v1::OTP = unsafe {
 pub const JTAG1: jtag_ast2700_v1::JTAG = unsafe {
     jtag_ast2700_v1::JTAG::from_ptr(0x14c0_9000usize as _)
 };
+///Controller of the global SRAM
+pub const GSRAM: gsram_ast2700_v1::GSRAM = unsafe {
+    gsram_ast2700_v1::GSRAM::from_ptr(0x14c0_a000usize as _)
+};
 ///Interrupt controller of the I/O die
 pub const INTC1: intcg_ast2700_v1::INTC1G = unsafe {
     intcg_ast2700_v1::INTC1G::from_ptr(0x14c1_8000usize as _)
@@ -20876,6 +20880,403 @@ pub mod gfx_ast2700_v1 {
         #[inline(always)]
         fn from(val: GFX_COLOR) -> u8 {
             GFX_COLOR::to_bits(val)
+        }
+    }
+}
+pub mod gsram_ast2700_v1 {
+    ///Controller of the global SRAM and of its write-once region.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GSRAM {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for GSRAM {}
+    unsafe impl Sync for GSRAM {}
+    impl GSRAM {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Memory enables. Reset 0xFF.
+        #[inline(always)]
+        pub const fn CTL(self) -> crate::common::Reg<GSRAM_CTL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Reset handling of the write-once locks. Reset 0x3.
+        #[inline(always)]
+        pub const fn INFO(self) -> crate::common::Reg<GSRAM_INFO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Write protection of the write-once region. Both bits can be set once, and cleared only by a reset. Reset 0.
+        #[inline(always)]
+        pub const fn WP(self) -> crate::common::Reg<GSRAM_WP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Global lock bits. Each bit can be set once and cleared only by a reset. Reset 0.
+        #[inline(always)]
+        pub const fn GWLOCK(
+            self,
+        ) -> crate::common::Reg<GSRAM_GWLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Start of the write-once region. Reset 0x00FF00FE.
+        #[inline(always)]
+        pub const fn MAP_ADDR0(
+            self,
+        ) -> crate::common::Reg<GSRAM_MAP_ADDR0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Start of the extra region. Reset 0x100.
+        #[inline(always)]
+        pub const fn MAP_ADDR1(
+            self,
+        ) -> crate::common::Reg<GSRAM_MAP_ADDR1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Write-once locks. Bit b of register n covers the byte at offset n*32+b of the write-once region. 1 = the byte was written and can not be written again. Reset 0.
+        #[inline(always)]
+        pub const fn WLOCK(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GSRAM_VALUE32, crate::common::RW> {
+            assert!(n < 64usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Memory enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GSRAM_CTL(pub u32);
+    impl GSRAM_CTL {
+        ///Bits \[7:0\]: System SRAM enable, one bit per 16 KB block.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSRAM_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: System SRAM enable, one bit per 16 KB block.
+        #[inline(always)]
+        pub const fn set_SSRAM_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for GSRAM_CTL {
+        #[inline(always)]
+        fn default() -> GSRAM_CTL {
+            GSRAM_CTL(0)
+        }
+    }
+    impl core::fmt::Debug for GSRAM_CTL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GSRAM_CTL").field("SSRAM_EN", &self.SSRAM_EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GSRAM_CTL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GSRAM_CTL {{ SSRAM_EN: {=u8:?} }}", self.SSRAM_EN())
+        }
+    }
+    ///Global lock bits. Each bit can be set once and cleared only by a reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GSRAM_GWLOCK(pub u32);
+    impl GSRAM_GWLOCK {
+        ///Bits \[7:0\]: Lock bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Lock bits.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for GSRAM_GWLOCK {
+        #[inline(always)]
+        fn default() -> GSRAM_GWLOCK {
+            GSRAM_GWLOCK(0)
+        }
+    }
+    impl core::fmt::Debug for GSRAM_GWLOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GSRAM_GWLOCK").field("LOCK", &self.LOCK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GSRAM_GWLOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GSRAM_GWLOCK {{ LOCK: {=u8:?} }}", self.LOCK())
+        }
+    }
+    ///Reset handling of the write-once locks.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GSRAM_INFO(pub u32);
+    impl GSRAM_INFO {
+        ///Bit \[0\] (read-only): State of the CPU 0 reset signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPU0_RSTB(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): State of the CPU 0 reset signal.
+        #[inline(always)]
+        pub const fn set_CPU0_RSTB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): State of the CPU 1 reset signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPU1_RSTB(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): State of the CPU 1 reset signal.
+        #[inline(always)]
+        pub const fn set_CPU1_RSTB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Clear lock registers WLOCK\[0\] to WLOCK\[31\] when CPU 0 is reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPU0_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Clear lock registers WLOCK\[0\] to WLOCK\[31\] when CPU 0 is reset.
+        #[inline(always)]
+        pub const fn set_CPU0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Clear lock registers WLOCK\[32\] to WLOCK\[63\] when CPU 1 is reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPU1_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Clear lock registers WLOCK\[32\] to WLOCK\[63\] when CPU 1 is reset.
+        #[inline(always)]
+        pub const fn set_CPU1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for GSRAM_INFO {
+        #[inline(always)]
+        fn default() -> GSRAM_INFO {
+            GSRAM_INFO(0)
+        }
+    }
+    impl core::fmt::Debug for GSRAM_INFO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GSRAM_INFO")
+                .field("CPU0_RSTB", &self.CPU0_RSTB())
+                .field("CPU1_RSTB", &self.CPU1_RSTB())
+                .field("CPU0_EN", &self.CPU0_EN())
+                .field("CPU1_EN", &self.CPU1_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GSRAM_INFO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GSRAM_INFO {{ CPU0_RSTB: {=bool:?}, CPU1_RSTB: {=bool:?}, CPU0_EN: {=bool:?}, CPU1_EN: {=bool:?} }}",
+                self.CPU0_RSTB(), self.CPU1_RSTB(), self.CPU0_EN(), self.CPU1_EN()
+            )
+        }
+    }
+    ///Start of the write-once region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GSRAM_MAP_ADDR0(pub u32);
+    impl GSRAM_MAP_ADDR0 {
+        ///Bits \[15:0\]: Start address in units of 1 KB. Reset value 0xFE puts the region at 254 KB to 256 KB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OTP_START(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Start address in units of 1 KB. Reset value 0xFE puts the region at 254 KB to 256 KB.
+        #[inline(always)]
+        pub const fn set_OTP_START(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for GSRAM_MAP_ADDR0 {
+        #[inline(always)]
+        fn default() -> GSRAM_MAP_ADDR0 {
+            GSRAM_MAP_ADDR0(0)
+        }
+    }
+    impl core::fmt::Debug for GSRAM_MAP_ADDR0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GSRAM_MAP_ADDR0")
+                .field("OTP_START", &self.OTP_START())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GSRAM_MAP_ADDR0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GSRAM_MAP_ADDR0 {{ OTP_START: {=u16:?} }}", self.OTP_START()
+            )
+        }
+    }
+    ///Start of the extra region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GSRAM_MAP_ADDR1(pub u32);
+    impl GSRAM_MAP_ADDR1 {
+        ///Bits \[15:0\]: Start address in units of 1 KB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXTRA_START(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Start address in units of 1 KB.
+        #[inline(always)]
+        pub const fn set_EXTRA_START(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for GSRAM_MAP_ADDR1 {
+        #[inline(always)]
+        fn default() -> GSRAM_MAP_ADDR1 {
+            GSRAM_MAP_ADDR1(0)
+        }
+    }
+    impl core::fmt::Debug for GSRAM_MAP_ADDR1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GSRAM_MAP_ADDR1")
+                .field("EXTRA_START", &self.EXTRA_START())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GSRAM_MAP_ADDR1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GSRAM_MAP_ADDR1 {{ EXTRA_START: {=u16:?} }}", self.EXTRA_START()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GSRAM_VALUE32(pub u32);
+    impl GSRAM_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for GSRAM_VALUE32 {
+        #[inline(always)]
+        fn default() -> GSRAM_VALUE32 {
+            GSRAM_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for GSRAM_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GSRAM_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GSRAM_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GSRAM_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Write protection of the write-once region. Both bits can be set once, and cleared only by a reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GSRAM_WP(pub u32);
+    impl GSRAM_WP {
+        ///Bit \[0\]: Turn on the per byte write-once locks of WLOCK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLOCK_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Turn on the per byte write-once locks of WLOCK.
+        #[inline(always)]
+        pub const fn set_WLOCK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Protect the whole region against writes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WPROT_ALL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Protect the whole region against writes.
+        #[inline(always)]
+        pub const fn set_WPROT_ALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for GSRAM_WP {
+        #[inline(always)]
+        fn default() -> GSRAM_WP {
+            GSRAM_WP(0)
+        }
+    }
+    impl core::fmt::Debug for GSRAM_WP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GSRAM_WP")
+                .field("WLOCK_EN", &self.WLOCK_EN())
+                .field("WPROT_ALL", &self.WPROT_ALL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GSRAM_WP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GSRAM_WP {{ WLOCK_EN: {=bool:?}, WPROT_ALL: {=bool:?} }}", self
+                .WLOCK_EN(), self.WPROT_ALL()
+            )
         }
     }
 }

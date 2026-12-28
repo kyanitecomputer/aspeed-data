@@ -1,0 +1,149 @@
+# AST2700 global SRAM controller (I/O die). The 256 KB SRAM is at 0x14B8_0000. The top part of it can work as a write-once region ("OTP mode"):
+# every byte of that region can be written once, and the lock bits show which bytes were written.
+# Its storage protection unit is a separate block, see sram_sprot.reg.
+# To use the write-once region: write 0xFF to CTL, set the start of the region in MAP_ADDR0, set WP.WLOCK_EN, and optionally WP.WPROT_ALL.
+
+block/GSRAM:
+  description: >
+    Controller of the global SRAM and of its write-once region.
+  items:
+    - name: CTL
+      description: >
+        Memory enables. Reset 0xFF.
+      byte_offset: 0x0
+      fieldset: GSRAM_CTL
+
+    - name: INFO
+      description: >
+        Reset handling of the write-once locks. Reset 0x3.
+      byte_offset: 0x4
+      fieldset: GSRAM_INFO
+
+    - name: WP
+      description: >
+        Write protection of the write-once region. Both bits can be set once,
+        and cleared only by a reset. Reset 0.
+      byte_offset: 0x8
+      fieldset: GSRAM_WP
+
+    - name: GWLOCK
+      description: >
+        Global lock bits. Each bit can be set once and cleared only by a
+        reset. Reset 0.
+      byte_offset: 0xc
+      fieldset: GSRAM_GWLOCK
+
+    - name: MAP_ADDR0
+      description: >
+        Start of the write-once region. Reset 0x00FF00FE.
+      byte_offset: 0x14
+      fieldset: GSRAM_MAP_ADDR0
+
+    - name: MAP_ADDR1
+      description: >
+        Start of the extra region. Reset 0x100.
+      byte_offset: 0x18
+      fieldset: GSRAM_MAP_ADDR1
+
+    - name: WLOCK
+      description: >
+        Write-once locks. Bit b of register n covers the byte at offset n*32+b
+        of the write-once region. 1 = the byte was written and can not be
+        written again. Reset 0.
+      array:
+        len: 64
+        stride: 0x4
+      byte_offset: 0x80
+      fieldset: GSRAM_VALUE32
+
+fieldset/GSRAM_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/GSRAM_CTL:
+  description: >
+    Memory enables.
+  fields:
+    - name: SSRAM_EN
+      description: >
+        Bits [7:0]: System SRAM enable, one bit per 16 KB block.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GSRAM_INFO:
+  description: >
+    Reset handling of the write-once locks.
+  fields:
+    - name: CPU0_RSTB
+      description: >
+        Bit [0] (read-only): State of the CPU 0 reset signal.
+      bit_offset: 0
+      bit_size: 1
+    - name: CPU1_RSTB
+      description: >
+        Bit [1] (read-only): State of the CPU 1 reset signal.
+      bit_offset: 1
+      bit_size: 1
+    - name: CPU0_EN
+      description: >
+        Bit [4]: Clear lock registers WLOCK[0] to WLOCK[31] when CPU 0 is
+        reset.
+      bit_offset: 4
+      bit_size: 1
+    - name: CPU1_EN
+      description: >
+        Bit [5]: Clear lock registers WLOCK[32] to WLOCK[63] when CPU 1 is
+        reset.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/GSRAM_WP:
+  description: >
+    Write protection of the write-once region. Both bits can be set once, and
+    cleared only by a reset.
+  fields:
+    - name: WLOCK_EN
+      description: >
+        Bit [0]: Turn on the per byte write-once locks of WLOCK.
+      bit_offset: 0
+      bit_size: 1
+    - name: WPROT_ALL
+      description: >
+        Bit [1]: Protect the whole region against writes.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/GSRAM_GWLOCK:
+  description: >
+    Global lock bits. Each bit can be set once and cleared only by a reset.
+  fields:
+    - name: LOCK
+      description: >
+        Bits [7:0]: Lock bits.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GSRAM_MAP_ADDR0:
+  description: >
+    Start of the write-once region.
+  fields:
+    - name: OTP_START
+      description: >
+        Bits [15:0]: Start address in units of 1 KB. Reset value 0xFE puts the
+        region at 254 KB to 256 KB.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/GSRAM_MAP_ADDR1:
+  description: >
+    Start of the extra region.
+  fields:
+    - name: EXTRA_START
+      description: >
+        Bits [15:0]: Start address in units of 1 KB.
+      bit_offset: 0
+      bit_size: 16
