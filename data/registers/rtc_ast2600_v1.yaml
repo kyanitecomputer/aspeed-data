@@ -1,0 +1,206 @@
+# AST2600 real time clock at 0x1E781000. Runs from the 25 MHz clock input, so it drifts by about a second per 12 hours: set it from a time source now and then. No battery backup,
+# the counters are lost at power off. After a power-on reset: set CTRL.ENABLE and CTRL.UPDATE_EN, write TIME and DATE, clear CTRL.UPDATE_EN, then set the alarms.
+
+block/RTC:
+  description: >
+    Real time clock with calendar (leap years included) and alarms.
+  items:
+    - name: TIME
+      description: >
+        Time of day and day of the month. Changes take effect after about 4
+        us, only while CTRL.UPDATE_EN is 1. The counters hold their value
+        while the clock is disabled. Undefined after reset.
+      byte_offset: 0x0
+      fieldset: RTC_TIME
+
+    - name: DATE
+      description: >
+        Month, year and century. Changes take effect after about 4 us, only
+        while CTRL.UPDATE_EN is 1. Undefined after reset.
+      byte_offset: 0x4
+      fieldset: RTC_DATE
+
+    - name: ALARM
+      description: >
+        Alarm time. Each part is used only if its enable bit in CTRL is set.
+        Undefined after reset.
+      byte_offset: 0x8
+      fieldset: RTC_ALARM
+
+    - name: CTRL
+      description: >
+        Control. Alarm interrupts are enabled here, their state is in
+        ALARM_STATUS. Reset 0.
+      byte_offset: 0x10
+      fieldset: RTC_CTRL
+
+    - name: ALARM_STATUS
+      description: >
+        Alarm state. Write 1 to clear the bits 4 to 0. Reset 0.
+      byte_offset: 0x14
+      fieldset: RTC_ALARM_STATUS
+
+fieldset/RTC_TIME:
+  description: >
+    Time of day and day of the month. Changes take effect after about 4 us,
+    only while CTRL.UPDATE_EN is 1. The counters hold their value while the
+    clock is disabled.
+  fields:
+    - name: SEC
+      description: >
+        Bits [5:0]: Second, 0 to 59.
+      bit_offset: 0
+      bit_size: 6
+    - name: MIN
+      description: >
+        Bits [13:8]: Minute, 0 to 59.
+      bit_offset: 8
+      bit_size: 6
+    - name: HOUR
+      description: >
+        Bits [20:16]: Hour, 0 to 23.
+      bit_offset: 16
+      bit_size: 5
+    - name: DAY
+      description: >
+        Bits [28:24]: Day of the month, 1 to 28, 29, 30 or 31.
+      bit_offset: 24
+      bit_size: 5
+
+fieldset/RTC_DATE:
+  description: >
+    Month, year and century. Changes take effect after about 4 us, only while
+    CTRL.UPDATE_EN is 1.
+  fields:
+    - name: MONTH
+      description: >
+        Bits [3:0]: Month, 1 to 12.
+      bit_offset: 0
+      bit_size: 4
+    - name: YEAR
+      description: >
+        Bits [14:8]: Year in the century, 0 to 99.
+      bit_offset: 8
+      bit_size: 7
+    - name: CENTURY
+      description: >
+        Bits [20:16]: Century, 0 to 31. The year 2013 is century 20, year 13.
+      bit_offset: 16
+      bit_size: 5
+
+fieldset/RTC_ALARM:
+  description: >
+    Alarm time. Each part is used only if its enable bit in CTRL is set.
+  fields:
+    - name: SEC
+      description: >
+        Bits [5:0]: Second of the alarm.
+      bit_offset: 0
+      bit_size: 6
+    - name: MIN
+      description: >
+        Bits [13:8]: Minute of the alarm.
+      bit_offset: 8
+      bit_size: 6
+    - name: HOUR
+      description: >
+        Bits [20:16]: Hour of the alarm.
+      bit_offset: 16
+      bit_size: 5
+    - name: DAY
+      description: >
+        Bits [28:24]: Day of the month of the alarm.
+      bit_offset: 24
+      bit_size: 5
+
+fieldset/RTC_CTRL:
+  description: >
+    Control. Alarm interrupts are enabled here, their state is in
+    ALARM_STATUS.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [0]: 1 = the clock runs. It is off after reset.
+      bit_offset: 0
+      bit_size: 1
+    - name: UPDATE_EN
+      description: >
+        Bit [1]: 1 = the counters accept writes, 0 = locked.
+      bit_offset: 1
+      bit_size: 1
+    - name: ALARM_MODE
+      description: >
+        Bit [2]: 0 = individual: each enabled alarm fires by itself, 1 =
+        combined: fires when all enabled alarms match.
+      bit_offset: 2
+      bit_size: 1
+    - name: SEC_ALARM_EN
+      description: >
+        Bit [3]: 1 = second alarm on.
+      bit_offset: 3
+      bit_size: 1
+    - name: MIN_ALARM_EN
+      description: >
+        Bit [4]: 1 = minute alarm on.
+      bit_offset: 4
+      bit_size: 1
+    - name: HOUR_ALARM_EN
+      description: >
+        Bit [5]: 1 = hour alarm on.
+      bit_offset: 5
+      bit_size: 1
+    - name: DAY_ALARM_EN
+      description: >
+        Bit [6]: 1 = day alarm on.
+      bit_offset: 6
+      bit_size: 1
+    - name: SEC_INT_EN
+      description: >
+        Bit [7]: 1 = interrupt every second, a different one from the second
+        alarm.
+      bit_offset: 7
+      bit_size: 1
+    - name: WAKEUP_EN
+      description: >
+        Bit [8]: 1 = wakeup alarm on. It fires at the alarm time and also
+        works in power saving mode without a bus clock, it needs only the 1
+        MHz clock.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/RTC_ALARM_STATUS:
+  description: >
+    Alarm state. Write 1 to clear the bits 4 to 0.
+  fields:
+    - name: SEC
+      description: >
+        Bit [0] (write 1 to clear): Second alarm fired, or the combined alarm
+        in combined mode.
+      bit_offset: 0
+      bit_size: 1
+    - name: MIN
+      description: >
+        Bit [1] (write 1 to clear): Minute alarm fired.
+      bit_offset: 1
+      bit_size: 1
+    - name: HOUR
+      description: >
+        Bit [2] (write 1 to clear): Hour alarm fired.
+      bit_offset: 2
+      bit_size: 1
+    - name: DAY
+      description: >
+        Bit [3] (write 1 to clear): Day alarm fired.
+      bit_offset: 3
+      bit_size: 1
+    - name: SEC_INT
+      description: >
+        Bit [4] (write 1 to clear): Second interrupt fired.
+      bit_offset: 4
+      bit_size: 1
+    - name: WAKEUP
+      description: >
+        Bit [5] (read-only): Wakeup alarm fired. Clear it by holding
+        CTRL.WAKEUP_EN at 0 for at least 3 us.
+      bit_offset: 5
+      bit_size: 1
