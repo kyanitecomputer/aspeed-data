@@ -1,0 +1,357 @@
+# AST2700 SGMII controller: connects a MAC to a PHY or a link partner over
+# one serial lane, at 10, 100 or 1000 Mbit/s. One instance on the I/O die.
+# Registers CFG, MODE and the PHY side settings (PHY_CFG1) are for software,
+# the rest mostly shows what the PHY lane reports.
+
+block/SGMII:
+  description: >
+    SGMII controller.
+  items:
+    - name: CFG
+      description: >
+        Main configuration. Reset 0.
+      byte_offset: 0x0
+      fieldset: SGMII_CFG
+
+    - name: STATUS
+      description: >
+        Link status. Reset 0.
+      byte_offset: 0x4
+      access: Read
+      fieldset: SGMII_STATUS
+
+    - name: LINK_TIMER
+      description: >
+        Auto-negotiation link timer. Reset 0.
+      byte_offset: 0x8
+      fieldset: SGMII_LINK_TIMER
+
+    - name: CTRL
+      description: >
+        Ability word that is sent during auto-negotiation. Its layout depends
+        on the mode: in SGMII mode it carries the PHY side settings from
+        PHY_CFG1, a set acknowledge bit in bit 14 and, on the PHY side, link,
+        duplex and speed. Reset 0.
+      byte_offset: 0x10
+      access: Read
+      fieldset: SGMII_CTRL
+
+    - name: PHY_CFG0
+      description: >
+        Link state received from the PHY side. Reset 0.
+      byte_offset: 0x14
+      access: Read
+      fieldset: SGMII_PHY_CFG0
+
+    - name: PHY_CFG1
+      description: >
+        Link state that is announced when this controller acts as the PHY
+        side. Reset 0xA.
+      byte_offset: 0x18
+      fieldset: SGMII_PHY_CFG1
+
+    - name: PHY_ST
+      description: >
+        Speed and duplex state of the PHY side. Reset 0.
+      byte_offset: 0x1c
+      fieldset: SGMII_PHY_ST
+
+    - name: PIPE_CTRL
+      description: >
+        Control signals of the PIPE interface to the PHY lane. Reset 0.
+      byte_offset: 0x20
+      fieldset: SGMII_PIPE_CTRL
+
+    - name: PIPE_STATUS
+      description: >
+        Status signals of the PIPE interface from the PHY lane. Reset 0.
+      byte_offset: 0x24
+      fieldset: SGMII_PIPE_STATUS
+
+    - name: RX_DELAY
+      description: >
+        Delay of the receive path. Reset 0.
+      byte_offset: 0x28
+      fieldset: SGMII_RX_DELAY
+
+    - name: MODE
+      description: >
+        Operating mode. Reset 0.
+      byte_offset: 0x30
+      fieldset: SGMII_MODE
+
+fieldset/SGMII_CFG:
+  description: >
+    Main configuration.
+  fields:
+    - name: FIFO_MODE
+      description: >
+        Bit [0]: Select the FIFO mode of the data path.
+      bit_offset: 0
+      bit_size: 1
+    - name: SPEED
+      description: >
+        Bits [5:4]: Speed when auto-negotiation is off.
+      bit_offset: 4
+      bit_size: 2
+      enum: SgmiiSpeed
+    - name: AN_START
+      description: >
+        Bit [9]: Start auto-negotiation.
+      bit_offset: 9
+      bit_size: 1
+    - name: PHY_PWRDWN
+      description: >
+        Bit [11]: Power down the PHY lane.
+      bit_offset: 11
+      bit_size: 1
+    - name: AN_EN
+      description: >
+        Bit [12]: Use auto-negotiation.
+      bit_offset: 12
+      bit_size: 1
+    - name: PHY_LOOPBACK
+      description: >
+        Bit [14]: Loop the PHY lane back on itself.
+      bit_offset: 14
+      bit_size: 1
+    - name: SW_RESET
+      description: >
+        Bit [15]: Reset the controller.
+      bit_offset: 15
+      bit_size: 1
+    - name: RX_PATH_SEL
+      description: >
+        Bit [16]: Receive clock: 0 = own receive clock, 1 = shared with the
+        transmit clock.
+      bit_offset: 16
+      bit_size: 1
+    - name: PCS_LOOPBACK
+      description: >
+        Bit [17]: Loop the PCS back on itself.
+      bit_offset: 17
+      bit_size: 1
+
+fieldset/SGMII_STATUS:
+  description: >
+    Link status.
+  fields:
+    - name: SYNC_STATUS
+      description: >
+        Bit [0] (read-only): The receiver is in sync with the lane.
+      bit_offset: 0
+      bit_size: 1
+    - name: AN_COMPLETE
+      description: >
+        Bit [4] (read-only): Auto-negotiation has finished.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/SGMII_LINK_TIMER:
+  description: >
+    Auto-negotiation link timer.
+  fields:
+    - name: LINK_TIMER
+      description: >
+        Bits [20:0]: Timer value.
+      bit_offset: 0
+      bit_size: 21
+
+fieldset/SGMII_CTRL:
+  description: >
+    Ability word that is sent during auto-negotiation. Its layout depends on
+    the mode: in SGMII mode it carries the PHY side settings from PHY_CFG1, a
+    set acknowledge bit in bit 14 and, on the PHY side, link, duplex and
+    speed.
+  fields:
+    - name: ABILITY
+      description: >
+        Bits [15:0] (read-only): Ability word.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SGMII_PHY_CFG0:
+  description: >
+    Link state received from the PHY side.
+  fields:
+    - name: SPEED
+      description: >
+        Bits [11:10] (read-only): Speed of the link.
+      bit_offset: 10
+      bit_size: 2
+      enum: SgmiiSpeed
+    - name: DUPLEX
+      description: >
+        Bit [12] (read-only): 0 = half duplex, 1 = full duplex.
+      bit_offset: 12
+      bit_size: 1
+    - name: LINK
+      description: >
+        Bit [15] (read-only): 0 = link down, 1 = link up.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/SGMII_PHY_CFG1:
+  description: >
+    Link state that is announced when this controller acts as the PHY side.
+  fields:
+    - name: PHY_LINK
+      description: >
+        Bit [0]: Link to announce: 0 = down, 1 = up.
+      bit_offset: 0
+      bit_size: 1
+    - name: PHY_DUPLEX
+      description: >
+        Bit [1]: Duplex to announce: 0 = half, 1 = full.
+      bit_offset: 1
+      bit_size: 1
+    - name: PHY_SPEED
+      description: >
+        Bits [3:2]: Speed to announce.
+      bit_offset: 2
+      bit_size: 2
+      enum: SgmiiSpeed
+
+fieldset/SGMII_PHY_ST:
+  description: >
+    Speed and duplex state of the PHY side.
+  fields:
+    - name: PHY_SPEED_ST
+      description: >
+        Bits [1:0]: Speed state of the PHY side.
+      bit_offset: 0
+      bit_size: 2
+    - name: PHY_DUPLEX_ST
+      description: >
+        Bit [2]: Duplex state of the PHY side.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/SGMII_PIPE_CTRL:
+  description: >
+    Control signals of the PIPE interface to the PHY lane.
+  fields:
+    - name: RATE
+      description: >
+        Bit [0]: Lane rate.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_POLARITY
+      description: >
+        Bit [1]: Invert the receive polarity.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_ELECIDLE_DISABLE
+      description: >
+        Bit [2]: Turn off electrical idle detection of the receiver.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_COMPLIANCE
+      description: >
+        Bit [3]: Send compliance patterns.
+      bit_offset: 3
+      bit_size: 1
+    - name: TX_ELECIDLE
+      description: >
+        Bit [4]: Put the transmitter in electrical idle.
+      bit_offset: 4
+      bit_size: 1
+    - name: TX_COMMON_MODE_DISABLE
+      description: >
+        Bit [5]: Turn off the transmit common mode.
+      bit_offset: 5
+      bit_size: 1
+    - name: TX_DEEMPH
+      description: >
+        Bits [7:6]: Transmit de-emphasis.
+      bit_offset: 6
+      bit_size: 2
+    - name: TX_MARGIN
+      description: >
+        Bits [10:8]: Transmit margin.
+      bit_offset: 8
+      bit_size: 3
+    - name: TX_DETECTRX
+      description: >
+        Bit [11]: Start receiver detection.
+      bit_offset: 11
+      bit_size: 1
+    - name: TX_SWING
+      description: >
+        Bit [12]: Transmit swing.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/SGMII_PIPE_STATUS:
+  description: >
+    Status signals of the PIPE interface from the PHY lane.
+  fields:
+    - name: PIPE_PHY_STATUS
+      description: >
+        Bit [0]: PHY status flag.
+      bit_offset: 0
+      bit_size: 1
+    - name: PIPE_RX_ELECIDLE
+      description: >
+        Bit [1]: Receiver sees electrical idle.
+      bit_offset: 1
+      bit_size: 1
+    - name: PIPE_RX_STATUS
+      description: >
+        Bits [4:2]: Receiver status code.
+      bit_offset: 2
+      bit_size: 3
+    - name: PIPE_RX_VALID
+      description: >
+        Bit [5]: Receive data is valid.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/SGMII_RX_DELAY:
+  description: >
+    Delay of the receive path.
+  fields:
+    - name: RX_DELAY_CNT
+      description: >
+        Bits [5:0]: Delay count.
+      bit_offset: 0
+      bit_size: 6
+
+fieldset/SGMII_MODE:
+  description: >
+    Operating mode.
+  fields:
+    - name: SGMII_EN
+      description: >
+        Bit [0]: Enable the SGMII controller.
+      bit_offset: 0
+      bit_size: 1
+    - name: SGMII_MODE
+      description: >
+        Bit [1]: Role: 0 = MAC side, 1 = PHY side.
+      bit_offset: 1
+      bit_size: 1
+    - name: USE_LOCAL_CONFIG
+      description: >
+        Bit [2]: Use the local settings instead of the ones received in
+        auto-negotiation.
+      bit_offset: 2
+      bit_size: 1
+
+enum/SgmiiSpeed:
+  description: >
+    Speed.
+  bit_size: 2
+  variants:
+    - name: M10
+      description: >
+        10 Mbit/s.
+      value: 0
+    - name: M100
+      description: >
+        100 Mbit/s.
+      value: 1
+    - name: M1000
+      description: >
+        1000 Mbit/s.
+      value: 2
