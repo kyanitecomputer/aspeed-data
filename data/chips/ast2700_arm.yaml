@@ -119,6 +119,21 @@ peripherals:
     address: 0x14C35C00
     description: "GPIO over LTPI link 1"
 
+  - name:    MAC0
+    block:   mac_ast2700_v1::MAC
+    address: 0x14050000
+    description: "Ethernet MAC 0"
+
+  - name:    MAC1
+    block:   mac_ast2700_v1::MAC
+    address: 0x14060000
+    description: "Ethernet MAC 1"
+
+  - name:    MAC2
+    block:   mac_ast2700_v1::MAC
+    address: 0x14070000
+    description: "Ethernet MAC 2"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
