@@ -180,6 +180,13 @@ const (
     FmcAst2500V1FMCDMACTRLCALIBDELAYMsk = 0xf << 8
 )
 
+// fmc_ast2500_v1::FMC_DMA_LEN DMA Length Register (FMC8C).  Bits [1:0], [31:25] reserved.
+const (
+    // LEN FMC8C[24:2]: DMA length in 4-byte words, minus one. 0 = 4 bytes; 0x7F_FFFF = 32 MB.
+    FmcAst2500V1FMCDMALENLENPos = 2
+    FmcAst2500V1FMCDMALENLENMsk = 0x7fffff << 2
+)
+
 // fmc_ast2500_v1::FMC_DUMMY_DATA SPI Dummy Cycle Data Register (FMC54).
 const (
     // DATA FMC54[7:0]: SPI dummy cycle output data.
@@ -803,7 +810,7 @@ const (
     ScuAst2500V1SCUSILICONREVGENMsk = 0xff << 24
 )
 
-// scu_ast2500_v1::SCU_SYSRST_CTRL System Reset Control Register (SCU04). Reserved bits must be written as: [31:26] = 111111, [21:19] = 001, [17] = 1.
+// scu_ast2500_v1::SCU_SYSRST_CTRL System Reset Control Register (SCU04). Reserved bits must be written as: [31:26] = 111111, [21:19] = 001, [17] = 1.  The Init value has bit 27 clear; modify() keeps whatever the chip reads. AHB clears itself: write it 0 unless an AHB reset is wanted, so that a modify() does not request it twice.
 const (
     // SDRAMWDTRSTEN SCU04[0]: Enable reset SDRAM controller when full chip Watchdog reset occurs.  0 = no operation (default); 1 = enable.
     ScuAst2500V1SCUSYSRSTCTRLSDRAMWDTRSTENPos = 0
@@ -1519,7 +1526,7 @@ const (
     SdmcAst2500V1SDMCTESTADDRBASEMsk = 0x3f << 24
 )
 
-// sdmc_ast2500_v1::SDMC_TEST_CTRL ECC and Testing Control/Status Register (MCR70). Bits 11 and [15:14] reserved. ECC memory initialisation sequence: set CONFIG.ECC_EN, set ECC_RANGE, write TEST_INIT_VAL = 0, write TEST_CTRL = 0x221 (TEST_EN, TEST_GEN_MODE = 100, ECC_INIT), wait for DONE, write TEST_CTRL = 0, then pulse INT_CTRL.CLEAR (0x8000_0000, then 0).
+// sdmc_ast2500_v1::SDMC_TEST_CTRL ECC and Testing Control/Status Register (MCR70). Bits 11 and [15:14] reserved. ECC needs the cache: with the cache off, set CONFIG.CACHE_INIT_EN, wait for CONFIG.CACHE_INIT_DONE, then set CONFIG.CACHE_EN. ECC memory initialisation sequence: set CONFIG.ECC_EN, set ECC_RANGE, write TEST_INIT_VAL = 0, write TEST_CTRL = 0x221 (TEST_EN, TEST_GEN_MODE = 100, ECC_INIT), wait for DONE, write TEST_CTRL = 0, then pulse INT_CTRL.CLEAR (set it, then clear it, keeping the interrupt enables).
 const (
     // TESTEN MCR70[0]: Enable testing. 0 = disable and reset the test function and its status; 1 = start.
     SdmcAst2500V1SDMCTESTCTRLTESTENPos = 0

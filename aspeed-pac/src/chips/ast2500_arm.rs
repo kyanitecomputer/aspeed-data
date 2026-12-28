@@ -2,7 +2,7 @@
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-//!Peripheral access API (generated using chiptool v0.1.0 (5a2574e 2026-04-28))
+//!Peripheral access API (generated using chiptool v0.1.0 (d47e84e 2026-12-28))
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Interrupt {}
@@ -162,7 +162,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
             }
         }
-        ///Interrupt Control and Status Register (FMC08). Init = 0.
+        ///Interrupt Control and Status Register (FMC08). Init = 0. The status bits are cleared by writing 1, so a modify() also acknowledges what is pending.
         #[inline(always)]
         pub const fn IRQ_CTRL(
             self,
@@ -246,7 +246,7 @@ pub mod fmc_ast2500_v1 {
         #[inline(always)]
         pub const fn DMA_LEN(
             self,
-        ) -> crate::common::Reg<FMC_VALUE32, crate::common::RW> {
+        ) -> crate::common::Reg<FMC_DMA_LEN, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
             }
@@ -1181,6 +1181,42 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
+    ///DMA Length Register (FMC8C). Bits \[1:0\], \[31:25\] reserved.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FMC_DMA_LEN(pub u32);
+    impl FMC_DMA_LEN {
+        ///FMC8C\[24:2\]: DMA length in 4-byte words, minus one. 0 = 4 bytes; 0x7F_FFFF = 32 MB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x007f_ffff;
+            val as u32
+        }
+        ///FMC8C\[24:2\]: DMA length in 4-byte words, minus one. 0 = 4 bytes; 0x7F_FFFF = 32 MB.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x007f_ffff << 2usize))
+                | (((val as u32) & 0x007f_ffff) << 2usize);
+        }
+    }
+    impl Default for FMC_DMA_LEN {
+        #[inline(always)]
+        fn default() -> FMC_DMA_LEN {
+            FMC_DMA_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for FMC_DMA_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FMC_DMA_LEN").field("LEN", &self.LEN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FMC_DMA_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FMC_DMA_LEN {{ LEN: {=u32:?} }}", self.LEN())
+        }
+    }
     ///SPI Dummy Cycle Data Register (FMC54).
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
@@ -1761,7 +1797,7 @@ pub mod scu_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
             }
         }
-        ///Clock Stop Control Register (SCU0C). Init = 0xEFF4_3E8B. Engine start sequence: assert reset at SCU04, wait 100 us, enable the clock here, wait 10 ms, release reset.
+        ///Clock Stop Control Register (SCU0C). Init = 0xEFF4_3E8B. Bits 19, 25, 26 and 28 can start with the opposite value; read the register instead of assuming one. Engine start sequence: assert reset at SCU04, wait 100 us, enable the clock here, wait 10 ms, release reset.
         #[inline(always)]
         pub const fn CLK_STOP_CTRL(
             self,
@@ -4383,7 +4419,7 @@ pub mod scu_ast2500_v1 {
             )
         }
     }
-    ///System Reset Control Register (SCU04). Reserved bits must be written as: \[31:26\] = 111111, \[21:19\] = 001, \[17\] = 1.
+    ///System Reset Control Register (SCU04). Reserved bits must be written as: \[31:26\] = 111111, \[21:19\] = 001, \[17\] = 1. The Init value has bit 27 clear; modify() keeps whatever the chip reads. AHB clears itself: write it 0 unless an AHB reset is wanted, so that a modify() does not request it twice.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SCU_SYSRST_CTRL(pub u32);
@@ -8016,7 +8052,7 @@ pub mod sdmc_ast2500_v1 {
             )
         }
     }
-    ///ECC and Testing Control/Status Register (MCR70). Bits 11 and \[15:14\] reserved. ECC memory initialisation sequence: set CONFIG.ECC_EN, set ECC_RANGE, write TEST_INIT_VAL = 0, write TEST_CTRL = 0x221 (TEST_EN, TEST_GEN_MODE = 100, ECC_INIT), wait for DONE, write TEST_CTRL = 0, then pulse INT_CTRL.CLEAR (0x8000_0000, then 0).
+    ///ECC and Testing Control/Status Register (MCR70). Bits 11 and \[15:14\] reserved. ECC needs the cache: with the cache off, set CONFIG.CACHE_INIT_EN, wait for CONFIG.CACHE_INIT_DONE, then set CONFIG.CACHE_EN. ECC memory initialisation sequence: set CONFIG.ECC_EN, set ECC_RANGE, write TEST_INIT_VAL = 0, write TEST_CTRL = 0x221 (TEST_EN, TEST_GEN_MODE = 100, ECC_INIT), wait for DONE, write TEST_CTRL = 0, then pulse INT_CTRL.CLEAR (set it, then clear it, keeping the interrupt enables).
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_TEST_CTRL(pub u32);
@@ -9357,7 +9393,7 @@ pub mod timer_ast2500_v1 {
     }
 }
 pub mod uart_v1 {
-    ///16550-compatible UART register block. Base address: UART11 at 0x7E79_0500 (CM3 view). All registers at 4-byte stride; only bits \[7:0\] carry data.
+    ///16550-compatible UART register block. All registers at 4-byte stride; only bits \[7:0\] carry data. RBR_THR and FCR_IIR are different registers for reads and writes: compose the value to write, never modify() them.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct UART {
         ptr: *mut u8,

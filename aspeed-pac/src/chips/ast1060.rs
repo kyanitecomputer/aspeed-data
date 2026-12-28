@@ -2,7 +2,7 @@
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-//!Peripheral access API (generated using chiptool v0.1.0 (5a2574e 2026-04-28))
+//!Peripheral access API (generated using chiptool v0.1.0 (d47e84e 2026-12-28))
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Interrupt {
@@ -21061,7 +21061,7 @@ pub mod trng_v1 {
     }
 }
 pub mod uart_v1 {
-    ///16550-compatible UART register block. Base address: UART11 at 0x7E79_0500 (CM3 view). All registers at 4-byte stride; only bits \[7:0\] carry data.
+    ///16550-compatible UART register block. All registers at 4-byte stride; only bits \[7:0\] carry data. RBR_THR and FCR_IIR are different registers for reads and writes: compose the value to write, never modify() them.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct UART {
         ptr: *mut u8,

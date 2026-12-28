@@ -39,12 +39,12 @@ func (p *ScuAst2500V1SCU) WriteCLKSEL(val uint32) {
     reg.Write(uint32(p.Base)+0x0008, uint32(val))
 }
 
-// ReadCLKSTOPCTRL reads Clock Stop Control Register (SCU0C). Init = 0xEFF4_3E8B.  Engine start sequence: assert reset at SCU04, wait 100 us, enable the clock here, wait 10 ms, release reset.
+// ReadCLKSTOPCTRL reads Clock Stop Control Register (SCU0C). Init = 0xEFF4_3E8B.  Bits 19, 25, 26 and 28 can start with the opposite value; read the register instead of assuming one. Engine start sequence: assert reset at SCU04, wait 100 us, enable the clock here, wait 10 ms, release reset.
 func (p *ScuAst2500V1SCU) ReadCLKSTOPCTRL() uint32 {
     return uint32(reg.Read(uint32(p.Base) + 0x000c))
 }
 
-// WriteCLKSTOPCTRL writes Clock Stop Control Register (SCU0C). Init = 0xEFF4_3E8B.  Engine start sequence: assert reset at SCU04, wait 100 us, enable the clock here, wait 10 ms, release reset.
+// WriteCLKSTOPCTRL writes Clock Stop Control Register (SCU0C). Init = 0xEFF4_3E8B.  Bits 19, 25, 26 and 28 can start with the opposite value; read the register instead of assuming one. Engine start sequence: assert reset at SCU04, wait 100 us, enable the clock here, wait 10 ms, release reset.
 func (p *ScuAst2500V1SCU) WriteCLKSTOPCTRL(val uint32) {
     reg.Write(uint32(p.Base)+0x000c, uint32(val))
 }

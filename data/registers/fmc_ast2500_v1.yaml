@@ -31,7 +31,10 @@ block/FMC:
       fieldset: FMC_CE_CTRL
 
     - name: IRQ_CTRL
-      description: Interrupt Control and Status Register (FMC08). Init = 0.
+      description: >
+        Interrupt Control and Status Register (FMC08). Init = 0.
+        The status bits are cleared by writing 1, so a modify() also
+        acknowledges what is pending.
       byte_offset: 0x08
       fieldset: FMC_IRQ_CTRL
 
@@ -93,7 +96,7 @@ block/FMC:
         DMA Length Register (FMC8C). Bits [24:2]: 0 = 4 bytes,
         0x7F_FFFF = 32 MB.  Counts down to 0 while the DMA runs.
       byte_offset: 0x8C
-      fieldset: FMC_VALUE32
+      fieldset: FMC_DMA_LEN
 
     - name: DMA_CHECKSUM
       description: >
@@ -152,6 +155,16 @@ block/FMC:
         stride: 4
 
 # ── Fieldsets ──────────────────────────────────────────────────────────────────
+
+fieldset/FMC_DMA_LEN:
+  description: DMA Length Register (FMC8C).  Bits [1:0], [31:25] reserved.
+  fields:
+    - name: LEN
+      description: >
+        FMC8C[24:2]: DMA length in 4-byte words, minus one. 0 = 4 bytes;
+        0x7F_FFFF = 32 MB.
+      bit_offset: 2
+      bit_size: 23
 
 fieldset/FMC_VALUE32:
   description: Plain 32-bit value.

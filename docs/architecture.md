@@ -69,6 +69,8 @@ Feature flags select the chip. Each flag is mutually exclusive in practice:
 | `ast2700-tsp` | `thumbv7em-none-eabihf` | `src/chips/ast2700_tsp.rs` |
 | `ast2700-bootmcu` | `riscv32imc-unknown-none-elf` | `src/chips/ast2700_bootmcu.rs` |
 
+`armv5te-none-eabi` has no prebuilt `core`; `dagger call check-pac` builds it.
+
 The `defmt` feature adds `#[derive(defmt::Format)]` to enums and structs
 in the generated PAC.
 

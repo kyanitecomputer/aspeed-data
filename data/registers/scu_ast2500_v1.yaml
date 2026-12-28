@@ -53,7 +53,9 @@ block/SCU:
     - name: CLK_STOP_CTRL
       description: >
         Clock Stop Control Register (SCU0C).
-        Init = 0xEFF4_3E8B.  Engine start sequence: assert reset at SCU04,
+        Init = 0xEFF4_3E8B.  Bits 19, 25, 26 and 28 can start with the
+        opposite value; read the register instead of assuming one.
+        Engine start sequence: assert reset at SCU04,
         wait 100 us, enable the clock here, wait 10 ms, release reset.
       byte_offset: 0x0C
       fieldset: SCU_CLK_STOP_CTRL
@@ -254,7 +256,10 @@ fieldset/SCU_SYSRST_CTRL:
   description: >
     System Reset Control Register (SCU04).
     Reserved bits must be written as: [31:26] = 111111, [21:19] = 001,
-    [17] = 1.
+    [17] = 1.  The Init value has bit 27 clear; modify() keeps whatever the
+    chip reads.
+    AHB clears itself: write it 0 unless an AHB reset is wanted, so that a
+    modify() does not request it twice.
   fields:
     - name: SDRAM_WDT_RST_EN
       description: >

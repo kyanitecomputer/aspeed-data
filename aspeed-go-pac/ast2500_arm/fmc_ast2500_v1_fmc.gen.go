@@ -29,12 +29,12 @@ func (p *FmcAst2500V1FMC) WriteCECTRL(val uint32) {
     reg.Write(uint32(p.Base)+0x0004, uint32(val))
 }
 
-// ReadIRQCTRL reads Interrupt Control and Status Register (FMC08). Init = 0.
+// ReadIRQCTRL reads Interrupt Control and Status Register (FMC08). Init = 0. The status bits are cleared by writing 1, so a modify() also acknowledges what is pending.
 func (p *FmcAst2500V1FMC) ReadIRQCTRL() uint32 {
     return uint32(reg.Read(uint32(p.Base) + 0x0008))
 }
 
-// WriteIRQCTRL writes Interrupt Control and Status Register (FMC08). Init = 0.
+// WriteIRQCTRL writes Interrupt Control and Status Register (FMC08). Init = 0. The status bits are cleared by writing 1, so a modify() also acknowledges what is pending.
 func (p *FmcAst2500V1FMC) WriteIRQCTRL(val uint32) {
     reg.Write(uint32(p.Base)+0x0008, uint32(val))
 }

@@ -1125,10 +1125,13 @@ fieldset/SDMC_TEST_CTRL:
   description: >
     ECC and Testing Control/Status Register (MCR70).
     Bits 11 and [15:14] reserved.
+    ECC needs the cache: with the cache off, set CONFIG.CACHE_INIT_EN, wait
+    for CONFIG.CACHE_INIT_DONE, then set CONFIG.CACHE_EN.
     ECC memory initialisation sequence: set CONFIG.ECC_EN,
     set ECC_RANGE, write TEST_INIT_VAL = 0, write TEST_CTRL = 0x221
     (TEST_EN, TEST_GEN_MODE = 100, ECC_INIT), wait for DONE, write
-    TEST_CTRL = 0, then pulse INT_CTRL.CLEAR (0x8000_0000, then 0).
+    TEST_CTRL = 0, then pulse INT_CTRL.CLEAR (set it, then clear it, keeping
+    the interrupt enables).
   fields:
     - name: TEST_EN
       description: >
