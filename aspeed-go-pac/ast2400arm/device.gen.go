@@ -85,6 +85,8 @@ const (
 	MCTPBase = 0x1e6e8000
 	// Analog to digital converter with 16 channels
 	ADCBase = 0x1e6e9000
+	// LPC controller
+	LPCBase = 0x1e789000
 )
 
 // Interrupt numbers.

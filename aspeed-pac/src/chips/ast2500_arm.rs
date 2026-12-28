@@ -267,6 +267,10 @@ pub const VUART: vuart_ast2500_v1::VUART = unsafe {
 pub const PUART: vuart_ast2500_v1::PUART = unsafe {
     vuart_ast2500_v1::PUART::from_ptr(0x1e78_8000usize as _)
 };
+///LPC controller
+pub const LPC: lpc_ast2500_v1::LPC = unsafe {
+    lpc_ast2500_v1::LPC::from_ptr(0x1e78_9000usize as _)
+};
 ///PECI controller
 pub const PECI: peci_ast2500_v1::PECI = unsafe {
     peci_ast2500_v1::PECI::from_ptr(0x1e78_b000usize as _)
@@ -21065,6 +21069,7698 @@ pub mod jtag_ast2500_v1 {
     impl defmt::Format for JTAG_VALUE32 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "JTAG_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+}
+pub mod lpc_ast2500_v1 {
+    ///LPC slave controller for the host's I/O cycles, with IPMI interfaces, snoop and POST code capture, and a host mode that lets the BMC master the LPC bus.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for LPC {}
+    unsafe impl Sync for LPC {}
+    impl LPC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Channel enables. Reset 0.
+        #[inline(always)]
+        pub const fn CH_EN(self) -> crate::common::Reg<LPC_CH_EN, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///LPC bus control and busy flags. Reset 0.
+        #[inline(always)]
+        pub const fn LPC_CTRL(
+            self,
+        ) -> crate::common::Reg<LPC_LPC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Status of LPC bus events and the enables of their interrupts. Reset 0.
+        #[inline(always)]
+        pub const fn LPC_INT(
+            self,
+        ) -> crate::common::Reg<LPC_LPC_INT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Level of the LPC pins. Undefined after reset.
+        #[inline(always)]
+        pub const fn PIN_STATUS(
+            self,
+        ) -> crate::common::Reg<LPC_PIN_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Channel 3 mode, channel 1 and 2 address select, reset interrupt. Reset 0.
+        #[inline(always)]
+        pub const fn CH_MODE(
+            self,
+        ) -> crate::common::Reg<LPC_CH_MODE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Channel 3 I/O address, high byte. Reset 0.
+        #[inline(always)]
+        pub const fn CH3_ADDR_HI(
+            self,
+        ) -> crate::common::Reg<LPC_CH3_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Channel 3 I/O address, low byte. Reset 0.
+        #[inline(always)]
+        pub const fn CH3_ADDR_LO(
+            self,
+        ) -> crate::common::Reg<LPC_CH3_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Channel 1 and 2 I/O address, high byte. Reset 0.
+        #[inline(always)]
+        pub const fn CH12_ADDR_HI(
+            self,
+        ) -> crate::common::Reg<LPC_CH12_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Channel 1 and 2 I/O address, low byte. Reset 0x60.
+        #[inline(always)]
+        pub const fn CH12_ADDR_LO(
+            self,
+        ) -> crate::common::Reg<LPC_CH12_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Input data of KCS channel 1, 2 and 3, the byte the host wrote. Element n is channel n + 1. Undefined after reset.
+        #[inline(always)]
+        pub const fn KCS_IDR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LPC_KCS_IDR, crate::common::R> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x24usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Output data of KCS channel 1, 2 and 3, the byte the host reads. Element n is channel n + 1. Undefined after reset.
+        #[inline(always)]
+        pub const fn KCS_ODR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LPC_KCS_ODR, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x30usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Status of KCS channel 1, 2 and 3, as the host sees it. Element n is channel n + 1. Reset 0.
+        #[inline(always)]
+        pub const fn KCS_STR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<KCS_STR, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x3cusize + n * 4usize) as _,
+                )
+            }
+        }
+        ///BT interrupt status, part 0. Write 0 to clear a flag. Reset 0.
+        #[inline(always)]
+        pub const fn BT_STATUS0(
+            self,
+        ) -> crate::common::Reg<LPC_BT_STATUS0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///BT interrupt status, part 1. Write 0 to clear a flag. Reset 0.
+        #[inline(always)]
+        pub const fn BT_STATUS1(
+            self,
+        ) -> crate::common::Reg<LPC_BT_STATUS1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///BT interrupt enables and FIFO choice. Reset 0.
+        #[inline(always)]
+        pub const fn BT_CSR0(
+            self,
+        ) -> crate::common::Reg<LPC_BT_CSR0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///BT interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn BT_CSR1(
+            self,
+        ) -> crate::common::Reg<LPC_BT_CSR1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///BT control. The host sees the same bits with other access rights. Reset 0.
+        #[inline(always)]
+        pub const fn BT_CTRL(
+            self,
+        ) -> crate::common::Reg<LPC_BT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///BT data buffer, one byte per access. Undefined after reset.
+        #[inline(always)]
+        pub const fn BT_DATA(
+            self,
+        ) -> crate::common::Reg<LPC_BT_DATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///BT reset and user bits. Reset 0.
+        #[inline(always)]
+        pub const fn BT_MASK(
+            self,
+        ) -> crate::common::Reg<LPC_BT_MASK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Number of valid bytes in the FIFO of the host write transfer. Reset 0.
+        #[inline(always)]
+        pub const fn BT_H2B_SIZE(
+            self,
+        ) -> crate::common::Reg<LPC_BT_H2B_SIZE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Number of valid bytes in the FIFO of the host read transfer. Reset 0.
+        #[inline(always)]
+        pub const fn BT_B2H_SIZE(
+            self,
+        ) -> crate::common::Reg<LPC_BT_B2H_SIZE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Serial IRQ control 0. Reset 0.
+        #[inline(always)]
+        pub const fn SIRQ_CTRL0(
+            self,
+        ) -> crate::common::Reg<LPC_SIRQ_CTRL0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Serial IRQ control 1. Reset 0.
+        #[inline(always)]
+        pub const fn SIRQ_CTRL1(
+            self,
+        ) -> crate::common::Reg<LPC_SIRQ_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Serial IRQ control 2. Reset 0.
+        #[inline(always)]
+        pub const fn SIRQ_CTRL2(
+            self,
+        ) -> crate::common::Reg<LPC_SIRQ_CTRL2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Serial IRQ output selection. Reset 0.
+        #[inline(always)]
+        pub const fn SIRQ_CTRL3(
+            self,
+        ) -> crate::common::Reg<LPC_SIRQ_CTRL3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Port 80h snoop, POST code GPIO, serial IRQ of channel 2 and 3, bridge enables. Undefined after reset.
+        #[inline(always)]
+        pub const fn SNOOP_CTRL(
+            self,
+        ) -> crate::common::Reg<LPC_SNOOP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Snoop and UART interrupt status. Undefined after reset.
+        #[inline(always)]
+        pub const fn SNOOP_STATUS(
+            self,
+        ) -> crate::common::Reg<LPC_SNOOP_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///LPC to AHB bridge, address base. Reset 0x3000FFF8.
+        #[inline(always)]
+        pub const fn L2H_BASE(
+            self,
+        ) -> crate::common::Reg<LPC_L2H_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///LPC to AHB bridge, address mask. Reset 0xFFF8F007.
+        #[inline(always)]
+        pub const fn L2H_MASK(
+            self,
+        ) -> crate::common::Reg<LPC_L2H_MASK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Addresses to watch for I/O writes. Typical are 0x80 and 0x81. Undefined after reset.
+        #[inline(always)]
+        pub const fn SNOOP_ADDR(
+            self,
+        ) -> crate::common::Reg<LPC_SNOOP_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Data of the last two writes to each snoop address. Read it while no write is coming in, or the value may be in transition. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn SNOOP_DATA(
+            self,
+        ) -> crate::common::Reg<LPC_SNOOP_DATA, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Routing of I/O 6, reset sources of the UARTs, UART5 clock divider. Reset 0xA30.
+        #[inline(always)]
+        pub const fn UART_ROUTE_A(
+            self,
+        ) -> crate::common::Reg<LPC_UART_ROUTE_A, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Routing of UART1 to 5 and I/O 1 to 5. Reset 0.
+        #[inline(always)]
+        pub const fn UART_ROUTE_B(
+            self,
+        ) -> crate::common::Reg<LPC_UART_ROUTE_B, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///LPC host mode control. In host mode the BMC is the bus master, which is only allowed while the host platform is fully off. Undefined after reset.
+        #[inline(always)]
+        pub const fn LHC_CTRL(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///LPC host cycle start, abort and time-out limit. Undefined after reset.
+        #[inline(always)]
+        pub const fn LHC_FIRE(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_FIRE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
+            }
+        }
+        ///LPC host mode interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn LHC_INT_EN(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_INT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
+            }
+        }
+        ///LPC host mode status. Write 1 to clear the interrupt bits. Reset 0.
+        #[inline(always)]
+        pub const fn LHC_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_INT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xacusize) as _)
+            }
+        }
+        ///LPC host mode cycle type and bridge base. Undefined after reset.
+        #[inline(always)]
+        pub const fn LHC_CMD(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_CMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Address of the LPC host cycle. 16 or 32 bits are used, as the command and header say. Also pattern A of the I/O pattern search: byte I in bits 7:0, II in 15:8, III in 23:16, IV in 31:24. Undefined after reset.
+        #[inline(always)]
+        pub const fn LHC_ADDR(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Data of the LPC host write cycle. The command says how many bytes count. Also pattern B of the I/O pattern search, with its bytes in the same places as pattern A. Undefined after reset.
+        #[inline(always)]
+        pub const fn LHC_WDATA(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_WDATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb8usize) as _)
+            }
+        }
+        ///Data latched at the end of the last LPC host read cycle. The command says how many bytes count. Undefined after reset.
+        #[inline(always)]
+        pub const fn LHC_RDATA(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_RDATA, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xbcusize) as _)
+            }
+        }
+        ///Serial IRQ frame tracker of the LPC host mode. Reset 0xE8000000.
+        #[inline(always)]
+        pub const fn LHC_SIRQ_STATE(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_SIRQ_STATE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///POST code DMA progress. Reset 0.
+        #[inline(always)]
+        pub const fn POSTCODE_DMA_STATUS(
+            self,
+        ) -> crate::common::Reg<LPC_POSTCODE_DMA_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///Edge or level mode of each host serial IRQ source. In pattern search A: bits 18:17 length or count, bit 16 write cycle, 15:0 address. Undefined after reset.
+        #[inline(always)]
+        pub const fn LHC_SIRQ_EDGE(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_SIRQ_EDGE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc8usize) as _)
+            }
+        }
+        ///Polarity of each host serial IRQ source. In pattern search B: bits 18:17 length or count, bit 16 write cycle, 15:0 address. Undefined after reset.
+        #[inline(always)]
+        pub const fn LHC_SIRQ_HIGH(
+            self,
+        ) -> crate::common::Reg<LPC_LHC_SIRQ_HIGH, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xccusize) as _)
+            }
+        }
+        ///POST code DMA buffer address. Undefined after reset.
+        #[inline(always)]
+        pub const fn POSTCODE_DMA_ADDR(
+            self,
+        ) -> crate::common::Reg<LPC_POSTCODE_DMA_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///POST code DMA buffer length. Undefined after reset.
+        #[inline(always)]
+        pub const fn POSTCODE_DMA_LEN(
+            self,
+        ) -> crate::common::Reg<LPC_POSTCODE_DMA_LEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Snoop data enables, Super I/O interrupt enables, KCS channel 4 and 5 enables. Reset 0.
+        #[inline(always)]
+        pub const fn SIO_CTRL(
+            self,
+        ) -> crate::common::Reg<LPC_SIO_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _)
+            }
+        }
+        ///Serial IRQ of KCS channel 4 and 5. Undefined after reset.
+        #[inline(always)]
+        pub const fn KCS_IRQ_CTRL(
+            self,
+        ) -> crate::common::Reg<LPC_KCS_IRQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///RS485 selection and BMC to Super I/O interrupt bits. Reset 0.
+        #[inline(always)]
+        pub const fn SIO_INT_CTRL(
+            self,
+        ) -> crate::common::Reg<LPC_SIO_INT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _)
+            }
+        }
+        ///Super I/O device enables and interrupt status. Reset 0.
+        #[inline(always)]
+        pub const fn SIO_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<LPC_SIO_INT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x010cusize) as _)
+            }
+        }
+        ///KCS channel 4 I/O addresses. Undefined after reset.
+        #[inline(always)]
+        pub const fn KCS4_ADDR(
+            self,
+        ) -> crate::common::Reg<LPC_KCS4_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0110usize) as _)
+            }
+        }
+        ///Input data of KCS channel 4, the byte the host wrote. Undefined after reset.
+        #[inline(always)]
+        pub const fn KCS4_IDR(
+            self,
+        ) -> crate::common::Reg<LPC_KCS4_IDR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0114usize) as _)
+            }
+        }
+        ///Output data of KCS channel 4, the byte the host reads. Undefined after reset.
+        #[inline(always)]
+        pub const fn KCS4_ODR(
+            self,
+        ) -> crate::common::Reg<LPC_KCS4_ODR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0118usize) as _)
+            }
+        }
+        ///Status of KCS channel 4, as the host sees it. Reset 0xC0.
+        #[inline(always)]
+        pub const fn KCS4_STR(self) -> crate::common::Reg<KCS_STR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x011cusize) as _)
+            }
+        }
+        ///Second I/O addresses of KCS channel 1 and 2, used when SIO_CTRL.EN16_LADR1 and EN16_LADR2 are set. Undefined after reset.
+        #[inline(always)]
+        pub const fn KCS12_STATUS_ADDR(
+            self,
+        ) -> crate::common::Reg<LPC_KCS12_STATUS_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0120usize) as _)
+            }
+        }
+        ///Input data of KCS channel 5, the byte the host wrote. Undefined after reset.
+        #[inline(always)]
+        pub const fn KCS5_IDR(
+            self,
+        ) -> crate::common::Reg<LPC_KCS5_IDR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0124usize) as _)
+            }
+        }
+        ///Output data of KCS channel 5, the byte the host reads. Undefined after reset.
+        #[inline(always)]
+        pub const fn KCS5_ODR(
+            self,
+        ) -> crate::common::Reg<LPC_KCS5_ODR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0128usize) as _)
+            }
+        }
+        ///Status of KCS channel 5, as the host sees it. Reset 0.
+        #[inline(always)]
+        pub const fn KCS5_STR(self) -> crate::common::Reg<KCS_STR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x012cusize) as _)
+            }
+        }
+        ///POST code capture control. Undefined after reset.
+        #[inline(always)]
+        pub const fn POSTCODE_CTRL(
+            self,
+        ) -> crate::common::Reg<LPC_POSTCODE_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0130usize) as _)
+            }
+        }
+        ///POST code capture address and FIFO read pointer. Undefined after reset.
+        #[inline(always)]
+        pub const fn POSTCODE_ADDR(
+            self,
+        ) -> crate::common::Reg<LPC_POSTCODE_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0134usize) as _)
+            }
+        }
+        ///POST code capture status. Reset 0.
+        #[inline(always)]
+        pub const fn POSTCODE_STATUS(
+            self,
+        ) -> crate::common::Reg<LPC_POSTCODE_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0138usize) as _)
+            }
+        }
+        ///POST code FIFO window. An entry is the data byte, followed in the wider modes by a flag byte with the address bits and cycle flags, then address bytes and the remaining data bytes. Undefined after reset.
+        #[inline(always)]
+        pub const fn POSTCODE_FIFO(
+            self,
+        ) -> crate::common::Reg<LPC_POSTCODE_FIFO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x013cusize) as _)
+            }
+        }
+        ///iBT control. Undefined after reset.
+        #[inline(always)]
+        pub const fn IBT_CTRL(
+            self,
+        ) -> crate::common::Reg<LPC_IBT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0140usize) as _)
+            }
+        }
+        ///iBT interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn IBT_INT_EN(
+            self,
+        ) -> crate::common::Reg<LPC_IBT_INT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0144usize) as _)
+            }
+        }
+        ///iBT interrupt status and FIFO data. Undefined after reset.
+        #[inline(always)]
+        pub const fn IBT_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<LPC_IBT_INT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0148usize) as _)
+            }
+        }
+        ///iBT FIFO pointers. Reset 0.
+        #[inline(always)]
+        pub const fn IBT_PTRS(
+            self,
+        ) -> crate::common::Reg<LPC_IBT_PTRS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x014cusize) as _)
+            }
+        }
+        ///iBT control and status flags. The host sees them with other access rights. Reset 0x80.
+        #[inline(always)]
+        pub const fn IBT_CSR(
+            self,
+        ) -> crate::common::Reg<LPC_IBT_CSR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0150usize) as _)
+            }
+        }
+        ///iBT FIFO data. Undefined after reset.
+        #[inline(always)]
+        pub const fn IBT_DATA(
+            self,
+        ) -> crate::common::Reg<LPC_IBT_DATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0154usize) as _)
+            }
+        }
+        ///iBT reset and user bits. Reset 0.
+        #[inline(always)]
+        pub const fn IBT_OEM(
+            self,
+        ) -> crate::common::Reg<LPC_IBT_OEM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0158usize) as _)
+            }
+        }
+        ///View of the host-side UART1 to 4 state. Element n is UART n + 1. Reset 0x1000.
+        #[inline(always)]
+        pub const fn UART_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LPC_UART_STATUS, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0160usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Status register of a KCS channel. The BMC can write the user bits and clear OBF, IBF and the command flag are read only.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct KCS_STR(pub u32);
+    impl KCS_STR {
+        ///Bit \[0\]: 1 = the output register holds a byte that the host did not read. Write 0 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OBF(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the output register holds a byte that the host did not read. Write 0 to clear.
+        #[inline(always)]
+        pub const fn set_OBF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 1 = the input register holds a byte that was not read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBF(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 1 = the input register holds a byte that was not read.
+        #[inline(always)]
+        pub const fn set_IBF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Bit defined by the user.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USER2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Bit defined by the user.
+        #[inline(always)]
+        pub const fn set_USER2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Tells whether the last host write went to the command port or the data port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_DATA(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Tells whether the last host write went to the command port or the data port.
+        #[inline(always)]
+        pub const fn set_CMD_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Bit defined by the user.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USER4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Bit defined by the user.
+        #[inline(always)]
+        pub const fn set_USER4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Bit defined by the user.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USER5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Bit defined by the user.
+        #[inline(always)]
+        pub const fn set_USER5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Bit defined by the user.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USER6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Bit defined by the user.
+        #[inline(always)]
+        pub const fn set_USER6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Bit defined by the user.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USER7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Bit defined by the user.
+        #[inline(always)]
+        pub const fn set_USER7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for KCS_STR {
+        #[inline(always)]
+        fn default() -> KCS_STR {
+            KCS_STR(0)
+        }
+    }
+    impl core::fmt::Debug for KCS_STR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("KCS_STR")
+                .field("OBF", &self.OBF())
+                .field("IBF", &self.IBF())
+                .field("USER2", &self.USER2())
+                .field("CMD_DATA", &self.CMD_DATA())
+                .field("USER4", &self.USER4())
+                .field("USER5", &self.USER5())
+                .field("USER6", &self.USER6())
+                .field("USER7", &self.USER7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for KCS_STR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "KCS_STR {{ OBF: {=bool:?}, IBF: {=bool:?}, USER2: {=bool:?}, CMD_DATA: {=bool:?}, USER4: {=bool:?}, USER5: {=bool:?}, USER6: {=bool:?}, USER7: {=bool:?} }}",
+                self.OBF(), self.IBF(), self.USER2(), self.CMD_DATA(), self.USER4(), self
+                .USER5(), self.USER6(), self.USER7()
+            )
+        }
+    }
+    ///Number of valid bytes in the FIFO of the host read transfer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_BT_B2H_SIZE(pub u32);
+    impl LPC_BT_B2H_SIZE {
+        ///Bits \[7:0\] (read-only): Byte count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Byte count.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_BT_B2H_SIZE {
+        #[inline(always)]
+        fn default() -> LPC_BT_B2H_SIZE {
+            LPC_BT_B2H_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_BT_B2H_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_BT_B2H_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_BT_B2H_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_BT_B2H_SIZE {{ SIZE: {=u8:?} }}", self.SIZE())
+        }
+    }
+    ///BT interrupt enables and FIFO choice.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_BT_CSR0(pub u32);
+    impl LPC_BT_CSR0 {
+        ///Bit \[0\]: 1 = interrupt for HBTRI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HBTRIE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt for HBTRI.
+        #[inline(always)]
+        pub const fn set_HBTRIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt for HBTWI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HBTWIE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt for HBTWI.
+        #[inline(always)]
+        pub const fn set_HBTWIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt for HWRI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HWRIE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt for HWRI.
+        #[inline(always)]
+        pub const fn set_HWRIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt for HRDI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HRDIE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt for HRDI.
+        #[inline(always)]
+        pub const fn set_HRDIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = interrupt for FRDI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRDIE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = interrupt for FRDI.
+        #[inline(always)]
+        pub const fn set_FRDIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: BT transfer FIFO selection, low bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FSEL0(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: BT transfer FIFO selection, low bit.
+        #[inline(always)]
+        pub const fn set_FSEL0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: BT transfer FIFO selection, high bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FSEL1(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: BT transfer FIFO selection, high bit.
+        #[inline(always)]
+        pub const fn set_FSEL1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for LPC_BT_CSR0 {
+        #[inline(always)]
+        fn default() -> LPC_BT_CSR0 {
+            LPC_BT_CSR0(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_BT_CSR0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_BT_CSR0")
+                .field("HBTRIE", &self.HBTRIE())
+                .field("HBTWIE", &self.HBTWIE())
+                .field("HWRIE", &self.HWRIE())
+                .field("HRDIE", &self.HRDIE())
+                .field("FRDIE", &self.FRDIE())
+                .field("FSEL0", &self.FSEL0())
+                .field("FSEL1", &self.FSEL1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_BT_CSR0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_BT_CSR0 {{ HBTRIE: {=bool:?}, HBTWIE: {=bool:?}, HWRIE: {=bool:?}, HRDIE: {=bool:?}, FRDIE: {=bool:?}, FSEL0: {=bool:?}, FSEL1: {=bool:?} }}",
+                self.HBTRIE(), self.HBTWIE(), self.HWRIE(), self.HRDIE(), self.FRDIE(),
+                self.FSEL0(), self.FSEL1()
+            )
+        }
+    }
+    ///BT interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_BT_CSR1(pub u32);
+    impl LPC_BT_CSR1 {
+        ///Bit \[0\]: 1 = interrupt for CRWPI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRWPIE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt for CRWPI.
+        #[inline(always)]
+        pub const fn set_CRWPIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt for CRRPI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRRPIE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt for CRRPI.
+        #[inline(always)]
+        pub const fn set_CRRPIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt for H2BI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H2BIE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt for H2BI.
+        #[inline(always)]
+        pub const fn set_H2BIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt for B2HI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B2HIE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt for B2HI.
+        #[inline(always)]
+        pub const fn set_B2HIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = interrupt for BEVTI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BEVTIE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = interrupt for BEVTI.
+        #[inline(always)]
+        pub const fn set_BEVTIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[6\]: 1 = interrupt for HRSTI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HRSTIE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = interrupt for HRSTI.
+        #[inline(always)]
+        pub const fn set_HRSTIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = allow the slave reset read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSTREN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = allow the slave reset read.
+        #[inline(always)]
+        pub const fn set_RSTREN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_BT_CSR1 {
+        #[inline(always)]
+        fn default() -> LPC_BT_CSR1 {
+            LPC_BT_CSR1(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_BT_CSR1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_BT_CSR1")
+                .field("CRWPIE", &self.CRWPIE())
+                .field("CRRPIE", &self.CRRPIE())
+                .field("H2BIE", &self.H2BIE())
+                .field("B2HIE", &self.B2HIE())
+                .field("BEVTIE", &self.BEVTIE())
+                .field("HRSTIE", &self.HRSTIE())
+                .field("RSTREN", &self.RSTREN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_BT_CSR1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_BT_CSR1 {{ CRWPIE: {=bool:?}, CRRPIE: {=bool:?}, H2BIE: {=bool:?}, B2HIE: {=bool:?}, BEVTIE: {=bool:?}, HRSTIE: {=bool:?}, RSTREN: {=bool:?} }}",
+                self.CRWPIE(), self.CRRPIE(), self.H2BIE(), self.B2HIE(), self.BEVTIE(),
+                self.HRSTIE(), self.RSTREN()
+            )
+        }
+    }
+    ///BT control. The host sees the same bits with other access rights.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_BT_CTRL(pub u32);
+    impl LPC_BT_CTRL {
+        ///Bit \[0\]: Write pointer clear. Write 0 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_WR_PTR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write pointer clear. Write 0 to clear.
+        #[inline(always)]
+        pub const fn set_CLR_WR_PTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Read pointer clear. Write 0 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_RD_PTR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Read pointer clear. Write 0 to clear.
+        #[inline(always)]
+        pub const fn set_CLR_RD_PTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: The host buffer was written. Write 0 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H2B_ATN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: The host buffer was written. Write 0 to clear.
+        #[inline(always)]
+        pub const fn set_H2B_ATN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: The BMC buffer was written. Write 1 to set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B2H_ATN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: The BMC buffer was written. Write 1 to set.
+        #[inline(always)]
+        pub const fn set_B2H_ATN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Event interrupt. Write 1 to set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BEVT_ATN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Event interrupt. Write 1 to set.
+        #[inline(always)]
+        pub const fn set_BEVT_ATN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Bit left to the user.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM0(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Bit left to the user.
+        #[inline(always)]
+        pub const fn set_OEM0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Host read transfer is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_BUSY(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Host read transfer is busy.
+        #[inline(always)]
+        pub const fn set_H_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: BMC write transfer is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B_BUSY(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: BMC write transfer is busy.
+        #[inline(always)]
+        pub const fn set_B_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_BT_CTRL {
+        #[inline(always)]
+        fn default() -> LPC_BT_CTRL {
+            LPC_BT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_BT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_BT_CTRL")
+                .field("CLR_WR_PTR", &self.CLR_WR_PTR())
+                .field("CLR_RD_PTR", &self.CLR_RD_PTR())
+                .field("H2B_ATN", &self.H2B_ATN())
+                .field("B2H_ATN", &self.B2H_ATN())
+                .field("BEVT_ATN", &self.BEVT_ATN())
+                .field("OEM0", &self.OEM0())
+                .field("H_BUSY", &self.H_BUSY())
+                .field("B_BUSY", &self.B_BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_BT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_BT_CTRL {{ CLR_WR_PTR: {=bool:?}, CLR_RD_PTR: {=bool:?}, H2B_ATN: {=bool:?}, B2H_ATN: {=bool:?}, BEVT_ATN: {=bool:?}, OEM0: {=bool:?}, H_BUSY: {=bool:?}, B_BUSY: {=bool:?} }}",
+                self.CLR_WR_PTR(), self.CLR_RD_PTR(), self.H2B_ATN(), self.B2H_ATN(),
+                self.BEVT_ATN(), self.OEM0(), self.H_BUSY(), self.B_BUSY()
+            )
+        }
+    }
+    ///BT data buffer, one byte per access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_BT_DATA(pub u32);
+    impl LPC_BT_DATA {
+        ///Bits \[7:0\]: Byte read or written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Byte read or written.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_BT_DATA {
+        #[inline(always)]
+        fn default() -> LPC_BT_DATA {
+            LPC_BT_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_BT_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_BT_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_BT_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_BT_DATA {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Number of valid bytes in the FIFO of the host write transfer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_BT_H2B_SIZE(pub u32);
+    impl LPC_BT_H2B_SIZE {
+        ///Bits \[7:0\] (read-only): Byte count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Byte count.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_BT_H2B_SIZE {
+        #[inline(always)]
+        fn default() -> LPC_BT_H2B_SIZE {
+            LPC_BT_H2B_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_BT_H2B_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_BT_H2B_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_BT_H2B_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_BT_H2B_SIZE {{ SIZE: {=u8:?} }}", self.SIZE())
+        }
+    }
+    ///BT reset and user bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_BT_MASK(pub u32);
+    impl LPC_BT_MASK {
+        ///Bit \[2\]: Bit left to the user.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM1(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Bit left to the user.
+        #[inline(always)]
+        pub const fn set_OEM1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Bit left to the user.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM2(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Bit left to the user.
+        #[inline(always)]
+        pub const fn set_OEM2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Bit left to the user.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM3(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Bit left to the user.
+        #[inline(always)]
+        pub const fn set_OEM3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[7\]: BMC reset request. Write 0 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_HWRST(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: BMC reset request. Write 0 to clear.
+        #[inline(always)]
+        pub const fn set_BMC_HWRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_BT_MASK {
+        #[inline(always)]
+        fn default() -> LPC_BT_MASK {
+            LPC_BT_MASK(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_BT_MASK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_BT_MASK")
+                .field("OEM1", &self.OEM1())
+                .field("OEM2", &self.OEM2())
+                .field("OEM3", &self.OEM3())
+                .field("BMC_HWRST", &self.BMC_HWRST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_BT_MASK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_BT_MASK {{ OEM1: {=bool:?}, OEM2: {=bool:?}, OEM3: {=bool:?}, BMC_HWRST: {=bool:?} }}",
+                self.OEM1(), self.OEM2(), self.OEM3(), self.BMC_HWRST()
+            )
+        }
+    }
+    ///BT interrupt status, part 0. Write 0 to clear a flag.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_BT_STATUS0(pub u32);
+    impl LPC_BT_STATUS0 {
+        ///Bit \[0\]: Host finished a read of BT_DATA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HBTRI(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Host finished a read of BT_DATA.
+        #[inline(always)]
+        pub const fn set_HBTRI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Host started a write to BT_DATA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HBTWI(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Host started a write to BT_DATA.
+        #[inline(always)]
+        pub const fn set_HBTWI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Host write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HWRI(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Host write.
+        #[inline(always)]
+        pub const fn set_HWRI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Host read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HRDI(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Host read.
+        #[inline(always)]
+        pub const fn set_HRDI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: FIFO read request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRDI(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: FIFO read request.
+        #[inline(always)]
+        pub const fn set_FRDI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for LPC_BT_STATUS0 {
+        #[inline(always)]
+        fn default() -> LPC_BT_STATUS0 {
+            LPC_BT_STATUS0(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_BT_STATUS0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_BT_STATUS0")
+                .field("HBTRI", &self.HBTRI())
+                .field("HBTWI", &self.HBTWI())
+                .field("HWRI", &self.HWRI())
+                .field("HRDI", &self.HRDI())
+                .field("FRDI", &self.FRDI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_BT_STATUS0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_BT_STATUS0 {{ HBTRI: {=bool:?}, HBTWI: {=bool:?}, HWRI: {=bool:?}, HRDI: {=bool:?}, FRDI: {=bool:?} }}",
+                self.HBTRI(), self.HBTWI(), self.HWRI(), self.HRDI(), self.FRDI()
+            )
+        }
+    }
+    ///BT interrupt status, part 1. Write 0 to clear a flag.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_BT_STATUS1(pub u32);
+    impl LPC_BT_STATUS1 {
+        ///Bit \[0\]: Write pointer was cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRWPI(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write pointer was cleared.
+        #[inline(always)]
+        pub const fn set_CRWPI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Read pointer was cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRRPI(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Read pointer was cleared.
+        #[inline(always)]
+        pub const fn set_CRRPI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Host finished writing the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H2BI(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Host finished writing the buffer.
+        #[inline(always)]
+        pub const fn set_H2BI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Host finished reading the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B2HI(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Host finished reading the buffer.
+        #[inline(always)]
+        pub const fn set_B2HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: BEVT_ATN was cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BEVTI(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: BEVT_ATN was cleared.
+        #[inline(always)]
+        pub const fn set_BEVTI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[6\]: BT reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HRSTI(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: BT reset.
+        #[inline(always)]
+        pub const fn set_HRSTI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for LPC_BT_STATUS1 {
+        #[inline(always)]
+        fn default() -> LPC_BT_STATUS1 {
+            LPC_BT_STATUS1(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_BT_STATUS1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_BT_STATUS1")
+                .field("CRWPI", &self.CRWPI())
+                .field("CRRPI", &self.CRRPI())
+                .field("H2BI", &self.H2BI())
+                .field("B2HI", &self.B2HI())
+                .field("BEVTI", &self.BEVTI())
+                .field("HRSTI", &self.HRSTI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_BT_STATUS1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_BT_STATUS1 {{ CRWPI: {=bool:?}, CRRPI: {=bool:?}, H2BI: {=bool:?}, B2HI: {=bool:?}, BEVTI: {=bool:?}, HRSTI: {=bool:?} }}",
+                self.CRWPI(), self.CRRPI(), self.H2BI(), self.B2HI(), self.BEVTI(), self
+                .HRSTI()
+            )
+        }
+    }
+    ///Channel 1 and 2 I/O address, high byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_CH12_ADDR_HI(pub u32);
+    impl LPC_CH12_ADDR_HI {
+        ///Bits \[7:0\]: Address bits 15:8 of the channel picked by CH_MODE.LADR12AS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address bits 15:8 of the channel picked by CH_MODE.LADR12AS.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_CH12_ADDR_HI {
+        #[inline(always)]
+        fn default() -> LPC_CH12_ADDR_HI {
+            LPC_CH12_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_CH12_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_CH12_ADDR_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_CH12_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_CH12_ADDR_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
+        }
+    }
+    ///Channel 1 and 2 I/O address, low byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_CH12_ADDR_LO(pub u32);
+    impl LPC_CH12_ADDR_LO {
+        ///Bits \[7:0\]: Address bits 7:0 of the channel picked by CH_MODE.LADR12AS. The reset value 0x60 is the usual address of channel 1, 0x62 that of channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_LO(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address bits 7:0 of the channel picked by CH_MODE.LADR12AS. The reset value 0x60 is the usual address of channel 1, 0x62 that of channel 2.
+        #[inline(always)]
+        pub const fn set_ADDR_LO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_CH12_ADDR_LO {
+        #[inline(always)]
+        fn default() -> LPC_CH12_ADDR_LO {
+            LPC_CH12_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_CH12_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_CH12_ADDR_LO").field("ADDR_LO", &self.ADDR_LO()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_CH12_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_CH12_ADDR_LO {{ ADDR_LO: {=u8:?} }}", self.ADDR_LO())
+        }
+    }
+    ///Channel 3 I/O address, high byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_CH3_ADDR_HI(pub u32);
+    impl LPC_CH3_ADDR_HI {
+        ///Bits \[7:0\]: Address bits 15:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address bits 15:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_CH3_ADDR_HI {
+        #[inline(always)]
+        fn default() -> LPC_CH3_ADDR_HI {
+            LPC_CH3_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_CH3_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_CH3_ADDR_HI").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_CH3_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_CH3_ADDR_HI {{ ADDR: {=u8:?} }}", self.ADDR())
+        }
+    }
+    ///Channel 3 I/O address, low byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_CH3_ADDR_LO(pub u32);
+    impl LPC_CH3_ADDR_LO {
+        ///Bit \[1\]: Address bit 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Address bit 1.
+        #[inline(always)]
+        pub const fn set_ADDR_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[7:3\]: Address bits 7:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_7_3(&self) -> u8 {
+            let val = (self.0 >> 3usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[7:3\]: Address bits 7:3.
+        #[inline(always)]
+        pub const fn set_ADDR_7_3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 3usize)) | (((val as u32) & 0x1f) << 3usize);
+        }
+    }
+    impl Default for LPC_CH3_ADDR_LO {
+        #[inline(always)]
+        fn default() -> LPC_CH3_ADDR_LO {
+            LPC_CH3_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_CH3_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_CH3_ADDR_LO")
+                .field("ADDR_1", &self.ADDR_1())
+                .field("ADDR_7_3", &self.ADDR_7_3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_CH3_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPC_CH3_ADDR_LO {{ ADDR_1: {=bool:?}, ADDR_7_3: {=u8:?} }}", self
+                .ADDR_1(), self.ADDR_7_3()
+            )
+        }
+    }
+    ///Channel enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_CH_EN(pub u32);
+    impl LPC_CH_EN {
+        ///Bit \[2\]: 1 = allow the PME output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PMEE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = allow the PME output.
+        #[inline(always)]
+        pub const fn set_PMEE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = allow the software shutdown request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDWNE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = allow the software shutdown request.
+        #[inline(always)]
+        pub const fn set_SDWNE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[5\]: 1 = enable LPC channel 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC1E(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = enable LPC channel 1.
+        #[inline(always)]
+        pub const fn set_LPC1E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = enable LPC channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC2E(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = enable LPC channel 2.
+        #[inline(always)]
+        pub const fn set_LPC2E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = enable LPC channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC3E(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = enable LPC channel 3.
+        #[inline(always)]
+        pub const fn set_LPC3E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_CH_EN {
+        #[inline(always)]
+        fn default() -> LPC_CH_EN {
+            LPC_CH_EN(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_CH_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_CH_EN")
+                .field("PMEE", &self.PMEE())
+                .field("SDWNE", &self.SDWNE())
+                .field("LPC1E", &self.LPC1E())
+                .field("LPC2E", &self.LPC2E())
+                .field("LPC3E", &self.LPC3E())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_CH_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_CH_EN {{ PMEE: {=bool:?}, SDWNE: {=bool:?}, LPC1E: {=bool:?}, LPC2E: {=bool:?}, LPC3E: {=bool:?} }}",
+                self.PMEE(), self.SDWNE(), self.LPC1E(), self.LPC2E(), self.LPC3E()
+            )
+        }
+    }
+    ///Channel 3 mode, channel 1 and 2 address select, reset interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_CH_MODE(pub u32);
+    impl LPC_CH_MODE {
+        ///Bit \[0\]: 1 = channel 3 runs as a BT interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BTENBL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = channel 3 runs as a BT interface.
+        #[inline(always)]
+        pub const fn set_BTENBL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[2\]: 1 = channel 3 runs as a KCS interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KCSENBL(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = channel 3 runs as a KCS interface.
+        #[inline(always)]
+        pub const fn set_KCSENBL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: 1 = interrupt on an LRESET rising edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_LRST_RISE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = interrupt on an LRESET rising edge.
+        #[inline(always)]
+        pub const fn set_EN_LRST_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): An LRESET rising edge happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_LRST_RISE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): An LRESET rising edge happened.
+        #[inline(always)]
+        pub const fn set_STS_LRST_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Write 1 to clear STS_LRST_RISE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_LRST_RISE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Write 1 to clear STS_LRST_RISE.
+        #[inline(always)]
+        pub const fn set_CLR_LRST_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Selects whether CH12_ADDR_HI and CH12_ADDR_LO set the address of channel 1 or of channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LADR12AS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Selects whether CH12_ADDR_HI and CH12_ADDR_LO set the address of channel 1 or of channel 2.
+        #[inline(always)]
+        pub const fn set_LADR12AS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_CH_MODE {
+        #[inline(always)]
+        fn default() -> LPC_CH_MODE {
+            LPC_CH_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_CH_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_CH_MODE")
+                .field("BTENBL", &self.BTENBL())
+                .field("KCSENBL", &self.KCSENBL())
+                .field("EN_LRST_RISE", &self.EN_LRST_RISE())
+                .field("STS_LRST_RISE", &self.STS_LRST_RISE())
+                .field("CLR_LRST_RISE", &self.CLR_LRST_RISE())
+                .field("LADR12AS", &self.LADR12AS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_CH_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_CH_MODE {{ BTENBL: {=bool:?}, KCSENBL: {=bool:?}, EN_LRST_RISE: {=bool:?}, STS_LRST_RISE: {=bool:?}, CLR_LRST_RISE: {=bool:?}, LADR12AS: {=bool:?} }}",
+                self.BTENBL(), self.KCSENBL(), self.EN_LRST_RISE(), self.STS_LRST_RISE(),
+                self.CLR_LRST_RISE(), self.LADR12AS()
+            )
+        }
+    }
+    ///iBT control and status flags. The host sees them with other access rights.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_IBT_CSR(pub u32);
+    impl LPC_IBT_CSR {
+        ///Bit \[0\]: Write pointer clear. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_WR_PTR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write pointer clear. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_CLR_WR_PTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Read pointer clear. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_RD_PTR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Read pointer clear. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_CLR_RD_PTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Host to BMC attention. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H2B_ATN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Host to BMC attention. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_H2B_ATN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: BMC to host attention. Write 1 to set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B2H_ATN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: BMC to host attention. Write 1 to set.
+        #[inline(always)]
+        pub const fn set_B2H_ATN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: SMS attention. Write 1 to set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMS_ATN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: SMS attention. Write 1 to set.
+        #[inline(always)]
+        pub const fn set_SMS_ATN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: User bit. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM0(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: User bit. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_OEM0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Host side busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_BUSY(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Host side busy.
+        #[inline(always)]
+        pub const fn set_H_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: BMC side busy. Write 1 to toggle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B_BUSY(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: BMC side busy. Write 1 to toggle.
+        #[inline(always)]
+        pub const fn set_B_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_IBT_CSR {
+        #[inline(always)]
+        fn default() -> LPC_IBT_CSR {
+            LPC_IBT_CSR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_IBT_CSR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_IBT_CSR")
+                .field("CLR_WR_PTR", &self.CLR_WR_PTR())
+                .field("CLR_RD_PTR", &self.CLR_RD_PTR())
+                .field("H2B_ATN", &self.H2B_ATN())
+                .field("B2H_ATN", &self.B2H_ATN())
+                .field("SMS_ATN", &self.SMS_ATN())
+                .field("OEM0", &self.OEM0())
+                .field("H_BUSY", &self.H_BUSY())
+                .field("B_BUSY", &self.B_BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_IBT_CSR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_IBT_CSR {{ CLR_WR_PTR: {=bool:?}, CLR_RD_PTR: {=bool:?}, H2B_ATN: {=bool:?}, B2H_ATN: {=bool:?}, SMS_ATN: {=bool:?}, OEM0: {=bool:?}, H_BUSY: {=bool:?}, B_BUSY: {=bool:?} }}",
+                self.CLR_WR_PTR(), self.CLR_RD_PTR(), self.H2B_ATN(), self.B2H_ATN(),
+                self.SMS_ATN(), self.OEM0(), self.H_BUSY(), self.B_BUSY()
+            )
+        }
+    }
+    ///iBT control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_IBT_CTRL(pub u32);
+    impl LPC_IBT_CTRL {
+        ///Bit \[0\]: 1 = enable iBT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = enable iBT.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = allow the slave reset read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SLAVE_RST_RD(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = allow the slave reset read.
+        #[inline(always)]
+        pub const fn set_EN_SLAVE_RST_RD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = the falling edge of H_BUSY clears the slave write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_CLR_SV_WPTR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = the falling edge of H_BUSY clears the slave write pointer.
+        #[inline(always)]
+        pub const fn set_EN_CLR_SV_WPTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = a host write pointer clear also clears the slave read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_CLR_SV_RPTR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = a host write pointer clear also clears the slave read pointer.
+        #[inline(always)]
+        pub const fn set_EN_CLR_SV_RPTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[11:10\]: Trigger type of the host interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_TYPE(&self) -> LPC_IRQ_TYPE {
+            let val = (self.0 >> 10usize) & 0x03;
+            LPC_IRQ_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: Trigger type of the host interrupt.
+        #[inline(always)]
+        pub const fn set_IRQ_TYPE(&mut self, val: LPC_IRQ_TYPE) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[15:12\]: Serial IRQ slot number for iBT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_ID(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Serial IRQ slot number for iBT.
+        #[inline(always)]
+        pub const fn set_IRQ_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[31:18\]: iBT LPC base address bits 15:2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE_ADDR(&self) -> u16 {
+            let val = (self.0 >> 18usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[31:18\]: iBT LPC base address bits 15:2.
+        #[inline(always)]
+        pub const fn set_BASE_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 18usize))
+                | (((val as u32) & 0x3fff) << 18usize);
+        }
+    }
+    impl Default for LPC_IBT_CTRL {
+        #[inline(always)]
+        fn default() -> LPC_IBT_CTRL {
+            LPC_IBT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_IBT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_IBT_CTRL")
+                .field("EN", &self.EN())
+                .field("EN_SLAVE_RST_RD", &self.EN_SLAVE_RST_RD())
+                .field("EN_CLR_SV_WPTR", &self.EN_CLR_SV_WPTR())
+                .field("EN_CLR_SV_RPTR", &self.EN_CLR_SV_RPTR())
+                .field("IRQ_TYPE", &self.IRQ_TYPE())
+                .field("IRQ_ID", &self.IRQ_ID())
+                .field("BASE_ADDR", &self.BASE_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_IBT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_IBT_CTRL {{ EN: {=bool:?}, EN_SLAVE_RST_RD: {=bool:?}, EN_CLR_SV_WPTR: {=bool:?}, EN_CLR_SV_RPTR: {=bool:?}, IRQ_TYPE: {:?}, IRQ_ID: {=u8:?}, BASE_ADDR: {=u16:?} }}",
+                self.EN(), self.EN_SLAVE_RST_RD(), self.EN_CLR_SV_WPTR(), self
+                .EN_CLR_SV_RPTR(), self.IRQ_TYPE(), self.IRQ_ID(), self.BASE_ADDR()
+            )
+        }
+    }
+    ///iBT FIFO data.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_IBT_DATA(pub u32);
+    impl LPC_IBT_DATA {
+        ///Bits \[7:0\]: Byte read or written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Byte read or written.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_IBT_DATA {
+        #[inline(always)]
+        fn default() -> LPC_IBT_DATA {
+            LPC_IBT_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_IBT_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_IBT_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_IBT_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_IBT_DATA {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///iBT interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_IBT_INT_EN(pub u32);
+    impl LPC_IBT_INT_EN {
+        ///Bit \[0\]: 1 = interrupt when H2B_ATN rises.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_H2B_RISE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt when H2B_ATN rises.
+        #[inline(always)]
+        pub const fn set_EN_H2B_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt when OEM0 rises.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_OEM0_RISE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt when OEM0 rises.
+        #[inline(always)]
+        pub const fn set_EN_OEM0_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: 1 = interrupt when B2H_ATN falls.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_B2H_FALL(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = interrupt when B2H_ATN falls.
+        #[inline(always)]
+        pub const fn set_EN_B2H_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = interrupt when SMS_ATN falls.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SMS_FALL(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = interrupt when SMS_ATN falls.
+        #[inline(always)]
+        pub const fn set_EN_SMS_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = interrupt when H_BUSY falls.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_HBUSY_FALL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = interrupt when H_BUSY falls.
+        #[inline(always)]
+        pub const fn set_EN_HBUSY_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: 1 = interrupt for a host write overrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_HOST_WR_OVR(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = interrupt for a host write overrun.
+        #[inline(always)]
+        pub const fn set_EN_HOST_WR_OVR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = interrupt for a host read overrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_HOST_RD_OVR(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = interrupt for a host read overrun.
+        #[inline(always)]
+        pub const fn set_EN_HOST_RD_OVR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = interrupt for a slave write overrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SLAVE_WR_OVR(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = interrupt for a slave write overrun.
+        #[inline(always)]
+        pub const fn set_EN_SLAVE_WR_OVR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = interrupt for a slave read overrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SLAVE_RD_OVR(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = interrupt for a slave read overrun.
+        #[inline(always)]
+        pub const fn set_EN_SLAVE_RD_OVR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = interrupt for OEM1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_OEM1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = interrupt for OEM1.
+        #[inline(always)]
+        pub const fn set_EN_OEM1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = interrupt for OEM2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_OEM2(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = interrupt for OEM2.
+        #[inline(always)]
+        pub const fn set_EN_OEM2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = interrupt for OEM3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_OEM3(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = interrupt for OEM3.
+        #[inline(always)]
+        pub const fn set_EN_OEM3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = interrupt for a BMC reset request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_HWRST(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = interrupt for a BMC reset request.
+        #[inline(always)]
+        pub const fn set_EN_HWRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for LPC_IBT_INT_EN {
+        #[inline(always)]
+        fn default() -> LPC_IBT_INT_EN {
+            LPC_IBT_INT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_IBT_INT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_IBT_INT_EN")
+                .field("EN_H2B_RISE", &self.EN_H2B_RISE())
+                .field("EN_OEM0_RISE", &self.EN_OEM0_RISE())
+                .field("EN_B2H_FALL", &self.EN_B2H_FALL())
+                .field("EN_SMS_FALL", &self.EN_SMS_FALL())
+                .field("EN_HBUSY_FALL", &self.EN_HBUSY_FALL())
+                .field("EN_HOST_WR_OVR", &self.EN_HOST_WR_OVR())
+                .field("EN_HOST_RD_OVR", &self.EN_HOST_RD_OVR())
+                .field("EN_SLAVE_WR_OVR", &self.EN_SLAVE_WR_OVR())
+                .field("EN_SLAVE_RD_OVR", &self.EN_SLAVE_RD_OVR())
+                .field("EN_OEM1", &self.EN_OEM1())
+                .field("EN_OEM2", &self.EN_OEM2())
+                .field("EN_OEM3", &self.EN_OEM3())
+                .field("EN_HWRST", &self.EN_HWRST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_IBT_INT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_IBT_INT_EN {{ EN_H2B_RISE: {=bool:?}, EN_OEM0_RISE: {=bool:?}, EN_B2H_FALL: {=bool:?}, EN_SMS_FALL: {=bool:?}, EN_HBUSY_FALL: {=bool:?}, EN_HOST_WR_OVR: {=bool:?}, EN_HOST_RD_OVR: {=bool:?}, EN_SLAVE_WR_OVR: {=bool:?}, EN_SLAVE_RD_OVR: {=bool:?}, EN_OEM1: {=bool:?}, EN_OEM2: {=bool:?}, EN_OEM3: {=bool:?}, EN_HWRST: {=bool:?} }}",
+                self.EN_H2B_RISE(), self.EN_OEM0_RISE(), self.EN_B2H_FALL(), self
+                .EN_SMS_FALL(), self.EN_HBUSY_FALL(), self.EN_HOST_WR_OVR(), self
+                .EN_HOST_RD_OVR(), self.EN_SLAVE_WR_OVR(), self.EN_SLAVE_RD_OVR(), self
+                .EN_OEM1(), self.EN_OEM2(), self.EN_OEM3(), self.EN_HWRST()
+            )
+        }
+    }
+    ///iBT interrupt status and FIFO data.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_IBT_INT_STATUS(pub u32);
+    impl LPC_IBT_INT_STATUS {
+        ///Bit \[0\] (write 1 to clear): H2B_ATN rose.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_H2B_RISE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): H2B_ATN rose.
+        #[inline(always)]
+        pub const fn set_STS_H2B_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): OEM0 rose.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_OEM0_RISE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): OEM0 rose.
+        #[inline(always)]
+        pub const fn set_STS_OEM0_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\] (write 1 to clear): B2H_ATN fell.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_B2H_FALL(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): B2H_ATN fell.
+        #[inline(always)]
+        pub const fn set_STS_B2H_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): SMS_ATN fell.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_SMS_FALL(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): SMS_ATN fell.
+        #[inline(always)]
+        pub const fn set_STS_SMS_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): H_BUSY fell.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_HBUSY_FALL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): H_BUSY fell.
+        #[inline(always)]
+        pub const fn set_STS_HBUSY_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Host write overrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_HOST_WR_OVR(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Host write overrun.
+        #[inline(always)]
+        pub const fn set_STS_HOST_WR_OVR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Host read overrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_HOST_RD_OVR(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Host read overrun.
+        #[inline(always)]
+        pub const fn set_STS_HOST_RD_OVR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Slave write overrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_SLAVE_WR_OVR(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Slave write overrun.
+        #[inline(always)]
+        pub const fn set_STS_SLAVE_WR_OVR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Slave read overrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_SLAVE_RD_OVR(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Slave read overrun.
+        #[inline(always)]
+        pub const fn set_STS_SLAVE_RD_OVR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): OEM1 changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_OEM1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): OEM1 changed.
+        #[inline(always)]
+        pub const fn set_STS_OEM1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): OEM2 changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_OEM2(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): OEM2 changed.
+        #[inline(always)]
+        pub const fn set_STS_OEM2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): OEM3 changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_OEM3(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): OEM3 changed.
+        #[inline(always)]
+        pub const fn set_STS_OEM3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): BMC reset request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_HWRST(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): BMC reset request.
+        #[inline(always)]
+        pub const fn set_STS_HWRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[23:16\] (read-only): Data byte of the host to BMC FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H2B_DATA(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Data byte of the host to BMC FIFO.
+        #[inline(always)]
+        pub const fn set_H2B_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Data byte of the BMC to host FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B2H_DATA(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Data byte of the BMC to host FIFO.
+        #[inline(always)]
+        pub const fn set_B2H_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for LPC_IBT_INT_STATUS {
+        #[inline(always)]
+        fn default() -> LPC_IBT_INT_STATUS {
+            LPC_IBT_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_IBT_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_IBT_INT_STATUS")
+                .field("STS_H2B_RISE", &self.STS_H2B_RISE())
+                .field("STS_OEM0_RISE", &self.STS_OEM0_RISE())
+                .field("STS_B2H_FALL", &self.STS_B2H_FALL())
+                .field("STS_SMS_FALL", &self.STS_SMS_FALL())
+                .field("STS_HBUSY_FALL", &self.STS_HBUSY_FALL())
+                .field("STS_HOST_WR_OVR", &self.STS_HOST_WR_OVR())
+                .field("STS_HOST_RD_OVR", &self.STS_HOST_RD_OVR())
+                .field("STS_SLAVE_WR_OVR", &self.STS_SLAVE_WR_OVR())
+                .field("STS_SLAVE_RD_OVR", &self.STS_SLAVE_RD_OVR())
+                .field("STS_OEM1", &self.STS_OEM1())
+                .field("STS_OEM2", &self.STS_OEM2())
+                .field("STS_OEM3", &self.STS_OEM3())
+                .field("STS_HWRST", &self.STS_HWRST())
+                .field("H2B_DATA", &self.H2B_DATA())
+                .field("B2H_DATA", &self.B2H_DATA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_IBT_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_IBT_INT_STATUS {{ STS_H2B_RISE: {=bool:?}, STS_OEM0_RISE: {=bool:?}, STS_B2H_FALL: {=bool:?}, STS_SMS_FALL: {=bool:?}, STS_HBUSY_FALL: {=bool:?}, STS_HOST_WR_OVR: {=bool:?}, STS_HOST_RD_OVR: {=bool:?}, STS_SLAVE_WR_OVR: {=bool:?}, STS_SLAVE_RD_OVR: {=bool:?}, STS_OEM1: {=bool:?}, STS_OEM2: {=bool:?}, STS_OEM3: {=bool:?}, STS_HWRST: {=bool:?}, H2B_DATA: {=u8:?}, B2H_DATA: {=u8:?} }}",
+                self.STS_H2B_RISE(), self.STS_OEM0_RISE(), self.STS_B2H_FALL(), self
+                .STS_SMS_FALL(), self.STS_HBUSY_FALL(), self.STS_HOST_WR_OVR(), self
+                .STS_HOST_RD_OVR(), self.STS_SLAVE_WR_OVR(), self.STS_SLAVE_RD_OVR(),
+                self.STS_OEM1(), self.STS_OEM2(), self.STS_OEM3(), self.STS_HWRST(), self
+                .H2B_DATA(), self.B2H_DATA()
+            )
+        }
+    }
+    ///iBT reset and user bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_IBT_OEM(pub u32);
+    impl LPC_IBT_OEM {
+        ///Bit \[0\] (read-only): BMC to host interrupt enable, set by the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B2H_IRQ_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): BMC to host interrupt enable, set by the host.
+        #[inline(always)]
+        pub const fn set_B2H_IRQ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): BMC to host interrupt, set by the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B2H_IRQ(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): BMC to host interrupt, set by the host.
+        #[inline(always)]
+        pub const fn set_B2H_IRQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: User bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM1(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: User bit.
+        #[inline(always)]
+        pub const fn set_OEM1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: User bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM2(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: User bit.
+        #[inline(always)]
+        pub const fn set_OEM2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: User bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM3(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: User bit.
+        #[inline(always)]
+        pub const fn set_OEM3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[7\]: BMC reset request. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_HWRST(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: BMC reset request. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_BMC_HWRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_IBT_OEM {
+        #[inline(always)]
+        fn default() -> LPC_IBT_OEM {
+            LPC_IBT_OEM(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_IBT_OEM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_IBT_OEM")
+                .field("B2H_IRQ_EN", &self.B2H_IRQ_EN())
+                .field("B2H_IRQ", &self.B2H_IRQ())
+                .field("OEM1", &self.OEM1())
+                .field("OEM2", &self.OEM2())
+                .field("OEM3", &self.OEM3())
+                .field("BMC_HWRST", &self.BMC_HWRST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_IBT_OEM {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_IBT_OEM {{ B2H_IRQ_EN: {=bool:?}, B2H_IRQ: {=bool:?}, OEM1: {=bool:?}, OEM2: {=bool:?}, OEM3: {=bool:?}, BMC_HWRST: {=bool:?} }}",
+                self.B2H_IRQ_EN(), self.B2H_IRQ(), self.OEM1(), self.OEM2(), self.OEM3(),
+                self.BMC_HWRST()
+            )
+        }
+    }
+    ///iBT FIFO pointers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_IBT_PTRS(pub u32);
+    impl LPC_IBT_PTRS {
+        ///Bits \[6:0\] (read-only): Host to BMC FIFO write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H2B_WPTR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\] (read-only): Host to BMC FIFO write pointer.
+        #[inline(always)]
+        pub const fn set_H2B_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bits \[14:8\] (read-only): Host to BMC FIFO read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H2B_RPTR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\] (read-only): Host to BMC FIFO read pointer.
+        #[inline(always)]
+        pub const fn set_H2B_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bits \[22:16\] (read-only): BMC to host FIFO write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B2H_WPTR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\] (read-only): BMC to host FIFO write pointer.
+        #[inline(always)]
+        pub const fn set_B2H_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bits \[30:24\] (read-only): BMC to host FIFO read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B2H_RPTR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\] (read-only): BMC to host FIFO read pointer.
+        #[inline(always)]
+        pub const fn set_B2H_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+    }
+    impl Default for LPC_IBT_PTRS {
+        #[inline(always)]
+        fn default() -> LPC_IBT_PTRS {
+            LPC_IBT_PTRS(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_IBT_PTRS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_IBT_PTRS")
+                .field("H2B_WPTR", &self.H2B_WPTR())
+                .field("H2B_RPTR", &self.H2B_RPTR())
+                .field("B2H_WPTR", &self.B2H_WPTR())
+                .field("B2H_RPTR", &self.B2H_RPTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_IBT_PTRS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_IBT_PTRS {{ H2B_WPTR: {=u8:?}, H2B_RPTR: {=u8:?}, B2H_WPTR: {=u8:?}, B2H_RPTR: {=u8:?} }}",
+                self.H2B_WPTR(), self.H2B_RPTR(), self.B2H_WPTR(), self.B2H_RPTR()
+            )
+        }
+    }
+    ///Second I/O addresses of KCS channel 1 and 2, used when SIO_CTRL.EN16_LADR1 and EN16_LADR2 are set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_KCS12_STATUS_ADDR(pub u32);
+    impl LPC_KCS12_STATUS_ADDR {
+        ///Bits \[15:0\]: Address for channel 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR1(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Address for channel 1.
+        #[inline(always)]
+        pub const fn set_ADDR1(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Address for channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR2(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Address for channel 2.
+        #[inline(always)]
+        pub const fn set_ADDR2(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for LPC_KCS12_STATUS_ADDR {
+        #[inline(always)]
+        fn default() -> LPC_KCS12_STATUS_ADDR {
+            LPC_KCS12_STATUS_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_KCS12_STATUS_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_KCS12_STATUS_ADDR")
+                .field("ADDR1", &self.ADDR1())
+                .field("ADDR2", &self.ADDR2())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_KCS12_STATUS_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPC_KCS12_STATUS_ADDR {{ ADDR1: {=u16:?}, ADDR2: {=u16:?} }}", self
+                .ADDR1(), self.ADDR2()
+            )
+        }
+    }
+    ///KCS channel 4 I/O addresses.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_KCS4_ADDR(pub u32);
+    impl LPC_KCS4_ADDR {
+        ///Bits \[15:0\]: Address of the data port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_DATA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Address of the data port.
+        #[inline(always)]
+        pub const fn set_ADDR_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Address of the command and status port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_CS(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Address of the command and status port.
+        #[inline(always)]
+        pub const fn set_ADDR_CS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for LPC_KCS4_ADDR {
+        #[inline(always)]
+        fn default() -> LPC_KCS4_ADDR {
+            LPC_KCS4_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_KCS4_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_KCS4_ADDR")
+                .field("ADDR_DATA", &self.ADDR_DATA())
+                .field("ADDR_CS", &self.ADDR_CS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_KCS4_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPC_KCS4_ADDR {{ ADDR_DATA: {=u16:?}, ADDR_CS: {=u16:?} }}", self
+                .ADDR_DATA(), self.ADDR_CS()
+            )
+        }
+    }
+    ///Input data of KCS channel 4, the byte the host wrote.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_KCS4_IDR(pub u32);
+    impl LPC_KCS4_IDR {
+        ///Bits \[7:0\] (read-only): Byte written by the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Byte written by the host.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_KCS4_IDR {
+        #[inline(always)]
+        fn default() -> LPC_KCS4_IDR {
+            LPC_KCS4_IDR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_KCS4_IDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_KCS4_IDR").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_KCS4_IDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_KCS4_IDR {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Output data of KCS channel 4, the byte the host reads.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_KCS4_ODR(pub u32);
+    impl LPC_KCS4_ODR {
+        ///Bits \[7:0\]: Byte for the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Byte for the host.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_KCS4_ODR {
+        #[inline(always)]
+        fn default() -> LPC_KCS4_ODR {
+            LPC_KCS4_ODR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_KCS4_ODR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_KCS4_ODR").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_KCS4_ODR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_KCS4_ODR {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Input data of KCS channel 5, the byte the host wrote.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_KCS5_IDR(pub u32);
+    impl LPC_KCS5_IDR {
+        ///Bits \[7:0\] (read-only): Byte written by the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Byte written by the host.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_KCS5_IDR {
+        #[inline(always)]
+        fn default() -> LPC_KCS5_IDR {
+            LPC_KCS5_IDR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_KCS5_IDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_KCS5_IDR").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_KCS5_IDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_KCS5_IDR {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Output data of KCS channel 5, the byte the host reads.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_KCS5_ODR(pub u32);
+    impl LPC_KCS5_ODR {
+        ///Bits \[7:0\]: Byte for the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Byte for the host.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_KCS5_ODR {
+        #[inline(always)]
+        fn default() -> LPC_KCS5_ODR {
+            LPC_KCS5_ODR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_KCS5_ODR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_KCS5_ODR").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_KCS5_ODR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_KCS5_ODR {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Input data of KCS channel 1, 2 and 3, the byte the host wrote. Element n is channel n + 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_KCS_IDR(pub u32);
+    impl LPC_KCS_IDR {
+        ///Bits \[7:0\] (read-only): Byte written by the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Byte written by the host.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_KCS_IDR {
+        #[inline(always)]
+        fn default() -> LPC_KCS_IDR {
+            LPC_KCS_IDR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_KCS_IDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_KCS_IDR").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_KCS_IDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_KCS_IDR {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Serial IRQ of KCS channel 4 and 5.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_KCS_IRQ_CTRL(pub u32);
+    impl LPC_KCS_IRQ_CTRL {
+        ///Bit \[0\]: 1 = enable the host interrupt of channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_EN4(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = enable the host interrupt of channel 4.
+        #[inline(always)]
+        pub const fn set_IRQ_EN4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = OBF4 does not clear the host interrupt by itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_AUTOCLEAR4(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = OBF4 does not clear the host interrupt by itself.
+        #[inline(always)]
+        pub const fn set_NO_AUTOCLEAR4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Trigger type of the host interrupt of channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_TYPE4(&self) -> LPC_IRQ_TYPE {
+            let val = (self.0 >> 2usize) & 0x03;
+            LPC_IRQ_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Trigger type of the host interrupt of channel 4.
+        #[inline(always)]
+        pub const fn set_IRQ_TYPE4(&mut self, val: LPC_IRQ_TYPE) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[7:4\]: Serial IRQ slot number of channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_ID4(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Serial IRQ slot number of channel 4.
+        #[inline(always)]
+        pub const fn set_IRQ_ID4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bit \[8\]: 1 = enable the host interrupt of channel 5, variant K.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_EN_5K(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = enable the host interrupt of channel 5, variant K.
+        #[inline(always)]
+        pub const fn set_IRQ_EN_5K(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = the host interrupt of channel 5 is not cleared by OBF5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_AUTOCLEAR_OBF5(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = the host interrupt of channel 5 is not cleared by OBF5.
+        #[inline(always)]
+        pub const fn set_NO_AUTOCLEAR_OBF5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[12\]: 1 = enable the host interrupt of channel 5, variant M.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_EN_5M(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = enable the host interrupt of channel 5, variant M.
+        #[inline(always)]
+        pub const fn set_IRQ_EN_5M(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = the host interrupt of channel 5 is not cleared by the user bit DBU5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_AUTOCLEAR_DBU5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = the host interrupt of channel 5 is not cleared by the user bit DBU5.
+        #[inline(always)]
+        pub const fn set_NO_AUTOCLEAR_DBU5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for LPC_KCS_IRQ_CTRL {
+        #[inline(always)]
+        fn default() -> LPC_KCS_IRQ_CTRL {
+            LPC_KCS_IRQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_KCS_IRQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_KCS_IRQ_CTRL")
+                .field("IRQ_EN4", &self.IRQ_EN4())
+                .field("NO_AUTOCLEAR4", &self.NO_AUTOCLEAR4())
+                .field("IRQ_TYPE4", &self.IRQ_TYPE4())
+                .field("IRQ_ID4", &self.IRQ_ID4())
+                .field("IRQ_EN_5K", &self.IRQ_EN_5K())
+                .field("NO_AUTOCLEAR_OBF5", &self.NO_AUTOCLEAR_OBF5())
+                .field("IRQ_EN_5M", &self.IRQ_EN_5M())
+                .field("NO_AUTOCLEAR_DBU5", &self.NO_AUTOCLEAR_DBU5())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_KCS_IRQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_KCS_IRQ_CTRL {{ IRQ_EN4: {=bool:?}, NO_AUTOCLEAR4: {=bool:?}, IRQ_TYPE4: {:?}, IRQ_ID4: {=u8:?}, IRQ_EN_5K: {=bool:?}, NO_AUTOCLEAR_OBF5: {=bool:?}, IRQ_EN_5M: {=bool:?}, NO_AUTOCLEAR_DBU5: {=bool:?} }}",
+                self.IRQ_EN4(), self.NO_AUTOCLEAR4(), self.IRQ_TYPE4(), self.IRQ_ID4(),
+                self.IRQ_EN_5K(), self.NO_AUTOCLEAR_OBF5(), self.IRQ_EN_5M(), self
+                .NO_AUTOCLEAR_DBU5()
+            )
+        }
+    }
+    ///Output data of KCS channel 1, 2 and 3, the byte the host reads. Element n is channel n + 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_KCS_ODR(pub u32);
+    impl LPC_KCS_ODR {
+        ///Bits \[7:0\]: Byte for the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Byte for the host.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for LPC_KCS_ODR {
+        #[inline(always)]
+        fn default() -> LPC_KCS_ODR {
+            LPC_KCS_ODR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_KCS_ODR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_KCS_ODR").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_KCS_ODR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_KCS_ODR {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///LPC to AHB bridge, address base.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_L2H_BASE(pub u32);
+    impl LPC_L2H_BASE {
+        ///Bits \[15:0\]: Decoding base of the bridge window, upper 16 address bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HWMBASE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Decoding base of the bridge window, upper 16 address bits.
+        #[inline(always)]
+        pub const fn set_HWMBASE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Replacement for the upper 16 address bits of the AHB access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADRBASE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Replacement for the upper 16 address bits of the AHB access.
+        #[inline(always)]
+        pub const fn set_ADRBASE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for LPC_L2H_BASE {
+        #[inline(always)]
+        fn default() -> LPC_L2H_BASE {
+            LPC_L2H_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_L2H_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_L2H_BASE")
+                .field("HWMBASE", &self.HWMBASE())
+                .field("ADRBASE", &self.ADRBASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_L2H_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPC_L2H_BASE {{ HWMBASE: {=u16:?}, ADRBASE: {=u16:?} }}", self
+                .HWMBASE(), self.ADRBASE()
+            )
+        }
+    }
+    ///LPC to AHB bridge, address mask.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_L2H_MASK(pub u32);
+    impl LPC_L2H_MASK {
+        ///Bits \[15:0\]: Controls the size of the decoded window, upper 16 address bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HWNCARE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Controls the size of the decoded window, upper 16 address bits.
+        #[inline(always)]
+        pub const fn set_HWNCARE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Mask for the replacement of the upper 16 address bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADRMASK(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Mask for the replacement of the upper 16 address bits.
+        #[inline(always)]
+        pub const fn set_ADRMASK(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for LPC_L2H_MASK {
+        #[inline(always)]
+        fn default() -> LPC_L2H_MASK {
+            LPC_L2H_MASK(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_L2H_MASK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_L2H_MASK")
+                .field("HWNCARE", &self.HWNCARE())
+                .field("ADRMASK", &self.ADRMASK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_L2H_MASK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPC_L2H_MASK {{ HWNCARE: {=u16:?}, ADRMASK: {=u16:?} }}", self
+                .HWNCARE(), self.ADRMASK()
+            )
+        }
+    }
+    ///Address of the LPC host cycle. 16 or 32 bits are used, as the command and header say. Also pattern A of the I/O pattern search: byte I in bits 7:0, II in 15:8, III in 23:16, IV in 31:24.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_ADDR(pub u32);
+    impl LPC_LHC_ADDR {
+        ///Bits \[31:0\]: Address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for LPC_LHC_ADDR {
+        #[inline(always)]
+        fn default() -> LPC_LHC_ADDR {
+            LPC_LHC_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_LHC_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///LPC host mode cycle type and bridge base.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_CMD(pub u32);
+    impl LPC_LHC_CMD {
+        ///Bits \[3:0\]: Start header nibble of the cycle. Software must give a valid one.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HDR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Start header nibble of the cycle. Software must give a valid one.
+        #[inline(always)]
+        pub const fn set_HDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Command nibble of the cycle. Software must give a valid one.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Command nibble of the cycle. Software must give a valid one.
+        #[inline(always)]
+        pub const fn set_CMD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[31:28\]: Upper address bits 31:28 of the APB to LPC bridge window. Without a setting the window starts at 0x50000000 and is 256 MB long.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P2L_BASE(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\]: Upper address bits 31:28 of the APB to LPC bridge window. Without a setting the window starts at 0x50000000 and is 256 MB long.
+        #[inline(always)]
+        pub const fn set_P2L_BASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for LPC_LHC_CMD {
+        #[inline(always)]
+        fn default() -> LPC_LHC_CMD {
+            LPC_LHC_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_CMD")
+                .field("HDR", &self.HDR())
+                .field("CMD", &self.CMD())
+                .field("P2L_BASE", &self.P2L_BASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPC_LHC_CMD {{ HDR: {=u8:?}, CMD: {=u8:?}, P2L_BASE: {=u8:?} }}",
+                self.HDR(), self.CMD(), self.P2L_BASE()
+            )
+        }
+    }
+    ///LPC host mode control. In host mode the BMC is the bus master, which is only allowed while the host platform is fully off.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_CTRL(pub u32);
+    impl LPC_LHC_CTRL {
+        ///Bit \[0\]: 1 = enable the LPC host controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENLPCHOST(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = enable the LPC host controller.
+        #[inline(always)]
+        pub const fn set_ENLPCHOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = abort a host cycle that waits for SYNC longer than LHC_FIRE.TIMEOUT_LIMIT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENLHTMOUT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = abort a host cycle that waits for SYNC longer than LHC_FIRE.TIMEOUT_LIMIT.
+        #[inline(always)]
+        pub const fn set_ENLHTMOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = the host controller receives serial IRQ from the LPC devices. Needs ENLPCHOST.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENLHSIRQ(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = the host controller receives serial IRQ from the LPC devices. Needs ENLPCHOST.
+        #[inline(always)]
+        pub const fn set_ENLHSIRQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: 1 = enable the APB to LPC bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENP2L(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = enable the APB to LPC bridge.
+        #[inline(always)]
+        pub const fn set_ENP2L(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[6\]: Extends the host serial IRQ start frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENLH_SIRQ_FRAME(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Extends the host serial IRQ start frame.
+        #[inline(always)]
+        pub const fn set_ENLH_SIRQ_FRAME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Extends the host serial IRQ start frame by 8 or 6 LPC clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQLONG(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Extends the host serial IRQ start frame by 8 or 6 LPC clocks.
+        #[inline(always)]
+        pub const fn set_SIRQLONG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = disable the low stretch of the virtual UART serial IRQ.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_VUART_STRETCH(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = disable the low stretch of the virtual UART serial IRQ.
+        #[inline(always)]
+        pub const fn set_DIS_VUART_STRETCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = disable the low stretch of the physical UART serial IRQ.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_PUART_STRETCH(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = disable the low stretch of the physical UART serial IRQ.
+        #[inline(always)]
+        pub const fn set_DIS_PUART_STRETCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = disable the low stretch of the KCS2 serial IRQ.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_KCS2_STRETCH(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = disable the low stretch of the KCS2 serial IRQ.
+        #[inline(always)]
+        pub const fn set_DIS_KCS2_STRETCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = disable the low stretch of the KCS3 serial IRQ.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_KCS3_STRETCH(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = disable the low stretch of the KCS3 serial IRQ.
+        #[inline(always)]
+        pub const fn set_DIS_KCS3_STRETCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = do not send vector interrupts to the host serial IRQ. Lets the host use the GPIO when the CPU is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_VEC_IRQ(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = do not send vector interrupts to the host serial IRQ. Lets the host use the GPIO when the CPU is off.
+        #[inline(always)]
+        pub const fn set_DIS_VEC_IRQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[14\]: Output control of the LPCPD pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPCPD_OUT_CTRL(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Output control of the LPCPD pin.
+        #[inline(always)]
+        pub const fn set_LPCPD_OUT_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 0 = the LPC reset pin is an output, 1 = input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LRSTN_IN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 0 = the LPC reset pin is an output, 1 = input.
+        #[inline(always)]
+        pub const fn set_LRSTN_IN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[22\]: Level of the LPCPD pin when it is an output. Also a software driven SMI line in some Super I/O setups.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPCPD_OUT(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Level of the LPCPD pin when it is an output. Also a software driven SMI line in some Super I/O setups.
+        #[inline(always)]
+        pub const fn set_LPCPD_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: LPC reset pin level when it is an output: 0 = low, 1 = high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LRSTN_OUT(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: LPC reset pin level when it is an output: 0 = low, 1 = high.
+        #[inline(always)]
+        pub const fn set_LRSTN_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[27:24\] (read-only): Level of the LAD pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_IN(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\] (read-only): Level of the LAD pins.
+        #[inline(always)]
+        pub const fn set_AD_IN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bit \[28\] (read-only): Level of the LFRAME pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRAME_IN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Level of the LFRAME pin.
+        #[inline(always)]
+        pub const fn set_FRAME_IN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Level of the LCLK pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LCLK_IN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Level of the LCLK pin.
+        #[inline(always)]
+        pub const fn set_LCLK_IN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): Level of the LPCPD pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPCPD_IN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Level of the LPCPD pin.
+        #[inline(always)]
+        pub const fn set_LPCPD_IN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): Level of the SIRQ pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ_IN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Level of the SIRQ pin.
+        #[inline(always)]
+        pub const fn set_SIRQ_IN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for LPC_LHC_CTRL {
+        #[inline(always)]
+        fn default() -> LPC_LHC_CTRL {
+            LPC_LHC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_CTRL")
+                .field("ENLPCHOST", &self.ENLPCHOST())
+                .field("ENLHTMOUT", &self.ENLHTMOUT())
+                .field("ENLHSIRQ", &self.ENLHSIRQ())
+                .field("ENP2L", &self.ENP2L())
+                .field("ENLH_SIRQ_FRAME", &self.ENLH_SIRQ_FRAME())
+                .field("SIRQLONG", &self.SIRQLONG())
+                .field("DIS_VUART_STRETCH", &self.DIS_VUART_STRETCH())
+                .field("DIS_PUART_STRETCH", &self.DIS_PUART_STRETCH())
+                .field("DIS_KCS2_STRETCH", &self.DIS_KCS2_STRETCH())
+                .field("DIS_KCS3_STRETCH", &self.DIS_KCS3_STRETCH())
+                .field("DIS_VEC_IRQ", &self.DIS_VEC_IRQ())
+                .field("LPCPD_OUT_CTRL", &self.LPCPD_OUT_CTRL())
+                .field("LRSTN_IN", &self.LRSTN_IN())
+                .field("LPCPD_OUT", &self.LPCPD_OUT())
+                .field("LRSTN_OUT", &self.LRSTN_OUT())
+                .field("AD_IN", &self.AD_IN())
+                .field("FRAME_IN", &self.FRAME_IN())
+                .field("LCLK_IN", &self.LCLK_IN())
+                .field("LPCPD_IN", &self.LPCPD_IN())
+                .field("SIRQ_IN", &self.SIRQ_IN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_LHC_CTRL {{ ENLPCHOST: {=bool:?}, ENLHTMOUT: {=bool:?}, ENLHSIRQ: {=bool:?}, ENP2L: {=bool:?}, ENLH_SIRQ_FRAME: {=bool:?}, SIRQLONG: {=bool:?}, DIS_VUART_STRETCH: {=bool:?}, DIS_PUART_STRETCH: {=bool:?}, DIS_KCS2_STRETCH: {=bool:?}, DIS_KCS3_STRETCH: {=bool:?}, DIS_VEC_IRQ: {=bool:?}, LPCPD_OUT_CTRL: {=bool:?}, LRSTN_IN: {=bool:?}, LPCPD_OUT: {=bool:?}, LRSTN_OUT: {=bool:?}, AD_IN: {=u8:?}, FRAME_IN: {=bool:?}, LCLK_IN: {=bool:?}, LPCPD_IN: {=bool:?}, SIRQ_IN: {=bool:?} }}",
+                self.ENLPCHOST(), self.ENLHTMOUT(), self.ENLHSIRQ(), self.ENP2L(), self
+                .ENLH_SIRQ_FRAME(), self.SIRQLONG(), self.DIS_VUART_STRETCH(), self
+                .DIS_PUART_STRETCH(), self.DIS_KCS2_STRETCH(), self.DIS_KCS3_STRETCH(),
+                self.DIS_VEC_IRQ(), self.LPCPD_OUT_CTRL(), self.LRSTN_IN(), self
+                .LPCPD_OUT(), self.LRSTN_OUT(), self.AD_IN(), self.FRAME_IN(), self
+                .LCLK_IN(), self.LPCPD_IN(), self.SIRQ_IN()
+            )
+        }
+    }
+    ///LPC host cycle start, abort and time-out limit.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_FIRE(pub u32);
+    impl LPC_LHC_FIRE {
+        ///Bit \[0\]: 1 = run one host cycle using LHC_CMD and LHC_ADDR, with the data of LHC_WDATA and the result in LHC_RDATA. Clear it before starting the next cycle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIRE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = run one host cycle using LHC_CMD and LHC_ADDR, with the data of LHC_WDATA and the result in LHC_RDATA. Clear it before starting the next cycle.
+        #[inline(always)]
+        pub const fn set_FIRE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = stop the current host cycle and return to idle. Clear it to continue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABORT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = stop the current host cycle and return to idle. Clear it to continue.
+        #[inline(always)]
+        pub const fn set_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[15\]: Forces the SYNC exit. For hardware debugging.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_ERR_EXIT(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Forces the SYNC exit. For hardware debugging.
+        #[inline(always)]
+        pub const fn set_TRIG_ERR_EXIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[31:16\]: Longest wait for SYNC from a device, in LPC clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_LIMIT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Longest wait for SYNC from a device, in LPC clocks.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_LIMIT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for LPC_LHC_FIRE {
+        #[inline(always)]
+        fn default() -> LPC_LHC_FIRE {
+            LPC_LHC_FIRE(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_FIRE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_FIRE")
+                .field("FIRE", &self.FIRE())
+                .field("ABORT", &self.ABORT())
+                .field("TRIG_ERR_EXIT", &self.TRIG_ERR_EXIT())
+                .field("TIMEOUT_LIMIT", &self.TIMEOUT_LIMIT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_FIRE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_LHC_FIRE {{ FIRE: {=bool:?}, ABORT: {=bool:?}, TRIG_ERR_EXIT: {=bool:?}, TIMEOUT_LIMIT: {=u16:?} }}",
+                self.FIRE(), self.ABORT(), self.TRIG_ERR_EXIT(), self.TIMEOUT_LIMIT()
+            )
+        }
+    }
+    ///LPC host mode interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_INT_EN(pub u32);
+    impl LPC_LHC_INT_EN {
+        ///Bit \[0\]: 1 = interrupt when a cycle is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE_INT_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt when a cycle is done.
+        #[inline(always)]
+        pub const fn set_DONE_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt when no device answers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NOSYNC_INT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt when no device answers.
+        #[inline(always)]
+        pub const fn set_NOSYNC_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt on a sync error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYNC_ERR_INT_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt on a sync error.
+        #[inline(always)]
+        pub const fn set_SYNC_ERR_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt on a time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_INT_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt on a time-out.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[28:8\]: One bit per serial IRQ source: bits 0 to 15 are IRQ0 to IRQ15, then IOCK, INTA, INTB, INTC and INTD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ_INT_EN(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x001f_ffff;
+            val as u32
+        }
+        ///Bits \[28:8\]: One bit per serial IRQ source: bits 0 to 15 are IRQ0 to IRQ15, then IOCK, INTA, INTB, INTC and INTD.
+        #[inline(always)]
+        pub const fn set_SIRQ_INT_EN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x001f_ffff << 8usize))
+                | (((val as u32) & 0x001f_ffff) << 8usize);
+        }
+    }
+    impl Default for LPC_LHC_INT_EN {
+        #[inline(always)]
+        fn default() -> LPC_LHC_INT_EN {
+            LPC_LHC_INT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_INT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_INT_EN")
+                .field("DONE_INT_EN", &self.DONE_INT_EN())
+                .field("NOSYNC_INT_EN", &self.NOSYNC_INT_EN())
+                .field("SYNC_ERR_INT_EN", &self.SYNC_ERR_INT_EN())
+                .field("TIMEOUT_INT_EN", &self.TIMEOUT_INT_EN())
+                .field("SIRQ_INT_EN", &self.SIRQ_INT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_INT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_LHC_INT_EN {{ DONE_INT_EN: {=bool:?}, NOSYNC_INT_EN: {=bool:?}, SYNC_ERR_INT_EN: {=bool:?}, TIMEOUT_INT_EN: {=bool:?}, SIRQ_INT_EN: {=u32:?} }}",
+                self.DONE_INT_EN(), self.NOSYNC_INT_EN(), self.SYNC_ERR_INT_EN(), self
+                .TIMEOUT_INT_EN(), self.SIRQ_INT_EN()
+            )
+        }
+    }
+    ///LPC host mode status. Write 1 to clear the interrupt bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_INT_STATUS(pub u32);
+    impl LPC_LHC_INT_STATUS {
+        ///Bit \[0\] (write 1 to clear): A cycle is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE_STS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): A cycle is done.
+        #[inline(always)]
+        pub const fn set_DONE_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): No device answered.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NOSYNC_STS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): No device answered.
+        #[inline(always)]
+        pub const fn set_NOSYNC_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Sync error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYNC_ERR_STS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Sync error.
+        #[inline(always)]
+        pub const fn set_SYNC_ERR_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): The wait for SYNC exceeded the limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_STS(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): The wait for SYNC exceeded the limit.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[28:8\] (write 1 to clear): Serial IRQ interrupt pending, same bit order as LHC_INT_EN.SIRQ_INT_EN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ_STS(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x001f_ffff;
+            val as u32
+        }
+        ///Bits \[28:8\] (write 1 to clear): Serial IRQ interrupt pending, same bit order as LHC_INT_EN.SIRQ_INT_EN.
+        #[inline(always)]
+        pub const fn set_SIRQ_STS(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x001f_ffff << 8usize))
+                | (((val as u32) & 0x001f_ffff) << 8usize);
+        }
+        ///Bit \[31\] (read-only): 1 = a host mode cycle is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): 1 = a host mode cycle is running.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for LPC_LHC_INT_STATUS {
+        #[inline(always)]
+        fn default() -> LPC_LHC_INT_STATUS {
+            LPC_LHC_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_INT_STATUS")
+                .field("DONE_STS", &self.DONE_STS())
+                .field("NOSYNC_STS", &self.NOSYNC_STS())
+                .field("SYNC_ERR_STS", &self.SYNC_ERR_STS())
+                .field("TIMEOUT_STS", &self.TIMEOUT_STS())
+                .field("SIRQ_STS", &self.SIRQ_STS())
+                .field("BUSY", &self.BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_LHC_INT_STATUS {{ DONE_STS: {=bool:?}, NOSYNC_STS: {=bool:?}, SYNC_ERR_STS: {=bool:?}, TIMEOUT_STS: {=bool:?}, SIRQ_STS: {=u32:?}, BUSY: {=bool:?} }}",
+                self.DONE_STS(), self.NOSYNC_STS(), self.SYNC_ERR_STS(), self
+                .TIMEOUT_STS(), self.SIRQ_STS(), self.BUSY()
+            )
+        }
+    }
+    ///Data latched at the end of the last LPC host read cycle. The command says how many bytes count.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_RDATA(pub u32);
+    impl LPC_LHC_RDATA {
+        ///Bits \[31:0\] (read-only): Read data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Read data.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for LPC_LHC_RDATA {
+        #[inline(always)]
+        fn default() -> LPC_LHC_RDATA {
+            LPC_LHC_RDATA(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_RDATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_RDATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_RDATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_LHC_RDATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///Edge or level mode of each host serial IRQ source. In pattern search A: bits 18:17 length or count, bit 16 write cycle, 15:0 address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_SIRQ_EDGE(pub u32);
+    impl LPC_LHC_SIRQ_EDGE {
+        ///Bits \[20:0\]: Per source: 0 = level triggered, 1 = edge triggered.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EDGE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x001f_ffff;
+            val as u32
+        }
+        ///Bits \[20:0\]: Per source: 0 = level triggered, 1 = edge triggered.
+        #[inline(always)]
+        pub const fn set_EDGE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x001f_ffff << 0usize))
+                | (((val as u32) & 0x001f_ffff) << 0usize);
+        }
+    }
+    impl Default for LPC_LHC_SIRQ_EDGE {
+        #[inline(always)]
+        fn default() -> LPC_LHC_SIRQ_EDGE {
+            LPC_LHC_SIRQ_EDGE(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_SIRQ_EDGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_SIRQ_EDGE").field("EDGE", &self.EDGE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_SIRQ_EDGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_LHC_SIRQ_EDGE {{ EDGE: {=u32:?} }}", self.EDGE())
+        }
+    }
+    ///Polarity of each host serial IRQ source. In pattern search B: bits 18:17 length or count, bit 16 write cycle, 15:0 address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_SIRQ_HIGH(pub u32);
+    impl LPC_LHC_SIRQ_HIGH {
+        ///Bits \[20:0\]: Per source: 0 = low level or falling edge, 1 = high level or rising edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HIGH(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x001f_ffff;
+            val as u32
+        }
+        ///Bits \[20:0\]: Per source: 0 = low level or falling edge, 1 = high level or rising edge.
+        #[inline(always)]
+        pub const fn set_HIGH(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x001f_ffff << 0usize))
+                | (((val as u32) & 0x001f_ffff) << 0usize);
+        }
+    }
+    impl Default for LPC_LHC_SIRQ_HIGH {
+        #[inline(always)]
+        fn default() -> LPC_LHC_SIRQ_HIGH {
+            LPC_LHC_SIRQ_HIGH(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_SIRQ_HIGH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_SIRQ_HIGH").field("HIGH", &self.HIGH()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_SIRQ_HIGH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_LHC_SIRQ_HIGH {{ HIGH: {=u32:?} }}", self.HIGH())
+        }
+    }
+    ///Serial IRQ frame tracker of the LPC host mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_SIRQ_STATE(pub u32);
+    impl LPC_LHC_SIRQ_STATE {
+        ///Bits \[20:0\] (read-only): Serial IRQ state, one bit per source in the order of LHC_INT_EN.SIRQ_INT_EN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x001f_ffff;
+            val as u32
+        }
+        ///Bits \[20:0\] (read-only): Serial IRQ state, one bit per source in the order of LHC_INT_EN.SIRQ_INT_EN.
+        #[inline(always)]
+        pub const fn set_STATE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x001f_ffff << 0usize))
+                | (((val as u32) & 0x001f_ffff) << 0usize);
+        }
+        ///Bits \[26:24\] (read-only): Sub-frame number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUBFRAME(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[26:24\] (read-only): Sub-frame number.
+        #[inline(always)]
+        pub const fn set_SUBFRAME(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 24usize)) | (((val as u32) & 0x07) << 24usize);
+        }
+        ///Bits \[31:27\] (read-only): Frame number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRAME(&self) -> u8 {
+            let val = (self.0 >> 27usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[31:27\] (read-only): Frame number.
+        #[inline(always)]
+        pub const fn set_FRAME(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 27usize)) | (((val as u32) & 0x1f) << 27usize);
+        }
+    }
+    impl Default for LPC_LHC_SIRQ_STATE {
+        #[inline(always)]
+        fn default() -> LPC_LHC_SIRQ_STATE {
+            LPC_LHC_SIRQ_STATE(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_SIRQ_STATE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_SIRQ_STATE")
+                .field("STATE", &self.STATE())
+                .field("SUBFRAME", &self.SUBFRAME())
+                .field("FRAME", &self.FRAME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_SIRQ_STATE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_LHC_SIRQ_STATE {{ STATE: {=u32:?}, SUBFRAME: {=u8:?}, FRAME: {=u8:?} }}",
+                self.STATE(), self.SUBFRAME(), self.FRAME()
+            )
+        }
+    }
+    ///Data of the LPC host write cycle. The command says how many bytes count. Also pattern B of the I/O pattern search, with its bytes in the same places as pattern A.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LHC_WDATA(pub u32);
+    impl LPC_LHC_WDATA {
+        ///Bits \[31:0\]: Write data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Write data.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for LPC_LHC_WDATA {
+        #[inline(always)]
+        fn default() -> LPC_LHC_WDATA {
+            LPC_LHC_WDATA(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LHC_WDATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LHC_WDATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LHC_WDATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_LHC_WDATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///LPC bus control and busy flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LPC_CTRL(pub u32);
+    impl LPC_LPC_CTRL {
+        ///Bit \[2\]: Drives the PME output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PMEB(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Drives the PME output.
+        #[inline(always)]
+        pub const fn set_PMEB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: LPC software shutdown request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDWNB(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: LPC software shutdown request.
+        #[inline(always)]
+        pub const fn set_SDWNB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: LPC software reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LRSTB(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: LPC software reset.
+        #[inline(always)]
+        pub const fn set_LRSTB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): 1 = a serial IRQ frame is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQBSY(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): 1 = a serial IRQ frame is running.
+        #[inline(always)]
+        pub const fn set_IRQBSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[7\] (read-only): 1 = the LPC bus is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPCBSY(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): 1 = the LPC bus is busy.
+        #[inline(always)]
+        pub const fn set_LPCBSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_LPC_CTRL {
+        #[inline(always)]
+        fn default() -> LPC_LPC_CTRL {
+            LPC_LPC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LPC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LPC_CTRL")
+                .field("PMEB", &self.PMEB())
+                .field("SDWNB", &self.SDWNB())
+                .field("LRSTB", &self.LRSTB())
+                .field("IRQBSY", &self.IRQBSY())
+                .field("LPCBSY", &self.LPCBSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LPC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_LPC_CTRL {{ PMEB: {=bool:?}, SDWNB: {=bool:?}, LRSTB: {=bool:?}, IRQBSY: {=bool:?}, LPCBSY: {=bool:?} }}",
+                self.PMEB(), self.SDWNB(), self.LRSTB(), self.IRQBSY(), self.LPCBSY()
+            )
+        }
+    }
+    ///Status of LPC bus events and the enables of their interrupts.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_LPC_INT(pub u32);
+    impl LPC_LPC_INT {
+        ///Bit \[0\]: 1 = interrupt on the events in bits 6:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERRIE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt on the events in bits 6:4.
+        #[inline(always)]
+        pub const fn set_ERRIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt when the host has written the KCS channel 1 input register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBFIE1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt when the host has written the KCS channel 1 input register.
+        #[inline(always)]
+        pub const fn set_IBFIE1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt when the host has written the KCS channel 2 input register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBFIE2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt when the host has written the KCS channel 2 input register.
+        #[inline(always)]
+        pub const fn set_IBFIE2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt when the host has written the KCS channel 3 input register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBFIE3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt when the host has written the KCS channel 3 input register.
+        #[inline(always)]
+        pub const fn set_IBFIE3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: LPC abort event. Write 0 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABRT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: LPC abort event. Write 0 to clear.
+        #[inline(always)]
+        pub const fn set_ABRT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: LPC shutdown event. Write 0 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDWN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: LPC shutdown event. Write 0 to clear.
+        #[inline(always)]
+        pub const fn set_SDWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: LPC reset event. Write 0 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LRST(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: LPC reset event. Write 0 to clear.
+        #[inline(always)]
+        pub const fn set_LRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for LPC_LPC_INT {
+        #[inline(always)]
+        fn default() -> LPC_LPC_INT {
+            LPC_LPC_INT(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_LPC_INT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_LPC_INT")
+                .field("ERRIE", &self.ERRIE())
+                .field("IBFIE1", &self.IBFIE1())
+                .field("IBFIE2", &self.IBFIE2())
+                .field("IBFIE3", &self.IBFIE3())
+                .field("ABRT", &self.ABRT())
+                .field("SDWN", &self.SDWN())
+                .field("LRST", &self.LRST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_LPC_INT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_LPC_INT {{ ERRIE: {=bool:?}, IBFIE1: {=bool:?}, IBFIE2: {=bool:?}, IBFIE3: {=bool:?}, ABRT: {=bool:?}, SDWN: {=bool:?}, LRST: {=bool:?} }}",
+                self.ERRIE(), self.IBFIE1(), self.IBFIE2(), self.IBFIE3(), self.ABRT(),
+                self.SDWN(), self.LRST()
+            )
+        }
+    }
+    ///Level of the LPC pins.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_PIN_STATUS(pub u32);
+    impl LPC_PIN_STATUS {
+        ///Bit \[2\]: PME pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PME(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: PME pin.
+        #[inline(always)]
+        pub const fn set_PME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: LPCPD pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPCPD(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: LPCPD pin.
+        #[inline(always)]
+        pub const fn set_LPCPD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: LRESET pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LRESET(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: LRESET pin.
+        #[inline(always)]
+        pub const fn set_LRESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: SERIRQ pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SERIRQ(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: SERIRQ pin.
+        #[inline(always)]
+        pub const fn set_SERIRQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[7\]: LFRAME pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LFRAME(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: LFRAME pin.
+        #[inline(always)]
+        pub const fn set_LFRAME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_PIN_STATUS {
+        #[inline(always)]
+        fn default() -> LPC_PIN_STATUS {
+            LPC_PIN_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_PIN_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_PIN_STATUS")
+                .field("PME", &self.PME())
+                .field("LPCPD", &self.LPCPD())
+                .field("LRESET", &self.LRESET())
+                .field("SERIRQ", &self.SERIRQ())
+                .field("LFRAME", &self.LFRAME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_PIN_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_PIN_STATUS {{ PME: {=bool:?}, LPCPD: {=bool:?}, LRESET: {=bool:?}, SERIRQ: {=bool:?}, LFRAME: {=bool:?} }}",
+                self.PME(), self.LPCPD(), self.LRESET(), self.SERIRQ(), self.LFRAME()
+            )
+        }
+    }
+    ///POST code capture address and FIFO read pointer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_POSTCODE_ADDR(pub u32);
+    impl LPC_POSTCODE_ADDR {
+        ///Bits \[15:0\]: Base address to capture.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE_ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Base address to capture.
+        #[inline(always)]
+        pub const fn set_BASE_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[21:16\]: Address bits to ignore: bits 9:8, 7:6, 5:4 and 3:0 in this order, one flag each, from the top.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONT_CARE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Address bits to ignore: bits 9:8, 7:6, 5:4 and 3:0 in this order, one flag each, from the top.
+        #[inline(always)]
+        pub const fn set_DONT_CARE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bits \[30:24\]: FIFO read pointer. Set RPTR_EN to change it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_RPTR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\]: FIFO read pointer. Set RPTR_EN to change it.
+        #[inline(always)]
+        pub const fn set_FIFO_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+        ///Bit \[31\]: Write 1 to allow writing FIFO_RPTR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPTR_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to allow writing FIFO_RPTR.
+        #[inline(always)]
+        pub const fn set_RPTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for LPC_POSTCODE_ADDR {
+        #[inline(always)]
+        fn default() -> LPC_POSTCODE_ADDR {
+            LPC_POSTCODE_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_POSTCODE_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_POSTCODE_ADDR")
+                .field("BASE_ADDR", &self.BASE_ADDR())
+                .field("DONT_CARE", &self.DONT_CARE())
+                .field("FIFO_RPTR", &self.FIFO_RPTR())
+                .field("RPTR_EN", &self.RPTR_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_POSTCODE_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_POSTCODE_ADDR {{ BASE_ADDR: {=u16:?}, DONT_CARE: {=u8:?}, FIFO_RPTR: {=u8:?}, RPTR_EN: {=bool:?} }}",
+                self.BASE_ADDR(), self.DONT_CARE(), self.FIFO_RPTR(), self.RPTR_EN()
+            )
+        }
+    }
+    ///POST code capture control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_POSTCODE_CTRL(pub u32);
+    impl LPC_POSTCODE_CTRL {
+        ///Bit \[0\]: 1 = enable POST code capture.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = enable POST code capture.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt when data is available.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_RX_AVA_INT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt when data is available.
+        #[inline(always)]
+        pub const fn set_EN_RX_AVA_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt on receive time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_RX_TO_INT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt on receive time-out.
+        #[inline(always)]
+        pub const fn set_EN_RX_TO_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt on receive overrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_RX_OVR_INT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt on receive overrun.
+        #[inline(always)]
+        pub const fn set_EN_RX_OVR_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[5:4\]: What is stored per cycle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> LPC_POSTCODE_MODE {
+            let val = (self.0 >> 4usize) & 0x03;
+            LPC_POSTCODE_MODE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: What is stored per cycle.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: LPC_POSTCODE_MODE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[7\]: Write 1 to empty the receive FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_RX_FIFO(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to empty the receive FIFO.
+        #[inline(always)]
+        pub const fn set_CLR_RX_FIFO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[10:8\]: Receive FIFO interrupt level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TRIG(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\]: Receive FIFO interrupt level.
+        #[inline(always)]
+        pub const fn set_RX_TRIG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[13:12\]: Which part of the address goes into the record: 0 = SERIRQ state and no high address, 1 = address bits 5:4, 2 = bits 7:6, 3 = bits 9:8. In 1-byte mode it also picks the cycles: 0 = writes, 1 = reads, 2 or 3 = both.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_SEL(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[13:12\]: Which part of the address goes into the record: 0 = SERIRQ state and no high address, 1 = address bits 5:4, 2 = bits 7:6, 3 = bits 9:8. In 1-byte mode it also picks the cycles: 0 = writes, 1 = reads, 2 or 3 = both.
+        #[inline(always)]
+        pub const fn set_ADDR_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
+        }
+        ///Bit \[14\]: 1 = store POST codes by DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_DMA(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = store POST codes by DMA.
+        #[inline(always)]
+        pub const fn set_EN_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bits \[19:16\]: Receive time-out period selection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Receive time-out period selection.
+        #[inline(always)]
+        pub const fn set_RX_TIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bit \[20\]: 1 = enable pattern search A.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_PAT_A(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = enable pattern search A.
+        #[inline(always)]
+        pub const fn set_EN_PAT_A(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = interrupt on a pattern A match.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_PAT_A_INT(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = interrupt on a pattern A match.
+        #[inline(always)]
+        pub const fn set_EN_PAT_A_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: 1 = enable pattern search B.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_PAT_B(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = enable pattern search B.
+        #[inline(always)]
+        pub const fn set_EN_PAT_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: 1 = interrupt on a pattern B match.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_PAT_B_INT(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = interrupt on a pattern B match.
+        #[inline(always)]
+        pub const fn set_EN_PAT_B_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[28:24\]: Serial IRQ monitoring selection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIRQ_MON_SEL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[28:24\]: Serial IRQ monitoring selection.
+        #[inline(always)]
+        pub const fn set_SIRQ_MON_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
+        }
+        ///Bits \[30:29\]: DMA timer selection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_TIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 29usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[30:29\]: DMA timer selection.
+        #[inline(always)]
+        pub const fn set_DMA_TIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 29usize)) | (((val as u32) & 0x03) << 29usize);
+        }
+        ///Bit \[31\]: 1 = interrupt when the DMA is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_DMA_INT(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = interrupt when the DMA is done.
+        #[inline(always)]
+        pub const fn set_EN_DMA_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for LPC_POSTCODE_CTRL {
+        #[inline(always)]
+        fn default() -> LPC_POSTCODE_CTRL {
+            LPC_POSTCODE_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_POSTCODE_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_POSTCODE_CTRL")
+                .field("EN", &self.EN())
+                .field("EN_RX_AVA_INT", &self.EN_RX_AVA_INT())
+                .field("EN_RX_TO_INT", &self.EN_RX_TO_INT())
+                .field("EN_RX_OVR_INT", &self.EN_RX_OVR_INT())
+                .field("MODE", &self.MODE())
+                .field("CLR_RX_FIFO", &self.CLR_RX_FIFO())
+                .field("RX_TRIG", &self.RX_TRIG())
+                .field("ADDR_SEL", &self.ADDR_SEL())
+                .field("EN_DMA", &self.EN_DMA())
+                .field("RX_TIMEOUT", &self.RX_TIMEOUT())
+                .field("EN_PAT_A", &self.EN_PAT_A())
+                .field("EN_PAT_A_INT", &self.EN_PAT_A_INT())
+                .field("EN_PAT_B", &self.EN_PAT_B())
+                .field("EN_PAT_B_INT", &self.EN_PAT_B_INT())
+                .field("SIRQ_MON_SEL", &self.SIRQ_MON_SEL())
+                .field("DMA_TIMEOUT", &self.DMA_TIMEOUT())
+                .field("EN_DMA_INT", &self.EN_DMA_INT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_POSTCODE_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_POSTCODE_CTRL {{ EN: {=bool:?}, EN_RX_AVA_INT: {=bool:?}, EN_RX_TO_INT: {=bool:?}, EN_RX_OVR_INT: {=bool:?}, MODE: {:?}, CLR_RX_FIFO: {=bool:?}, RX_TRIG: {=u8:?}, ADDR_SEL: {=u8:?}, EN_DMA: {=bool:?}, RX_TIMEOUT: {=u8:?}, EN_PAT_A: {=bool:?}, EN_PAT_A_INT: {=bool:?}, EN_PAT_B: {=bool:?}, EN_PAT_B_INT: {=bool:?}, SIRQ_MON_SEL: {=u8:?}, DMA_TIMEOUT: {=u8:?}, EN_DMA_INT: {=bool:?} }}",
+                self.EN(), self.EN_RX_AVA_INT(), self.EN_RX_TO_INT(), self
+                .EN_RX_OVR_INT(), self.MODE(), self.CLR_RX_FIFO(), self.RX_TRIG(), self
+                .ADDR_SEL(), self.EN_DMA(), self.RX_TIMEOUT(), self.EN_PAT_A(), self
+                .EN_PAT_A_INT(), self.EN_PAT_B(), self.EN_PAT_B_INT(), self
+                .SIRQ_MON_SEL(), self.DMA_TIMEOUT(), self.EN_DMA_INT()
+            )
+        }
+    }
+    ///POST code DMA buffer address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_POSTCODE_DMA_ADDR(pub u32);
+    impl LPC_POSTCODE_DMA_ADDR {
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for LPC_POSTCODE_DMA_ADDR {
+        #[inline(always)]
+        fn default() -> LPC_POSTCODE_DMA_ADDR {
+            LPC_POSTCODE_DMA_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_POSTCODE_DMA_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_POSTCODE_DMA_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_POSTCODE_DMA_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_POSTCODE_DMA_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///POST code DMA buffer length.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_POSTCODE_DMA_LEN(pub u32);
+    impl LPC_POSTCODE_DMA_LEN {
+        ///Bits \[10:0\]: Length of the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Length of the buffer.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+    }
+    impl Default for LPC_POSTCODE_DMA_LEN {
+        #[inline(always)]
+        fn default() -> LPC_POSTCODE_DMA_LEN {
+            LPC_POSTCODE_DMA_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_POSTCODE_DMA_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_POSTCODE_DMA_LEN").field("LEN", &self.LEN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_POSTCODE_DMA_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_POSTCODE_DMA_LEN {{ LEN: {=u16:?} }}", self.LEN())
+        }
+    }
+    ///POST code DMA progress.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_POSTCODE_DMA_STATUS(pub u32);
+    impl LPC_POSTCODE_DMA_STATUS {
+        ///Bits \[27:0\] (read-only): Current DMA address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[27:0\] (read-only): Current DMA address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 0usize))
+                | (((val as u32) & 0x0fff_ffff) << 0usize);
+        }
+        ///Bits \[29:28\] (read-only): Current write pointer, 2 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WPTR(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[29:28\] (read-only): Current write pointer, 2 bits.
+        #[inline(always)]
+        pub const fn set_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 28usize)) | (((val as u32) & 0x03) << 28usize);
+        }
+    }
+    impl Default for LPC_POSTCODE_DMA_STATUS {
+        #[inline(always)]
+        fn default() -> LPC_POSTCODE_DMA_STATUS {
+            LPC_POSTCODE_DMA_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_POSTCODE_DMA_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_POSTCODE_DMA_STATUS")
+                .field("ADDR", &self.ADDR())
+                .field("WPTR", &self.WPTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_POSTCODE_DMA_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPC_POSTCODE_DMA_STATUS {{ ADDR: {=u32:?}, WPTR: {=u8:?} }}", self
+                .ADDR(), self.WPTR()
+            )
+        }
+    }
+    ///POST code FIFO window. An entry is the data byte, followed in the wider modes by a flag byte with the address bits and cycle flags, then address bytes and the remaining data bytes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_POSTCODE_FIFO(pub u32);
+    impl LPC_POSTCODE_FIFO {
+        ///Bits \[7:0\] (read-only): Data byte at the read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Data byte at the read pointer.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Receive data count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_COUNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Receive data count.
+        #[inline(always)]
+        pub const fn set_RX_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[22:16\] (read-only): FIFO read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_RPTR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\] (read-only): FIFO read pointer.
+        #[inline(always)]
+        pub const fn set_FIFO_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bit \[23\] (read-only): Data is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_READY(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (read-only): Data is ready.
+        #[inline(always)]
+        pub const fn set_DATA_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[30:24\] (read-only): FIFO write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_WPTR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\] (read-only): FIFO write pointer.
+        #[inline(always)]
+        pub const fn set_FIFO_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+        ///Bit \[31\] (read-only): The FIFO is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_FULL(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): The FIFO is full.
+        #[inline(always)]
+        pub const fn set_FIFO_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for LPC_POSTCODE_FIFO {
+        #[inline(always)]
+        fn default() -> LPC_POSTCODE_FIFO {
+            LPC_POSTCODE_FIFO(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_POSTCODE_FIFO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_POSTCODE_FIFO")
+                .field("DATA", &self.DATA())
+                .field("RX_COUNT", &self.RX_COUNT())
+                .field("FIFO_RPTR", &self.FIFO_RPTR())
+                .field("DATA_READY", &self.DATA_READY())
+                .field("FIFO_WPTR", &self.FIFO_WPTR())
+                .field("FIFO_FULL", &self.FIFO_FULL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_POSTCODE_FIFO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_POSTCODE_FIFO {{ DATA: {=u8:?}, RX_COUNT: {=u8:?}, FIFO_RPTR: {=u8:?}, DATA_READY: {=bool:?}, FIFO_WPTR: {=u8:?}, FIFO_FULL: {=bool:?} }}",
+                self.DATA(), self.RX_COUNT(), self.FIFO_RPTR(), self.DATA_READY(), self
+                .FIFO_WPTR(), self.FIFO_FULL()
+            )
+        }
+    }
+    ///POST code capture status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_POSTCODE_STATUS(pub u32);
+    impl LPC_POSTCODE_STATUS {
+        ///Bit \[0\] (read-only): Some POST code interrupt is pending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Some POST code interrupt is pending.
+        #[inline(always)]
+        pub const fn set_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Data available interrupt status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_AVA_STS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Data available interrupt status.
+        #[inline(always)]
+        pub const fn set_RX_AVA_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Receive time-out interrupt status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TO_STS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Receive time-out interrupt status.
+        #[inline(always)]
+        pub const fn set_RX_TO_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Receive overrun interrupt status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_OVR_STS(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Receive overrun interrupt status.
+        #[inline(always)]
+        pub const fn set_RX_OVR_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Without DMA: data is ready, read only. With DMA: the transfer is done, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Without DMA: data is ready, read only. With DMA: the transfer is done, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Pattern A interrupt status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAT_A_STS(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Pattern A interrupt status.
+        #[inline(always)]
+        pub const fn set_PAT_A_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to reset the state of pattern search A.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_PAT_A(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to reset the state of pattern search A.
+        #[inline(always)]
+        pub const fn set_RST_PAT_A(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[15:10\] (read-only): State of pattern search A.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAT_A_STATE(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[15:10\] (read-only): State of pattern search A.
+        #[inline(always)]
+        pub const fn set_PAT_A_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 10usize)) | (((val as u32) & 0x3f) << 10usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Pattern B interrupt status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAT_B_STS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Pattern B interrupt status.
+        #[inline(always)]
+        pub const fn set_PAT_B_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Write 1 to reset the state of pattern search B.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_PAT_B(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Write 1 to reset the state of pattern search B.
+        #[inline(always)]
+        pub const fn set_RST_PAT_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bits \[23:18\] (read-only): State of pattern search B.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAT_B_STATE(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[23:18\] (read-only): State of pattern search B.
+        #[inline(always)]
+        pub const fn set_PAT_B_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 18usize)) | (((val as u32) & 0x3f) << 18usize);
+        }
+        ///Bits \[30:24\] (read-only): FIFO write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_WPTR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\] (read-only): FIFO write pointer.
+        #[inline(always)]
+        pub const fn set_FIFO_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+    }
+    impl Default for LPC_POSTCODE_STATUS {
+        #[inline(always)]
+        fn default() -> LPC_POSTCODE_STATUS {
+            LPC_POSTCODE_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_POSTCODE_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_POSTCODE_STATUS")
+                .field("STS", &self.STS())
+                .field("RX_AVA_STS", &self.RX_AVA_STS())
+                .field("RX_TO_STS", &self.RX_TO_STS())
+                .field("RX_OVR_STS", &self.RX_OVR_STS())
+                .field("DONE", &self.DONE())
+                .field("PAT_A_STS", &self.PAT_A_STS())
+                .field("RST_PAT_A", &self.RST_PAT_A())
+                .field("PAT_A_STATE", &self.PAT_A_STATE())
+                .field("PAT_B_STS", &self.PAT_B_STS())
+                .field("RST_PAT_B", &self.RST_PAT_B())
+                .field("PAT_B_STATE", &self.PAT_B_STATE())
+                .field("FIFO_WPTR", &self.FIFO_WPTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_POSTCODE_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_POSTCODE_STATUS {{ STS: {=bool:?}, RX_AVA_STS: {=bool:?}, RX_TO_STS: {=bool:?}, RX_OVR_STS: {=bool:?}, DONE: {=bool:?}, PAT_A_STS: {=bool:?}, RST_PAT_A: {=bool:?}, PAT_A_STATE: {=u8:?}, PAT_B_STS: {=bool:?}, RST_PAT_B: {=bool:?}, PAT_B_STATE: {=u8:?}, FIFO_WPTR: {=u8:?} }}",
+                self.STS(), self.RX_AVA_STS(), self.RX_TO_STS(), self.RX_OVR_STS(), self
+                .DONE(), self.PAT_A_STS(), self.RST_PAT_A(), self.PAT_A_STATE(), self
+                .PAT_B_STS(), self.RST_PAT_B(), self.PAT_B_STATE(), self.FIFO_WPTR()
+            )
+        }
+    }
+    ///Snoop data enables, Super I/O interrupt enables, KCS channel 4 and 5 enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SIO_CTRL(pub u32);
+    impl LPC_SIO_CTRL {
+        ///Bit \[0\]: 1 = enable KCS channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KCS4_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = enable KCS channel 4.
+        #[inline(always)]
+        pub const fn set_KCS4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt when KCS channel 4 has received a byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KCS4_RX_INT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt when KCS channel 4 has received a byte.
+        #[inline(always)]
+        pub const fn set_KCS4_RX_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt for the OBF5 and user bit events of KCS channel 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KCS5_OBF_INT_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt for the OBF5 and user bit events of KCS channel 5.
+        #[inline(always)]
+        pub const fn set_KCS5_OBF_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt when KCS channel 5 has received a byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KCS5_RX_INT_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt when KCS channel 5 has received a byte.
+        #[inline(always)]
+        pub const fn set_KCS5_RX_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = KCS1 also decodes two more addresses, which come from CH12_ADDR and KCS12_STATUS_ADDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN16_LADR1(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = KCS1 also decodes two more addresses, which come from CH12_ADDR and KCS12_STATUS_ADDR.
+        #[inline(always)]
+        pub const fn set_EN16_LADR1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = KCS2 also decodes two more addresses, which come from CH12_ADDR and KCS12_STATUS_ADDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN16_LADR2(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = KCS2 also decodes two more addresses, which come from CH12_ADDR and KCS12_STATUS_ADDR.
+        #[inline(always)]
+        pub const fn set_EN16_LADR2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = disable the Super I/O function that reaches BMC registers from the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_ILPC2AHB(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = disable the Super I/O function that reaches BMC registers from the host.
+        #[inline(always)]
+        pub const fn set_DIS_ILPC2AHB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Decode the full 16-bit Super I/O address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn A16E2L(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Decode the full 16-bit Super I/O address.
+        #[inline(always)]
+        pub const fn set_A16E2L(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[11:8\]: Interrupt the BMC for changes of bits 3:0 of Super I/O register 0x20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SIO_INT_20(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Interrupt the BMC for changes of bits 3:0 of Super I/O register 0x20.
+        #[inline(always)]
+        pub const fn set_EN_SIO_INT_20(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bit \[12\]: Interrupt the BMC when any of the upper 8 Super I/O status bits change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SIO_INT_HISR1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Interrupt the BMC when any of the upper 8 Super I/O status bits change.
+        #[inline(always)]
+        pub const fn set_EN_SIO_INT_HISR1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Send port 80h to the serial GPIO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_80_SGPIO(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Send port 80h to the serial GPIO.
+        #[inline(always)]
+        pub const fn set_EN_80_SGPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Extra enable for snoop address 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SNP0D(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Extra enable for snoop address 0.
+        #[inline(always)]
+        pub const fn set_EN_SNP0D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Extra enable for snoop address 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SNP1D(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Extra enable for snoop address 1.
+        #[inline(always)]
+        pub const fn set_EN_SNP1D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for LPC_SIO_CTRL {
+        #[inline(always)]
+        fn default() -> LPC_SIO_CTRL {
+            LPC_SIO_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SIO_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SIO_CTRL")
+                .field("KCS4_EN", &self.KCS4_EN())
+                .field("KCS4_RX_INT_EN", &self.KCS4_RX_INT_EN())
+                .field("KCS5_OBF_INT_EN", &self.KCS5_OBF_INT_EN())
+                .field("KCS5_RX_INT_EN", &self.KCS5_RX_INT_EN())
+                .field("EN16_LADR1", &self.EN16_LADR1())
+                .field("EN16_LADR2", &self.EN16_LADR2())
+                .field("DIS_ILPC2AHB", &self.DIS_ILPC2AHB())
+                .field("A16E2L", &self.A16E2L())
+                .field("EN_SIO_INT_20", &self.EN_SIO_INT_20())
+                .field("EN_SIO_INT_HISR1", &self.EN_SIO_INT_HISR1())
+                .field("EN_80_SGPIO", &self.EN_80_SGPIO())
+                .field("EN_SNP0D", &self.EN_SNP0D())
+                .field("EN_SNP1D", &self.EN_SNP1D())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SIO_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_SIO_CTRL {{ KCS4_EN: {=bool:?}, KCS4_RX_INT_EN: {=bool:?}, KCS5_OBF_INT_EN: {=bool:?}, KCS5_RX_INT_EN: {=bool:?}, EN16_LADR1: {=bool:?}, EN16_LADR2: {=bool:?}, DIS_ILPC2AHB: {=bool:?}, A16E2L: {=bool:?}, EN_SIO_INT_20: {=u8:?}, EN_SIO_INT_HISR1: {=bool:?}, EN_80_SGPIO: {=bool:?}, EN_SNP0D: {=bool:?}, EN_SNP1D: {=bool:?} }}",
+                self.KCS4_EN(), self.KCS4_RX_INT_EN(), self.KCS5_OBF_INT_EN(), self
+                .KCS5_RX_INT_EN(), self.EN16_LADR1(), self.EN16_LADR2(), self
+                .DIS_ILPC2AHB(), self.A16E2L(), self.EN_SIO_INT_20(), self
+                .EN_SIO_INT_HISR1(), self.EN_80_SGPIO(), self.EN_SNP0D(), self.EN_SNP1D()
+            )
+        }
+    }
+    ///RS485 selection and BMC to Super I/O interrupt bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SIO_INT_CTRL(pub u32);
+    impl LPC_SIO_INT_CTRL {
+        ///Bits \[3:0\]: Interrupt request bits to the Super I/O, they show in bits 7:4 of Super I/O register 0x20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_TO_SIO(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Interrupt request bits to the Super I/O, they show in bits 7:4 of Super I/O register 0x20.
+        #[inline(always)]
+        pub const fn set_BMC_TO_SIO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[15:8\]: RS485 mode selection for the UARTs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN485_SEL(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: RS485 mode selection for the UARTs.
+        #[inline(always)]
+        pub const fn set_EN485_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for LPC_SIO_INT_CTRL {
+        #[inline(always)]
+        fn default() -> LPC_SIO_INT_CTRL {
+            LPC_SIO_INT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SIO_INT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SIO_INT_CTRL")
+                .field("BMC_TO_SIO", &self.BMC_TO_SIO())
+                .field("EN485_SEL", &self.EN485_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SIO_INT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPC_SIO_INT_CTRL {{ BMC_TO_SIO: {=u8:?}, EN485_SEL: {=u8:?} }}", self
+                .BMC_TO_SIO(), self.EN485_SEL()
+            )
+        }
+    }
+    ///Super I/O device enables and interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SIO_INT_STATUS(pub u32);
+    impl LPC_SIO_INT_STATUS {
+        ///Bits \[3:0\] (read-only): Bits 3:0 of Super I/O register 0x20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIO_20(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Bits 3:0 of Super I/O register 0x20.
+        #[inline(always)]
+        pub const fn set_SIO_20(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (write 1 to clear): Bits 3:0 of Super I/O register 0x20 changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_SIO_20(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (write 1 to clear): Bits 3:0 of Super I/O register 0x20 changed.
+        #[inline(always)]
+        pub const fn set_STS_SIO_20(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Upper Super I/O status bits changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_SIO(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Upper Super I/O status bits changed.
+        #[inline(always)]
+        pub const fn set_STS_SIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Clear the IBF flag of KCS channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_IBF4(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Clear the IBF flag of KCS channel 4.
+        #[inline(always)]
+        pub const fn set_CLR_IBF4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Clear the IBF flag of KCS channel 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_IBF5(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Clear the IBF flag of KCS channel 5.
+        #[inline(always)]
+        pub const fn set_CLR_IBF5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[24\] (read-only): Super I/O UART3 is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUART3_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Super I/O UART3 is enabled.
+        #[inline(always)]
+        pub const fn set_SUART3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): Super I/O UART4 is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUART4_EN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): Super I/O UART4 is enabled.
+        #[inline(always)]
+        pub const fn set_SUART4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): Super I/O UART1 is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUART1_EN(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): Super I/O UART1 is enabled.
+        #[inline(always)]
+        pub const fn set_SUART1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): Super I/O UART2 is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUART2_EN(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): Super I/O UART2 is enabled.
+        #[inline(always)]
+        pub const fn set_SUART2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): Keyboard controller is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KBC_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Keyboard controller is enabled.
+        #[inline(always)]
+        pub const fn set_KBC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Super I/O GPIO is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO_EN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Super I/O GPIO is enabled.
+        #[inline(always)]
+        pub const fn set_GPIO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): iLPC2AHB is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ILPC2AHB_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): iLPC2AHB is enabled.
+        #[inline(always)]
+        pub const fn set_ILPC2AHB_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): SMI is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): SMI is enabled.
+        #[inline(always)]
+        pub const fn set_SMI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for LPC_SIO_INT_STATUS {
+        #[inline(always)]
+        fn default() -> LPC_SIO_INT_STATUS {
+            LPC_SIO_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SIO_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SIO_INT_STATUS")
+                .field("SIO_20", &self.SIO_20())
+                .field("STS_SIO_20", &self.STS_SIO_20())
+                .field("STS_SIO", &self.STS_SIO())
+                .field("CLR_IBF4", &self.CLR_IBF4())
+                .field("CLR_IBF5", &self.CLR_IBF5())
+                .field("SUART3_EN", &self.SUART3_EN())
+                .field("SUART4_EN", &self.SUART4_EN())
+                .field("SUART1_EN", &self.SUART1_EN())
+                .field("SUART2_EN", &self.SUART2_EN())
+                .field("KBC_EN", &self.KBC_EN())
+                .field("GPIO_EN", &self.GPIO_EN())
+                .field("ILPC2AHB_EN", &self.ILPC2AHB_EN())
+                .field("SMI_EN", &self.SMI_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SIO_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_SIO_INT_STATUS {{ SIO_20: {=u8:?}, STS_SIO_20: {=u8:?}, STS_SIO: {=bool:?}, CLR_IBF4: {=bool:?}, CLR_IBF5: {=bool:?}, SUART3_EN: {=bool:?}, SUART4_EN: {=bool:?}, SUART1_EN: {=bool:?}, SUART2_EN: {=bool:?}, KBC_EN: {=bool:?}, GPIO_EN: {=bool:?}, ILPC2AHB_EN: {=bool:?}, SMI_EN: {=bool:?} }}",
+                self.SIO_20(), self.STS_SIO_20(), self.STS_SIO(), self.CLR_IBF4(), self
+                .CLR_IBF5(), self.SUART3_EN(), self.SUART4_EN(), self.SUART1_EN(), self
+                .SUART2_EN(), self.KBC_EN(), self.GPIO_EN(), self.ILPC2AHB_EN(), self
+                .SMI_EN()
+            )
+        }
+    }
+    ///Serial IRQ control 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SIRQ_CTRL0(pub u32);
+    impl LPC_SIRQ_CTRL0 {
+        ///Bit \[0\]: Host IRQ1 interrupt enable 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ1E1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Host IRQ1 interrupt enable 1.
+        #[inline(always)]
+        pub const fn set_IRQ1E1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Host IRQ12 interrupt enable 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ12E1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Host IRQ12 interrupt enable 1.
+        #[inline(always)]
+        pub const fn set_IRQ12E1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Host SMI interrupt enable 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMIE2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Host SMI interrupt enable 2.
+        #[inline(always)]
+        pub const fn set_SMIE2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Host SMI interrupt enable 3A.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMIE3A(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Host SMI interrupt enable 3A.
+        #[inline(always)]
+        pub const fn set_SMIE3A(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[5\]: Direct interrupt enable mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IEDIR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Direct interrupt enable mode.
+        #[inline(always)]
+        pub const fn set_IEDIR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[7\] (read-only): 1 = the serial IRQ runs in quiet mode, 0 = continuous.
+        #[must_use]
+        #[inline(always)]
+        pub const fn QC(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): 1 = the serial IRQ runs in quiet mode, 0 = continuous.
+        #[inline(always)]
+        pub const fn set_QC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_SIRQ_CTRL0 {
+        #[inline(always)]
+        fn default() -> LPC_SIRQ_CTRL0 {
+            LPC_SIRQ_CTRL0(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SIRQ_CTRL0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SIRQ_CTRL0")
+                .field("IRQ1E1", &self.IRQ1E1())
+                .field("IRQ12E1", &self.IRQ12E1())
+                .field("SMIE2", &self.SMIE2())
+                .field("SMIE3A", &self.SMIE3A())
+                .field("IEDIR", &self.IEDIR())
+                .field("QC", &self.QC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SIRQ_CTRL0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_SIRQ_CTRL0 {{ IRQ1E1: {=bool:?}, IRQ12E1: {=bool:?}, SMIE2: {=bool:?}, SMIE3A: {=bool:?}, IEDIR: {=bool:?}, QC: {=bool:?} }}",
+                self.IRQ1E1(), self.IRQ12E1(), self.SMIE2(), self.SMIE3A(), self.IEDIR(),
+                self.QC()
+            )
+        }
+    }
+    ///Serial IRQ control 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SIRQ_CTRL1(pub u32);
+    impl LPC_SIRQ_CTRL1 {
+        ///Bit \[0\]: Host IRQ6 enable, channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ6E2(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Host IRQ6 enable, channel 2.
+        #[inline(always)]
+        pub const fn set_IRQ6E2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Host IRQ9 enable, channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ9E2(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Host IRQ9 enable, channel 2.
+        #[inline(always)]
+        pub const fn set_IRQ9E2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Host IRQ10 enable, channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ10E2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Host IRQ10 enable, channel 2.
+        #[inline(always)]
+        pub const fn set_IRQ10E2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Host IRQ11 enable, channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ11E2(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Host IRQ11 enable, channel 2.
+        #[inline(always)]
+        pub const fn set_IRQ11E2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Host IRQ6 enable, channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ6E3(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Host IRQ6 enable, channel 3.
+        #[inline(always)]
+        pub const fn set_IRQ6E3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Host IRQ9 enable, channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ9E3(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Host IRQ9 enable, channel 3.
+        #[inline(always)]
+        pub const fn set_IRQ9E3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Host IRQ10 enable, channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ10E3(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Host IRQ10 enable, channel 3.
+        #[inline(always)]
+        pub const fn set_IRQ10E3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Host IRQ11 enable, channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ11E3(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Host IRQ11 enable, channel 3.
+        #[inline(always)]
+        pub const fn set_IRQ11E3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_SIRQ_CTRL1 {
+        #[inline(always)]
+        fn default() -> LPC_SIRQ_CTRL1 {
+            LPC_SIRQ_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SIRQ_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SIRQ_CTRL1")
+                .field("IRQ6E2", &self.IRQ6E2())
+                .field("IRQ9E2", &self.IRQ9E2())
+                .field("IRQ10E2", &self.IRQ10E2())
+                .field("IRQ11E2", &self.IRQ11E2())
+                .field("IRQ6E3", &self.IRQ6E3())
+                .field("IRQ9E3", &self.IRQ9E3())
+                .field("IRQ10E3", &self.IRQ10E3())
+                .field("IRQ11E3", &self.IRQ11E3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SIRQ_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_SIRQ_CTRL1 {{ IRQ6E2: {=bool:?}, IRQ9E2: {=bool:?}, IRQ10E2: {=bool:?}, IRQ11E2: {=bool:?}, IRQ6E3: {=bool:?}, IRQ9E3: {=bool:?}, IRQ10E3: {=bool:?}, IRQ11E3: {=bool:?} }}",
+                self.IRQ6E2(), self.IRQ9E2(), self.IRQ10E2(), self.IRQ11E2(), self
+                .IRQ6E3(), self.IRQ9E3(), self.IRQ10E3(), self.IRQ11E3()
+            )
+        }
+    }
+    ///Serial IRQ control 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SIRQ_CTRL2(pub u32);
+    impl LPC_SIRQ_CTRL2 {
+        ///Bit \[7\]: Direct interrupt enable mode, channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IEDIR3(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Direct interrupt enable mode, channel 3.
+        #[inline(always)]
+        pub const fn set_IEDIR3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for LPC_SIRQ_CTRL2 {
+        #[inline(always)]
+        fn default() -> LPC_SIRQ_CTRL2 {
+            LPC_SIRQ_CTRL2(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SIRQ_CTRL2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SIRQ_CTRL2").field("IEDIR3", &self.IEDIR3()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SIRQ_CTRL2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPC_SIRQ_CTRL2 {{ IEDIR3: {=bool:?} }}", self.IEDIR3())
+        }
+    }
+    ///Serial IRQ output selection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SIRQ_CTRL3(pub u32);
+    impl LPC_SIRQ_CTRL3 {
+        ///Bit \[0\]: Select the SERIRQ1 output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IRQ1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Select the SERIRQ1 output.
+        #[inline(always)]
+        pub const fn set_SEL_IRQ1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Select the SERIRQ12 output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IRQ12(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Select the SERIRQ12 output.
+        #[inline(always)]
+        pub const fn set_SEL_IRQ12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Select the SERSMI output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_SMI(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Select the SERSMI output.
+        #[inline(always)]
+        pub const fn set_SEL_SMI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Select the SERIRQ6 output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IRQ6(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Select the SERIRQ6 output.
+        #[inline(always)]
+        pub const fn set_SEL_IRQ6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Select the SERIRQ9 output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IRQ9(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Select the SERIRQ9 output.
+        #[inline(always)]
+        pub const fn set_SEL_IRQ9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Select the SERIRQ10 output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IRQ10(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Select the SERIRQ10 output.
+        #[inline(always)]
+        pub const fn set_SEL_IRQ10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Select the SERIRQ11 output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IRQ11(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Select the SERIRQ11 output.
+        #[inline(always)]
+        pub const fn set_SEL_IRQ11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for LPC_SIRQ_CTRL3 {
+        #[inline(always)]
+        fn default() -> LPC_SIRQ_CTRL3 {
+            LPC_SIRQ_CTRL3(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SIRQ_CTRL3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SIRQ_CTRL3")
+                .field("SEL_IRQ1", &self.SEL_IRQ1())
+                .field("SEL_IRQ12", &self.SEL_IRQ12())
+                .field("SEL_SMI", &self.SEL_SMI())
+                .field("SEL_IRQ6", &self.SEL_IRQ6())
+                .field("SEL_IRQ9", &self.SEL_IRQ9())
+                .field("SEL_IRQ10", &self.SEL_IRQ10())
+                .field("SEL_IRQ11", &self.SEL_IRQ11())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SIRQ_CTRL3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_SIRQ_CTRL3 {{ SEL_IRQ1: {=bool:?}, SEL_IRQ12: {=bool:?}, SEL_SMI: {=bool:?}, SEL_IRQ6: {=bool:?}, SEL_IRQ9: {=bool:?}, SEL_IRQ10: {=bool:?}, SEL_IRQ11: {=bool:?} }}",
+                self.SEL_IRQ1(), self.SEL_IRQ12(), self.SEL_SMI(), self.SEL_IRQ6(), self
+                .SEL_IRQ9(), self.SEL_IRQ10(), self.SEL_IRQ11()
+            )
+        }
+    }
+    ///Addresses to watch for I/O writes. Typical are 0x80 and 0x81.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SNOOP_ADDR(pub u32);
+    impl LPC_SNOOP_ADDR {
+        ///Bits \[15:0\]: Snoop address 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR0(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Snoop address 0.
+        #[inline(always)]
+        pub const fn set_ADDR0(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Snoop address 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR1(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Snoop address 1.
+        #[inline(always)]
+        pub const fn set_ADDR1(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for LPC_SNOOP_ADDR {
+        #[inline(always)]
+        fn default() -> LPC_SNOOP_ADDR {
+            LPC_SNOOP_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SNOOP_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SNOOP_ADDR")
+                .field("ADDR0", &self.ADDR0())
+                .field("ADDR1", &self.ADDR1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SNOOP_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPC_SNOOP_ADDR {{ ADDR0: {=u16:?}, ADDR1: {=u16:?} }}", self.ADDR0(),
+                self.ADDR1()
+            )
+        }
+    }
+    ///Port 80h snoop, POST code GPIO, serial IRQ of channel 2 and 3, bridge enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SNOOP_CTRL(pub u32);
+    impl LPC_SNOOP_CTRL {
+        ///Bit \[0\]: 1 = snoop writes to snoop address 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SNP0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = snoop writes to snoop address 0.
+        #[inline(always)]
+        pub const fn set_EN_SNP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt on a write to snoop address 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SNP0_INT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt on a write to snoop address 0.
+        #[inline(always)]
+        pub const fn set_EN_SNP0_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = snoop writes to snoop address 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SNP1(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = snoop writes to snoop address 1.
+        #[inline(always)]
+        pub const fn set_EN_SNP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt on a write to snoop address 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SNP1_INT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt on a write to snoop address 1.
+        #[inline(always)]
+        pub const fn set_EN_SNP1_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[5\]: 1 = let the BMC make the chipset issue a serial IRQ start frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENSET_SF(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = let the BMC make the chipset issue a serial IRQ start frame.
+        #[inline(always)]
+        pub const fn set_ENSET_SF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = do not use the LPCPD function when the pin works as SMI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_LPCPD_SMI(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = do not use the LPCPD function when the pin works as SMI.
+        #[inline(always)]
+        pub const fn set_DIS_LPCPD_SMI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Interrupt when a UART1 to 4 receiver has a pending byte that is not ready yet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_UART_RX_PEND_INT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Interrupt when a UART1 to 4 receiver has a pending byte that is not ready yet.
+        #[inline(always)]
+        pub const fn set_EN_UART_RX_PEND_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = enable the LPC to AHB bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENL2H(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = enable the LPC to AHB bridge.
+        #[inline(always)]
+        pub const fn set_ENL2H(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = interrupt on PME.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_PME_INT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = interrupt on PME.
+        #[inline(always)]
+        pub const fn set_EN_PME_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = answer LPC firmware hub cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENFWH(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = answer LPC firmware hub cycles.
+        #[inline(always)]
+        pub const fn set_ENFWH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Interrupt when the host touches the baud rate of UART1 to 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_UART_BAUD_INT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Interrupt when the host touches the baud rate of UART1 to 4.
+        #[inline(always)]
+        pub const fn set_EN_UART_BAUD_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Enable the host IRQX interrupt for channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQXE2(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Enable the host IRQX interrupt for channel 2.
+        #[inline(always)]
+        pub const fn set_IRQXE2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Selects the SERIRQX output for channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL2_IRQX(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Selects the SERIRQX output for channel 2.
+        #[inline(always)]
+        pub const fn set_SEL2_IRQX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Enable the host IRQX interrupt for channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQXE3(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Enable the host IRQX interrupt for channel 3.
+        #[inline(always)]
+        pub const fn set_IRQXE3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Selects the SERIRQX output for channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL3_IRQX(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Selects the SERIRQX output for channel 3.
+        #[inline(always)]
+        pub const fn set_SEL3_IRQX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[19:16\]: Serial IRQ slot number of IRQX for channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID2_IRQX(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Serial IRQ slot number of IRQX for channel 2.
+        #[inline(always)]
+        pub const fn set_ID2_IRQX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Serial IRQ slot number of IRQX for channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID3_IRQX(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Serial IRQ slot number of IRQX for channel 3.
+        #[inline(always)]
+        pub const fn set_ID3_IRQX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[28:24\]: Number of the GPIO group that shows the POST code.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_80_GPIO(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[28:24\]: Number of the GPIO group that shows the POST code.
+        #[inline(always)]
+        pub const fn set_SEL_80_GPIO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
+        }
+        ///Bit \[29\]: Invert the polarity of the port 80h GPIO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INV_80_GPIO(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Invert the polarity of the port 80h GPIO.
+        #[inline(always)]
+        pub const fn set_INV_80_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Enable the port 80h GPIO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_80_GPIO(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Enable the port 80h GPIO.
+        #[inline(always)]
+        pub const fn set_EN_80_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Enable for the Super I/O side of the POST code GPIO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SIO_GPIO(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable for the Super I/O side of the POST code GPIO.
+        #[inline(always)]
+        pub const fn set_EN_SIO_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for LPC_SNOOP_CTRL {
+        #[inline(always)]
+        fn default() -> LPC_SNOOP_CTRL {
+            LPC_SNOOP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SNOOP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SNOOP_CTRL")
+                .field("EN_SNP0", &self.EN_SNP0())
+                .field("EN_SNP0_INT", &self.EN_SNP0_INT())
+                .field("EN_SNP1", &self.EN_SNP1())
+                .field("EN_SNP1_INT", &self.EN_SNP1_INT())
+                .field("ENSET_SF", &self.ENSET_SF())
+                .field("DIS_LPCPD_SMI", &self.DIS_LPCPD_SMI())
+                .field("EN_UART_RX_PEND_INT", &self.EN_UART_RX_PEND_INT())
+                .field("ENL2H", &self.ENL2H())
+                .field("EN_PME_INT", &self.EN_PME_INT())
+                .field("ENFWH", &self.ENFWH())
+                .field("EN_UART_BAUD_INT", &self.EN_UART_BAUD_INT())
+                .field("IRQXE2", &self.IRQXE2())
+                .field("SEL2_IRQX", &self.SEL2_IRQX())
+                .field("IRQXE3", &self.IRQXE3())
+                .field("SEL3_IRQX", &self.SEL3_IRQX())
+                .field("ID2_IRQX", &self.ID2_IRQX())
+                .field("ID3_IRQX", &self.ID3_IRQX())
+                .field("SEL_80_GPIO", &self.SEL_80_GPIO())
+                .field("INV_80_GPIO", &self.INV_80_GPIO())
+                .field("EN_80_GPIO", &self.EN_80_GPIO())
+                .field("EN_SIO_GPIO", &self.EN_SIO_GPIO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SNOOP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_SNOOP_CTRL {{ EN_SNP0: {=bool:?}, EN_SNP0_INT: {=bool:?}, EN_SNP1: {=bool:?}, EN_SNP1_INT: {=bool:?}, ENSET_SF: {=bool:?}, DIS_LPCPD_SMI: {=bool:?}, EN_UART_RX_PEND_INT: {=bool:?}, ENL2H: {=bool:?}, EN_PME_INT: {=bool:?}, ENFWH: {=bool:?}, EN_UART_BAUD_INT: {=bool:?}, IRQXE2: {=bool:?}, SEL2_IRQX: {=bool:?}, IRQXE3: {=bool:?}, SEL3_IRQX: {=bool:?}, ID2_IRQX: {=u8:?}, ID3_IRQX: {=u8:?}, SEL_80_GPIO: {=u8:?}, INV_80_GPIO: {=bool:?}, EN_80_GPIO: {=bool:?}, EN_SIO_GPIO: {=bool:?} }}",
+                self.EN_SNP0(), self.EN_SNP0_INT(), self.EN_SNP1(), self.EN_SNP1_INT(),
+                self.ENSET_SF(), self.DIS_LPCPD_SMI(), self.EN_UART_RX_PEND_INT(), self
+                .ENL2H(), self.EN_PME_INT(), self.ENFWH(), self.EN_UART_BAUD_INT(), self
+                .IRQXE2(), self.SEL2_IRQX(), self.IRQXE3(), self.SEL3_IRQX(), self
+                .ID2_IRQX(), self.ID3_IRQX(), self.SEL_80_GPIO(), self.INV_80_GPIO(),
+                self.EN_80_GPIO(), self.EN_SIO_GPIO()
+            )
+        }
+    }
+    ///Data of the last two writes to each snoop address. Read it while no write is coming in, or the value may be in transition.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SNOOP_DATA(pub u32);
+    impl LPC_SNOOP_DATA {
+        ///Bits \[7:0\] (read-only): Last byte written to snoop address 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Last byte written to snoop address 0.
+        #[inline(always)]
+        pub const fn set_DATA0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Last byte written to snoop address 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Last byte written to snoop address 1.
+        #[inline(always)]
+        pub const fn set_DATA1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Second last byte written to snoop address 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OLD0(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Second last byte written to snoop address 0.
+        #[inline(always)]
+        pub const fn set_OLD0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Second last byte written to snoop address 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OLD1(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Second last byte written to snoop address 1.
+        #[inline(always)]
+        pub const fn set_OLD1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for LPC_SNOOP_DATA {
+        #[inline(always)]
+        fn default() -> LPC_SNOOP_DATA {
+            LPC_SNOOP_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SNOOP_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SNOOP_DATA")
+                .field("DATA0", &self.DATA0())
+                .field("DATA1", &self.DATA1())
+                .field("OLD0", &self.OLD0())
+                .field("OLD1", &self.OLD1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SNOOP_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_SNOOP_DATA {{ DATA0: {=u8:?}, DATA1: {=u8:?}, OLD0: {=u8:?}, OLD1: {=u8:?} }}",
+                self.DATA0(), self.DATA1(), self.OLD0(), self.OLD1()
+            )
+        }
+    }
+    ///Snoop and UART interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_SNOOP_STATUS(pub u32);
+    impl LPC_SNOOP_STATUS {
+        ///Bit \[0\] (write 1 to clear): Write to snoop address 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_SNP0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Write to snoop address 0.
+        #[inline(always)]
+        pub const fn set_STS_SNP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Write to snoop address 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_SNP1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Write to snoop address 1.
+        #[inline(always)]
+        pub const fn set_STS_SNP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): PME event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_PME(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): PME event.
+        #[inline(always)]
+        pub const fn set_STS_PME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Some UART baud rate was touched.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_BAUD(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Some UART baud rate was touched.
+        #[inline(always)]
+        pub const fn set_STS_BAUD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[16\] (write 1 to clear): A UART1 to 4 receiver has a pending byte that is not ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS_UART_RX_PEND(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): A UART1 to 4 receiver has a pending byte that is not ready.
+        #[inline(always)]
+        pub const fn set_STS_UART_RX_PEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for LPC_SNOOP_STATUS {
+        #[inline(always)]
+        fn default() -> LPC_SNOOP_STATUS {
+            LPC_SNOOP_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_SNOOP_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_SNOOP_STATUS")
+                .field("STS_SNP0", &self.STS_SNP0())
+                .field("STS_SNP1", &self.STS_SNP1())
+                .field("STS_PME", &self.STS_PME())
+                .field("STS_BAUD", &self.STS_BAUD())
+                .field("STS_UART_RX_PEND", &self.STS_UART_RX_PEND())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_SNOOP_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_SNOOP_STATUS {{ STS_SNP0: {=bool:?}, STS_SNP1: {=bool:?}, STS_PME: {=bool:?}, STS_BAUD: {=bool:?}, STS_UART_RX_PEND: {=bool:?} }}",
+                self.STS_SNP0(), self.STS_SNP1(), self.STS_PME(), self.STS_BAUD(), self
+                .STS_UART_RX_PEND()
+            )
+        }
+    }
+    ///Routing of I/O 6, reset sources of the UARTs, UART5 clock divider.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_UART_ROUTE_A(pub u32);
+    impl LPC_UART_ROUTE_A {
+        ///Bit \[2\]: 1 = divide the UART5 clock by 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_UART5_DIV13(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = divide the UART5 clock by 13.
+        #[inline(always)]
+        pub const fn set_EN_UART5_DIV13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: 1 = the LPC reset resets UART1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_UART1_LPC(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = the LPC reset resets UART1.
+        #[inline(always)]
+        pub const fn set_RST_UART1_LPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = the LPC reset resets UART2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_UART2_LPC(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = the LPC reset resets UART2.
+        #[inline(always)]
+        pub const fn set_RST_UART2_LPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = the LPC reset resets UART3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_UART3_LPC(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = the LPC reset resets UART3.
+        #[inline(always)]
+        pub const fn set_RST_UART3_LPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = the LPC reset resets UART4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_UART4_LPC(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = the LPC reset resets UART4.
+        #[inline(always)]
+        pub const fn set_RST_UART4_LPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[11:8\]: What feeds I/O port 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IO6(&self) -> LPC_SRC_IO6 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            LPC_SRC_IO6::from_bits(val as u8)
+        }
+        ///Bits \[11:8\]: What feeds I/O port 6.
+        #[inline(always)]
+        pub const fn set_SEL_IO6(&mut self, val: LPC_SRC_IO6) {
+            self.0 = (self.0 & !(0x0f << 8usize))
+                | (((val.to_bits() as u32) & 0x0f) << 8usize);
+        }
+    }
+    impl Default for LPC_UART_ROUTE_A {
+        #[inline(always)]
+        fn default() -> LPC_UART_ROUTE_A {
+            LPC_UART_ROUTE_A(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_UART_ROUTE_A {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_UART_ROUTE_A")
+                .field("EN_UART5_DIV13", &self.EN_UART5_DIV13())
+                .field("RST_UART1_LPC", &self.RST_UART1_LPC())
+                .field("RST_UART2_LPC", &self.RST_UART2_LPC())
+                .field("RST_UART3_LPC", &self.RST_UART3_LPC())
+                .field("RST_UART4_LPC", &self.RST_UART4_LPC())
+                .field("SEL_IO6", &self.SEL_IO6())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_UART_ROUTE_A {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_UART_ROUTE_A {{ EN_UART5_DIV13: {=bool:?}, RST_UART1_LPC: {=bool:?}, RST_UART2_LPC: {=bool:?}, RST_UART3_LPC: {=bool:?}, RST_UART4_LPC: {=bool:?}, SEL_IO6: {:?} }}",
+                self.EN_UART5_DIV13(), self.RST_UART1_LPC(), self.RST_UART2_LPC(), self
+                .RST_UART3_LPC(), self.RST_UART4_LPC(), self.SEL_IO6()
+            )
+        }
+    }
+    ///Routing of UART1 to 5 and I/O 1 to 5.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_UART_ROUTE_B(pub u32);
+    impl LPC_UART_ROUTE_B {
+        ///Bits \[2:0\]: What feeds I/O port 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IO1(&self) -> LPC_SRC_IO1 {
+            let val = (self.0 >> 0usize) & 0x07;
+            LPC_SRC_IO1::from_bits(val as u8)
+        }
+        ///Bits \[2:0\]: What feeds I/O port 1.
+        #[inline(always)]
+        pub const fn set_SEL_IO1(&mut self, val: LPC_SRC_IO1) {
+            self.0 = (self.0 & !(0x07 << 0usize))
+                | (((val.to_bits() as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[5:3\]: What feeds I/O port 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IO2(&self) -> LPC_SRC_IO2 {
+            let val = (self.0 >> 3usize) & 0x07;
+            LPC_SRC_IO2::from_bits(val as u8)
+        }
+        ///Bits \[5:3\]: What feeds I/O port 2.
+        #[inline(always)]
+        pub const fn set_SEL_IO2(&mut self, val: LPC_SRC_IO2) {
+            self.0 = (self.0 & !(0x07 << 3usize))
+                | (((val.to_bits() as u32) & 0x07) << 3usize);
+        }
+        ///Bits \[8:6\]: What feeds I/O port 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IO3(&self) -> LPC_SRC_IO3 {
+            let val = (self.0 >> 6usize) & 0x07;
+            LPC_SRC_IO3::from_bits(val as u8)
+        }
+        ///Bits \[8:6\]: What feeds I/O port 3.
+        #[inline(always)]
+        pub const fn set_SEL_IO3(&mut self, val: LPC_SRC_IO3) {
+            self.0 = (self.0 & !(0x07 << 6usize))
+                | (((val.to_bits() as u32) & 0x07) << 6usize);
+        }
+        ///Bits \[11:9\]: What feeds I/O port 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IO4(&self) -> LPC_SRC_IO4 {
+            let val = (self.0 >> 9usize) & 0x07;
+            LPC_SRC_IO4::from_bits(val as u8)
+        }
+        ///Bits \[11:9\]: What feeds I/O port 4.
+        #[inline(always)]
+        pub const fn set_SEL_IO4(&mut self, val: LPC_SRC_IO4) {
+            self.0 = (self.0 & !(0x07 << 9usize))
+                | (((val.to_bits() as u32) & 0x07) << 9usize);
+        }
+        ///Bits \[14:12\]: What feeds I/O port 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_IO5(&self) -> LPC_SRC_IO5 {
+            let val = (self.0 >> 12usize) & 0x07;
+            LPC_SRC_IO5::from_bits(val as u8)
+        }
+        ///Bits \[14:12\]: What feeds I/O port 5.
+        #[inline(always)]
+        pub const fn set_SEL_IO5(&mut self, val: LPC_SRC_IO5) {
+            self.0 = (self.0 & !(0x07 << 12usize))
+                | (((val.to_bits() as u32) & 0x07) << 12usize);
+        }
+        ///Bits \[18:16\]: What feeds UART1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_UART1(&self) -> LPC_SRC_UART1 {
+            let val = (self.0 >> 16usize) & 0x07;
+            LPC_SRC_UART1::from_bits(val as u8)
+        }
+        ///Bits \[18:16\]: What feeds UART1.
+        #[inline(always)]
+        pub const fn set_SEL_UART1(&mut self, val: LPC_SRC_UART1) {
+            self.0 = (self.0 & !(0x07 << 16usize))
+                | (((val.to_bits() as u32) & 0x07) << 16usize);
+        }
+        ///Bits \[21:19\]: What feeds UART2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_UART2(&self) -> LPC_SRC_UART2 {
+            let val = (self.0 >> 19usize) & 0x07;
+            LPC_SRC_UART2::from_bits(val as u8)
+        }
+        ///Bits \[21:19\]: What feeds UART2.
+        #[inline(always)]
+        pub const fn set_SEL_UART2(&mut self, val: LPC_SRC_UART2) {
+            self.0 = (self.0 & !(0x07 << 19usize))
+                | (((val.to_bits() as u32) & 0x07) << 19usize);
+        }
+        ///Bits \[24:22\]: What feeds UART3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_UART3(&self) -> LPC_SRC_UART3 {
+            let val = (self.0 >> 22usize) & 0x07;
+            LPC_SRC_UART3::from_bits(val as u8)
+        }
+        ///Bits \[24:22\]: What feeds UART3.
+        #[inline(always)]
+        pub const fn set_SEL_UART3(&mut self, val: LPC_SRC_UART3) {
+            self.0 = (self.0 & !(0x07 << 22usize))
+                | (((val.to_bits() as u32) & 0x07) << 22usize);
+        }
+        ///Bits \[27:25\]: What feeds UART4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_UART4(&self) -> LPC_SRC_UART4 {
+            let val = (self.0 >> 25usize) & 0x07;
+            LPC_SRC_UART4::from_bits(val as u8)
+        }
+        ///Bits \[27:25\]: What feeds UART4.
+        #[inline(always)]
+        pub const fn set_SEL_UART4(&mut self, val: LPC_SRC_UART4) {
+            self.0 = (self.0 & !(0x07 << 25usize))
+                | (((val.to_bits() as u32) & 0x07) << 25usize);
+        }
+        ///Bits \[31:28\]: What feeds UART5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_UART5(&self) -> LPC_SRC_UART5 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            LPC_SRC_UART5::from_bits(val as u8)
+        }
+        ///Bits \[31:28\]: What feeds UART5.
+        #[inline(always)]
+        pub const fn set_SEL_UART5(&mut self, val: LPC_SRC_UART5) {
+            self.0 = (self.0 & !(0x0f << 28usize))
+                | (((val.to_bits() as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for LPC_UART_ROUTE_B {
+        #[inline(always)]
+        fn default() -> LPC_UART_ROUTE_B {
+            LPC_UART_ROUTE_B(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_UART_ROUTE_B {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_UART_ROUTE_B")
+                .field("SEL_IO1", &self.SEL_IO1())
+                .field("SEL_IO2", &self.SEL_IO2())
+                .field("SEL_IO3", &self.SEL_IO3())
+                .field("SEL_IO4", &self.SEL_IO4())
+                .field("SEL_IO5", &self.SEL_IO5())
+                .field("SEL_UART1", &self.SEL_UART1())
+                .field("SEL_UART2", &self.SEL_UART2())
+                .field("SEL_UART3", &self.SEL_UART3())
+                .field("SEL_UART4", &self.SEL_UART4())
+                .field("SEL_UART5", &self.SEL_UART5())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_UART_ROUTE_B {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_UART_ROUTE_B {{ SEL_IO1: {:?}, SEL_IO2: {:?}, SEL_IO3: {:?}, SEL_IO4: {:?}, SEL_IO5: {:?}, SEL_UART1: {:?}, SEL_UART2: {:?}, SEL_UART3: {:?}, SEL_UART4: {:?}, SEL_UART5: {:?} }}",
+                self.SEL_IO1(), self.SEL_IO2(), self.SEL_IO3(), self.SEL_IO4(), self
+                .SEL_IO5(), self.SEL_UART1(), self.SEL_UART2(), self.SEL_UART3(), self
+                .SEL_UART4(), self.SEL_UART5()
+            )
+        }
+    }
+    ///View of the host-side UART1 to 4 state. Element n is UART n + 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPC_UART_STATUS(pub u32);
+    impl LPC_UART_STATUS {
+        ///Bits \[11:0\] (read-only): Baud rate bits 11:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BAUD(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Baud rate bits 11:0.
+        #[inline(always)]
+        pub const fn set_BAUD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[15:12\] (read-only): Interrupt identity bits 3:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IIR(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Interrupt identity bits 3:0.
+        #[inline(always)]
+        pub const fn set_IIR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[23:16\] (read-only): Line status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LSR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Line status.
+        #[inline(always)]
+        pub const fn set_LSR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[27:24\] (read-only): Modem status bits 3:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\] (read-only): Modem status bits 3:0.
+        #[inline(always)]
+        pub const fn set_MSR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bit \[28\] (read-only): FIFOs are on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): FIFOs are on.
+        #[inline(always)]
+        pub const fn set_FIFO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): The baud rate was written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BAUD_WR(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): The baud rate was written.
+        #[inline(always)]
+        pub const fn set_BAUD_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bits \[31:30\] (read-only): Receive FIFO trigger level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TRIG(&self) -> u8 {
+            let val = (self.0 >> 30usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[31:30\] (read-only): Receive FIFO trigger level.
+        #[inline(always)]
+        pub const fn set_RX_TRIG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 30usize)) | (((val as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for LPC_UART_STATUS {
+        #[inline(always)]
+        fn default() -> LPC_UART_STATUS {
+            LPC_UART_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for LPC_UART_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPC_UART_STATUS")
+                .field("BAUD", &self.BAUD())
+                .field("IIR", &self.IIR())
+                .field("LSR", &self.LSR())
+                .field("MSR", &self.MSR())
+                .field("FIFO_EN", &self.FIFO_EN())
+                .field("BAUD_WR", &self.BAUD_WR())
+                .field("RX_TRIG", &self.RX_TRIG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPC_UART_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPC_UART_STATUS {{ BAUD: {=u16:?}, IIR: {=u8:?}, LSR: {=u8:?}, MSR: {=u8:?}, FIFO_EN: {=bool:?}, BAUD_WR: {=bool:?}, RX_TRIG: {=u8:?} }}",
+                self.BAUD(), self.IIR(), self.LSR(), self.MSR(), self.FIFO_EN(), self
+                .BAUD_WR(), self.RX_TRIG()
+            )
+        }
+    }
+    ///Trigger of the host interrupt, other values are reserved.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_IRQ_TYPE {
+        ///Low level.
+        LOW = 0x0,
+        ///High level.
+        HIGH = 0x01,
+        _RESERVED_2 = 0x02,
+        ///Rising edge.
+        RISING = 0x03,
+    }
+    impl LPC_IRQ_TYPE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_IRQ_TYPE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_IRQ_TYPE {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_IRQ_TYPE {
+            LPC_IRQ_TYPE::from_bits(val)
+        }
+    }
+    impl From<LPC_IRQ_TYPE> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_IRQ_TYPE) -> u8 {
+            LPC_IRQ_TYPE::to_bits(val)
+        }
+    }
+    ///What the POST code FIFO stores per cycle.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_POSTCODE_MODE {
+        ///Data byte of an I/O cycle.
+        IO1B = 0x0,
+        ///Data byte and low address bits of an I/O cycle.
+        IO2B = 0x01,
+        ///Data byte and 16-bit address of an I/O cycle.
+        IO4B = 0x02,
+        ///Everything: data, address, cycle flags.
+        FULL = 0x03,
+    }
+    impl LPC_POSTCODE_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_POSTCODE_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_POSTCODE_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_POSTCODE_MODE {
+            LPC_POSTCODE_MODE::from_bits(val)
+        }
+    }
+    impl From<LPC_POSTCODE_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_POSTCODE_MODE) -> u8 {
+            LPC_POSTCODE_MODE::to_bits(val)
+        }
+    }
+    ///Source of the I/O port 1 output.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_IO1 {
+        ///UART1.
+        UART1 = 0x0,
+        ///UART2.
+        UART2 = 0x01,
+        ///UART3.
+        UART3 = 0x02,
+        ///UART4.
+        UART4 = 0x03,
+        ///UART5.
+        UART5 = 0x04,
+        ///IO3.
+        IO3 = 0x05,
+        ///IO4.
+        IO4 = 0x06,
+        ///IO6.
+        IO6 = 0x07,
+    }
+    impl LPC_SRC_IO1 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_IO1 {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_IO1 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_IO1 {
+            LPC_SRC_IO1::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_IO1> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_IO1) -> u8 {
+            LPC_SRC_IO1::to_bits(val)
+        }
+    }
+    ///Source of the I/O port 2 output.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_IO2 {
+        ///UART2.
+        UART2 = 0x0,
+        ///UART3.
+        UART3 = 0x01,
+        ///UART4.
+        UART4 = 0x02,
+        ///UART5.
+        UART5 = 0x03,
+        ///UART1.
+        UART1 = 0x04,
+        ///IO3.
+        IO3 = 0x05,
+        ///IO4.
+        IO4 = 0x06,
+        ///IO6.
+        IO6 = 0x07,
+    }
+    impl LPC_SRC_IO2 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_IO2 {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_IO2 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_IO2 {
+            LPC_SRC_IO2::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_IO2> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_IO2) -> u8 {
+            LPC_SRC_IO2::to_bits(val)
+        }
+    }
+    ///Source of the I/O port 3 output.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_IO3 {
+        ///UART3.
+        UART3 = 0x0,
+        ///UART4.
+        UART4 = 0x01,
+        ///UART5.
+        UART5 = 0x02,
+        ///UART1.
+        UART1 = 0x03,
+        ///UART2.
+        UART2 = 0x04,
+        ///IO1.
+        IO1 = 0x05,
+        ///IO2.
+        IO2 = 0x06,
+        ///IO6.
+        IO6 = 0x07,
+    }
+    impl LPC_SRC_IO3 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_IO3 {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_IO3 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_IO3 {
+            LPC_SRC_IO3::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_IO3> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_IO3) -> u8 {
+            LPC_SRC_IO3::to_bits(val)
+        }
+    }
+    ///Source of the I/O port 4 output.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_IO4 {
+        ///UART4.
+        UART4 = 0x0,
+        ///UART5.
+        UART5 = 0x01,
+        ///UART1.
+        UART1 = 0x02,
+        ///UART2.
+        UART2 = 0x03,
+        ///UART3.
+        UART3 = 0x04,
+        ///IO1.
+        IO1 = 0x05,
+        ///IO2.
+        IO2 = 0x06,
+        ///IO6.
+        IO6 = 0x07,
+    }
+    impl LPC_SRC_IO4 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_IO4 {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_IO4 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_IO4 {
+            LPC_SRC_IO4::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_IO4> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_IO4) -> u8 {
+            LPC_SRC_IO4::to_bits(val)
+        }
+    }
+    ///Source of the I/O port 5 output.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_IO5 {
+        ///UART5.
+        UART5 = 0x0,
+        ///UART1.
+        UART1 = 0x01,
+        ///UART2.
+        UART2 = 0x02,
+        ///UART3.
+        UART3 = 0x03,
+        ///UART4.
+        UART4 = 0x04,
+        ///IO1.
+        IO1 = 0x05,
+        ///IO3.
+        IO3 = 0x06,
+        ///IO6.
+        IO6 = 0x07,
+    }
+    impl LPC_SRC_IO5 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_IO5 {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_IO5 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_IO5 {
+            LPC_SRC_IO5::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_IO5> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_IO5) -> u8 {
+            LPC_SRC_IO5::to_bits(val)
+        }
+    }
+    ///Source of the I/O port 6 output, other values are reserved.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_IO6 {
+        ///UART1.
+        UART1 = 0x0,
+        ///UART2.
+        UART2 = 0x01,
+        ///UART3.
+        UART3 = 0x02,
+        ///UART4.
+        UART4 = 0x03,
+        ///UART5.
+        UART5 = 0x04,
+        ///I/O port 1.
+        IO1 = 0x05,
+        ///I/O port 2.
+        IO2 = 0x06,
+        ///I/O port 3.
+        IO3 = 0x07,
+        ///I/O port 4.
+        IO4 = 0x08,
+        ///I/O port 5.
+        IO5 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl LPC_SRC_IO6 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_IO6 {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_IO6 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_IO6 {
+            LPC_SRC_IO6::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_IO6> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_IO6) -> u8 {
+            LPC_SRC_IO6::to_bits(val)
+        }
+    }
+    ///Source of the UART1 input.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_UART1 {
+        ///IO1.
+        IO1 = 0x0,
+        ///IO2.
+        IO2 = 0x01,
+        ///IO3.
+        IO3 = 0x02,
+        ///IO4.
+        IO4 = 0x03,
+        ///UART2.
+        UART2 = 0x04,
+        ///UART3.
+        UART3 = 0x05,
+        ///UART4.
+        UART4 = 0x06,
+        ///IO6.
+        IO6 = 0x07,
+    }
+    impl LPC_SRC_UART1 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_UART1 {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_UART1 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_UART1 {
+            LPC_SRC_UART1::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_UART1> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_UART1) -> u8 {
+            LPC_SRC_UART1::to_bits(val)
+        }
+    }
+    ///Source of the UART2 input.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_UART2 {
+        ///IO2.
+        IO2 = 0x0,
+        ///IO3.
+        IO3 = 0x01,
+        ///IO4.
+        IO4 = 0x02,
+        ///IO1.
+        IO1 = 0x03,
+        ///UART3.
+        UART3 = 0x04,
+        ///UART4.
+        UART4 = 0x05,
+        ///UART1.
+        UART1 = 0x06,
+        ///IO6.
+        IO6 = 0x07,
+    }
+    impl LPC_SRC_UART2 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_UART2 {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_UART2 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_UART2 {
+            LPC_SRC_UART2::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_UART2> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_UART2) -> u8 {
+            LPC_SRC_UART2::to_bits(val)
+        }
+    }
+    ///Source of the UART3 input.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_UART3 {
+        ///IO3.
+        IO3 = 0x0,
+        ///IO4.
+        IO4 = 0x01,
+        ///IO1.
+        IO1 = 0x02,
+        ///IO2.
+        IO2 = 0x03,
+        ///UART4.
+        UART4 = 0x04,
+        ///UART1.
+        UART1 = 0x05,
+        ///UART2.
+        UART2 = 0x06,
+        ///IO6.
+        IO6 = 0x07,
+    }
+    impl LPC_SRC_UART3 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_UART3 {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_UART3 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_UART3 {
+            LPC_SRC_UART3::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_UART3> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_UART3) -> u8 {
+            LPC_SRC_UART3::to_bits(val)
+        }
+    }
+    ///Source of the UART4 input.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_UART4 {
+        ///IO4.
+        IO4 = 0x0,
+        ///IO1.
+        IO1 = 0x01,
+        ///IO2.
+        IO2 = 0x02,
+        ///IO3.
+        IO3 = 0x03,
+        ///UART1.
+        UART1 = 0x04,
+        ///UART2.
+        UART2 = 0x05,
+        ///UART3.
+        UART3 = 0x06,
+        ///IO6.
+        IO6 = 0x07,
+    }
+    impl LPC_SRC_UART4 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_UART4 {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_UART4 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_UART4 {
+            LPC_SRC_UART4::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_UART4> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_UART4) -> u8 {
+            LPC_SRC_UART4::to_bits(val)
+        }
+    }
+    ///Source of the UART5 input, other values are reserved.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPC_SRC_UART5 {
+        ///I/O port 5.
+        IO5 = 0x0,
+        ///I/O port 1.
+        IO1 = 0x01,
+        ///I/O port 2.
+        IO2 = 0x02,
+        ///I/O port 3.
+        IO3 = 0x03,
+        ///I/O port 4.
+        IO4 = 0x04,
+        ///UART1.
+        UART1 = 0x05,
+        ///UART2.
+        UART2 = 0x06,
+        ///UART3.
+        UART3 = 0x07,
+        ///UART4.
+        UART4 = 0x08,
+        ///I/O port 6.
+        IO6 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl LPC_SRC_UART5 {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPC_SRC_UART5 {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPC_SRC_UART5 {
+        #[inline(always)]
+        fn from(val: u8) -> LPC_SRC_UART5 {
+            LPC_SRC_UART5::from_bits(val)
+        }
+    }
+    impl From<LPC_SRC_UART5> for u8 {
+        #[inline(always)]
+        fn from(val: LPC_SRC_UART5) -> u8 {
+            LPC_SRC_UART5::to_bits(val)
         }
     }
 }
