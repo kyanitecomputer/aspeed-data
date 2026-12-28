@@ -171,6 +171,8 @@ const (
 	GsramProtBase = 0x14c0a300
 	// SD/SDIO host controller
 	SDHCIBase = 0x14080000
+	// eMMC host controller
+	EMMCBase = 0x12090000
 )
 
 // Interrupt numbers.
