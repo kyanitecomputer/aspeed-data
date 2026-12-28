@@ -197,4 +197,8 @@ const (
 	XLPCBase = 0x1e789800
 	// Mailbox over PCIe
 	XMBOXBase = 0x1e789a00
+	// I2C controllers 1 to 16
+	I2CBase = 0x1e78a000
+	// Secure I2C controllers, global registers
+	I2CSBase = 0x1e7a8000
 )
