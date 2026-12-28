@@ -329,6 +329,10 @@ const (
 	E2m0Base = 0x12c21000
 	// Bridge from PCIe node 1 to the memory
 	E2m1Base = 0x12c22000
+	// Access filter of the bridge from PCIe node 0
+	E2m0ProtBase = 0x12c21200
+	// Access filter of the bridge from PCIe node 1
+	E2m1ProtBase = 0x12c22200
 )
 
 // Interrupt numbers.

@@ -655,9 +655,17 @@ pub const JTAG0: jtag_ast2700_v1::JTAG = unsafe {
 pub const E2M0: e2m_ast2700_v1::E2M = unsafe {
     e2m_ast2700_v1::E2M::from_ptr(0x12c2_1000usize as _)
 };
+///Access filter of the bridge from PCIe node 0
+pub const E2M0_PROT: sprot_ast2700_v1::SPROT = unsafe {
+    sprot_ast2700_v1::SPROT::from_ptr(0x12c2_1200usize as _)
+};
 ///Bridge from PCIe node 1 to the memory
 pub const E2M1: e2m_ast2700_v1::E2M = unsafe {
     e2m_ast2700_v1::E2M::from_ptr(0x12c2_2000usize as _)
+};
+///Access filter of the bridge from PCIe node 1
+pub const E2M1_PROT: sprot_ast2700_v1::SPROT = unsafe {
+    sprot_ast2700_v1::SPROT::from_ptr(0x12c2_2200usize as _)
 };
 ///Boot flash controller
 pub const FMC: spi_ast2700_v1::SPI = unsafe {
