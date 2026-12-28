@@ -1,0 +1,747 @@
+# AST2750 extended crypto block on the CPU die: RSA, SHA-3, SM3 and SM4, each with its own register group.
+# Memory windows (not registers) at 0x12080000: RSA exponent, 0x12080400: RSA modulus, 0x12080800: RSA data, each up to 4096 bits.
+# SHA-3, SM3 and SM4 buffer addresses have 34 bits: the HI register holds bits 33:32.
+# Scatter-gather lists of SHA-3, SM3 and SM4 hold 16-byte entries: source address in bits 33:0, length from bit 64, last flag in the top bit of the upper half.
+
+block/ACRY_HAC:
+  description: >
+    Interrupts and general control of the RSA, SHA-3, SM3 and SM4 engines.
+    Registers at 0x12080C00.
+  items:
+    - name: INT_STATUS
+      description: >
+        Interrupt flags, one per engine. Reset 0.
+      byte_offset: 0x0
+      fieldset: ACRY_HAC_INT_STATUS
+
+    - name: INT_EN
+      description: >
+        Interrupt enables, one per engine. Reset 0.
+      byte_offset: 0x4
+      fieldset: ACRY_HAC_INT_EN
+
+    - name: CTRL
+      description: >
+        Memory access and power control. Reset 0.
+      byte_offset: 0x8
+      fieldset: ACRY_HAC_CTRL
+
+    - name: DRAM_CTRL
+      description: >
+        Memory bus control of SHA-3, SM3 and SM4. Reset 0.
+      byte_offset: 0xc
+      fieldset: ACRY_HAC_DRAM_CTRL
+
+block/ACRY_RSA:
+  description: >
+    RSA engine. Registers at 0x12080E00.
+  items:
+    - name: CTRL
+      description: >
+        Start the engine. Reset 0.
+      byte_offset: 0x0
+      fieldset: ACRY_RSA_CTRL
+
+    - name: OP_CTRL
+      description: >
+        Operation mode. Reset 0.
+      byte_offset: 0x4
+      fieldset: ACRY_RSA_OP_CTRL
+
+    - name: SRC_CTRL
+      description: >
+        Operand sizes. Reset 0.
+      byte_offset: 0x8
+      fieldset: ACRY_RSA_SRC_CTRL
+
+    - name: STATUS
+      description: >
+        Engine status. Reset 0.
+      byte_offset: 0xc
+      fieldset: ACRY_RSA_STATUS
+
+block/ACRY_SHA3:
+  description: >
+    SHA-3 and SHAKE engine. Registers at 0x12080E80.
+  items:
+    - name: CTRL
+      description: >
+        Control. Reset 0.
+      byte_offset: 0x0
+      fieldset: ACRY_SHA3_CTRL
+
+    - name: SRC_LO
+      description: >
+        Source address, bits 31:0. Reset 0.
+      byte_offset: 0x4
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: SRC_HI
+      description: >
+        Source address, upper bits. Reset 0.
+      byte_offset: 0x8
+      fieldset: ACRY_SHA3_SRC_HI
+
+    - name: SRC_LEN
+      description: >
+        Source data length in bytes. Reset 0.
+      byte_offset: 0xc
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: DST_LO
+      description: >
+        Digest destination address, bits 31:0. Reset 0.
+      byte_offset: 0x10
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: DST_HI
+      description: >
+        Digest destination address, upper bits. Reset 0.
+      byte_offset: 0x14
+      fieldset: ACRY_SHA3_DST_HI
+
+    - name: BUSY
+      description: >
+        Engine busy flag. Reset 0.
+      byte_offset: 0x18
+      fieldset: ACRY_SHA3_BUSY
+
+    - name: PROC_STATUS
+      description: >
+        Status of the running process. Reset 0.
+      byte_offset: 0x1c
+      fieldset: ACRY_HAC_VALUE32
+
+block/ACRY_SM3:
+  description: >
+    SM3 hash engine. Registers at 0x12080F00.
+  items:
+    - name: CTRL
+      description: >
+        Control. Reset 0.
+      byte_offset: 0x0
+      fieldset: ACRY_SM3_CTRL
+
+    - name: SRC_LO
+      description: >
+        Source address, bits 31:0. Reset 0.
+      byte_offset: 0x4
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: SRC_HI
+      description: >
+        Source address, upper bits. Reset 0.
+      byte_offset: 0x8
+      fieldset: ACRY_SM3_SRC_HI
+
+    - name: SRC_LEN_LO
+      description: >
+        Source data length in bytes, low word. Reset 0.
+      byte_offset: 0xc
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: SRC_LEN_HI
+      description: >
+        Source data length in bytes, high word. Reset 0.
+      byte_offset: 0x10
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: MSG_LEN_LO
+      description: >
+        Length of the whole message in bits, low word. For accumulated
+        messages. Reset 0.
+      byte_offset: 0x14
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: MSG_LEN_HI
+      description: >
+        Length of the whole message in bits, high word. Reset 0.
+      byte_offset: 0x18
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: DST_LO
+      description: >
+        Digest destination address, bits 31:0. Reset 0.
+      byte_offset: 0x1c
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: DST_HI
+      description: >
+        Digest destination address, upper bits. Reset 0.
+      byte_offset: 0x20
+      fieldset: ACRY_SM3_DST_HI
+
+    - name: IV
+      description: >
+        Initial vector of the hash, 32-bit words 0 to 7. Set it for the later
+        steps of an accumulated message. Reset 0.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x24
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: HASH
+      description: >
+        Running hash state, 32-bit words 0 to 7. Reset 0.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x44
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: BUSY
+      description: >
+        Engine busy flag. Reset 0.
+      byte_offset: 0x64
+      fieldset: ACRY_SM3_BUSY
+
+    - name: PROC_STATUS
+      description: >
+        Status of the running process. Reset 0.
+      byte_offset: 0x68
+      fieldset: ACRY_HAC_VALUE32
+
+block/ACRY_SM4:
+  description: >
+    SM4 block cipher engine. Registers at 0x12080F80.
+  items:
+    - name: CTRL
+      description: >
+        Control. Reset 0.
+      byte_offset: 0x0
+      fieldset: ACRY_SM4_CTRL
+
+    - name: SRC_LO
+      description: >
+        Source address, bits 31:0. Reset 0.
+      byte_offset: 0x4
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: SRC_HI
+      description: >
+        Source address, upper bits. Reset 0.
+      byte_offset: 0x8
+      fieldset: ACRY_SM4_SRC_HI
+
+    - name: SRC_LEN_LO
+      description: >
+        Source data length in bytes, low word. Reset 0.
+      byte_offset: 0xc
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: SRC_LEN_HI
+      description: >
+        Source data length in bytes, high word. Reset 0.
+      byte_offset: 0x10
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: DST_LO
+      description: >
+        Destination address, bits 31:0. Reset 0.
+      byte_offset: 0x1c
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: DST_HI
+      description: >
+        Destination address, upper bits. Reset 0.
+      byte_offset: 0x20
+      fieldset: ACRY_SM4_DST_HI
+
+    - name: KEY
+      description: >
+        Cipher key, 32-bit words 0 to 3. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x24
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: FK
+      description: >
+        System parameter FK, words 0 to 3, of the key schedule. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x34
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: IV
+      description: >
+        Initial vector, 32-bit words 0 to 3. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x44
+      fieldset: ACRY_HAC_VALUE32
+
+    - name: BUSY
+      description: >
+        Engine busy flag. Reset 0.
+      byte_offset: 0x54
+      fieldset: ACRY_SM4_BUSY
+
+    - name: PROC_STATUS
+      description: >
+        Status of the running process. Reset 0.
+      byte_offset: 0x58
+      fieldset: ACRY_HAC_VALUE32
+
+fieldset/ACRY_HAC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/ACRY_HAC_INT_STATUS:
+  description: >
+    Interrupt flags, one per engine.
+  fields:
+    - name: RSA_DONE
+      description: >
+        Bit [0] (write 1 to clear): RSA operation finished. Write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: SHA3_DONE
+      description: >
+        Bit [1] (write 1 to clear): SHA-3 command finished. Write 1 to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: SM3_DONE
+      description: >
+        Bit [2] (write 1 to clear): SM3 command finished. Write 1 to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: SM4_DONE
+      description: >
+        Bit [3] (write 1 to clear): SM4 command finished. Write 1 to clear.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/ACRY_HAC_INT_EN:
+  description: >
+    Interrupt enables, one per engine.
+  fields:
+    - name: RSA
+      description: >
+        Bit [0]: 1 = interrupt when RSA finishes.
+      bit_offset: 0
+      bit_size: 1
+    - name: SHA3
+      description: >
+        Bit [1]: 1 = interrupt when SHA-3 finishes.
+      bit_offset: 1
+      bit_size: 1
+    - name: SM3
+      description: >
+        Bit [2]: 1 = interrupt when SM3 finishes.
+      bit_offset: 2
+      bit_size: 1
+    - name: SM4
+      description: >
+        Bit [3]: 1 = interrupt when SM4 finishes.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/ACRY_HAC_CTRL:
+  description: >
+    Memory access and power control.
+  fields:
+    - name: SHA3_DISABLE
+      description: >
+        Bit [1]: 1 = switch SHA-3 off.
+      bit_offset: 1
+      bit_size: 1
+    - name: SM3_DISABLE
+      description: >
+        Bit [2]: 1 = switch SM3 off.
+      bit_offset: 2
+      bit_size: 1
+    - name: SM4_DISABLE
+      description: >
+        Bit [3]: 1 = switch SM4 off.
+      bit_offset: 3
+      bit_size: 1
+    - name: RSA_TBUF_PD
+      description: >
+        Bit [4]: 1 = power down the RSA temporary data buffer.
+      bit_offset: 4
+      bit_size: 1
+    - name: RSA_SBUF_PD
+      description: >
+        Bit [5]: 1 = power down the RSA source buffer.
+      bit_offset: 5
+      bit_size: 1
+    - name: SRAM_AHB
+      description: >
+        Bit [16]: Access to the data SRAM: 0 = the engine, 1 = the CPU.
+      bit_offset: 16
+      bit_size: 1
+    - name: SRAM_MODE
+      description: >
+        Bits [19:18]: Set to 3 for RSA operation, other values are not to be
+        used.
+      bit_offset: 18
+      bit_size: 2
+
+fieldset/ACRY_HAC_DRAM_CTRL:
+  description: >
+    Memory bus control of SHA-3, SM3 and SM4.
+  fields:
+    - name: MAX_BURST
+      description: >
+        Bits [4:0]: Largest number of outstanding DRAM requests of these three
+        engines.
+      bit_offset: 0
+      bit_size: 5
+
+fieldset/ACRY_RSA_CTRL:
+  description: >
+    Start the engine.
+  fields:
+    - name: TRIG
+      description: >
+        Bit [0]: 1 = start an RSA operation. Needs exponent, modulus and data
+        in the memory windows.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/ACRY_RSA_OP_CTRL:
+  description: >
+    Operation mode.
+  fields:
+    - name: POWER_SAVE
+      description: >
+        Bit [0]: Operation: 0 = normal, 1 = power saving.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/ACRY_RSA_SRC_CTRL:
+  description: >
+    Operand sizes.
+  fields:
+    - name: M_BITS
+      description: >
+        Bits [15:0]: Bits of the modulus.
+      bit_offset: 0
+      bit_size: 16
+    - name: E_BITS
+      description: >
+        Bits [31:16]: Bits of the exponent.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/ACRY_RSA_STATUS:
+  description: >
+    Engine status.
+  fields:
+    - name: BUSY
+      description: >
+        Bit [0]: Engine is busy.
+      bit_offset: 0
+      bit_size: 1
+    - name: DONE
+      description: >
+        Bit [1]: Operation done.
+      bit_offset: 1
+      bit_size: 1
+    - name: ENG_STATUS
+      description: >
+        Bits [31:2]: Debug status of the engine.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/ACRY_SHA3_CTRL:
+  description: >
+    Control.
+  fields:
+    - name: OUT_LEN
+      description: >
+        Bits [16:0]: Output length in bytes. Used by the SHAKE functions only.
+      bit_offset: 0
+      bit_size: 17
+    - name: OFIFO_RST
+      description: >
+        Bit [20]: 1 = reset the output FIFO.
+      bit_offset: 20
+      bit_size: 1
+    - name: IFIFO_RST
+      description: >
+        Bit [21]: 1 = reset the input FIFO.
+      bit_offset: 21
+      bit_size: 1
+    - name: SG
+      description: >
+        Bit [24]: Source access: 0 = direct, 1 = scatter-gather list.
+      bit_offset: 24
+      bit_size: 1
+    - name: ACC
+      description: >
+        Bit [25]: 1 = accumulate the message over several commands.
+      bit_offset: 25
+      bit_size: 1
+    - name: FINAL
+      description: >
+        Bit [26]: 1 = last step of an accumulated message.
+      bit_offset: 26
+      bit_size: 1
+    - name: PAD
+      description: >
+        Bit [27]: 1 = add the padding.
+      bit_offset: 27
+      bit_size: 1
+    - name: MODE
+      description: >
+        Bits [30:28]: Hash function. The hardware default is SHA3-256.
+      bit_offset: 28
+      bit_size: 3
+      enum: ACRY_SHA3_MODE
+    - name: TRIG
+      description: >
+        Bit [31]: 1 = start the engine.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/ACRY_SHA3_SRC_HI:
+  description: >
+    Source address, upper bits.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [1:0]: Address bits 33:32.
+      bit_offset: 0
+      bit_size: 2
+
+fieldset/ACRY_SHA3_DST_HI:
+  description: >
+    Digest destination address, upper bits.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [1:0]: Address bits 33:32.
+      bit_offset: 0
+      bit_size: 2
+
+fieldset/ACRY_SHA3_BUSY:
+  description: >
+    Engine busy flag.
+  fields:
+    - name: BUSY
+      description: >
+        Bit [0]: 1 = the engine is working.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/ACRY_SM3_CTRL:
+  description: >
+    Control.
+  fields:
+    - name: OFIFO_RST
+      description: >
+        Bit [20]: 1 = reset the output FIFO.
+      bit_offset: 20
+      bit_size: 1
+    - name: IFIFO_RST
+      description: >
+        Bit [21]: 1 = reset the input FIFO.
+      bit_offset: 21
+      bit_size: 1
+    - name: SG
+      description: >
+        Bit [24]: Source access: 0 = direct, 1 = scatter-gather list.
+      bit_offset: 24
+      bit_size: 1
+    - name: ACC
+      description: >
+        Bit [25]: 1 = accumulate the message over several commands.
+      bit_offset: 25
+      bit_size: 1
+    - name: FINAL
+      description: >
+        Bit [26]: 1 = last step of an accumulated message.
+      bit_offset: 26
+      bit_size: 1
+    - name: PAD
+      description: >
+        Bit [27]: 1 = add the padding.
+      bit_offset: 27
+      bit_size: 1
+    - name: TRIG
+      description: >
+        Bit [31]: 1 = start the engine.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/ACRY_SM3_SRC_HI:
+  description: >
+    Source address, upper bits.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [1:0]: Address bits 33:32.
+      bit_offset: 0
+      bit_size: 2
+
+fieldset/ACRY_SM3_DST_HI:
+  description: >
+    Digest destination address, upper bits.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [1:0]: Address bits 33:32.
+      bit_offset: 0
+      bit_size: 2
+
+fieldset/ACRY_SM3_BUSY:
+  description: >
+    Engine busy flag.
+  fields:
+    - name: BUSY
+      description: >
+        Bit [0]: 1 = the engine is working.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/ACRY_SM4_CTRL:
+  description: >
+    Control.
+  fields:
+    - name: OFIFO_RST
+      description: >
+        Bit [20]: 1 = reset the output FIFO.
+      bit_offset: 20
+      bit_size: 1
+    - name: IFIFO_RST
+      description: >
+        Bit [21]: 1 = reset the input FIFO.
+      bit_offset: 21
+      bit_size: 1
+    - name: PAD_TYPE
+      description: >
+        Bit [22]: Padding: 0 = PKCS7, 1 = zeros.
+      bit_offset: 22
+      bit_size: 1
+    - name: DEC
+      description: >
+        Bit [23]: 0 = encrypt, 1 = decrypt.
+      bit_offset: 23
+      bit_size: 1
+    - name: SG
+      description: >
+        Bit [24]: Source access: 0 = direct, 1 = scatter-gather list.
+      bit_offset: 24
+      bit_size: 1
+    - name: ACC
+      description: >
+        Bit [25]: 1 = accumulate the message over several commands.
+      bit_offset: 25
+      bit_size: 1
+    - name: FINAL
+      description: >
+        Bit [26]: 1 = last step of an accumulated message.
+      bit_offset: 26
+      bit_size: 1
+    - name: PAD
+      description: >
+        Bit [27]: 1 = add the padding.
+      bit_offset: 27
+      bit_size: 1
+    - name: MODE
+      description: >
+        Bits [30:28]: Cipher mode.
+      bit_offset: 28
+      bit_size: 3
+      enum: ACRY_SM4_MODE
+    - name: TRIG
+      description: >
+        Bit [31]: 1 = start the engine.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/ACRY_SM4_SRC_HI:
+  description: >
+    Source address, upper bits.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [1:0]: Address bits 33:32.
+      bit_offset: 0
+      bit_size: 2
+
+fieldset/ACRY_SM4_DST_HI:
+  description: >
+    Destination address, upper bits.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [1:0]: Address bits 33:32.
+      bit_offset: 0
+      bit_size: 2
+
+fieldset/ACRY_SM4_BUSY:
+  description: >
+    Engine busy flag.
+  fields:
+    - name: BUSY
+      description: >
+        Bit [0]: 1 = the engine is working.
+      bit_offset: 0
+      bit_size: 1
+
+enum/ACRY_SHA3_MODE:
+  description: >
+    SHA-3 function.
+  bit_size: 3
+  variants:
+    - name: SHA3_224
+      description: >
+        SHA3-224.
+      value: 0
+    - name: SHA3_256
+      description: >
+        SHA3-256.
+      value: 1
+    - name: SHA3_384
+      description: >
+        SHA3-384.
+      value: 2
+    - name: SHA3_512
+      description: >
+        SHA3-512.
+      value: 3
+    - name: SHAKE128
+      description: >
+        SHAKE128 with a chosen output length.
+      value: 4
+    - name: SHAKE256
+      description: >
+        SHAKE256 with a chosen output length.
+      value: 5
+
+enum/ACRY_SM4_MODE:
+  description: >
+    Cipher mode.
+  bit_size: 3
+  variants:
+    - name: ECB
+      description: >
+        Electronic code book.
+      value: 0
+    - name: CBC
+      description: >
+        Cipher block chaining.
+      value: 1
+    - name: CFB
+      description: >
+        Cipher feedback.
+      value: 2
+    - name: OFB
+      description: >
+        Output feedback.
+      value: 3
+    - name: CTR
+      description: >
+        Counter.
+      value: 4

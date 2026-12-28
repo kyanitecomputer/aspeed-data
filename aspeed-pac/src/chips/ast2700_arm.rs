@@ -419,6 +419,26 @@ pub const EHCIB: ehci_ast2700_v1::EHCI = unsafe {
 pub const HACE: hace_ast2700_v1::HACE = unsafe {
     hace_ast2700_v1::HACE::from_ptr(0x1207_0000usize as _)
 };
+///Common part of the RSA, SHA-3, SM3 and SM4 engines
+pub const ACRY: acry_ast2700_v1::ACRY_HAC = unsafe {
+    acry_ast2700_v1::ACRY_HAC::from_ptr(0x1208_0c00usize as _)
+};
+///RSA engine
+pub const ACRY_RSA: acry_ast2700_v1::ACRY_RSA = unsafe {
+    acry_ast2700_v1::ACRY_RSA::from_ptr(0x1208_0e00usize as _)
+};
+///SHA-3 and SHAKE engine
+pub const ACRY_SHA3: acry_ast2700_v1::ACRY_SHA3 = unsafe {
+    acry_ast2700_v1::ACRY_SHA3::from_ptr(0x1208_0e80usize as _)
+};
+///SM3 engine
+pub const ACRY_SM3: acry_ast2700_v1::ACRY_SM3 = unsafe {
+    acry_ast2700_v1::ACRY_SM3::from_ptr(0x1208_0f00usize as _)
+};
+///SM4 engine
+pub const ACRY_SM4: acry_ast2700_v1::ACRY_SM4 = unsafe {
+    acry_ast2700_v1::ACRY_SM4::from_ptr(0x1208_0f80usize as _)
+};
 ///Interrupt controller of the CPU die
 pub const INTC0: intcg_ast2700_v1::INTCG = unsafe {
     intcg_ast2700_v1::INTCG::from_ptr(0x1210_0000usize as _)
@@ -547,6 +567,1838 @@ pub const LTPI_GPIO1: ltpi_gpio_ast2700_v1::LTPI_GPIO = unsafe {
 pub const IPC1: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x14c3_9000usize as _)
 };
+pub mod acry_ast2700_v1 {
+    ///Interrupts and general control of the RSA, SHA-3, SM3 and SM4 engines. Registers at 0x12080C00.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_HAC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ACRY_HAC {}
+    unsafe impl Sync for ACRY_HAC {}
+    impl ACRY_HAC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Interrupt flags, one per engine. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_INT_STATUS, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enables, one per engine. Reset 0.
+        #[inline(always)]
+        pub const fn INT_EN(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_INT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Memory access and power control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<ACRY_HAC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Memory bus control of SHA-3, SM3 and SM4. Reset 0.
+        #[inline(always)]
+        pub const fn DRAM_CTRL(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_DRAM_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+    }
+    ///RSA engine. Registers at 0x12080E00.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_RSA {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ACRY_RSA {}
+    unsafe impl Sync for ACRY_RSA {}
+    impl ACRY_RSA {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Start the engine. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<ACRY_RSA_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Operation mode. Reset 0.
+        #[inline(always)]
+        pub const fn OP_CTRL(
+            self,
+        ) -> crate::common::Reg<ACRY_RSA_OP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Operand sizes. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_CTRL(
+            self,
+        ) -> crate::common::Reg<ACRY_RSA_SRC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Engine status. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(
+            self,
+        ) -> crate::common::Reg<ACRY_RSA_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+    }
+    ///SHA-3 and SHAKE engine. Registers at 0x12080E80.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SHA3 {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ACRY_SHA3 {}
+    unsafe impl Sync for ACRY_SHA3 {}
+    impl ACRY_SHA3 {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(
+            self,
+        ) -> crate::common::Reg<ACRY_SHA3_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Source address, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_LO(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Source address, upper bits. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_HI(
+            self,
+        ) -> crate::common::Reg<ACRY_SHA3_SRC_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Source data length in bytes. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_LEN(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Digest destination address, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn DST_LO(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Digest destination address, upper bits. Reset 0.
+        #[inline(always)]
+        pub const fn DST_HI(
+            self,
+        ) -> crate::common::Reg<ACRY_SHA3_DST_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Engine busy flag. Reset 0.
+        #[inline(always)]
+        pub const fn BUSY(
+            self,
+        ) -> crate::common::Reg<ACRY_SHA3_BUSY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Status of the running process. Reset 0.
+        #[inline(always)]
+        pub const fn PROC_STATUS(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+    }
+    ///SM3 hash engine. Registers at 0x12080F00.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SM3 {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ACRY_SM3 {}
+    unsafe impl Sync for ACRY_SM3 {}
+    impl ACRY_SM3 {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<ACRY_SM3_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Source address, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_LO(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Source address, upper bits. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_HI(
+            self,
+        ) -> crate::common::Reg<ACRY_SM3_SRC_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Source data length in bytes, low word. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_LEN_LO(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Source data length in bytes, high word. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_LEN_HI(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Length of the whole message in bits, low word. For accumulated messages. Reset 0.
+        #[inline(always)]
+        pub const fn MSG_LEN_LO(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Length of the whole message in bits, high word. Reset 0.
+        #[inline(always)]
+        pub const fn MSG_LEN_HI(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Digest destination address, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn DST_LO(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Digest destination address, upper bits. Reset 0.
+        #[inline(always)]
+        pub const fn DST_HI(
+            self,
+        ) -> crate::common::Reg<ACRY_SM3_DST_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Initial vector of the hash, 32-bit words 0 to 7. Set it for the later steps of an accumulated message. Reset 0.
+        #[inline(always)]
+        pub const fn IV(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x24usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Running hash state, 32-bit words 0 to 7. Reset 0.
+        #[inline(always)]
+        pub const fn HASH(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x44usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Engine busy flag. Reset 0.
+        #[inline(always)]
+        pub const fn BUSY(self) -> crate::common::Reg<ACRY_SM3_BUSY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Status of the running process. Reset 0.
+        #[inline(always)]
+        pub const fn PROC_STATUS(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+    }
+    ///SM4 block cipher engine. Registers at 0x12080F80.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SM4 {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ACRY_SM4 {}
+    unsafe impl Sync for ACRY_SM4 {}
+    impl ACRY_SM4 {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<ACRY_SM4_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Source address, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_LO(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Source address, upper bits. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_HI(
+            self,
+        ) -> crate::common::Reg<ACRY_SM4_SRC_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Source data length in bytes, low word. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_LEN_LO(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Source data length in bytes, high word. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_LEN_HI(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Destination address, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn DST_LO(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Destination address, upper bits. Reset 0.
+        #[inline(always)]
+        pub const fn DST_HI(
+            self,
+        ) -> crate::common::Reg<ACRY_SM4_DST_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Cipher key, 32-bit words 0 to 3. Reset 0.
+        #[inline(always)]
+        pub const fn KEY(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x24usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///System parameter FK, words 0 to 3, of the key schedule. Reset 0.
+        #[inline(always)]
+        pub const fn FK(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x34usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Initial vector, 32-bit words 0 to 3. Reset 0.
+        #[inline(always)]
+        pub const fn IV(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x44usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Engine busy flag. Reset 0.
+        #[inline(always)]
+        pub const fn BUSY(self) -> crate::common::Reg<ACRY_SM4_BUSY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Status of the running process. Reset 0.
+        #[inline(always)]
+        pub const fn PROC_STATUS(
+            self,
+        ) -> crate::common::Reg<ACRY_HAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+    }
+    ///Memory access and power control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_HAC_CTRL(pub u32);
+    impl ACRY_HAC_CTRL {
+        ///Bit \[1\]: 1 = switch SHA-3 off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHA3_DISABLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = switch SHA-3 off.
+        #[inline(always)]
+        pub const fn set_SHA3_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = switch SM3 off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SM3_DISABLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = switch SM3 off.
+        #[inline(always)]
+        pub const fn set_SM3_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = switch SM4 off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SM4_DISABLE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = switch SM4 off.
+        #[inline(always)]
+        pub const fn set_SM4_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = power down the RSA temporary data buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_TBUF_PD(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = power down the RSA temporary data buffer.
+        #[inline(always)]
+        pub const fn set_RSA_TBUF_PD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = power down the RSA source buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_SBUF_PD(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = power down the RSA source buffer.
+        #[inline(always)]
+        pub const fn set_RSA_SBUF_PD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[16\]: Access to the data SRAM: 0 = the engine, 1 = the CPU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRAM_AHB(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Access to the data SRAM: 0 = the engine, 1 = the CPU.
+        #[inline(always)]
+        pub const fn set_SRAM_AHB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bits \[19:18\]: Set to 3 for RSA operation, other values are not to be used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRAM_MODE(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[19:18\]: Set to 3 for RSA operation, other values are not to be used.
+        #[inline(always)]
+        pub const fn set_SRAM_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 18usize)) | (((val as u32) & 0x03) << 18usize);
+        }
+    }
+    impl Default for ACRY_HAC_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_HAC_CTRL {
+            ACRY_HAC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_HAC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_HAC_CTRL")
+                .field("SHA3_DISABLE", &self.SHA3_DISABLE())
+                .field("SM3_DISABLE", &self.SM3_DISABLE())
+                .field("SM4_DISABLE", &self.SM4_DISABLE())
+                .field("RSA_TBUF_PD", &self.RSA_TBUF_PD())
+                .field("RSA_SBUF_PD", &self.RSA_SBUF_PD())
+                .field("SRAM_AHB", &self.SRAM_AHB())
+                .field("SRAM_MODE", &self.SRAM_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_HAC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ACRY_HAC_CTRL {{ SHA3_DISABLE: {=bool:?}, SM3_DISABLE: {=bool:?}, SM4_DISABLE: {=bool:?}, RSA_TBUF_PD: {=bool:?}, RSA_SBUF_PD: {=bool:?}, SRAM_AHB: {=bool:?}, SRAM_MODE: {=u8:?} }}",
+                self.SHA3_DISABLE(), self.SM3_DISABLE(), self.SM4_DISABLE(), self
+                .RSA_TBUF_PD(), self.RSA_SBUF_PD(), self.SRAM_AHB(), self.SRAM_MODE()
+            )
+        }
+    }
+    ///Memory bus control of SHA-3, SM3 and SM4.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_HAC_DRAM_CTRL(pub u32);
+    impl ACRY_HAC_DRAM_CTRL {
+        ///Bits \[4:0\]: Largest number of outstanding DRAM requests of these three engines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_BURST(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Largest number of outstanding DRAM requests of these three engines.
+        #[inline(always)]
+        pub const fn set_MAX_BURST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+    }
+    impl Default for ACRY_HAC_DRAM_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_HAC_DRAM_CTRL {
+            ACRY_HAC_DRAM_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_HAC_DRAM_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_HAC_DRAM_CTRL")
+                .field("MAX_BURST", &self.MAX_BURST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_HAC_DRAM_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ACRY_HAC_DRAM_CTRL {{ MAX_BURST: {=u8:?} }}", self.MAX_BURST()
+            )
+        }
+    }
+    ///Interrupt enables, one per engine.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_HAC_INT_EN(pub u32);
+    impl ACRY_HAC_INT_EN {
+        ///Bit \[0\]: 1 = interrupt when RSA finishes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt when RSA finishes.
+        #[inline(always)]
+        pub const fn set_RSA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt when SHA-3 finishes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHA3(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt when SHA-3 finishes.
+        #[inline(always)]
+        pub const fn set_SHA3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt when SM3 finishes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SM3(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt when SM3 finishes.
+        #[inline(always)]
+        pub const fn set_SM3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt when SM4 finishes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SM4(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt when SM4 finishes.
+        #[inline(always)]
+        pub const fn set_SM4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for ACRY_HAC_INT_EN {
+        #[inline(always)]
+        fn default() -> ACRY_HAC_INT_EN {
+            ACRY_HAC_INT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_HAC_INT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_HAC_INT_EN")
+                .field("RSA", &self.RSA())
+                .field("SHA3", &self.SHA3())
+                .field("SM3", &self.SM3())
+                .field("SM4", &self.SM4())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_HAC_INT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ACRY_HAC_INT_EN {{ RSA: {=bool:?}, SHA3: {=bool:?}, SM3: {=bool:?}, SM4: {=bool:?} }}",
+                self.RSA(), self.SHA3(), self.SM3(), self.SM4()
+            )
+        }
+    }
+    ///Interrupt flags, one per engine.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_HAC_INT_STATUS(pub u32);
+    impl ACRY_HAC_INT_STATUS {
+        ///Bit \[0\] (write 1 to clear): RSA operation finished. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): RSA operation finished. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_RSA_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): SHA-3 command finished. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHA3_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): SHA-3 command finished. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SHA3_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): SM3 command finished. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SM3_DONE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): SM3 command finished. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SM3_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): SM4 command finished. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SM4_DONE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): SM4 command finished. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SM4_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for ACRY_HAC_INT_STATUS {
+        #[inline(always)]
+        fn default() -> ACRY_HAC_INT_STATUS {
+            ACRY_HAC_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_HAC_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_HAC_INT_STATUS")
+                .field("RSA_DONE", &self.RSA_DONE())
+                .field("SHA3_DONE", &self.SHA3_DONE())
+                .field("SM3_DONE", &self.SM3_DONE())
+                .field("SM4_DONE", &self.SM4_DONE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_HAC_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ACRY_HAC_INT_STATUS {{ RSA_DONE: {=bool:?}, SHA3_DONE: {=bool:?}, SM3_DONE: {=bool:?}, SM4_DONE: {=bool:?} }}",
+                self.RSA_DONE(), self.SHA3_DONE(), self.SM3_DONE(), self.SM4_DONE()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_HAC_VALUE32(pub u32);
+    impl ACRY_HAC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ACRY_HAC_VALUE32 {
+        #[inline(always)]
+        fn default() -> ACRY_HAC_VALUE32 {
+            ACRY_HAC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_HAC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_HAC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_HAC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_HAC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Start the engine.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_RSA_CTRL(pub u32);
+    impl ACRY_RSA_CTRL {
+        ///Bit \[0\]: 1 = start an RSA operation. Needs exponent, modulus and data in the memory windows.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = start an RSA operation. Needs exponent, modulus and data in the memory windows.
+        #[inline(always)]
+        pub const fn set_TRIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for ACRY_RSA_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_RSA_CTRL {
+            ACRY_RSA_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_RSA_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_RSA_CTRL").field("TRIG", &self.TRIG()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_RSA_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_RSA_CTRL {{ TRIG: {=bool:?} }}", self.TRIG())
+        }
+    }
+    ///Operation mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_RSA_OP_CTRL(pub u32);
+    impl ACRY_RSA_OP_CTRL {
+        ///Bit \[0\]: Operation: 0 = normal, 1 = power saving.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POWER_SAVE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Operation: 0 = normal, 1 = power saving.
+        #[inline(always)]
+        pub const fn set_POWER_SAVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for ACRY_RSA_OP_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_RSA_OP_CTRL {
+            ACRY_RSA_OP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_RSA_OP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_RSA_OP_CTRL")
+                .field("POWER_SAVE", &self.POWER_SAVE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_RSA_OP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ACRY_RSA_OP_CTRL {{ POWER_SAVE: {=bool:?} }}", self.POWER_SAVE()
+            )
+        }
+    }
+    ///Operand sizes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_RSA_SRC_CTRL(pub u32);
+    impl ACRY_RSA_SRC_CTRL {
+        ///Bits \[15:0\]: Bits of the modulus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M_BITS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bits of the modulus.
+        #[inline(always)]
+        pub const fn set_M_BITS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Bits of the exponent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn E_BITS(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Bits of the exponent.
+        #[inline(always)]
+        pub const fn set_E_BITS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for ACRY_RSA_SRC_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_RSA_SRC_CTRL {
+            ACRY_RSA_SRC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_RSA_SRC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_RSA_SRC_CTRL")
+                .field("M_BITS", &self.M_BITS())
+                .field("E_BITS", &self.E_BITS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_RSA_SRC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ACRY_RSA_SRC_CTRL {{ M_BITS: {=u16:?}, E_BITS: {=u16:?} }}", self
+                .M_BITS(), self.E_BITS()
+            )
+        }
+    }
+    ///Engine status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_RSA_STATUS(pub u32);
+    impl ACRY_RSA_STATUS {
+        ///Bit \[0\]: Engine is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Engine is busy.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Operation done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Operation done.
+        #[inline(always)]
+        pub const fn set_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[31:2\]: Debug status of the engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENG_STATUS(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Debug status of the engine.
+        #[inline(always)]
+        pub const fn set_ENG_STATUS(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for ACRY_RSA_STATUS {
+        #[inline(always)]
+        fn default() -> ACRY_RSA_STATUS {
+            ACRY_RSA_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_RSA_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_RSA_STATUS")
+                .field("BUSY", &self.BUSY())
+                .field("DONE", &self.DONE())
+                .field("ENG_STATUS", &self.ENG_STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_RSA_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ACRY_RSA_STATUS {{ BUSY: {=bool:?}, DONE: {=bool:?}, ENG_STATUS: {=u32:?} }}",
+                self.BUSY(), self.DONE(), self.ENG_STATUS()
+            )
+        }
+    }
+    ///Engine busy flag.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SHA3_BUSY(pub u32);
+    impl ACRY_SHA3_BUSY {
+        ///Bit \[0\]: 1 = the engine is working.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the engine is working.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for ACRY_SHA3_BUSY {
+        #[inline(always)]
+        fn default() -> ACRY_SHA3_BUSY {
+            ACRY_SHA3_BUSY(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SHA3_BUSY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SHA3_BUSY").field("BUSY", &self.BUSY()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SHA3_BUSY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_SHA3_BUSY {{ BUSY: {=bool:?} }}", self.BUSY())
+        }
+    }
+    ///Control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SHA3_CTRL(pub u32);
+    impl ACRY_SHA3_CTRL {
+        ///Bits \[16:0\]: Output length in bytes. Used by the SHAKE functions only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_LEN(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[16:0\]: Output length in bytes. Used by the SHAKE functions only.
+        #[inline(always)]
+        pub const fn set_OUT_LEN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 0usize))
+                | (((val as u32) & 0x0001_ffff) << 0usize);
+        }
+        ///Bit \[20\]: 1 = reset the output FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFIFO_RST(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = reset the output FIFO.
+        #[inline(always)]
+        pub const fn set_OFIFO_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = reset the input FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IFIFO_RST(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = reset the input FIFO.
+        #[inline(always)]
+        pub const fn set_IFIFO_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[24\]: Source access: 0 = direct, 1 = scatter-gather list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SG(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Source access: 0 = direct, 1 = scatter-gather list.
+        #[inline(always)]
+        pub const fn set_SG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = accumulate the message over several commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACC(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = accumulate the message over several commands.
+        #[inline(always)]
+        pub const fn set_ACC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = last step of an accumulated message.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FINAL(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = last step of an accumulated message.
+        #[inline(always)]
+        pub const fn set_FINAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 1 = add the padding.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAD(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 1 = add the padding.
+        #[inline(always)]
+        pub const fn set_PAD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bits \[30:28\]: Hash function. The hardware default is SHA3-256.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> ACRY_SHA3_MODE {
+            let val = (self.0 >> 28usize) & 0x07;
+            ACRY_SHA3_MODE::from_bits(val as u8)
+        }
+        ///Bits \[30:28\]: Hash function. The hardware default is SHA3-256.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: ACRY_SHA3_MODE) {
+            self.0 = (self.0 & !(0x07 << 28usize))
+                | (((val.to_bits() as u32) & 0x07) << 28usize);
+        }
+        ///Bit \[31\]: 1 = start the engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = start the engine.
+        #[inline(always)]
+        pub const fn set_TRIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ACRY_SHA3_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_SHA3_CTRL {
+            ACRY_SHA3_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SHA3_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SHA3_CTRL")
+                .field("OUT_LEN", &self.OUT_LEN())
+                .field("OFIFO_RST", &self.OFIFO_RST())
+                .field("IFIFO_RST", &self.IFIFO_RST())
+                .field("SG", &self.SG())
+                .field("ACC", &self.ACC())
+                .field("FINAL", &self.FINAL())
+                .field("PAD", &self.PAD())
+                .field("MODE", &self.MODE())
+                .field("TRIG", &self.TRIG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SHA3_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ACRY_SHA3_CTRL {{ OUT_LEN: {=u32:?}, OFIFO_RST: {=bool:?}, IFIFO_RST: {=bool:?}, SG: {=bool:?}, ACC: {=bool:?}, FINAL: {=bool:?}, PAD: {=bool:?}, MODE: {:?}, TRIG: {=bool:?} }}",
+                self.OUT_LEN(), self.OFIFO_RST(), self.IFIFO_RST(), self.SG(), self
+                .ACC(), self.FINAL(), self.PAD(), self.MODE(), self.TRIG()
+            )
+        }
+    }
+    ///Digest destination address, upper bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SHA3_DST_HI(pub u32);
+    impl ACRY_SHA3_DST_HI {
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for ACRY_SHA3_DST_HI {
+        #[inline(always)]
+        fn default() -> ACRY_SHA3_DST_HI {
+            ACRY_SHA3_DST_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SHA3_DST_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SHA3_DST_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SHA3_DST_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_SHA3_DST_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
+        }
+    }
+    ///Source address, upper bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SHA3_SRC_HI(pub u32);
+    impl ACRY_SHA3_SRC_HI {
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for ACRY_SHA3_SRC_HI {
+        #[inline(always)]
+        fn default() -> ACRY_SHA3_SRC_HI {
+            ACRY_SHA3_SRC_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SHA3_SRC_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SHA3_SRC_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SHA3_SRC_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_SHA3_SRC_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
+        }
+    }
+    ///Engine busy flag.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SM3_BUSY(pub u32);
+    impl ACRY_SM3_BUSY {
+        ///Bit \[0\]: 1 = the engine is working.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the engine is working.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for ACRY_SM3_BUSY {
+        #[inline(always)]
+        fn default() -> ACRY_SM3_BUSY {
+            ACRY_SM3_BUSY(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SM3_BUSY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SM3_BUSY").field("BUSY", &self.BUSY()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SM3_BUSY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_SM3_BUSY {{ BUSY: {=bool:?} }}", self.BUSY())
+        }
+    }
+    ///Control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SM3_CTRL(pub u32);
+    impl ACRY_SM3_CTRL {
+        ///Bit \[20\]: 1 = reset the output FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFIFO_RST(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = reset the output FIFO.
+        #[inline(always)]
+        pub const fn set_OFIFO_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = reset the input FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IFIFO_RST(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = reset the input FIFO.
+        #[inline(always)]
+        pub const fn set_IFIFO_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[24\]: Source access: 0 = direct, 1 = scatter-gather list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SG(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Source access: 0 = direct, 1 = scatter-gather list.
+        #[inline(always)]
+        pub const fn set_SG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = accumulate the message over several commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACC(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = accumulate the message over several commands.
+        #[inline(always)]
+        pub const fn set_ACC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = last step of an accumulated message.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FINAL(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = last step of an accumulated message.
+        #[inline(always)]
+        pub const fn set_FINAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 1 = add the padding.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAD(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 1 = add the padding.
+        #[inline(always)]
+        pub const fn set_PAD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[31\]: 1 = start the engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = start the engine.
+        #[inline(always)]
+        pub const fn set_TRIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ACRY_SM3_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_SM3_CTRL {
+            ACRY_SM3_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SM3_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SM3_CTRL")
+                .field("OFIFO_RST", &self.OFIFO_RST())
+                .field("IFIFO_RST", &self.IFIFO_RST())
+                .field("SG", &self.SG())
+                .field("ACC", &self.ACC())
+                .field("FINAL", &self.FINAL())
+                .field("PAD", &self.PAD())
+                .field("TRIG", &self.TRIG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SM3_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ACRY_SM3_CTRL {{ OFIFO_RST: {=bool:?}, IFIFO_RST: {=bool:?}, SG: {=bool:?}, ACC: {=bool:?}, FINAL: {=bool:?}, PAD: {=bool:?}, TRIG: {=bool:?} }}",
+                self.OFIFO_RST(), self.IFIFO_RST(), self.SG(), self.ACC(), self.FINAL(),
+                self.PAD(), self.TRIG()
+            )
+        }
+    }
+    ///Digest destination address, upper bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SM3_DST_HI(pub u32);
+    impl ACRY_SM3_DST_HI {
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for ACRY_SM3_DST_HI {
+        #[inline(always)]
+        fn default() -> ACRY_SM3_DST_HI {
+            ACRY_SM3_DST_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SM3_DST_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SM3_DST_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SM3_DST_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_SM3_DST_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
+        }
+    }
+    ///Source address, upper bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SM3_SRC_HI(pub u32);
+    impl ACRY_SM3_SRC_HI {
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for ACRY_SM3_SRC_HI {
+        #[inline(always)]
+        fn default() -> ACRY_SM3_SRC_HI {
+            ACRY_SM3_SRC_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SM3_SRC_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SM3_SRC_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SM3_SRC_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_SM3_SRC_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
+        }
+    }
+    ///Engine busy flag.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SM4_BUSY(pub u32);
+    impl ACRY_SM4_BUSY {
+        ///Bit \[0\]: 1 = the engine is working.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the engine is working.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for ACRY_SM4_BUSY {
+        #[inline(always)]
+        fn default() -> ACRY_SM4_BUSY {
+            ACRY_SM4_BUSY(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SM4_BUSY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SM4_BUSY").field("BUSY", &self.BUSY()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SM4_BUSY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_SM4_BUSY {{ BUSY: {=bool:?} }}", self.BUSY())
+        }
+    }
+    ///Control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SM4_CTRL(pub u32);
+    impl ACRY_SM4_CTRL {
+        ///Bit \[20\]: 1 = reset the output FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFIFO_RST(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = reset the output FIFO.
+        #[inline(always)]
+        pub const fn set_OFIFO_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = reset the input FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IFIFO_RST(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = reset the input FIFO.
+        #[inline(always)]
+        pub const fn set_IFIFO_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Padding: 0 = PKCS7, 1 = zeros.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAD_TYPE(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Padding: 0 = PKCS7, 1 = zeros.
+        #[inline(always)]
+        pub const fn set_PAD_TYPE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: 0 = encrypt, 1 = decrypt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEC(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 0 = encrypt, 1 = decrypt.
+        #[inline(always)]
+        pub const fn set_DEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Source access: 0 = direct, 1 = scatter-gather list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SG(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Source access: 0 = direct, 1 = scatter-gather list.
+        #[inline(always)]
+        pub const fn set_SG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = accumulate the message over several commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACC(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = accumulate the message over several commands.
+        #[inline(always)]
+        pub const fn set_ACC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = last step of an accumulated message.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FINAL(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = last step of an accumulated message.
+        #[inline(always)]
+        pub const fn set_FINAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 1 = add the padding.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAD(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 1 = add the padding.
+        #[inline(always)]
+        pub const fn set_PAD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bits \[30:28\]: Cipher mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> ACRY_SM4_MODE {
+            let val = (self.0 >> 28usize) & 0x07;
+            ACRY_SM4_MODE::from_bits(val as u8)
+        }
+        ///Bits \[30:28\]: Cipher mode.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: ACRY_SM4_MODE) {
+            self.0 = (self.0 & !(0x07 << 28usize))
+                | (((val.to_bits() as u32) & 0x07) << 28usize);
+        }
+        ///Bit \[31\]: 1 = start the engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = start the engine.
+        #[inline(always)]
+        pub const fn set_TRIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ACRY_SM4_CTRL {
+        #[inline(always)]
+        fn default() -> ACRY_SM4_CTRL {
+            ACRY_SM4_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SM4_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SM4_CTRL")
+                .field("OFIFO_RST", &self.OFIFO_RST())
+                .field("IFIFO_RST", &self.IFIFO_RST())
+                .field("PAD_TYPE", &self.PAD_TYPE())
+                .field("DEC", &self.DEC())
+                .field("SG", &self.SG())
+                .field("ACC", &self.ACC())
+                .field("FINAL", &self.FINAL())
+                .field("PAD", &self.PAD())
+                .field("MODE", &self.MODE())
+                .field("TRIG", &self.TRIG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SM4_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ACRY_SM4_CTRL {{ OFIFO_RST: {=bool:?}, IFIFO_RST: {=bool:?}, PAD_TYPE: {=bool:?}, DEC: {=bool:?}, SG: {=bool:?}, ACC: {=bool:?}, FINAL: {=bool:?}, PAD: {=bool:?}, MODE: {:?}, TRIG: {=bool:?} }}",
+                self.OFIFO_RST(), self.IFIFO_RST(), self.PAD_TYPE(), self.DEC(), self
+                .SG(), self.ACC(), self.FINAL(), self.PAD(), self.MODE(), self.TRIG()
+            )
+        }
+    }
+    ///Destination address, upper bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SM4_DST_HI(pub u32);
+    impl ACRY_SM4_DST_HI {
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for ACRY_SM4_DST_HI {
+        #[inline(always)]
+        fn default() -> ACRY_SM4_DST_HI {
+            ACRY_SM4_DST_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SM4_DST_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SM4_DST_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SM4_DST_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_SM4_DST_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
+        }
+    }
+    ///Source address, upper bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ACRY_SM4_SRC_HI(pub u32);
+    impl ACRY_SM4_SRC_HI {
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Address bits 33:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for ACRY_SM4_SRC_HI {
+        #[inline(always)]
+        fn default() -> ACRY_SM4_SRC_HI {
+            ACRY_SM4_SRC_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ACRY_SM4_SRC_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ACRY_SM4_SRC_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ACRY_SM4_SRC_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ACRY_SM4_SRC_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
+        }
+    }
+    ///SHA-3 function.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ACRY_SHA3_MODE {
+        ///SHA3-224.
+        SHA3_224 = 0x0,
+        ///SHA3-256.
+        SHA3_256 = 0x01,
+        ///SHA3-384.
+        SHA3_384 = 0x02,
+        ///SHA3-512.
+        SHA3_512 = 0x03,
+        ///SHAKE128 with a chosen output length.
+        SHAKE128 = 0x04,
+        ///SHAKE256 with a chosen output length.
+        SHAKE256 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl ACRY_SHA3_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ACRY_SHA3_MODE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ACRY_SHA3_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> ACRY_SHA3_MODE {
+            ACRY_SHA3_MODE::from_bits(val)
+        }
+    }
+    impl From<ACRY_SHA3_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: ACRY_SHA3_MODE) -> u8 {
+            ACRY_SHA3_MODE::to_bits(val)
+        }
+    }
+    ///Cipher mode.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ACRY_SM4_MODE {
+        ///Electronic code book.
+        ECB = 0x0,
+        ///Cipher block chaining.
+        CBC = 0x01,
+        ///Cipher feedback.
+        CFB = 0x02,
+        ///Output feedback.
+        OFB = 0x03,
+        ///Counter.
+        CTR = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl ACRY_SM4_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ACRY_SM4_MODE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ACRY_SM4_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> ACRY_SM4_MODE {
+            ACRY_SM4_MODE::from_bits(val)
+        }
+    }
+    impl From<ACRY_SM4_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: ACRY_SM4_MODE) -> u8 {
+            ACRY_SM4_MODE::to_bits(val)
+        }
+    }
+}
 pub mod common {
     use core::marker::PhantomData;
     #[derive(Copy, Clone, PartialEq, Eq)]

@@ -89,6 +89,16 @@ const (
 	INTC1Base = 0x14c18000
 	// Hash and crypto engine
 	HACEBase = 0x12070000
+	// Common part of the RSA, SHA-3, SM3 and SM4 engines
+	ACRYBase = 0x12080c00
+	// RSA engine
+	ACRYRSABase = 0x12080e00
+	// SHA-3 and SHAKE engine
+	ACRYSHA3Base = 0x12080e80
+	// SM3 engine
+	ACRYSm3Base = 0x12080f00
+	// SM4 engine
+	ACRYSm4Base = 0x12080f80
 )
 
 // Interrupt numbers.
