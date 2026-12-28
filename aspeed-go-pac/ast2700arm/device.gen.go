@@ -229,6 +229,10 @@ const (
 	GFX2D0Base = 0x120d0000
 	// 2D engine 1
 	GFX2D1Base = 0x120d1000
+	// USB 2.0 host controller of port A that the host sees on PCIe
+	EhciaPCIBase = 0x12061800
+	// USB 2.0 host controller of port B that the host sees on PCIe
+	EhcibPCIBase = 0x12063800
 )
 
 // Interrupt numbers.
