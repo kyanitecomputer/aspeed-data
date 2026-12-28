@@ -459,6 +459,14 @@ pub const VIDEO0: video_ast2700_v1::VIDEO = unsafe {
 pub const VIDEO1: video_ast2700_v1::VIDEO1 = unsafe {
     video_ast2700_v1::VIDEO1::from_ptr(0x120a_1000usize as _)
 };
+///2D engine 0
+pub const GFX2D0: gfx2d_ast2700_v1::GFX2D = unsafe {
+    gfx2d_ast2700_v1::GFX2D::from_ptr(0x120d_0000usize as _)
+};
+///2D engine 1
+pub const GFX2D1: gfx2d_ast2700_v1::GFX2D = unsafe {
+    gfx2d_ast2700_v1::GFX2D::from_ptr(0x120d_1000usize as _)
+};
 ///Bridge to PCIe node 0
 pub const H2X0: h2x_ast2700_v1::H2X = unsafe {
     h2x_ast2700_v1::H2X::from_ptr(0x120e_0000usize as _)
@@ -35406,6 +35414,1511 @@ pub mod fsi_ast2700_v1 {
         #[inline(always)]
         fn from(val: FSI_OPB_SIZE) -> u8 {
             FSI_OPB_SIZE::to_bits(val)
+        }
+    }
+}
+pub mod gfx2d_ast2700_v1 {
+    ///2D graphics engine.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for GFX2D {}
+    unsafe impl Sync for GFX2D {}
+    impl GFX2D {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Base address of the source bitmap. For enhanced font expansion: base address of the font bitmap. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_BASE(
+            self,
+        ) -> crate::common::Reg<GFX2D_SRC_BASE, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Row pitch of the source bitmap. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_PITCH(
+            self,
+        ) -> crate::common::Reg<GFX2D_SRC_PITCH, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Base address of the destination bitmap. Undefined after reset.
+        #[inline(always)]
+        pub const fn DST_BASE(
+            self,
+        ) -> crate::common::Reg<GFX2D_DST_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Row pitch and height of the destination bitmap. Undefined after reset.
+        #[inline(always)]
+        pub const fn DST_PITCH(
+            self,
+        ) -> crate::common::Reg<GFX2D_DST_PITCH, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Top-left corner of the destination, signed 11 bits. Line drawing without setup engine: start point of the line. Line drawing with setup engine: first point in bits 31:16 (X) and 15:0 (Y), in S11.4 or S11.0 as CMD.COORD_INT says. Undefined after reset.
+        #[inline(always)]
+        pub const fn DST_COORD(
+            self,
+        ) -> crate::common::Reg<GFX2D_DST_COORD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Top-left corner of the source, signed 11 bits. Must be 0 for scale and alpha blend commands (command types 2 and 3 of CMD). Line drawing with setup engine: second point in bits 31:16 (X) and 15:0 (Y). Line drawing without setup engine: bit 24 is the major axis (0 = Y, 1 = X) and bits 21:0 the error term of the line algorithm. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_COORD(
+            self,
+        ) -> crate::common::Reg<GFX2D_SRC_COORD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Width and height of the area to draw. Width 1 to 2040 (8 bpp), 2044 (16 bpp) or 2046 (32 bpp). Line drawing with setup engine: bits 6:0 hold the number of points in the point registers, 0 to 64. Line drawing without setup engine: bits 27:16 hold the length of the major axis. Undefined after reset.
+        #[inline(always)]
+        pub const fn DRAW_SIZE(
+            self,
+        ) -> crate::common::Reg<GFX2D_DRAW_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Foreground colour of the pattern. Transparent copy: high colour key of the source. Scale: horizontal initial scaling factor, bits 18:0. Undefined after reset.
+        #[inline(always)]
+        pub const fn PAT_FG(
+            self,
+        ) -> crate::common::Reg<GFX2D_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Background colour of the pattern. Transparent copy: low colour key of the source. Scale: vertical initial scaling factor, bits 18:0. Undefined after reset.
+        #[inline(always)]
+        pub const fn PAT_BG(
+            self,
+        ) -> crate::common::Reg<GFX2D_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Foreground colour of the source. Line drawing without setup engine: K1 term of the line algorithm, bits 21:0. Transparent copy: high colour key of the destination. Scale: horizontal scaling factor, bits 18:0. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_FG(
+            self,
+        ) -> crate::common::Reg<GFX2D_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Background colour of the source. Line drawing without setup engine: K2 term of the line algorithm, bits 21:0. Transparent copy: low colour key of the destination. Scale: vertical scaling factor, bits 18:0. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_BG(
+            self,
+        ) -> crate::common::Reg<GFX2D_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Monochrome mask of the pattern, bits 31:0 of 64. Line drawing: bits 31:0 of the line style pattern. Undefined after reset.
+        #[inline(always)]
+        pub const fn MASK0(
+            self,
+        ) -> crate::common::Reg<GFX2D_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Monochrome mask of the pattern, bits 63:32. Line drawing: bits 63:32 of the line style pattern. Undefined after reset.
+        #[inline(always)]
+        pub const fn MASK1(
+            self,
+        ) -> crate::common::Reg<GFX2D_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Top-left corner of the clipping rectangle. Undefined after reset.
+        #[inline(always)]
+        pub const fn CLIP_TL(
+            self,
+        ) -> crate::common::Reg<GFX2D_CLIP_TL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Bottom-right corner of the clipping rectangle. Undefined after reset.
+        #[inline(always)]
+        pub const fn CLIP_BR(
+            self,
+        ) -> crate::common::Reg<GFX2D_CLIP_BR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Command. The write that starts a command is to this register, after all others are set. Transparent copy uses bits 11:8 as the transparent raster operation. Scale uses bit 31 (1 = block mode, 0 = line mode), bit 30 (1 = HDTV, 0 = SDTV YUV), bits 29:24 (segment count), bit 23 (equal width), bits 15:14 (0 = RGB to RGB, 1 = YUV to RGB, 2 = RGB 32 to 16 bpp, 3 = RGB 16 to 32 bpp) and bits 13:12 (YUV order: 0 = YUYV, 1 = YVYU, 2 = UYVY, 3 = VYUY). Alpha blend uses bits 15:8 as the constant alpha. Reset 0.
+        #[inline(always)]
+        pub const fn CMD(self) -> crate::common::Reg<GFX2D_CMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Flipping of the displayed frame. Reset 0.
+        #[inline(always)]
+        pub const fn FLIP(self) -> crate::common::Reg<GFX2D_FLIP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Command queue. Layout with FEATURE.DRAM_1G clear. With it set, bits 26:0 are the base address (bits 29:3) and the available size, buffer size and mode are in FEATURE. Reset 0.
+        #[inline(always)]
+        pub const fn CMDQ_CFG(
+            self,
+        ) -> crate::common::Reg<GFX2D_CMDQ_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Write pointer of the command queue. Reset 0.
+        #[inline(always)]
+        pub const fn CMDQ_WPTR(
+            self,
+        ) -> crate::common::Reg<GFX2D_CMDQ_WPTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Engine status. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(
+            self,
+        ) -> crate::common::Reg<GFX2D_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Interrupt control. Reset 0.
+        #[inline(always)]
+        pub const fn INT_CTRL(
+            self,
+        ) -> crate::common::Reg<GFX2D_INT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Tag register for software, for example to mark commands. Reset 0.
+        #[inline(always)]
+        pub const fn TAG(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GFX2D_VALUE32, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x58usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Mode bits of the engine. Reset 0.
+        #[inline(always)]
+        pub const fn FEATURE(
+            self,
+        ) -> crate::common::Reg<GFX2D_FEATURE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Pattern registers for raster operations. They also hold the monochrome bitmap of font expansion. For line drawing with the setup engine they hold the line points, X in bits 31:16 and Y in bits 15:0, coded as CMD.COORD_INT says. Undefined after reset.
+        #[inline(always)]
+        pub const fn PATTERN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GFX2D_VALUE32, crate::common::RW> {
+            assert!(n < 64usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Bottom-right corner of the clipping rectangle.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_CLIP_BR(pub u32);
+    impl GFX2D_CLIP_BR {
+        ///Bits \[11:0\]: Y coordinate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Y coordinate.
+        #[inline(always)]
+        pub const fn set_Y(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[28:16\]: X coordinate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn X(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\]: X coordinate.
+        #[inline(always)]
+        pub const fn set_X(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for GFX2D_CLIP_BR {
+        #[inline(always)]
+        fn default() -> GFX2D_CLIP_BR {
+            GFX2D_CLIP_BR(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_CLIP_BR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_CLIP_BR")
+                .field("Y", &self.Y())
+                .field("X", &self.X())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_CLIP_BR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX2D_CLIP_BR {{ Y: {=u16:?}, X: {=u16:?} }}", self.Y(), self.X()
+            )
+        }
+    }
+    ///Top-left corner of the clipping rectangle.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_CLIP_TL(pub u32);
+    impl GFX2D_CLIP_TL {
+        ///Bits \[11:0\]: Y coordinate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Y coordinate.
+        #[inline(always)]
+        pub const fn set_Y(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[28:16\]: X coordinate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn X(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\]: X coordinate.
+        #[inline(always)]
+        pub const fn set_X(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for GFX2D_CLIP_TL {
+        #[inline(always)]
+        fn default() -> GFX2D_CLIP_TL {
+            GFX2D_CLIP_TL(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_CLIP_TL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_CLIP_TL")
+                .field("Y", &self.Y())
+                .field("X", &self.X())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_CLIP_TL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX2D_CLIP_TL {{ Y: {=u16:?}, X: {=u16:?} }}", self.Y(), self.X()
+            )
+        }
+    }
+    ///Command. The write that starts a command is to this register, after all others are set. Transparent copy uses bits 11:8 as the transparent raster operation. Scale uses bit 31 (1 = block mode, 0 = line mode), bit 30 (1 = HDTV, 0 = SDTV YUV), bits 29:24 (segment count), bit 23 (equal width), bits 15:14 (0 = RGB to RGB, 1 = YUV to RGB, 2 = RGB 32 to 16 bpp, 3 = RGB 16 to 32 bpp) and bits 13:12 (YUV order: 0 = YUYV, 1 = YVYU, 2 = UYVY, 3 = VYUY). Alpha blend uses bits 15:8 as the constant alpha.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_CMD(pub u32);
+    impl GFX2D_CMD {
+        ///Bits \[2:0\]: Command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_TYPE(&self) -> CMD_TYPE {
+            let val = (self.0 >> 0usize) & 0x07;
+            CMD_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[2:0\]: Command.
+        #[inline(always)]
+        pub const fn set_CMD_TYPE(&mut self, val: CMD_TYPE) {
+            self.0 = (self.0 & !(0x07 << 0usize))
+                | (((val.to_bits() as u32) & 0x07) << 0usize);
+        }
+        ///Bit \[3\]: 1 = clip to the clipping rectangle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLIP_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = clip to the clipping rectangle.
+        #[inline(always)]
+        pub const fn set_CLIP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[5:4\]: Colour mode. Value 3 is invalid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COLOR_MODE(&self) -> COLOR_MODE {
+            let val = (self.0 >> 4usize) & 0x03;
+            COLOR_MODE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Colour mode. Value 3 is invalid.
+        #[inline(always)]
+        pub const fn set_COLOR_MODE(&mut self, val: COLOR_MODE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[6\]: Source bitmap: 0 = from the frame buffer, 1 = from the command queue. Not for line drawing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_CMDQ(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Source bitmap: 0 = from the frame buffer, 1 = from the command queue. Not for line drawing.
+        #[inline(always)]
+        pub const fn set_SRC_CMDQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Monochrome mask: 0 = opaque, 1 = transparent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK_TRANSPARENT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Monochrome mask: 0 = opaque, 1 = transparent.
+        #[inline(always)]
+        pub const fn set_MASK_TRANSPARENT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[15:8\]: Raster operation code, 0 to 255.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Raster operation code, 0 to 255.
+        #[inline(always)]
+        pub const fn set_ROP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[17:16\]: Pattern source: 0 = foreground colour register, 1 = monochrome mask registers, 2 = pattern registers. 3 is invalid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAT_SEL(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\]: Pattern source: 0 = foreground colour register, 1 = monochrome mask registers, 2 = pattern registers. 3 is invalid.
+        #[inline(always)]
+        pub const fn set_PAT_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bit \[18\]: Font expansion: 0 = opaque, 1 = transparent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FONT_TRANSPARENT(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Font expansion: 0 = opaque, 1 = transparent.
+        #[inline(always)]
+        pub const fn set_FONT_TRANSPARENT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 1 = synchronise memory bus requests with the idle state of the engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_SYNC(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = synchronise memory bus requests with the idle state of the engine.
+        #[inline(always)]
+        pub const fn set_MBUS_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: 0 = draw towards positive Y, 1 = towards negative Y.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y_NEG(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 0 = draw towards positive Y, 1 = towards negative Y.
+        #[inline(always)]
+        pub const fn set_Y_NEG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 0 = draw towards positive X, 1 = towards negative X.
+        #[must_use]
+        #[inline(always)]
+        pub const fn X_NEG(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 0 = draw towards positive X, 1 = towards negative X.
+        #[inline(always)]
+        pub const fn set_X_NEG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Line drawing coordinate format: 0 = S11.4, 1 = S11.0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COORD_INT(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Line drawing coordinate format: 0 = S11.4, 1 = S11.0.
+        #[inline(always)]
+        pub const fn set_COORD_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Line drawing: 1 = draw the end point as well.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END_POINT_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Line drawing: 1 = draw the end point as well.
+        #[inline(always)]
+        pub const fn set_END_POINT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[29:24\]: Length of the line style pattern in points, up to 64.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STYLE_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: Length of the line style pattern in points, up to 64.
+        #[inline(always)]
+        pub const fn set_STYLE_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+        ///Bit \[30\]: Line drawing: 1 = use the line style pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STYLE_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Line drawing: 1 = use the line style pattern.
+        #[inline(always)]
+        pub const fn set_STYLE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Line drawing: 1 = restart the line style at the start of a new line.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STYLE_RESET(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Line drawing: 1 = restart the line style at the start of a new line.
+        #[inline(always)]
+        pub const fn set_STYLE_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GFX2D_CMD {
+        #[inline(always)]
+        fn default() -> GFX2D_CMD {
+            GFX2D_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_CMD")
+                .field("CMD_TYPE", &self.CMD_TYPE())
+                .field("CLIP_EN", &self.CLIP_EN())
+                .field("COLOR_MODE", &self.COLOR_MODE())
+                .field("SRC_CMDQ", &self.SRC_CMDQ())
+                .field("MASK_TRANSPARENT", &self.MASK_TRANSPARENT())
+                .field("ROP", &self.ROP())
+                .field("PAT_SEL", &self.PAT_SEL())
+                .field("FONT_TRANSPARENT", &self.FONT_TRANSPARENT())
+                .field("MBUS_SYNC", &self.MBUS_SYNC())
+                .field("Y_NEG", &self.Y_NEG())
+                .field("X_NEG", &self.X_NEG())
+                .field("COORD_INT", &self.COORD_INT())
+                .field("END_POINT_EN", &self.END_POINT_EN())
+                .field("STYLE_PERIOD", &self.STYLE_PERIOD())
+                .field("STYLE_EN", &self.STYLE_EN())
+                .field("STYLE_RESET", &self.STYLE_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX2D_CMD {{ CMD_TYPE: {:?}, CLIP_EN: {=bool:?}, COLOR_MODE: {:?}, SRC_CMDQ: {=bool:?}, MASK_TRANSPARENT: {=bool:?}, ROP: {=u8:?}, PAT_SEL: {=u8:?}, FONT_TRANSPARENT: {=bool:?}, MBUS_SYNC: {=bool:?}, Y_NEG: {=bool:?}, X_NEG: {=bool:?}, COORD_INT: {=bool:?}, END_POINT_EN: {=bool:?}, STYLE_PERIOD: {=u8:?}, STYLE_EN: {=bool:?}, STYLE_RESET: {=bool:?} }}",
+                self.CMD_TYPE(), self.CLIP_EN(), self.COLOR_MODE(), self.SRC_CMDQ(), self
+                .MASK_TRANSPARENT(), self.ROP(), self.PAT_SEL(), self.FONT_TRANSPARENT(),
+                self.MBUS_SYNC(), self.Y_NEG(), self.X_NEG(), self.COORD_INT(), self
+                .END_POINT_EN(), self.STYLE_PERIOD(), self.STYLE_EN(), self.STYLE_RESET()
+            )
+        }
+    }
+    ///Command queue. Layout with FEATURE.DRAM_1G clear. With it set, bits 26:0 are the base address (bits 29:3) and the available size, buffer size and mode are in FEATURE.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_CMDQ_CFG(pub u32);
+    impl GFX2D_CMDQ_CFG {
+        ///Bits \[24:0\]: Queue buffer base address, bits 27:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x01ff_ffff;
+            val as u32
+        }
+        ///Bits \[24:0\]: Queue buffer base address, bits 27:3.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x01ff_ffff << 0usize))
+                | (((val as u32) & 0x01ff_ffff) << 0usize);
+        }
+        ///Bit \[25\]: 0 = commands come from the frame buffer, 1 = commands come as memory-mapped writes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MMIO_MODE(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 0 = commands come from the frame buffer, 1 = commands come as memory-mapped writes.
+        #[inline(always)]
+        pub const fn set_MMIO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bits \[27:26\]: Size of the queue buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_SIZE(&self) -> QUEUE_SIZE {
+            let val = (self.0 >> 26usize) & 0x03;
+            QUEUE_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[27:26\]: Size of the queue buffer.
+        #[inline(always)]
+        pub const fn set_BUF_SIZE(&mut self, val: QUEUE_SIZE) {
+            self.0 = (self.0 & !(0x03 << 26usize))
+                | (((val.to_bits() as u32) & 0x03) << 26usize);
+        }
+        ///Bits \[31:28\]: Free space of the hardware command queue: 0 = 8 bytes, then 16 bytes more per step up to 15 = 248 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AVAIL(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\]: Free space of the hardware command queue: 0 = 8 bytes, then 16 bytes more per step up to 15 = 248 bytes.
+        #[inline(always)]
+        pub const fn set_AVAIL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for GFX2D_CMDQ_CFG {
+        #[inline(always)]
+        fn default() -> GFX2D_CMDQ_CFG {
+            GFX2D_CMDQ_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_CMDQ_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_CMDQ_CFG")
+                .field("BASE", &self.BASE())
+                .field("MMIO_MODE", &self.MMIO_MODE())
+                .field("BUF_SIZE", &self.BUF_SIZE())
+                .field("AVAIL", &self.AVAIL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_CMDQ_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX2D_CMDQ_CFG {{ BASE: {=u32:?}, MMIO_MODE: {=bool:?}, BUF_SIZE: {:?}, AVAIL: {=u8:?} }}",
+                self.BASE(), self.MMIO_MODE(), self.BUF_SIZE(), self.AVAIL()
+            )
+        }
+    }
+    ///Write pointer of the command queue.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_CMDQ_WPTR(pub u32);
+    impl GFX2D_CMDQ_WPTR {
+        ///Bits \[17:0\]: Pointer as byte offset, bits 20:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\]: Pointer as byte offset, bits 20:3.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+    }
+    impl Default for GFX2D_CMDQ_WPTR {
+        #[inline(always)]
+        fn default() -> GFX2D_CMDQ_WPTR {
+            GFX2D_CMDQ_WPTR(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_CMDQ_WPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_CMDQ_WPTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_CMDQ_WPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GFX2D_CMDQ_WPTR {{ PTR: {=u32:?} }}", self.PTR())
+        }
+    }
+    ///Width and height of the area to draw. Width 1 to 2040 (8 bpp), 2044 (16 bpp) or 2046 (32 bpp). Line drawing with setup engine: bits 6:0 hold the number of points in the point registers, 0 to 64. Line drawing without setup engine: bits 27:16 hold the length of the major axis.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_DRAW_SIZE(pub u32);
+    impl GFX2D_DRAW_SIZE {
+        ///Bits \[11:0\]: Height in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HEIGHT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Height in lines.
+        #[inline(always)]
+        pub const fn set_HEIGHT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\]: Width in pixels.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WIDTH(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Width in pixels.
+        #[inline(always)]
+        pub const fn set_WIDTH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for GFX2D_DRAW_SIZE {
+        #[inline(always)]
+        fn default() -> GFX2D_DRAW_SIZE {
+            GFX2D_DRAW_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_DRAW_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_DRAW_SIZE")
+                .field("HEIGHT", &self.HEIGHT())
+                .field("WIDTH", &self.WIDTH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_DRAW_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX2D_DRAW_SIZE {{ HEIGHT: {=u16:?}, WIDTH: {=u16:?} }}", self
+                .HEIGHT(), self.WIDTH()
+            )
+        }
+    }
+    ///Base address of the destination bitmap.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_DST_BASE(pub u32);
+    impl GFX2D_DST_BASE {
+        ///Bits \[29:3\]: Address bits 29:3 (8-byte aligned).
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Address bits 29:3 (8-byte aligned).
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for GFX2D_DST_BASE {
+        #[inline(always)]
+        fn default() -> GFX2D_DST_BASE {
+            GFX2D_DST_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_DST_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_DST_BASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_DST_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GFX2D_DST_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Top-left corner of the destination, signed 11 bits. Line drawing without setup engine: start point of the line. Line drawing with setup engine: first point in bits 31:16 (X) and 15:0 (Y), in S11.4 or S11.0 as CMD.COORD_INT says.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_DST_COORD(pub u32);
+    impl GFX2D_DST_COORD {
+        ///Bits \[11:0\]: Y coordinate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Y coordinate.
+        #[inline(always)]
+        pub const fn set_Y(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\]: X coordinate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn X(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: X coordinate.
+        #[inline(always)]
+        pub const fn set_X(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for GFX2D_DST_COORD {
+        #[inline(always)]
+        fn default() -> GFX2D_DST_COORD {
+            GFX2D_DST_COORD(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_DST_COORD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_DST_COORD")
+                .field("Y", &self.Y())
+                .field("X", &self.X())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_DST_COORD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX2D_DST_COORD {{ Y: {=u16:?}, X: {=u16:?} }}", self.Y(), self.X()
+            )
+        }
+    }
+    ///Row pitch and height of the destination bitmap.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_DST_PITCH(pub u32);
+    impl GFX2D_DST_PITCH {
+        ///Bits \[11:0\]: Height in lines, 1 to 0x7FF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HEIGHT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Height in lines, 1 to 0x7FF.
+        #[inline(always)]
+        pub const fn set_HEIGHT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[29:19\]: Row pitch in bytes, bits 13:3. Same ranges as SRC_PITCH.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PITCH(&self) -> u16 {
+            let val = (self.0 >> 19usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[29:19\]: Row pitch in bytes, bits 13:3. Same ranges as SRC_PITCH.
+        #[inline(always)]
+        pub const fn set_PITCH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 19usize))
+                | (((val as u32) & 0x07ff) << 19usize);
+        }
+    }
+    impl Default for GFX2D_DST_PITCH {
+        #[inline(always)]
+        fn default() -> GFX2D_DST_PITCH {
+            GFX2D_DST_PITCH(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_DST_PITCH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_DST_PITCH")
+                .field("HEIGHT", &self.HEIGHT())
+                .field("PITCH", &self.PITCH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_DST_PITCH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX2D_DST_PITCH {{ HEIGHT: {=u16:?}, PITCH: {=u16:?} }}", self
+                .HEIGHT(), self.PITCH()
+            )
+        }
+    }
+    ///Mode bits of the engine.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_FEATURE(pub u32);
+    impl GFX2D_FEATURE {
+        ///Bit \[1\]: Only with DRAM_1G: 0 = commands from the frame buffer, 1 = memory-mapped writes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MMIO_MODE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Only with DRAM_1G: 0 = commands from the frame buffer, 1 = memory-mapped writes.
+        #[inline(always)]
+        pub const fn set_MMIO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Only with DRAM_1G: size of the queue buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_SIZE(&self) -> QUEUE_SIZE {
+            let val = (self.0 >> 2usize) & 0x03;
+            QUEUE_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Only with DRAM_1G: size of the queue buffer.
+        #[inline(always)]
+        pub const fn set_BUF_SIZE(&mut self, val: QUEUE_SIZE) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[7:4\]: Only with DRAM_1G: free space of the hardware command queue, coded like CMDQ_CFG.AVAIL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AVAIL(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Only with DRAM_1G: free space of the hardware command queue, coded like CMDQ_CFG.AVAIL.
+        #[inline(always)]
+        pub const fn set_AVAIL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bit \[30\]: 1 = enable the line setup engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE_SETUP_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = enable the line setup engine.
+        #[inline(always)]
+        pub const fn set_LINE_SETUP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: 1 = DRAM 1 GB layout of the command queue settings, 0 = DRAM 256 MB layout (see CMDQ_CFG).
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRAM_1G(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = DRAM 1 GB layout of the command queue settings, 0 = DRAM 256 MB layout (see CMDQ_CFG).
+        #[inline(always)]
+        pub const fn set_DRAM_1G(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GFX2D_FEATURE {
+        #[inline(always)]
+        fn default() -> GFX2D_FEATURE {
+            GFX2D_FEATURE(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_FEATURE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_FEATURE")
+                .field("MMIO_MODE", &self.MMIO_MODE())
+                .field("BUF_SIZE", &self.BUF_SIZE())
+                .field("AVAIL", &self.AVAIL())
+                .field("LINE_SETUP_EN", &self.LINE_SETUP_EN())
+                .field("DRAM_1G", &self.DRAM_1G())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_FEATURE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX2D_FEATURE {{ MMIO_MODE: {=bool:?}, BUF_SIZE: {:?}, AVAIL: {=u8:?}, LINE_SETUP_EN: {=bool:?}, DRAM_1G: {=bool:?} }}",
+                self.MMIO_MODE(), self.BUF_SIZE(), self.AVAIL(), self.LINE_SETUP_EN(),
+                self.DRAM_1G()
+            )
+        }
+    }
+    ///Flipping of the displayed frame.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_FLIP(pub u32);
+    impl GFX2D_FLIP {
+        ///Bit \[0\]: Identifier of the current flip.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Identifier of the current flip.
+        #[inline(always)]
+        pub const fn set_ID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[29:4\]: Base address of the flipped frame, bits 29:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:4\]: Base address of the flipped frame, bits 29:4.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 4usize))
+                | (((val as u32) & 0x03ff_ffff) << 4usize);
+        }
+        ///Bit \[30\] (read-only): Identifier of the last flip that finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FINISH_ID(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Identifier of the last flip that finished.
+        #[inline(always)]
+        pub const fn set_FINISH_ID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: 1 = enable flipping.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = enable flipping.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GFX2D_FLIP {
+        #[inline(always)]
+        fn default() -> GFX2D_FLIP {
+            GFX2D_FLIP(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_FLIP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_FLIP")
+                .field("ID", &self.ID())
+                .field("BASE", &self.BASE())
+                .field("FINISH_ID", &self.FINISH_ID())
+                .field("EN", &self.EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_FLIP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX2D_FLIP {{ ID: {=bool:?}, BASE: {=u32:?}, FINISH_ID: {=bool:?}, EN: {=bool:?} }}",
+                self.ID(), self.BASE(), self.FINISH_ID(), self.EN()
+            )
+        }
+    }
+    ///Interrupt control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_INT_CTRL(pub u32);
+    impl GFX2D_INT_CTRL {
+        ///Bits \[17:0\]: Free space threshold as byte offset, bits 20:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMDQ_THRESHOLD(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\]: Free space threshold as byte offset, bits 20:3.
+        #[inline(always)]
+        pub const fn set_CMDQ_THRESHOLD(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+        ///Bit \[20\]: 1 = interrupt when the free space of the command queue exceeds the threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMDQ_SPACE_INT_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = interrupt when the free space of the command queue exceeds the threshold.
+        #[inline(always)]
+        pub const fn set_CMDQ_SPACE_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[24\]: 1 = interrupt when the engine goes idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE_INT_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = interrupt when the engine goes idle.
+        #[inline(always)]
+        pub const fn set_IDLE_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for GFX2D_INT_CTRL {
+        #[inline(always)]
+        fn default() -> GFX2D_INT_CTRL {
+            GFX2D_INT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_INT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_INT_CTRL")
+                .field("CMDQ_THRESHOLD", &self.CMDQ_THRESHOLD())
+                .field("CMDQ_SPACE_INT_EN", &self.CMDQ_SPACE_INT_EN())
+                .field("IDLE_INT_EN", &self.IDLE_INT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_INT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX2D_INT_CTRL {{ CMDQ_THRESHOLD: {=u32:?}, CMDQ_SPACE_INT_EN: {=bool:?}, IDLE_INT_EN: {=bool:?} }}",
+                self.CMDQ_THRESHOLD(), self.CMDQ_SPACE_INT_EN(), self.IDLE_INT_EN()
+            )
+        }
+    }
+    ///Base address of the source bitmap. For enhanced font expansion: base address of the font bitmap.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_SRC_BASE(pub u32);
+    impl GFX2D_SRC_BASE {
+        ///Bits \[29:3\]: Address bits 29:3 (8-byte aligned).
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Address bits 29:3 (8-byte aligned).
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for GFX2D_SRC_BASE {
+        #[inline(always)]
+        fn default() -> GFX2D_SRC_BASE {
+            GFX2D_SRC_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_SRC_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_SRC_BASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_SRC_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GFX2D_SRC_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Top-left corner of the source, signed 11 bits. Must be 0 for scale and alpha blend commands (command types 2 and 3 of CMD). Line drawing with setup engine: second point in bits 31:16 (X) and 15:0 (Y). Line drawing without setup engine: bit 24 is the major axis (0 = Y, 1 = X) and bits 21:0 the error term of the line algorithm.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_SRC_COORD(pub u32);
+    impl GFX2D_SRC_COORD {
+        ///Bits \[11:0\]: Y coordinate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Y coordinate.
+        #[inline(always)]
+        pub const fn set_Y(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\]: X coordinate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn X(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: X coordinate.
+        #[inline(always)]
+        pub const fn set_X(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for GFX2D_SRC_COORD {
+        #[inline(always)]
+        fn default() -> GFX2D_SRC_COORD {
+            GFX2D_SRC_COORD(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_SRC_COORD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_SRC_COORD")
+                .field("Y", &self.Y())
+                .field("X", &self.X())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_SRC_COORD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX2D_SRC_COORD {{ Y: {=u16:?}, X: {=u16:?} }}", self.Y(), self.X()
+            )
+        }
+    }
+    ///Row pitch of the source bitmap.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_SRC_PITCH(pub u32);
+    impl GFX2D_SRC_PITCH {
+        ///Bits \[29:19\]: Row pitch in bytes, bits 13:3: width times bytes per pixel. Range 0x08 to 0x7F8 (8 bpp), 0xFF8 (16 bpp) or 0x1FF8 (32 bpp). For enhanced font expansion bits 26:16 hold the pitch of the font bitmap instead, as (DRAW_SIZE.WIDTH + 7) / 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PITCH(&self) -> u16 {
+            let val = (self.0 >> 19usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[29:19\]: Row pitch in bytes, bits 13:3: width times bytes per pixel. Range 0x08 to 0x7F8 (8 bpp), 0xFF8 (16 bpp) or 0x1FF8 (32 bpp). For enhanced font expansion bits 26:16 hold the pitch of the font bitmap instead, as (DRAW_SIZE.WIDTH + 7) / 8.
+        #[inline(always)]
+        pub const fn set_PITCH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 19usize))
+                | (((val as u32) & 0x07ff) << 19usize);
+        }
+    }
+    impl Default for GFX2D_SRC_PITCH {
+        #[inline(always)]
+        fn default() -> GFX2D_SRC_PITCH {
+            GFX2D_SRC_PITCH(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_SRC_PITCH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_SRC_PITCH").field("PITCH", &self.PITCH()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_SRC_PITCH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GFX2D_SRC_PITCH {{ PITCH: {=u16:?} }}", self.PITCH())
+        }
+    }
+    ///Engine status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_STATUS(pub u32);
+    impl GFX2D_STATUS {
+        ///Bits \[17:0\] (read-only): Read pointer of the command queue as byte offset, bits 20:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMDQ_RPTR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\] (read-only): Read pointer of the command queue as byte offset, bits 20:3.
+        #[inline(always)]
+        pub const fn set_CMDQ_RPTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+        ///Bit \[20\] (write 1 to clear): 1 = the free space of the command queue reached the interrupt threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMDQ_SPACE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write 1 to clear): 1 = the free space of the command queue reached the interrupt threshold.
+        #[inline(always)]
+        pub const fn set_CMDQ_SPACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[24\] (write 1 to clear): 1 = the engine went idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): 1 = the engine went idle.
+        #[inline(always)]
+        pub const fn set_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[31\] (read-only): 1 = engine is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): 1 = engine is busy.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GFX2D_STATUS {
+        #[inline(always)]
+        fn default() -> GFX2D_STATUS {
+            GFX2D_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_STATUS")
+                .field("CMDQ_RPTR", &self.CMDQ_RPTR())
+                .field("CMDQ_SPACE", &self.CMDQ_SPACE())
+                .field("IDLE", &self.IDLE())
+                .field("BUSY", &self.BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GFX2D_STATUS {{ CMDQ_RPTR: {=u32:?}, CMDQ_SPACE: {=bool:?}, IDLE: {=bool:?}, BUSY: {=bool:?} }}",
+                self.CMDQ_RPTR(), self.CMDQ_SPACE(), self.IDLE(), self.BUSY()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX2D_VALUE32(pub u32);
+    impl GFX2D_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for GFX2D_VALUE32 {
+        #[inline(always)]
+        fn default() -> GFX2D_VALUE32 {
+            GFX2D_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for GFX2D_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX2D_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX2D_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GFX2D_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Type of command.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum CMD_TYPE {
+        ///Rectangle fill or copy with raster operation.
+        BITBLT = 0x0,
+        ///Line drawing.
+        LINE = 0x01,
+        ///Font expansion, patterns from registers.
+        FONT = 0x02,
+        ///Enhanced font expansion, patterns from the frame buffer.
+        FONT_ENH = 0x03,
+        ///Transparent copy.
+        TRANSPARENT = 0x04,
+        ///Scale.
+        SCALE = 0x05,
+        ///Alpha blend.
+        ALPHA = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl CMD_TYPE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> CMD_TYPE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for CMD_TYPE {
+        #[inline(always)]
+        fn from(val: u8) -> CMD_TYPE {
+            CMD_TYPE::from_bits(val)
+        }
+    }
+    impl From<CMD_TYPE> for u8 {
+        #[inline(always)]
+        fn from(val: CMD_TYPE) -> u8 {
+            CMD_TYPE::to_bits(val)
+        }
+    }
+    ///Colour mode.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum COLOR_MODE {
+        ///256 colours, 8 bits per pixel.
+        BPP8 = 0x0,
+        ///High colour, 16 bits per pixel.
+        BPP16 = 0x01,
+        ///True colour, 32 bits per pixel.
+        BPP32 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl COLOR_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> COLOR_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for COLOR_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> COLOR_MODE {
+            COLOR_MODE::from_bits(val)
+        }
+    }
+    impl From<COLOR_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: COLOR_MODE) -> u8 {
+            COLOR_MODE::to_bits(val)
+        }
+    }
+    ///Size of the command queue buffer.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum QUEUE_SIZE {
+        ///256 KB.
+        K256 = 0x0,
+        ///512 KB.
+        K512 = 0x01,
+        ///1 MB.
+        M1 = 0x02,
+        ///2 MB.
+        M2 = 0x03,
+    }
+    impl QUEUE_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> QUEUE_SIZE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for QUEUE_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> QUEUE_SIZE {
+            QUEUE_SIZE::from_bits(val)
+        }
+    }
+    impl From<QUEUE_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: QUEUE_SIZE) -> u8 {
+            QUEUE_SIZE::to_bits(val)
         }
     }
 }

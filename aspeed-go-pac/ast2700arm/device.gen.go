@@ -225,6 +225,10 @@ const (
 	FSI0CtrlBase = 0x21000000
 	// Direct window to the control registers of FSI master 1
 	FSI1CtrlBase = 0x23000000
+	// 2D engine 0
+	GFX2D0Base = 0x120d0000
+	// 2D engine 1
+	GFX2D1Base = 0x120d1000
 )
 
 // Interrupt numbers.
