@@ -157,6 +157,10 @@ const (
 	BSRAM1Base = 0x14c04200
 	// Battery backed SRAM, 64 bytes
 	BSRAM2Base = 0x14c04400
+	// Video engine 0
+	Video0Base = 0x120a0000
+	// Video engine 1
+	Video1Base = 0x120a1000
 )
 
 // Interrupt numbers.
