@@ -148,6 +148,11 @@ peripherals:
     address: 0x1E6E3000
     description: "Hash and crypto engine"
 
+  - name:    JTAG
+    block:   jtag_ast2400_v1::JTAG
+    address: 0x1E6E4000
+    description: "JTAG master"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

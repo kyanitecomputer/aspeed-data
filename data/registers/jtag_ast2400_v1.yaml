@@ -1,0 +1,232 @@
+# AST2400 JTAG master at 0x1E6E4000: sends instructions and data of up to 32 bits per transmission to a chain, in hardware mode, or lets software drive the pins (SW_CTRL).
+# Reset the TAP state machine: set the engine and output enable bits, set the TMS reset bit and wait until it reads 0.
+# Longer values go in pieces: send 32 bits without LAST, wait for the pause flag, then send the rest with LAST set.
+
+block/JTAG:
+  description: >
+    JTAG master.
+  items:
+    - name: DATA
+      description: >
+        Data port. Write: data to send. Read: data received. Reset 0.
+      byte_offset: 0x0
+      fieldset: JTAG_VALUE32
+
+    - name: INSTR
+      description: >
+        Instruction port. Write: instruction to send. Read: instruction
+        received. Reset 0.
+      byte_offset: 0x4
+      fieldset: JTAG_VALUE32
+
+    - name: ENGINE_CTRL
+      description: >
+        Engine control. Reset 0.
+      byte_offset: 0x8
+      fieldset: JTAG_ENGINE_CTRL
+
+    - name: INT_CTRL
+      description: >
+        Interrupt flags and enables. Reset 0.
+      byte_offset: 0xc
+      fieldset: JTAG_INT_CTRL
+
+    - name: SW_CTRL
+      description: >
+        Software mode and status. Reset 0.
+      byte_offset: 0x10
+      fieldset: JTAG_SW_CTRL
+
+    - name: TCK_CTRL
+      description: >
+        Clock of the interface. Reset 0x00000007.
+      byte_offset: 0x14
+      fieldset: JTAG_TCK_CTRL
+
+fieldset/JTAG_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/JTAG_ENGINE_CTRL:
+  description: >
+    Engine control.
+  fields:
+    - name: DATA_EN
+      description: >
+        Bit [0]: Start the transmission of the data.
+      bit_offset: 0
+      bit_size: 1
+    - name: DATA_LAST
+      description: >
+        Bit [1]: 1 = last transmission of the data, 0 = more follows.
+      bit_offset: 1
+      bit_size: 1
+    - name: DATA_TERMINATE
+      description: >
+        Bit [2]: 1 = terminate the transmission of the data.
+      bit_offset: 2
+      bit_size: 1
+    - name: DATA_MSB_FIRST
+      description: >
+        Bit [3]: 1 = most significant bit first, 0 = least significant bit
+        first.
+      bit_offset: 3
+      bit_size: 1
+    - name: DATA_LEN
+      description: >
+        Bits [9:4]: Bits of the data in one transmission, 1 to 32. 0 is not
+        allowed.
+      bit_offset: 4
+      bit_size: 6
+    - name: INSTR_EN
+      description: >
+        Bit [16]: Start the transmission of the instruction.
+      bit_offset: 16
+      bit_size: 1
+    - name: INSTR_LAST
+      description: >
+        Bit [17]: 1 = last transmission of the instruction, 0 = more follows.
+      bit_offset: 17
+      bit_size: 1
+    - name: INSTR_TERMINATE
+      description: >
+        Bit [18]: 1 = terminate the transmission of the instruction.
+      bit_offset: 18
+      bit_size: 1
+    - name: INSTR_MSB_FIRST
+      description: >
+        Bit [19]: 1 = most significant bit first, 0 = least significant bit
+        first.
+      bit_offset: 19
+      bit_size: 1
+    - name: INSTR_LEN
+      description: >
+        Bits [25:20]: Bits of the instruction in one transmission, 1 to 32. 0
+        is not allowed.
+      bit_offset: 20
+      bit_size: 6
+    - name: TMS_RESET
+      description: >
+        Bit [29]: Write 1 to force the master and the target into the reset
+        state by TMS. Clears itself when done.
+      bit_offset: 29
+      bit_size: 1
+    - name: OUT_EN
+      description: >
+        Bit [30]: 1 = pins are driven, 0 = off.
+      bit_offset: 30
+      bit_size: 1
+    - name: EN
+      description: >
+        Bit [31]: Engine enable.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/JTAG_INT_CTRL:
+  description: >
+    Interrupt flags and enables.
+  fields:
+    - name: DATA_DONE_EN
+      description: >
+        Bit [0]: Interrupt when DATA_DONE is set.
+      bit_offset: 0
+      bit_size: 1
+    - name: DATA_PAUSE_EN
+      description: >
+        Bit [1]: Interrupt when DATA_PAUSE is set.
+      bit_offset: 1
+      bit_size: 1
+    - name: INSTR_DONE_EN
+      description: >
+        Bit [2]: Interrupt when INSTR_DONE is set.
+      bit_offset: 2
+      bit_size: 1
+    - name: INSTR_PAUSE_EN
+      description: >
+        Bit [3]: Interrupt when INSTR_PAUSE is set.
+      bit_offset: 3
+      bit_size: 1
+    - name: DATA_DONE
+      description: >
+        Bit [16] (write 1 to clear): Data transmission finished. Write 1 to
+        clear.
+      bit_offset: 16
+      bit_size: 1
+    - name: DATA_PAUSE
+      description: >
+        Bit [17] (write 1 to clear): Data transmission paused. Write 1 to
+        clear.
+      bit_offset: 17
+      bit_size: 1
+    - name: INSTR_DONE
+      description: >
+        Bit [18] (write 1 to clear): Instruction transmission finished. Write
+        1 to clear.
+      bit_offset: 18
+      bit_size: 1
+    - name: INSTR_PAUSE
+      description: >
+        Bit [19] (write 1 to clear): Instruction transmission paused. Write 1
+        to clear.
+      bit_offset: 19
+      bit_size: 1
+
+fieldset/JTAG_SW_CTRL:
+  description: >
+    Software mode and status.
+  fields:
+    - name: IDLE
+      description: >
+        Bit [0] (read-only): The engine is idle.
+      bit_offset: 0
+      bit_size: 1
+    - name: DATA_PAUSE
+      description: >
+        Bit [1] (read-only): Data transmission is paused.
+      bit_offset: 1
+      bit_size: 1
+    - name: INSTR_PAUSE
+      description: >
+        Bit [2] (read-only): Instruction transmission is paused.
+      bit_offset: 2
+      bit_size: 1
+    - name: TDI_TDO
+      description: >
+        Bit [16]: Write: level of TDI. Read: level of TDO. In software mode.
+        TDO is not reliable there: read the pin through a GPIO instead.
+      bit_offset: 16
+      bit_size: 1
+    - name: TMS
+      description: >
+        Bit [17]: Level of TMS in software mode.
+      bit_offset: 17
+      bit_size: 1
+    - name: TCK
+      description: >
+        Bit [18]: Level of TCK in software mode.
+      bit_offset: 18
+      bit_size: 1
+    - name: SW_EN
+      description: >
+        Bit [19]: Software mode: TCK, TMS and TDI follow the bits below.
+      bit_offset: 19
+      bit_size: 1
+
+fieldset/JTAG_TCK_CTRL:
+  description: >
+    Clock of the interface.
+  fields:
+    - name: DIV
+      description: >
+        Bits [10:0]: TCK period is the APB clock period times (DIV + 1).
+      bit_offset: 0
+      bit_size: 11
+    - name: TCK_INV
+      description: >
+        Bit [31]: 1 = TCK inverted.
+      bit_offset: 31
+      bit_size: 1
