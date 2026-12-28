@@ -479,6 +479,16 @@ peripherals:
     address: 0x14C3C000
     description: "Serial GPIO slave"
 
+  - name:    SGPIOM0
+    block:   sgpiom_ast2700_v1::SGPIOM
+    address: 0x14C0E000
+    description: "Serial GPIO monitor 0"
+
+  - name:    SGPIOM1
+    block:   sgpiom_ast2700_v1::SGPIOM
+    address: 0x14C0E800
+    description: "Serial GPIO monitor 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
