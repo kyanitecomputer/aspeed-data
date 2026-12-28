@@ -49,4 +49,6 @@ const (
 	AHBCBase = 0x1e600000
 	// Software interrupts between the main cores and the SSP
 	SWVICBase = 0x1e6c0000
+	// Hash and crypto engine
+	HACEBase = 0x1e6d0000
 )
