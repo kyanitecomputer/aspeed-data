@@ -1,0 +1,1499 @@
+# AST2600 I3C DMA controller, base 0x1E65_1000: eight channels and shared registers.
+#
+# The registers are 64 bits wide on the bus. Here each is split in a low word at the first offset and a high
+# word 4 bytes later (_LO, _HI), except where the high word is only reserved.
+# Channel n has the registers of block I3CDMA_CH at 0x1E65_1000 + n * 0x58. The registers shared by all channels are
+# in block I3CDMA, offsets counted from 0x1E65_1000. Interrupt registers have one bit per channel.
+
+block/I3CDMA_CH:
+  description: >
+    DMA channel: addresses, control, linked list pointer and configuration.
+    Eight channels, 0x58 bytes apart.
+  items:
+    - name: SAR
+      description: >
+        Source address. Changes while the transfer runs. SINC says whether it
+        counts up, down or stays. Reset 0.
+      byte_offset: 0x0
+      fieldset: I3CDMA_CH_VALUE32
+
+    - name: DAR
+      description: >
+        Destination address. Changes while the transfer runs. DINC says
+        whether it counts up, down or stays. Reset 0.
+      byte_offset: 0x8
+      fieldset: I3CDMA_CH_VALUE32
+
+    - name: LLP
+      description: >
+        Pointer to the next item of a linked list of blocks. Reset 0.
+      byte_offset: 0x10
+      fieldset: I3CDMA_CH_LLP
+
+    - name: CTL_LO
+      description: >
+        Control of the transfer, low word. Reset 0x00304825.
+      byte_offset: 0x18
+      fieldset: I3CDMA_CTL_LO
+
+    - name: CTL_HI
+      description: >
+        Control of the transfer, high word. Reset 2.
+      byte_offset: 0x1c
+      fieldset: I3CDMA_CTL_HI
+
+    - name: SSTAT
+      description: >
+        Source status that the hardware fetched from the address in SSTATAR.
+        Reset 0.
+      byte_offset: 0x20
+      fieldset: I3CDMA_CH_VALUE32
+
+    - name: DSTAT
+      description: >
+        Destination status that the hardware fetched from the address in
+        DSTATAR. Reset 0.
+      byte_offset: 0x28
+      fieldset: I3CDMA_CH_VALUE32
+
+    - name: SSTATAR
+      description: >
+        Address that the source status is fetched from, written to the list
+        item after each block. Reset 0.
+      byte_offset: 0x30
+      fieldset: I3CDMA_CH_VALUE32
+
+    - name: DSTATAR
+      description: >
+        Address that the destination status is fetched from, written to the
+        list item after each block. Reset 0.
+      byte_offset: 0x38
+      fieldset: I3CDMA_CH_VALUE32
+
+    - name: CFG_LO
+      description: >
+        Configuration of the channel, low word. Reset 0x00000E00.
+      byte_offset: 0x40
+      fieldset: I3CDMA_CFG_LO
+
+    - name: CFG_HI
+      description: >
+        Configuration of the channel, high word. Reset 4.
+      byte_offset: 0x44
+      fieldset: I3CDMA_CFG_HI
+
+    - name: SGR
+      description: >
+        Gather of the source. Reset 0.
+      byte_offset: 0x48
+      fieldset: I3CDMA_CH_SGR
+
+    - name: DSR
+      description: >
+        Scatter of the destination. Reset 0.
+      byte_offset: 0x50
+      fieldset: I3CDMA_CH_DSR
+
+block/I3CDMA:
+  description: >
+    DMA controller shared registers: interrupts, software handshake, enable
+    and build parameters of the eight channels.
+  items:
+    - name: INT_RAW
+      description: >
+        Raw interrupt events, one bit per channel. Entry 0 transfer done, 1
+        block done, 2 source transaction, 3 destination transaction, 4 error.
+        Clear through INT_CLEAR. Reset 0.
+      array:
+        len: 5
+        stride: 0x8
+      byte_offset: 0x2c0
+      fieldset: I3CDMA_INT_RAW
+
+    - name: INT_STATUS
+      description: >
+        Interrupt events that are not masked, one bit per channel. Same
+        entries as INT_RAW. Reset 0.
+      array:
+        len: 5
+        stride: 0x8
+      byte_offset: 0x2e8
+      fieldset: I3CDMA_INT_STATUS
+
+    - name: INT_MASK
+      description: >
+        Interrupt masks, same entries as INT_RAW. Reset 0.
+      array:
+        len: 5
+        stride: 0x8
+      byte_offset: 0x310
+      fieldset: I3CDMA_INT_MASK
+
+    - name: INT_CLEAR
+      description: >
+        Clears interrupt events, same entries as INT_RAW. Reset 0.
+      array:
+        len: 5
+        stride: 0x8
+      byte_offset: 0x338
+      fieldset: I3CDMA_INT_CLEAR
+
+    - name: INT_STATUS_ALL
+      description: >
+        Which kinds of interrupt are active in any channel. Reset 0.
+      byte_offset: 0x360
+      fieldset: I3CDMA_INT_STATUS_ALL
+
+    - name: REQ_SRC
+      description: >
+        Software burst request on the source side, one bit per channel. Reset
+        0.
+      byte_offset: 0x368
+      access: Write
+      fieldset: I3CDMA_SW_REQ
+
+    - name: REQ_DST
+      description: >
+        Software burst request on the destination side, one bit per channel.
+        Reset 0.
+      byte_offset: 0x370
+      access: Write
+      fieldset: I3CDMA_SW_REQ
+
+    - name: SGL_REQ_SRC
+      description: >
+        Software single request on the source side, one bit per channel. Reset
+        0.
+      byte_offset: 0x378
+      access: Write
+      fieldset: I3CDMA_SW_REQ
+
+    - name: SGL_REQ_DST
+      description: >
+        Software single request on the destination side, one bit per channel.
+        Reset 0.
+      byte_offset: 0x380
+      access: Write
+      fieldset: I3CDMA_SW_REQ
+
+    - name: LAST_SRC
+      description: >
+        Software mark of the last transaction of a block on the source side,
+        one bit per channel. Reset 0.
+      byte_offset: 0x388
+      access: Write
+      fieldset: I3CDMA_SW_REQ
+
+    - name: LAST_DST
+      description: >
+        Software mark of the last transaction of a block on the destination
+        side, one bit per channel. Reset 0.
+      byte_offset: 0x390
+      access: Write
+      fieldset: I3CDMA_SW_REQ
+
+    - name: DMA_CFG
+      description: >
+        Controller enable. Reset 0.
+      byte_offset: 0x398
+      fieldset: I3CDMA_DMA_CFG
+
+    - name: CH_EN
+      description: >
+        Channel enable. Reset 0.
+      byte_offset: 0x3a0
+      fieldset: I3CDMA_CH_EN
+
+    - name: ID
+      description: >
+        Fixed ID of the controller. Reset 0.
+      byte_offset: 0x3a8
+      access: Read
+      fieldset: I3CDMA_CH_VALUE32
+
+    - name: TEST
+      description: >
+        Test mode. Reset 0.
+      byte_offset: 0x3b0
+      fieldset: I3CDMA_TEST
+
+    - name: LP_TIMEOUT
+      description: >
+        Low power timeout. Reset 8.
+      byte_offset: 0x3b8
+      fieldset: I3CDMA_LP_TIMEOUT
+
+    - name: PARAMS_CH7
+      description: >
+        Build options of channel 7. Reset 0x1001001B.
+      byte_offset: 0x3cc
+      access: Read
+      fieldset: I3CDMA_CH_PARAMS
+
+    - name: PARAMS_CH6
+      description: >
+        Build options of channel 6. Reset 0x1001001B.
+      byte_offset: 0x3d0
+      access: Read
+      fieldset: I3CDMA_CH_PARAMS
+
+    - name: PARAMS_CH5
+      description: >
+        Build options of channel 5. Reset 0x1001001B.
+      byte_offset: 0x3d4
+      access: Read
+      fieldset: I3CDMA_CH_PARAMS
+
+    - name: PARAMS_CH4
+      description: >
+        Build options of channel 4. Reset 0x1001001B.
+      byte_offset: 0x3d8
+      access: Read
+      fieldset: I3CDMA_CH_PARAMS
+
+    - name: PARAMS_CH3
+      description: >
+        Build options of channel 3. Reset 0x1001001B.
+      byte_offset: 0x3dc
+      access: Read
+      fieldset: I3CDMA_CH_PARAMS
+
+    - name: PARAMS_CH2
+      description: >
+        Build options of channel 2. Reset 0x1001001B.
+      byte_offset: 0x3e0
+      access: Read
+      fieldset: I3CDMA_CH_PARAMS
+
+    - name: PARAMS_CH1
+      description: >
+        Build options of channel 1. Reset 0x1001001B.
+      byte_offset: 0x3e4
+      access: Read
+      fieldset: I3CDMA_CH_PARAMS
+
+    - name: PARAMS_CH0
+      description: >
+        Build options of channel 0. Reset 0x1001001B.
+      byte_offset: 0x3e8
+      access: Read
+      fieldset: I3CDMA_CH_PARAMS
+
+    - name: PARAMS_BLK_TYPE
+      description: >
+        Kind of multi-block transfer that each channel supports. Reset 0.
+      byte_offset: 0x3ec
+      access: Read
+      fieldset: I3CDMA_PARAMS_BLK_TYPE
+
+    - name: PARAMS_MAX_BLK
+      description: >
+        Largest block size of each channel, in source items. Reset 0x33333333.
+      byte_offset: 0x3f0
+      access: Read
+      fieldset: I3CDMA_PARAMS_MAX_BLK
+
+    - name: PARAMS_CONFIG
+      description: >
+        Build options of the controller as a whole. Reset 0x38000700.
+      byte_offset: 0x3f4
+      access: Read
+      fieldset: I3CDMA_PARAMS_CONFIG
+
+    - name: COMP_TYPE
+      description: >
+        Type number of the component. Reset 0x44571110.
+      byte_offset: 0x3f8
+      fieldset: I3CDMA_CH_VALUE32
+
+    - name: COMP_VERSION
+      description: >
+        Version number of the component. Reset 0x3232312A.
+      byte_offset: 0x3fc
+      access: Read
+      fieldset: I3CDMA_CH_VALUE32
+
+    - name: CH
+      description: >
+        The channels.
+      array:
+        len: 8
+        stride: 0x58
+      byte_offset: 0x0
+      block: I3CDMA_CH
+
+fieldset/I3CDMA_CH_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3CDMA_CTL_LO:
+  description: >
+    Low word of the channel control.
+  fields:
+    - name: INT_EN
+      description: >
+        Bit [0]: Interrupts of the channel are on. When off, the raw interrupt
+        bits still show events.
+      bit_offset: 0
+      bit_size: 1
+    - name: DST_TR_WIDTH
+      description: >
+        Bits [3:1]: Width of a destination item. At most the width of the bus.
+      bit_offset: 1
+      bit_size: 3
+      enum: I3CDMA_WIDTH
+    - name: SRC_TR_WIDTH
+      description: >
+        Bits [6:4]: Width of a source item. At most the width of the bus.
+      bit_offset: 4
+      bit_size: 3
+      enum: I3CDMA_WIDTH
+    - name: DINC
+      description: >
+        Bits [8:7]: Destination address step. Use no change for a FIFO with a
+        fixed address.
+      bit_offset: 7
+      bit_size: 2
+      enum: I3CDMA_INC
+    - name: SINC
+      description: >
+        Bits [10:9]: Source address step. Use no change for a FIFO with a
+        fixed address.
+      bit_offset: 9
+      bit_size: 2
+      enum: I3CDMA_INC
+    - name: DEST_MSIZE
+      description: >
+        Bits [13:11]: Number of items per burst to the destination.
+      bit_offset: 11
+      bit_size: 3
+      enum: I3CDMA_MSIZE
+    - name: SRC_MSIZE
+      description: >
+        Bits [16:14]: Number of items per burst from the source.
+      bit_offset: 14
+      bit_size: 3
+      enum: I3CDMA_MSIZE
+    - name: SRC_GATHER_EN
+      description: >
+        Bit [17]: Gather on the source. Only with an incrementing or
+        decrementing address.
+      bit_offset: 17
+      bit_size: 1
+    - name: DST_SCATTER_EN
+      description: >
+        Bit [18]: Scatter on the destination. Only with an incrementing or
+        decrementing address.
+      bit_offset: 18
+      bit_size: 1
+    - name: TT_FC
+      description: >
+        Bits [22:20]: Transfer type and who controls the flow. Must stay the
+        same in all blocks of a multi-block transfer.
+      bit_offset: 20
+      bit_size: 3
+      enum: I3CDMA_TT_FC
+    - name: DMS
+      description: >
+        Bits [24:23]: Bus interface of the destination.
+      bit_offset: 23
+      bit_size: 2
+      enum: I3CDMA_MASTER
+    - name: SMS
+      description: >
+        Bits [26:25]: Bus interface of the source.
+      bit_offset: 25
+      bit_size: 2
+      enum: I3CDMA_MASTER
+    - name: LLP_DST_EN
+      description: >
+        Bit [27]: Block chaining on the destination side. Needs LLP.LOC not 0.
+      bit_offset: 27
+      bit_size: 1
+    - name: LLP_SRC_EN
+      description: >
+        Bit [28]: Block chaining on the source side. Needs LLP.LOC not 0.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/I3CDMA_CTL_HI:
+  description: >
+    High word of the channel control.
+  fields:
+    - name: BLOCK_TS
+      description: >
+        Bits [4:0]: Number of items of the block when the DMA controls the
+        flow. While running it reads how many items were read from the source
+        so far.
+      bit_offset: 0
+      bit_size: 5
+    - name: DONE
+      description: >
+        Bit [12]: Written to 1 into the list item at the end of a block when
+        status write back is on. Software clears it in the list before it
+        starts and polls it.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/I3CDMA_CFG_LO:
+  description: >
+    Low word of the channel configuration.
+  fields:
+    - name: CH_SUSP
+      description: >
+        Bit [8] (read-only): 1 = the transfer from the source is suspended.
+      bit_offset: 8
+      bit_size: 1
+    - name: FIFO_EMPTY
+      description: >
+        Bit [9] (read-only): 1 = nothing is left in the FIFO of the channel.
+        Together with CH_SUSP it allows a clean stop of the channel.
+      bit_offset: 9
+      bit_size: 1
+    - name: HS_SEL_DST
+      description: >
+        Bit [10]: Destination requests come from: 0 = the hardware handshake,
+        1 = software. Ignored for memory.
+      bit_offset: 10
+      bit_size: 1
+    - name: HS_SEL_SRC
+      description: >
+        Bit [11]: Source requests come from: 0 = the hardware handshake, 1 =
+        software. Ignored for memory.
+      bit_offset: 11
+      bit_size: 1
+    - name: LOCK_CH_L
+      description: >
+        Bits [13:12]: How long the channel lock holds.
+      bit_offset: 12
+      bit_size: 2
+      enum: I3CDMA_LOCK_LEVEL
+    - name: LOCK_B_L
+      description: >
+        Bits [15:14]: How long the bus lock holds.
+      bit_offset: 14
+      bit_size: 2
+      enum: I3CDMA_LOCK_LEVEL
+    - name: LOCK_CH
+      description: >
+        Bit [16]: Lock the channel for the time LOCK_CH_L says, so no other
+        channel gets the bus.
+      bit_offset: 16
+      bit_size: 1
+    - name: LOCK_B
+      description: >
+        Bit [17]: Lock the bus for the time LOCK_B_L says.
+      bit_offset: 17
+      bit_size: 1
+    - name: DST_HS_POL
+      description: >
+        Bit [18]: Polarity of the destination handshake: 0 = active high, 1 =
+        active low.
+      bit_offset: 18
+      bit_size: 1
+    - name: SRC_HS_POL
+      description: >
+        Bit [19]: Polarity of the source handshake: 0 = active high, 1 =
+        active low.
+      bit_offset: 19
+      bit_size: 1
+    - name: MAX_ABRST
+      description: >
+        Bits [29:20] (read-only): Longest bus burst of this channel. 0 means
+        no limit.
+      bit_offset: 20
+      bit_size: 10
+    - name: RELOAD_SRC
+      description: >
+        Bit [30]: Load the source address again at the end of each block of a
+        multi-block transfer.
+      bit_offset: 30
+      bit_size: 1
+    - name: RELOAD_DST
+      description: >
+        Bit [31]: Load the destination address again at the end of each block
+        of a multi-block transfer.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3CDMA_CFG_HI:
+  description: >
+    High word of the channel configuration.
+  fields:
+    - name: FCMODE
+      description: >
+        Bit [0]: Only when the destination peripheral controls the flow: 0 =
+        serve source requests at once and read ahead, 1 = wait for a
+        destination request first and do not read ahead.
+      bit_offset: 0
+      bit_size: 1
+    - name: FIFO_MODE
+      description: >
+        Bit [1]: 0 = a burst request is served when one item fits, 1 = when
+        half of the FIFO is free (source) or full (destination).
+      bit_offset: 1
+      bit_size: 1
+    - name: PROTCTL
+      description: >
+        Bits [4:2]: Protection bits of the bus accesses, mapped to bits 3:1 of
+        the bus protection signal.
+      bit_offset: 2
+      bit_size: 3
+    - name: DS_UPD_EN
+      description: >
+        Bit [5]: Fetch the destination status from DSTATAR and write it to the
+        list item after each block.
+      bit_offset: 5
+      bit_size: 1
+    - name: SS_UPD_EN
+      description: >
+        Bit [6]: Fetch the source status from SSTATAR and write it to the list
+        item after each block.
+      bit_offset: 6
+      bit_size: 1
+    - name: SRC_PER
+      description: >
+        Bits [10:7]: Handshake interface of the source peripheral, when
+        HS_SEL_SRC is 0.
+      bit_offset: 7
+      bit_size: 4
+    - name: DEST_PER
+      description: >
+        Bits [14:11]: Handshake interface of the destination peripheral, when
+        HS_SEL_DST is 0.
+      bit_offset: 11
+      bit_size: 4
+
+fieldset/I3CDMA_SW_REQ:
+  description: >
+    Software request, only for the channels whose write enable bit is 1.
+  fields:
+    - name: REQ
+      description: >
+        Bits [7:0] (write-only): Request, one bit per channel.
+      bit_offset: 0
+      bit_size: 8
+    - name: WE
+      description: >
+        Bits [15:8] (write-only): Write enable, bit n allows writing bit n of
+        the request bits.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/I3CDMA_CH_PARAMS:
+  description: >
+    Build options of one channel.
+  fields:
+    - name: DTW
+      description: >
+        Bits [2:0] (read-only): Destination transfer width, fixed or
+        programmable.
+      bit_offset: 0
+      bit_size: 3
+      enum: I3CDMA_HW_WIDTH
+    - name: STW
+      description: >
+        Bits [5:3] (read-only): Source transfer width, fixed or programmable.
+      bit_offset: 3
+      bit_size: 3
+      enum: I3CDMA_HW_WIDTH
+    - name: STAT_DST
+      description: >
+        Bit [6] (read-only): Fetching of the destination status and writing it
+        to memory exists.
+      bit_offset: 6
+      bit_size: 1
+    - name: STAT_SRC
+      description: >
+        Bit [7] (read-only): Fetching of the source status and writing it to
+        memory exists.
+      bit_offset: 7
+      bit_size: 1
+    - name: DST_GAT_EN
+      description: >
+        Bit [8] (read-only): Destination scatter exists.
+      bit_offset: 8
+      bit_size: 1
+    - name: SRC_GAT_EN
+      description: >
+        Bit [9] (read-only): Source gather exists.
+      bit_offset: 9
+      bit_size: 1
+    - name: LOCK_EN
+      description: >
+        Bit [10] (read-only): Channel and bus locking exist.
+      bit_offset: 10
+      bit_size: 1
+    - name: MULTI_BLK_EN
+      description: >
+        Bit [11] (read-only): Multi-block transfers exist.
+      bit_offset: 11
+      bit_size: 1
+    - name: CTL_WB_EN
+      description: >
+        Bit [12] (read-only): Control register write back after each block
+        exists.
+      bit_offset: 12
+      bit_size: 1
+    - name: HC_LLP
+      description: >
+        Bit [13] (read-only): The LLP register of the channel is hard-wired.
+      bit_offset: 13
+      bit_size: 1
+    - name: FC
+      description: >
+        Bits [15:14] (read-only): Who can control the flow.
+      bit_offset: 14
+      bit_size: 2
+      enum: I3CDMA_FC
+    - name: MAX_MULT_SIZE
+      description: >
+        Bits [18:16] (read-only): Largest burst size that can be set.
+      bit_offset: 16
+      bit_size: 3
+      enum: I3CDMA_MAX_MULT
+    - name: DMS
+      description: >
+        Bits [21:19] (read-only): Bus interface of the destination, fixed or
+        programmable.
+      bit_offset: 19
+      bit_size: 3
+      enum: I3CDMA_HW_MASTER
+    - name: LMS
+      description: >
+        Bits [24:22] (read-only): Bus interface of the list, fixed or
+        programmable.
+      bit_offset: 22
+      bit_size: 3
+      enum: I3CDMA_HW_MASTER
+    - name: SMS
+      description: >
+        Bits [27:25] (read-only): Bus interface of the source, fixed or
+        programmable.
+      bit_offset: 25
+      bit_size: 3
+      enum: I3CDMA_HW_MASTER
+    - name: FIFO_DEPTH
+      description: >
+        Bits [30:28] (read-only): Depth of the FIFO.
+      bit_offset: 28
+      bit_size: 3
+      enum: I3CDMA_FIFO_DEPTH
+
+fieldset/I3CDMA_CH_LLP:
+  description: >
+    Pointer to the next item of a linked list of blocks.
+  fields:
+    - name: LMS
+      description: >
+        Bits [1:0]: Bus interface where the list is stored. Reads back the
+        fixed value when the interface is hard-wired.
+      bit_offset: 0
+      bit_size: 2
+      enum: I3CDMA_MASTER
+    - name: LOC
+      description: >
+        Bits [31:2]: Address of the next list item, word aligned. Block
+        chaining is on only when this is not 0.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/I3CDMA_CH_SGR:
+  description: >
+    Gather of the source.
+  fields:
+    - name: SGI
+      description: >
+        Bits [19:0]: Distance between two gather points. The number of
+        contiguous transfers between them is not described here.
+      bit_offset: 0
+      bit_size: 20
+
+fieldset/I3CDMA_CH_DSR:
+  description: >
+    Scatter of the destination.
+  fields:
+    - name: DSI
+      description: >
+        Bits [19:0]: Distance between two scatter points. The number of
+        contiguous transfers between them is not described here.
+      bit_offset: 0
+      bit_size: 20
+
+fieldset/I3CDMA_INT_RAW:
+  description: >
+    Raw interrupt events, one bit per channel. Entry 0 transfer done, 1 block
+    done, 2 source transaction, 3 destination transaction, 4 error. Clear
+    through INT_CLEAR.
+  fields:
+    - name: RAW
+      description: >
+        Bits [7:0]: 0 = inactive, 1 = event happened.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/I3CDMA_INT_STATUS:
+  description: >
+    Interrupt events that are not masked, one bit per channel. Same entries as
+    INT_RAW.
+  fields:
+    - name: STATUS
+      description: >
+        Bits [7:0]: 0 = inactive, 1 = active.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/I3CDMA_INT_MASK:
+  description: >
+    Interrupt masks, same entries as INT_RAW.
+  fields:
+    - name: INT_MASK
+      description: >
+        Bits [7:0]: 0 = masked, 1 = interrupt can be raised.
+      bit_offset: 0
+      bit_size: 8
+    - name: INT_MASK_WE
+      description: >
+        Bits [15:8] (write-only): A mask bit can only be changed when its
+        write enable bit is 1.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/I3CDMA_INT_CLEAR:
+  description: >
+    Clears interrupt events, same entries as INT_RAW.
+  fields:
+    - name: CLEAR
+      description: >
+        Bits [7:0]: Write 1 to clear the event of that channel, 0 has no
+        effect.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/I3CDMA_INT_STATUS_ALL:
+  description: >
+    Which kinds of interrupt are active in any channel.
+  fields:
+    - name: TFR
+      description: >
+        Bit [0] (read-only): Any transfer status bit is set.
+      bit_offset: 0
+      bit_size: 1
+    - name: BLOCK
+      description: >
+        Bit [1] (read-only): Any block status bit is set.
+      bit_offset: 1
+      bit_size: 1
+    - name: SRC_TRAN
+      description: >
+        Bit [2] (read-only): Any source transaction status bit is set.
+      bit_offset: 2
+      bit_size: 1
+    - name: DST_TRAN
+      description: >
+        Bit [3] (read-only): Any destination transaction status bit is set.
+      bit_offset: 3
+      bit_size: 1
+    - name: ERR
+      description: >
+        Bit [4] (read-only): Any error status bit is set.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/I3CDMA_DMA_CFG:
+  description: >
+    Controller enable.
+  fields:
+    - name: DMA_EN
+      description: >
+        Bit [0]: 0 = controller off, 1 = on.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/I3CDMA_CH_EN:
+  description: >
+    Channel enable.
+  fields:
+    - name: CH_EN
+      description: >
+        Bits [7:0]: Bit n starts or stops channel n. The hardware clears it
+        when the transfer is done, so software can poll it.
+      bit_offset: 0
+      bit_size: 8
+    - name: CH_EN_WE
+      description: >
+        Bits [15:8] (write-only): A channel bit can only be changed when its
+        write enable bit is 1.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/I3CDMA_TEST:
+  description: >
+    Test mode.
+  fields:
+    - name: TEST_SLV_IF
+      description: >
+        Bit [0]: 0 = normal, 1 = test mode of the slave interface, where
+        writable registers read back what was written.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/I3CDMA_LP_TIMEOUT:
+  description: >
+    Low power timeout.
+  fields:
+    - name: TIMEOUT
+      description: >
+        Bits [3:0]: Timeout of the low power counter.
+      bit_offset: 0
+      bit_size: 4
+
+fieldset/I3CDMA_PARAMS_BLK_TYPE:
+  description: >
+    Kind of multi-block transfer that each channel supports.
+  fields:
+    - name: CH0
+      description: >
+        Bits [3:0] (read-only): Channel 0.
+      bit_offset: 0
+      bit_size: 4
+      enum: I3CDMA_BLK_TYPE
+    - name: CH1
+      description: >
+        Bits [7:4] (read-only): Channel 1.
+      bit_offset: 4
+      bit_size: 4
+      enum: I3CDMA_BLK_TYPE
+    - name: CH2
+      description: >
+        Bits [11:8] (read-only): Channel 2.
+      bit_offset: 8
+      bit_size: 4
+      enum: I3CDMA_BLK_TYPE
+    - name: CH3
+      description: >
+        Bits [15:12] (read-only): Channel 3.
+      bit_offset: 12
+      bit_size: 4
+      enum: I3CDMA_BLK_TYPE
+    - name: CH4
+      description: >
+        Bits [19:16] (read-only): Channel 4.
+      bit_offset: 16
+      bit_size: 4
+      enum: I3CDMA_BLK_TYPE
+    - name: CH5
+      description: >
+        Bits [23:20] (read-only): Channel 5.
+      bit_offset: 20
+      bit_size: 4
+      enum: I3CDMA_BLK_TYPE
+    - name: CH6
+      description: >
+        Bits [27:24] (read-only): Channel 6.
+      bit_offset: 24
+      bit_size: 4
+      enum: I3CDMA_BLK_TYPE
+    - name: CH7
+      description: >
+        Bits [31:28] (read-only): Channel 7.
+      bit_offset: 28
+      bit_size: 4
+      enum: I3CDMA_BLK_TYPE
+
+fieldset/I3CDMA_PARAMS_MAX_BLK:
+  description: >
+    Largest block size of each channel, in source items.
+  fields:
+    - name: CH0
+      description: >
+        Bits [3:0] (read-only): Channel 0.
+      bit_offset: 0
+      bit_size: 4
+      enum: I3CDMA_MAX_BLK
+    - name: CH1
+      description: >
+        Bits [7:4] (read-only): Channel 1.
+      bit_offset: 4
+      bit_size: 4
+      enum: I3CDMA_MAX_BLK
+    - name: CH2
+      description: >
+        Bits [11:8] (read-only): Channel 2.
+      bit_offset: 8
+      bit_size: 4
+      enum: I3CDMA_MAX_BLK
+    - name: CH3
+      description: >
+        Bits [15:12] (read-only): Channel 3.
+      bit_offset: 12
+      bit_size: 4
+      enum: I3CDMA_MAX_BLK
+    - name: CH4
+      description: >
+        Bits [19:16] (read-only): Channel 4.
+      bit_offset: 16
+      bit_size: 4
+      enum: I3CDMA_MAX_BLK
+    - name: CH5
+      description: >
+        Bits [23:20] (read-only): Channel 5.
+      bit_offset: 20
+      bit_size: 4
+      enum: I3CDMA_MAX_BLK
+    - name: CH6
+      description: >
+        Bits [27:24] (read-only): Channel 6.
+      bit_offset: 24
+      bit_size: 4
+      enum: I3CDMA_MAX_BLK
+    - name: CH7
+      description: >
+        Bits [31:28] (read-only): Channel 7.
+      bit_offset: 28
+      bit_size: 4
+      enum: I3CDMA_MAX_BLK
+
+fieldset/I3CDMA_PARAMS_CONFIG:
+  description: >
+    Build options of the controller as a whole.
+  fields:
+    - name: BIG_ENDIAN
+      description: >
+        Bit [0] (read-only): Endianness of the controller.
+      bit_offset: 0
+      bit_size: 1
+    - name: INTR_IO
+      description: >
+        Bits [2:1] (read-only): Which interrupt outputs exist.
+      bit_offset: 1
+      bit_size: 2
+      enum: I3CDMA_INTR_IO
+    - name: MAX_ABRST
+      description: >
+        Bit [3] (read-only): 1 = software can limit the bus burst length.
+      bit_offset: 3
+      bit_size: 1
+    - name: NUM_CHANNELS
+      description: >
+        Bits [10:8] (read-only): Number of channels minus 1.
+      bit_offset: 8
+      bit_size: 3
+    - name: NUM_MASTER_INT
+      description: >
+        Bits [12:11] (read-only): Number of bus master interfaces minus 1.
+      bit_offset: 11
+      bit_size: 2
+    - name: S_HDATA_WIDTH
+      description: >
+        Bits [14:13] (read-only): Data width of the slave interface.
+      bit_offset: 13
+      bit_size: 2
+      enum: I3CDMA_BUS_WIDTH
+    - name: M4_HDATA_WIDTH
+      description: >
+        Bits [16:15] (read-only): Data width of bus interface 4.
+      bit_offset: 15
+      bit_size: 2
+      enum: I3CDMA_BUS_WIDTH
+    - name: M3_HDATA_WIDTH
+      description: >
+        Bits [18:17] (read-only): Data width of bus interface 3.
+      bit_offset: 17
+      bit_size: 2
+      enum: I3CDMA_BUS_WIDTH
+    - name: M2_HDATA_WIDTH
+      description: >
+        Bits [20:19] (read-only): Data width of bus interface 2.
+      bit_offset: 19
+      bit_size: 2
+      enum: I3CDMA_BUS_WIDTH
+    - name: M1_HDATA_WIDTH
+      description: >
+        Bits [22:21] (read-only): Data width of bus interface 1.
+      bit_offset: 21
+      bit_size: 2
+      enum: I3CDMA_BUS_WIDTH
+    - name: NUM_HS_INT
+      description: >
+        Bits [27:23] (read-only): Number of handshake interfaces, 0 to 16.
+      bit_offset: 23
+      bit_size: 5
+    - name: ADD_ENCODED_PARAMS
+      description: >
+        Bit [28] (read-only): The encoded parameter registers exist.
+      bit_offset: 28
+      bit_size: 1
+    - name: STATIC_ENDIAN_SELECT
+      description: >
+        Bit [29] (read-only): Endianness is fixed at build time.
+      bit_offset: 29
+      bit_size: 1
+
+enum/I3CDMA_MASTER:
+  description: >
+    Bus interface.
+  bit_size: 2
+  variants:
+    - name: MASTER1
+      description: >
+        Interface 1.
+      value: 0
+    - name: MASTER2
+      description: >
+        Interface 2.
+      value: 1
+    - name: MASTER3
+      description: >
+        Interface 3.
+      value: 2
+    - name: MASTER4
+      description: >
+        Interface 4.
+      value: 3
+
+enum/I3CDMA_TT_FC:
+  description: >
+    Transfer type and flow controller.
+  bit_size: 3
+  variants:
+    - name: MEM_TO_MEM_DMA
+      description: >
+        Memory to memory, DMA controls the flow.
+      value: 0
+    - name: MEM_TO_PER_DMA
+      description: >
+        Memory to peripheral, DMA controls the flow.
+      value: 1
+    - name: PER_TO_MEM_DMA
+      description: >
+        Peripheral to memory, DMA controls the flow.
+      value: 2
+    - name: PER_TO_PER_DMA
+      description: >
+        Peripheral to peripheral, DMA controls the flow.
+      value: 3
+    - name: PER_TO_MEM_PER
+      description: >
+        Peripheral to memory, the peripheral controls the flow.
+      value: 4
+    - name: PER_TO_PER_SRC
+      description: >
+        Peripheral to peripheral, the source controls the flow.
+      value: 5
+    - name: MEM_TO_PER_PER
+      description: >
+        Memory to peripheral, the peripheral controls the flow.
+      value: 6
+    - name: PER_TO_PER_DST
+      description: >
+        Peripheral to peripheral, the destination controls the flow.
+      value: 7
+
+enum/I3CDMA_MSIZE:
+  description: >
+    Items per burst.
+  bit_size: 3
+  variants:
+    - name: ITEMS1
+      description: >
+        1 item.
+      value: 0
+    - name: ITEMS4
+      description: >
+        4 items.
+      value: 1
+    - name: ITEMS8
+      description: >
+        8 items.
+      value: 2
+    - name: ITEMS16
+      description: >
+        16 items.
+      value: 3
+    - name: ITEMS32
+      description: >
+        32 items.
+      value: 4
+    - name: ITEMS64
+      description: >
+        64 items.
+      value: 5
+    - name: ITEMS128
+      description: >
+        128 items.
+      value: 6
+    - name: ITEMS256
+      description: >
+        256 items.
+      value: 7
+
+enum/I3CDMA_INC:
+  description: >
+    Address step.
+  bit_size: 2
+  variants:
+    - name: INCREMENT
+      description: >
+        Count up.
+      value: 0
+    - name: DECREMENT
+      description: >
+        Count down.
+      value: 1
+    - name: FIXED
+      description: >
+        No change.
+      value: 2
+    - name: FIXED2
+      description: >
+        No change.
+      value: 3
+
+enum/I3CDMA_WIDTH:
+  description: >
+    Width of an item.
+  bit_size: 3
+  variants:
+    - name: BITS8
+      description: >
+        8 bits.
+      value: 0
+    - name: BITS16
+      description: >
+        16 bits.
+      value: 1
+    - name: BITS32
+      description: >
+        32 bits.
+      value: 2
+    - name: BITS64
+      description: >
+        64 bits.
+      value: 3
+    - name: BITS128
+      description: >
+        128 bits.
+      value: 4
+    - name: BITS256
+      description: >
+        256 bits.
+      value: 5
+    - name: BITS256_6
+      description: >
+        256 bits.
+      value: 6
+    - name: BITS256_7
+      description: >
+        256 bits.
+      value: 7
+
+enum/I3CDMA_LOCK_LEVEL:
+  description: >
+    Duration of a lock.
+  bit_size: 2
+  variants:
+    - name: TRANSFER
+      description: >
+        Whole DMA transfer.
+      value: 0
+    - name: BLOCK
+      description: >
+        One block.
+      value: 1
+    - name: TRANSACTION
+      description: >
+        One transaction.
+      value: 2
+    - name: TRANSACTION2
+      description: >
+        One transaction.
+      value: 3
+
+enum/I3CDMA_FIFO_DEPTH:
+  description: >
+    FIFO depth in bytes.
+  bit_size: 3
+  variants:
+    - name: B8
+      description: >
+        8 bytes.
+      value: 0
+    - name: B16
+      description: >
+        16 bytes.
+      value: 1
+    - name: B32
+      description: >
+        32 bytes.
+      value: 2
+    - name: B64
+      description: >
+        64 bytes.
+      value: 3
+    - name: B128
+      description: >
+        128 bytes.
+      value: 4
+    - name: B256
+      description: >
+        256 bytes.
+      value: 5
+
+enum/I3CDMA_HW_MASTER:
+  description: >
+    Bus interface of a channel.
+  bit_size: 3
+  variants:
+    - name: MASTER1
+      description: >
+        Fixed to interface 1.
+      value: 0
+    - name: MASTER2
+      description: >
+        Fixed to interface 2.
+      value: 1
+    - name: MASTER3
+      description: >
+        Fixed to interface 3.
+      value: 2
+    - name: MASTER4
+      description: >
+        Fixed to interface 4.
+      value: 3
+    - name: PROGRAMMABLE
+      description: >
+        Selected by software.
+      value: 4
+
+enum/I3CDMA_MAX_MULT:
+  description: >
+    Largest burst size.
+  bit_size: 3
+  variants:
+    - name: ITEMS4
+      description: >
+        4.
+      value: 0
+    - name: ITEMS8
+      description: >
+        8.
+      value: 1
+    - name: ITEMS16
+      description: >
+        16.
+      value: 2
+    - name: ITEMS32
+      description: >
+        32.
+      value: 3
+    - name: ITEMS64
+      description: >
+        64.
+      value: 4
+    - name: ITEMS128
+      description: >
+        128.
+      value: 5
+    - name: ITEMS256
+      description: >
+        256.
+      value: 6
+
+enum/I3CDMA_FC:
+  description: >
+    Flow controller options.
+  bit_size: 2
+  variants:
+    - name: DMA
+      description: >
+        Only the DMA.
+      value: 0
+    - name: SOURCE
+      description: >
+        Only the source.
+      value: 1
+    - name: DESTINATION
+      description: >
+        Only the destination.
+      value: 2
+    - name: ANY
+      description: >
+        Any of them.
+      value: 3
+
+enum/I3CDMA_HW_WIDTH:
+  description: >
+    Transfer width built into the channel.
+  bit_size: 3
+  variants:
+    - name: NO_HARDCODE
+      description: >
+        Programmable.
+      value: 0
+    - name: BITS8
+      description: >
+        8 bits.
+      value: 1
+    - name: BITS16
+      description: >
+        16 bits.
+      value: 2
+    - name: BITS32
+      description: >
+        32 bits.
+      value: 3
+    - name: BITS64
+      description: >
+        64 bits.
+      value: 4
+    - name: BITS128
+      description: >
+        128 bits.
+      value: 5
+    - name: BITS256
+      description: >
+        256 bits.
+      value: 6
+
+enum/I3CDMA_BLK_TYPE:
+  description: >
+    Kinds of multi-block transfer that a channel allows.
+  bit_size: 4
+  variants:
+    - name: PROGRAMMABLE
+      description: >
+        All kinds.
+      value: 0
+    - name: CONT_RELOAD
+      description: >
+        Source goes on contiguously, destination and control reload their
+        first values.
+      value: 1
+    - name: RELOAD_CONT
+      description: >
+        Source and control reload, destination goes on contiguously.
+      value: 2
+    - name: RELOAD_RELOAD
+      description: >
+        Source, destination and control reload.
+      value: 3
+    - name: CONT_LIST
+      description: >
+        Source goes on contiguously, destination, control and list pointer
+        come from the next list item.
+      value: 4
+    - name: RELOAD_LIST
+      description: >
+        Source reloads, destination, control and list pointer come from the
+        next list item.
+      value: 5
+    - name: LIST_CONT
+      description: >
+        Source, control and list pointer come from the next list item,
+        destination goes on contiguously.
+      value: 6
+    - name: LIST_RELOAD
+      description: >
+        Source, control and list pointer come from the next list item,
+        destination reloads.
+      value: 7
+    - name: LIST_LIST
+      description: >
+        Source, destination, control and list pointer all come from the next
+        list item.
+      value: 8
+
+enum/I3CDMA_MAX_BLK:
+  description: >
+    Largest block size in source items.
+  bit_size: 4
+  variants:
+    - name: ITEMS3
+      description: >
+        3.
+      value: 0
+    - name: ITEMS7
+      description: >
+        7.
+      value: 1
+    - name: ITEMS15
+      description: >
+        15.
+      value: 2
+    - name: ITEMS31
+      description: >
+        31.
+      value: 3
+    - name: ITEMS63
+      description: >
+        63.
+      value: 4
+    - name: ITEMS127
+      description: >
+        127.
+      value: 5
+    - name: ITEMS255
+      description: >
+        255.
+      value: 6
+    - name: ITEMS511
+      description: >
+        511.
+      value: 7
+    - name: ITEMS1023
+      description: >
+        1023.
+      value: 8
+    - name: ITEMS2047
+      description: >
+        2047.
+      value: 9
+    - name: ITEMS4095
+      description: >
+        4095.
+      value: 10
+
+enum/I3CDMA_BUS_WIDTH:
+  description: >
+    Data bus width.
+  bit_size: 2
+  variants:
+    - name: BITS32
+      description: >
+        32 bits.
+      value: 0
+    - name: BITS64
+      description: >
+        64 bits.
+      value: 1
+    - name: BITS128
+      description: >
+        128 bits.
+      value: 2
+    - name: BITS256
+      description: >
+        256 bits.
+      value: 3
+
+enum/I3CDMA_INTR_IO:
+  description: >
+    Interrupt outputs.
+  bit_size: 2
+  variants:
+    - name: ALL
+      description: >
+        All interrupt signals.
+      value: 0
+    - name: TYPE
+      description: >
+        Only the interrupt signals per type.
+      value: 1
+    - name: COMBINED
+      description: >
+        Only the combined interrupt signals.
+      value: 2

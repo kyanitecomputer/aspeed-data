@@ -354,4 +354,9 @@ peripherals:
     address: 0x1E79B100
     description: "FSI master 2"
 
+  - name:    I3CDMA
+    block:   i3cdma_ast2600_v1::I3CDMA
+    address: 0x1E651000
+    description: "DMA controller of the I3C"
+
 interrupts: []
