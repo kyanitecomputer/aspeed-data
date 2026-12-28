@@ -719,6 +719,11 @@ peripherals:
     address: 0x14C33B00
     description: "UART 12"
 
+  - name:    UDMA
+    block:   uartdma_ast2700_v1::UDMA
+    address: 0x14C12000
+    description: "DMA for the UARTs and virtual UARTs"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
