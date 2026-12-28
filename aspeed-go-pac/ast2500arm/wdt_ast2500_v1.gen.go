@@ -4,51 +4,51 @@ package ast2500arm
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// WDT: AST2500 Watchdog Timer register block (one of WDT1/WDT2/WDT3). WDT1 base: 0x1E78_5000, stride: 0x20 (3 instances).
+// WDT: Watchdog timer: resets the SoC, the whole chip or only the CPU, pulses an output pin, raises an interrupt, or switches to the second boot flash.
 type WDT struct {
 	Base uintptr
 }
 
-// ReadStatus reads STATUS: Counter Status Register (WDT00/WDT20/WDT40). Read-only. Current down-counter value.  Loaded from RELOAD on reset or when 0x4755 is written to RESTART; holds its value while disabled. Init = 0x014F_B180 (22 s) for WDT1/WDT2, 0x000F_4240 (1 s) for WDT3.
+// ReadStatus reads STATUS: Current counter value, 22 s after reset. Holds while the timer is disabled. Reset 0x014FB180.
 func (p WDT) ReadStatus() WDTCounter { return WDTCounter(reg.Read32(p.Base)) }
 
-// ReadReload reads RELOAD: Counter Reload Value Register (WDT04/WDT24/WDT44). Value loaded into STATUS on reset or restart. Init = 0x014F_B180 for WDT1/WDT2, 0x000F_4240 for WDT3.
+// ReadReload reads RELOAD: Value that is copied into STATUS after a reset or a restart. Reset 0x014FB180.
 func (p WDT) ReadReload() WDTCounter { return WDTCounter(reg.Read32(p.Base + 0x4)) }
 
 // WriteReload writes RELOAD.
 func (p WDT) WriteReload(v WDTCounter) { reg.Write32(p.Base+0x4, uint32(v)) }
 
-// WriteRestart writes RESTART: Counter Restart Register (WDT08/WDT28/WDT48). Write-only. Write 0x4755 to reload STATUS from RELOAD and restart counting (if CTRL.WDT_EN = 1).
+// WriteRestart writes RESTART: Restart: copy RELOAD into the counter. Reset 0.
 func (p WDT) WriteRestart(v WDTRestart) { reg.Write32(p.Base+0x8, uint32(v)) }
 
-// ReadCtrl reads CTRL: Control Register (WDT0C/WDT2C/WDT4C). Init = 0x10 (WDT1), 0x52 (WDT2, bit 0 from strap SCU70[17]), 0x153 (WDT3).
+// ReadCtrl reads CTRL: Timer control. Reset 0x10.
 func (p WDT) ReadCtrl() WDTCtrl { return WDTCtrl(reg.Read32(p.Base + 0xc)) }
 
 // WriteCtrl writes CTRL.
 func (p WDT) WriteCtrl(v WDTCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
 
-// ReadTimeoutStatus reads TIMEOUT_STATUS: Timeout Status Register (WDT10/WDT30/WDT50). Read-only.
+// ReadTimeoutStatus reads TIMEOUT_STATUS: What the timer has done. Reset 0.
 func (p WDT) ReadTimeoutStatus() WDTTimeoutStatus { return WDTTimeoutStatus(reg.Read32(p.Base + 0x10)) }
 
-// WriteClearTimeoutStatus writes CLEAR_TIMEOUT_STATUS: Clear Timeout Status Register (WDT14/WDT34/WDT54). Write-only.
+// WriteClearTimeoutStatus writes CLEAR_TIMEOUT_STATUS: Clears bits of TIMEOUT_STATUS. Reset 0.
 func (p WDT) WriteClearTimeoutStatus(v WDTClearTimeoutStatus) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadResetWidth reads RESET_WIDTH: Reset Width Register (WDT18/WDT38). Init = 0xFF. Not present on WDT3.
+// ReadResetWidth reads RESET_WIDTH: Output pulse of the reset pin. Not on WDT3. The two polarity bits (31 and 30) change only when bits 31:24 of the same write hold a key: 0xA5 sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it. Any other key leaves them as they are. Reset 0xFF.
 func (p WDT) ReadResetWidth() WDTResetWidth { return WDTResetWidth(reg.Read32(p.Base + 0x18)) }
 
 // WriteResetWidth writes RESET_WIDTH.
 func (p WDT) WriteResetWidth(v WDTResetWidth) { reg.Write32(p.Base+0x18, uint32(v)) }
 
-// ReadResetMask reads RESET_MASK: Reset Mask Register (WDT1C/WDT3C/WDT5C). Init = 0x023F_FFF3. Selects the IPs reset by this watchdog's SOC reset event (CTRL.RST_MODE = 00).
+// ReadResetMask reads RESET_MASK: Parts of the chip that a watchdog SoC reset (RST_MODE 0) resets. Reset 0x023FFFF3.
 func (p WDT) ReadResetMask() WDTResetMask { return WDTResetMask(reg.Read32(p.Base + 0x1c)) }
 
 // WriteResetMask writes RESET_MASK.
 func (p WDT) WriteResetMask(v WDTResetMask) { reg.Write32(p.Base+0x1c, uint32(v)) }
 
-// WDTClearTimeoutStatus: Clear Timeout Status Register (WDT14).
+// WDTClearTimeoutStatus: Clears bits of TIMEOUT_STATUS.
 type WDTClearTimeoutStatus uint32
 
-// Clear returns CLEAR: WDT14[0]: Write 1 to clear the timeout, boot code source and interrupt status.
+// Clear returns bit [0] (write-only): Write 1 to clear TIMEOUT, BOOT_2ND and INTR.
 func (v WDTClearTimeoutStatus) Clear() bool { return v&1 != 0 }
 
 // WithClear returns v with another Clear.
@@ -59,7 +59,7 @@ func (v WDTClearTimeoutStatus) WithClear(on bool) WDTClearTimeoutStatus {
 	return v &^ 1
 }
 
-// ClearEventCount returns CLEAR_EVENT_COUNT: WDT14[7:1]: Write 0x3B to clear the timeout event counter.
+// ClearEventCount returns bits [7:1] (write-only): Write 0x3B to reset EVENT_COUNT.
 func (v WDTClearTimeoutStatus) ClearEventCount() uint8 { return uint8(v >> 1 & 0x7f) }
 
 // WithClearEventCount returns v with another ClearEventCount.
@@ -67,19 +67,19 @@ func (v WDTClearTimeoutStatus) WithClearEventCount(x uint8) WDTClearTimeoutStatu
 	return v&^(0x7f<<1) | WDTClearTimeoutStatus(x)&0x7f<<1
 }
 
-// WDTCounter: 32-bit counter / reload value (WDT00 and WDT04 share this layout).
+// WDTCounter: 32-bit counter value or reload value.
 type WDTCounter uint32
 
-// Value returns VALUE: Counter value (1 us units with the 1 MHz clock source).
+// Value returns bits [31:0]: Value in microseconds with the 1 MHz clock.
 func (v WDTCounter) Value() uint32 { return uint32(v) }
 
 // WithValue returns v with another Value.
 func (v WDTCounter) WithValue(x uint32) WDTCounter { return WDTCounter(x) }
 
-// WDTCtrl: WDT Control Register (WDT0C). Bits [11:9] reserved; bit 8 reserved on WDT1/WDT2.
+// WDTCtrl: Timer control.
 type WDTCtrl uint32
 
-// WDTEn returns WDT_EN: WDT0C[0]: WDT enable signal. 0 = disable; 1 = enable. WDT2: loaded from strap SCU70[17]; firmware must clear it after a successful boot.  WDT3: enabled at power on for SPI address mode detection; firmware should clear it early.
+// WDTEn returns bit [0]: 1 = count down.
 func (v WDTCtrl) WDTEn() bool { return v&1 != 0 }
 
 // WithWDTEn returns v with another WDTEn.
@@ -90,7 +90,7 @@ func (v WDTCtrl) WithWDTEn(on bool) WDTCtrl {
 	return v &^ 1
 }
 
-// RstSys returns RST_SYS: WDT0C[1]: Reset system after timeout. In this mode the WDT is cleared and disabled after the timeout.
+// RstSys returns bit [1]: 1 = reset when the time is over. The timer clears and disables itself then.
 func (v WDTCtrl) RstSys() bool { return v&(1<<1) != 0 }
 
 // WithRstSys returns v with another RstSys.
@@ -101,7 +101,7 @@ func (v WDTCtrl) WithRstSys(on bool) WDTCtrl {
 	return v &^ (1 << 1)
 }
 
-// WDTIntr returns WDT_INTR: WDT0C[2]: Generate interrupt when the counter equals the pre-timeout setting.
+// WDTIntr returns bit [2]: 1 = raise an interrupt when the counter reaches the PRE_TIMEOUT level.
 func (v WDTCtrl) WDTIntr() bool { return v&(1<<2) != 0 }
 
 // WithWDTIntr returns v with another WDTIntr.
@@ -112,7 +112,7 @@ func (v WDTCtrl) WithWDTIntr(on bool) WDTCtrl {
 	return v &^ (1 << 2)
 }
 
-// WDTExt returns WDT_EXT: WDT0C[3]: External signal enable after timeout (WDTRST1 pin T22 / WDTRST2 pin R20); pulse width set by RESET_WIDTH. Reserved on WDT3.
+// WDTExt returns bit [3]: 1 = drive the reset output pin with a pulse (width in RESET_WIDTH) when the time is over. Not on WDT3.
 func (v WDTCtrl) WDTExt() bool { return v&(1<<3) != 0 }
 
 // WithWDTExt returns v with another WDTExt.
@@ -123,7 +123,7 @@ func (v WDTCtrl) WithWDTExt(on bool) WDTCtrl {
 	return v &^ (1 << 3)
 }
 
-// Clk1mhz returns CLK_1MHZ: WDT0C[4]: Clock select for WDT counter. 0 = PCLK; 1 = 1 MHz. Writable.  The 1 MHz clock requires PCLK > 10 MHz.
+// Clk1mhz returns bit [4]: Counter clock: 0 = PCLK, 1 = 1 MHz. The 1 MHz choice needs PCLK above 10 MHz.
 func (v WDTCtrl) Clk1mhz() bool { return v&(1<<4) != 0 }
 
 // WithClk1mhz returns v with another Clk1mhz.
@@ -134,13 +134,13 @@ func (v WDTCtrl) WithClk1mhz(on bool) WDTCtrl {
 	return v &^ (1 << 4)
 }
 
-// RstMode returns RST_MODE: WDT0C[6:5]: Reset system mode. 00 = SOC system (gated by RESET_MASK); 01 = full chip; 1x = ARM CPU only (reboot firmware, no other IP reset).
+// RstMode returns bits [6:5]: Reset kind: 0 = SoC parts that RESET_MASK selects, 1 = full chip, 2 or 3 = only the CPU, which restarts its firmware.
 func (v WDTCtrl) RstMode() uint8 { return uint8(v >> 5 & 0x3) }
 
 // WithRstMode returns v with another RstMode.
 func (v WDTCtrl) WithRstMode(x uint8) WDTCtrl { return v&^(0x3<<5) | WDTCtrl(x)&0x3<<5 }
 
-// Boot2nd returns BOOT_2ND: WDT0C[7]: Enable second boot code. 0 = use default boot code on WDT reset; 1 = use second boot code (CE0/CE1 swapped) on WDT reset.
+// Boot2nd returns bit [7]: 0 = boot from the normal flash after a reset by this timer, 1 = boot from the second one.
 func (v WDTCtrl) Boot2nd() bool { return v&(1<<7) != 0 }
 
 // WithBoot2nd returns v with another Boot2nd.
@@ -151,7 +151,7 @@ func (v WDTCtrl) WithBoot2nd(on bool) WDTCtrl {
 	return v &^ (1 << 7)
 }
 
-// SPIAddrToggle returns SPI_ADDR_TOGGLE: WDT4C[8] (WDT3 only): Toggle SPI address mode (3/4 bytes) on every WDT reset.
+// SPIAddrToggle returns bit [8]: WDT3 only. 1 = switch the SPI flash address mode between 3 and 4 bytes on each watchdog reset.
 func (v WDTCtrl) SPIAddrToggle() bool { return v&(1<<8) != 0 }
 
 // WithSPIAddrToggle returns v with another SPIAddrToggle.
@@ -162,16 +162,16 @@ func (v WDTCtrl) WithSPIAddrToggle(on bool) WDTCtrl {
 	return v &^ (1 << 8)
 }
 
-// PreTimeout returns PRE_TIMEOUT: WDT0C[31:12]: Pre-timeout value for interrupt generation. Interrupt when STATUS[31:20] == 0 and STATUS[19:0] == PRE_TIMEOUT.
+// PreTimeout returns bits [31:12]: Interrupt level: the interrupt fires when the upper 12 bits of the counter are 0 and its lower 20 bits equal this value.
 func (v WDTCtrl) PreTimeout() uint32 { return uint32(v >> 12 & 0xfffff) }
 
 // WithPreTimeout returns v with another PreTimeout.
 func (v WDTCtrl) WithPreTimeout(x uint32) WDTCtrl { return v&^(0xfffff<<12) | WDTCtrl(x)&0xfffff<<12 }
 
-// WDTResetMask: Reset Mask Register (WDT1C). 1 = reset the IP on the watchdog SOC reset event.  Bits [31:26] reserved.
+// WDTResetMask: Parts of the chip that a watchdog SoC reset (RST_MODE 0) resets.
 type WDTResetMask uint32
 
-// Arm returns ARM: WDT1C[0]: Enable reset ARM.
+// Arm returns bit [0]: 1 = reset the ARM CPU.
 func (v WDTResetMask) Arm() bool { return v&1 != 0 }
 
 // WithArm returns v with another Arm.
@@ -182,7 +182,7 @@ func (v WDTResetMask) WithArm(on bool) WDTResetMask {
 	return v &^ 1
 }
 
-// Coproc returns COPROC: WDT1C[1]: Enable reset coprocessor.
+// Coproc returns bit [1]: 1 = reset the coprocessor.
 func (v WDTResetMask) Coproc() bool { return v&(1<<1) != 0 }
 
 // WithCoproc returns v with another Coproc.
@@ -193,7 +193,7 @@ func (v WDTResetMask) WithCoproc(on bool) WDTResetMask {
 	return v &^ (1 << 1)
 }
 
-// Sdram returns SDRAM: WDT1C[2]: Enable reset SDRAM controller.
+// Sdram returns bit [2]: 1 = reset the SDRAM controller.
 func (v WDTResetMask) Sdram() bool { return v&(1<<2) != 0 }
 
 // WithSdram returns v with another Sdram.
@@ -204,7 +204,7 @@ func (v WDTResetMask) WithSdram(on bool) WDTResetMask {
 	return v &^ (1 << 2)
 }
 
-// AHB returns AHB: WDT1C[3]: Enable reset AHB bridges.
+// AHB returns bit [3]: 1 = reset the AHB bridges.
 func (v WDTResetMask) AHB() bool { return v&(1<<3) != 0 }
 
 // WithAHB returns v with another AHB.
@@ -215,7 +215,7 @@ func (v WDTResetMask) WithAHB(on bool) WDTResetMask {
 	return v &^ (1 << 3)
 }
 
-// I2C returns I2C: WDT1C[4]: Enable reset I2C controller.
+// I2C returns bit [4]: 1 = reset the I2C controllers.
 func (v WDTResetMask) I2C() bool { return v&(1<<4) != 0 }
 
 // WithI2C returns v with another I2C.
@@ -226,7 +226,7 @@ func (v WDTResetMask) WithI2C(on bool) WDTResetMask {
 	return v &^ (1 << 4)
 }
 
-// MAC1 returns MAC1: WDT1C[5]: Enable reset MAC#1 controller.
+// MAC1 returns bit [5]: 1 = reset the first Ethernet MAC.
 func (v WDTResetMask) MAC1() bool { return v&(1<<5) != 0 }
 
 // WithMAC1 returns v with another MAC1.
@@ -237,7 +237,7 @@ func (v WDTResetMask) WithMAC1(on bool) WDTResetMask {
 	return v &^ (1 << 5)
 }
 
-// MAC2 returns MAC2: WDT1C[6]: Enable reset MAC#2 controller.
+// MAC2 returns bit [6]: 1 = reset the second Ethernet MAC.
 func (v WDTResetMask) MAC2() bool { return v&(1<<6) != 0 }
 
 // WithMAC2 returns v with another MAC2.
@@ -248,7 +248,7 @@ func (v WDTResetMask) WithMAC2(on bool) WDTResetMask {
 	return v &^ (1 << 6)
 }
 
-// Gcrt returns GCRT: WDT1C[7]: Enable reset Graphics CRT controller.
+// Gcrt returns bit [7]: 1 = reset the CRT graphics controller.
 func (v WDTResetMask) Gcrt() bool { return v&(1<<7) != 0 }
 
 // WithGcrt returns v with another Gcrt.
@@ -259,7 +259,7 @@ func (v WDTResetMask) WithGcrt(on bool) WDTResetMask {
 	return v &^ (1 << 7)
 }
 
-// USB20Hub returns USB20_HUB: WDT1C[8]: Enable reset USB2.0 Host/Hub controller.
+// USB20Hub returns bit [8]: 1 = reset the USB 2.0 host and hub.
 func (v WDTResetMask) USB20Hub() bool { return v&(1<<8) != 0 }
 
 // WithUSB20Hub returns v with another USB20Hub.
@@ -270,7 +270,7 @@ func (v WDTResetMask) WithUSB20Hub(on bool) WDTResetMask {
 	return v &^ (1 << 8)
 }
 
-// USB11Host returns USB11_HOST: WDT1C[9]: Enable reset USB1.1 Host controller.
+// USB11Host returns bit [9]: 1 = reset the USB 1.1 host.
 func (v WDTResetMask) USB11Host() bool { return v&(1<<9) != 0 }
 
 // WithUSB11Host returns v with another USB11Host.
@@ -281,7 +281,7 @@ func (v WDTResetMask) WithUSB11Host(on bool) WDTResetMask {
 	return v &^ (1 << 9)
 }
 
-// USBPort2 returns USB_PORT2: WDT1C[10]: Enable reset USB1.1 HID/USB2.0 Host EHCI2 controller.
+// USBPort2 returns bit [10]: 1 = reset the USB 1.1 HID device and the second USB 2.0 host.
 func (v WDTResetMask) USBPort2() bool { return v&(1<<10) != 0 }
 
 // WithUSBPort2 returns v with another USBPort2.
@@ -292,7 +292,7 @@ func (v WDTResetMask) WithUSBPort2(on bool) WDTResetMask {
 	return v &^ (1 << 10)
 }
 
-// Video returns VIDEO: WDT1C[11]: Enable reset Video engine.
+// Video returns bit [11]: 1 = reset the video engine.
 func (v WDTResetMask) Video() bool { return v&(1<<11) != 0 }
 
 // WithVideo returns v with another Video.
@@ -303,7 +303,7 @@ func (v WDTResetMask) WithVideo(on bool) WDTResetMask {
 	return v &^ (1 << 11)
 }
 
-// Hac returns HAC: WDT1C[12]: Enable reset HAC engine.
+// Hac returns bit [12]: 1 = reset the hash and crypto engine.
 func (v WDTResetMask) Hac() bool { return v&(1<<12) != 0 }
 
 // WithHac returns v with another Hac.
@@ -314,7 +314,7 @@ func (v WDTResetMask) WithHac(on bool) WDTResetMask {
 	return v &^ (1 << 12)
 }
 
-// LPC returns LPC: WDT1C[13]: Enable reset LPC controller.
+// LPC returns bit [13]: 1 = reset the LPC controller.
 func (v WDTResetMask) LPC() bool { return v&(1<<13) != 0 }
 
 // WithLPC returns v with another LPC.
@@ -325,7 +325,7 @@ func (v WDTResetMask) WithLPC(on bool) WDTResetMask {
 	return v &^ (1 << 13)
 }
 
-// Sdio returns SDIO: WDT1C[14]: Enable reset SD/SDIO controller.
+// Sdio returns bit [14]: 1 = reset the SD/SDIO controller.
 func (v WDTResetMask) Sdio() bool { return v&(1<<14) != 0 }
 
 // WithSdio returns v with another Sdio.
@@ -336,7 +336,7 @@ func (v WDTResetMask) WithSdio(on bool) WDTResetMask {
 	return v &^ (1 << 14)
 }
 
-// Mic returns MIC: WDT1C[15]: Enable reset MIC controller.
+// Mic returns bit [15]: 1 = reset the MIC controller.
 func (v WDTResetMask) Mic() bool { return v&(1<<15) != 0 }
 
 // WithMic returns v with another Mic.
@@ -347,7 +347,7 @@ func (v WDTResetMask) WithMic(on bool) WDTResetMask {
 	return v &^ (1 << 15)
 }
 
-// Crt2d returns CRT_2D: WDT1C[16]: Enable reset CRT mode 2D engine.
+// Crt2d returns bit [16]: 1 = reset the 2D engine of the CRT mode.
 func (v WDTResetMask) Crt2d() bool { return v&(1<<16) != 0 }
 
 // WithCrt2d returns v with another Crt2d.
@@ -358,7 +358,7 @@ func (v WDTResetMask) WithCrt2d(on bool) WDTResetMask {
 	return v &^ (1 << 16)
 }
 
-// PWM returns PWM: WDT1C[17]: Enable reset PWM controller.
+// PWM returns bit [17]: 1 = reset the PWM controller.
 func (v WDTResetMask) PWM() bool { return v&(1<<17) != 0 }
 
 // WithPWM returns v with another PWM.
@@ -369,7 +369,7 @@ func (v WDTResetMask) WithPWM(on bool) WDTResetMask {
 	return v &^ (1 << 17)
 }
 
-// PECI returns PECI: WDT1C[18]: Enable reset PECI controller.
+// PECI returns bit [18]: 1 = reset the PECI controller.
 func (v WDTResetMask) PECI() bool { return v&(1<<18) != 0 }
 
 // WithPECI returns v with another PECI.
@@ -380,7 +380,7 @@ func (v WDTResetMask) WithPECI(on bool) WDTResetMask {
 	return v &^ (1 << 18)
 }
 
-// JTAGMaster returns JTAG_MASTER: WDT1C[19]: Enable reset JTAG master controller.
+// JTAGMaster returns bit [19]: 1 = reset the JTAG master.
 func (v WDTResetMask) JTAGMaster() bool { return v&(1<<19) != 0 }
 
 // WithJTAGMaster returns v with another JTAGMaster.
@@ -391,7 +391,7 @@ func (v WDTResetMask) WithJTAGMaster(on bool) WDTResetMask {
 	return v &^ (1 << 19)
 }
 
-// ADC returns ADC: WDT1C[20]: Enable reset ADC controller.
+// ADC returns bit [20]: 1 = reset the ADC.
 func (v WDTResetMask) ADC() bool { return v&(1<<20) != 0 }
 
 // WithADC returns v with another ADC.
@@ -402,7 +402,7 @@ func (v WDTResetMask) WithADC(on bool) WDTResetMask {
 	return v &^ (1 << 20)
 }
 
-// GPIO returns GPIO: WDT1C[21]: Enable reset GPIO controller.
+// GPIO returns bit [21]: 1 = reset the GPIO controller.
 func (v WDTResetMask) GPIO() bool { return v&(1<<21) != 0 }
 
 // WithGPIO returns v with another GPIO.
@@ -413,7 +413,7 @@ func (v WDTResetMask) WithGPIO(on bool) WDTResetMask {
 	return v &^ (1 << 21)
 }
 
-// MCTP returns MCTP: WDT1C[22]: Enable reset MCTP controller.
+// MCTP returns bit [22]: 1 = reset the MCTP controller.
 func (v WDTResetMask) MCTP() bool { return v&(1<<22) != 0 }
 
 // WithMCTP returns v with another MCTP.
@@ -424,7 +424,7 @@ func (v WDTResetMask) WithMCTP(on bool) WDTResetMask {
 	return v &^ (1 << 22)
 }
 
-// XDMA returns XDMA: WDT1C[23]: Enable reset X-DMA controller.
+// XDMA returns bit [23]: 1 = reset the X-DMA controller.
 func (v WDTResetMask) XDMA() bool { return v&(1<<23) != 0 }
 
 // WithXDMA returns v with another XDMA.
@@ -435,7 +435,7 @@ func (v WDTResetMask) WithXDMA(on bool) WDTResetMask {
 	return v &^ (1 << 23)
 }
 
-// SPI returns SPI: WDT1C[24]: Enable reset SPI controller.
+// SPI returns bit [24]: 1 = reset the SPI controller.
 func (v WDTResetMask) SPI() bool { return v&(1<<24) != 0 }
 
 // WithSPI returns v with another SPI.
@@ -446,7 +446,7 @@ func (v WDTResetMask) WithSPI(on bool) WDTResetMask {
 	return v &^ (1 << 24)
 }
 
-// Misc returns MISC: WDT1C[25]: Enable reset Misc. SOC controller (WDT, RTC, Timer, UART, SRAM).
+// Misc returns bit [25]: 1 = reset the miscellaneous block: watchdogs, RTC, timers, UARTs and SRAM.
 func (v WDTResetMask) Misc() bool { return v&(1<<25) != 0 }
 
 // WithMisc returns v with another Misc.
@@ -457,10 +457,10 @@ func (v WDTResetMask) WithMisc(on bool) WDTResetMask {
 	return v &^ (1 << 25)
 }
 
-// WDTResetWidth: Reset Width Register (WDT18). Bits 31 and 30 only change when bits [31:24] are written with a key: 0xA5 sets bit 31, 0x5A clears it; 0xA8 sets bit 30, 0x8A clears it.
+// WDTResetWidth: Output pulse of the reset pin. Not on WDT3. The two polarity bits (31 and 30) change only when bits 31:24 of the same write hold a key: 0xA5 sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it. Any other key leaves them as they are.
 type WDTResetWidth uint32
 
-// Width returns WIDTH: WDT18[19:0]: Assertion duration of wdt_ext and wdt_rstarm. Default 0xFF (256 us).  Decremented while the pulse is generated.
+// Width returns bits [19:0]: Pulse length in microseconds, 256 after reset. The hardware counts it down while the pulse runs and restores it afterwards.
 func (v WDTResetWidth) Width() uint32 { return uint32(v & 0xfffff) }
 
 // WithWidth returns v with another Width.
@@ -468,15 +468,15 @@ func (v WDTResetWidth) WithWidth(x uint32) WDTResetWidth {
 	return v&^0xfffff | WDTResetWidth(x)&0xfffff
 }
 
-// Key returns KEY: WDT18[31:24] (write): polarity/drive key (0xA5, 0x5A, 0xA8, 0x8A).
-func (v WDTResetWidth) Key() uint8 { return uint8(v >> 24 & 0xff) }
+// Key returns bits [29:24] (write-only): Upper part of the key byte, see above. Bits 31 and 30 of the key byte are the two bits above.
+func (v WDTResetWidth) Key() uint8 { return uint8(v >> 24 & 0x3f) }
 
 // WithKey returns v with another Key.
 func (v WDTResetWidth) WithKey(x uint8) WDTResetWidth {
-	return v&^(0xff<<24) | WDTResetWidth(x)&0xff<<24
+	return v&^(0x3f<<24) | WDTResetWidth(x)&0x3f<<24
 }
 
-// PushPull returns PUSH_PULL: WDT18[30] (read): Reset pulse output driving type. 0 = open-drain; 1 = push-pull.
+// PushPull returns bit [30]: Output driver: 0 = open drain, 1 = push-pull.
 func (v WDTResetWidth) PushPull() bool { return v&(1<<30) != 0 }
 
 // WithPushPull returns v with another PushPull.
@@ -487,7 +487,7 @@ func (v WDTResetWidth) WithPushPull(on bool) WDTResetWidth {
 	return v &^ (1 << 30)
 }
 
-// ActiveHigh returns ACTIVE_HIGH: WDT18[31] (read): Reset pulse polarity. 0 = active low; 1 = active high.
+// ActiveHigh returns bit [31]: Pulse level: 0 = low, 1 = high. Open drain output.
 func (v WDTResetWidth) ActiveHigh() bool { return v&(1<<31) != 0 }
 
 // WithActiveHigh returns v with another ActiveHigh.
@@ -498,19 +498,19 @@ func (v WDTResetWidth) WithActiveHigh(on bool) WDTResetWidth {
 	return v &^ (1 << 31)
 }
 
-// WDTRestart: Counter Restart Register (WDT08).
+// WDTRestart: Restart: copy RELOAD into the counter.
 type WDTRestart uint32
 
-// Key returns KEY: Write 0x4755 to reload and restart the counter.
+// Key returns bits [15:0] (write-only): Write 0x4755 to reload the counter and start counting again, if the timer is enabled.
 func (v WDTRestart) Key() uint16 { return uint16(v & 0xffff) }
 
 // WithKey returns v with another Key.
 func (v WDTRestart) WithKey(x uint16) WDTRestart { return v&^0xffff | WDTRestart(x)&0xffff }
 
-// WDTTimeoutStatus: Timeout Status Register (WDT10).
+// WDTTimeoutStatus: What the timer has done.
 type WDTTimeoutStatus uint32
 
-// Timeout returns TIMEOUT: WDT10[0]: Indicate timeout. 1 = a timeout has occurred.
+// Timeout returns bit [0] (read-only): 1 = the time was over at least once.
 func (v WDTTimeoutStatus) Timeout() bool { return v&1 != 0 }
 
 // WithTimeout returns v with another Timeout.
@@ -521,7 +521,7 @@ func (v WDTTimeoutStatus) WithTimeout(on bool) WDTTimeoutStatus {
 	return v &^ 1
 }
 
-// Boot2nd returns BOOT_2ND: WDT10[1]: Indicate boot code source. 0 = default; 1 = second boot code.  Firmware must clear it (CLEAR_TIMEOUT_STATUS.CLEAR) after jumping to the physical flash address; on WDT2 this restores the CE0/CE1 address mapping.
+// Boot2nd returns bit [1] (read-only): 0 = the first boot flash is in use, 1 = the second one. Clear it (CLEAR_TIMEOUT_STATUS.CLEAR) after jumping to the flash address.
 func (v WDTTimeoutStatus) Boot2nd() bool { return v&(1<<1) != 0 }
 
 // WithBoot2nd returns v with another Boot2nd.
@@ -532,7 +532,7 @@ func (v WDTTimeoutStatus) WithBoot2nd(on bool) WDTTimeoutStatus {
 	return v &^ (1 << 1)
 }
 
-// Intr returns INTR: WDT10[2]: Indicate interrupt (counter matched the pre-timeout).
+// Intr returns bit [2] (read-only): The counter reached the pre-timeout level.
 func (v WDTTimeoutStatus) Intr() bool { return v&(1<<2) != 0 }
 
 // WithIntr returns v with another Intr.
@@ -543,7 +543,7 @@ func (v WDTTimeoutStatus) WithIntr(on bool) WDTTimeoutStatus {
 	return v &^ (1 << 2)
 }
 
-// EventCount returns EVENT_COUNT: WDT10[15:8]: Watchdog timeout event counter.
+// EventCount returns bits [15:8] (read-only): Number of time-outs that have happened.
 func (v WDTTimeoutStatus) EventCount() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithEventCount returns v with another EventCount.

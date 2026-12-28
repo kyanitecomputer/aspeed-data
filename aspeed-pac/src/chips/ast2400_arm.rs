@@ -68038,7 +68038,7 @@ pub mod vuart_ast2500_v1 {
     }
 }
 pub mod wdt_ast2400_v1 {
-    ///AST2400 Watchdog Timer register block (one of WDT1/WDT2). WDT1 base: 0x1E78_5000, stride: 0x20 (2 instances).
+    ///Watchdog timer: resets the SoC, the whole chip or only the CPU, pulses an output pin, raises an interrupt, or switches to the second boot flash.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT {
         ptr: *mut u8,
@@ -68054,33 +68054,33 @@ pub mod wdt_ast2400_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///Counter Status Register (WDT00/WDT20). Read-only. Current down-counter value. Loaded from RELOAD on reset or when 0x4755 is written to RESTART; holds its value while disabled. Init = 0x03EF_1480 (WDT1), 0x0393_8700 (WDT2).
+        ///Current counter value. Holds while the timer is disabled. Reset 0x03EF1480.
         #[inline(always)]
         pub const fn STATUS(self) -> crate::common::Reg<WDT_COUNTER, crate::common::R> {
             unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
         }
-        ///Counter Reload Value Register (WDT04/WDT24). Value loaded into STATUS on reset or restart.
+        ///Value that is copied into STATUS after a reset or a restart. Reset 0x03EF1480.
         #[inline(always)]
         pub const fn RELOAD(self) -> crate::common::Reg<WDT_COUNTER, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
             }
         }
-        ///Counter Restart Register (WDT08/WDT28). Write-only. Write 0x4755 to reload STATUS from RELOAD and restart counting (if CTRL.WDT_EN = 1).
+        ///Restart: copy RELOAD into the counter. Reset 0.
         #[inline(always)]
         pub const fn RESTART(self) -> crate::common::Reg<WDT_RESTART, crate::common::W> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
             }
         }
-        ///Control Register (WDT0C/WDT2C). WDT2 bit 0 comes from strap SCU70\[17\].
+        ///Timer control. Reset 0.
         #[inline(always)]
         pub const fn CTRL(self) -> crate::common::Reg<WDT_CTRL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
             }
         }
-        ///Timeout Status Register (WDT10/WDT30). Read-only.
+        ///What the timer has done. Reset 0.
         #[inline(always)]
         pub const fn TIMEOUT_STATUS(
             self,
@@ -68089,7 +68089,7 @@ pub mod wdt_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
             }
         }
-        ///Clear Timeout Status Register (WDT14/WDT34). Write-only.
+        ///Clears bits of TIMEOUT_STATUS. Reset 0.
         #[inline(always)]
         pub const fn CLEAR_TIMEOUT_STATUS(
             self,
@@ -68098,7 +68098,7 @@ pub mod wdt_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }
         }
-        ///Reset Width Register (WDT18/WDT38). Init = 0xFF.
+        ///Length of the pulses of the interrupt, output pin and CPU reset signals. Reset 0xFF.
         #[inline(always)]
         pub const fn RESET_WIDTH(
             self,
@@ -68108,31 +68108,31 @@ pub mod wdt_ast2400_v1 {
             }
         }
     }
-    ///Clear Timeout Status Register (WDT14).
+    ///Clears bits of TIMEOUT_STATUS.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_CLEAR_TIMEOUT_STATUS(pub u32);
     impl WDT_CLEAR_TIMEOUT_STATUS {
-        ///WDT14\[0\]: Write 1 to clear the timeout and boot code source status.
+        ///Bit \[0\] (write-only): Write 1 to clear TIMEOUT and BOOT_2ND.
         #[must_use]
         #[inline(always)]
         pub const fn CLEAR(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///WDT14\[0\]: Write 1 to clear the timeout and boot code source status.
+        ///Bit \[0\] (write-only): Write 1 to clear TIMEOUT and BOOT_2ND.
         #[inline(always)]
         pub const fn set_CLEAR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///WDT14\[7:1\]: Write 0x3B to clear the timeout event counter.
+        ///Bits \[7:1\] (write-only): Write 0x3B to reset EVENT_COUNT.
         #[must_use]
         #[inline(always)]
         pub const fn CLEAR_EVENT_COUNT(&self) -> u8 {
             let val = (self.0 >> 1usize) & 0x7f;
             val as u8
         }
-        ///WDT14\[7:1\]: Write 0x3B to clear the timeout event counter.
+        ///Bits \[7:1\] (write-only): Write 0x3B to reset EVENT_COUNT.
         #[inline(always)]
         pub const fn set_CLEAR_EVENT_COUNT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x7f << 1usize)) | (((val as u32) & 0x7f) << 1usize);
@@ -68162,19 +68162,19 @@ pub mod wdt_ast2400_v1 {
             )
         }
     }
-    ///32-bit counter / reload value (WDT00 and WDT04 share this layout).
+    ///32-bit counter value or reload value.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_COUNTER(pub u32);
     impl WDT_COUNTER {
-        ///Counter value in ticks of the selected clock.
+        ///Bits \[31:0\]: Value in cycles of the counter clock.
         #[must_use]
         #[inline(always)]
         pub const fn VALUE(&self) -> u32 {
             let val = (self.0 >> 0usize) & 0xffff_ffff;
             val as u32
         }
-        ///Counter value in ticks of the selected clock.
+        ///Bits \[31:0\]: Value in cycles of the counter clock.
         #[inline(always)]
         pub const fn set_VALUE(&mut self, val: u32) {
             self.0 = (self.0 & !(0xffff_ffff << 0usize))
@@ -68198,91 +68198,91 @@ pub mod wdt_ast2400_v1 {
             defmt::write!(f, "WDT_COUNTER {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
-    ///WDT Control Register (WDT0C). Bits \[31:8\] reserved.
+    ///Timer control.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_CTRL(pub u32);
     impl WDT_CTRL {
-        ///WDT0C\[0\]: WDT enable signal. 0 = disable; 1 = enable. WDT2: loaded from strap SCU70\[17\]; firmware must clear it after a successful boot.
+        ///Bit \[0\]: 1 = count down.
         #[must_use]
         #[inline(always)]
         pub const fn WDT_EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///WDT0C\[0\]: WDT enable signal. 0 = disable; 1 = enable. WDT2: loaded from strap SCU70\[17\]; firmware must clear it after a successful boot.
+        ///Bit \[0\]: 1 = count down.
         #[inline(always)]
         pub const fn set_WDT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///WDT0C\[1\]: Reset system after timeout. In this mode the WDT is cleared and disabled after the timeout.
+        ///Bit \[1\]: 1 = reset when the time is over. The timer clears and disables itself then.
         #[must_use]
         #[inline(always)]
         pub const fn RST_SYS(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///WDT0C\[1\]: Reset system after timeout. In this mode the WDT is cleared and disabled after the timeout.
+        ///Bit \[1\]: 1 = reset when the time is over. The timer clears and disables itself then.
         #[inline(always)]
         pub const fn set_RST_SYS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///WDT0C\[2\]: Interrupt after timeout.
+        ///Bit \[2\]: 1 = raise an interrupt when the time is over.
         #[must_use]
         #[inline(always)]
         pub const fn WDT_INTR(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///WDT0C\[2\]: Interrupt after timeout.
+        ///Bit \[2\]: 1 = raise an interrupt when the time is over.
         #[inline(always)]
         pub const fn set_WDT_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///WDT0C\[3\]: External signal enable after timeout (an active-high pulse on the WDTRST pin, RESET_WIDTH long; of the resets only SRST# ends it early).
+        ///Bit \[3\]: 1 = drive the reset output pin with a high pulse when the time is over. Only the chip reset input ends the pulse.
         #[must_use]
         #[inline(always)]
         pub const fn WDT_EXT(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///WDT0C\[3\]: External signal enable after timeout (an active-high pulse on the WDTRST pin, RESET_WIDTH long; of the resets only SRST# ends it early).
+        ///Bit \[3\]: 1 = drive the reset output pin with a high pulse when the time is over. Only the chip reset input ends the pulse.
         #[inline(always)]
         pub const fn set_WDT_EXT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
-        ///WDT0C\[4\]: Clock select for WDT counter. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[4\]: Counter clock: 0 = PCLK, 1 = 1 MHz. The 1 MHz choice needs PCLK above 10 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn CLK_1MHZ(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///WDT0C\[4\]: Clock select for WDT counter. 0 = PCLK; 1 = 1 MHz.
+        ///Bit \[4\]: Counter clock: 0 = PCLK, 1 = 1 MHz. The 1 MHz choice needs PCLK above 10 MHz.
         #[inline(always)]
         pub const fn set_CLK_1MHZ(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///WDT0C\[6:5\]: Reset system mode. 00 = SOC system; 01 = full chip; 1x = ARM CPU only (reboot firmware, no other IP reset).
+        ///Bits \[6:5\]: Reset kind: 0 = SoC parts, 1 = full chip, 2 or 3 = only the CPU, which restarts its firmware.
         #[must_use]
         #[inline(always)]
         pub const fn RST_MODE(&self) -> u8 {
             let val = (self.0 >> 5usize) & 0x03;
             val as u8
         }
-        ///WDT0C\[6:5\]: Reset system mode. 00 = SOC system; 01 = full chip; 1x = ARM CPU only (reboot firmware, no other IP reset).
+        ///Bits \[6:5\]: Reset kind: 0 = SoC parts, 1 = full chip, 2 or 3 = only the CPU, which restarts its firmware.
         #[inline(always)]
         pub const fn set_RST_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 5usize)) | (((val as u32) & 0x03) << 5usize);
         }
-        ///WDT0C\[7\]: Enable second boot code. 0 = use default boot code on WDT reset; 1 = use second boot code (CE0/CE1 swapped) on WDT reset.
+        ///Bit \[7\]: 0 = boot from the normal flash after a reset by this timer, 1 = boot from the second one.
         #[must_use]
         #[inline(always)]
         pub const fn BOOT_2ND(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///WDT0C\[7\]: Enable second boot code. 0 = use default boot code on WDT reset; 1 = use second boot code (CE0/CE1 swapped) on WDT reset.
+        ///Bit \[7\]: 0 = boot from the normal flash after a reset by this timer, 1 = boot from the second one.
         #[inline(always)]
         pub const fn set_BOOT_2ND(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
@@ -68318,19 +68318,19 @@ pub mod wdt_ast2400_v1 {
             )
         }
     }
-    ///Reset Width Register (WDT18).
+    ///Length of the pulses of the interrupt, output pin and CPU reset signals.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_RESET_WIDTH(pub u32);
     impl WDT_RESET_WIDTH {
-        ///WDT18\[7:0\]: Assertion duration of the interrupt, external and ARM reset signals, in timer clock cycles. Default 0xFF (256 cycles).
+        ///Bits \[7:0\]: Length in cycles of the counter clock, 256 after reset.
         #[must_use]
         #[inline(always)]
         pub const fn WIDTH(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
-        ///WDT18\[7:0\]: Assertion duration of the interrupt, external and ARM reset signals, in timer clock cycles. Default 0xFF (256 cycles).
+        ///Bits \[7:0\]: Length in cycles of the counter clock, 256 after reset.
         #[inline(always)]
         pub const fn set_WIDTH(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
@@ -68353,19 +68353,19 @@ pub mod wdt_ast2400_v1 {
             defmt::write!(f, "WDT_RESET_WIDTH {{ WIDTH: {=u8:?} }}", self.WIDTH())
         }
     }
-    ///Counter Restart Register (WDT08).
+    ///Restart: copy RELOAD into the counter.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_RESTART(pub u32);
     impl WDT_RESTART {
-        ///Write 0x4755 to reload and restart the counter.
+        ///Bits \[15:0\] (write-only): Write 0x4755 to reload the counter and start counting again, if the timer is enabled.
         #[must_use]
         #[inline(always)]
         pub const fn KEY(&self) -> u16 {
             let val = (self.0 >> 0usize) & 0xffff;
             val as u16
         }
-        ///Write 0x4755 to reload and restart the counter.
+        ///Bits \[15:0\] (write-only): Write 0x4755 to reload the counter and start counting again, if the timer is enabled.
         #[inline(always)]
         pub const fn set_KEY(&mut self, val: u16) {
             self.0 = (self.0 & !(0xffff << 0usize))
@@ -68389,43 +68389,43 @@ pub mod wdt_ast2400_v1 {
             defmt::write!(f, "WDT_RESTART {{ KEY: {=u16:?} }}", self.KEY())
         }
     }
-    ///Timeout Status Register (WDT10).
+    ///What the timer has done.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_TIMEOUT_STATUS(pub u32);
     impl WDT_TIMEOUT_STATUS {
-        ///WDT10\[0\]: Indicate timeout. 1 = a timeout has occurred.
+        ///Bit \[0\] (read-only): 1 = the time was over at least once.
         #[must_use]
         #[inline(always)]
         pub const fn TIMEOUT(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///WDT10\[0\]: Indicate timeout. 1 = a timeout has occurred.
+        ///Bit \[0\] (read-only): 1 = the time was over at least once.
         #[inline(always)]
         pub const fn set_TIMEOUT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///WDT10\[1\]: Indicate boot code source. 0 = default; 1 = second boot code. Firmware must clear it (CLEAR_TIMEOUT_STATUS.CLEAR) after jumping to the physical flash address; on WDT2 this restores the CE0/CE1 address mapping.
+        ///Bit \[1\] (read-only): 0 = the first boot flash is in use, 1 = the second one. Clear it (CLEAR_TIMEOUT_STATUS.CLEAR) after jumping to the flash address.
         #[must_use]
         #[inline(always)]
         pub const fn BOOT_2ND(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///WDT10\[1\]: Indicate boot code source. 0 = default; 1 = second boot code. Firmware must clear it (CLEAR_TIMEOUT_STATUS.CLEAR) after jumping to the physical flash address; on WDT2 this restores the CE0/CE1 address mapping.
+        ///Bit \[1\] (read-only): 0 = the first boot flash is in use, 1 = the second one. Clear it (CLEAR_TIMEOUT_STATUS.CLEAR) after jumping to the flash address.
         #[inline(always)]
         pub const fn set_BOOT_2ND(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///WDT10\[15:8\]: Watchdog timeout event counter.
+        ///Bits \[15:8\] (read-only): Number of time-outs that have happened.
         #[must_use]
         #[inline(always)]
         pub const fn EVENT_COUNT(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
-        ///WDT10\[15:8\]: Watchdog timeout event counter.
+        ///Bits \[15:8\] (read-only): Number of time-outs that have happened.
         #[inline(always)]
         pub const fn set_EVENT_COUNT(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
