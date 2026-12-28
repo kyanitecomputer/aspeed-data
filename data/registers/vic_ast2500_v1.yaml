@@ -1,0 +1,786 @@
+# AST2500 interrupt controllers. Three sets with the same register layout: VIC for the ARM CPU (0x1E6C0000), SVIC for the system, through the LPC
+# serial interrupt (0x1E6C1000), and CVIC for the coprocessor (0x1E6C2000). Offsets are from the base of each set.
+# Every line has fixed trigger settings (INT_SENSITIVITY, BOTH_EDGE, INT_EVENT). A line can go to one target only.
+# VIC: IRQ0 to IRQ31 are handled by the registers at 0x00 to 0x3C (legacy view, low lines only) and by the _LO registers from 0x80. The _HI registers from 0x84 handle the lines from 32 up.
+# Use FIQ (INT_SELECT = 1) for at most one source: it has priority and low latency.
+# VIC has 64 lines, SVIC 18, CVIC 32. Heart beat: a hardware LED output blinks at a rate that tells the state of the firmware; the interrupt monitor mask chooses the lines that count.
+
+block/VIC:
+  description: >
+    Interrupt controller of the ARM CPU.
+  items:
+    - name: IRQ_STATUS
+      description: >
+        Interrupts of lines 0 to 31 that are active after masking and selected
+        as IRQ. A set bit raises an interrupt request towards the processor.
+        Reset 0.
+      byte_offset: 0x0
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: FIQ_STATUS
+      description: >
+        Interrupts of lines 0 to 31 that are active after masking and selected
+        as FIQ. A set bit raises a fast interrupt request towards the
+        processor. Reset 0.
+      byte_offset: 0x4
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: RAW_STATUS
+      description: >
+        Interrupts of lines 0 to 31 that are active before masking. Reset 0.
+      byte_offset: 0x8
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: INT_SELECT
+      description: >
+        Request type of lines 0 to 31: 1 = FIQ, 0 = IRQ. Reset 0.
+      byte_offset: 0xc
+      fieldset: VIC_VALUE32
+
+    - name: INT_ENABLE
+      description: >
+        Enable of lines 0 to 31. Read: 1 = the line may interrupt. Write 1 to
+        enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR.
+        Reset 0.
+      byte_offset: 0x10
+      fieldset: VIC_VALUE32
+
+    - name: INT_ENABLE_CLR
+      description: >
+        Disable of lines 0 to 31. Write 1 to clear the matching bit of
+        INT_ENABLE, 0 does nothing. Reset 0.
+      byte_offset: 0x14
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: SW_INT
+      description: >
+        Software interrupts of lines 0 to 31, raised before masking. Write 1
+        to raise a line, 0 does nothing. Remove it through SW_INT_CLR. Reset
+        0.
+      byte_offset: 0x18
+      fieldset: VIC_VALUE32
+
+    - name: SW_INT_CLR
+      description: >
+        Write 1 to clear the matching bit of SW_INT, 0 does nothing. Reset 0.
+      byte_offset: 0x1c
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: INT_SENSITIVITY
+      description: >
+        Type of lines 0 to 31, fixed by hardware: 1 = level sensitive, 0 =
+        edge triggered. Reset 0xFFF8FFFF.
+      byte_offset: 0x24
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: BOTH_EDGE
+      description: >
+        Edge mode of lines 0 to 31, fixed by hardware: 1 = both edges, 0 = one
+        edge. Has no effect on level sensitive lines. Reset 0x00070000.
+      byte_offset: 0x28
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: INT_EVENT
+      description: >
+        Polarity of lines 0 to 31, fixed by hardware: 1 = high level or rising
+        edge, 0 = low level or falling edge. Reset 0xFFF8FFFF.
+      byte_offset: 0x2c
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: EDGE_INT_CLR
+      description: >
+        Write 1 to clear the edge detection bit of a line, 0 does nothing.
+        Clear it before enabling an edge triggered line, or an old event
+        fires. Reset 0.
+      byte_offset: 0x38
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: MON_MASK_LO
+      description: >
+        Lines 0 to 31 that the heart beat monitor watches, bit n for line n. 1
+        = watched. Reset 0.
+      byte_offset: 0x50
+      fieldset: VIC_VALUE32
+
+    - name: MON_MASK_HI
+      description: >
+        Lines 32 to 63 that the heart beat monitor watches, bit n for line 32
+        + n. 1 = watched. Reset 0.
+      byte_offset: 0x54
+      fieldset: VIC_VALUE32
+
+    - name: HB_STATUS
+      description: >
+        Heart beat status and mode. Reset 0x03.
+      byte_offset: 0x60
+      fieldset: VIC_HB_STATUS
+
+    - name: HB_LED
+      description: >
+        Heart beat LED output. Reset 0.
+      byte_offset: 0x64
+      fieldset: VIC_HB_LED
+
+    - name: IRQ_STATUS_LO
+      description: >
+        Interrupts of lines 0 to 31 that are active after masking and selected
+        as IRQ. A set bit raises an interrupt request towards the processor.
+        Reset 0.
+      byte_offset: 0x80
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: IRQ_STATUS_HI
+      description: >
+        Interrupts of lines 32 to 63 that are active after masking and
+        selected as IRQ. A set bit raises an interrupt request towards the
+        processor. Reset 0.
+      byte_offset: 0x84
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: FIQ_STATUS_LO
+      description: >
+        Interrupts of lines 0 to 31 that are active after masking and selected
+        as FIQ. A set bit raises a fast interrupt request towards the
+        processor. Reset 0.
+      byte_offset: 0x88
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: FIQ_STATUS_HI
+      description: >
+        Interrupts of lines 32 to 63 that are active after masking and
+        selected as FIQ. A set bit raises a fast interrupt request towards the
+        processor. Reset 0.
+      byte_offset: 0x8c
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: RAW_STATUS_LO
+      description: >
+        Interrupts of lines 0 to 31 that are active before masking. Reset 0.
+      byte_offset: 0x90
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: RAW_STATUS_HI
+      description: >
+        Interrupts of lines 32 to 63 that are active before masking. Reset 0.
+      byte_offset: 0x94
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: INT_SELECT_LO
+      description: >
+        Request type of lines 0 to 31: 1 = FIQ, 0 = IRQ. Reset 0.
+      byte_offset: 0x98
+      fieldset: VIC_VALUE32
+
+    - name: INT_SELECT_HI
+      description: >
+        Request type of lines 32 to 63: 1 = FIQ, 0 = IRQ. Reset 0.
+      byte_offset: 0x9c
+      fieldset: VIC_VALUE32
+
+    - name: INT_ENABLE_LO
+      description: >
+        Enable of lines 0 to 31. Read: 1 = the line may interrupt. Write 1 to
+        enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR.
+        Reset 0.
+      byte_offset: 0xa0
+      fieldset: VIC_VALUE32
+
+    - name: INT_ENABLE_HI
+      description: >
+        Enable of lines 32 to 63. Read: 1 = the line may interrupt. Write 1 to
+        enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR.
+        Reset 0.
+      byte_offset: 0xa4
+      fieldset: VIC_VALUE32
+
+    - name: INT_ENABLE_CLR_LO
+      description: >
+        Disable of lines 0 to 31. Write 1 to clear the matching bit of
+        INT_ENABLE, 0 does nothing. Reset 0.
+      byte_offset: 0xa8
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: INT_ENABLE_CLR_HI
+      description: >
+        Disable of lines 32 to 63. Write 1 to clear the matching bit of
+        INT_ENABLE, 0 does nothing. Reset 0.
+      byte_offset: 0xac
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: SW_INT_LO
+      description: >
+        Software interrupts of lines 0 to 31, raised before masking. Write 1
+        to raise a line, 0 does nothing. Remove it through SW_INT_CLR. Reset
+        0.
+      byte_offset: 0xb0
+      fieldset: VIC_VALUE32
+
+    - name: SW_INT_HI
+      description: >
+        Software interrupts of lines 32 to 63, raised before masking. Write 1
+        to raise a line, 0 does nothing. Remove it through SW_INT_CLR. Reset
+        0.
+      byte_offset: 0xb4
+      fieldset: VIC_VALUE32
+
+    - name: SW_INT_CLR_LO
+      description: >
+        Write 1 to clear the matching bit of SW_INT, 0 does nothing. Reset 0.
+      byte_offset: 0xb8
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: SW_INT_CLR_HI
+      description: >
+        Write 1 to clear the matching bit of SW_INT, 0 does nothing. Reset 0.
+      byte_offset: 0xbc
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: INT_SENSITIVITY_LO
+      description: >
+        Type of lines 0 to 31, fixed by hardware: 1 = level sensitive, 0 =
+        edge triggered. Reset 0xFFF8FFFF.
+      byte_offset: 0xc0
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: INT_SENSITIVITY_HI
+      description: >
+        Type of lines 32 to 63, fixed by hardware: 1 = level sensitive, 0 =
+        edge triggered. Reset 0xFFFFCF07.
+      byte_offset: 0xc4
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: BOTH_EDGE_LO
+      description: >
+        Edge mode of lines 0 to 31, fixed by hardware: 1 = both edges, 0 = one
+        edge. Has no effect on level sensitive lines. Reset 0x00070000.
+      byte_offset: 0xc8
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: BOTH_EDGE_HI
+      description: >
+        Edge mode of lines 32 to 63, fixed by hardware: 1 = both edges, 0 =
+        one edge. Has no effect on level sensitive lines. Reset 0x000000F8.
+      byte_offset: 0xcc
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: INT_EVENT_LO
+      description: >
+        Polarity of lines 0 to 31, fixed by hardware: 1 = high level or rising
+        edge, 0 = low level or falling edge. Reset 0xFFF8FFFF.
+      byte_offset: 0xd0
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: INT_EVENT_HI
+      description: >
+        Polarity of lines 32 to 63: 1 = high level or rising edge, 0 = low
+        level or falling edge. Lines 48 and 49 can be written. Reset
+        0xFFFCCF07.
+      byte_offset: 0xd4
+      fieldset: VIC_INT_EVENT_HI
+
+    - name: EDGE_INT_CLR_LO
+      description: >
+        Write 1 to clear the edge detection bit of a line, 0 does nothing.
+        Clear it before enabling an edge triggered line, or an old event
+        fires. Reset 0.
+      byte_offset: 0xd8
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: EDGE_INT_CLR_HI
+      description: >
+        Write 1 to clear the edge detection bit of a line, 0 does nothing.
+        Clear it before enabling an edge triggered line, or an old event
+        fires. Reset 0.
+      byte_offset: 0xdc
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: EDGE_INT_STATUS_LO
+      description: >
+        Edge detection state of lines 0 to 31, before masking. Clear a bit
+        through EDGE_INT_CLR. Reset 0.
+      byte_offset: 0xe0
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: EDGE_INT_STATUS_HI
+      description: >
+        Edge detection state of lines 32 to 63, before masking. Clear a bit
+        through EDGE_INT_CLR. Reset 0.
+      byte_offset: 0xe4
+      access: Read
+      fieldset: VIC_VALUE32
+
+block/SVIC:
+  description: >
+    Interrupt controller towards the system, through the LPC serial interrupt
+    (18 lines).
+  items:
+    - name: IRQ_STATUS
+      description: >
+        Interrupts of lines 0 to 17 that are active after masking and selected
+        as IRQ. A set bit raises an interrupt request towards the processor.
+        Reset 0.
+      byte_offset: 0x0
+      access: Read
+      fieldset: SVIC_IRQ_STATUS
+
+    - name: RAW_STATUS
+      description: >
+        Interrupts of lines 0 to 17 that are active before masking. Reset 0.
+      byte_offset: 0x8
+      access: Read
+      fieldset: SVIC_RAW_STATUS
+
+    - name: INT_ENABLE
+      description: >
+        Enable of lines 0 to 17. Read: 1 = the line may interrupt. Write 1 to
+        enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR.
+        Reset 0.
+      byte_offset: 0x10
+      fieldset: SVIC_INT_ENABLE
+
+    - name: INT_ENABLE_CLR
+      description: >
+        Disable of lines 0 to 17. Write 1 to clear the matching bit of
+        INT_ENABLE, 0 does nothing. Reset 0.
+      byte_offset: 0x14
+      access: Write
+      fieldset: SVIC_INT_ENABLE_CLR
+
+    - name: SW_INT
+      description: >
+        Software interrupts of lines 0 to 17, raised before masking. Write 1
+        to raise a line, 0 does nothing. Remove it through SW_INT_CLR. Reset
+        0.
+      byte_offset: 0x18
+      fieldset: SVIC_SW_INT
+
+    - name: SW_INT_CLR
+      description: >
+        Write 1 to clear the matching bit of SW_INT, 0 does nothing. Reset 0.
+      byte_offset: 0x1c
+      access: Write
+      fieldset: SVIC_SW_INT_CLR
+
+    - name: INT_SENSITIVITY
+      description: >
+        Type of lines 0 to 15, fixed by hardware: 1 = level sensitive, 0 =
+        edge triggered. Reset 0x0000F0FF.
+      byte_offset: 0x24
+      access: Read
+      fieldset: SVIC_INT_SENSITIVITY
+
+    - name: BOTH_EDGE
+      description: >
+        Edge mode of lines 0 to 15, fixed by hardware: 1 = both edges, 0 = one
+        edge. Has no effect on level sensitive lines. Reset 0x00000F00.
+      byte_offset: 0x28
+      access: Read
+      fieldset: SVIC_BOTH_EDGE
+
+    - name: INT_EVENT
+      description: >
+        Polarity of lines 0 to 15, fixed by hardware: 1 = high level or rising
+        edge, 0 = low level or falling edge. Reset 0x0000F0FF.
+      byte_offset: 0x2c
+      access: Read
+      fieldset: SVIC_INT_EVENT
+
+    - name: EDGE_INT_CLR
+      description: >
+        Write 1 to clear the edge detection bit of a line, 0 does nothing.
+        Clear it before enabling an edge triggered line, or an old event
+        fires. Reset 0.
+      byte_offset: 0x38
+      access: Write
+      fieldset: SVIC_EDGE_INT_CLR
+
+    - name: EDGE_INT_STATUS
+      description: >
+        Edge detection state of lines 0 to 15, before masking. Clear a bit
+        through EDGE_INT_CLR. Reset 0.
+      byte_offset: 0x3c
+      access: Read
+      fieldset: SVIC_EDGE_INT_STATUS
+
+block/CVIC:
+  description: >
+    Interrupt controller of the coprocessor (32 lines).
+  items:
+    - name: IRQ_STATUS
+      description: >
+        Interrupts of lines 0 to 31 that are active after masking and selected
+        as IRQ. A set bit raises an interrupt request towards the processor.
+        Reset 0.
+      byte_offset: 0x0
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: RAW_STATUS
+      description: >
+        Interrupts of lines 0 to 31 that are active before masking. Reset 0.
+      byte_offset: 0x8
+      access: Read
+      fieldset: VIC_VALUE32
+
+    - name: INT_ENABLE
+      description: >
+        Enable of lines 0 to 31. Read: 1 = the line may interrupt. Write 1 to
+        enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR.
+        Reset 0.
+      byte_offset: 0x10
+      fieldset: VIC_VALUE32
+
+    - name: INT_ENABLE_CLR
+      description: >
+        Disable of lines 0 to 31. Write 1 to clear the matching bit of
+        INT_ENABLE, 0 does nothing. Reset 0.
+      byte_offset: 0x14
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: SW_INT
+      description: >
+        Software interrupts of lines 0 to 31, raised before masking. Write 1
+        to raise a line, 0 does nothing. Remove it through SW_INT_CLR. Reset
+        0.
+      byte_offset: 0x18
+      fieldset: VIC_VALUE32
+
+    - name: SW_INT_CLR
+      description: >
+        Write 1 to clear the matching bit of SW_INT, 0 does nothing. Reset 0.
+      byte_offset: 0x1c
+      access: Write
+      fieldset: VIC_VALUE32
+
+    - name: INT_SENSITIVITY
+      description: >
+        Type of lines 0 to 30, fixed by hardware: 1 = level sensitive, 0 =
+        edge triggered. Reset 0x7FFF00FF.
+      byte_offset: 0x24
+      access: Read
+      fieldset: CVIC_INT_SENSITIVITY
+
+    - name: BOTH_EDGE
+      description: >
+        Edge mode of lines 0 to 30, fixed by hardware: 1 = both edges, 0 = one
+        edge. Has no effect on level sensitive lines. Reset 0x0000FF00.
+      byte_offset: 0x28
+      access: Read
+      fieldset: CVIC_BOTH_EDGE
+
+    - name: INT_EVENT
+      description: >
+        Polarity of lines 0 to 30, fixed by hardware: 1 = high level or rising
+        edge, 0 = low level or falling edge. Reset 0x7FFF00FF.
+      byte_offset: 0x2c
+      access: Read
+      fieldset: CVIC_INT_EVENT
+
+    - name: EDGE_INT_CLR
+      description: >
+        Write 1 to clear the edge detection bit of a line, 0 does nothing.
+        Clear it before enabling an edge triggered line, or an old event
+        fires. Reset 0.
+      byte_offset: 0x38
+      access: Write
+      fieldset: CVIC_EDGE_INT_CLR
+
+    - name: EDGE_INT_STATUS
+      description: >
+        Edge detection state of lines 0 to 30, before masking. Clear a bit
+        through EDGE_INT_CLR. Reset 0.
+      byte_offset: 0x3c
+      access: Read
+      fieldset: CVIC_EDGE_INT_STATUS
+
+fieldset/VIC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/VIC_HB_STATUS:
+  description: >
+    Heart beat status and mode.
+  fields:
+    - name: DEBOUNCE
+      description: >
+        Bits [3:0]: Debounce time of the blinking, in blinks at the current
+        rate.
+      bit_offset: 0
+      bit_size: 4
+    - name: SW_MODE
+      description: >
+        Bit [4]: 0 = hardware blinking, 1 = software blinking: software
+        toggles HB_LED to blink the LED.
+      bit_offset: 4
+      bit_size: 1
+    - name: STATE
+      description: >
+        Bits [17:16] (read-only): Blink rate that shows the state of the
+        firmware. A dark LED means the firmware is not running.
+      bit_offset: 16
+      bit_size: 2
+      enum: VIC_HB_STATE
+
+fieldset/VIC_HB_LED:
+  description: >
+    Heart beat LED output.
+  fields:
+    - name: LED
+      description: >
+        Bit [0]: 1 = LED lit. In hardware mode it shows the current state, in
+        software mode it drives the LED.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/VIC_INT_EVENT_HI:
+  description: >
+    Polarity of lines 32 to 63: 1 = high level or rising edge, 0 = low level
+    or falling edge. Lines 48 and 49 can be written.
+  fields:
+    - name: LINES_32_47
+      description: >
+        Bits [15:0] (read-only): Polarity of lines 32 to 47, fixed by
+        hardware.
+      bit_offset: 0
+      bit_size: 16
+    - name: LINES_48_49
+      description: >
+        Bits [17:16]: Polarity of lines 48 and 49, writable.
+      bit_offset: 16
+      bit_size: 2
+    - name: LINES_50_63
+      description: >
+        Bits [31:18] (read-only): Polarity of lines 50 to 63, fixed by
+        hardware.
+      bit_offset: 18
+      bit_size: 14
+
+fieldset/SVIC_IRQ_STATUS:
+  description: >
+    Interrupts of lines 0 to 17 that are active after masking and selected as
+    IRQ. A set bit raises an interrupt request towards the processor.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [17:0] (read-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/SVIC_RAW_STATUS:
+  description: >
+    Interrupts of lines 0 to 17 that are active before masking.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [17:0] (read-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/SVIC_INT_ENABLE:
+  description: >
+    Enable of lines 0 to 17. Read: 1 = the line may interrupt. Write 1 to
+    enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [17:0]: Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/SVIC_INT_ENABLE_CLR:
+  description: >
+    Disable of lines 0 to 17. Write 1 to clear the matching bit of INT_ENABLE,
+    0 does nothing.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [17:0] (write-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/SVIC_SW_INT:
+  description: >
+    Software interrupts of lines 0 to 17, raised before masking. Write 1 to
+    raise a line, 0 does nothing. Remove it through SW_INT_CLR.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [17:0]: Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/SVIC_SW_INT_CLR:
+  description: >
+    Write 1 to clear the matching bit of SW_INT, 0 does nothing.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [17:0] (write-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/SVIC_INT_SENSITIVITY:
+  description: >
+    Type of lines 0 to 15, fixed by hardware: 1 = level sensitive, 0 = edge
+    triggered.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [15:0] (read-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SVIC_BOTH_EDGE:
+  description: >
+    Edge mode of lines 0 to 15, fixed by hardware: 1 = both edges, 0 = one
+    edge. Has no effect on level sensitive lines.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [15:0] (read-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SVIC_INT_EVENT:
+  description: >
+    Polarity of lines 0 to 15, fixed by hardware: 1 = high level or rising
+    edge, 0 = low level or falling edge.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [15:0] (read-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SVIC_EDGE_INT_CLR:
+  description: >
+    Write 1 to clear the edge detection bit of a line, 0 does nothing. Clear
+    it before enabling an edge triggered line, or an old event fires.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [15:0] (write-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SVIC_EDGE_INT_STATUS:
+  description: >
+    Edge detection state of lines 0 to 15, before masking. Clear a bit through
+    EDGE_INT_CLR.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [15:0] (read-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/CVIC_INT_SENSITIVITY:
+  description: >
+    Type of lines 0 to 30, fixed by hardware: 1 = level sensitive, 0 = edge
+    triggered.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [30:0] (read-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 31
+
+fieldset/CVIC_BOTH_EDGE:
+  description: >
+    Edge mode of lines 0 to 30, fixed by hardware: 1 = both edges, 0 = one
+    edge. Has no effect on level sensitive lines.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [30:0] (read-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 31
+
+fieldset/CVIC_INT_EVENT:
+  description: >
+    Polarity of lines 0 to 30, fixed by hardware: 1 = high level or rising
+    edge, 0 = low level or falling edge.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [30:0] (read-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 31
+
+fieldset/CVIC_EDGE_INT_CLR:
+  description: >
+    Write 1 to clear the edge detection bit of a line, 0 does nothing. Clear
+    it before enabling an edge triggered line, or an old event fires.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [30:0] (write-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 31
+
+fieldset/CVIC_EDGE_INT_STATUS:
+  description: >
+    Edge detection state of lines 0 to 30, before masking. Clear a bit through
+    EDGE_INT_CLR.
+  fields:
+    - name: IRQ
+      description: >
+        Bits [30:0] (read-only): Interrupt lines, bit n for line n.
+      bit_offset: 0
+      bit_size: 31
+
+enum/VIC_HB_STATE:
+  description: >
+    Heart beat blink rate.
+  bit_size: 2
+  variants:
+    - name: HZ10
+      description: >
+        10 Hz: the ARM CPU runs from flash.
+      value: 0
+    - name: HZ2
+      description: >
+        2 Hz: the ARM CPU runs from DRAM, interrupts are not enabled.
+      value: 1
+    - name: HZ0_5
+      description: >
+        0.5 Hz: the ARM CPU runs from DRAM with the interrupt monitor on,
+        normal operation.
+      value: 2
+    - name: HZ0_1
+      description: >
+        0.1 Hz: abnormal, some interrupts were not served for more than 2
+        seconds.
+      value: 3

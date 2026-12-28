@@ -49,6 +49,12 @@ const (
 	UHCIBase = 0x1e6b0000
 	// USB 1.1 HID device
 	USBHIDBase = 0x1e6e1000
+	// Interrupt controller of the ARM core
+	VicBase = 0x1e6c0000
+	// Interrupt controller towards the host, through the LPC serial interrupt
+	SvicBase = 0x1e6c1000
+	// Interrupt controller of the coprocessor
+	CvicBase = 0x1e6c2000
 )
 
 // Interrupt numbers.

@@ -143,6 +143,18 @@ pub const EHCI2: ehci_ast2500_v1::EHCI = unsafe {
 pub const UHCI: uhci_ast2500_v1::UHCI = unsafe {
     uhci_ast2500_v1::UHCI::from_ptr(0x1e6b_0000usize as _)
 };
+///Interrupt controller of the ARM core
+pub const VIC: vic_ast2500_v1::VIC = unsafe {
+    vic_ast2500_v1::VIC::from_ptr(0x1e6c_0000usize as _)
+};
+///Interrupt controller towards the host, through the LPC serial interrupt
+pub const SVIC: vic_ast2500_v1::SVIC = unsafe {
+    vic_ast2500_v1::SVIC::from_ptr(0x1e6c_1000usize as _)
+};
+///Interrupt controller of the coprocessor
+pub const CVIC: vic_ast2500_v1::CVIC = unsafe {
+    vic_ast2500_v1::CVIC::from_ptr(0x1e6c_2000usize as _)
+};
 ///SDRAM memory controller (SDMC)
 pub const SDMC: sdmc_ast2500_v1::SDMC = unsafe {
     sdmc_ast2500_v1::SDMC::from_ptr(0x1e6e_0000usize as _)
@@ -23182,6 +23194,1441 @@ pub mod usbhub_ast2500_v1 {
         #[inline(always)]
         fn from(val: UsbhubTxDmaState) -> u8 {
             UsbhubTxDmaState::to_bits(val)
+        }
+    }
+}
+pub mod vic_ast2500_v1 {
+    ///Interrupt controller of the coprocessor (32 lines).
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CVIC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for CVIC {}
+    unsafe impl Sync for CVIC {}
+    impl CVIC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Interrupts of lines 0 to 31 that are active after masking and selected as IRQ. A set bit raises an interrupt request towards the processor. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupts of lines 0 to 31 that are active before masking. Reset 0.
+        #[inline(always)]
+        pub const fn RAW_STATUS(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Enable of lines 0 to 31. Read: 1 = the line may interrupt. Write 1 to enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn INT_ENABLE(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Disable of lines 0 to 31. Write 1 to clear the matching bit of INT_ENABLE, 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn INT_ENABLE_CLR(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Software interrupts of lines 0 to 31, raised before masking. Write 1 to raise a line, 0 does nothing. Remove it through SW_INT_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn SW_INT(self) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Write 1 to clear the matching bit of SW_INT, 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn SW_INT_CLR(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Type of lines 0 to 30, fixed by hardware: 1 = level sensitive, 0 = edge triggered. Reset 0x7FFF00FF.
+        #[inline(always)]
+        pub const fn INT_SENSITIVITY(
+            self,
+        ) -> crate::common::Reg<CVIC_INT_SENSITIVITY, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Edge mode of lines 0 to 30, fixed by hardware: 1 = both edges, 0 = one edge. Has no effect on level sensitive lines. Reset 0x0000FF00.
+        #[inline(always)]
+        pub const fn BOTH_EDGE(
+            self,
+        ) -> crate::common::Reg<CVIC_BOTH_EDGE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Polarity of lines 0 to 30, fixed by hardware: 1 = high level or rising edge, 0 = low level or falling edge. Reset 0x7FFF00FF.
+        #[inline(always)]
+        pub const fn INT_EVENT(
+            self,
+        ) -> crate::common::Reg<CVIC_INT_EVENT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Write 1 to clear the edge detection bit of a line, 0 does nothing. Clear it before enabling an edge triggered line, or an old event fires. Reset 0.
+        #[inline(always)]
+        pub const fn EDGE_INT_CLR(
+            self,
+        ) -> crate::common::Reg<CVIC_EDGE_INT_CLR, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Edge detection state of lines 0 to 30, before masking. Clear a bit through EDGE_INT_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn EDGE_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<CVIC_EDGE_INT_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+    }
+    ///Interrupt controller towards the system, through the LPC serial interrupt (18 lines).
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SVIC {}
+    unsafe impl Sync for SVIC {}
+    impl SVIC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Interrupts of lines 0 to 17 that are active after masking and selected as IRQ. A set bit raises an interrupt request towards the processor. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<SVIC_IRQ_STATUS, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupts of lines 0 to 17 that are active before masking. Reset 0.
+        #[inline(always)]
+        pub const fn RAW_STATUS(
+            self,
+        ) -> crate::common::Reg<SVIC_RAW_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Enable of lines 0 to 17. Read: 1 = the line may interrupt. Write 1 to enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn INT_ENABLE(
+            self,
+        ) -> crate::common::Reg<SVIC_INT_ENABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Disable of lines 0 to 17. Write 1 to clear the matching bit of INT_ENABLE, 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn INT_ENABLE_CLR(
+            self,
+        ) -> crate::common::Reg<SVIC_INT_ENABLE_CLR, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Software interrupts of lines 0 to 17, raised before masking. Write 1 to raise a line, 0 does nothing. Remove it through SW_INT_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn SW_INT(self) -> crate::common::Reg<SVIC_SW_INT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Write 1 to clear the matching bit of SW_INT, 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn SW_INT_CLR(
+            self,
+        ) -> crate::common::Reg<SVIC_SW_INT_CLR, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Type of lines 0 to 15, fixed by hardware: 1 = level sensitive, 0 = edge triggered. Reset 0x0000F0FF.
+        #[inline(always)]
+        pub const fn INT_SENSITIVITY(
+            self,
+        ) -> crate::common::Reg<SVIC_INT_SENSITIVITY, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Edge mode of lines 0 to 15, fixed by hardware: 1 = both edges, 0 = one edge. Has no effect on level sensitive lines. Reset 0x00000F00.
+        #[inline(always)]
+        pub const fn BOTH_EDGE(
+            self,
+        ) -> crate::common::Reg<SVIC_BOTH_EDGE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Polarity of lines 0 to 15, fixed by hardware: 1 = high level or rising edge, 0 = low level or falling edge. Reset 0x0000F0FF.
+        #[inline(always)]
+        pub const fn INT_EVENT(
+            self,
+        ) -> crate::common::Reg<SVIC_INT_EVENT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Write 1 to clear the edge detection bit of a line, 0 does nothing. Clear it before enabling an edge triggered line, or an old event fires. Reset 0.
+        #[inline(always)]
+        pub const fn EDGE_INT_CLR(
+            self,
+        ) -> crate::common::Reg<SVIC_EDGE_INT_CLR, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Edge detection state of lines 0 to 15, before masking. Clear a bit through EDGE_INT_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn EDGE_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<SVIC_EDGE_INT_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+    }
+    ///Interrupt controller of the ARM CPU.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for VIC {}
+    unsafe impl Sync for VIC {}
+    impl VIC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Interrupts of lines 0 to 31 that are active after masking and selected as IRQ. A set bit raises an interrupt request towards the processor. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupts of lines 0 to 31 that are active after masking and selected as FIQ. A set bit raises a fast interrupt request towards the processor. Reset 0.
+        #[inline(always)]
+        pub const fn FIQ_STATUS(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Interrupts of lines 0 to 31 that are active before masking. Reset 0.
+        #[inline(always)]
+        pub const fn RAW_STATUS(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Request type of lines 0 to 31: 1 = FIQ, 0 = IRQ. Reset 0.
+        #[inline(always)]
+        pub const fn INT_SELECT(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Enable of lines 0 to 31. Read: 1 = the line may interrupt. Write 1 to enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn INT_ENABLE(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Disable of lines 0 to 31. Write 1 to clear the matching bit of INT_ENABLE, 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn INT_ENABLE_CLR(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Software interrupts of lines 0 to 31, raised before masking. Write 1 to raise a line, 0 does nothing. Remove it through SW_INT_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn SW_INT(self) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Write 1 to clear the matching bit of SW_INT, 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn SW_INT_CLR(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Type of lines 0 to 31, fixed by hardware: 1 = level sensitive, 0 = edge triggered. Reset 0xFFF8FFFF.
+        #[inline(always)]
+        pub const fn INT_SENSITIVITY(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Edge mode of lines 0 to 31, fixed by hardware: 1 = both edges, 0 = one edge. Has no effect on level sensitive lines. Reset 0x00070000.
+        #[inline(always)]
+        pub const fn BOTH_EDGE(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Polarity of lines 0 to 31, fixed by hardware: 1 = high level or rising edge, 0 = low level or falling edge. Reset 0xFFF8FFFF.
+        #[inline(always)]
+        pub const fn INT_EVENT(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Write 1 to clear the edge detection bit of a line, 0 does nothing. Clear it before enabling an edge triggered line, or an old event fires. Reset 0.
+        #[inline(always)]
+        pub const fn EDGE_INT_CLR(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Lines 0 to 31 that the heart beat monitor watches, bit n for line n. 1 = watched. Reset 0.
+        #[inline(always)]
+        pub const fn MON_MASK_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Lines 32 to 63 that the heart beat monitor watches, bit n for line 32 + n. 1 = watched. Reset 0.
+        #[inline(always)]
+        pub const fn MON_MASK_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Heart beat status and mode. Reset 0x03.
+        #[inline(always)]
+        pub const fn HB_STATUS(
+            self,
+        ) -> crate::common::Reg<VIC_HB_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Heart beat LED output. Reset 0.
+        #[inline(always)]
+        pub const fn HB_LED(self) -> crate::common::Reg<VIC_HB_LED, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Interrupts of lines 0 to 31 that are active after masking and selected as IRQ. A set bit raises an interrupt request towards the processor. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_STATUS_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Interrupts of lines 32 to 63 that are active after masking and selected as IRQ. A set bit raises an interrupt request towards the processor. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_STATUS_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Interrupts of lines 0 to 31 that are active after masking and selected as FIQ. A set bit raises a fast interrupt request towards the processor. Reset 0.
+        #[inline(always)]
+        pub const fn FIQ_STATUS_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Interrupts of lines 32 to 63 that are active after masking and selected as FIQ. A set bit raises a fast interrupt request towards the processor. Reset 0.
+        #[inline(always)]
+        pub const fn FIQ_STATUS_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Interrupts of lines 0 to 31 that are active before masking. Reset 0.
+        #[inline(always)]
+        pub const fn RAW_STATUS_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Interrupts of lines 32 to 63 that are active before masking. Reset 0.
+        #[inline(always)]
+        pub const fn RAW_STATUS_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Request type of lines 0 to 31: 1 = FIQ, 0 = IRQ. Reset 0.
+        #[inline(always)]
+        pub const fn INT_SELECT_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Request type of lines 32 to 63: 1 = FIQ, 0 = IRQ. Reset 0.
+        #[inline(always)]
+        pub const fn INT_SELECT_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///Enable of lines 0 to 31. Read: 1 = the line may interrupt. Write 1 to enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn INT_ENABLE_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Enable of lines 32 to 63. Read: 1 = the line may interrupt. Write 1 to enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn INT_ENABLE_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
+            }
+        }
+        ///Disable of lines 0 to 31. Write 1 to clear the matching bit of INT_ENABLE, 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn INT_ENABLE_CLR_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
+            }
+        }
+        ///Disable of lines 32 to 63. Write 1 to clear the matching bit of INT_ENABLE, 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn INT_ENABLE_CLR_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xacusize) as _)
+            }
+        }
+        ///Software interrupts of lines 0 to 31, raised before masking. Write 1 to raise a line, 0 does nothing. Remove it through SW_INT_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn SW_INT_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Software interrupts of lines 32 to 63, raised before masking. Write 1 to raise a line, 0 does nothing. Remove it through SW_INT_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn SW_INT_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Write 1 to clear the matching bit of SW_INT, 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn SW_INT_CLR_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb8usize) as _)
+            }
+        }
+        ///Write 1 to clear the matching bit of SW_INT, 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn SW_INT_CLR_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xbcusize) as _)
+            }
+        }
+        ///Type of lines 0 to 31, fixed by hardware: 1 = level sensitive, 0 = edge triggered. Reset 0xFFF8FFFF.
+        #[inline(always)]
+        pub const fn INT_SENSITIVITY_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Type of lines 32 to 63, fixed by hardware: 1 = level sensitive, 0 = edge triggered. Reset 0xFFFFCF07.
+        #[inline(always)]
+        pub const fn INT_SENSITIVITY_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///Edge mode of lines 0 to 31, fixed by hardware: 1 = both edges, 0 = one edge. Has no effect on level sensitive lines. Reset 0x00070000.
+        #[inline(always)]
+        pub const fn BOTH_EDGE_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc8usize) as _)
+            }
+        }
+        ///Edge mode of lines 32 to 63, fixed by hardware: 1 = both edges, 0 = one edge. Has no effect on level sensitive lines. Reset 0x000000F8.
+        #[inline(always)]
+        pub const fn BOTH_EDGE_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xccusize) as _)
+            }
+        }
+        ///Polarity of lines 0 to 31, fixed by hardware: 1 = high level or rising edge, 0 = low level or falling edge. Reset 0xFFF8FFFF.
+        #[inline(always)]
+        pub const fn INT_EVENT_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Polarity of lines 32 to 63: 1 = high level or rising edge, 0 = low level or falling edge. Lines 48 and 49 can be written. Reset 0xFFFCCF07.
+        #[inline(always)]
+        pub const fn INT_EVENT_HI(
+            self,
+        ) -> crate::common::Reg<VIC_INT_EVENT_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Write 1 to clear the edge detection bit of a line, 0 does nothing. Clear it before enabling an edge triggered line, or an old event fires. Reset 0.
+        #[inline(always)]
+        pub const fn EDGE_INT_CLR_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _)
+            }
+        }
+        ///Write 1 to clear the edge detection bit of a line, 0 does nothing. Clear it before enabling an edge triggered line, or an old event fires. Reset 0.
+        #[inline(always)]
+        pub const fn EDGE_INT_CLR_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xdcusize) as _)
+            }
+        }
+        ///Edge detection state of lines 0 to 31, before masking. Clear a bit through EDGE_INT_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn EDGE_INT_STATUS_LO(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _)
+            }
+        }
+        ///Edge detection state of lines 32 to 63, before masking. Clear a bit through EDGE_INT_CLR. Reset 0.
+        #[inline(always)]
+        pub const fn EDGE_INT_STATUS_HI(
+            self,
+        ) -> crate::common::Reg<VIC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe4usize) as _)
+            }
+        }
+    }
+    ///Edge mode of lines 0 to 30, fixed by hardware: 1 = both edges, 0 = one edge. Has no effect on level sensitive lines.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CVIC_BOTH_EDGE(pub u32);
+    impl CVIC_BOTH_EDGE {
+        ///Bits \[30:0\] (read-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x7fff_ffff;
+            val as u32
+        }
+        ///Bits \[30:0\] (read-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x7fff_ffff << 0usize))
+                | (((val as u32) & 0x7fff_ffff) << 0usize);
+        }
+    }
+    impl Default for CVIC_BOTH_EDGE {
+        #[inline(always)]
+        fn default() -> CVIC_BOTH_EDGE {
+            CVIC_BOTH_EDGE(0)
+        }
+    }
+    impl core::fmt::Debug for CVIC_BOTH_EDGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CVIC_BOTH_EDGE").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CVIC_BOTH_EDGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "CVIC_BOTH_EDGE {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Write 1 to clear the edge detection bit of a line, 0 does nothing. Clear it before enabling an edge triggered line, or an old event fires.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CVIC_EDGE_INT_CLR(pub u32);
+    impl CVIC_EDGE_INT_CLR {
+        ///Bits \[30:0\] (write-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x7fff_ffff;
+            val as u32
+        }
+        ///Bits \[30:0\] (write-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x7fff_ffff << 0usize))
+                | (((val as u32) & 0x7fff_ffff) << 0usize);
+        }
+    }
+    impl Default for CVIC_EDGE_INT_CLR {
+        #[inline(always)]
+        fn default() -> CVIC_EDGE_INT_CLR {
+            CVIC_EDGE_INT_CLR(0)
+        }
+    }
+    impl core::fmt::Debug for CVIC_EDGE_INT_CLR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CVIC_EDGE_INT_CLR").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CVIC_EDGE_INT_CLR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "CVIC_EDGE_INT_CLR {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Edge detection state of lines 0 to 30, before masking. Clear a bit through EDGE_INT_CLR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CVIC_EDGE_INT_STATUS(pub u32);
+    impl CVIC_EDGE_INT_STATUS {
+        ///Bits \[30:0\] (read-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x7fff_ffff;
+            val as u32
+        }
+        ///Bits \[30:0\] (read-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x7fff_ffff << 0usize))
+                | (((val as u32) & 0x7fff_ffff) << 0usize);
+        }
+    }
+    impl Default for CVIC_EDGE_INT_STATUS {
+        #[inline(always)]
+        fn default() -> CVIC_EDGE_INT_STATUS {
+            CVIC_EDGE_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for CVIC_EDGE_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CVIC_EDGE_INT_STATUS").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CVIC_EDGE_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "CVIC_EDGE_INT_STATUS {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Polarity of lines 0 to 30, fixed by hardware: 1 = high level or rising edge, 0 = low level or falling edge.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CVIC_INT_EVENT(pub u32);
+    impl CVIC_INT_EVENT {
+        ///Bits \[30:0\] (read-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x7fff_ffff;
+            val as u32
+        }
+        ///Bits \[30:0\] (read-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x7fff_ffff << 0usize))
+                | (((val as u32) & 0x7fff_ffff) << 0usize);
+        }
+    }
+    impl Default for CVIC_INT_EVENT {
+        #[inline(always)]
+        fn default() -> CVIC_INT_EVENT {
+            CVIC_INT_EVENT(0)
+        }
+    }
+    impl core::fmt::Debug for CVIC_INT_EVENT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CVIC_INT_EVENT").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CVIC_INT_EVENT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "CVIC_INT_EVENT {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Type of lines 0 to 30, fixed by hardware: 1 = level sensitive, 0 = edge triggered.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CVIC_INT_SENSITIVITY(pub u32);
+    impl CVIC_INT_SENSITIVITY {
+        ///Bits \[30:0\] (read-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x7fff_ffff;
+            val as u32
+        }
+        ///Bits \[30:0\] (read-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x7fff_ffff << 0usize))
+                | (((val as u32) & 0x7fff_ffff) << 0usize);
+        }
+    }
+    impl Default for CVIC_INT_SENSITIVITY {
+        #[inline(always)]
+        fn default() -> CVIC_INT_SENSITIVITY {
+            CVIC_INT_SENSITIVITY(0)
+        }
+    }
+    impl core::fmt::Debug for CVIC_INT_SENSITIVITY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CVIC_INT_SENSITIVITY").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CVIC_INT_SENSITIVITY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "CVIC_INT_SENSITIVITY {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Edge mode of lines 0 to 15, fixed by hardware: 1 = both edges, 0 = one edge. Has no effect on level sensitive lines.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_BOTH_EDGE(pub u32);
+    impl SVIC_BOTH_EDGE {
+        ///Bits \[15:0\] (read-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_BOTH_EDGE {
+        #[inline(always)]
+        fn default() -> SVIC_BOTH_EDGE {
+            SVIC_BOTH_EDGE(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_BOTH_EDGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_BOTH_EDGE").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_BOTH_EDGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_BOTH_EDGE {{ IRQ: {=u16:?} }}", self.IRQ())
+        }
+    }
+    ///Write 1 to clear the edge detection bit of a line, 0 does nothing. Clear it before enabling an edge triggered line, or an old event fires.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_EDGE_INT_CLR(pub u32);
+    impl SVIC_EDGE_INT_CLR {
+        ///Bits \[15:0\] (write-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (write-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_EDGE_INT_CLR {
+        #[inline(always)]
+        fn default() -> SVIC_EDGE_INT_CLR {
+            SVIC_EDGE_INT_CLR(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_EDGE_INT_CLR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_EDGE_INT_CLR").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_EDGE_INT_CLR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_EDGE_INT_CLR {{ IRQ: {=u16:?} }}", self.IRQ())
+        }
+    }
+    ///Edge detection state of lines 0 to 15, before masking. Clear a bit through EDGE_INT_CLR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_EDGE_INT_STATUS(pub u32);
+    impl SVIC_EDGE_INT_STATUS {
+        ///Bits \[15:0\] (read-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_EDGE_INT_STATUS {
+        #[inline(always)]
+        fn default() -> SVIC_EDGE_INT_STATUS {
+            SVIC_EDGE_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_EDGE_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_EDGE_INT_STATUS").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_EDGE_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_EDGE_INT_STATUS {{ IRQ: {=u16:?} }}", self.IRQ())
+        }
+    }
+    ///Enable of lines 0 to 17. Read: 1 = the line may interrupt. Write 1 to enable a line, 0 does nothing. Disable a line through INT_ENABLE_CLR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_INT_ENABLE(pub u32);
+    impl SVIC_INT_ENABLE {
+        ///Bits \[17:0\]: Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\]: Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_INT_ENABLE {
+        #[inline(always)]
+        fn default() -> SVIC_INT_ENABLE {
+            SVIC_INT_ENABLE(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_INT_ENABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_INT_ENABLE").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_INT_ENABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_INT_ENABLE {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Disable of lines 0 to 17. Write 1 to clear the matching bit of INT_ENABLE, 0 does nothing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_INT_ENABLE_CLR(pub u32);
+    impl SVIC_INT_ENABLE_CLR {
+        ///Bits \[17:0\] (write-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\] (write-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_INT_ENABLE_CLR {
+        #[inline(always)]
+        fn default() -> SVIC_INT_ENABLE_CLR {
+            SVIC_INT_ENABLE_CLR(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_INT_ENABLE_CLR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_INT_ENABLE_CLR").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_INT_ENABLE_CLR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_INT_ENABLE_CLR {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Polarity of lines 0 to 15, fixed by hardware: 1 = high level or rising edge, 0 = low level or falling edge.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_INT_EVENT(pub u32);
+    impl SVIC_INT_EVENT {
+        ///Bits \[15:0\] (read-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_INT_EVENT {
+        #[inline(always)]
+        fn default() -> SVIC_INT_EVENT {
+            SVIC_INT_EVENT(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_INT_EVENT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_INT_EVENT").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_INT_EVENT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_INT_EVENT {{ IRQ: {=u16:?} }}", self.IRQ())
+        }
+    }
+    ///Type of lines 0 to 15, fixed by hardware: 1 = level sensitive, 0 = edge triggered.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_INT_SENSITIVITY(pub u32);
+    impl SVIC_INT_SENSITIVITY {
+        ///Bits \[15:0\] (read-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_INT_SENSITIVITY {
+        #[inline(always)]
+        fn default() -> SVIC_INT_SENSITIVITY {
+            SVIC_INT_SENSITIVITY(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_INT_SENSITIVITY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_INT_SENSITIVITY").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_INT_SENSITIVITY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_INT_SENSITIVITY {{ IRQ: {=u16:?} }}", self.IRQ())
+        }
+    }
+    ///Interrupts of lines 0 to 17 that are active after masking and selected as IRQ. A set bit raises an interrupt request towards the processor.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_IRQ_STATUS(pub u32);
+    impl SVIC_IRQ_STATUS {
+        ///Bits \[17:0\] (read-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\] (read-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_IRQ_STATUS {
+        #[inline(always)]
+        fn default() -> SVIC_IRQ_STATUS {
+            SVIC_IRQ_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_IRQ_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_IRQ_STATUS").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_IRQ_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_IRQ_STATUS {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Interrupts of lines 0 to 17 that are active before masking.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_RAW_STATUS(pub u32);
+    impl SVIC_RAW_STATUS {
+        ///Bits \[17:0\] (read-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\] (read-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_RAW_STATUS {
+        #[inline(always)]
+        fn default() -> SVIC_RAW_STATUS {
+            SVIC_RAW_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_RAW_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_RAW_STATUS").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_RAW_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_RAW_STATUS {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Software interrupts of lines 0 to 17, raised before masking. Write 1 to raise a line, 0 does nothing. Remove it through SW_INT_CLR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_SW_INT(pub u32);
+    impl SVIC_SW_INT {
+        ///Bits \[17:0\]: Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\]: Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_SW_INT {
+        #[inline(always)]
+        fn default() -> SVIC_SW_INT {
+            SVIC_SW_INT(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_SW_INT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_SW_INT").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_SW_INT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_SW_INT {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Write 1 to clear the matching bit of SW_INT, 0 does nothing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SVIC_SW_INT_CLR(pub u32);
+    impl SVIC_SW_INT_CLR {
+        ///Bits \[17:0\] (write-only): Interrupt lines, bit n for line n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\] (write-only): Interrupt lines, bit n for line n.
+        #[inline(always)]
+        pub const fn set_IRQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+    }
+    impl Default for SVIC_SW_INT_CLR {
+        #[inline(always)]
+        fn default() -> SVIC_SW_INT_CLR {
+            SVIC_SW_INT_CLR(0)
+        }
+    }
+    impl core::fmt::Debug for SVIC_SW_INT_CLR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SVIC_SW_INT_CLR").field("IRQ", &self.IRQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SVIC_SW_INT_CLR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SVIC_SW_INT_CLR {{ IRQ: {=u32:?} }}", self.IRQ())
+        }
+    }
+    ///Heart beat LED output.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIC_HB_LED(pub u32);
+    impl VIC_HB_LED {
+        ///Bit \[0\]: 1 = LED lit. In hardware mode it shows the current state, in software mode it drives the LED.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = LED lit. In hardware mode it shows the current state, in software mode it drives the LED.
+        #[inline(always)]
+        pub const fn set_LED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for VIC_HB_LED {
+        #[inline(always)]
+        fn default() -> VIC_HB_LED {
+            VIC_HB_LED(0)
+        }
+    }
+    impl core::fmt::Debug for VIC_HB_LED {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIC_HB_LED").field("LED", &self.LED()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIC_HB_LED {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIC_HB_LED {{ LED: {=bool:?} }}", self.LED())
+        }
+    }
+    ///Heart beat status and mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIC_HB_STATUS(pub u32);
+    impl VIC_HB_STATUS {
+        ///Bits \[3:0\]: Debounce time of the blinking, in blinks at the current rate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Debounce time of the blinking, in blinks at the current rate.
+        #[inline(always)]
+        pub const fn set_DEBOUNCE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bit \[4\]: 0 = hardware blinking, 1 = software blinking: software toggles HB_LED to blink the LED.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_MODE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 0 = hardware blinking, 1 = software blinking: software toggles HB_LED to blink the LED.
+        #[inline(always)]
+        pub const fn set_SW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[17:16\] (read-only): Blink rate that shows the state of the firmware. A dark LED means the firmware is not running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATE(&self) -> VIC_HB_STATE {
+            let val = (self.0 >> 16usize) & 0x03;
+            VIC_HB_STATE::from_bits(val as u8)
+        }
+        ///Bits \[17:16\] (read-only): Blink rate that shows the state of the firmware. A dark LED means the firmware is not running.
+        #[inline(always)]
+        pub const fn set_STATE(&mut self, val: VIC_HB_STATE) {
+            self.0 = (self.0 & !(0x03 << 16usize))
+                | (((val.to_bits() as u32) & 0x03) << 16usize);
+        }
+    }
+    impl Default for VIC_HB_STATUS {
+        #[inline(always)]
+        fn default() -> VIC_HB_STATUS {
+            VIC_HB_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for VIC_HB_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIC_HB_STATUS")
+                .field("DEBOUNCE", &self.DEBOUNCE())
+                .field("SW_MODE", &self.SW_MODE())
+                .field("STATE", &self.STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIC_HB_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIC_HB_STATUS {{ DEBOUNCE: {=u8:?}, SW_MODE: {=bool:?}, STATE: {:?} }}",
+                self.DEBOUNCE(), self.SW_MODE(), self.STATE()
+            )
+        }
+    }
+    ///Polarity of lines 32 to 63: 1 = high level or rising edge, 0 = low level or falling edge. Lines 48 and 49 can be written.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIC_INT_EVENT_HI(pub u32);
+    impl VIC_INT_EVENT_HI {
+        ///Bits \[15:0\] (read-only): Polarity of lines 32 to 47, fixed by hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINES_32_47(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Polarity of lines 32 to 47, fixed by hardware.
+        #[inline(always)]
+        pub const fn set_LINES_32_47(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[17:16\]: Polarity of lines 48 and 49, writable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINES_48_49(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\]: Polarity of lines 48 and 49, writable.
+        #[inline(always)]
+        pub const fn set_LINES_48_49(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[31:18\] (read-only): Polarity of lines 50 to 63, fixed by hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINES_50_63(&self) -> u16 {
+            let val = (self.0 >> 18usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[31:18\] (read-only): Polarity of lines 50 to 63, fixed by hardware.
+        #[inline(always)]
+        pub const fn set_LINES_50_63(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 18usize))
+                | (((val as u32) & 0x3fff) << 18usize);
+        }
+    }
+    impl Default for VIC_INT_EVENT_HI {
+        #[inline(always)]
+        fn default() -> VIC_INT_EVENT_HI {
+            VIC_INT_EVENT_HI(0)
+        }
+    }
+    impl core::fmt::Debug for VIC_INT_EVENT_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIC_INT_EVENT_HI")
+                .field("LINES_32_47", &self.LINES_32_47())
+                .field("LINES_48_49", &self.LINES_48_49())
+                .field("LINES_50_63", &self.LINES_50_63())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIC_INT_EVENT_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIC_INT_EVENT_HI {{ LINES_32_47: {=u16:?}, LINES_48_49: {=u8:?}, LINES_50_63: {=u16:?} }}",
+                self.LINES_32_47(), self.LINES_48_49(), self.LINES_50_63()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIC_VALUE32(pub u32);
+    impl VIC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for VIC_VALUE32 {
+        #[inline(always)]
+        fn default() -> VIC_VALUE32 {
+            VIC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for VIC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Heart beat blink rate.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIC_HB_STATE {
+        ///10 Hz: the ARM CPU runs from flash.
+        HZ10 = 0x0,
+        ///2 Hz: the ARM CPU runs from DRAM, interrupts are not enabled.
+        HZ2 = 0x01,
+        ///0.5 Hz: the ARM CPU runs from DRAM with the interrupt monitor on, normal operation.
+        HZ0_5 = 0x02,
+        ///0.1 Hz: abnormal, some interrupts were not served for more than 2 seconds.
+        HZ0_1 = 0x03,
+    }
+    impl VIC_HB_STATE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIC_HB_STATE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIC_HB_STATE {
+        #[inline(always)]
+        fn from(val: u8) -> VIC_HB_STATE {
+            VIC_HB_STATE::from_bits(val)
+        }
+    }
+    impl From<VIC_HB_STATE> for u8 {
+        #[inline(always)]
+        fn from(val: VIC_HB_STATE) -> u8 {
+            VIC_HB_STATE::to_bits(val)
         }
     }
 }
