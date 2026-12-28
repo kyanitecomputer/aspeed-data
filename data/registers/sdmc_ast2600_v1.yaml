@@ -1,0 +1,1331 @@
+# AST2600 SDRAM memory controller (SDMC) registers.
+#
+# DDR3L and DDR4, 16-bit data bus, up to 2 GiB at 0x8000_0000. The graphics
+# memory sits at the top of DRAM. The PHY has its own registers.
+# All registers are writable only after the key in PROTECT.
+
+block/SDMC:
+  description: >
+    SDRAM memory controller: timing, mode registers, refresh, ECC, protection
+    of memory regions and a built-in memory test.
+  items:
+    - name: PROTECT
+      description: >
+        Protection key. 0xFC60_0309 unlocks the controller, 0xDEAD_DEAD locks
+        it until the next reset, any other value locks it. Reads 0 when
+        locked, 1 when unlocked and 0x10 when locked until reset. Reset 0.
+      byte_offset: 0x0
+      fieldset: SDMC_PROTECT
+
+    - name: CONFIG
+      description: >
+        Configuration. Reset 0x30000044.
+      byte_offset: 0x4
+      fieldset: SDMC_CONFIG
+
+    - name: GFX_PROTECT
+      description: >
+        Requests moved into the graphics memory. A set bit maps every access
+        of that request into the top of DRAM, so that the host's graphics
+        accesses cannot reach other memory. Reset 0.
+      byte_offset: 0x8
+      fieldset: SDMC_REQ_MASK
+
+    - name: REFRESH
+      description: >
+        Refresh timing. Reset 0.
+      byte_offset: 0xc
+      fieldset: SDMC_REFRESH
+
+    - name: AC_TIMING1
+      description: >
+        AC timing 1, in DRAM clocks for a field value n. Reset 0.
+      byte_offset: 0x10
+      fieldset: SDMC_AC_TIMING1
+
+    - name: AC_TIMING2
+      description: >
+        AC timing 2, in DRAM clocks for a field value n. Reset 0.
+      byte_offset: 0x14
+      fieldset: SDMC_AC_TIMING2
+
+    - name: AC_TIMING3
+      description: >
+        AC timing 3, in DRAM clocks for a field value n. Reset 0.
+      byte_offset: 0x18
+      fieldset: SDMC_AC_TIMING3
+
+    - name: AC_TIMING4
+      description: >
+        AC timing 4, in DRAM clocks for a field value n. Reset 0.
+      byte_offset: 0x1c
+      fieldset: SDMC_AC_TIMING4
+
+    - name: MR01
+      description: >
+        Values of mode registers 0 and 1, as the DRAM type defines them.
+        Undefined after reset.
+      byte_offset: 0x20
+      fieldset: SDMC_MR01
+
+    - name: MR23
+      description: >
+        Values of mode registers 2 and 3, as the DRAM type defines them.
+        Undefined after reset.
+      byte_offset: 0x24
+      fieldset: SDMC_MR23
+
+    - name: MR45
+      description: >
+        Values of mode registers 4 and 5, as the DRAM type defines them.
+        Undefined after reset.
+      byte_offset: 0x28
+      fieldset: SDMC_MR45
+
+    - name: MR6
+      description: >
+        Value of mode register 6, as the DRAM type defines it. Undefined after
+        reset.
+      byte_offset: 0x2c
+      fieldset: SDMC_MR6
+
+    - name: MODE_CTRL
+      description: >
+        Sends a mode register to the DRAM. The AHB is held until the command
+        is done, so that several can follow each other without waiting. Reset
+        0.
+      byte_offset: 0x30
+      fieldset: SDMC_MODE_CTRL
+
+    - name: POWER_CTRL
+      description: >
+        Power control. Reset 0.
+      byte_offset: 0x34
+      fieldset: SDMC_POWER_CTRL
+
+    - name: ARB_CTRL
+      description: >
+        Arbitration. Reset 0.
+      byte_offset: 0x38
+      fieldset: SDMC_ARB_CTRL
+
+    - name: REQ_LIMIT_MASK
+      description: >
+        Requests held back while more than the threshold of ARB_CTRL are
+        queued. Leave the bits of time-critical requests, such as the display,
+        at 0. Reset 0.
+      byte_offset: 0x3c
+      fieldset: SDMC_REQ_MASK
+
+    - name: MAX_GRANT
+      description: >
+        Maximum grant length. Register m has the requests 8m to 8m + 7. A
+        field value n allows 2 * (n / 2 + 1) transfers of 128 bits, n / 2
+        rounded down. There are 31 requests, so the last field of register 3
+        is reserved. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x40
+      fieldset: SDMC_MAX_GRANT
+
+    - name: INT_CTRL
+      description: >
+        Interrupts and error counters. An access is blocked if it writes
+        beyond the DRAM size or into a write protected region, or if it reads
+        there while such reads are disabled. Reset 0.
+      byte_offset: 0x50
+      fieldset: SDMC_INT_CTRL
+
+    - name: ECC_RANGE
+      description: >
+        Size of the memory with ECC, and the last blocked accesses. Reset
+        0x1FF00000.
+      byte_offset: 0x54
+      fieldset: SDMC_ECC_RANGE
+
+    - name: ECC_FIRST_UNRECOV_ADDR
+      description: >
+        First uncorrectable ECC error since the counters were cleared. Reset
+        0.
+      byte_offset: 0x58
+      access: Read
+      fieldset: SDMC_ERR_ADDR
+
+    - name: ECC_LAST_RECOV_ADDR
+      description: >
+        Latest corrected ECC error. Reset 0.
+      byte_offset: 0x5c
+      access: Read
+      fieldset: SDMC_ERR_ADDR
+
+    - name: PHY_CTRL1
+      description: >
+        DDR PHY control 1. Reset 0.
+      byte_offset: 0x60
+      fieldset: SDMC_PHY_CTRL1
+
+    - name: PHY_CTRL2
+      description: >
+        DDR PHY control 2. Reset 0.
+      byte_offset: 0x64
+      fieldset: SDMC_PHY_CTRL2
+
+    - name: PHY_I2C
+      description: >
+        Bit-banged access to the PHY's internal I2C bus. Reset 0.
+      byte_offset: 0x68
+      fieldset: SDMC_PHY_I2C
+
+    - name: RESERVED_6C
+      description: >
+        Reserved, writable. Reset 0.
+      byte_offset: 0x6c
+      fieldset: SDMC_VALUE32
+
+    - name: TEST_CTRL
+      description: >
+        Memory test engine and initialisation of the ECC codes. To initialise
+        the codes: set CONFIG.ECC_EN and ECC_RANGE, write 0 to TEST_INIT_VAL
+        and 0x221 here, wait for DONE, write 0 here, then set and clear
+        INT_CTRL.CLEAR. Reset 0.
+      byte_offset: 0x70
+      fieldset: SDMC_TEST_CTRL
+
+    - name: TEST_ADDR
+      description: >
+        Range of the memory test. Undefined after reset.
+      byte_offset: 0x74
+      fieldset: SDMC_TEST_ADDR
+
+    - name: TEST_FAIL_DQ
+      description: >
+        Data lines that failed the test. Undefined after reset.
+      byte_offset: 0x78
+      access: Read
+      fieldset: SDMC_TEST_FAIL_DQ
+
+    - name: TEST_INIT_VAL
+      description: >
+        Start value of the test pattern. For the byte patterns 0 to 3, bits
+        7:0 are for the rising and bits 15:8 for the falling edge. The
+        sequence patterns 4, 5, 6 and 7 use bytes, groups of 4, 2 and 1 bits,
+        alternating between the edges. Undefined after reset.
+      byte_offset: 0x7c
+      fieldset: SDMC_VALUE32
+
+    - name: REQ_EN
+      description: >
+        Requests that the controller accepts. Reset 0.
+      byte_offset: 0x80
+      fieldset: SDMC_REQ_MASK
+
+    - name: REQ_HIGH_PRIORITY
+      description: >
+        Requests with high priority. Reset 0.
+      byte_offset: 0x84
+      fieldset: SDMC_REQ_MASK
+
+    - name: SW_DATE
+      description: >
+        For software: release date of the initialisation, as BCD YYYYMMDD.
+        Reset 0.
+      byte_offset: 0x88
+      fieldset: SDMC_VALUE32
+
+    - name: SW_INIT_TIME
+      description: >
+        For software: duration of the initialisation in microseconds. Reset 0.
+      byte_offset: 0x8c
+      fieldset: SDMC_VALUE32
+
+    - name: PROTECT0_LOW
+      description: >
+        Protected region 0, first address. Writable by the CPU only, while
+        REGION_LOCK.LOCK_0 is 0. Reset 0.
+      byte_offset: 0x90
+      fieldset: SDMC_REGION_LOW
+
+    - name: PROTECT0_HIGH
+      description: >
+        Protected region 0, last address. Reset 0.
+      byte_offset: 0x94
+      fieldset: SDMC_REGION_HIGH
+
+    - name: PROTECT1_LOW
+      description: >
+        Protected region 1, first address. Writable by the CPU only, while
+        REGION_LOCK.LOCK_1 is 0. Reset 0.
+      byte_offset: 0x98
+      fieldset: SDMC_REGION_LOW
+
+    - name: PROTECT1_HIGH
+      description: >
+        Protected region 1, last address. Reset 0.
+      byte_offset: 0x9c
+      fieldset: SDMC_REGION_HIGH
+
+    - name: REGION_LOCK
+      description: >
+        Locks for the region registers. Bits can only be set, by the CPU. They
+        can be cleared only if the strap SCU500[31] is 1 and the pin FWSPIWP#
+        is high. Reset 0.
+      byte_offset: 0xa0
+      fieldset: SDMC_REGION_LOCK
+
+    - name: ECC_INJECT
+      description: >
+        Injects bit errors into one 128-bit write, to test ECC. Reset 0.
+      byte_offset: 0xb0
+      fieldset: SDMC_ECC_INJECT
+
+    - name: ECC_INJECT_ADDR
+      description: >
+        Where the errors were injected: the first write after enabling.
+        Undefined after reset.
+      byte_offset: 0xb4
+      access: Read
+      fieldset: SDMC_ECC_INJECT_ADDR
+
+    - name: PROTECT0_WRITE_ALLOW
+      description: >
+        Requests that may write to protected region 0. Reset 0.
+      byte_offset: 0xd0
+      fieldset: SDMC_REQ_MASK
+
+    - name: PROTECT0_READ_ALLOW
+      description: >
+        Requests that may read from protected region 0. Reset 0.
+      byte_offset: 0xd4
+      fieldset: SDMC_REQ_MASK
+
+    - name: PROTECT1_WRITE_ALLOW
+      description: >
+        Requests that may write to protected region 1. Reset 0.
+      byte_offset: 0xd8
+      fieldset: SDMC_REQ_MASK
+
+    - name: PROTECT1_READ_ALLOW
+      description: >
+        Requests that may read from protected region 1. Reset 0.
+      byte_offset: 0xdc
+      fieldset: SDMC_REQ_MASK
+
+fieldset/SDMC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SDMC_REQ_MASK:
+  description: >
+    One bit for each memory request.
+  fields:
+    - name: MASK
+      description: >
+        Bits [31:0]: Bit n is for request n.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SDMC_ERR_ADDR:
+  description: >
+    Address of an ECC error.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [30:4]: Address bits 30:4.
+      bit_offset: 4
+      bit_size: 27
+
+fieldset/SDMC_REGION_LOW:
+  description: >
+    First address of a protected region.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Protect the region against writes.
+      bit_offset: 0
+      bit_size: 1
+    - name: READ_DIS
+      description: >
+        Bit [1]: Block reads too.
+      bit_offset: 1
+      bit_size: 1
+    - name: ADDR
+      description: >
+        Bits [31:12]: First 4 KiB page of the region.
+      bit_offset: 12
+      bit_size: 20
+
+fieldset/SDMC_REGION_HIGH:
+  description: >
+    Last address of a protected region.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:12]: Last 4 KiB page of the region, which belongs to it.
+      bit_offset: 12
+      bit_size: 20
+
+fieldset/SDMC_PROTECT:
+  description: >
+    Protection key. 0xFC60_0309 unlocks the controller, 0xDEAD_DEAD locks it
+    until the next reset, any other value locks it. Reads 0 when locked, 1
+    when unlocked and 0x10 when locked until reset.
+  fields:
+    - name: KEY
+      description: >
+        Bits [31:0]: Key to write, or the lock state.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SDMC_CONFIG:
+  description: >
+    Configuration.
+  fields:
+    - name: CAPACITY
+      description: >
+        Bits [1:0]: DRAM size. Writes beyond it are blocked, reads wrap
+        around.
+      bit_offset: 0
+      bit_size: 2
+      enum: Capacity
+    - name: VGA_MEM_SIZE
+      description: >
+        Bits [3:2]: Graphics memory size, preset from the strap SCU500[14:13].
+      bit_offset: 2
+      bit_size: 2
+      enum: VgaMemSize
+    - name: DDR4
+      description: >
+        Bit [4]: DRAM type: 0 = DDR3L, 1 = DDR4.
+      bit_offset: 4
+      bit_size: 1
+    - name: TWIN_DIE_16GB
+      description: >
+        Bit [5]: The DRAM is a 16 Gbit DDR4 twin die part with a single rank.
+      bit_offset: 5
+      bit_size: 1
+    - name: BUS_16BIT
+      description: >
+        Bit [6] (read-only): Always 1: 16-bit data bus.
+      bit_offset: 6
+      bit_size: 1
+    - name: ECC_EN
+      description: >
+        Bit [7]: Enable ECC. The codes take another 1/8 of the protected size.
+      bit_offset: 7
+      bit_size: 1
+    - name: SCRAMBLE_EN
+      description: >
+        Bit [8]: Scramble the data on the bus.
+      bit_offset: 8
+      bit_size: 1
+    - name: ECC_SCRUB_EN
+      description: >
+        Bit [9]: Write corrected data back after a recoverable ECC error.
+      bit_offset: 9
+      bit_size: 1
+    - name: SWAP_BA0_BA2
+      description: >
+        Bit [10]: Swap bank address bits 0 and 2, which can make DDR4 more
+        efficient.
+      bit_offset: 10
+      bit_size: 1
+    - name: BANK_FIXED
+      description: >
+        Bit [11]: Output bank arbitration: 0 = round robin, 1 = reads before
+        writes, lowest bank first.
+      bit_offset: 11
+      bit_size: 1
+    - name: G1_FIXED
+      description: >
+        Bit [12]: Normal requests of group 1: 0 = round robin, 1 = fixed
+        order.
+      bit_offset: 12
+      bit_size: 1
+    - name: G1_FIXED_HIGH
+      description: >
+        Bit [13]: High priority requests of group 1: 0 = round robin, 1 =
+        fixed order.
+      bit_offset: 13
+      bit_size: 1
+    - name: G2_FIXED
+      description: >
+        Bit [14]: Normal requests of group 2: 0 = round robin, 1 = fixed
+        order.
+      bit_offset: 14
+      bit_size: 1
+    - name: G2_FIXED_HIGH
+      description: >
+        Bit [15]: High priority requests of group 2: 0 = round robin, 1 =
+        fixed order.
+      bit_offset: 15
+      bit_size: 1
+    - name: G1_BANK_INTERLEAVE
+      description: >
+        Bit [16]: Bank interleaving for normal requests of group 1.
+      bit_offset: 16
+      bit_size: 1
+    - name: G1_BANK_INTERLEAVE_HIGH
+      description: >
+        Bit [17]: Bank interleaving for high priority requests of group 1.
+      bit_offset: 17
+      bit_size: 1
+    - name: G2_BANK_INTERLEAVE
+      description: >
+        Bit [18]: Bank interleaving for normal requests of group 2.
+      bit_offset: 18
+      bit_size: 1
+    - name: G2_BANK_INTERLEAVE_HIGH
+      description: >
+        Bit [19]: Bank interleaving for high priority requests of group 2.
+      bit_offset: 19
+      bit_size: 1
+    - name: SW_VERSION
+      description: >
+        Bits [27:20]: Free for software, by convention the version of the
+        initialisation.
+      bit_offset: 20
+      bit_size: 8
+    - name: HW_VERSION
+      description: >
+        Bits [31:28] (read-only): Hardware version of the controller; 3 on the
+        AST2600.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/SDMC_REFRESH:
+  description: >
+    Refresh timing.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Enable refresh.
+      bit_offset: 0
+      bit_size: 1
+    - name: RESERVED1
+      description: >
+        Bits [3:1]: Reserved, writable.
+      bit_offset: 1
+      bit_size: 3
+    - name: PRECHARGE_ALL
+      description: >
+        Bit [4]: Precharge all banks before a refresh, not only those that
+        need it.
+      bit_offset: 4
+      bit_size: 1
+    - name: LOW_PRIORITY_EN
+      description: >
+        Bit [5]: Also refresh with low priority while the bus is idle, up to 8
+        cycles ahead.
+      bit_offset: 5
+      bit_size: 1
+    - name: ZQCL_ON_DLL_RESET
+      description: >
+        Bit [6]: Send ZQCL after the mode register command that resets the
+        DLL.
+      bit_offset: 6
+      bit_size: 1
+    - name: ZQCS_EN
+      description: >
+        Bit [7]: Send ZQCS commands periodically.
+      bit_offset: 7
+      bit_size: 1
+    - name: PERIOD
+      description: >
+        Bits [15:8]: Time between two high priority refresh cycles, in cycles
+        of 12.5 MHz, rounded down. Halve it above 85 degrees Celsius.
+      bit_offset: 8
+      bit_size: 8
+    - name: ZQCS_PERIOD
+      description: >
+        Bits [31:16]: Refresh cycles between two ZQCS commands.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDMC_AC_TIMING1:
+  description: >
+    AC timing 1, in DRAM clocks for a field value n.
+  fields:
+    - name: TWTR
+      description: >
+        Bits [7:0]: Write to read command: 2n + 3.
+      bit_offset: 0
+      bit_size: 8
+    - name: TRTW
+      description: >
+        Bits [15:8]: Read to write command: 2n + 3.
+      bit_offset: 8
+      bit_size: 8
+    - name: TWTP
+      description: >
+        Bits [23:16]: Write to precharge: 2n + 1.
+      bit_offset: 16
+      bit_size: 8
+    - name: TRTP
+      description: >
+        Bits [31:24]: Read to precharge: 2n + 1.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SDMC_AC_TIMING2:
+  description: >
+    AC timing 2, in DRAM clocks for a field value n.
+  fields:
+    - name: TRFC
+      description: >
+        Bits [7:0]: Refresh cycle: 2n + 4.
+      bit_offset: 0
+      bit_size: 8
+    - name: TCKE
+      description: >
+        Bits [11:8]: Minimum CKE pulse width: 2n + 2.
+      bit_offset: 8
+      bit_size: 4
+    - name: TXP
+      description: >
+        Bits [15:12]: Power down exit to a command: 2n + 4.
+      bit_offset: 12
+      bit_size: 4
+    - name: CL
+      description: >
+        Bits [19:16]: Read latency: n + 5, up to 20.
+      bit_offset: 16
+      bit_size: 4
+    - name: WL
+      description: >
+        Bits [23:20]: Write latency: n + 5, up to 20.
+      bit_offset: 20
+      bit_size: 4
+    - name: TRAS
+      description: >
+        Bits [31:24]: Activate to precharge: 2n + 3.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SDMC_AC_TIMING3:
+  description: >
+    AC timing 3, in DRAM clocks for a field value n.
+  fields:
+    - name: TRCD
+      description: >
+        Bits [7:0]: Activate to read or write: 2n + 7.
+      bit_offset: 0
+      bit_size: 8
+    - name: TRRD
+      description: >
+        Bits [15:8]: Activate to activate: 2n + 1.
+      bit_offset: 8
+      bit_size: 8
+    - name: TRP
+      description: >
+        Bits [23:16]: Precharge: 2n + 4.
+      bit_offset: 16
+      bit_size: 8
+    - name: TFAW
+      description: >
+        Bits [31:24]: Window for four activates: 2n + 1.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SDMC_AC_TIMING4:
+  description: >
+    AC timing 4, in DRAM clocks for a field value n.
+  fields:
+    - name: TZQCS
+      description: >
+        Bits [7:0]: ZQCS command: 2n + 2.
+      bit_offset: 0
+      bit_size: 8
+    - name: TWTRL
+      description: >
+        Bits [9:8]: DDR4 tWTR_L minus tWTR_S: 2n.
+      bit_offset: 8
+      bit_size: 2
+    - name: TRRDL
+      description: >
+        Bits [11:10]: DDR4 tRRD_L minus tRRD_S: 2n.
+      bit_offset: 10
+      bit_size: 2
+    - name: TCCDL
+      description: >
+        Bits [13:12]: DDR4 column to column delay within a bank group: n + 4.
+      bit_offset: 12
+      bit_size: 2
+    - name: TCCDL_ALWAYS
+      description: >
+        Bit [14]: Apply TCCDL to every access: 0 = only within one DDR4 bank
+        group.
+      bit_offset: 14
+      bit_size: 1
+    - name: WL_EVEN
+      description: >
+        Bit [15]: Phase of the write data: 1 = even write latency, 0 = odd.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/SDMC_MR01:
+  description: >
+    Values of mode registers 0 and 1, as the DRAM type defines them.
+  fields:
+    - name: MR0
+      description: >
+        Bits [12:0]: Value for mode register 0.
+      bit_offset: 0
+      bit_size: 13
+    - name: MR1
+      description: >
+        Bits [28:16]: Value for mode register 1.
+      bit_offset: 16
+      bit_size: 13
+
+fieldset/SDMC_MR23:
+  description: >
+    Values of mode registers 2 and 3, as the DRAM type defines them.
+  fields:
+    - name: MR2
+      description: >
+        Bits [12:0]: Value for mode register 2.
+      bit_offset: 0
+      bit_size: 13
+    - name: MR3
+      description: >
+        Bits [28:16]: Value for mode register 3.
+      bit_offset: 16
+      bit_size: 13
+
+fieldset/SDMC_MR45:
+  description: >
+    Values of mode registers 4 and 5, as the DRAM type defines them.
+  fields:
+    - name: MR4
+      description: >
+        Bits [12:0]: Value for mode register 4.
+      bit_offset: 0
+      bit_size: 13
+    - name: MR5
+      description: >
+        Bits [28:16]: Value for mode register 5.
+      bit_offset: 16
+      bit_size: 13
+
+fieldset/SDMC_MR6:
+  description: >
+    Value of mode register 6, as the DRAM type defines it.
+  fields:
+    - name: MR6
+      description: >
+        Bits [12:0]: Value for mode register 6.
+      bit_offset: 0
+      bit_size: 13
+
+fieldset/SDMC_MODE_CTRL:
+  description: >
+    Sends a mode register to the DRAM. The AHB is held until the command is
+    done, so that several can follow each other without waiting.
+  fields:
+    - name: FIRE
+      description: >
+        Bit [0]: Send it; clears itself when done.
+      bit_offset: 0
+      bit_size: 1
+    - name: MODE_REG
+      description: >
+        Bits [3:1]: Mode register to send, 0 to 6.
+      bit_offset: 1
+      bit_size: 3
+    - name: DLL_RESET_DELAY_EN
+      description: >
+        Bit [4]: Hold back commands for the DLL lock time after a DLL reset.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/SDMC_POWER_CTRL:
+  description: >
+    Power control.
+  fields:
+    - name: CKE_EN
+      description: >
+        Bit [0]: Enable CKE.
+      bit_offset: 0
+      bit_size: 1
+    - name: AUTO_POWER_DOWN_EN
+      description: >
+        Bit [1]: Power the DRAM down while there are no requests.
+      bit_offset: 1
+      bit_size: 1
+    - name: SELF_REFRESH
+      description: >
+        Bit [2]: Put the DRAM into self refresh, 0 leaves it.
+      bit_offset: 2
+      bit_size: 1
+    - name: CK_OFF_IN_SELF_REFRESH
+      description: >
+        Bit [3]: Stop the DRAM clock output during self refresh.
+      bit_offset: 3
+      bit_size: 1
+    - name: READ_GAP_EN
+      description: >
+        Bit [4]: Insert gaps between reads for the PHY.
+      bit_offset: 4
+      bit_size: 1
+    - name: REQ_BYPASS_DIS
+      description: >
+        Bit [5]: 0 = bypass mode, the FIFOs are held in reset, 1 = normal
+        operation.
+      bit_offset: 5
+      bit_size: 1
+    - name: REQ_IN_DIS
+      description: >
+        Bit [6]: Block memory requests, for the initialisation.
+      bit_offset: 6
+      bit_size: 1
+    - name: RESET_N
+      description: >
+        Bit [7]: Level of the DRAM's RESET# pin: 0 = in reset.
+      bit_offset: 7
+      bit_size: 1
+    - name: ODT_EN
+      description: >
+        Bit [8]: Enable ODT.
+      bit_offset: 8
+      bit_size: 1
+    - name: ODT_AUTO
+      description: >
+        Bit [9]: Switch ODT on and off for each write.
+      bit_offset: 9
+      bit_size: 1
+    - name: ODT_EXTEND
+      description: >
+        Bits [11:10]: Clocks added to the ODT pulse of 6 clocks.
+      bit_offset: 10
+      bit_size: 2
+    - name: ODT_DELAY
+      description: >
+        Bits [15:12]: Write command to ODT: n + 2 clocks.
+      bit_offset: 12
+      bit_size: 4
+    - name: SELF_REFRESH_STATE
+      description: >
+        Bits [30:28] (read-only): State of the self refresh sequence: 0 =
+        idle, 1 = waiting for the controller to idle, 2 = entering, 3 =
+        waiting tXSNR, 4 = DLL reset, 5 = waiting for the DLL.
+      bit_offset: 28
+      bit_size: 3
+    - name: CKE_STATE
+      description: >
+        Bit [31] (read-only): Level of the CKE pin.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SDMC_ARB_CTRL:
+  description: >
+    Arbitration.
+  fields:
+    - name: G1_THRESHOLD
+      description: >
+        Bits [6:0]: Queued requests of group 1 above which REQ_LIMIT_MASK
+        applies.
+      bit_offset: 0
+      bit_size: 7
+    - name: G2_THRESHOLD
+      description: >
+        Bits [14:8]: Queued requests of group 2 above which REQ_LIMIT_MASK
+        applies.
+      bit_offset: 8
+      bit_size: 7
+    - name: RW_MAX_GRANT
+      description: >
+        Bits [20:16]: Requests before the output switches between reads and
+        writes.
+      bit_offset: 16
+      bit_size: 5
+
+fieldset/SDMC_MAX_GRANT:
+  description: >
+    Maximum grant length. Register m has the requests 8m to 8m + 7. A field
+    value n allows 2 * (n / 2 + 1) transfers of 128 bits, n / 2 rounded down.
+    There are 31 requests, so the last field of register 3 is reserved.
+  fields:
+    - name: REQ0
+      description: >
+        Bits [3:0]: Grant length of request 8m.
+      bit_offset: 0
+      bit_size: 4
+    - name: REQ1
+      description: >
+        Bits [7:4]: Grant length of request 8m + 1.
+      bit_offset: 4
+      bit_size: 4
+    - name: REQ2
+      description: >
+        Bits [11:8]: Grant length of request 8m + 2.
+      bit_offset: 8
+      bit_size: 4
+    - name: REQ3
+      description: >
+        Bits [15:12]: Grant length of request 8m + 3.
+      bit_offset: 12
+      bit_size: 4
+    - name: REQ4
+      description: >
+        Bits [19:16]: Grant length of request 8m + 4.
+      bit_offset: 16
+      bit_size: 4
+    - name: REQ5
+      description: >
+        Bits [23:20]: Grant length of request 8m + 5.
+      bit_offset: 20
+      bit_size: 4
+    - name: REQ6
+      description: >
+        Bits [27:24]: Grant length of request 8m + 6.
+      bit_offset: 24
+      bit_size: 4
+    - name: REQ7
+      description: >
+        Bits [31:28]: Grant length of request 8m + 7.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/SDMC_INT_CTRL:
+  description: >
+    Interrupts and error counters. An access is blocked if it writes beyond
+    the DRAM size or into a write protected region, or if it reads there while
+    such reads are disabled.
+  fields:
+    - name: ECC_UNRECOV_INT_EN
+      description: >
+        Bit [0]: Interrupt on uncorrectable ECC errors.
+      bit_offset: 0
+      bit_size: 1
+    - name: ECC_RECOV_INT_EN
+      description: >
+        Bit [1]: Interrupt on corrected ECC errors.
+      bit_offset: 1
+      bit_size: 1
+    - name: BLOCKED_INT_EN
+      description: >
+        Bit [2]: Interrupt on blocked accesses.
+      bit_offset: 2
+      bit_size: 1
+    - name: ECC_UNRECOV_INT
+      description: >
+        Bit [4] (read-only): An uncorrectable ECC error happened.
+      bit_offset: 4
+      bit_size: 1
+    - name: ECC_RECOV_INT
+      description: >
+        Bit [5] (read-only): An ECC error was corrected.
+      bit_offset: 5
+      bit_size: 1
+    - name: BLOCKED_G1_INT
+      description: >
+        Bit [6] (read-only): An access of group 1 was blocked.
+      bit_offset: 6
+      bit_size: 1
+    - name: BLOCKED_G2_1_INT
+      description: >
+        Bit [7] (read-only): An access of group 2-1 was blocked.
+      bit_offset: 7
+      bit_size: 1
+    - name: BLOCKED_G2_2_INT
+      description: >
+        Bit [8] (read-only): An access of group 2-2 was blocked.
+      bit_offset: 8
+      bit_size: 1
+    - name: ECC_UNRECOV_COUNT
+      description: >
+        Bits [15:12] (read-only): Uncorrectable ECC errors, stops at 15.
+      bit_offset: 12
+      bit_size: 4
+    - name: ECC_RECOV_COUNT
+      description: >
+        Bits [23:16] (read-only): Corrected ECC errors, stops at 255.
+      bit_offset: 16
+      bit_size: 8
+    - name: CPU_RESET_EN
+      description: >
+        Bit [30]: Reset the CPU on an uncorrectable ECC error.
+      bit_offset: 30
+      bit_size: 1
+    - name: CLEAR
+      description: >
+        Bit [31]: Clear all flags and counters. Stays set, and holds them at
+        0, until written 0.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SDMC_ECC_RANGE:
+  description: >
+    Size of the memory with ECC, and the last blocked accesses.
+  fields:
+    - name: BLOCKED_G1_ID
+      description: >
+        Bits [2:0] (read-only): Request of the last blocked access of group 1.
+      bit_offset: 0
+      bit_size: 3
+    - name: BLOCKED_G1_WRITE
+      description: >
+        Bit [3] (read-only): The last blocked access of group 1 was a write.
+      bit_offset: 3
+      bit_size: 1
+    - name: BLOCKED_G2_1_ID
+      description: >
+        Bits [12:8] (read-only): Request of the last blocked access of group
+        2-1.
+      bit_offset: 8
+      bit_size: 5
+    - name: BLOCKED_G2_1_WRITE
+      description: >
+        Bit [13] (read-only): The last blocked access of group 2-1 was a
+        write.
+      bit_offset: 13
+      bit_size: 1
+    - name: BLOCKED_G2_2_ID
+      description: >
+        Bit [16] (read-only): Request of the last blocked access of group 2-2.
+      bit_offset: 16
+      bit_size: 1
+    - name: BLOCKED_G2_2_WRITE
+      description: >
+        Bit [17] (read-only): The last blocked access of group 2-2 was a
+        write.
+      bit_offset: 17
+      bit_size: 1
+    - name: MAX
+      description: >
+        Bits [30:20]: Last MiB with ECC: the size in MiB minus 1. Keep 1/8 of
+        the size free above it for the codes.
+      bit_offset: 20
+      bit_size: 11
+
+fieldset/SDMC_PHY_CTRL1:
+  description: >
+    DDR PHY control 1.
+  fields:
+    - name: INIT
+      description: >
+        Bit [0]: Start the initialisation of the PHY; reads 1 until it is
+        done.
+      bit_offset: 0
+      bit_size: 1
+    - name: RESET_N
+      description: >
+        Bit [2]: PHY reset: 0 = in reset.
+      bit_offset: 2
+      bit_size: 1
+    - name: PLL_LOCK
+      description: >
+        Bit [4] (read-only): The PLL of the PHY has locked.
+      bit_offset: 4
+      bit_size: 1
+    - name: I2C_ADDR
+      description: >
+        Bits [14:8]: Address of the PHY on its internal I2C bus.
+      bit_offset: 8
+      bit_size: 7
+
+fieldset/SDMC_PHY_CTRL2:
+  description: >
+    DDR PHY control 2.
+  fields:
+    - name: POWER_OFF
+      description: >
+        Bit [0]: Switch the PHY off.
+      bit_offset: 0
+      bit_size: 1
+    - name: IDDQ
+      description: >
+        Bit [1]: Quiescent current test mode.
+      bit_offset: 1
+      bit_size: 1
+    - name: CKE_LATCH_RESET_N
+      description: >
+        Bit [2]: Reset of the CKE latch: 0 = in reset.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/SDMC_PHY_I2C:
+  description: >
+    Bit-banged access to the PHY's internal I2C bus.
+  fields:
+    - name: SCL_LOW
+      description: >
+        Bit [0]: Drive SCL low: 0 = pulled up.
+      bit_offset: 0
+      bit_size: 1
+    - name: SDA_LOW
+      description: >
+        Bit [1]: Drive SDA low: 0 = pulled up.
+      bit_offset: 1
+      bit_size: 1
+    - name: SCL
+      description: >
+        Bit [2] (read-only): Level of SCL.
+      bit_offset: 2
+      bit_size: 1
+    - name: SDA
+      description: >
+        Bit [3] (read-only): Level of SDA.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/SDMC_TEST_CTRL:
+  description: >
+    Memory test engine and initialisation of the ECC codes. To initialise the
+    codes: set CONFIG.ECC_EN and ECC_RANGE, write 0 to TEST_INIT_VAL and 0x221
+    here, wait for DONE, write 0 here, then set and clear INT_CTRL.CLEAR.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Start the test; 0 resets the engine and its results.
+      bit_offset: 0
+      bit_size: 1
+    - name: MODE
+      description: >
+        Bits [2:1]: What the test does.
+      bit_offset: 1
+      bit_size: 2
+      enum: TestMode
+    - name: PATTERN
+      description: >
+        Bits [5:3]: Data pattern, made from TEST_INIT_VAL.
+      bit_offset: 3
+      bit_size: 3
+      enum: TestPattern
+    - name: TWO_PASS
+      description: >
+        Bit [6]: Run mode 1 after mode 0.
+      bit_offset: 6
+      bit_size: 1
+    - name: STOP_ON_FAIL
+      description: >
+        Bit [7]: Stop at the first read error.
+      bit_offset: 7
+      bit_size: 1
+    - name: ECC_INIT
+      description: >
+        Bit [9]: Write the ECC codes instead of testing.
+      bit_offset: 9
+      bit_size: 1
+    - name: DONE
+      description: >
+        Bit [12] (read-only): The test has finished. Cleared by EN = 0.
+      bit_offset: 12
+      bit_size: 1
+    - name: FAIL
+      description: >
+        Bit [13] (read-only): The test failed. Cleared by EN = 0.
+      bit_offset: 13
+      bit_size: 1
+    - name: FAIL_COUNT
+      description: >
+        Bits [31:16] (read-only): 64-bit units that failed, does not wrap.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDMC_TEST_ADDR:
+  description: >
+    Range of the memory test.
+  fields:
+    - name: QUEUE_BALANCE2
+      description: >
+        Bit [0]: Balance the merging of the queues; set it like
+        QUEUE_BALANCE1.
+      bit_offset: 0
+      bit_size: 1
+    - name: END
+      description: >
+        Bits [25:4]: Last address of the test within the 64 MiB, in units of
+        16 bytes.
+      bit_offset: 4
+      bit_size: 22
+    - name: BASE
+      description: >
+        Bits [30:26]: Start of the test in units of 64 MiB.
+      bit_offset: 26
+      bit_size: 5
+    - name: QUEUE_BALANCE1
+      description: >
+        Bit [31]: Balance the merging of the queues; set it like
+        QUEUE_BALANCE2.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SDMC_TEST_FAIL_DQ:
+  description: >
+    Data lines that failed the test.
+  fields:
+    - name: RISING
+      description: >
+        Bits [15:0]: Bit n: DQn on the rising edge.
+      bit_offset: 0
+      bit_size: 16
+    - name: FALLING
+      description: >
+        Bits [31:16]: Bit n: DQn on the falling edge.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDMC_REGION_LOCK:
+  description: >
+    Locks for the region registers. Bits can only be set, by the CPU. They can
+    be cleared only if the strap SCU500[31] is 1 and the pin FWSPIWP# is high.
+  fields:
+    - name: LOCK_0
+      description: >
+        Bit [0]: Locks the range of region 0 and the privileges at offsets
+        0xD8 and 0xDC.
+      bit_offset: 0
+      bit_size: 1
+    - name: LOCK_1
+      description: >
+        Bit [1]: Locks the range of region 1 and the privileges at offsets
+        0xD0 and 0xD4.
+      bit_offset: 1
+      bit_size: 1
+    - name: OVERSIZE_READ_ZERO
+      description: >
+        Bit [2]: Reads beyond the DRAM size return 0 instead of wrapping
+        around.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/SDMC_ECC_INJECT:
+  description: >
+    Injects bit errors into one 128-bit write, to test ECC.
+  fields:
+    - name: BIT1
+      description: >
+        Bits [6:0]: Position of the first error.
+      bit_offset: 0
+      bit_size: 7
+    - name: BIT1_EN
+      description: >
+        Bit [7]: Inject the first error.
+      bit_offset: 7
+      bit_size: 1
+    - name: BIT2
+      description: >
+        Bits [14:8]: Position of the second error.
+      bit_offset: 8
+      bit_size: 7
+    - name: BIT2_EN
+      description: >
+        Bit [15]: Inject the second error.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/SDMC_ECC_INJECT_ADDR:
+  description: >
+    Where the errors were injected: the first write after enabling.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [30:4]: Address bits 30:4.
+      bit_offset: 4
+      bit_size: 27
+
+enum/VgaMemSize:
+  description: >
+    Graphics memory size.
+  bit_size: 2
+  variants:
+    - name: MIB8
+      description: >
+        8 MiB.
+      value: 0
+    - name: MIB16
+      description: >
+        16 MiB.
+      value: 1
+    - name: MIB32
+      description: >
+        32 MiB.
+      value: 2
+    - name: MIB64
+      description: >
+        64 MiB.
+      value: 3
+
+enum/Capacity:
+  description: >
+    DRAM size.
+  bit_size: 2
+  variants:
+    - name: MIB256
+      description: >
+        256 MiB or less.
+      value: 0
+    - name: MIB512
+      description: >
+        512 MiB.
+      value: 1
+    - name: GIB1
+      description: >
+        1 GiB.
+      value: 2
+    - name: GIB2
+      description: >
+        2 GiB, DDR4 only.
+      value: 3
+
+enum/TestPattern:
+  description: >
+    Data pattern of the memory test.
+  bit_size: 3
+  variants:
+    - name: TOGGLE
+      description: >
+        Bytes alternate between 0 and 1.
+      value: 0
+    - name: ROTATE_LEFT
+      description: >
+        Bytes rotate towards the high bit.
+      value: 1
+    - name: ROTATE_RIGHT
+      description: >
+        Bytes rotate towards the low bit.
+      value: 2
+    - name: INCREMENT
+      description: >
+        Bytes count up.
+      value: 3
+    - name: SEQUENCE_8BIT
+      description: >
+        Sequence of bytes.
+      value: 4
+    - name: SEQUENCE_4BIT
+      description: >
+        Sequence of 4-bit groups.
+      value: 5
+    - name: SEQUENCE_2BIT
+      description: >
+        Sequence of 2-bit groups.
+      value: 6
+    - name: SEQUENCE_1BIT
+      description: >
+        Sequence of single bits.
+      value: 7
+
+enum/TestMode:
+  description: >
+    Mode of the memory test.
+  bit_size: 2
+  variants:
+    - name: WRITE
+      description: >
+        Write only, never fails.
+      value: 0
+    - name: READ
+      description: >
+        Read and compare.
+      value: 1
+    - name: WRITE_READ
+      description: >
+        Write, read back and compare each location.
+      value: 2

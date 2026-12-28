@@ -39,6 +39,7 @@ const (
 	targetARMHF = "thumbv7em-none-eabihf"
 	targetRISCV = "riscv32imc-unknown-none-elf"
 	targetARMv5 = "armv5te-none-eabi"
+	targetARMv7 = "armv7a-none-eabi"
 )
 
 var pacTargets = []struct{ feature, target string }{
@@ -53,6 +54,7 @@ var pacTargets = []struct{ feature, target string }{
 	{"ast2500", targetARMv5},
 	{"ast2400-arm", targetARMv5},
 	{"ast2500-arm", targetARMv5},
+	{"ast2600-arm", targetARMv7},
 }
 
 type AspeedData struct{}
