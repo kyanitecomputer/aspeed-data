@@ -1,0 +1,775 @@
+# AST2600 H2X: bridge from the AHB bus to the two PCIe root complexes, RC-L and RC-H.
+# Registers from 0x80 on come twice, RC-L at 0x80 and RC-H at 0xC0, so they are arrays of two with index 0 for RC-L and 1 for RC-H.
+
+block/H2X:
+  description: >
+    Bridge that sends PCIe requests built by software and maps AHB address
+    windows directly to PCIe. Receives requests and interrupts of both root
+    complexes.
+  items:
+    - name: CTRL
+      description: >
+        Bridge control. Reset 0.
+      byte_offset: 0x0
+      fieldset: H2X_CTRL
+
+    - name: INTR_EN
+      description: >
+        Interrupt enable. Reset 0.
+      byte_offset: 0x4
+      fieldset: H2X_INTR_EN
+
+    - name: TX_STATUS
+      description: >
+        Transmit idle flag. Reset 0.
+      byte_offset: 0x8
+      fieldset: H2X_TX_STATUS
+
+    - name: RD_DATA
+      description: >
+        Data read by the last read request. Reset 0.
+      byte_offset: 0xc
+      access: Read
+      fieldset: H2X_RD_DATA
+
+    - name: TX_DESC_W3
+      description: >
+        Transmit descriptor, bits 127:96. Reset 0.
+      byte_offset: 0x10
+      fieldset: H2X_TX_DESC_W3
+
+    - name: TX_DESC_W2
+      description: >
+        Transmit descriptor, bits 95:64. Reset 0.
+      byte_offset: 0x14
+      fieldset: H2X_TX_DESC_W2
+
+    - name: TX_DESC_W1
+      description: >
+        Transmit descriptor, bits 63:32. Reset 0.
+      byte_offset: 0x18
+      fieldset: H2X_TX_DESC_W1
+
+    - name: TX_DESC_W0
+      description: >
+        Transmit descriptor, bits 31:0. Reset 0.
+      byte_offset: 0x1c
+      fieldset: H2X_TX_DESC_W0
+
+    - name: TX_DATA
+      description: >
+        Data of a transmitted write. Reset 0.
+      byte_offset: 0x20
+      access: Write
+      fieldset: H2X_TX_DATA
+
+    - name: TX_CTRL
+      description: >
+        Transmit trigger and status of the bridge. Reset 0.
+      byte_offset: 0x24
+      fieldset: H2X_TX_CTRL
+
+    - name: CFG_ID
+      description: >
+        Device and vendor ID of the bridge. Reset 0x26001A03.
+      byte_offset: 0x30
+      fieldset: H2X_CFG_ID
+
+    - name: CFG_CMD_STATUS
+      description: >
+        Command and status of the bridge. Reset 0x00000006.
+      byte_offset: 0x34
+      fieldset: H2X_CFG_CMD_STATUS
+
+    - name: CFG_CLASS_REV
+      description: >
+        Class code and revision of the bridge. Reset 0x06000000.
+      byte_offset: 0x38
+      fieldset: H2X_CFG_CLASS_REV
+
+    - name: CFG_SUBSYS_ID
+      description: >
+        Subsystem ID and subsystem vendor ID of the bridge. Reset 0x26001A03.
+      byte_offset: 0x3c
+      fieldset: H2X_CFG_SUBSYS_ID
+
+    - name: DIRECT32_MASK
+      description: >
+        Direct window for 32-bit AHB addresses. Reset 0.
+      byte_offset: 0x60
+      fieldset: H2X_DIRECT32_MASK
+
+    - name: DIRECT32_REMAP_HI
+      description: >
+        Direct window for 32-bit AHB addresses, PCIe address bits 63:32. Reset
+        0.
+      byte_offset: 0x64
+      fieldset: H2X_DIRECT32_REMAP_HI
+
+    - name: DIRECT32_MASK_HI
+      description: >
+        Direct window for 32-bit AHB addresses, mask of address bits 63:32.
+        Reset 0.
+      byte_offset: 0x68
+      fieldset: H2X_DIRECT32_MASK_HI
+
+    - name: DIRECT40_MASK
+      description: >
+        Direct window for 40-bit AHB addresses. Reset 0.
+      byte_offset: 0x70
+      fieldset: H2X_DIRECT40_MASK
+
+    - name: DIRECT40_REMAP_HI
+      description: >
+        Direct window for 40-bit AHB addresses, PCIe address bits 63:32. Reset
+        0.
+      byte_offset: 0x74
+      fieldset: H2X_DIRECT40_REMAP_HI
+
+    - name: DIRECT40_MASK_HI
+      description: >
+        Direct window for 40-bit AHB addresses, mask of address bits 63:32.
+        Reset 0.
+      byte_offset: 0x78
+      fieldset: H2X_DIRECT40_MASK_HI
+
+    - name: DIRECT_TIMEOUT
+      description: >
+        Timeout of direct accesses. Reset 0.
+      byte_offset: 0x7c
+      fieldset: H2X_DIRECT_TIMEOUT
+
+    - name: RX_CTRL
+      description: >
+        Receive control of one root complex. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0x80
+      fieldset: H2X_RX_CTRL
+
+    - name: RX_INTR_EN
+      description: >
+        Interrupt enables of one root complex. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0x84
+      fieldset: H2X_RX_INTR_EN
+
+    - name: RX_INTR_STATUS
+      description: >
+        Interrupt status of one root complex. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0x88
+      fieldset: H2X_RX_INTR_STATUS
+
+    - name: RX_DATA
+      description: >
+        Data of the received request, of one root complex. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0x8c
+      access: Read
+      fieldset: H2X_RX_DATA
+
+    - name: RX_DESC_W3
+      description: >
+        Received descriptor bits 127:96 of one root complex. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0x90
+      access: Read
+      fieldset: H2X_RX_DESC_W3
+
+    - name: RX_DESC_W2
+      description: >
+        Received descriptor bits 95:64 of one root complex. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0x94
+      access: Read
+      fieldset: H2X_RX_DESC_W2
+
+    - name: RX_DESC_W1
+      description: >
+        Received descriptor bits 63:32 of one root complex. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0x98
+      access: Read
+      fieldset: H2X_RX_DESC_W1
+
+    - name: RX_DESC_W0
+      description: >
+        Received descriptor bits 31:0 of one root complex. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0x9c
+      access: Read
+      fieldset: H2X_RX_DESC_W0
+
+    - name: MSI_EN_LO
+      description: >
+        MSI enables of one root complex, vectors 31:0. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0xa0
+      fieldset: H2X_MSI_EN_LO
+
+    - name: MSI_EN_HI
+      description: >
+        MSI enables of one root complex, vectors 63:32. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0xa4
+      fieldset: H2X_MSI_EN_HI
+
+    - name: MSI_STATUS_LO
+      description: >
+        MSI status of one root complex, vectors 31:0. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0xa8
+      fieldset: H2X_MSI_STATUS_LO
+
+    - name: MSI_STATUS_HI
+      description: >
+        MSI status of one root complex, vectors 63:32. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0xac
+      fieldset: H2X_MSI_STATUS_HI
+
+    - name: DIRECT_TX_TAG
+      description: >
+        Tag used for direct requests to one root complex. Reset 0.
+      array:
+        len: 2
+        stride: 0x40
+      byte_offset: 0xbc
+      fieldset: H2X_DIRECT_TX_TAG
+
+fieldset/H2X_RX_CTRL:
+  description: >
+    Receive control of one root complex.
+  fields:
+    - name: RC_EN
+      description: >
+        Bit [0]: Enable the root complex.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_EN
+      description: >
+        Bit [1]: Enable receiving from the root complex.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_WAIT_CLEAN
+      description: >
+        Bit [2]: Hold the receive path until firmware has dealt with the
+        received TLP.
+      bit_offset: 2
+      bit_size: 1
+    - name: TAG_ONLY
+      description: >
+        Bit [3]: Keep only received TLPs whose tag equals RX_TAG.
+      bit_offset: 3
+      bit_size: 1
+    - name: RX_UNLOCK
+      description: >
+        Bit [4]: Unlock the receive buffer.
+      bit_offset: 4
+      bit_size: 1
+    - name: LEGACY_1M_EN
+      description: >
+        Bit [5]: Enable the legacy 1 MB address range.
+      bit_offset: 5
+      bit_size: 1
+    - name: RX_MSI_EN
+      description: >
+        Bit [6]: Enable MSI on receive.
+      bit_offset: 6
+      bit_size: 1
+    - name: RX_MSI_SEL
+      description: >
+        Bit [7]: MSI selection for received requests. Labelled with the number
+        0.
+      bit_offset: 7
+      bit_size: 1
+    - name: RX_LINEAR_SEL
+      description: >
+        Bit [8]: Linear address selection for received requests. Labelled with
+        the number 31.
+      bit_offset: 8
+      bit_size: 1
+    - name: RX_DMA_EN
+      description: >
+        Bit [9]: Enable DMA for received packets.
+      bit_offset: 9
+      bit_size: 1
+    - name: RX_TAG
+      description: >
+        Bits [23:16]: Tag to match when TAG_ONLY is set.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/H2X_CTRL:
+  description: >
+    Bridge control.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Enable the PCIe host bridge.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLR_RX
+      description: >
+        Bit [4]: Clear the receive buffer.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/H2X_INTR_EN:
+  description: >
+    Interrupt enable.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Enable the interrupt.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/H2X_TX_STATUS:
+  description: >
+    Transmit idle flag.
+  fields:
+    - name: TX_IDLE
+      description: >
+        Bit [0] (write 1 to clear): TX idle status. Write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/H2X_RD_DATA:
+  description: >
+    Data read by the last read request.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0]: Read data of the bridge.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_TX_DESC_W3:
+  description: >
+    Transmit descriptor, bits 127:96.
+  fields:
+    - name: DESC
+      description: >
+        Bits [31:0]: Descriptor word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_TX_DESC_W2:
+  description: >
+    Transmit descriptor, bits 95:64.
+  fields:
+    - name: DESC
+      description: >
+        Bits [31:0]: Descriptor word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_TX_DESC_W1:
+  description: >
+    Transmit descriptor, bits 63:32.
+  fields:
+    - name: DESC
+      description: >
+        Bits [31:0]: Descriptor word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_TX_DESC_W0:
+  description: >
+    Transmit descriptor, bits 31:0.
+  fields:
+    - name: DESC
+      description: >
+        Bits [31:0]: Descriptor word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_TX_DATA:
+  description: >
+    Data of a transmitted write.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0]: Write data.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_TX_CTRL:
+  description: >
+    Transmit trigger and status of the bridge.
+  fields:
+    - name: TX_TRIGGER
+      description: >
+        Bit [0] (write-only): Start sending the descriptor and data written
+        before.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_STATUS
+      description: >
+        Bits [25:24] (read-only): Status of the transmission.
+      bit_offset: 24
+      bit_size: 2
+    - name: RC_L_RX_DONE
+      description: >
+        Bit [26] (read-only): A packet was received from RC-L.
+      bit_offset: 26
+      bit_size: 1
+    - name: RC_H_RX_DONE
+      description: >
+        Bit [27] (read-only): A packet was received from RC-H.
+      bit_offset: 27
+      bit_size: 1
+    - name: TX_IDLE
+      description: >
+        Bit [31] (read-only): Transmit side is idle.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/H2X_CFG_ID:
+  description: >
+    Device and vendor ID of the bridge.
+  fields:
+    - name: VID
+      description: >
+        Bits [15:0]: Vendor ID.
+      bit_offset: 0
+      bit_size: 16
+    - name: DID
+      description: >
+        Bits [31:16]: Device ID.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/H2X_CFG_CMD_STATUS:
+  description: >
+    Command and status of the bridge.
+  fields:
+    - name: COMMAND
+      description: >
+        Bits [15:0]: Command.
+      bit_offset: 0
+      bit_size: 16
+    - name: STATUS
+      description: >
+        Bits [31:16]: Status.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/H2X_CFG_CLASS_REV:
+  description: >
+    Class code and revision of the bridge.
+  fields:
+    - name: REV
+      description: >
+        Bits [7:0]: Revision ID.
+      bit_offset: 0
+      bit_size: 8
+    - name: CLASS
+      description: >
+        Bits [31:8]: Class code.
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/H2X_CFG_SUBSYS_ID:
+  description: >
+    Subsystem ID and subsystem vendor ID of the bridge.
+  fields:
+    - name: SVID
+      description: >
+        Bits [15:0]: Subsystem vendor ID.
+      bit_offset: 0
+      bit_size: 16
+    - name: SID
+      description: >
+        Bits [31:16]: Subsystem ID.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/H2X_DIRECT32_MASK:
+  description: >
+    Direct window for 32-bit AHB addresses.
+  fields:
+    - name: REMAP
+      description: >
+        Bits [15:4]: Replacement for the masked AHB address bits. These 12
+        bits are labelled as address bits 31:20.
+      bit_offset: 4
+      bit_size: 12
+    - name: MASK
+      description: >
+        Bits [31:20]: Mask of AHB address bits 31:20 that select the window.
+      bit_offset: 20
+      bit_size: 12
+
+fieldset/H2X_DIRECT32_REMAP_HI:
+  description: >
+    Direct window for 32-bit AHB addresses, PCIe address bits 63:32.
+  fields:
+    - name: REMAP
+      description: >
+        Bits [31:0]: Address bits 63:32 that replace the upper bits.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_DIRECT32_MASK_HI:
+  description: >
+    Direct window for 32-bit AHB addresses, mask of address bits 63:32.
+  fields:
+    - name: MASK
+      description: >
+        Bits [31:0]: Mask of address bits 63:32.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_DIRECT40_MASK:
+  description: >
+    Direct window for 40-bit AHB addresses.
+  fields:
+    - name: REMAP
+      description: >
+        Bits [15:4]: Replacement for the masked AHB address bits. These 12
+        bits are labelled as address bits 31:20.
+      bit_offset: 4
+      bit_size: 12
+    - name: MASK
+      description: >
+        Bits [31:20]: Mask of AHB address bits 31:20 that select the window.
+      bit_offset: 20
+      bit_size: 12
+
+fieldset/H2X_DIRECT40_REMAP_HI:
+  description: >
+    Direct window for 40-bit AHB addresses, PCIe address bits 63:32.
+  fields:
+    - name: REMAP
+      description: >
+        Bits [31:0]: Address bits 63:32 that replace the upper bits.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_DIRECT40_MASK_HI:
+  description: >
+    Direct window for 40-bit AHB addresses, mask of address bits 63:32.
+  fields:
+    - name: MASK
+      description: >
+        Bits [31:0]: Mask of address bits 63:32.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_DIRECT_TIMEOUT:
+  description: >
+    Timeout of direct accesses.
+  fields:
+    - name: TIMEOUT
+      description: >
+        Bits [3:0]: Timeout selection.
+      bit_offset: 0
+      bit_size: 4
+
+fieldset/H2X_RX_INTR_EN:
+  description: >
+    Interrupt enables of one root complex.
+  fields:
+    - name: INTA
+      description: >
+        Bit [0]: Enable the INTA interrupt.
+      bit_offset: 0
+      bit_size: 1
+    - name: INTB
+      description: >
+        Bit [1]: Enable the INTB interrupt.
+      bit_offset: 1
+      bit_size: 1
+    - name: INTC
+      description: >
+        Bit [2]: Enable the INTC interrupt.
+      bit_offset: 2
+      bit_size: 1
+    - name: INTD
+      description: >
+        Bit [3]: Enable the INTD interrupt.
+      bit_offset: 3
+      bit_size: 1
+    - name: RX_DONE
+      description: >
+        Bit [4]: Enable the interrupt when a packet was received.
+      bit_offset: 4
+      bit_size: 1
+    - name: CPL_UR
+      description: >
+        Bit [5]: Enable the interrupt for an RX completion with unsupported
+        request.
+      bit_offset: 5
+      bit_size: 1
+    - name: CPL_CA
+      description: >
+        Bit [6]: Enable the interrupt for an RX completion with completer
+        abort.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/H2X_RX_INTR_STATUS:
+  description: >
+    Interrupt status of one root complex.
+  fields:
+    - name: INTA
+      description: >
+        Bit [0] (read-only): INTA is active.
+      bit_offset: 0
+      bit_size: 1
+    - name: INTB
+      description: >
+        Bit [1] (read-only): INTB is active.
+      bit_offset: 1
+      bit_size: 1
+    - name: INTC
+      description: >
+        Bit [2] (read-only): INTC is active.
+      bit_offset: 2
+      bit_size: 1
+    - name: INTD
+      description: >
+        Bit [3] (read-only): INTD is active.
+      bit_offset: 3
+      bit_size: 1
+    - name: RX_DONE
+      description: >
+        Bit [4]: Receive done.
+      bit_offset: 4
+      bit_size: 1
+    - name: CPL_UR
+      description: >
+        Bit [5]: Direct request got a completion with unsupported request.
+      bit_offset: 5
+      bit_size: 1
+    - name: CPL_CA
+      description: >
+        Bit [6]: Direct request got a completion with completer abort.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/H2X_RX_DATA:
+  description: >
+    Data of the received request, of one root complex.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0]: Read data.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_RX_DESC_W3:
+  description: >
+    Received descriptor bits 127:96 of one root complex.
+  fields:
+    - name: DESC
+      description: >
+        Bits [31:0]: Descriptor word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_RX_DESC_W2:
+  description: >
+    Received descriptor bits 95:64 of one root complex.
+  fields:
+    - name: DESC
+      description: >
+        Bits [31:0]: Descriptor word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_RX_DESC_W1:
+  description: >
+    Received descriptor bits 63:32 of one root complex.
+  fields:
+    - name: DESC
+      description: >
+        Bits [31:0]: Descriptor word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_RX_DESC_W0:
+  description: >
+    Received descriptor bits 31:0 of one root complex.
+  fields:
+    - name: DESC
+      description: >
+        Bits [31:0]: Descriptor word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_MSI_EN_LO:
+  description: >
+    MSI enables of one root complex, vectors 31:0.
+  fields:
+    - name: EN
+      description: >
+        Bits [31:0]: One bit per vector.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_MSI_EN_HI:
+  description: >
+    MSI enables of one root complex, vectors 63:32.
+  fields:
+    - name: EN
+      description: >
+        Bits [31:0]: One bit per vector.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_MSI_STATUS_LO:
+  description: >
+    MSI status of one root complex, vectors 31:0.
+  fields:
+    - name: STATUS
+      description: >
+        Bits [31:0]: One bit per vector.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_MSI_STATUS_HI:
+  description: >
+    MSI status of one root complex, vectors 63:32.
+  fields:
+    - name: STATUS
+      description: >
+        Bits [31:0]: One bit per vector.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_DIRECT_TX_TAG:
+  description: >
+    Tag used for direct requests to one root complex.
+  fields:
+    - name: TAG
+      description: >
+        Bits [7:0]: PCIe tag.
+      bit_offset: 0
+      bit_size: 8

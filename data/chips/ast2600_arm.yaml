@@ -239,4 +239,9 @@ peripherals:
     address: 0x1E6E9100
     description: "ADC channels 8 to 15"
 
+  - name:    H2X
+    block:   h2x_ast2600_v1::H2X
+    address: 0x1E770000
+    description: "AHB to PCIe bridge"
+
 interrupts: []
