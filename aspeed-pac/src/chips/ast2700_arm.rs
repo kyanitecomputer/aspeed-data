@@ -651,6 +651,14 @@ pub const SEC_HMAC: sec_ast2700_v1::SEC_HMAC = unsafe {
 pub const JTAG0: jtag_ast2700_v1::JTAG = unsafe {
     jtag_ast2700_v1::JTAG::from_ptr(0x12c2_0000usize as _)
 };
+///Bridge from PCIe node 0 to the memory
+pub const E2M0: e2m_ast2700_v1::E2M = unsafe {
+    e2m_ast2700_v1::E2M::from_ptr(0x12c2_1000usize as _)
+};
+///Bridge from PCIe node 1 to the memory
+pub const E2M1: e2m_ast2700_v1::E2M = unsafe {
+    e2m_ast2700_v1::E2M::from_ptr(0x12c2_2000usize as _)
+};
 ///Boot flash controller
 pub const FMC: spi_ast2700_v1::SPI = unsafe {
     spi_ast2700_v1::SPI::from_ptr(0x1400_0000usize as _)
@@ -13806,6 +13814,1803 @@ pub mod dpmcu_ast2700_v1 {
                 f, "INTR_STATUS_F {{ STATUS: {=u8:?}, RAW: {=u8:?} }}", self.STATUS(),
                 self.RAW()
             )
+        }
+    }
+}
+pub mod e2m_ast2700_v1 {
+    ///PCIe to memory bridge: address remap, header registers, read and write DMA, write monitors.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for E2M {}
+    unsafe impl Sync for E2M {}
+    impl E2M {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Write lock. Reset 0.
+        #[inline(always)]
+        pub const fn LOCK(self) -> crate::common::Reg<E2M_LOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Enables. Reset 1.
+        #[inline(always)]
+        pub const fn EN(self) -> crate::common::Reg<E2M_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Interrupt enable, one bit for each interrupt status bit. Reset 0.
+        #[inline(always)]
+        pub const fn IRQEN(self) -> crate::common::Reg<E2M_IRQEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Interrupt status, raised when a PCIe write hits a write monitor. Write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn IRQSTA(self) -> crate::common::Reg<E2M_IRQSTA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Arbitration configuration. Reset 0.
+        #[inline(always)]
+        pub const fn XARB_CFG(
+            self,
+        ) -> crate::common::Reg<E2M_XARB_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Memory address map used for input when PKG_CTL_EN bit 2 is set. Reset 0.
+        #[inline(always)]
+        pub const fn MADDR_IMAP(
+            self,
+        ) -> crate::common::Reg<E2M_MADDR_IMAP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Memory address map used for output when PKG_CTL_EN bit 3 is set. Reset 0.
+        #[inline(always)]
+        pub const fn MADDR_OMAP(
+            self,
+        ) -> crate::common::Reg<E2M_MADDR_OMAP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Package control. Reset 0.
+        #[inline(always)]
+        pub const fn PKG_CTL(
+            self,
+        ) -> crate::common::Reg<E2M_PKG_CTL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Top level control. Reset 0x210132.
+        #[inline(always)]
+        pub const fn CTL(self) -> crate::common::Reg<E2M_CTL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Header words 0 to 3 received from the PCIe command controller. Reset 0.
+        #[inline(always)]
+        pub const fn IHR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<E2M_IHR, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x40usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Header words 0 to 3 sent to the PCIe controller. Reset 0.
+        #[inline(always)]
+        pub const fn OHR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<E2M_OHR, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x50usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Buffer thresholds. Reset 0x04000000.
+        #[inline(always)]
+        pub const fn TH(self) -> crate::common::Reg<E2M_TH, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Read DMA enable. Reset 0.
+        #[inline(always)]
+        pub const fn RDMA_EN(
+            self,
+        ) -> crate::common::Reg<E2M_RDMA_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Read DMA base address. Reset 0.
+        #[inline(always)]
+        pub const fn RDMA_ADDR(
+            self,
+        ) -> crate::common::Reg<E2M_RDMA_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Read DMA transfer size. Reset 0x100.
+        #[inline(always)]
+        pub const fn RDMA_SIZE(
+            self,
+        ) -> crate::common::Reg<E2M_RDMA_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Read DMA tuning. Reset 0x44003.
+        #[inline(always)]
+        pub const fn RDMA_CTL(
+            self,
+        ) -> crate::common::Reg<E2M_RDMA_CTL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Write DMA enable. Reset 0.
+        #[inline(always)]
+        pub const fn WDMA_EN(
+            self,
+        ) -> crate::common::Reg<E2M_WDMA_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Write DMA base address. Reset 0.
+        #[inline(always)]
+        pub const fn WDMA_ADDR(
+            self,
+        ) -> crate::common::Reg<E2M_WDMA_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Write DMA transfer size. Reset 0x100.
+        #[inline(always)]
+        pub const fn WDMA_SIZE(
+            self,
+        ) -> crate::common::Reg<E2M_WDMA_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb8usize) as _)
+            }
+        }
+        ///Write DMA tuning. Reset 0x44003.
+        #[inline(always)]
+        pub const fn WDMA_CTL(
+            self,
+        ) -> crate::common::Reg<E2M_WDMA_CTL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Event flags. Reset 0.
+        #[inline(always)]
+        pub const fn EVENT(self) -> crate::common::Reg<E2M_EVENT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Set event flags. Reset 0.
+        #[inline(always)]
+        pub const fn EVENT_SET(
+            self,
+        ) -> crate::common::Reg<E2M_EVENT_SET, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Clear event flags. Reset 0.
+        #[inline(always)]
+        pub const fn EVENT_CLR(
+            self,
+        ) -> crate::common::Reg<E2M_EVENT_CLR, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _)
+            }
+        }
+        ///Event interrupt enable. Reset 0.
+        #[inline(always)]
+        pub const fn EVENT_EN(
+            self,
+        ) -> crate::common::Reg<E2M_EVENT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xdcusize) as _)
+            }
+        }
+        ///Debug counters. Reset 0.
+        #[inline(always)]
+        pub const fn DBG0(self) -> crate::common::Reg<E2M_DBG0, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+        ///Debug state. Reset 0.
+        #[inline(always)]
+        pub const fn DBG1(self) -> crate::common::Reg<E2M_DBG1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf4usize) as _)
+            }
+        }
+        ///Memory bus debug counters. Reset 0.
+        #[inline(always)]
+        pub const fn MDBG(self) -> crate::common::Reg<E2M_MDBG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf8usize) as _)
+            }
+        }
+        ///Address remap rule for the PCIe source ID with the same number as the element. Reset 0.
+        #[inline(always)]
+        pub const fn ADRMAP(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<E2M_ADRMAP, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Top bits of the write monitor address, element n goes with monitor n. Reset 4.
+        #[inline(always)]
+        pub const fn WIRQA_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<E2M_WIRQA_HI, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0140usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Memory address watched by write monitor n. A PCIe write of the monitor value there raises its interrupt status bit. Reset 0.
+        #[inline(always)]
+        pub const fn WIRQA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<E2M_WIRQA, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0180usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Value and per source ID enables of write monitor n. Reset 0.
+        #[inline(always)]
+        pub const fn WIRQV(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<E2M_WIRQV, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01c0usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Remap rule. The low 5 bits give the mode n: 0 = the memory address is the PCIe bus address, 1 to 15 = memory address bits 35 down to 11 + n are replaced by this register bits 31 down to 7 + n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_ADRMAP(pub u32);
+    impl E2M_ADRMAP {
+        ///Bits \[4:0\]: Remap mode, 0 = no remap.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAP_MODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Remap mode, 0 = no remap.
+        #[inline(always)]
+        pub const fn set_MAP_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[31:5\]: Replacement address bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAP_ADDR(&self) -> u32 {
+            let val = (self.0 >> 5usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:5\]: Replacement address bits.
+        #[inline(always)]
+        pub const fn set_MAP_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 5usize))
+                | (((val as u32) & 0x07ff_ffff) << 5usize);
+        }
+    }
+    impl Default for E2M_ADRMAP {
+        #[inline(always)]
+        fn default() -> E2M_ADRMAP {
+            E2M_ADRMAP(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_ADRMAP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_ADRMAP")
+                .field("MAP_MODE", &self.MAP_MODE())
+                .field("MAP_ADDR", &self.MAP_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_ADRMAP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "E2M_ADRMAP {{ MAP_MODE: {=u8:?}, MAP_ADDR: {=u32:?} }}", self
+                .MAP_MODE(), self.MAP_ADDR()
+            )
+        }
+    }
+    ///Top level control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_CTL(pub u32);
+    impl E2M_CTL {
+        ///Bit \[0\]: Input header registers push.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IHR_PUSH(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Input header registers push.
+        #[inline(always)]
+        pub const fn set_IHR_PUSH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Input header registers pop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IHR_POP(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Input header registers pop.
+        #[inline(always)]
+        pub const fn set_IHR_POP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Output header registers push.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OHR_PUSH(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Output header registers push.
+        #[inline(always)]
+        pub const fn set_OHR_PUSH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Output header registers pop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OHR_POP(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Output header registers pop.
+        #[inline(always)]
+        pub const fn set_OHR_POP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: The input header registers control the write DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IHR_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: The input header registers control the write DMA.
+        #[inline(always)]
+        pub const fn set_IHR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: The output header registers control the read DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OHR_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: The output header registers control the read DMA.
+        #[inline(always)]
+        pub const fn set_OHR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[8\]: The input header registers control the output header registers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_MODE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: The input header registers control the output header registers.
+        #[inline(always)]
+        pub const fn set_SLAVE_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[19:16\]: Input control mode: bit 0 = use header and data as input, bit 1 = use them as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ICTL_MODE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Input control mode: bit 0 = use header and data as input, bit 1 = use them as output.
+        #[inline(always)]
+        pub const fn set_ICTL_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Output control mode: bit 0 = use header and data as input, bit 1 = use them as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OCTL_MODE(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Output control mode: bit 0 = use header and data as input, bit 1 = use them as output.
+        #[inline(always)]
+        pub const fn set_OCTL_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+    }
+    impl Default for E2M_CTL {
+        #[inline(always)]
+        fn default() -> E2M_CTL {
+            E2M_CTL(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_CTL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_CTL")
+                .field("IHR_PUSH", &self.IHR_PUSH())
+                .field("IHR_POP", &self.IHR_POP())
+                .field("OHR_PUSH", &self.OHR_PUSH())
+                .field("OHR_POP", &self.OHR_POP())
+                .field("IHR_EN", &self.IHR_EN())
+                .field("OHR_EN", &self.OHR_EN())
+                .field("SLAVE_MODE", &self.SLAVE_MODE())
+                .field("ICTL_MODE", &self.ICTL_MODE())
+                .field("OCTL_MODE", &self.OCTL_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_CTL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "E2M_CTL {{ IHR_PUSH: {=bool:?}, IHR_POP: {=bool:?}, OHR_PUSH: {=bool:?}, OHR_POP: {=bool:?}, IHR_EN: {=bool:?}, OHR_EN: {=bool:?}, SLAVE_MODE: {=bool:?}, ICTL_MODE: {=u8:?}, OCTL_MODE: {=u8:?} }}",
+                self.IHR_PUSH(), self.IHR_POP(), self.OHR_PUSH(), self.OHR_POP(), self
+                .IHR_EN(), self.OHR_EN(), self.SLAVE_MODE(), self.ICTL_MODE(), self
+                .OCTL_MODE()
+            )
+        }
+    }
+    ///Debug counters.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_DBG0(pub u32);
+    impl E2M_DBG0 {
+        ///Bits \[15:0\] (read-only): Write commands counted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_WR_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Write commands counted.
+        #[inline(always)]
+        pub const fn set_CMD_WR_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\] (read-only): Read commands counted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_RD_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Read commands counted.
+        #[inline(always)]
+        pub const fn set_CMD_RD_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for E2M_DBG0 {
+        #[inline(always)]
+        fn default() -> E2M_DBG0 {
+            E2M_DBG0(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_DBG0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_DBG0")
+                .field("CMD_WR_CNT", &self.CMD_WR_CNT())
+                .field("CMD_RD_CNT", &self.CMD_RD_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_DBG0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "E2M_DBG0 {{ CMD_WR_CNT: {=u16:?}, CMD_RD_CNT: {=u16:?} }}", self
+                .CMD_WR_CNT(), self.CMD_RD_CNT()
+            )
+        }
+    }
+    ///Debug state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_DBG1(pub u32);
+    impl E2M_DBG1 {
+        ///Bits \[7:0\] (read-only): State of the input command control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ICTL_CMD_STATE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): State of the input command control.
+        #[inline(always)]
+        pub const fn set_ICTL_CMD_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:16\] (read-only): State of the output command control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OCTL_CMD_STATE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): State of the output command control.
+        #[inline(always)]
+        pub const fn set_OCTL_CMD_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for E2M_DBG1 {
+        #[inline(always)]
+        fn default() -> E2M_DBG1 {
+            E2M_DBG1(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_DBG1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_DBG1")
+                .field("ICTL_CMD_STATE", &self.ICTL_CMD_STATE())
+                .field("OCTL_CMD_STATE", &self.OCTL_CMD_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_DBG1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "E2M_DBG1 {{ ICTL_CMD_STATE: {=u8:?}, OCTL_CMD_STATE: {=u8:?} }}",
+                self.ICTL_CMD_STATE(), self.OCTL_CMD_STATE()
+            )
+        }
+    }
+    ///Enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_EN(pub u32);
+    impl E2M_EN {
+        ///Bits \[19:16\]: Package control enables: bit 0 = use PKG_CTL.PKG_COMPLETE_ID, bit 1 = use PKG_CTL.PKG_MAXPAYLOAD, bit 2 = use MADDR_IMAP, bit 3 = use MADDR_OMAP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKG_CTL_EN(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Package control enables: bit 0 = use PKG_CTL.PKG_COMPLETE_ID, bit 1 = use PKG_CTL.PKG_MAXPAYLOAD, bit 2 = use MADDR_IMAP, bit 3 = use MADDR_OMAP.
+        #[inline(always)]
+        pub const fn set_PKG_CTL_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for E2M_EN {
+        #[inline(always)]
+        fn default() -> E2M_EN {
+            E2M_EN(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_EN").field("PKG_CTL_EN", &self.PKG_CTL_EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_EN {{ PKG_CTL_EN: {=u8:?} }}", self.PKG_CTL_EN())
+        }
+    }
+    ///Event flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_EVENT(pub u32);
+    impl E2M_EVENT {
+        ///Bits \[7:0\]: Event flag value, normally read to check it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEVENT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Event flag value, normally read to check it.
+        #[inline(always)]
+        pub const fn set_TEVENT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for E2M_EVENT {
+        #[inline(always)]
+        fn default() -> E2M_EVENT {
+            E2M_EVENT(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_EVENT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_EVENT").field("TEVENT", &self.TEVENT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_EVENT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_EVENT {{ TEVENT: {=u8:?} }}", self.TEVENT())
+        }
+    }
+    ///Clear event flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_EVENT_CLR(pub u32);
+    impl E2M_EVENT_CLR {
+        ///Bits \[7:0\] (write-only): Write 1 to clear the matching event flag.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEVENT_WCLR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write-only): Write 1 to clear the matching event flag.
+        #[inline(always)]
+        pub const fn set_TEVENT_WCLR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for E2M_EVENT_CLR {
+        #[inline(always)]
+        fn default() -> E2M_EVENT_CLR {
+            E2M_EVENT_CLR(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_EVENT_CLR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_EVENT_CLR")
+                .field("TEVENT_WCLR", &self.TEVENT_WCLR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_EVENT_CLR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "E2M_EVENT_CLR {{ TEVENT_WCLR: {=u8:?} }}", self.TEVENT_WCLR()
+            )
+        }
+    }
+    ///Event interrupt enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_EVENT_EN(pub u32);
+    impl E2M_EVENT_EN {
+        ///Bits \[7:0\]: Bit n enables the interrupt of event n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEVENT_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Bit n enables the interrupt of event n.
+        #[inline(always)]
+        pub const fn set_TEVENT_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for E2M_EVENT_EN {
+        #[inline(always)]
+        fn default() -> E2M_EVENT_EN {
+            E2M_EVENT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_EVENT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_EVENT_EN").field("TEVENT_EN", &self.TEVENT_EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_EVENT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_EVENT_EN {{ TEVENT_EN: {=u8:?} }}", self.TEVENT_EN())
+        }
+    }
+    ///Set event flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_EVENT_SET(pub u32);
+    impl E2M_EVENT_SET {
+        ///Bits \[7:0\] (write-only): Write 1 to set the matching event flag.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEVENT_WSET(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write-only): Write 1 to set the matching event flag.
+        #[inline(always)]
+        pub const fn set_TEVENT_WSET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for E2M_EVENT_SET {
+        #[inline(always)]
+        fn default() -> E2M_EVENT_SET {
+            E2M_EVENT_SET(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_EVENT_SET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_EVENT_SET")
+                .field("TEVENT_WSET", &self.TEVENT_WSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_EVENT_SET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "E2M_EVENT_SET {{ TEVENT_WSET: {=u8:?} }}", self.TEVENT_WSET()
+            )
+        }
+    }
+    ///Header words 0 to 3 received from the PCIe command controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_IHR(pub u32);
+    impl E2M_IHR {
+        ///Bits \[31:0\]: Header word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IHR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Header word.
+        #[inline(always)]
+        pub const fn set_IHR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for E2M_IHR {
+        #[inline(always)]
+        fn default() -> E2M_IHR {
+            E2M_IHR(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_IHR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_IHR").field("IHR", &self.IHR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_IHR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_IHR {{ IHR: {=u32:?} }}", self.IHR())
+        }
+    }
+    ///Interrupt enable, one bit for each interrupt status bit.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_IRQEN(pub u32);
+    impl E2M_IRQEN {
+        ///Bits \[31:0\]: Interrupt enable bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQEN(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Interrupt enable bits.
+        #[inline(always)]
+        pub const fn set_IRQEN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for E2M_IRQEN {
+        #[inline(always)]
+        fn default() -> E2M_IRQEN {
+            E2M_IRQEN(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_IRQEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_IRQEN").field("IRQEN", &self.IRQEN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_IRQEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_IRQEN {{ IRQEN: {=u32:?} }}", self.IRQEN())
+        }
+    }
+    ///Interrupt status, raised when a PCIe write hits a write monitor. Write 1 to clear.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_IRQSTA(pub u32);
+    impl E2M_IRQSTA {
+        ///Bits \[31:0\] (write 1 to clear): Interrupt status bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQSTA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (write 1 to clear): Interrupt status bits.
+        #[inline(always)]
+        pub const fn set_IRQSTA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for E2M_IRQSTA {
+        #[inline(always)]
+        fn default() -> E2M_IRQSTA {
+            E2M_IRQSTA(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_IRQSTA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_IRQSTA").field("IRQSTA", &self.IRQSTA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_IRQSTA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_IRQSTA {{ IRQSTA: {=u32:?} }}", self.IRQSTA())
+        }
+    }
+    ///Write lock.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_LOCK(pub u32);
+    impl E2M_LOCK {
+        ///Bits \[3:0\]: Lock bits, each can be set once and stays set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLOCK(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Lock bits, each can be set once and stays set.
+        #[inline(always)]
+        pub const fn set_WLOCK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+    }
+    impl Default for E2M_LOCK {
+        #[inline(always)]
+        fn default() -> E2M_LOCK {
+            E2M_LOCK(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_LOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_LOCK").field("WLOCK", &self.WLOCK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_LOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_LOCK {{ WLOCK: {=u8:?} }}", self.WLOCK())
+        }
+    }
+    ///Memory address map used for input when PKG_CTL_EN bit 2 is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_MADDR_IMAP(pub u32);
+    impl E2M_MADDR_IMAP {
+        ///Bits \[31:0\]: Input address map value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MADDR_IMAP(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Input address map value.
+        #[inline(always)]
+        pub const fn set_MADDR_IMAP(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for E2M_MADDR_IMAP {
+        #[inline(always)]
+        fn default() -> E2M_MADDR_IMAP {
+            E2M_MADDR_IMAP(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_MADDR_IMAP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_MADDR_IMAP")
+                .field("MADDR_IMAP", &self.MADDR_IMAP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_MADDR_IMAP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "E2M_MADDR_IMAP {{ MADDR_IMAP: {=u32:?} }}", self.MADDR_IMAP()
+            )
+        }
+    }
+    ///Memory address map used for output when PKG_CTL_EN bit 3 is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_MADDR_OMAP(pub u32);
+    impl E2M_MADDR_OMAP {
+        ///Bits \[31:0\]: Output address map value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MADDR_OMAP(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Output address map value.
+        #[inline(always)]
+        pub const fn set_MADDR_OMAP(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for E2M_MADDR_OMAP {
+        #[inline(always)]
+        fn default() -> E2M_MADDR_OMAP {
+            E2M_MADDR_OMAP(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_MADDR_OMAP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_MADDR_OMAP")
+                .field("MADDR_OMAP", &self.MADDR_OMAP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_MADDR_OMAP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "E2M_MADDR_OMAP {{ MADDR_OMAP: {=u32:?} }}", self.MADDR_OMAP()
+            )
+        }
+    }
+    ///Memory bus debug counters.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_MDBG(pub u32);
+    impl E2M_MDBG {
+        ///Bits \[7:0\] (read-only): Memory bus counter of write acknowledges.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MACK_WCNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Memory bus counter of write acknowledges.
+        #[inline(always)]
+        pub const fn set_MACK_WCNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Memory bus acknowledge counter for writes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBACK_WCNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Memory bus acknowledge counter for writes.
+        #[inline(always)]
+        pub const fn set_MBACK_WCNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Memory bus counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBCNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Memory bus counter.
+        #[inline(always)]
+        pub const fn set_MBCNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for E2M_MDBG {
+        #[inline(always)]
+        fn default() -> E2M_MDBG {
+            E2M_MDBG(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_MDBG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_MDBG")
+                .field("MACK_WCNT", &self.MACK_WCNT())
+                .field("MBACK_WCNT", &self.MBACK_WCNT())
+                .field("MBCNT", &self.MBCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_MDBG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "E2M_MDBG {{ MACK_WCNT: {=u8:?}, MBACK_WCNT: {=u8:?}, MBCNT: {=u8:?} }}",
+                self.MACK_WCNT(), self.MBACK_WCNT(), self.MBCNT()
+            )
+        }
+    }
+    ///Header words 0 to 3 sent to the PCIe controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_OHR(pub u32);
+    impl E2M_OHR {
+        ///Bits \[31:0\]: Header word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OHR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Header word.
+        #[inline(always)]
+        pub const fn set_OHR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for E2M_OHR {
+        #[inline(always)]
+        fn default() -> E2M_OHR {
+            E2M_OHR(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_OHR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_OHR").field("OHR", &self.OHR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_OHR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_OHR {{ OHR: {=u32:?} }}", self.OHR())
+        }
+    }
+    ///Package control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_PKG_CTL(pub u32);
+    impl E2M_PKG_CTL {
+        ///Bits \[15:0\]: Completer ID, used when PKG_CTL_EN bit 0 is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKG_COMPLETE_ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Completer ID, used when PKG_CTL_EN bit 0 is set.
+        #[inline(always)]
+        pub const fn set_PKG_COMPLETE_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[19:16\]: Largest payload, used when PKG_CTL_EN bit 1 is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKG_MAXPAYLOAD(&self) -> E2M_PAYLOAD {
+            let val = (self.0 >> 16usize) & 0x0f;
+            E2M_PAYLOAD::from_bits(val as u8)
+        }
+        ///Bits \[19:16\]: Largest payload, used when PKG_CTL_EN bit 1 is set.
+        #[inline(always)]
+        pub const fn set_PKG_MAXPAYLOAD(&mut self, val: E2M_PAYLOAD) {
+            self.0 = (self.0 & !(0x0f << 16usize))
+                | (((val.to_bits() as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for E2M_PKG_CTL {
+        #[inline(always)]
+        fn default() -> E2M_PKG_CTL {
+            E2M_PKG_CTL(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_PKG_CTL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_PKG_CTL")
+                .field("PKG_COMPLETE_ID", &self.PKG_COMPLETE_ID())
+                .field("PKG_MAXPAYLOAD", &self.PKG_MAXPAYLOAD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_PKG_CTL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "E2M_PKG_CTL {{ PKG_COMPLETE_ID: {=u16:?}, PKG_MAXPAYLOAD: {:?} }}",
+                self.PKG_COMPLETE_ID(), self.PKG_MAXPAYLOAD()
+            )
+        }
+    }
+    ///Read DMA base address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_RDMA_ADDR(pub u32);
+    impl E2M_RDMA_ADDR {
+        ///Bits \[31:0\]: Base address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RDMA_ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Base address.
+        #[inline(always)]
+        pub const fn set_RDMA_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for E2M_RDMA_ADDR {
+        #[inline(always)]
+        fn default() -> E2M_RDMA_ADDR {
+            E2M_RDMA_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_RDMA_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_RDMA_ADDR")
+                .field("RDMA_ADDR", &self.RDMA_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_RDMA_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_RDMA_ADDR {{ RDMA_ADDR: {=u32:?} }}", self.RDMA_ADDR())
+        }
+    }
+    ///Read DMA tuning.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_RDMA_CTL(pub u32);
+    impl E2M_RDMA_CTL {
+        ///Bits \[7:0\]: Longest length of a request to the memory bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RDMA_LEN_TH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Longest length of a request to the memory bus.
+        #[inline(always)]
+        pub const fn set_RDMA_LEN_TH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Count threshold, for performance tuning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RDMA_CNT_TH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Count threshold, for performance tuning.
+        #[inline(always)]
+        pub const fn set_RDMA_CNT_TH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:16\]: Buffer request threshold, for performance tuning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RDMA_BUF_REQ_TH(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Buffer request threshold, for performance tuning.
+        #[inline(always)]
+        pub const fn set_RDMA_BUF_REQ_TH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for E2M_RDMA_CTL {
+        #[inline(always)]
+        fn default() -> E2M_RDMA_CTL {
+            E2M_RDMA_CTL(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_RDMA_CTL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_RDMA_CTL")
+                .field("RDMA_LEN_TH", &self.RDMA_LEN_TH())
+                .field("RDMA_CNT_TH", &self.RDMA_CNT_TH())
+                .field("RDMA_BUF_REQ_TH", &self.RDMA_BUF_REQ_TH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_RDMA_CTL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "E2M_RDMA_CTL {{ RDMA_LEN_TH: {=u8:?}, RDMA_CNT_TH: {=u8:?}, RDMA_BUF_REQ_TH: {=u16:?} }}",
+                self.RDMA_LEN_TH(), self.RDMA_CNT_TH(), self.RDMA_BUF_REQ_TH()
+            )
+        }
+    }
+    ///Read DMA enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_RDMA_EN(pub u32);
+    impl E2M_RDMA_EN {
+        ///Bit \[0\]: 1 = read DMA is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RDMA_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = read DMA is on.
+        #[inline(always)]
+        pub const fn set_RDMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for E2M_RDMA_EN {
+        #[inline(always)]
+        fn default() -> E2M_RDMA_EN {
+            E2M_RDMA_EN(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_RDMA_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_RDMA_EN").field("RDMA_EN", &self.RDMA_EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_RDMA_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_RDMA_EN {{ RDMA_EN: {=bool:?} }}", self.RDMA_EN())
+        }
+    }
+    ///Read DMA transfer size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_RDMA_SIZE(pub u32);
+    impl E2M_RDMA_SIZE {
+        ///Bits \[15:0\]: Bytes to transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RDMA_SIZE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bytes to transfer.
+        #[inline(always)]
+        pub const fn set_RDMA_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for E2M_RDMA_SIZE {
+        #[inline(always)]
+        fn default() -> E2M_RDMA_SIZE {
+            E2M_RDMA_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_RDMA_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_RDMA_SIZE")
+                .field("RDMA_SIZE", &self.RDMA_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_RDMA_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_RDMA_SIZE {{ RDMA_SIZE: {=u16:?} }}", self.RDMA_SIZE())
+        }
+    }
+    ///Buffer thresholds.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_TH(pub u32);
+    impl E2M_TH {
+        ///Bits \[15:0\]: Input buffer level above which, or when the last data is ready, the engine sends data to the memory bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EI_TH(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Input buffer level above which, or when the last data is ready, the engine sends data to the memory bus.
+        #[inline(always)]
+        pub const fn set_EI_TH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Output buffer level above which, or when the last data is ready, the engine sends data to PCIe.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EO_TH(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Output buffer level above which, or when the last data is ready, the engine sends data to PCIe.
+        #[inline(always)]
+        pub const fn set_EO_TH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for E2M_TH {
+        #[inline(always)]
+        fn default() -> E2M_TH {
+            E2M_TH(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_TH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_TH")
+                .field("EI_TH", &self.EI_TH())
+                .field("EO_TH", &self.EO_TH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_TH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "E2M_TH {{ EI_TH: {=u16:?}, EO_TH: {=u16:?} }}", self.EI_TH(), self
+                .EO_TH()
+            )
+        }
+    }
+    ///Write DMA base address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_WDMA_ADDR(pub u32);
+    impl E2M_WDMA_ADDR {
+        ///Bits \[31:0\]: Base address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDMA_ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Base address.
+        #[inline(always)]
+        pub const fn set_WDMA_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for E2M_WDMA_ADDR {
+        #[inline(always)]
+        fn default() -> E2M_WDMA_ADDR {
+            E2M_WDMA_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_WDMA_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_WDMA_ADDR")
+                .field("WDMA_ADDR", &self.WDMA_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_WDMA_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_WDMA_ADDR {{ WDMA_ADDR: {=u32:?} }}", self.WDMA_ADDR())
+        }
+    }
+    ///Write DMA tuning.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_WDMA_CTL(pub u32);
+    impl E2M_WDMA_CTL {
+        ///Bits \[7:0\]: Longest length of a request to the memory bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDMA_LEN_TH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Longest length of a request to the memory bus.
+        #[inline(always)]
+        pub const fn set_WDMA_LEN_TH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Count threshold, for performance tuning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDMA_CNT_TH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Count threshold, for performance tuning.
+        #[inline(always)]
+        pub const fn set_WDMA_CNT_TH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:16\]: Buffer request threshold, for performance tuning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDMA_BUF_REQ_TH(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Buffer request threshold, for performance tuning.
+        #[inline(always)]
+        pub const fn set_WDMA_BUF_REQ_TH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for E2M_WDMA_CTL {
+        #[inline(always)]
+        fn default() -> E2M_WDMA_CTL {
+            E2M_WDMA_CTL(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_WDMA_CTL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_WDMA_CTL")
+                .field("WDMA_LEN_TH", &self.WDMA_LEN_TH())
+                .field("WDMA_CNT_TH", &self.WDMA_CNT_TH())
+                .field("WDMA_BUF_REQ_TH", &self.WDMA_BUF_REQ_TH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_WDMA_CTL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "E2M_WDMA_CTL {{ WDMA_LEN_TH: {=u8:?}, WDMA_CNT_TH: {=u8:?}, WDMA_BUF_REQ_TH: {=u16:?} }}",
+                self.WDMA_LEN_TH(), self.WDMA_CNT_TH(), self.WDMA_BUF_REQ_TH()
+            )
+        }
+    }
+    ///Write DMA enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_WDMA_EN(pub u32);
+    impl E2M_WDMA_EN {
+        ///Bit \[0\]: 1 = write DMA is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDMA_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = write DMA is on.
+        #[inline(always)]
+        pub const fn set_WDMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for E2M_WDMA_EN {
+        #[inline(always)]
+        fn default() -> E2M_WDMA_EN {
+            E2M_WDMA_EN(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_WDMA_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_WDMA_EN").field("WDMA_EN", &self.WDMA_EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_WDMA_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_WDMA_EN {{ WDMA_EN: {=bool:?} }}", self.WDMA_EN())
+        }
+    }
+    ///Write DMA transfer size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_WDMA_SIZE(pub u32);
+    impl E2M_WDMA_SIZE {
+        ///Bits \[15:0\]: Bytes to transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDMA_SIZE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bytes to transfer.
+        #[inline(always)]
+        pub const fn set_WDMA_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for E2M_WDMA_SIZE {
+        #[inline(always)]
+        fn default() -> E2M_WDMA_SIZE {
+            E2M_WDMA_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_WDMA_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_WDMA_SIZE")
+                .field("WDMA_SIZE", &self.WDMA_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_WDMA_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_WDMA_SIZE {{ WDMA_SIZE: {=u16:?} }}", self.WDMA_SIZE())
+        }
+    }
+    ///Memory address watched by write monitor n. A PCIe write of the monitor value there raises its interrupt status bit.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_WIRQA(pub u32);
+    impl E2M_WIRQA {
+        ///Bits \[31:0\]: Address low part.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address low part.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for E2M_WIRQA {
+        #[inline(always)]
+        fn default() -> E2M_WIRQA {
+            E2M_WIRQA(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_WIRQA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_WIRQA").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_WIRQA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_WIRQA {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Top bits of the write monitor address, element n goes with monitor n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_WIRQA_HI(pub u32);
+    impl E2M_WIRQA_HI {
+        ///Bits \[7:0\]: Address bits 39:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address bits 39:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for E2M_WIRQA_HI {
+        #[inline(always)]
+        fn default() -> E2M_WIRQA_HI {
+            E2M_WIRQA_HI(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_WIRQA_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_WIRQA_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_WIRQA_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_WIRQA_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
+        }
+    }
+    ///Value and per source ID enables of write monitor n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_WIRQV(pub u32);
+    impl E2M_WIRQV {
+        ///Bits \[7:0\]: Value the PCIe write has to match.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WIRQV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Value the PCIe write has to match.
+        #[inline(always)]
+        pub const fn set_WIRQV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:16\]: Write interrupt enable for each source ID, bit n for PID n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WIRQE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Write interrupt enable for each source ID, bit n for PID n.
+        #[inline(always)]
+        pub const fn set_WIRQE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for E2M_WIRQV {
+        #[inline(always)]
+        fn default() -> E2M_WIRQV {
+            E2M_WIRQV(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_WIRQV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_WIRQV")
+                .field("WIRQV", &self.WIRQV())
+                .field("WIRQE", &self.WIRQE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_WIRQV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "E2M_WIRQV {{ WIRQV: {=u8:?}, WIRQE: {=u16:?} }}", self.WIRQV(), self
+                .WIRQE()
+            )
+        }
+    }
+    ///Arbitration configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct E2M_XARB_CFG(pub u32);
+    impl E2M_XARB_CFG {
+        ///Bits \[7:0\]: Arbitration configuration value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XARB_CFG(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Arbitration configuration value.
+        #[inline(always)]
+        pub const fn set_XARB_CFG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for E2M_XARB_CFG {
+        #[inline(always)]
+        fn default() -> E2M_XARB_CFG {
+            E2M_XARB_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for E2M_XARB_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("E2M_XARB_CFG").field("XARB_CFG", &self.XARB_CFG()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for E2M_XARB_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "E2M_XARB_CFG {{ XARB_CFG: {=u8:?} }}", self.XARB_CFG())
+        }
+    }
+    ///Largest payload of a package. Other values mean 1024 bytes.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum E2M_PAYLOAD {
+        ///64 bytes.
+        B64 = 0x0,
+        ///128 bytes.
+        B128 = 0x01,
+        ///256 bytes.
+        B256 = 0x02,
+        ///512 bytes.
+        B512 = 0x03,
+        ///1024 bytes.
+        B1024 = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+        _RESERVED_8 = 0x08,
+        _RESERVED_9 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl E2M_PAYLOAD {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> E2M_PAYLOAD {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for E2M_PAYLOAD {
+        #[inline(always)]
+        fn from(val: u8) -> E2M_PAYLOAD {
+            E2M_PAYLOAD::from_bits(val)
+        }
+    }
+    impl From<E2M_PAYLOAD> for u8 {
+        #[inline(always)]
+        fn from(val: E2M_PAYLOAD) -> u8 {
+            E2M_PAYLOAD::to_bits(val)
         }
     }
 }

@@ -325,6 +325,10 @@ const (
 	MBOX1Base = 0x14c32200
 	// I2C controllers
 	I2CBase = 0x14c0f000
+	// Bridge from PCIe node 0 to the memory
+	E2m0Base = 0x12c21000
+	// Bridge from PCIe node 1 to the memory
+	E2m1Base = 0x12c22000
 )
 
 // Interrupt numbers.
