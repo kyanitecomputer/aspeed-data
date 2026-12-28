@@ -314,4 +314,9 @@ peripherals:
     address: 0x1E780000
     description: "GPIO of the 3.3 V pins"
 
+  - name:    GPIO18
+    block:   gpio18_ast2600_v1::GPIO18
+    address: 0x1E780800
+    description: "GPIO of the 1.8 V pins"
+
 interrupts: []
