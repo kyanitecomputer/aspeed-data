@@ -79,4 +79,6 @@ const (
 	SDHCIBase = 0x1e740000
 	// eMMC host controller
 	EMMCBase = 0x1e750000
+	// eMMC boot controller
+	EMMCBootBase = 0x1e6f5000
 )

@@ -1,0 +1,136 @@
+# AST2600 eMMC boot controller. It puts the eMMC card into the pre-idle state,
+# where the boot area can be read, and moves boot data to memory by DMA, in
+# units of 512 bytes.
+
+block/EMMC_BOOT:
+  description: >
+    eMMC boot controller: reads the boot area of the eMMC card to memory.
+  items:
+    - name: DMA_ADDR
+      description: >
+        Destination address of the DMA. Reset 0.
+      byte_offset: 0x0
+      fieldset: EMMC_BOOT_DMA_ADDR
+
+    - name: DMA_LEN
+      description: >
+        Length of the DMA. Reset 0.
+      byte_offset: 0x4
+      fieldset: EMMC_BOOT_DMA_LEN
+
+    - name: INT
+      description: >
+        Interrupt enables and status. Reset 0.
+      byte_offset: 0x8
+      fieldset: EMMC_BOOT_INT
+
+    - name: CTRL
+      description: >
+        Control of the boot sequence, and error and state readout. Reset 0.
+      byte_offset: 0xc
+      fieldset: EMMC_BOOT_CTRL
+
+fieldset/EMMC_BOOT_DMA_ADDR:
+  description: >
+    Destination address of the DMA.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Address bits 31:2, so the address is aligned to 4 bytes.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/EMMC_BOOT_DMA_LEN:
+  description: >
+    Length of the DMA.
+  fields:
+    - name: LEN
+      description: >
+        Bits [17:9]: Number of 512-byte blocks to move, for example 4 = 2 KiB.
+      bit_offset: 9
+      bit_size: 9
+
+fieldset/EMMC_BOOT_INT:
+  description: >
+    Interrupt enables and status.
+  fields:
+    - name: DONE_STATUS
+      description: >
+        Bit [0]: The DMA is complete.
+      bit_offset: 0
+      bit_size: 1
+    - name: ERR_STATUS
+      description: >
+        Bit [1]: An error happened. See CTRL.
+      bit_offset: 1
+      bit_size: 1
+    - name: DONE_IE
+      description: >
+        Bit [16]: Interrupt when the DMA is complete.
+      bit_offset: 16
+      bit_size: 1
+    - name: ERR_IE
+      description: >
+        Bit [17]: Interrupt on an error.
+      bit_offset: 17
+      bit_size: 1
+
+fieldset/EMMC_BOOT_CTRL:
+  description: >
+    Control of the boot sequence, and error and state readout.
+  fields:
+    - name: CTRL_STATE
+      description: >
+        Bits [7:0] (read-only): Debug: state of the control logic.
+      bit_offset: 0
+      bit_size: 8
+    - name: DATA_STATE
+      description: >
+        Bits [11:8] (read-only): Debug: state of the data path.
+      bit_offset: 8
+      bit_size: 4
+    - name: ACK_TIMEOUT
+      description: >
+        Bit [16] (read-only): No acknowledge within 50 ms after the trigger.
+      bit_offset: 16
+      bit_size: 1
+    - name: DATA_TIMEOUT
+      description: >
+        Bit [17] (read-only): No data within 1 second after the trigger.
+      bit_offset: 17
+      bit_size: 1
+    - name: CRC_ERR
+      description: >
+        Bit [18] (read-only): CRC error.
+      bit_offset: 18
+      bit_size: 1
+    - name: DMA_TRIGGER
+      description: >
+        Bit [24]: Start the DMA.
+      bit_offset: 24
+      bit_size: 1
+    - name: CMD0_IDLE
+      description: >
+        Bit [25]: Send CMD0 with the argument 0.
+      bit_offset: 25
+      bit_size: 1
+    - name: CMD0_BOOT
+      description: >
+        Bit [26]: Send CMD0 with the argument 0xF0F0F0F0.
+      bit_offset: 26
+      bit_size: 1
+    - name: PIN_SWITCH
+      description: >
+        Bit [28]: Connect the eMMC pins to the boot controller.
+      bit_offset: 28
+      bit_size: 1
+    - name: WRITE_PROT
+      description: >
+        Bit [30]: Protection against writes to ENABLE.
+      bit_offset: 30
+      bit_size: 1
+    - name: ENABLE
+      description: >
+        Bit [31]: Enable the boot engine. Protected by WRITE_PROT.
+      bit_offset: 31
+      bit_size: 1
