@@ -1,0 +1,736 @@
+# AST2750 MCTP controller: sends and receives MCTP packets carried in PCIe vendor messages, using descriptor rings in memory. Two instances with the same registers. Ring addresses have 64 bits, in a low and a high register.
+
+block/MCTP:
+  description: >
+    MCTP over PCIe engine. Transmits from a ring of TX commands and stores
+    received packets into a ring of RX buffers.
+  items:
+    - name: CTRL
+      description: >
+        Engine status and control. Reset 0x00330000.
+      byte_offset: 0x0
+      fieldset: MCTP_CTRL
+
+    - name: TX_CMD_ADDR_LO
+      description: >
+        Address of the TX command ring, low part. Reset 0.
+      byte_offset: 0x4
+      fieldset: MCTP_TX_CMD_ADDR_LO
+
+    - name: RX_BUF_ADDR_LO
+      description: >
+        Address of the RX buffer ring, low part. Reset 0.
+      byte_offset: 0x8
+      fieldset: MCTP_RX_BUF_ADDR_LO
+
+    - name: INTR_STATUS
+      description: >
+        Interrupt status. Reset 0x04010000.
+      byte_offset: 0xc
+      fieldset: MCTP_INTR_STATUS
+
+    - name: INTR_EN
+      description: >
+        Interrupt enable. Bits match INTR_STATUS. Reset 0.
+      byte_offset: 0x10
+      fieldset: MCTP_INTR_EN
+
+    - name: EID
+      description: >
+        MCTP endpoint ID. Reset 0.
+      byte_offset: 0x14
+      fieldset: MCTP_EID
+
+    - name: OBFF_CTRL
+      description: >
+        OBFF control and status. Reset 0.
+      byte_offset: 0x18
+      fieldset: MCTP_OBFF_CTRL
+
+    - name: CTRL1
+      description: >
+        Engine control 1. Reset 0.
+      byte_offset: 0x1c
+      fieldset: MCTP_CTRL1
+
+    - name: RX_BUF_ADDR_HI
+      description: >
+        Address of the RX buffer ring, high part. Reset 0.
+      byte_offset: 0x20
+      fieldset: MCTP_RX_BUF_ADDR_HI
+
+    - name: RX_BUF_SIZE
+      description: >
+        Size of the RX buffer ring. Reset 0.
+      byte_offset: 0x24
+      fieldset: MCTP_RX_BUF_SIZE
+
+    - name: RX_BUF_UPDATE_PTR
+      description: >
+        RX buffer update pointer. Reset 0.
+      byte_offset: 0x28
+      fieldset: MCTP_RX_BUF_UPDATE_PTR
+
+    - name: RX_BUF_SERVICE_PTR
+      description: >
+        RX buffer service pointer. Reset 0.
+      byte_offset: 0x2c
+      fieldset: MCTP_RX_BUF_SERVICE_PTR
+
+    - name: TX_CMD_ADDR_HI
+      description: >
+        Address of the TX command ring, high part. Reset 0.
+      byte_offset: 0x30
+      fieldset: MCTP_TX_CMD_ADDR_HI
+
+    - name: TX_CMD_SIZE
+      description: >
+        Size of the TX command ring. Reset 0.
+      byte_offset: 0x34
+      fieldset: MCTP_TX_CMD_SIZE
+
+    - name: TX_CMD_RPTR
+      description: >
+        TX command read pointer. Reset 0.
+      byte_offset: 0x38
+      fieldset: MCTP_TX_CMD_RPTR
+
+    - name: TX_CMD_WPTR
+      description: >
+        TX command write pointer. Reset 0.
+      byte_offset: 0x3c
+      fieldset: MCTP_TX_CMD_WPTR
+
+    - name: RX_TIMEOUT
+      description: >
+        Receive timeout. Reset 0.
+      byte_offset: 0x40
+      fieldset: MCTP_RX_TIMEOUT
+
+    - name: PCIE_CFG
+      description: >
+        PCIe bus identity of the engine. Reset 0.
+      byte_offset: 0x4c
+      fieldset: MCTP_PCIE_CFG
+
+    - name: CUR_TX_CMD
+      description: >
+        Words of the TX command being processed. For debugging. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x50
+      access: Read
+      fieldset: MCTP_VALUE32
+
+    - name: CUR_RX_CMD
+      description: >
+        Words of the RX command being processed. For debugging. Reset 0.
+      array:
+        len: 2
+        stride: 0x4
+      byte_offset: 0x60
+      access: Read
+      fieldset: MCTP_VALUE32
+
+    - name: TX_STATUS0
+      description: >
+        Transmit state. For debugging. Reset 0x101.
+      byte_offset: 0x70
+      access: Read
+      fieldset: MCTP_TX_STATUS0
+
+    - name: TX_STATUS1
+      description: >
+        Transmit buffer state. For debugging. Reset 0x01000000.
+      byte_offset: 0x74
+      access: Read
+      fieldset: MCTP_TX_STATUS1
+
+    - name: RX_STATUS0
+      description: >
+        Receive state. For debugging. Reset 0x101.
+      byte_offset: 0x78
+      access: Read
+      fieldset: MCTP_RX_STATUS0
+
+    - name: RX_STATUS1
+      description: >
+        Receive buffer state. For debugging. Reset 0x01000000.
+      byte_offset: 0x7c
+      access: Read
+      fieldset: MCTP_RX_STATUS1
+
+    - name: RX_DROP_STATUS
+      description: >
+        Counters of dropped packets. For debugging. Reset 0.
+      byte_offset: 0x8c
+      access: Read
+      fieldset: MCTP_RX_DROP_STATUS
+
+fieldset/MCTP_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/MCTP_CTRL:
+  description: >
+    Engine status and control.
+  fields:
+    - name: TX_TRIGGER
+      description: >
+        Bit [0]: Start transmitting the prepared TX commands.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_READY
+      description: >
+        Bit [4]: Receive commands are ready. Cleared when the last RX command
+        is used.
+      bit_offset: 4
+      bit_size: 1
+    - name: EID_MATCH
+      description: >
+        Bit [9]: 1 = accept only packets whose destination EID equals EID.EID.
+      bit_offset: 9
+      bit_size: 1
+    - name: TX_DMA_IDLE
+      description: >
+        Bit [16] (read-only): The transmit DMA is idle.
+      bit_offset: 16
+      bit_size: 1
+    - name: TX_PCIE_IDLE
+      description: >
+        Bit [17] (read-only): The PCIe transmit side is idle.
+      bit_offset: 17
+      bit_size: 1
+    - name: RX_DMA_IDLE
+      description: >
+        Bit [20] (read-only): The receive DMA is idle.
+      bit_offset: 20
+      bit_size: 1
+    - name: RX_PCIE_IDLE
+      description: >
+        Bit [21] (read-only): The PCIe receive side is idle.
+      bit_offset: 21
+      bit_size: 1
+    - name: CMD_COUNT
+      description: >
+        Bits [31:24] (read-only): Number of commands in process.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/MCTP_TX_CMD_ADDR_LO:
+  description: >
+    Address of the TX command ring, low part.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:4]: Address bits 31:4 of the ring, 16-byte aligned.
+      bit_offset: 4
+      bit_size: 28
+
+fieldset/MCTP_RX_BUF_ADDR_LO:
+  description: >
+    Address of the RX buffer ring, low part.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:3]: Address bits 31:3 of the ring, 8-byte aligned.
+      bit_offset: 3
+      bit_size: 29
+
+fieldset/MCTP_INTR_STATUS:
+  description: >
+    Interrupt status.
+  fields:
+    - name: TX_CMD_DONE
+      description: >
+        Bit [0] (write 1 to clear): A TX command that asked for an interrupt
+        was completed. Write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_LAST_DONE
+      description: >
+        Bit [1] (write 1 to clear): The last TX command was sent. Write 1 to
+        clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_CMD_ERROR
+      description: >
+        Bit [2] (write 1 to clear): A TX command is wrong. Write 1 to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: RX_DONE
+      description: >
+        Bit [8] (write 1 to clear): At least one packet was received. Write 1
+        to clear.
+      bit_offset: 8
+      bit_size: 1
+    - name: RX_NO_MORE_CMD
+      description: >
+        Bit [9] (write 1 to clear): The receive ring is about to run out of
+        commands. Write 1 to clear.
+      bit_offset: 9
+      bit_size: 1
+    - name: WAKE_OBFF_IDLE
+      description: >
+        Bit [16] (write 1 to clear): Wake OBFF state is idle. Write 1 to
+        clear.
+      bit_offset: 16
+      bit_size: 1
+    - name: WAKE_OBFF_OBFF
+      description: >
+        Bit [17] (write 1 to clear): Wake OBFF state is OBFF. Write 1 to
+        clear.
+      bit_offset: 17
+      bit_size: 1
+    - name: WAKE_OBFF_POST
+      description: >
+        Bit [18] (write 1 to clear): Wake OBFF state is post-OBFF. Write 1 to
+        clear.
+      bit_offset: 18
+      bit_size: 1
+    - name: WAKE_OBFF_ACTIVE
+      description: >
+        Bit [19] (write 1 to clear): Wake OBFF state is active. Write 1 to
+        clear.
+      bit_offset: 19
+      bit_size: 1
+    - name: MSG_OBFF_OBFF
+      description: >
+        Bit [24] (write 1 to clear): Message OBFF state is OBFF. Write 1 to
+        clear.
+      bit_offset: 24
+      bit_size: 1
+    - name: MSG_OBFF_IDLE
+      description: >
+        Bit [25] (write 1 to clear): Message OBFF state is idle. Write 1 to
+        clear.
+      bit_offset: 25
+      bit_size: 1
+    - name: MSG_OBFF_ACTIVE
+      description: >
+        Bit [26] (write 1 to clear): Message OBFF state is active. Write 1 to
+        clear.
+      bit_offset: 26
+      bit_size: 1
+    - name: MSG_OBFF_CHANGE
+      description: >
+        Bit [27] (write 1 to clear): The OBFF state given by a message
+        changed. Write 1 to clear.
+      bit_offset: 27
+      bit_size: 1
+
+fieldset/MCTP_INTR_EN:
+  description: >
+    Interrupt enable. Bits match INTR_STATUS.
+  fields:
+    - name: TX_CMD_DONE
+      description: >
+        Bit [0]: Enable the interrupt for a TX command that is completed.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_LAST_DONE
+      description: >
+        Bit [1]: Enable the interrupt for the last TX command being sent.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_CMD_ERROR
+      description: >
+        Bit [2]: Enable the interrupt for a wrong TX command.
+      bit_offset: 2
+      bit_size: 1
+    - name: RX_DONE
+      description: >
+        Bit [8]: Enable the interrupt for a received packet.
+      bit_offset: 8
+      bit_size: 1
+    - name: RX_NO_MORE_CMD
+      description: >
+        Bit [9]: Enable the interrupt for running out of receive commands.
+      bit_offset: 9
+      bit_size: 1
+    - name: WAKE_OBFF_IDLE
+      description: >
+        Bit [16]: Enable the interrupt for wake OBFF state idle.
+      bit_offset: 16
+      bit_size: 1
+    - name: WAKE_OBFF_OBFF
+      description: >
+        Bit [17]: Enable the interrupt for wake OBFF state OBFF.
+      bit_offset: 17
+      bit_size: 1
+    - name: WAKE_OBFF_POST
+      description: >
+        Bit [18]: Enable the interrupt for wake OBFF state post-OBFF.
+      bit_offset: 18
+      bit_size: 1
+    - name: WAKE_OBFF_ACTIVE
+      description: >
+        Bit [19]: Enable the interrupt for wake OBFF state active.
+      bit_offset: 19
+      bit_size: 1
+    - name: MSG_OBFF_OBFF
+      description: >
+        Bit [24]: Enable the interrupt for message OBFF state OBFF.
+      bit_offset: 24
+      bit_size: 1
+    - name: MSG_OBFF_IDLE
+      description: >
+        Bit [25]: Enable the interrupt for message OBFF state idle.
+      bit_offset: 25
+      bit_size: 1
+    - name: MSG_OBFF_ACTIVE
+      description: >
+        Bit [26]: Enable the interrupt for message OBFF state active.
+      bit_offset: 26
+      bit_size: 1
+    - name: MSG_OBFF_CHANGE
+      description: >
+        Bit [27]: Enable the interrupt for a change of the message OBFF state.
+      bit_offset: 27
+      bit_size: 1
+
+fieldset/MCTP_EID:
+  description: >
+    MCTP endpoint ID.
+  fields:
+    - name: EID
+      description: >
+        Bits [7:0]: ID compared with the destination of incoming packets when
+        CTRL.EID_MATCH is set.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/MCTP_OBFF_CTRL:
+  description: >
+    OBFF control and status.
+  fields:
+    - name: WAKE_OBFF_CTRL
+      description: >
+        Bits [5:0]: Wake OBFF control.
+      bit_offset: 0
+      bit_size: 6
+    - name: MSG_OBFF_OBFF
+      description: >
+        Bit [12] (read-only): Message OBFF state is OBFF.
+      bit_offset: 12
+      bit_size: 1
+    - name: MSG_OBFF_IDLE
+      description: >
+        Bit [13] (read-only): Message OBFF state is idle.
+      bit_offset: 13
+      bit_size: 1
+    - name: MSG_OBFF_ACTIVE
+      description: >
+        Bit [14] (read-only): Message OBFF state is active.
+      bit_offset: 14
+      bit_size: 1
+    - name: WAKE_OBFF_STATUS
+      description: >
+        Bits [29:16] (read-only): Wake OBFF status.
+      bit_offset: 16
+      bit_size: 14
+
+fieldset/MCTP_CTRL1:
+  description: >
+    Engine control 1.
+  fields:
+    - name: TX_MAX_PAYLOAD
+      description: >
+        Bits [1:0]: Largest payload of a transmitted packet.
+      bit_offset: 0
+      bit_size: 2
+      enum: MCTP_PAYLOAD
+    - name: RX_MAX_PAYLOAD
+      description: >
+        Bits [5:4]: Largest payload of a received packet. Also the unit of
+        RX_BUF_SIZE.
+      bit_offset: 4
+      bit_size: 2
+      enum: MCTP_PAYLOAD
+    - name: FIFO_LAYOUT
+      description: >
+        Bits [9:8]: Split of the 8 KB FIFO between transmit and receive.
+      bit_offset: 8
+      bit_size: 2
+      enum: MCTP_FIFO_LAYOUT
+    - name: OBFF_MON_EN
+      description: >
+        Bit [17]: Enable OBFF monitoring.
+      bit_offset: 17
+      bit_size: 1
+    - name: OBFF_DMA_EN
+      description: >
+        Bit [18]: Enable OBFF DMA.
+      bit_offset: 18
+      bit_size: 1
+    - name: FIFO_FULL_HALT
+      description: >
+        Bit [19]: When the FIFO is full: 0 = drop incoming packets, 1 = hold
+        them back until there is room.
+      bit_offset: 19
+      bit_size: 1
+
+fieldset/MCTP_RX_BUF_ADDR_HI:
+  description: >
+    Address of the RX buffer ring, high part.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:0]: Address bits 63:32 of the ring.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/MCTP_RX_BUF_SIZE:
+  description: >
+    Size of the RX buffer ring.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [12:0]: Number of entries, in units of the maximum payload size
+        set by CTRL1.RX_MAX_PAYLOAD.
+      bit_offset: 0
+      bit_size: 13
+
+fieldset/MCTP_RX_BUF_UPDATE_PTR:
+  description: >
+    RX buffer update pointer.
+  fields:
+    - name: PTR
+      description: >
+        Bits [11:0]: Descriptor the next incoming packet will use.
+      bit_offset: 0
+      bit_size: 12
+    - name: UPDATE
+      description: >
+        Bit [31]: Write 1 together with the pointer to load it. The pointer
+        changes only then, so that no half-written value is seen.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/MCTP_RX_BUF_SERVICE_PTR:
+  description: >
+    RX buffer service pointer.
+  fields:
+    - name: PTR
+      description: >
+        Bits [11:0]: Descriptor the driver will service next.
+      bit_offset: 0
+      bit_size: 12
+
+fieldset/MCTP_TX_CMD_ADDR_HI:
+  description: >
+    Address of the TX command ring, high part.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:0]: Address bits 63:32 of the ring.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/MCTP_TX_CMD_SIZE:
+  description: >
+    Size of the TX command ring.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [12:0]: Number of entries, in descriptors.
+      bit_offset: 0
+      bit_size: 13
+
+fieldset/MCTP_TX_CMD_RPTR:
+  description: >
+    TX command read pointer.
+  fields:
+    - name: PTR
+      description: >
+        Bits [11:0]: Descriptor that is sent next.
+      bit_offset: 0
+      bit_size: 12
+    - name: UPDATE
+      description: >
+        Bit [31]: Write 1 together with the pointer to load it. The pointer
+        changes only then, so that no half-written value is seen.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/MCTP_TX_CMD_WPTR:
+  description: >
+    TX command write pointer.
+  fields:
+    - name: PTR
+      description: >
+        Bits [11:0]: Last descriptor that was prepared.
+      bit_offset: 0
+      bit_size: 12
+
+fieldset/MCTP_RX_TIMEOUT:
+  description: >
+    Receive timeout.
+  fields:
+    - name: COUNT
+      description: >
+        Bits [30:0]: Timeout counter.
+      bit_offset: 0
+      bit_size: 31
+    - name: EN
+      description: >
+        Bit [31]: 1 = timeout on.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/MCTP_PCIE_CFG:
+  description: >
+    PCIe bus identity of the engine.
+  fields:
+    - name: FUNC
+      description: >
+        Bits [7:3] (read-only): Function number.
+      bit_offset: 3
+      bit_size: 5
+    - name: BUS
+      description: >
+        Bits [15:8] (read-only): Bus number.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/MCTP_TX_STATUS0:
+  description: >
+    Transmit state. For debugging.
+  fields:
+    - name: CMD_STATE
+      description: >
+        Bits [7:0] (read-only): State of the command handler.
+      bit_offset: 0
+      bit_size: 8
+    - name: TX_STATE
+      description: >
+        Bits [14:8] (read-only): State of the transmitter.
+      bit_offset: 8
+      bit_size: 7
+
+fieldset/MCTP_TX_STATUS1:
+  description: >
+    Transmit buffer state. For debugging.
+  fields:
+    - name: BUF_WPTR
+      description: >
+        Bits [7:0] (read-only): Buffer write pointer.
+      bit_offset: 0
+      bit_size: 8
+    - name: BUF_RPTR
+      description: >
+        Bits [15:8] (read-only): Buffer read pointer.
+      bit_offset: 8
+      bit_size: 8
+    - name: BUF_COUNT
+      description: >
+        Bits [24:16] (read-only): Entries in the buffer.
+      bit_offset: 16
+      bit_size: 9
+
+fieldset/MCTP_RX_STATUS0:
+  description: >
+    Receive state. For debugging.
+  fields:
+    - name: CMD_STATE
+      description: >
+        Bits [4:0] (read-only): State of the command handler.
+      bit_offset: 0
+      bit_size: 5
+    - name: RX_STATE
+      description: >
+        Bits [11:8] (read-only): State of the receiver.
+      bit_offset: 8
+      bit_size: 4
+
+fieldset/MCTP_RX_STATUS1:
+  description: >
+    Receive buffer state. For debugging.
+  fields:
+    - name: BUF_WPTR
+      description: >
+        Bits [7:0] (read-only): Buffer write pointer.
+      bit_offset: 0
+      bit_size: 8
+    - name: BUF_RPTR
+      description: >
+        Bits [15:8] (read-only): Buffer read pointer.
+      bit_offset: 8
+      bit_size: 8
+    - name: BUF_COUNT
+      description: >
+        Bits [24:16] (read-only): Entries in the buffer.
+      bit_offset: 16
+      bit_size: 9
+
+fieldset/MCTP_RX_DROP_STATUS:
+  description: >
+    Counters of dropped packets. For debugging.
+  fields:
+    - name: DROP_OTHER
+      description: >
+        Bits [7:0] (read-only): Counter 0 of dropped packets, reason not
+        given.
+      bit_offset: 0
+      bit_size: 8
+    - name: DROP_NOT_VDM
+      description: >
+        Bits [15:8] (read-only): Dropped because it was not an MCTP vendor
+        message.
+      bit_offset: 8
+      bit_size: 8
+    - name: DROP_EID
+      description: >
+        Bits [23:16] (read-only): Dropped because the EID did not match.
+      bit_offset: 16
+      bit_size: 8
+    - name: DROP_FULL
+      description: >
+        Bits [31:24] (read-only): Dropped because the buffer was full.
+      bit_offset: 24
+      bit_size: 8
+
+enum/MCTP_FIFO_LAYOUT:
+  description: >
+    How the FIFO is shared.
+  bit_size: 2
+  variants:
+    - name: TX6_RX2
+      description: >
+        6 KB transmit, 2 KB receive.
+      value: 0
+    - name: TX4_RX4
+      description: >
+        4 KB transmit, 4 KB receive.
+      value: 1
+    - name: TX2_RX6
+      description: >
+        2 KB transmit, 6 KB receive.
+      value: 2
+
+enum/MCTP_PAYLOAD:
+  description: >
+    Largest packet payload.
+  bit_size: 2
+  variants:
+    - name: B64
+      description: >
+        64 bytes.
+      value: 0
+    - name: B128
+      description: >
+        128 bytes.
+      value: 1
+    - name: B256
+      description: >
+        256 bytes.
+      value: 2
+    - name: B512
+      description: >
+        512 bytes.
+      value: 3

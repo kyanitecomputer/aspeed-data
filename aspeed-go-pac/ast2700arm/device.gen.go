@@ -115,6 +115,10 @@ const (
 	XDMA0Base = 0x12c04000
 	// X-DMA of PCIe node 1
 	XDMA1Base = 0x12c05000
+	// MCTP of PCIe node 0
+	MCTP0Base = 0x12c06000
+	// MCTP of PCIe node 1
+	MCTP1Base = 0x12c07000
 )
 
 // Interrupt numbers.
