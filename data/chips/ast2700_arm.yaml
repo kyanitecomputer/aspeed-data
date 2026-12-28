@@ -99,6 +99,16 @@ peripherals:
     address: 0x14C39000
     description: "Mailbox of the I/O die"
 
+  - name:    LTPI0
+    block:   ltpi_ast2700_v1::LTPI
+    address: 0x14C34000
+    description: "LTPI link 0"
+
+  - name:    LTPI1
+    block:   ltpi_ast2700_v1::LTPI
+    address: 0x14C35000
+    description: "LTPI link 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

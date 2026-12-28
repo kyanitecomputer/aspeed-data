@@ -37,6 +37,10 @@ const (
 	IPC0Base = 0x12c1c000
 	// Mailbox of the I/O die
 	IPC1Base = 0x14c39000
+	// LTPI link 0
+	Ltpi0Base = 0x14c34000
+	// LTPI link 1
+	Ltpi1Base = 0x14c35000
 )
 
 // Interrupt numbers.
