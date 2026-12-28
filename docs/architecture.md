@@ -9,7 +9,7 @@ aspeed-data/
 │   └── registers/      register block YAMLs (versioned, shared across chips)
 ├── aspeed-data-gen/    host binary that reads YAML and writes all generated outputs
 ├── aspeed-pac/         GENERATED Rust PAC — do not edit
-└── aspeed-go-pac/      GENERATED Go register structs — do not edit
+└── aspeed-go-pac/      GENERATED Go packages, one per chip, — do not edit
 ```
 
 `aspeed-pac` and `aspeed-go-pac` are consumed downstream:

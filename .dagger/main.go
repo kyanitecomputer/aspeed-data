@@ -32,7 +32,7 @@ const (
 
 	// What the generator and the Go output are built against unless --chiptool
 	// or --aspeed-go names another one.
-	chiptoolCommit = "cfc6bb7482e5843a8e94b296e489f77673348768" // chore/drop-c
+	chiptoolCommit = "393bc6f5d7d300f261d0e86032c3af4580e25ee5" // feat/go-types
 	aspeedGoCommit = "4a1e349fad0e480aa19d430b6686981c61837c08" // main
 
 	targetARM   = "thumbv7m-none-eabi"
@@ -167,7 +167,7 @@ func (m *AspeedData) Check(
 	return m.CheckPac(ctx, src)
 }
 
-// GoCheck verifies the generated Go PAC compiles using StageX Go.
+// GoCheck compiles, vets and checks the format of the generated Go with StageX Go.
 func (m *AspeedData) GoCheck(
 	ctx context.Context,
 	// +defaultPath="."
@@ -187,7 +187,8 @@ func (m *AspeedData) GoCheck(
 		WithWorkdir("/build/aspeed-data/aspeed-go-pac").
 		WithNewFile("/build/aspeed-data/aspeed-go-pac/go.work",
 			"go 1.26\nuse .\nuse /build/aspeed-go\n").
-		WithExec([]string{"go", "build", "./..."}).
+		WithExec([]string{"go", "vet", "./..."}).
+		WithExec([]string{"sh", "-c", `test -z "$(gofmt -l . | tee /dev/stderr)"`}).
 		Sync(ctx)
 	return err
 }
