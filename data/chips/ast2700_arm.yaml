@@ -229,6 +229,31 @@ peripherals:
     address: 0x12070000
     description: "Hash and crypto engine"
 
+  - name:    ACRY
+    block:   acry_ast2700_v1::ACRY_HAC
+    address: 0x12080C00
+    description: "Common part of the RSA, SHA-3, SM3 and SM4 engines"
+
+  - name:    ACRY_RSA
+    block:   acry_ast2700_v1::ACRY_RSA
+    address: 0x12080E00
+    description: "RSA engine"
+
+  - name:    ACRY_SHA3
+    block:   acry_ast2700_v1::ACRY_SHA3
+    address: 0x12080E80
+    description: "SHA-3 and SHAKE engine"
+
+  - name:    ACRY_SM3
+    block:   acry_ast2700_v1::ACRY_SM3
+    address: 0x12080F00
+    description: "SM3 engine"
+
+  - name:    ACRY_SM4
+    block:   acry_ast2700_v1::ACRY_SM4
+    address: 0x12080F80
+    description: "SM4 engine"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
