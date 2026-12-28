@@ -169,4 +169,9 @@ peripherals:
     address: 0x1E6A0000
     description: "USB 2.0 virtual hub"
 
+  - name:    USBDEV
+    block:   usbdev_ast2600_v1::USBDEV
+    address: 0x1E6A2000
+    description: "USB 2.0 device controller"
+
 interrupts: []
