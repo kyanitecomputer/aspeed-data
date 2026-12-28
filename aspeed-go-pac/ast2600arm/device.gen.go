@@ -113,4 +113,6 @@ const (
 	VideoBase = 0x1e700000
 	// Write protection of the SRAM
 	SRAMCtrlBase = 0x1e720000
+	// DisplayPort transmitter
+	DPTXBase = 0x1e6eb000
 )
