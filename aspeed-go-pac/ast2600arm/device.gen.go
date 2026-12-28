@@ -9,8 +9,6 @@ const (
 	SDMCBase = 0x1e6e0000
 	// System control unit (SCU)
 	SCUBase = 0x1e6e2000
-	// UART5 (BMC debug UART, 16550, 4-byte stride)
-	UART5Base = 0x1e784000
 	// Firmware memory controller (boot SPI flash)
 	FMCBase = 0x1e620000
 	// SPI controller 1 (flash of the host)
@@ -155,4 +153,30 @@ const (
 	I3C5Base = 0x1e7a6000
 	// I3C controller 6
 	I3C6Base = 0x1e7a7000
+	// UART 1
+	UART1Base = 0x1e783000
+	// UART 2
+	UART2Base = 0x1e78d000
+	// UART 3
+	UART3Base = 0x1e78e000
+	// UART 4
+	UART4Base = 0x1e78f000
+	// UART 5
+	UART5Base = 0x1e784000
+	// UART 6
+	UART6Base = 0x1e790000
+	// UART 7
+	UART7Base = 0x1e790100
+	// UART 8
+	UART8Base = 0x1e790200
+	// UART 9
+	UART9Base = 0x1e790300
+	// UART 10
+	UART10Base = 0x1e790400
+	// UART 11
+	UART11Base = 0x1e790500
+	// UART 12
+	UART12Base = 0x1e790600
+	// UART 13
+	UART13Base = 0x1e790700
 )

@@ -29,11 +29,6 @@ peripherals:
     address: 0x1E6E2000
     description: "System control unit (SCU)"
 
-  - name:    UART5
-    block:   uart_v1::UART
-    address: 0x1E784000
-    description: "UART5 (BMC debug UART, 16550, 4-byte stride)"
-
   - name:    FMC
     block:   fmc_ast2600_v1::FMC
     address: 0x1E620000
@@ -393,5 +388,70 @@ peripherals:
     block:   i3c_ast2600_v1::I3C
     address: 0x1E7A7000
     description: "I3C controller 6"
+
+  - name:    UART1
+    block:   uart_ast2600_v1::UART
+    address: 0x1E783000
+    description: "UART 1"
+
+  - name:    UART2
+    block:   uart_ast2600_v1::UART
+    address: 0x1E78D000
+    description: "UART 2"
+
+  - name:    UART3
+    block:   uart_ast2600_v1::UART
+    address: 0x1E78E000
+    description: "UART 3"
+
+  - name:    UART4
+    block:   uart_ast2600_v1::UART
+    address: 0x1E78F000
+    description: "UART 4"
+
+  - name:    UART5
+    block:   uart_ast2600_v1::UART
+    address: 0x1E784000
+    description: "UART 5"
+
+  - name:    UART6
+    block:   uart_ast2600_v1::UART
+    address: 0x1E790000
+    description: "UART 6"
+
+  - name:    UART7
+    block:   uart_ast2600_v1::UART
+    address: 0x1E790100
+    description: "UART 7"
+
+  - name:    UART8
+    block:   uart_ast2600_v1::UART
+    address: 0x1E790200
+    description: "UART 8"
+
+  - name:    UART9
+    block:   uart_ast2600_v1::UART
+    address: 0x1E790300
+    description: "UART 9"
+
+  - name:    UART10
+    block:   uart_ast2600_v1::UART
+    address: 0x1E790400
+    description: "UART 10"
+
+  - name:    UART11
+    block:   uart_ast2600_v1::UART
+    address: 0x1E790500
+    description: "UART 11"
+
+  - name:    UART12
+    block:   uart_ast2600_v1::UART
+    address: 0x1E790600
+    description: "UART 12"
+
+  - name:    UART13
+    block:   uart_ast2600_v1::UART
+    address: 0x1E790700
+    description: "UART 13"
 
 interrupts: []
