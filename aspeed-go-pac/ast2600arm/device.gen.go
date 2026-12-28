@@ -135,4 +135,8 @@ const (
 	SGPIOSlave2Base = 0x1e780740
 	// Secure boot and OTP controller
 	SECBase = 0x1e6f2000
+	// FSI master 1
+	FSI1Base = 0x1e79b000
+	// FSI master 2
+	FSI2Base = 0x1e79b100
 )
