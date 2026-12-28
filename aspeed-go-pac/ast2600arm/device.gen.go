@@ -35,4 +35,6 @@ const (
 	WDT7Base = 0x1e785180
 	// Watchdog 8
 	WDT8Base = 0x1e7851c0
+	// MDIO controllers 1 to 4
+	MDIOBase = 0x1e650000
 )
