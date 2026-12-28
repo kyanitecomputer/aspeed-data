@@ -18731,7 +18731,7 @@ pub mod otp_ast2700_v1 {
     }
 }
 pub mod pcie_ast2700_v1 {
-    ///AST2700 PCIe controller configuration space window. Instances are at 0x12C15000, 0x12C15800, and 0x14C1C000.
+    ///PCIe host controller, vendor control and status registers.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct PLDA {
         ptr: *mut u8,
@@ -18747,589 +18747,1837 @@ pub mod pcie_ast2700_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
+        ///Device and vendor ID that the controller reports. Reset 0x11501A03.
         #[inline(always)]
         pub const fn DEVICE_VENDOR_ID(
             self,
-        ) -> crate::common::Reg<DEVICE_VENDOR_ID, crate::common::R> {
+        ) -> crate::common::Reg<PLDA_DEVICE_VENDOR_ID, crate::common::RW> {
             unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
         }
+        ///Class code and revision that the controller reports. Reset 0x06040011.
         #[inline(always)]
-        pub const fn COMMAND_STATUS(
+        pub const fn CLASS_REVISION(
             self,
-        ) -> crate::common::Reg<COMMAND_STATUS, crate::common::RW> {
+        ) -> crate::common::Reg<PLDA_CLASS_REVISION, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
             }
         }
+        ///Capability switches. Reset 0xAC00.
         #[inline(always)]
-        pub const fn CLASS_REVISION(
+        pub const fn MISC_CTRL_38(
             self,
-        ) -> crate::common::Reg<CLASS_REVISION, crate::common::R> {
+        ) -> crate::common::Reg<PLDA_MISC_CTRL_38, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
             }
         }
+        ///Switches for hot plug related capability registers. Reset 0.
         #[inline(always)]
-        pub const fn HEADER(self) -> crate::common::Reg<u32, crate::common::RW> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
-            }
-        }
-        #[inline(always)]
-        pub const fn BAR(self, n: usize) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 2usize);
-            unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x10usize + n * 4usize) as _,
-                )
-            }
-        }
-        #[inline(always)]
-        pub const fn BUS_NUMBER(
+        pub const fn MISC_CTRL_3C(
             self,
-        ) -> crate::common::Reg<BUS_NUMBER, crate::common::RW> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
-            }
-        }
-        #[inline(always)]
-        pub const fn IO_MEM_LIMIT_BASE(
-            self,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
-            }
-        }
-        #[inline(always)]
-        pub const fn PREFETCH_LIMIT_BASE(
-            self,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
-            }
-        }
-        #[inline(always)]
-        pub const fn PREFETCH_BASE_UPPER(
-            self,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
-            }
-        }
-        #[inline(always)]
-        pub const fn PREFETCH_LIMIT_UPPER(
-            self,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
-            }
-        }
-        #[inline(always)]
-        pub const fn IO_LIMIT_BASE_UPPER(
-            self,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
-            }
-        }
-        #[inline(always)]
-        pub const fn EXPANSION_ROM_BAR(
-            self,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
-            }
-        }
-        #[inline(always)]
-        pub const fn CAP_PTR(self) -> crate::common::Reg<u32, crate::common::R> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
-            }
-        }
-        #[inline(always)]
-        pub const fn BRIDGE_CONTROL(
-            self,
-        ) -> crate::common::Reg<BRIDGE_CONTROL, crate::common::RW> {
+        ) -> crate::common::Reg<PLDA_MISC_CTRL_3C, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
             }
         }
-        ///PCI Express capability structure at 0x080..0x0bb.
+        ///Link capability switches. Reset 0xA3402800.
         #[inline(always)]
-        pub const fn PCIE_CAP(
+        pub const fn MISC_CTRL_44(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 15usize);
+        ) -> crate::common::Reg<PLDA_MISC_CTRL_44, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
             }
         }
-        ///Power Management capability structure.
+        ///ECRC capability switches. Reset 0x00082001.
         #[inline(always)]
-        pub const fn PM_CAP(
+        pub const fn MISC_CTRL_48(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 2usize);
+        ) -> crate::common::Reg<PLDA_MISC_CTRL_48, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0xf8usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
             }
         }
+        ///Switches for scaled flow control and data link feature. Reset 0x01800001.
         #[inline(always)]
-        pub const fn VENDOR_SPECIFIC_EXT_CAP(
+        pub const fn MISC_CTRL_58(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 2usize);
+        ) -> crate::common::Reg<PLDA_MISC_CTRL_58, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x0100usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
             }
         }
-        ///Latency Tolerance Reporting capability.
+        ///Port role. Reset 0.
         #[inline(always)]
-        pub const fn LTR_CAP(
+        pub const fn MISC_CTRL_5C(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 2usize);
+        ) -> crate::common::Reg<PLDA_MISC_CTRL_5C, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x0108usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
             }
         }
+        ///Port type and supported link speeds. Reset 0x00801E54.
         #[inline(always)]
-        pub const fn L1_PM_SUBSTATES_CAP(
+        pub const fn MISC_CTRL_60(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 4usize);
+        ) -> crate::common::Reg<PLDA_MISC_CTRL_60, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x0110usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
             }
         }
-        ///Alternate Routing ID Interpretation capability.
+        ///Flow control credits advertised for posted requests. Reset 0x00100192.
         #[inline(always)]
-        pub const fn ARI_CAP(
+        pub const fn POSTED_CREDITS(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 2usize);
+        ) -> crate::common::Reg<PLDA_POSTED_CREDITS, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x0128usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
             }
         }
+        ///Flow control credits advertised for non-posted requests. Reset 0x00080008.
         #[inline(always)]
-        pub const fn DATA_LINK_FEATURE_CAP(
+        pub const fn NONPOSTED_CREDITS(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 3usize);
+        ) -> crate::common::Reg<PLDA_NONPOSTED_CREDITS, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x01e0usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
             }
         }
-        ///Advanced Error Reporting capability.
+        ///Flow control credits advertised for completions. Reset 0x00080048.
         #[inline(always)]
-        pub const fn AER_CAP(
+        pub const fn COMPLETION_CREDITS(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 18usize);
+        ) -> crate::common::Reg<PLDA_COMPLETION_CREDITS, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x0200usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
             }
         }
+        ///Gen 3 equalization presets that may be used. Reset 0x12600000.
         #[inline(always)]
-        pub const fn SECONDARY_PCIE_CAP(
+        pub const fn GEN3_EQ_PRESET_EN(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 11usize);
+        ) -> crate::common::Reg<PLDA_GEN3_EQ_PRESET_EN, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x0300usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
             }
         }
-        ///Physical Layer 16GT/s extended capability.
+        ///Gen 4 equalization presets that may be used. Reset 0x00012600.
         #[inline(always)]
-        pub const fn PHY_16GT_CAP(
+        pub const fn GEN4_EQ_PRESET_EN(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 12usize);
+        ) -> crate::common::Reg<PLDA_GEN4_EQ_PRESET_EN, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x0340usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
             }
         }
-        ///Lane Margining at the Receiver extended capability.
+        ///ECRC option, receive side. Reset 0x40800020.
         #[inline(always)]
-        pub const fn LANE_MARGINING_CAP(
+        pub const fn MISC_STATUS_1FC(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 18usize);
+        ) -> crate::common::Reg<PLDA_MISC_STATUS_1FC, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x0378usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01fcusize) as _)
             }
         }
+        ///ECRC option, transmit side. Reset 0.
         #[inline(always)]
-        pub const fn DEVICE_SERIAL_NUMBER_CAP(
+        pub const fn MISC_STATUS_258(
             self,
-            n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 3usize);
+        ) -> crate::common::Reg<PLDA_MISC_STATUS_258, crate::common::RW> {
             unsafe {
-                crate::common::Reg::from_ptr(
-                    self.ptr.wrapping_add(0x0440usize + n * 4usize) as _,
-                )
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0258usize) as _)
+            }
+        }
+        ///Gen2 controller PHY switch. Reset 0.
+        #[inline(always)]
+        pub const fn GEN2_PHY_CTRL(
+            self,
+        ) -> crate::common::Reg<PLDA_GEN2_PHY_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0268usize) as _)
+            }
+        }
+        ///Which events reset the devices behind the bridge. Reset 0.
+        #[inline(always)]
+        pub const fn RESET_CTRL(
+            self,
+        ) -> crate::common::Reg<PLDA_RESET_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0278usize) as _)
+            }
+        }
+        ///Gen4 controller PHY switch. Reset 0.
+        #[inline(always)]
+        pub const fn GEN4_PHY_CTRL(
+            self,
+        ) -> crate::common::Reg<PLDA_GEN4_PHY_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0280usize) as _)
+            }
+        }
+        ///Controller type. Undefined after reset.
+        #[inline(always)]
+        pub const fn CAP_TYPE(
+            self,
+        ) -> crate::common::Reg<PLDA_CAP_TYPE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0300usize) as _)
+            }
+        }
+        ///PERST# state of the Gen2 controller. Undefined after reset.
+        #[inline(always)]
+        pub const fn GEN2_PERST(
+            self,
+        ) -> crate::common::Reg<PLDA_GEN2_PERST, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0304usize) as _)
+            }
+        }
+        ///Link state of the Gen2 controller. Undefined after reset.
+        #[inline(always)]
+        pub const fn GEN2_LINK_STATUS(
+            self,
+        ) -> crate::common::Reg<PLDA_GEN2_LINK_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0344usize) as _)
+            }
+        }
+        ///Link state of the Gen4 controller. Undefined after reset.
+        #[inline(always)]
+        pub const fn GEN4_LINK_STATUS(
+            self,
+        ) -> crate::common::Reg<PLDA_GEN4_LINK_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0358usize) as _)
+            }
+        }
+        ///Link speed of the Gen2 controller. Undefined after reset.
+        #[inline(always)]
+        pub const fn GEN2_LINK_SPEED(
+            self,
+        ) -> crate::common::Reg<PLDA_GEN2_LINK_SPEED, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x039cusize) as _)
+            }
+        }
+        ///PERST# and link speed of the Gen4 controller. Undefined after reset.
+        #[inline(always)]
+        pub const fn GEN4_LINK_STATUS_2(
+            self,
+        ) -> crate::common::Reg<PLDA_GEN4_LINK_STATUS_2, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03b4usize) as _)
             }
         }
     }
+    ///Controller type.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct BRIDGE_CONTROL(pub u32);
-    impl BRIDGE_CONTROL {
+    pub struct PLDA_CAP_TYPE(pub u32);
+    impl PLDA_CAP_TYPE {
+        ///Bit \[0\]: 0 = Gen4 capable controller, 1 = Gen2 capable controller.
         #[must_use]
         #[inline(always)]
-        pub const fn INT_LINE(&self) -> u8 {
-            let val = (self.0 >> 0usize) & 0xff;
-            val as u8
+        pub const fn GEN2(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
         }
+        ///Bit \[0\]: 0 = Gen4 capable controller, 1 = Gen2 capable controller.
         #[inline(always)]
-        pub const fn set_INT_LINE(&mut self, val: u8) {
-            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn INT_PIN(&self) -> u8 {
-            let val = (self.0 >> 8usize) & 0xff;
-            val as u8
-        }
-        #[inline(always)]
-        pub const fn set_INT_PIN(&mut self, val: u8) {
-            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn BRIDGE_CONTROL(&self) -> u16 {
-            let val = (self.0 >> 16usize) & 0xffff;
-            val as u16
-        }
-        #[inline(always)]
-        pub const fn set_BRIDGE_CONTROL(&mut self, val: u16) {
-            self.0 = (self.0 & !(0xffff << 16usize))
-                | (((val as u32) & 0xffff) << 16usize);
+        pub const fn set_GEN2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
     }
-    impl Default for BRIDGE_CONTROL {
+    impl Default for PLDA_CAP_TYPE {
         #[inline(always)]
-        fn default() -> BRIDGE_CONTROL {
-            BRIDGE_CONTROL(0)
+        fn default() -> PLDA_CAP_TYPE {
+            PLDA_CAP_TYPE(0)
         }
     }
-    impl core::fmt::Debug for BRIDGE_CONTROL {
+    impl core::fmt::Debug for PLDA_CAP_TYPE {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("BRIDGE_CONTROL")
-                .field("INT_LINE", &self.INT_LINE())
-                .field("INT_PIN", &self.INT_PIN())
-                .field("BRIDGE_CONTROL", &self.BRIDGE_CONTROL())
-                .finish()
+            f.debug_struct("PLDA_CAP_TYPE").field("GEN2", &self.GEN2()).finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for BRIDGE_CONTROL {
+    impl defmt::Format for PLDA_CAP_TYPE {
         fn format(&self, f: defmt::Formatter) {
-            defmt::write!(
-                f,
-                "BRIDGE_CONTROL {{ INT_LINE: {=u8:?}, INT_PIN: {=u8:?}, BRIDGE_CONTROL: {=u16:?} }}",
-                self.INT_LINE(), self.INT_PIN(), self.BRIDGE_CONTROL()
-            )
+            defmt::write!(f, "PLDA_CAP_TYPE {{ GEN2: {=bool:?} }}", self.GEN2())
         }
     }
+    ///Class code and revision that the controller reports.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct BUS_NUMBER(pub u32);
-    impl BUS_NUMBER {
+    pub struct PLDA_CLASS_REVISION(pub u32);
+    impl PLDA_CLASS_REVISION {
+        ///Bits \[7:0\]: Revision ID.
         #[must_use]
         #[inline(always)]
-        pub const fn PRIMARY(&self) -> u8 {
+        pub const fn REVISION(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
+        ///Bits \[7:0\]: Revision ID.
         #[inline(always)]
-        pub const fn set_PRIMARY(&mut self, val: u8) {
+        pub const fn set_REVISION(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
         }
-        #[must_use]
-        #[inline(always)]
-        pub const fn SECONDARY(&self) -> u8 {
-            let val = (self.0 >> 8usize) & 0xff;
-            val as u8
-        }
-        #[inline(always)]
-        pub const fn set_SECONDARY(&mut self, val: u8) {
-            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn SUBORDINATE(&self) -> u8 {
-            let val = (self.0 >> 16usize) & 0xff;
-            val as u8
-        }
-        #[inline(always)]
-        pub const fn set_SUBORDINATE(&mut self, val: u8) {
-            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
-        }
-    }
-    impl Default for BUS_NUMBER {
-        #[inline(always)]
-        fn default() -> BUS_NUMBER {
-            BUS_NUMBER(0)
-        }
-    }
-    impl core::fmt::Debug for BUS_NUMBER {
-        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("BUS_NUMBER")
-                .field("PRIMARY", &self.PRIMARY())
-                .field("SECONDARY", &self.SECONDARY())
-                .field("SUBORDINATE", &self.SUBORDINATE())
-                .finish()
-        }
-    }
-    #[cfg(feature = "defmt")]
-    impl defmt::Format for BUS_NUMBER {
-        fn format(&self, f: defmt::Formatter) {
-            defmt::write!(
-                f,
-                "BUS_NUMBER {{ PRIMARY: {=u8:?}, SECONDARY: {=u8:?}, SUBORDINATE: {=u8:?} }}",
-                self.PRIMARY(), self.SECONDARY(), self.SUBORDINATE()
-            )
-        }
-    }
-    #[repr(transparent)]
-    #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct CLASS_REVISION(pub u32);
-    impl CLASS_REVISION {
-        #[must_use]
-        #[inline(always)]
-        pub const fn REVISION_ID(&self) -> u8 {
-            let val = (self.0 >> 0usize) & 0xff;
-            val as u8
-        }
-        #[inline(always)]
-        pub const fn set_REVISION_ID(&mut self, val: u8) {
-            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
-        }
+        ///Bits \[31:8\]: Class code (0x060400 is a PCI to PCI bridge).
         #[must_use]
         #[inline(always)]
         pub const fn CLASS_CODE(&self) -> u32 {
             let val = (self.0 >> 8usize) & 0x00ff_ffff;
             val as u32
         }
+        ///Bits \[31:8\]: Class code (0x060400 is a PCI to PCI bridge).
         #[inline(always)]
         pub const fn set_CLASS_CODE(&mut self, val: u32) {
             self.0 = (self.0 & !(0x00ff_ffff << 8usize))
                 | (((val as u32) & 0x00ff_ffff) << 8usize);
         }
     }
-    impl Default for CLASS_REVISION {
+    impl Default for PLDA_CLASS_REVISION {
         #[inline(always)]
-        fn default() -> CLASS_REVISION {
-            CLASS_REVISION(0)
+        fn default() -> PLDA_CLASS_REVISION {
+            PLDA_CLASS_REVISION(0)
         }
     }
-    impl core::fmt::Debug for CLASS_REVISION {
+    impl core::fmt::Debug for PLDA_CLASS_REVISION {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("CLASS_REVISION")
-                .field("REVISION_ID", &self.REVISION_ID())
+            f.debug_struct("PLDA_CLASS_REVISION")
+                .field("REVISION", &self.REVISION())
                 .field("CLASS_CODE", &self.CLASS_CODE())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for CLASS_REVISION {
+    impl defmt::Format for PLDA_CLASS_REVISION {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "CLASS_REVISION {{ REVISION_ID: {=u8:?}, CLASS_CODE: {=u32:?} }}",
-                self.REVISION_ID(), self.CLASS_CODE()
+                f, "PLDA_CLASS_REVISION {{ REVISION: {=u8:?}, CLASS_CODE: {=u32:?} }}",
+                self.REVISION(), self.CLASS_CODE()
             )
         }
     }
+    ///Flow control credits advertised for completions.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct COMMAND_STATUS(pub u32);
-    impl COMMAND_STATUS {
+    pub struct PLDA_COMPLETION_CREDITS(pub u32);
+    impl PLDA_COMPLETION_CREDITS {
+        ///Bits \[15:0\]: Data credits.
         #[must_use]
         #[inline(always)]
-        pub const fn IO_SPACE_EN(&self) -> bool {
-            let val = (self.0 >> 0usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_IO_SPACE_EN(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn MEM_SPACE_EN(&self) -> bool {
-            let val = (self.0 >> 1usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_MEM_SPACE_EN(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn BUS_MASTER_EN(&self) -> bool {
-            let val = (self.0 >> 2usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_BUS_MASTER_EN(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn PARITY_ERR_RESP_EN(&self) -> bool {
-            let val = (self.0 >> 6usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_PARITY_ERR_RESP_EN(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn SERR_EN(&self) -> bool {
-            let val = (self.0 >> 8usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_SERR_EN(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn INT_DISABLE(&self) -> bool {
-            let val = (self.0 >> 10usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_INT_DISABLE(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn STATUS(&self) -> u16 {
-            let val = (self.0 >> 16usize) & 0xffff;
+        pub const fn DATA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
             val as u16
         }
+        ///Bits \[15:0\]: Data credits.
         #[inline(always)]
-        pub const fn set_STATUS(&mut self, val: u16) {
-            self.0 = (self.0 & !(0xffff << 16usize))
-                | (((val as u32) & 0xffff) << 16usize);
+        pub const fn set_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[27:16\]: Header credits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HEADER(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Header credits.
+        #[inline(always)]
+        pub const fn set_HEADER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
         }
     }
-    impl Default for COMMAND_STATUS {
+    impl Default for PLDA_COMPLETION_CREDITS {
         #[inline(always)]
-        fn default() -> COMMAND_STATUS {
-            COMMAND_STATUS(0)
+        fn default() -> PLDA_COMPLETION_CREDITS {
+            PLDA_COMPLETION_CREDITS(0)
         }
     }
-    impl core::fmt::Debug for COMMAND_STATUS {
+    impl core::fmt::Debug for PLDA_COMPLETION_CREDITS {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("COMMAND_STATUS")
-                .field("IO_SPACE_EN", &self.IO_SPACE_EN())
-                .field("MEM_SPACE_EN", &self.MEM_SPACE_EN())
-                .field("BUS_MASTER_EN", &self.BUS_MASTER_EN())
-                .field("PARITY_ERR_RESP_EN", &self.PARITY_ERR_RESP_EN())
-                .field("SERR_EN", &self.SERR_EN())
-                .field("INT_DISABLE", &self.INT_DISABLE())
-                .field("STATUS", &self.STATUS())
+            f.debug_struct("PLDA_COMPLETION_CREDITS")
+                .field("DATA", &self.DATA())
+                .field("HEADER", &self.HEADER())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for COMMAND_STATUS {
+    impl defmt::Format for PLDA_COMPLETION_CREDITS {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f,
-                "COMMAND_STATUS {{ IO_SPACE_EN: {=bool:?}, MEM_SPACE_EN: {=bool:?}, BUS_MASTER_EN: {=bool:?}, PARITY_ERR_RESP_EN: {=bool:?}, SERR_EN: {=bool:?}, INT_DISABLE: {=bool:?}, STATUS: {=u16:?} }}",
-                self.IO_SPACE_EN(), self.MEM_SPACE_EN(), self.BUS_MASTER_EN(), self
-                .PARITY_ERR_RESP_EN(), self.SERR_EN(), self.INT_DISABLE(), self.STATUS()
+                f, "PLDA_COMPLETION_CREDITS {{ DATA: {=u16:?}, HEADER: {=u16:?} }}", self
+                .DATA(), self.HEADER()
             )
         }
     }
+    ///Device and vendor ID that the controller reports.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct DEVICE_VENDOR_ID(pub u32);
-    impl DEVICE_VENDOR_ID {
+    pub struct PLDA_DEVICE_VENDOR_ID(pub u32);
+    impl PLDA_DEVICE_VENDOR_ID {
+        ///Bits \[15:0\]: Vendor ID.
         #[must_use]
         #[inline(always)]
         pub const fn VENDOR_ID(&self) -> u16 {
             let val = (self.0 >> 0usize) & 0xffff;
             val as u16
         }
+        ///Bits \[15:0\]: Vendor ID.
         #[inline(always)]
         pub const fn set_VENDOR_ID(&mut self, val: u16) {
             self.0 = (self.0 & !(0xffff << 0usize))
                 | (((val as u32) & 0xffff) << 0usize);
         }
+        ///Bits \[31:16\]: Device ID.
         #[must_use]
         #[inline(always)]
         pub const fn DEVICE_ID(&self) -> u16 {
             let val = (self.0 >> 16usize) & 0xffff;
             val as u16
         }
+        ///Bits \[31:16\]: Device ID.
         #[inline(always)]
         pub const fn set_DEVICE_ID(&mut self, val: u16) {
             self.0 = (self.0 & !(0xffff << 16usize))
                 | (((val as u32) & 0xffff) << 16usize);
         }
     }
-    impl Default for DEVICE_VENDOR_ID {
+    impl Default for PLDA_DEVICE_VENDOR_ID {
         #[inline(always)]
-        fn default() -> DEVICE_VENDOR_ID {
-            DEVICE_VENDOR_ID(0)
+        fn default() -> PLDA_DEVICE_VENDOR_ID {
+            PLDA_DEVICE_VENDOR_ID(0)
         }
     }
-    impl core::fmt::Debug for DEVICE_VENDOR_ID {
+    impl core::fmt::Debug for PLDA_DEVICE_VENDOR_ID {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("DEVICE_VENDOR_ID")
+            f.debug_struct("PLDA_DEVICE_VENDOR_ID")
                 .field("VENDOR_ID", &self.VENDOR_ID())
                 .field("DEVICE_ID", &self.DEVICE_ID())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for DEVICE_VENDOR_ID {
+    impl defmt::Format for PLDA_DEVICE_VENDOR_ID {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "DEVICE_VENDOR_ID {{ VENDOR_ID: {=u16:?}, DEVICE_ID: {=u16:?} }}",
+                f,
+                "PLDA_DEVICE_VENDOR_ID {{ VENDOR_ID: {=u16:?}, DEVICE_ID: {=u16:?} }}",
                 self.VENDOR_ID(), self.DEVICE_ID()
             )
+        }
+    }
+    ///Link speed of the Gen2 controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_GEN2_LINK_SPEED(pub u32);
+    impl PLDA_GEN2_LINK_SPEED {
+        ///Bits \[28:26\]: Current link speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED(&self) -> PEHR_GEN2_SPEED {
+            let val = (self.0 >> 26usize) & 0x07;
+            PEHR_GEN2_SPEED::from_bits(val as u8)
+        }
+        ///Bits \[28:26\]: Current link speed.
+        #[inline(always)]
+        pub const fn set_SPEED(&mut self, val: PEHR_GEN2_SPEED) {
+            self.0 = (self.0 & !(0x07 << 26usize))
+                | (((val.to_bits() as u32) & 0x07) << 26usize);
+        }
+    }
+    impl Default for PLDA_GEN2_LINK_SPEED {
+        #[inline(always)]
+        fn default() -> PLDA_GEN2_LINK_SPEED {
+            PLDA_GEN2_LINK_SPEED(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_GEN2_LINK_SPEED {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_GEN2_LINK_SPEED").field("SPEED", &self.SPEED()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_GEN2_LINK_SPEED {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PLDA_GEN2_LINK_SPEED {{ SPEED: {:?} }}", self.SPEED())
+        }
+    }
+    ///Link state of the Gen2 controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_GEN2_LINK_STATUS(pub u32);
+    impl PLDA_GEN2_LINK_STATUS {
+        ///Bit \[18\]: Data link layer is up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DL_UP(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Data link layer is up.
+        #[inline(always)]
+        pub const fn set_DL_UP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+    }
+    impl Default for PLDA_GEN2_LINK_STATUS {
+        #[inline(always)]
+        fn default() -> PLDA_GEN2_LINK_STATUS {
+            PLDA_GEN2_LINK_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_GEN2_LINK_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_GEN2_LINK_STATUS")
+                .field("DL_UP", &self.DL_UP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_GEN2_LINK_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_GEN2_LINK_STATUS {{ DL_UP: {=bool:?} }}", self.DL_UP()
+            )
+        }
+    }
+    ///PERST# state of the Gen2 controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_GEN2_PERST(pub u32);
+    impl PLDA_GEN2_PERST {
+        ///Bit \[15\]: State of PERST#.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERST(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: State of PERST#.
+        #[inline(always)]
+        pub const fn set_PERST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PLDA_GEN2_PERST {
+        #[inline(always)]
+        fn default() -> PLDA_GEN2_PERST {
+            PLDA_GEN2_PERST(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_GEN2_PERST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_GEN2_PERST").field("PERST", &self.PERST()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_GEN2_PERST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PLDA_GEN2_PERST {{ PERST: {=bool:?} }}", self.PERST())
+        }
+    }
+    ///Gen2 controller PHY switch.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_GEN2_PHY_CTRL(pub u32);
+    impl PLDA_GEN2_PHY_CTRL {
+        ///Bit \[15\]: Turn the Gen2 PHY off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_DISABLE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Turn the Gen2 PHY off.
+        #[inline(always)]
+        pub const fn set_PHY_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PLDA_GEN2_PHY_CTRL {
+        #[inline(always)]
+        fn default() -> PLDA_GEN2_PHY_CTRL {
+            PLDA_GEN2_PHY_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_GEN2_PHY_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_GEN2_PHY_CTRL")
+                .field("PHY_DISABLE", &self.PHY_DISABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_GEN2_PHY_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_GEN2_PHY_CTRL {{ PHY_DISABLE: {=bool:?} }}", self.PHY_DISABLE()
+            )
+        }
+    }
+    ///Gen 3 equalization presets that may be used.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_GEN3_EQ_PRESET_EN(pub u32);
+    impl PLDA_GEN3_EQ_PRESET_EN {
+        ///Bit \[16\]: Enable preset 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET0(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable preset 0.
+        #[inline(always)]
+        pub const fn set_PRESET0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Enable preset 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET1(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Enable preset 1.
+        #[inline(always)]
+        pub const fn set_PRESET1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Enable preset 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET2(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Enable preset 2.
+        #[inline(always)]
+        pub const fn set_PRESET2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Enable preset 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET3(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Enable preset 3.
+        #[inline(always)]
+        pub const fn set_PRESET3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Enable preset 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET4(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Enable preset 4.
+        #[inline(always)]
+        pub const fn set_PRESET4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Enable preset 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET5(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Enable preset 5.
+        #[inline(always)]
+        pub const fn set_PRESET5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Enable preset 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET6(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Enable preset 6.
+        #[inline(always)]
+        pub const fn set_PRESET6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Enable preset 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET7(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Enable preset 7.
+        #[inline(always)]
+        pub const fn set_PRESET7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Enable preset 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET8(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Enable preset 8.
+        #[inline(always)]
+        pub const fn set_PRESET8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Enable preset 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET9(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Enable preset 9.
+        #[inline(always)]
+        pub const fn set_PRESET9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Enable preset 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET10(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Enable preset 10.
+        #[inline(always)]
+        pub const fn set_PRESET10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for PLDA_GEN3_EQ_PRESET_EN {
+        #[inline(always)]
+        fn default() -> PLDA_GEN3_EQ_PRESET_EN {
+            PLDA_GEN3_EQ_PRESET_EN(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_GEN3_EQ_PRESET_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_GEN3_EQ_PRESET_EN")
+                .field("PRESET0", &self.PRESET0())
+                .field("PRESET1", &self.PRESET1())
+                .field("PRESET2", &self.PRESET2())
+                .field("PRESET3", &self.PRESET3())
+                .field("PRESET4", &self.PRESET4())
+                .field("PRESET5", &self.PRESET5())
+                .field("PRESET6", &self.PRESET6())
+                .field("PRESET7", &self.PRESET7())
+                .field("PRESET8", &self.PRESET8())
+                .field("PRESET9", &self.PRESET9())
+                .field("PRESET10", &self.PRESET10())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_GEN3_EQ_PRESET_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PLDA_GEN3_EQ_PRESET_EN {{ PRESET0: {=bool:?}, PRESET1: {=bool:?}, PRESET2: {=bool:?}, PRESET3: {=bool:?}, PRESET4: {=bool:?}, PRESET5: {=bool:?}, PRESET6: {=bool:?}, PRESET7: {=bool:?}, PRESET8: {=bool:?}, PRESET9: {=bool:?}, PRESET10: {=bool:?} }}",
+                self.PRESET0(), self.PRESET1(), self.PRESET2(), self.PRESET3(), self
+                .PRESET4(), self.PRESET5(), self.PRESET6(), self.PRESET7(), self
+                .PRESET8(), self.PRESET9(), self.PRESET10()
+            )
+        }
+    }
+    ///Gen 4 equalization presets that may be used.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_GEN4_EQ_PRESET_EN(pub u32);
+    impl PLDA_GEN4_EQ_PRESET_EN {
+        ///Bit \[4\]: Enable preset 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET0(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable preset 0.
+        #[inline(always)]
+        pub const fn set_PRESET0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Enable preset 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET1(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Enable preset 1.
+        #[inline(always)]
+        pub const fn set_PRESET1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Enable preset 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET2(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Enable preset 2.
+        #[inline(always)]
+        pub const fn set_PRESET2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Enable preset 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET3(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Enable preset 3.
+        #[inline(always)]
+        pub const fn set_PRESET3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Enable preset 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET4(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Enable preset 4.
+        #[inline(always)]
+        pub const fn set_PRESET4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Enable preset 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET5(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Enable preset 5.
+        #[inline(always)]
+        pub const fn set_PRESET5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Enable preset 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET6(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Enable preset 6.
+        #[inline(always)]
+        pub const fn set_PRESET6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Enable preset 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET7(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Enable preset 7.
+        #[inline(always)]
+        pub const fn set_PRESET7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Enable preset 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET8(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Enable preset 8.
+        #[inline(always)]
+        pub const fn set_PRESET8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Enable preset 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET9(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Enable preset 9.
+        #[inline(always)]
+        pub const fn set_PRESET9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Enable preset 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET10(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Enable preset 10.
+        #[inline(always)]
+        pub const fn set_PRESET10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+    }
+    impl Default for PLDA_GEN4_EQ_PRESET_EN {
+        #[inline(always)]
+        fn default() -> PLDA_GEN4_EQ_PRESET_EN {
+            PLDA_GEN4_EQ_PRESET_EN(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_GEN4_EQ_PRESET_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_GEN4_EQ_PRESET_EN")
+                .field("PRESET0", &self.PRESET0())
+                .field("PRESET1", &self.PRESET1())
+                .field("PRESET2", &self.PRESET2())
+                .field("PRESET3", &self.PRESET3())
+                .field("PRESET4", &self.PRESET4())
+                .field("PRESET5", &self.PRESET5())
+                .field("PRESET6", &self.PRESET6())
+                .field("PRESET7", &self.PRESET7())
+                .field("PRESET8", &self.PRESET8())
+                .field("PRESET9", &self.PRESET9())
+                .field("PRESET10", &self.PRESET10())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_GEN4_EQ_PRESET_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PLDA_GEN4_EQ_PRESET_EN {{ PRESET0: {=bool:?}, PRESET1: {=bool:?}, PRESET2: {=bool:?}, PRESET3: {=bool:?}, PRESET4: {=bool:?}, PRESET5: {=bool:?}, PRESET6: {=bool:?}, PRESET7: {=bool:?}, PRESET8: {=bool:?}, PRESET9: {=bool:?}, PRESET10: {=bool:?} }}",
+                self.PRESET0(), self.PRESET1(), self.PRESET2(), self.PRESET3(), self
+                .PRESET4(), self.PRESET5(), self.PRESET6(), self.PRESET7(), self
+                .PRESET8(), self.PRESET9(), self.PRESET10()
+            )
+        }
+    }
+    ///Link state of the Gen4 controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_GEN4_LINK_STATUS(pub u32);
+    impl PLDA_GEN4_LINK_STATUS {
+        ///Bit \[8\]: Data link layer is up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DL_UP(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Data link layer is up.
+        #[inline(always)]
+        pub const fn set_DL_UP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for PLDA_GEN4_LINK_STATUS {
+        #[inline(always)]
+        fn default() -> PLDA_GEN4_LINK_STATUS {
+            PLDA_GEN4_LINK_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_GEN4_LINK_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_GEN4_LINK_STATUS")
+                .field("DL_UP", &self.DL_UP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_GEN4_LINK_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_GEN4_LINK_STATUS {{ DL_UP: {=bool:?} }}", self.DL_UP()
+            )
+        }
+    }
+    ///PERST# and link speed of the Gen4 controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_GEN4_LINK_STATUS_2(pub u32);
+    impl PLDA_GEN4_LINK_STATUS_2 {
+        ///Bits \[4:2\]: Current link speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED(&self) -> PEHR_GEN4_SPEED {
+            let val = (self.0 >> 2usize) & 0x07;
+            PEHR_GEN4_SPEED::from_bits(val as u8)
+        }
+        ///Bits \[4:2\]: Current link speed.
+        #[inline(always)]
+        pub const fn set_SPEED(&mut self, val: PEHR_GEN4_SPEED) {
+            self.0 = (self.0 & !(0x07 << 2usize))
+                | (((val.to_bits() as u32) & 0x07) << 2usize);
+        }
+        ///Bit \[23\]: State of PERST#.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERST(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: State of PERST#.
+        #[inline(always)]
+        pub const fn set_PERST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for PLDA_GEN4_LINK_STATUS_2 {
+        #[inline(always)]
+        fn default() -> PLDA_GEN4_LINK_STATUS_2 {
+            PLDA_GEN4_LINK_STATUS_2(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_GEN4_LINK_STATUS_2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_GEN4_LINK_STATUS_2")
+                .field("SPEED", &self.SPEED())
+                .field("PERST", &self.PERST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_GEN4_LINK_STATUS_2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_GEN4_LINK_STATUS_2 {{ SPEED: {:?}, PERST: {=bool:?} }}", self
+                .SPEED(), self.PERST()
+            )
+        }
+    }
+    ///Gen4 controller PHY switch.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_GEN4_PHY_CTRL(pub u32);
+    impl PLDA_GEN4_PHY_CTRL {
+        ///Bit \[15\]: Turn the Gen4 PHY off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_DISABLE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Turn the Gen4 PHY off.
+        #[inline(always)]
+        pub const fn set_PHY_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PLDA_GEN4_PHY_CTRL {
+        #[inline(always)]
+        fn default() -> PLDA_GEN4_PHY_CTRL {
+            PLDA_GEN4_PHY_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_GEN4_PHY_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_GEN4_PHY_CTRL")
+                .field("PHY_DISABLE", &self.PHY_DISABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_GEN4_PHY_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_GEN4_PHY_CTRL {{ PHY_DISABLE: {=bool:?} }}", self.PHY_DISABLE()
+            )
+        }
+    }
+    ///Capability switches.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_MISC_CTRL_38(pub u32);
+    impl PLDA_MISC_CTRL_38 {
+        ///Bit \[20\]: Link capabilities report that data link layer link active reporting is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DLL_ACTIVE_REPORTING(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Link capabilities report that data link layer link active reporting is supported.
+        #[inline(always)]
+        pub const fn set_DLL_ACTIVE_REPORTING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for PLDA_MISC_CTRL_38 {
+        #[inline(always)]
+        fn default() -> PLDA_MISC_CTRL_38 {
+            PLDA_MISC_CTRL_38(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_MISC_CTRL_38 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_MISC_CTRL_38")
+                .field("DLL_ACTIVE_REPORTING", &self.DLL_ACTIVE_REPORTING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_MISC_CTRL_38 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_MISC_CTRL_38 {{ DLL_ACTIVE_REPORTING: {=bool:?} }}", self
+                .DLL_ACTIVE_REPORTING()
+            )
+        }
+    }
+    ///Switches for hot plug related capability registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_MISC_CTRL_3C(pub u32);
+    impl PLDA_MISC_CTRL_3C {
+        ///Bit \[0\]: Make the attention button present bit accessible.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ATTN_BUTTON(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Make the attention button present bit accessible.
+        #[inline(always)]
+        pub const fn set_ATTN_BUTTON(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[5\]: Make the hot plug surprise bit accessible.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOTPLUG_SURPRISE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Make the hot plug surprise bit accessible.
+        #[inline(always)]
+        pub const fn set_HOTPLUG_SURPRISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Make the hot plug capable bit accessible.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOTPLUG_CAPABLE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Make the hot plug capable bit accessible.
+        #[inline(always)]
+        pub const fn set_HOTPLUG_CAPABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for PLDA_MISC_CTRL_3C {
+        #[inline(always)]
+        fn default() -> PLDA_MISC_CTRL_3C {
+            PLDA_MISC_CTRL_3C(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_MISC_CTRL_3C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_MISC_CTRL_3C")
+                .field("ATTN_BUTTON", &self.ATTN_BUTTON())
+                .field("HOTPLUG_SURPRISE", &self.HOTPLUG_SURPRISE())
+                .field("HOTPLUG_CAPABLE", &self.HOTPLUG_CAPABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_MISC_CTRL_3C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PLDA_MISC_CTRL_3C {{ ATTN_BUTTON: {=bool:?}, HOTPLUG_SURPRISE: {=bool:?}, HOTPLUG_CAPABLE: {=bool:?} }}",
+                self.ATTN_BUTTON(), self.HOTPLUG_SURPRISE(), self.HOTPLUG_CAPABLE()
+            )
+        }
+    }
+    ///Link capability switches.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_MISC_CTRL_44(pub u32);
+    impl PLDA_MISC_CTRL_44 {
+        ///Bit \[14\]: Allow selecting 3.5 dB de-emphasis.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEEMPH_3_5DB(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Allow selecting 3.5 dB de-emphasis.
+        #[inline(always)]
+        pub const fn set_DEEMPH_3_5DB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+    }
+    impl Default for PLDA_MISC_CTRL_44 {
+        #[inline(always)]
+        fn default() -> PLDA_MISC_CTRL_44 {
+            PLDA_MISC_CTRL_44(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_MISC_CTRL_44 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_MISC_CTRL_44")
+                .field("DEEMPH_3_5DB", &self.DEEMPH_3_5DB())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_MISC_CTRL_44 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_MISC_CTRL_44 {{ DEEMPH_3_5DB: {=bool:?} }}", self.DEEMPH_3_5DB()
+            )
+        }
+    }
+    ///ECRC capability switches.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_MISC_CTRL_48(pub u32);
+    impl PLDA_MISC_CTRL_48 {
+        ///Bit \[1\]: ECRC checking is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECRC_CHECK_CAP(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: ECRC checking is supported.
+        #[inline(always)]
+        pub const fn set_ECRC_CHECK_CAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: ECRC generation is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECRC_GEN_CAP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: ECRC generation is supported.
+        #[inline(always)]
+        pub const fn set_ECRC_GEN_CAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for PLDA_MISC_CTRL_48 {
+        #[inline(always)]
+        fn default() -> PLDA_MISC_CTRL_48 {
+            PLDA_MISC_CTRL_48(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_MISC_CTRL_48 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_MISC_CTRL_48")
+                .field("ECRC_CHECK_CAP", &self.ECRC_CHECK_CAP())
+                .field("ECRC_GEN_CAP", &self.ECRC_GEN_CAP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_MISC_CTRL_48 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PLDA_MISC_CTRL_48 {{ ECRC_CHECK_CAP: {=bool:?}, ECRC_GEN_CAP: {=bool:?} }}",
+                self.ECRC_CHECK_CAP(), self.ECRC_GEN_CAP()
+            )
+        }
+    }
+    ///Switches for scaled flow control and data link feature.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_MISC_CTRL_58(pub u32);
+    impl PLDA_MISC_CTRL_58 {
+        ///Bit \[0\]: Scaled flow control is supported locally.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCALED_FC(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Scaled flow control is supported locally.
+        #[inline(always)]
+        pub const fn set_SCALED_FC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[23\]: Enable the data link feature exchange.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DLF_EXCHANGE_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Enable the data link feature exchange.
+        #[inline(always)]
+        pub const fn set_DLF_EXCHANGE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: The data link feature extended capability exists.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DLF_EXT_CAP(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: The data link feature extended capability exists.
+        #[inline(always)]
+        pub const fn set_DLF_EXT_CAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for PLDA_MISC_CTRL_58 {
+        #[inline(always)]
+        fn default() -> PLDA_MISC_CTRL_58 {
+            PLDA_MISC_CTRL_58(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_MISC_CTRL_58 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_MISC_CTRL_58")
+                .field("SCALED_FC", &self.SCALED_FC())
+                .field("DLF_EXCHANGE_EN", &self.DLF_EXCHANGE_EN())
+                .field("DLF_EXT_CAP", &self.DLF_EXT_CAP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_MISC_CTRL_58 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PLDA_MISC_CTRL_58 {{ SCALED_FC: {=bool:?}, DLF_EXCHANGE_EN: {=bool:?}, DLF_EXT_CAP: {=bool:?} }}",
+                self.SCALED_FC(), self.DLF_EXCHANGE_EN(), self.DLF_EXT_CAP()
+            )
+        }
+    }
+    ///Port role.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_MISC_CTRL_5C(pub u32);
+    impl PLDA_MISC_CTRL_5C {
+        ///Bit \[30\]: Device type is root complex.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RC_DEVICE_TYPE(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Device type is root complex.
+        #[inline(always)]
+        pub const fn set_RC_DEVICE_TYPE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+    }
+    impl Default for PLDA_MISC_CTRL_5C {
+        #[inline(always)]
+        fn default() -> PLDA_MISC_CTRL_5C {
+            PLDA_MISC_CTRL_5C(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_MISC_CTRL_5C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_MISC_CTRL_5C")
+                .field("RC_DEVICE_TYPE", &self.RC_DEVICE_TYPE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_MISC_CTRL_5C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_MISC_CTRL_5C {{ RC_DEVICE_TYPE: {=bool:?} }}", self
+                .RC_DEVICE_TYPE()
+            )
+        }
+    }
+    ///Port type and supported link speeds.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_MISC_CTRL_60(pub u32);
+    impl PLDA_MISC_CTRL_60 {
+        ///Bits \[7:4\]: Port type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_TYPE(&self) -> PEHR_PORT_TYPE {
+            let val = (self.0 >> 4usize) & 0x0f;
+            PEHR_PORT_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[7:4\]: Port type.
+        #[inline(always)]
+        pub const fn set_PORT_TYPE(&mut self, val: PEHR_PORT_TYPE) {
+            self.0 = (self.0 & !(0x0f << 4usize))
+                | (((val.to_bits() as u32) & 0x0f) << 4usize);
+        }
+        ///Bit \[10\]: Gen 2 speed is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GEN2_CAP(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Gen 2 speed is supported.
+        #[inline(always)]
+        pub const fn set_GEN2_CAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Gen 3 speed is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GEN3_CAP(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Gen 3 speed is supported.
+        #[inline(always)]
+        pub const fn set_GEN3_CAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Gen 4 speed is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GEN4_CAP(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Gen 4 speed is supported.
+        #[inline(always)]
+        pub const fn set_GEN4_CAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[23\]: Run equalization phases 2 and 3 (root port only).
+        #[must_use]
+        #[inline(always)]
+        pub const fn EQ_PHASE23_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Run equalization phases 2 and 3 (root port only).
+        #[inline(always)]
+        pub const fn set_EQ_PHASE23_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for PLDA_MISC_CTRL_60 {
+        #[inline(always)]
+        fn default() -> PLDA_MISC_CTRL_60 {
+            PLDA_MISC_CTRL_60(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_MISC_CTRL_60 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_MISC_CTRL_60")
+                .field("PORT_TYPE", &self.PORT_TYPE())
+                .field("GEN2_CAP", &self.GEN2_CAP())
+                .field("GEN3_CAP", &self.GEN3_CAP())
+                .field("GEN4_CAP", &self.GEN4_CAP())
+                .field("EQ_PHASE23_EN", &self.EQ_PHASE23_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_MISC_CTRL_60 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PLDA_MISC_CTRL_60 {{ PORT_TYPE: {:?}, GEN2_CAP: {=bool:?}, GEN3_CAP: {=bool:?}, GEN4_CAP: {=bool:?}, EQ_PHASE23_EN: {=bool:?} }}",
+                self.PORT_TYPE(), self.GEN2_CAP(), self.GEN3_CAP(), self.GEN4_CAP(), self
+                .EQ_PHASE23_EN()
+            )
+        }
+    }
+    ///ECRC option, receive side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_MISC_STATUS_1FC(pub u32);
+    impl PLDA_MISC_STATUS_1FC {
+        ///Bit \[29\]: Check ECRC of received packets for PCI devices.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECRC_RX(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Check ECRC of received packets for PCI devices.
+        #[inline(always)]
+        pub const fn set_ECRC_RX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for PLDA_MISC_STATUS_1FC {
+        #[inline(always)]
+        fn default() -> PLDA_MISC_STATUS_1FC {
+            PLDA_MISC_STATUS_1FC(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_MISC_STATUS_1FC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_MISC_STATUS_1FC")
+                .field("ECRC_RX", &self.ECRC_RX())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_MISC_STATUS_1FC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_MISC_STATUS_1FC {{ ECRC_RX: {=bool:?} }}", self.ECRC_RX()
+            )
+        }
+    }
+    ///ECRC option, transmit side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_MISC_STATUS_258(pub u32);
+    impl PLDA_MISC_STATUS_258 {
+        ///Bit \[10\]: Generate ECRC for transmitted packets for PCI devices.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECRC_TX(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Generate ECRC for transmitted packets for PCI devices.
+        #[inline(always)]
+        pub const fn set_ECRC_TX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+    }
+    impl Default for PLDA_MISC_STATUS_258 {
+        #[inline(always)]
+        fn default() -> PLDA_MISC_STATUS_258 {
+            PLDA_MISC_STATUS_258(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_MISC_STATUS_258 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_MISC_STATUS_258")
+                .field("ECRC_TX", &self.ECRC_TX())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_MISC_STATUS_258 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_MISC_STATUS_258 {{ ECRC_TX: {=bool:?} }}", self.ECRC_TX()
+            )
+        }
+    }
+    ///Flow control credits advertised for non-posted requests.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_NONPOSTED_CREDITS(pub u32);
+    impl PLDA_NONPOSTED_CREDITS {
+        ///Bits \[15:0\]: Data credits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Data credits.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[27:16\]: Header credits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HEADER(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Header credits.
+        #[inline(always)]
+        pub const fn set_HEADER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for PLDA_NONPOSTED_CREDITS {
+        #[inline(always)]
+        fn default() -> PLDA_NONPOSTED_CREDITS {
+            PLDA_NONPOSTED_CREDITS(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_NONPOSTED_CREDITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_NONPOSTED_CREDITS")
+                .field("DATA", &self.DATA())
+                .field("HEADER", &self.HEADER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_NONPOSTED_CREDITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_NONPOSTED_CREDITS {{ DATA: {=u16:?}, HEADER: {=u16:?} }}", self
+                .DATA(), self.HEADER()
+            )
+        }
+    }
+    ///Flow control credits advertised for posted requests.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_POSTED_CREDITS(pub u32);
+    impl PLDA_POSTED_CREDITS {
+        ///Bits \[15:0\]: Data credits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Data credits.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[27:16\]: Header credits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HEADER(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Header credits.
+        #[inline(always)]
+        pub const fn set_HEADER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for PLDA_POSTED_CREDITS {
+        #[inline(always)]
+        fn default() -> PLDA_POSTED_CREDITS {
+            PLDA_POSTED_CREDITS(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_POSTED_CREDITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_POSTED_CREDITS")
+                .field("DATA", &self.DATA())
+                .field("HEADER", &self.HEADER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_POSTED_CREDITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PLDA_POSTED_CREDITS {{ DATA: {=u16:?}, HEADER: {=u16:?} }}", self
+                .DATA(), self.HEADER()
+            )
+        }
+    }
+    ///Which events reset the devices behind the bridge.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PLDA_RESET_CTRL(pub u32);
+    impl PLDA_RESET_CTRL {
+        ///Bit \[23\]: 0 = entering L2 resets them, 1 = it does not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_RST_L2(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 0 = entering L2 resets them, 1 = it does not.
+        #[inline(always)]
+        pub const fn set_NO_RST_L2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: 0 = a hot reset event resets them, 1 = it does not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_RST_HOT_RESET(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 0 = a hot reset event resets them, 1 = it does not.
+        #[inline(always)]
+        pub const fn set_NO_RST_HOT_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 0 = a link down event resets them, 1 = it does not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_RST_LINK_DOWN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 0 = a link down event resets them, 1 = it does not.
+        #[inline(always)]
+        pub const fn set_NO_RST_LINK_DOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for PLDA_RESET_CTRL {
+        #[inline(always)]
+        fn default() -> PLDA_RESET_CTRL {
+            PLDA_RESET_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PLDA_RESET_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PLDA_RESET_CTRL")
+                .field("NO_RST_L2", &self.NO_RST_L2())
+                .field("NO_RST_HOT_RESET", &self.NO_RST_HOT_RESET())
+                .field("NO_RST_LINK_DOWN", &self.NO_RST_LINK_DOWN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PLDA_RESET_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PLDA_RESET_CTRL {{ NO_RST_L2: {=bool:?}, NO_RST_HOT_RESET: {=bool:?}, NO_RST_LINK_DOWN: {=bool:?} }}",
+                self.NO_RST_L2(), self.NO_RST_HOT_RESET(), self.NO_RST_LINK_DOWN()
+            )
+        }
+    }
+    ///Link speed of the Gen2 controller.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PEHR_GEN2_SPEED {
+        ///Gen 1.
+        GEN1 = 0x0,
+        ///Gen 2.
+        GEN2 = 0x01,
+        _RESERVED_2 = 0x02,
+        _RESERVED_3 = 0x03,
+        _RESERVED_4 = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl PEHR_GEN2_SPEED {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PEHR_GEN2_SPEED {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PEHR_GEN2_SPEED {
+        #[inline(always)]
+        fn from(val: u8) -> PEHR_GEN2_SPEED {
+            PEHR_GEN2_SPEED::from_bits(val)
+        }
+    }
+    impl From<PEHR_GEN2_SPEED> for u8 {
+        #[inline(always)]
+        fn from(val: PEHR_GEN2_SPEED) -> u8 {
+            PEHR_GEN2_SPEED::to_bits(val)
+        }
+    }
+    ///Link speed of the Gen4 controller.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PEHR_GEN4_SPEED {
+        ///Gen 1.
+        GEN1 = 0x0,
+        ///Gen 2.
+        GEN2 = 0x01,
+        ///Gen 3.
+        GEN3 = 0x02,
+        ///Gen 4.
+        GEN4 = 0x03,
+        _RESERVED_4 = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl PEHR_GEN4_SPEED {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PEHR_GEN4_SPEED {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PEHR_GEN4_SPEED {
+        #[inline(always)]
+        fn from(val: u8) -> PEHR_GEN4_SPEED {
+            PEHR_GEN4_SPEED::from_bits(val)
+        }
+    }
+    impl From<PEHR_GEN4_SPEED> for u8 {
+        #[inline(always)]
+        fn from(val: PEHR_GEN4_SPEED) -> u8 {
+            PEHR_GEN4_SPEED::to_bits(val)
+        }
+    }
+    ///Port type.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PEHR_PORT_TYPE {
+        ///End point.
+        ENDPOINT = 0x0,
+        _RESERVED_1 = 0x01,
+        _RESERVED_2 = 0x02,
+        _RESERVED_3 = 0x03,
+        ///Root port.
+        ROOT_PORT = 0x04,
+        ///Bridge.
+        BRIDGE = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+        _RESERVED_8 = 0x08,
+        _RESERVED_9 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl PEHR_PORT_TYPE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PEHR_PORT_TYPE {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PEHR_PORT_TYPE {
+        #[inline(always)]
+        fn from(val: u8) -> PEHR_PORT_TYPE {
+            PEHR_PORT_TYPE::from_bits(val)
+        }
+    }
+    impl From<PEHR_PORT_TYPE> for u8 {
+        #[inline(always)]
+        fn from(val: PEHR_PORT_TYPE) -> u8 {
+            PEHR_PORT_TYPE::to_bits(val)
         }
     }
 }

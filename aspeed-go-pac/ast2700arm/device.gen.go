@@ -211,6 +211,12 @@ const (
 	VGAPackerIOBase = 0x14c3a000
 	// VGA retimer of the I/O die
 	VGARetimerIOBase = 0x14c3a100
+	// PCIe Gen4 controller 0
+	Plda1Base = 0x12c15000
+	// PCIe Gen4 controller 1
+	Plda2Base = 0x12c15800
+	// PCIe Gen2 root complex of the I/O die
+	Plda3Base = 0x14c1c000
 )
 
 // Interrupt numbers.

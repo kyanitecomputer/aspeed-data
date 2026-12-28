@@ -4,327 +4,917 @@ package ast2700bootmcu
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// Plda: AST2700 PCIe controller configuration space window.  Instances are at 0x12C15000, 0x12C15800, and 0x14C1C000.
+// Plda: PCIe host controller, vendor control and status registers.
 type Plda struct {
 	Base uintptr
 }
 
-// ReadDeviceVendorID reads DEVICE_VENDOR_ID.
-func (p Plda) ReadDeviceVendorID() DeviceVendorID { return DeviceVendorID(reg.Read32(p.Base)) }
+// ReadDeviceVendorID reads DEVICE_VENDOR_ID: Device and vendor ID that the controller reports. Reset 0x11501A03.
+func (p Plda) ReadDeviceVendorID() PldaDeviceVendorID { return PldaDeviceVendorID(reg.Read32(p.Base)) }
 
-// ReadCommandStatus reads COMMAND_STATUS.
-func (p Plda) ReadCommandStatus() CommandStatus { return CommandStatus(reg.Read32(p.Base + 0x4)) }
+// WriteDeviceVendorID writes DEVICE_VENDOR_ID.
+func (p Plda) WriteDeviceVendorID(v PldaDeviceVendorID) { reg.Write32(p.Base, uint32(v)) }
 
-// WriteCommandStatus writes COMMAND_STATUS.
-func (p Plda) WriteCommandStatus(v CommandStatus) { reg.Write32(p.Base+0x4, uint32(v)) }
-
-// ReadClassRevision reads CLASS_REVISION.
-func (p Plda) ReadClassRevision() ClassRevision { return ClassRevision(reg.Read32(p.Base + 0x8)) }
-
-// ReadHeader reads HEADER.
-func (p Plda) ReadHeader() uint32 { return reg.Read32(p.Base + 0xc) }
-
-// WriteHeader writes HEADER.
-func (p Plda) WriteHeader(v uint32) { reg.Write32(p.Base+0xc, v) }
-
-// ReadBAR reads BAR n, 0 to 1.
-func (p Plda) ReadBAR(n int) uint32 { return reg.Read32(p.Base + 0x10 + index(n, 2)*0x4) }
-
-// WriteBAR writes BAR n, 0 to 1.
-func (p Plda) WriteBAR(n int, v uint32) { reg.Write32(p.Base+0x10+index(n, 2)*0x4, v) }
-
-// ReadBusNumber reads BUS_NUMBER.
-func (p Plda) ReadBusNumber() BusNumber { return BusNumber(reg.Read32(p.Base + 0x18)) }
-
-// WriteBusNumber writes BUS_NUMBER.
-func (p Plda) WriteBusNumber(v BusNumber) { reg.Write32(p.Base+0x18, uint32(v)) }
-
-// ReadIOMemLimitBase reads IO_MEM_LIMIT_BASE.
-func (p Plda) ReadIOMemLimitBase() uint32 { return reg.Read32(p.Base + 0x1c) }
-
-// WriteIOMemLimitBase writes IO_MEM_LIMIT_BASE.
-func (p Plda) WriteIOMemLimitBase(v uint32) { reg.Write32(p.Base+0x1c, v) }
-
-// ReadPrefetchLimitBase reads PREFETCH_LIMIT_BASE.
-func (p Plda) ReadPrefetchLimitBase() uint32 { return reg.Read32(p.Base + 0x20) }
-
-// WritePrefetchLimitBase writes PREFETCH_LIMIT_BASE.
-func (p Plda) WritePrefetchLimitBase(v uint32) { reg.Write32(p.Base+0x20, v) }
-
-// ReadPrefetchBaseUpper reads PREFETCH_BASE_UPPER.
-func (p Plda) ReadPrefetchBaseUpper() uint32 { return reg.Read32(p.Base + 0x24) }
-
-// WritePrefetchBaseUpper writes PREFETCH_BASE_UPPER.
-func (p Plda) WritePrefetchBaseUpper(v uint32) { reg.Write32(p.Base+0x24, v) }
-
-// ReadPrefetchLimitUpper reads PREFETCH_LIMIT_UPPER.
-func (p Plda) ReadPrefetchLimitUpper() uint32 { return reg.Read32(p.Base + 0x28) }
-
-// WritePrefetchLimitUpper writes PREFETCH_LIMIT_UPPER.
-func (p Plda) WritePrefetchLimitUpper(v uint32) { reg.Write32(p.Base+0x28, v) }
-
-// ReadIOLimitBaseUpper reads IO_LIMIT_BASE_UPPER.
-func (p Plda) ReadIOLimitBaseUpper() uint32 { return reg.Read32(p.Base + 0x2c) }
-
-// WriteIOLimitBaseUpper writes IO_LIMIT_BASE_UPPER.
-func (p Plda) WriteIOLimitBaseUpper(v uint32) { reg.Write32(p.Base+0x2c, v) }
-
-// ReadExpansionROMBAR reads EXPANSION_ROM_BAR.
-func (p Plda) ReadExpansionROMBAR() uint32 { return reg.Read32(p.Base + 0x30) }
-
-// WriteExpansionROMBAR writes EXPANSION_ROM_BAR.
-func (p Plda) WriteExpansionROMBAR(v uint32) { reg.Write32(p.Base+0x30, v) }
-
-// ReadCapPtr reads CAP_PTR.
-func (p Plda) ReadCapPtr() uint32 { return reg.Read32(p.Base + 0x34) }
-
-// ReadBridgeControl reads BRIDGE_CONTROL.
-func (p Plda) ReadBridgeControl() BridgeControl { return BridgeControl(reg.Read32(p.Base + 0x3c)) }
-
-// WriteBridgeControl writes BRIDGE_CONTROL.
-func (p Plda) WriteBridgeControl(v BridgeControl) { reg.Write32(p.Base+0x3c, uint32(v)) }
-
-// ReadPCIECap reads PCIE_CAP n, 0 to 14: PCI Express capability structure at 0x080..0x0bb.
-func (p Plda) ReadPCIECap(n int) uint32 { return reg.Read32(p.Base + 0x80 + index(n, 15)*0x4) }
-
-// WritePCIECap writes PCIE_CAP n, 0 to 14.
-func (p Plda) WritePCIECap(n int, v uint32) { reg.Write32(p.Base+0x80+index(n, 15)*0x4, v) }
-
-// ReadPmCap reads PM_CAP n, 0 to 1: Power Management capability structure.
-func (p Plda) ReadPmCap(n int) uint32 { return reg.Read32(p.Base + 0xf8 + index(n, 2)*0x4) }
-
-// WritePmCap writes PM_CAP n, 0 to 1.
-func (p Plda) WritePmCap(n int, v uint32) { reg.Write32(p.Base+0xf8+index(n, 2)*0x4, v) }
-
-// ReadVendorSpecificExtCap reads VENDOR_SPECIFIC_EXT_CAP n, 0 to 1.
-func (p Plda) ReadVendorSpecificExtCap(n int) uint32 {
-	return reg.Read32(p.Base + 0x100 + index(n, 2)*0x4)
+// ReadClassRevision reads CLASS_REVISION: Class code and revision that the controller reports. Reset 0x06040011.
+func (p Plda) ReadClassRevision() PldaClassRevision {
+	return PldaClassRevision(reg.Read32(p.Base + 0x4))
 }
 
-// WriteVendorSpecificExtCap writes VENDOR_SPECIFIC_EXT_CAP n, 0 to 1.
-func (p Plda) WriteVendorSpecificExtCap(n int, v uint32) {
-	reg.Write32(p.Base+0x100+index(n, 2)*0x4, v)
+// WriteClassRevision writes CLASS_REVISION.
+func (p Plda) WriteClassRevision(v PldaClassRevision) { reg.Write32(p.Base+0x4, uint32(v)) }
+
+// ReadMiscCtrl38 reads MISC_CTRL_38: Capability switches. Reset 0xAC00.
+func (p Plda) ReadMiscCtrl38() PldaMiscCtrl38 { return PldaMiscCtrl38(reg.Read32(p.Base + 0x38)) }
+
+// WriteMiscCtrl38 writes MISC_CTRL_38.
+func (p Plda) WriteMiscCtrl38(v PldaMiscCtrl38) { reg.Write32(p.Base+0x38, uint32(v)) }
+
+// ReadMiscCtrl3c reads MISC_CTRL_3C: Switches for hot plug related capability registers. Reset 0.
+func (p Plda) ReadMiscCtrl3c() PldaMiscCtrl3c { return PldaMiscCtrl3c(reg.Read32(p.Base + 0x3c)) }
+
+// WriteMiscCtrl3c writes MISC_CTRL_3C.
+func (p Plda) WriteMiscCtrl3c(v PldaMiscCtrl3c) { reg.Write32(p.Base+0x3c, uint32(v)) }
+
+// ReadMiscCtrl44 reads MISC_CTRL_44: Link capability switches. Reset 0xA3402800.
+func (p Plda) ReadMiscCtrl44() PldaMiscCtrl44 { return PldaMiscCtrl44(reg.Read32(p.Base + 0x44)) }
+
+// WriteMiscCtrl44 writes MISC_CTRL_44.
+func (p Plda) WriteMiscCtrl44(v PldaMiscCtrl44) { reg.Write32(p.Base+0x44, uint32(v)) }
+
+// ReadMiscCtrl48 reads MISC_CTRL_48: ECRC capability switches. Reset 0x00082001.
+func (p Plda) ReadMiscCtrl48() PldaMiscCtrl48 { return PldaMiscCtrl48(reg.Read32(p.Base + 0x48)) }
+
+// WriteMiscCtrl48 writes MISC_CTRL_48.
+func (p Plda) WriteMiscCtrl48(v PldaMiscCtrl48) { reg.Write32(p.Base+0x48, uint32(v)) }
+
+// ReadMiscCtrl58 reads MISC_CTRL_58: Switches for scaled flow control and data link feature. Reset 0x01800001.
+func (p Plda) ReadMiscCtrl58() PldaMiscCtrl58 { return PldaMiscCtrl58(reg.Read32(p.Base + 0x58)) }
+
+// WriteMiscCtrl58 writes MISC_CTRL_58.
+func (p Plda) WriteMiscCtrl58(v PldaMiscCtrl58) { reg.Write32(p.Base+0x58, uint32(v)) }
+
+// ReadMiscCtrl5c reads MISC_CTRL_5C: Port role. Reset 0.
+func (p Plda) ReadMiscCtrl5c() PldaMiscCtrl5c { return PldaMiscCtrl5c(reg.Read32(p.Base + 0x5c)) }
+
+// WriteMiscCtrl5c writes MISC_CTRL_5C.
+func (p Plda) WriteMiscCtrl5c(v PldaMiscCtrl5c) { reg.Write32(p.Base+0x5c, uint32(v)) }
+
+// ReadMiscCtrl60 reads MISC_CTRL_60: Port type and supported link speeds. Reset 0x00801E54.
+func (p Plda) ReadMiscCtrl60() PldaMiscCtrl60 { return PldaMiscCtrl60(reg.Read32(p.Base + 0x60)) }
+
+// WriteMiscCtrl60 writes MISC_CTRL_60.
+func (p Plda) WriteMiscCtrl60(v PldaMiscCtrl60) { reg.Write32(p.Base+0x60, uint32(v)) }
+
+// ReadPostedCredits reads POSTED_CREDITS: Flow control credits advertised for posted requests. Reset 0x00100192.
+func (p Plda) ReadPostedCredits() PldaPostedCredits {
+	return PldaPostedCredits(reg.Read32(p.Base + 0x70))
 }
 
-// ReadLtrCap reads LTR_CAP n, 0 to 1: Latency Tolerance Reporting capability.
-func (p Plda) ReadLtrCap(n int) uint32 { return reg.Read32(p.Base + 0x108 + index(n, 2)*0x4) }
+// WritePostedCredits writes POSTED_CREDITS.
+func (p Plda) WritePostedCredits(v PldaPostedCredits) { reg.Write32(p.Base+0x70, uint32(v)) }
 
-// WriteLtrCap writes LTR_CAP n, 0 to 1.
-func (p Plda) WriteLtrCap(n int, v uint32) { reg.Write32(p.Base+0x108+index(n, 2)*0x4, v) }
-
-// ReadL1PmSubstatesCap reads L1_PM_SUBSTATES_CAP n, 0 to 3.
-func (p Plda) ReadL1PmSubstatesCap(n int) uint32 { return reg.Read32(p.Base + 0x110 + index(n, 4)*0x4) }
-
-// WriteL1PmSubstatesCap writes L1_PM_SUBSTATES_CAP n, 0 to 3.
-func (p Plda) WriteL1PmSubstatesCap(n int, v uint32) { reg.Write32(p.Base+0x110+index(n, 4)*0x4, v) }
-
-// ReadAriCap reads ARI_CAP n, 0 to 1: Alternate Routing ID Interpretation capability.
-func (p Plda) ReadAriCap(n int) uint32 { return reg.Read32(p.Base + 0x128 + index(n, 2)*0x4) }
-
-// WriteAriCap writes ARI_CAP n, 0 to 1.
-func (p Plda) WriteAriCap(n int, v uint32) { reg.Write32(p.Base+0x128+index(n, 2)*0x4, v) }
-
-// ReadDataLinkFeatureCap reads DATA_LINK_FEATURE_CAP n, 0 to 2.
-func (p Plda) ReadDataLinkFeatureCap(n int) uint32 {
-	return reg.Read32(p.Base + 0x1e0 + index(n, 3)*0x4)
+// ReadNonpostedCredits reads NONPOSTED_CREDITS: Flow control credits advertised for non-posted requests. Reset 0x00080008.
+func (p Plda) ReadNonpostedCredits() PldaNonpostedCredits {
+	return PldaNonpostedCredits(reg.Read32(p.Base + 0x74))
 }
 
-// WriteDataLinkFeatureCap writes DATA_LINK_FEATURE_CAP n, 0 to 2.
-func (p Plda) WriteDataLinkFeatureCap(n int, v uint32) { reg.Write32(p.Base+0x1e0+index(n, 3)*0x4, v) }
+// WriteNonpostedCredits writes NONPOSTED_CREDITS.
+func (p Plda) WriteNonpostedCredits(v PldaNonpostedCredits) { reg.Write32(p.Base+0x74, uint32(v)) }
 
-// ReadAerCap reads AER_CAP n, 0 to 17: Advanced Error Reporting capability.
-func (p Plda) ReadAerCap(n int) uint32 { return reg.Read32(p.Base + 0x200 + index(n, 18)*0x4) }
-
-// WriteAerCap writes AER_CAP n, 0 to 17.
-func (p Plda) WriteAerCap(n int, v uint32) { reg.Write32(p.Base+0x200+index(n, 18)*0x4, v) }
-
-// ReadSecondaryPCIECap reads SECONDARY_PCIE_CAP n, 0 to 10.
-func (p Plda) ReadSecondaryPCIECap(n int) uint32 {
-	return reg.Read32(p.Base + 0x300 + index(n, 11)*0x4)
+// ReadCompletionCredits reads COMPLETION_CREDITS: Flow control credits advertised for completions. Reset 0x00080048.
+func (p Plda) ReadCompletionCredits() PldaCompletionCredits {
+	return PldaCompletionCredits(reg.Read32(p.Base + 0x78))
 }
 
-// WriteSecondaryPCIECap writes SECONDARY_PCIE_CAP n, 0 to 10.
-func (p Plda) WriteSecondaryPCIECap(n int, v uint32) { reg.Write32(p.Base+0x300+index(n, 11)*0x4, v) }
+// WriteCompletionCredits writes COMPLETION_CREDITS.
+func (p Plda) WriteCompletionCredits(v PldaCompletionCredits) { reg.Write32(p.Base+0x78, uint32(v)) }
 
-// ReadPHY16gtCap reads PHY_16GT_CAP n, 0 to 11: Physical Layer 16GT/s extended capability.
-func (p Plda) ReadPHY16gtCap(n int) uint32 { return reg.Read32(p.Base + 0x340 + index(n, 12)*0x4) }
-
-// WritePHY16gtCap writes PHY_16GT_CAP n, 0 to 11.
-func (p Plda) WritePHY16gtCap(n int, v uint32) { reg.Write32(p.Base+0x340+index(n, 12)*0x4, v) }
-
-// ReadLaneMarginingCap reads LANE_MARGINING_CAP n, 0 to 17: Lane Margining at the Receiver extended capability.
-func (p Plda) ReadLaneMarginingCap(n int) uint32 {
-	return reg.Read32(p.Base + 0x378 + index(n, 18)*0x4)
+// ReadGen3EqPresetEn reads GEN3_EQ_PRESET_EN: Gen 3 equalization presets that may be used. Reset 0x12600000.
+func (p Plda) ReadGen3EqPresetEn() PldaGen3EqPresetEn {
+	return PldaGen3EqPresetEn(reg.Read32(p.Base + 0xb0))
 }
 
-// WriteLaneMarginingCap writes LANE_MARGINING_CAP n, 0 to 17.
-func (p Plda) WriteLaneMarginingCap(n int, v uint32) { reg.Write32(p.Base+0x378+index(n, 18)*0x4, v) }
+// WriteGen3EqPresetEn writes GEN3_EQ_PRESET_EN.
+func (p Plda) WriteGen3EqPresetEn(v PldaGen3EqPresetEn) { reg.Write32(p.Base+0xb0, uint32(v)) }
 
-// ReadDeviceSerialNumberCap reads DEVICE_SERIAL_NUMBER_CAP n, 0 to 2.
-func (p Plda) ReadDeviceSerialNumberCap(n int) uint32 {
-	return reg.Read32(p.Base + 0x440 + index(n, 3)*0x4)
+// ReadGen4EqPresetEn reads GEN4_EQ_PRESET_EN: Gen 4 equalization presets that may be used. Reset 0x00012600.
+func (p Plda) ReadGen4EqPresetEn() PldaGen4EqPresetEn {
+	return PldaGen4EqPresetEn(reg.Read32(p.Base + 0xb4))
 }
 
-// WriteDeviceSerialNumberCap writes DEVICE_SERIAL_NUMBER_CAP n, 0 to 2.
-func (p Plda) WriteDeviceSerialNumberCap(n int, v uint32) {
-	reg.Write32(p.Base+0x440+index(n, 3)*0x4, v)
+// WriteGen4EqPresetEn writes GEN4_EQ_PRESET_EN.
+func (p Plda) WriteGen4EqPresetEn(v PldaGen4EqPresetEn) { reg.Write32(p.Base+0xb4, uint32(v)) }
+
+// ReadMiscStatus1fc reads MISC_STATUS_1FC: ECRC option, receive side. Reset 0x40800020.
+func (p Plda) ReadMiscStatus1fc() PldaMiscStatus1fc {
+	return PldaMiscStatus1fc(reg.Read32(p.Base + 0x1fc))
 }
 
-// BridgeControl.
-type BridgeControl uint32
+// WriteMiscStatus1fc writes MISC_STATUS_1FC.
+func (p Plda) WriteMiscStatus1fc(v PldaMiscStatus1fc) { reg.Write32(p.Base+0x1fc, uint32(v)) }
 
-// IntLine returns INT_LINE.
-func (v BridgeControl) IntLine() uint8 { return uint8(v & 0xff) }
-
-// WithIntLine returns v with another IntLine.
-func (v BridgeControl) WithIntLine(x uint8) BridgeControl { return v&^0xff | BridgeControl(x)&0xff }
-
-// IntPin returns INT_PIN.
-func (v BridgeControl) IntPin() uint8 { return uint8(v >> 8 & 0xff) }
-
-// WithIntPin returns v with another IntPin.
-func (v BridgeControl) WithIntPin(x uint8) BridgeControl {
-	return v&^(0xff<<8) | BridgeControl(x)&0xff<<8
+// ReadMiscStatus258 reads MISC_STATUS_258: ECRC option, transmit side. Reset 0.
+func (p Plda) ReadMiscStatus258() PldaMiscStatus258 {
+	return PldaMiscStatus258(reg.Read32(p.Base + 0x258))
 }
 
-// BridgeControl returns BRIDGE_CONTROL.
-func (v BridgeControl) BridgeControl() uint16 { return uint16(v >> 16 & 0xffff) }
+// WriteMiscStatus258 writes MISC_STATUS_258.
+func (p Plda) WriteMiscStatus258(v PldaMiscStatus258) { reg.Write32(p.Base+0x258, uint32(v)) }
 
-// WithBridgeControl returns v with another BridgeControl.
-func (v BridgeControl) WithBridgeControl(x uint16) BridgeControl {
-	return v&^(0xffff<<16) | BridgeControl(x)&0xffff<<16
+// ReadGen2PHYCtrl reads GEN2_PHY_CTRL: Gen2 controller PHY switch. Reset 0.
+func (p Plda) ReadGen2PHYCtrl() PldaGen2PHYCtrl { return PldaGen2PHYCtrl(reg.Read32(p.Base + 0x268)) }
+
+// WriteGen2PHYCtrl writes GEN2_PHY_CTRL.
+func (p Plda) WriteGen2PHYCtrl(v PldaGen2PHYCtrl) { reg.Write32(p.Base+0x268, uint32(v)) }
+
+// ReadResetCtrl reads RESET_CTRL: Which events reset the devices behind the bridge. Reset 0.
+func (p Plda) ReadResetCtrl() PldaResetCtrl { return PldaResetCtrl(reg.Read32(p.Base + 0x278)) }
+
+// WriteResetCtrl writes RESET_CTRL.
+func (p Plda) WriteResetCtrl(v PldaResetCtrl) { reg.Write32(p.Base+0x278, uint32(v)) }
+
+// ReadGen4PHYCtrl reads GEN4_PHY_CTRL: Gen4 controller PHY switch. Reset 0.
+func (p Plda) ReadGen4PHYCtrl() PldaGen4PHYCtrl { return PldaGen4PHYCtrl(reg.Read32(p.Base + 0x280)) }
+
+// WriteGen4PHYCtrl writes GEN4_PHY_CTRL.
+func (p Plda) WriteGen4PHYCtrl(v PldaGen4PHYCtrl) { reg.Write32(p.Base+0x280, uint32(v)) }
+
+// ReadCapType reads CAP_TYPE: Controller type. Undefined after reset.
+func (p Plda) ReadCapType() PldaCapType { return PldaCapType(reg.Read32(p.Base + 0x300)) }
+
+// ReadGen2Perst reads GEN2_PERST: PERST# state of the Gen2 controller. Undefined after reset.
+func (p Plda) ReadGen2Perst() PldaGen2Perst { return PldaGen2Perst(reg.Read32(p.Base + 0x304)) }
+
+// ReadGen2LinkStatus reads GEN2_LINK_STATUS: Link state of the Gen2 controller. Undefined after reset.
+func (p Plda) ReadGen2LinkStatus() PldaGen2LinkStatus {
+	return PldaGen2LinkStatus(reg.Read32(p.Base + 0x344))
 }
 
-// BusNumber.
-type BusNumber uint32
-
-// Primary returns PRIMARY.
-func (v BusNumber) Primary() uint8 { return uint8(v & 0xff) }
-
-// WithPrimary returns v with another Primary.
-func (v BusNumber) WithPrimary(x uint8) BusNumber { return v&^0xff | BusNumber(x)&0xff }
-
-// Secondary returns SECONDARY.
-func (v BusNumber) Secondary() uint8 { return uint8(v >> 8 & 0xff) }
-
-// WithSecondary returns v with another Secondary.
-func (v BusNumber) WithSecondary(x uint8) BusNumber { return v&^(0xff<<8) | BusNumber(x)&0xff<<8 }
-
-// Subordinate returns SUBORDINATE.
-func (v BusNumber) Subordinate() uint8 { return uint8(v >> 16 & 0xff) }
-
-// WithSubordinate returns v with another Subordinate.
-func (v BusNumber) WithSubordinate(x uint8) BusNumber { return v&^(0xff<<16) | BusNumber(x)&0xff<<16 }
-
-// ClassRevision.
-type ClassRevision uint32
-
-// RevisionID returns REVISION_ID.
-func (v ClassRevision) RevisionID() uint8 { return uint8(v & 0xff) }
-
-// WithRevisionID returns v with another RevisionID.
-func (v ClassRevision) WithRevisionID(x uint8) ClassRevision { return v&^0xff | ClassRevision(x)&0xff }
-
-// ClassCode returns CLASS_CODE.
-func (v ClassRevision) ClassCode() uint32 { return uint32(v >> 8 & 0xffffff) }
-
-// WithClassCode returns v with another ClassCode.
-func (v ClassRevision) WithClassCode(x uint32) ClassRevision {
-	return v&^(0xffffff<<8) | ClassRevision(x)&0xffffff<<8
+// ReadGen4LinkStatus reads GEN4_LINK_STATUS: Link state of the Gen4 controller. Undefined after reset.
+func (p Plda) ReadGen4LinkStatus() PldaGen4LinkStatus {
+	return PldaGen4LinkStatus(reg.Read32(p.Base + 0x358))
 }
 
-// CommandStatus.
-type CommandStatus uint32
+// ReadGen2LinkSpeed reads GEN2_LINK_SPEED: Link speed of the Gen2 controller. Undefined after reset.
+func (p Plda) ReadGen2LinkSpeed() PldaGen2LinkSpeed {
+	return PldaGen2LinkSpeed(reg.Read32(p.Base + 0x39c))
+}
 
-// IOSpaceEn returns IO_SPACE_EN.
-func (v CommandStatus) IOSpaceEn() bool { return v&1 != 0 }
+// ReadGen4LinkStatus2 reads GEN4_LINK_STATUS_2: PERST# and link speed of the Gen4 controller. Undefined after reset.
+func (p Plda) ReadGen4LinkStatus2() PldaGen4LinkStatus2 {
+	return PldaGen4LinkStatus2(reg.Read32(p.Base + 0x3b4))
+}
 
-// WithIOSpaceEn returns v with another IOSpaceEn.
-func (v CommandStatus) WithIOSpaceEn(on bool) CommandStatus {
+// PldaCapType: Controller type.
+type PldaCapType uint32
+
+// Gen2 returns bit [0]: 0 = Gen4 capable controller, 1 = Gen2 capable controller.
+func (v PldaCapType) Gen2() bool { return v&1 != 0 }
+
+// WithGen2 returns v with another Gen2.
+func (v PldaCapType) WithGen2(on bool) PldaCapType {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// MemSpaceEn returns MEM_SPACE_EN.
-func (v CommandStatus) MemSpaceEn() bool { return v&(1<<1) != 0 }
+// PldaClassRevision: Class code and revision that the controller reports.
+type PldaClassRevision uint32
 
-// WithMemSpaceEn returns v with another MemSpaceEn.
-func (v CommandStatus) WithMemSpaceEn(on bool) CommandStatus {
-	if on {
-		return v | 1<<1
-	}
-	return v &^ (1 << 1)
+// Revision returns bits [7:0]: Revision ID.
+func (v PldaClassRevision) Revision() uint8 { return uint8(v & 0xff) }
+
+// WithRevision returns v with another Revision.
+func (v PldaClassRevision) WithRevision(x uint8) PldaClassRevision {
+	return v&^0xff | PldaClassRevision(x)&0xff
 }
 
-// BusMasterEn returns BUS_MASTER_EN.
-func (v CommandStatus) BusMasterEn() bool { return v&(1<<2) != 0 }
+// ClassCode returns bits [31:8]: Class code (0x060400 is a PCI to PCI bridge).
+func (v PldaClassRevision) ClassCode() uint32 { return uint32(v >> 8 & 0xffffff) }
 
-// WithBusMasterEn returns v with another BusMasterEn.
-func (v CommandStatus) WithBusMasterEn(on bool) CommandStatus {
-	if on {
-		return v | 1<<2
-	}
-	return v &^ (1 << 2)
+// WithClassCode returns v with another ClassCode.
+func (v PldaClassRevision) WithClassCode(x uint32) PldaClassRevision {
+	return v&^(0xffffff<<8) | PldaClassRevision(x)&0xffffff<<8
 }
 
-// ParityErrRespEn returns PARITY_ERR_RESP_EN.
-func (v CommandStatus) ParityErrRespEn() bool { return v&(1<<6) != 0 }
+// PldaCompletionCredits: Flow control credits advertised for completions.
+type PldaCompletionCredits uint32
 
-// WithParityErrRespEn returns v with another ParityErrRespEn.
-func (v CommandStatus) WithParityErrRespEn(on bool) CommandStatus {
+// Data returns bits [15:0]: Data credits.
+func (v PldaCompletionCredits) Data() uint16 { return uint16(v & 0xffff) }
+
+// WithData returns v with another Data.
+func (v PldaCompletionCredits) WithData(x uint16) PldaCompletionCredits {
+	return v&^0xffff | PldaCompletionCredits(x)&0xffff
+}
+
+// Header returns bits [27:16]: Header credits.
+func (v PldaCompletionCredits) Header() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithHeader returns v with another Header.
+func (v PldaCompletionCredits) WithHeader(x uint16) PldaCompletionCredits {
+	return v&^(0xfff<<16) | PldaCompletionCredits(x)&0xfff<<16
+}
+
+// PldaDeviceVendorID: Device and vendor ID that the controller reports.
+type PldaDeviceVendorID uint32
+
+// VendorID returns bits [15:0]: Vendor ID.
+func (v PldaDeviceVendorID) VendorID() uint16 { return uint16(v & 0xffff) }
+
+// WithVendorID returns v with another VendorID.
+func (v PldaDeviceVendorID) WithVendorID(x uint16) PldaDeviceVendorID {
+	return v&^0xffff | PldaDeviceVendorID(x)&0xffff
+}
+
+// DeviceID returns bits [31:16]: Device ID.
+func (v PldaDeviceVendorID) DeviceID() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithDeviceID returns v with another DeviceID.
+func (v PldaDeviceVendorID) WithDeviceID(x uint16) PldaDeviceVendorID {
+	return v&^(0xffff<<16) | PldaDeviceVendorID(x)&0xffff<<16
+}
+
+// PldaGen2LinkSpeed: Link speed of the Gen2 controller.
+type PldaGen2LinkSpeed uint32
+
+// Speed returns bits [28:26]: Current link speed.
+func (v PldaGen2LinkSpeed) Speed() PCIEPehrGen2Speed { return PCIEPehrGen2Speed(v >> 26 & 0x7) }
+
+// WithSpeed returns v with another Speed.
+func (v PldaGen2LinkSpeed) WithSpeed(x PCIEPehrGen2Speed) PldaGen2LinkSpeed {
+	return v&^(0x7<<26) | PldaGen2LinkSpeed(x)&0x7<<26
+}
+
+// PldaGen2LinkStatus: Link state of the Gen2 controller.
+type PldaGen2LinkStatus uint32
+
+// DlUp returns bit [18]: Data link layer is up.
+func (v PldaGen2LinkStatus) DlUp() bool { return v&(1<<18) != 0 }
+
+// WithDlUp returns v with another DlUp.
+func (v PldaGen2LinkStatus) WithDlUp(on bool) PldaGen2LinkStatus {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// PldaGen2Perst: PERST# state of the Gen2 controller.
+type PldaGen2Perst uint32
+
+// Perst returns bit [15]: State of PERST#.
+func (v PldaGen2Perst) Perst() bool { return v&(1<<15) != 0 }
+
+// WithPerst returns v with another Perst.
+func (v PldaGen2Perst) WithPerst(on bool) PldaGen2Perst {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// PldaGen2PHYCtrl: Gen2 controller PHY switch.
+type PldaGen2PHYCtrl uint32
+
+// PHYDisable returns bit [15]: Turn the Gen2 PHY off.
+func (v PldaGen2PHYCtrl) PHYDisable() bool { return v&(1<<15) != 0 }
+
+// WithPHYDisable returns v with another PHYDisable.
+func (v PldaGen2PHYCtrl) WithPHYDisable(on bool) PldaGen2PHYCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// PldaGen3EqPresetEn: Gen 3 equalization presets that may be used.
+type PldaGen3EqPresetEn uint32
+
+// Preset0 returns bit [16]: Enable preset 0.
+func (v PldaGen3EqPresetEn) Preset0() bool { return v&(1<<16) != 0 }
+
+// WithPreset0 returns v with another Preset0.
+func (v PldaGen3EqPresetEn) WithPreset0(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Preset1 returns bit [17]: Enable preset 1.
+func (v PldaGen3EqPresetEn) Preset1() bool { return v&(1<<17) != 0 }
+
+// WithPreset1 returns v with another Preset1.
+func (v PldaGen3EqPresetEn) WithPreset1(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Preset2 returns bit [18]: Enable preset 2.
+func (v PldaGen3EqPresetEn) Preset2() bool { return v&(1<<18) != 0 }
+
+// WithPreset2 returns v with another Preset2.
+func (v PldaGen3EqPresetEn) WithPreset2(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Preset3 returns bit [19]: Enable preset 3.
+func (v PldaGen3EqPresetEn) Preset3() bool { return v&(1<<19) != 0 }
+
+// WithPreset3 returns v with another Preset3.
+func (v PldaGen3EqPresetEn) WithPreset3(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Preset4 returns bit [20]: Enable preset 4.
+func (v PldaGen3EqPresetEn) Preset4() bool { return v&(1<<20) != 0 }
+
+// WithPreset4 returns v with another Preset4.
+func (v PldaGen3EqPresetEn) WithPreset4(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Preset5 returns bit [21]: Enable preset 5.
+func (v PldaGen3EqPresetEn) Preset5() bool { return v&(1<<21) != 0 }
+
+// WithPreset5 returns v with another Preset5.
+func (v PldaGen3EqPresetEn) WithPreset5(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Preset6 returns bit [22]: Enable preset 6.
+func (v PldaGen3EqPresetEn) Preset6() bool { return v&(1<<22) != 0 }
+
+// WithPreset6 returns v with another Preset6.
+func (v PldaGen3EqPresetEn) WithPreset6(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Preset7 returns bit [23]: Enable preset 7.
+func (v PldaGen3EqPresetEn) Preset7() bool { return v&(1<<23) != 0 }
+
+// WithPreset7 returns v with another Preset7.
+func (v PldaGen3EqPresetEn) WithPreset7(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Preset8 returns bit [24]: Enable preset 8.
+func (v PldaGen3EqPresetEn) Preset8() bool { return v&(1<<24) != 0 }
+
+// WithPreset8 returns v with another Preset8.
+func (v PldaGen3EqPresetEn) WithPreset8(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Preset9 returns bit [25]: Enable preset 9.
+func (v PldaGen3EqPresetEn) Preset9() bool { return v&(1<<25) != 0 }
+
+// WithPreset9 returns v with another Preset9.
+func (v PldaGen3EqPresetEn) WithPreset9(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Preset10 returns bit [26]: Enable preset 10.
+func (v PldaGen3EqPresetEn) Preset10() bool { return v&(1<<26) != 0 }
+
+// WithPreset10 returns v with another Preset10.
+func (v PldaGen3EqPresetEn) WithPreset10(on bool) PldaGen3EqPresetEn {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PldaGen4EqPresetEn: Gen 4 equalization presets that may be used.
+type PldaGen4EqPresetEn uint32
+
+// Preset0 returns bit [4]: Enable preset 0.
+func (v PldaGen4EqPresetEn) Preset0() bool { return v&(1<<4) != 0 }
+
+// WithPreset0 returns v with another Preset0.
+func (v PldaGen4EqPresetEn) WithPreset0(on bool) PldaGen4EqPresetEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Preset1 returns bit [5]: Enable preset 1.
+func (v PldaGen4EqPresetEn) Preset1() bool { return v&(1<<5) != 0 }
+
+// WithPreset1 returns v with another Preset1.
+func (v PldaGen4EqPresetEn) WithPreset1(on bool) PldaGen4EqPresetEn {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Preset2 returns bit [6]: Enable preset 2.
+func (v PldaGen4EqPresetEn) Preset2() bool { return v&(1<<6) != 0 }
+
+// WithPreset2 returns v with another Preset2.
+func (v PldaGen4EqPresetEn) WithPreset2(on bool) PldaGen4EqPresetEn {
 	if on {
 		return v | 1<<6
 	}
 	return v &^ (1 << 6)
 }
 
-// SerrEn returns SERR_EN.
-func (v CommandStatus) SerrEn() bool { return v&(1<<8) != 0 }
+// Preset3 returns bit [7]: Enable preset 3.
+func (v PldaGen4EqPresetEn) Preset3() bool { return v&(1<<7) != 0 }
 
-// WithSerrEn returns v with another SerrEn.
-func (v CommandStatus) WithSerrEn(on bool) CommandStatus {
+// WithPreset3 returns v with another Preset3.
+func (v PldaGen4EqPresetEn) WithPreset3(on bool) PldaGen4EqPresetEn {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Preset4 returns bit [8]: Enable preset 4.
+func (v PldaGen4EqPresetEn) Preset4() bool { return v&(1<<8) != 0 }
+
+// WithPreset4 returns v with another Preset4.
+func (v PldaGen4EqPresetEn) WithPreset4(on bool) PldaGen4EqPresetEn {
 	if on {
 		return v | 1<<8
 	}
 	return v &^ (1 << 8)
 }
 
-// IntDisable returns INT_DISABLE.
-func (v CommandStatus) IntDisable() bool { return v&(1<<10) != 0 }
+// Preset5 returns bit [9]: Enable preset 5.
+func (v PldaGen4EqPresetEn) Preset5() bool { return v&(1<<9) != 0 }
 
-// WithIntDisable returns v with another IntDisable.
-func (v CommandStatus) WithIntDisable(on bool) CommandStatus {
+// WithPreset5 returns v with another Preset5.
+func (v PldaGen4EqPresetEn) WithPreset5(on bool) PldaGen4EqPresetEn {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Preset6 returns bit [10]: Enable preset 6.
+func (v PldaGen4EqPresetEn) Preset6() bool { return v&(1<<10) != 0 }
+
+// WithPreset6 returns v with another Preset6.
+func (v PldaGen4EqPresetEn) WithPreset6(on bool) PldaGen4EqPresetEn {
 	if on {
 		return v | 1<<10
 	}
 	return v &^ (1 << 10)
 }
 
-// Status returns STATUS.
-func (v CommandStatus) Status() uint16 { return uint16(v >> 16 & 0xffff) }
+// Preset7 returns bit [11]: Enable preset 7.
+func (v PldaGen4EqPresetEn) Preset7() bool { return v&(1<<11) != 0 }
 
-// WithStatus returns v with another Status.
-func (v CommandStatus) WithStatus(x uint16) CommandStatus {
-	return v&^(0xffff<<16) | CommandStatus(x)&0xffff<<16
+// WithPreset7 returns v with another Preset7.
+func (v PldaGen4EqPresetEn) WithPreset7(on bool) PldaGen4EqPresetEn {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
 }
 
-// DeviceVendorID.
-type DeviceVendorID uint32
+// Preset8 returns bit [12]: Enable preset 8.
+func (v PldaGen4EqPresetEn) Preset8() bool { return v&(1<<12) != 0 }
 
-// VendorID returns VENDOR_ID.
-func (v DeviceVendorID) VendorID() uint16 { return uint16(v & 0xffff) }
-
-// WithVendorID returns v with another VendorID.
-func (v DeviceVendorID) WithVendorID(x uint16) DeviceVendorID {
-	return v&^0xffff | DeviceVendorID(x)&0xffff
+// WithPreset8 returns v with another Preset8.
+func (v PldaGen4EqPresetEn) WithPreset8(on bool) PldaGen4EqPresetEn {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
 }
 
-// DeviceID returns DEVICE_ID.
-func (v DeviceVendorID) DeviceID() uint16 { return uint16(v >> 16 & 0xffff) }
+// Preset9 returns bit [13]: Enable preset 9.
+func (v PldaGen4EqPresetEn) Preset9() bool { return v&(1<<13) != 0 }
 
-// WithDeviceID returns v with another DeviceID.
-func (v DeviceVendorID) WithDeviceID(x uint16) DeviceVendorID {
-	return v&^(0xffff<<16) | DeviceVendorID(x)&0xffff<<16
+// WithPreset9 returns v with another Preset9.
+func (v PldaGen4EqPresetEn) WithPreset9(on bool) PldaGen4EqPresetEn {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
 }
+
+// Preset10 returns bit [14]: Enable preset 10.
+func (v PldaGen4EqPresetEn) Preset10() bool { return v&(1<<14) != 0 }
+
+// WithPreset10 returns v with another Preset10.
+func (v PldaGen4EqPresetEn) WithPreset10(on bool) PldaGen4EqPresetEn {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// PldaGen4LinkStatus: Link state of the Gen4 controller.
+type PldaGen4LinkStatus uint32
+
+// DlUp returns bit [8]: Data link layer is up.
+func (v PldaGen4LinkStatus) DlUp() bool { return v&(1<<8) != 0 }
+
+// WithDlUp returns v with another DlUp.
+func (v PldaGen4LinkStatus) WithDlUp(on bool) PldaGen4LinkStatus {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PldaGen4LinkStatus2: PERST# and link speed of the Gen4 controller.
+type PldaGen4LinkStatus2 uint32
+
+// Speed returns bits [4:2]: Current link speed.
+func (v PldaGen4LinkStatus2) Speed() PCIEPehrGen4Speed { return PCIEPehrGen4Speed(v >> 2 & 0x7) }
+
+// WithSpeed returns v with another Speed.
+func (v PldaGen4LinkStatus2) WithSpeed(x PCIEPehrGen4Speed) PldaGen4LinkStatus2 {
+	return v&^(0x7<<2) | PldaGen4LinkStatus2(x)&0x7<<2
+}
+
+// Perst returns bit [23]: State of PERST#.
+func (v PldaGen4LinkStatus2) Perst() bool { return v&(1<<23) != 0 }
+
+// WithPerst returns v with another Perst.
+func (v PldaGen4LinkStatus2) WithPerst(on bool) PldaGen4LinkStatus2 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// PldaGen4PHYCtrl: Gen4 controller PHY switch.
+type PldaGen4PHYCtrl uint32
+
+// PHYDisable returns bit [15]: Turn the Gen4 PHY off.
+func (v PldaGen4PHYCtrl) PHYDisable() bool { return v&(1<<15) != 0 }
+
+// WithPHYDisable returns v with another PHYDisable.
+func (v PldaGen4PHYCtrl) WithPHYDisable(on bool) PldaGen4PHYCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// PldaMiscCtrl38: Capability switches.
+type PldaMiscCtrl38 uint32
+
+// DllActiveReporting returns bit [20]: Link capabilities report that data link layer link active reporting is supported.
+func (v PldaMiscCtrl38) DllActiveReporting() bool { return v&(1<<20) != 0 }
+
+// WithDllActiveReporting returns v with another DllActiveReporting.
+func (v PldaMiscCtrl38) WithDllActiveReporting(on bool) PldaMiscCtrl38 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// PldaMiscCtrl3c: Switches for hot plug related capability registers.
+type PldaMiscCtrl3c uint32
+
+// AttnButton returns bit [0]: Make the attention button present bit accessible.
+func (v PldaMiscCtrl3c) AttnButton() bool { return v&1 != 0 }
+
+// WithAttnButton returns v with another AttnButton.
+func (v PldaMiscCtrl3c) WithAttnButton(on bool) PldaMiscCtrl3c {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// HotplugSurprise returns bit [5]: Make the hot plug surprise bit accessible.
+func (v PldaMiscCtrl3c) HotplugSurprise() bool { return v&(1<<5) != 0 }
+
+// WithHotplugSurprise returns v with another HotplugSurprise.
+func (v PldaMiscCtrl3c) WithHotplugSurprise(on bool) PldaMiscCtrl3c {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// HotplugCapable returns bit [6]: Make the hot plug capable bit accessible.
+func (v PldaMiscCtrl3c) HotplugCapable() bool { return v&(1<<6) != 0 }
+
+// WithHotplugCapable returns v with another HotplugCapable.
+func (v PldaMiscCtrl3c) WithHotplugCapable(on bool) PldaMiscCtrl3c {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PldaMiscCtrl44: Link capability switches.
+type PldaMiscCtrl44 uint32
+
+// Deemph3_5db returns bit [14]: Allow selecting 3.5 dB de-emphasis.
+func (v PldaMiscCtrl44) Deemph3_5db() bool { return v&(1<<14) != 0 }
+
+// WithDeemph3_5db returns v with another Deemph3_5db.
+func (v PldaMiscCtrl44) WithDeemph3_5db(on bool) PldaMiscCtrl44 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// PldaMiscCtrl48: ECRC capability switches.
+type PldaMiscCtrl48 uint32
+
+// EcrcCheckCap returns bit [1]: ECRC checking is supported.
+func (v PldaMiscCtrl48) EcrcCheckCap() bool { return v&(1<<1) != 0 }
+
+// WithEcrcCheckCap returns v with another EcrcCheckCap.
+func (v PldaMiscCtrl48) WithEcrcCheckCap(on bool) PldaMiscCtrl48 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// EcrcGenCap returns bit [2]: ECRC generation is supported.
+func (v PldaMiscCtrl48) EcrcGenCap() bool { return v&(1<<2) != 0 }
+
+// WithEcrcGenCap returns v with another EcrcGenCap.
+func (v PldaMiscCtrl48) WithEcrcGenCap(on bool) PldaMiscCtrl48 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PldaMiscCtrl58: Switches for scaled flow control and data link feature.
+type PldaMiscCtrl58 uint32
+
+// ScaledFc returns bit [0]: Scaled flow control is supported locally.
+func (v PldaMiscCtrl58) ScaledFc() bool { return v&1 != 0 }
+
+// WithScaledFc returns v with another ScaledFc.
+func (v PldaMiscCtrl58) WithScaledFc(on bool) PldaMiscCtrl58 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// DlfExchangeEn returns bit [23]: Enable the data link feature exchange.
+func (v PldaMiscCtrl58) DlfExchangeEn() bool { return v&(1<<23) != 0 }
+
+// WithDlfExchangeEn returns v with another DlfExchangeEn.
+func (v PldaMiscCtrl58) WithDlfExchangeEn(on bool) PldaMiscCtrl58 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// DlfExtCap returns bit [24]: The data link feature extended capability exists.
+func (v PldaMiscCtrl58) DlfExtCap() bool { return v&(1<<24) != 0 }
+
+// WithDlfExtCap returns v with another DlfExtCap.
+func (v PldaMiscCtrl58) WithDlfExtCap(on bool) PldaMiscCtrl58 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// PldaMiscCtrl5c: Port role.
+type PldaMiscCtrl5c uint32
+
+// RcDeviceType returns bit [30]: Device type is root complex.
+func (v PldaMiscCtrl5c) RcDeviceType() bool { return v&(1<<30) != 0 }
+
+// WithRcDeviceType returns v with another RcDeviceType.
+func (v PldaMiscCtrl5c) WithRcDeviceType(on bool) PldaMiscCtrl5c {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// PldaMiscCtrl60: Port type and supported link speeds.
+type PldaMiscCtrl60 uint32
+
+// PortType returns bits [7:4]: Port type.
+func (v PldaMiscCtrl60) PortType() PCIEPehrPortType { return PCIEPehrPortType(v >> 4 & 0xf) }
+
+// WithPortType returns v with another PortType.
+func (v PldaMiscCtrl60) WithPortType(x PCIEPehrPortType) PldaMiscCtrl60 {
+	return v&^(0xf<<4) | PldaMiscCtrl60(x)&0xf<<4
+}
+
+// Gen2Cap returns bit [10]: Gen 2 speed is supported.
+func (v PldaMiscCtrl60) Gen2Cap() bool { return v&(1<<10) != 0 }
+
+// WithGen2Cap returns v with another Gen2Cap.
+func (v PldaMiscCtrl60) WithGen2Cap(on bool) PldaMiscCtrl60 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Gen3Cap returns bit [11]: Gen 3 speed is supported.
+func (v PldaMiscCtrl60) Gen3Cap() bool { return v&(1<<11) != 0 }
+
+// WithGen3Cap returns v with another Gen3Cap.
+func (v PldaMiscCtrl60) WithGen3Cap(on bool) PldaMiscCtrl60 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Gen4Cap returns bit [12]: Gen 4 speed is supported.
+func (v PldaMiscCtrl60) Gen4Cap() bool { return v&(1<<12) != 0 }
+
+// WithGen4Cap returns v with another Gen4Cap.
+func (v PldaMiscCtrl60) WithGen4Cap(on bool) PldaMiscCtrl60 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// EqPhase23En returns bit [23]: Run equalization phases 2 and 3 (root port only).
+func (v PldaMiscCtrl60) EqPhase23En() bool { return v&(1<<23) != 0 }
+
+// WithEqPhase23En returns v with another EqPhase23En.
+func (v PldaMiscCtrl60) WithEqPhase23En(on bool) PldaMiscCtrl60 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// PldaMiscStatus1fc: ECRC option, receive side.
+type PldaMiscStatus1fc uint32
+
+// EcrcRX returns bit [29]: Check ECRC of received packets for PCI devices.
+func (v PldaMiscStatus1fc) EcrcRX() bool { return v&(1<<29) != 0 }
+
+// WithEcrcRX returns v with another EcrcRX.
+func (v PldaMiscStatus1fc) WithEcrcRX(on bool) PldaMiscStatus1fc {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PldaMiscStatus258: ECRC option, transmit side.
+type PldaMiscStatus258 uint32
+
+// EcrcTX returns bit [10]: Generate ECRC for transmitted packets for PCI devices.
+func (v PldaMiscStatus258) EcrcTX() bool { return v&(1<<10) != 0 }
+
+// WithEcrcTX returns v with another EcrcTX.
+func (v PldaMiscStatus258) WithEcrcTX(on bool) PldaMiscStatus258 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PldaNonpostedCredits: Flow control credits advertised for non-posted requests.
+type PldaNonpostedCredits uint32
+
+// Data returns bits [15:0]: Data credits.
+func (v PldaNonpostedCredits) Data() uint16 { return uint16(v & 0xffff) }
+
+// WithData returns v with another Data.
+func (v PldaNonpostedCredits) WithData(x uint16) PldaNonpostedCredits {
+	return v&^0xffff | PldaNonpostedCredits(x)&0xffff
+}
+
+// Header returns bits [27:16]: Header credits.
+func (v PldaNonpostedCredits) Header() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithHeader returns v with another Header.
+func (v PldaNonpostedCredits) WithHeader(x uint16) PldaNonpostedCredits {
+	return v&^(0xfff<<16) | PldaNonpostedCredits(x)&0xfff<<16
+}
+
+// PldaPostedCredits: Flow control credits advertised for posted requests.
+type PldaPostedCredits uint32
+
+// Data returns bits [15:0]: Data credits.
+func (v PldaPostedCredits) Data() uint16 { return uint16(v & 0xffff) }
+
+// WithData returns v with another Data.
+func (v PldaPostedCredits) WithData(x uint16) PldaPostedCredits {
+	return v&^0xffff | PldaPostedCredits(x)&0xffff
+}
+
+// Header returns bits [27:16]: Header credits.
+func (v PldaPostedCredits) Header() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithHeader returns v with another Header.
+func (v PldaPostedCredits) WithHeader(x uint16) PldaPostedCredits {
+	return v&^(0xfff<<16) | PldaPostedCredits(x)&0xfff<<16
+}
+
+// PldaResetCtrl: Which events reset the devices behind the bridge.
+type PldaResetCtrl uint32
+
+// NoRstL2 returns bit [23]: 0 = entering L2 resets them, 1 = it does not.
+func (v PldaResetCtrl) NoRstL2() bool { return v&(1<<23) != 0 }
+
+// WithNoRstL2 returns v with another NoRstL2.
+func (v PldaResetCtrl) WithNoRstL2(on bool) PldaResetCtrl {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// NoRstHotReset returns bit [24]: 0 = a hot reset event resets them, 1 = it does not.
+func (v PldaResetCtrl) NoRstHotReset() bool { return v&(1<<24) != 0 }
+
+// WithNoRstHotReset returns v with another NoRstHotReset.
+func (v PldaResetCtrl) WithNoRstHotReset(on bool) PldaResetCtrl {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// NoRstLinkDown returns bit [25]: 0 = a link down event resets them, 1 = it does not.
+func (v PldaResetCtrl) NoRstLinkDown() bool { return v&(1<<25) != 0 }
+
+// WithNoRstLinkDown returns v with another NoRstLinkDown.
+func (v PldaResetCtrl) WithNoRstLinkDown(on bool) PldaResetCtrl {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// PCIEPehrGen2Speed: Link speed of the Gen2 controller.
+type PCIEPehrGen2Speed uint8
+
+const (
+	// Gen 1.
+	PCIEPehrGen2SpeedGen1 PCIEPehrGen2Speed = 0
+	// Gen 2.
+	PCIEPehrGen2SpeedGen2 PCIEPehrGen2Speed = 1
+)
+
+// PCIEPehrGen4Speed: Link speed of the Gen4 controller.
+type PCIEPehrGen4Speed uint8
+
+const (
+	// Gen 1.
+	PCIEPehrGen4SpeedGen1 PCIEPehrGen4Speed = 0
+	// Gen 2.
+	PCIEPehrGen4SpeedGen2 PCIEPehrGen4Speed = 1
+	// Gen 3.
+	PCIEPehrGen4SpeedGen3 PCIEPehrGen4Speed = 2
+	// Gen 4.
+	PCIEPehrGen4SpeedGen4 PCIEPehrGen4Speed = 3
+)
+
+// PCIEPehrPortType: Port type.
+type PCIEPehrPortType uint8
+
+const (
+	// End point.
+	PCIEPehrPortTypeEndpoint PCIEPehrPortType = 0
+	// Root port.
+	PCIEPehrPortTypeRootPort PCIEPehrPortType = 4
+	// Bridge.
+	PCIEPehrPortTypeBridge PCIEPehrPortType = 5
+)
