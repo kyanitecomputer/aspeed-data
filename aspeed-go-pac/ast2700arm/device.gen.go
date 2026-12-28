@@ -307,6 +307,14 @@ const (
 	WdtaBase = 0x14c37400
 	// PWM and fan tachometer
 	PWMBase = 0x140c0000
+	// Virtual UART 0
+	VUART0Base = 0x14c30000
+	// Virtual UART 1
+	VUART1Base = 0x14c30100
+	// Virtual UART 2
+	VUART2Base = 0x14c30200
+	// Virtual UART 3
+	VUART3Base = 0x14c30300
 )
 
 // Interrupt numbers.
