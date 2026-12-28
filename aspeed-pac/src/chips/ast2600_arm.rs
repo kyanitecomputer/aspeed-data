@@ -134,6 +134,14 @@ pub const MMBI: mmbi_ast2600_v1::MMBI = unsafe {
 pub const BSRAM: bsram_ast2600_v1::BSRAM = unsafe {
     bsram_ast2600_v1::BSRAM::from_ptr(0x1e6e_f000usize as _)
 };
+///Link between the dies, host side
+pub const SLI_HOST: sli_ast2600_v1::SLI_HOST = unsafe {
+    sli_ast2600_v1::SLI_HOST::from_ptr(0x1e6f_3000usize as _)
+};
+///Link between the dies, client side
+pub const SLI_CLIENT: sli_ast2600_v1::SLI_CLIENT = unsafe {
+    sli_ast2600_v1::SLI_CLIENT::from_ptr(0x1e6f_3800usize as _)
+};
 ///eMMC boot controller
 pub const EMMC_BOOT: emmc_boot_ast2600_v1::EMMC_BOOT = unsafe {
     emmc_boot_ast2600_v1::EMMC_BOOT::from_ptr(0x1e6f_5000usize as _)
@@ -76145,6 +76153,2386 @@ pub mod sdmc_ast2600_v1 {
         #[inline(always)]
         fn from(val: VgaMemSize) -> u8 {
             VgaMemSize::to_bits(val)
+        }
+    }
+}
+pub mod sli_ast2600_v1 {
+    ///Serial link, client side. Same layout as the host side for the training and arbitration registers.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_CLIENT {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SLI_CLIENT {}
+    unsafe impl Sync for SLI_CLIENT {}
+    impl SLI_CLIENT {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Status of errors and buffer conditions. Each bit is an interrupt source. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<SLI_CLIENT_INTR, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enables for the bits of INTR_STATUS. Reset 0x000FFFFF.
+        #[inline(always)]
+        pub const fn INTR_EN(
+            self,
+        ) -> crate::common::Reg<SLI_CLIENT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Base address of the decoder AHB short header. Undefined after reset.
+        #[inline(always)]
+        pub const fn DEC_HDR_BASE(
+            self,
+        ) -> crate::common::Reg<SLI_HDR_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Base address of the encoder AHB short header. Undefined after reset.
+        #[inline(always)]
+        pub const fn ENC_HDR_BASE(
+            self,
+        ) -> crate::common::Reg<SLI_HDR_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Engine control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(
+            self,
+        ) -> crate::common::Reg<SLI_CLIENT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Clock inversion and delay stages. Reset 0.
+        #[inline(always)]
+        pub const fn CLK_DELAY(
+            self,
+        ) -> crate::common::Reg<SLI_CLK_DELAY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Pattern data sent by the encoder during link training. Undefined after reset.
+        #[inline(always)]
+        pub const fn ENC_PATTERN(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Delay stage used during link training. Undefined after reset.
+        #[inline(always)]
+        pub const fn PATTERN_DELAY(
+            self,
+        ) -> crate::common::Reg<SLI_PATTERN_DELAY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Pattern data seen by the decoder during link training. Undefined after reset.
+        #[inline(always)]
+        pub const fn DEC_PATTERN(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Link training pattern control and link status. Reset 0.
+        #[inline(always)]
+        pub const fn PATTERN_CTRL(
+            self,
+        ) -> crate::common::Reg<SLI_PATTERN_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Shared or shaped round robin control. Reset 0.
+        #[inline(always)]
+        pub const fn SRR_CTRL(
+            self,
+        ) -> crate::common::Reg<SLI_SRR_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Round robin weights. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn SRR_WEIGHT(
+            self,
+        ) -> crate::common::Reg<SLI_SRR_WEIGHT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Read data size for incrementing bursts of each AHB master. Reset 0.
+        #[inline(always)]
+        pub const fn RD_SIZE(
+            self,
+        ) -> crate::common::Reg<SLI_RD_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///M-Bus encoder arbitration grant length per M-Bus read request source. Reset 0.
+        #[inline(always)]
+        pub const fn GRANT_LEN(
+            self,
+        ) -> crate::common::Reg<SLI_CLIENT_GRANT_LEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+    }
+    ///Serial link, host side. Carries bus traffic over a link with trained clock delays and arbitrated by round robin.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_HOST {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SLI_HOST {}
+    unsafe impl Sync for SLI_HOST {}
+    impl SLI_HOST {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Status of errors and buffer conditions. Each bit is an interrupt source. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_INTR, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enables for the bits of INTR_STATUS. Reset 0x000FFFFF.
+        #[inline(always)]
+        pub const fn INTR_EN(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Base address of the decoder AHB short header. Undefined after reset.
+        #[inline(always)]
+        pub const fn DEC_HDR_BASE(
+            self,
+        ) -> crate::common::Reg<SLI_HDR_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Base address of the encoder AHB short header. Undefined after reset.
+        #[inline(always)]
+        pub const fn ENC_HDR_BASE(
+            self,
+        ) -> crate::common::Reg<SLI_HDR_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Engine control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<SLI_HOST_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Clock inversion and delay stages. Reset 0.
+        #[inline(always)]
+        pub const fn CLK_DELAY(
+            self,
+        ) -> crate::common::Reg<SLI_CLK_DELAY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Pattern data sent by the encoder during link training. Undefined after reset.
+        #[inline(always)]
+        pub const fn ENC_PATTERN(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Delay stage used during link training. Undefined after reset.
+        #[inline(always)]
+        pub const fn PATTERN_DELAY(
+            self,
+        ) -> crate::common::Reg<SLI_PATTERN_DELAY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Pattern data seen by the decoder during link training. Undefined after reset.
+        #[inline(always)]
+        pub const fn DEC_PATTERN(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Link training pattern control and link status. Reset 0.
+        #[inline(always)]
+        pub const fn PATTERN_CTRL(
+            self,
+        ) -> crate::common::Reg<SLI_PATTERN_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Shared or shaped round robin control. Reset 0.
+        #[inline(always)]
+        pub const fn SRR_CTRL(
+            self,
+        ) -> crate::common::Reg<SLI_SRR_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Round robin weights. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn SRR_WEIGHT(
+            self,
+        ) -> crate::common::Reg<SLI_SRR_WEIGHT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Read data size for incrementing bursts of each AHB master. Reset 0.
+        #[inline(always)]
+        pub const fn RD_SIZE(
+            self,
+        ) -> crate::common::Reg<SLI_RD_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Statistics timer, debug only. Statistics run for the value plus 1 clock cycles. It returns to 0 when finished. Reset 0.
+        #[inline(always)]
+        pub const fn STAT_TIMER(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Decoder timer counter, debug only. Reset 0.
+        #[inline(always)]
+        pub const fn DEC_TIMER(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Decoder M-Bus statistic counter, debug only. Reset 0.
+        #[inline(always)]
+        pub const fn DEC_MBUS_COUNT(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Decoder header statistic counter, debug only. Reset 0.
+        #[inline(always)]
+        pub const fn DEC_HDR_COUNT(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Decoder AHB statistic counter, debug only. Reset 0.
+        #[inline(always)]
+        pub const fn DEC_AHB_COUNT(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Encoder timer counter, debug only. Reset 0.
+        #[inline(always)]
+        pub const fn ENC_TIMER(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Encoder M-Bus statistic counter, debug only. Reset 0.
+        #[inline(always)]
+        pub const fn ENC_MBUS_COUNT(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Encoder header statistic counter, debug only. Reset 0.
+        #[inline(always)]
+        pub const fn ENC_HDR_COUNT(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Encoder AHB statistic counter, debug only. Reset 0.
+        #[inline(always)]
+        pub const fn ENC_AHB_COUNT(
+            self,
+        ) -> crate::common::Reg<SLI_HOST_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+    }
+    ///Engine control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_CLIENT_CTRL(pub u32);
+    impl SLI_CLIENT_CTRL {
+        ///Bit \[4\]: M-Bus encoder arbitration: 0 = fixed priority, 1 = round robin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_ARB_RR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: M-Bus encoder arbitration: 0 = fixed priority, 1 = round robin.
+        #[inline(always)]
+        pub const fn set_MBUS_ARB_RR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Enable the M-Bus encoder grant length control, see GRANT_LEN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_GRANT_LEN_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Enable the M-Bus encoder grant length control, see GRANT_LEN.
+        #[inline(always)]
+        pub const fn set_MBUS_GRANT_LEN_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for SLI_CLIENT_CTRL {
+        #[inline(always)]
+        fn default() -> SLI_CLIENT_CTRL {
+            SLI_CLIENT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_CLIENT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_CLIENT_CTRL")
+                .field("MBUS_ARB_RR", &self.MBUS_ARB_RR())
+                .field("MBUS_GRANT_LEN_EN", &self.MBUS_GRANT_LEN_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_CLIENT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_CLIENT_CTRL {{ MBUS_ARB_RR: {=bool:?}, MBUS_GRANT_LEN_EN: {=bool:?} }}",
+                self.MBUS_ARB_RR(), self.MBUS_GRANT_LEN_EN()
+            )
+        }
+    }
+    ///Client interrupt enables. Bit n enables bit n of INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_CLIENT_EN(pub u32);
+    impl SLI_CLIENT_EN {
+        ///Bit \[0\]: Enable the interrupt source at bit 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the interrupt source at bit 0.
+        #[inline(always)]
+        pub const fn set_EN0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the interrupt source at bit 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the interrupt source at bit 1.
+        #[inline(always)]
+        pub const fn set_EN1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Enable the interrupt source at bit 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable the interrupt source at bit 2.
+        #[inline(always)]
+        pub const fn set_EN2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Enable the interrupt source at bit 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Enable the interrupt source at bit 3.
+        #[inline(always)]
+        pub const fn set_EN3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Enable the interrupt source at bit 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable the interrupt source at bit 4.
+        #[inline(always)]
+        pub const fn set_EN4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Enable the interrupt source at bit 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Enable the interrupt source at bit 5.
+        #[inline(always)]
+        pub const fn set_EN5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Enable the interrupt source at bit 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Enable the interrupt source at bit 6.
+        #[inline(always)]
+        pub const fn set_EN6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Enable the interrupt source at bit 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Enable the interrupt source at bit 7.
+        #[inline(always)]
+        pub const fn set_EN7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Enable the interrupt source at bit 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Enable the interrupt source at bit 8.
+        #[inline(always)]
+        pub const fn set_EN8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Enable the interrupt source at bit 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Enable the interrupt source at bit 9.
+        #[inline(always)]
+        pub const fn set_EN9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Enable the interrupt source at bit 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Enable the interrupt source at bit 10.
+        #[inline(always)]
+        pub const fn set_EN10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Enable the interrupt source at bit 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Enable the interrupt source at bit 11.
+        #[inline(always)]
+        pub const fn set_EN11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Enable the interrupt source at bit 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Enable the interrupt source at bit 12.
+        #[inline(always)]
+        pub const fn set_EN12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Enable the interrupt source at bit 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Enable the interrupt source at bit 13.
+        #[inline(always)]
+        pub const fn set_EN13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Enable the interrupt source at bit 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Enable the interrupt source at bit 14.
+        #[inline(always)]
+        pub const fn set_EN14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Enable the interrupt source at bit 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Enable the interrupt source at bit 15.
+        #[inline(always)]
+        pub const fn set_EN15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Enable the interrupt source at bit 16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN16(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable the interrupt source at bit 16.
+        #[inline(always)]
+        pub const fn set_EN16(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Enable the interrupt source at bit 17.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN17(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Enable the interrupt source at bit 17.
+        #[inline(always)]
+        pub const fn set_EN17(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Enable the interrupt source at bit 18.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN18(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Enable the interrupt source at bit 18.
+        #[inline(always)]
+        pub const fn set_EN18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[20\]: Enable the interrupt source at bit 20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN20(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Enable the interrupt source at bit 20.
+        #[inline(always)]
+        pub const fn set_EN20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for SLI_CLIENT_EN {
+        #[inline(always)]
+        fn default() -> SLI_CLIENT_EN {
+            SLI_CLIENT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_CLIENT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_CLIENT_EN")
+                .field("EN0", &self.EN0())
+                .field("EN1", &self.EN1())
+                .field("EN2", &self.EN2())
+                .field("EN3", &self.EN3())
+                .field("EN4", &self.EN4())
+                .field("EN5", &self.EN5())
+                .field("EN6", &self.EN6())
+                .field("EN7", &self.EN7())
+                .field("EN8", &self.EN8())
+                .field("EN9", &self.EN9())
+                .field("EN10", &self.EN10())
+                .field("EN11", &self.EN11())
+                .field("EN12", &self.EN12())
+                .field("EN13", &self.EN13())
+                .field("EN14", &self.EN14())
+                .field("EN15", &self.EN15())
+                .field("EN16", &self.EN16())
+                .field("EN17", &self.EN17())
+                .field("EN18", &self.EN18())
+                .field("EN20", &self.EN20())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_CLIENT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_CLIENT_EN {{ EN0: {=bool:?}, EN1: {=bool:?}, EN2: {=bool:?}, EN3: {=bool:?}, EN4: {=bool:?}, EN5: {=bool:?}, EN6: {=bool:?}, EN7: {=bool:?}, EN8: {=bool:?}, EN9: {=bool:?}, EN10: {=bool:?}, EN11: {=bool:?}, EN12: {=bool:?}, EN13: {=bool:?}, EN14: {=bool:?}, EN15: {=bool:?}, EN16: {=bool:?}, EN17: {=bool:?}, EN18: {=bool:?}, EN20: {=bool:?} }}",
+                self.EN0(), self.EN1(), self.EN2(), self.EN3(), self.EN4(), self.EN5(),
+                self.EN6(), self.EN7(), self.EN8(), self.EN9(), self.EN10(), self.EN11(),
+                self.EN12(), self.EN13(), self.EN14(), self.EN15(), self.EN16(), self
+                .EN17(), self.EN18(), self.EN20()
+            )
+        }
+    }
+    ///M-Bus encoder arbitration grant length per M-Bus read request source.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_CLIENT_GRANT_LEN(pub u32);
+    impl SLI_CLIENT_GRANT_LEN {
+        ///Bits \[3:0\]: M-Bus read request 0: grant of 4 x (value + 1) data, up to 64.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRRQ0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: M-Bus read request 0: grant of 4 x (value + 1) data, up to 64.
+        #[inline(always)]
+        pub const fn set_MRRQ0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: M-Bus read request 1: grant of 4 x (value + 1) data, up to 64.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRRQ1(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: M-Bus read request 1: grant of 4 x (value + 1) data, up to 64.
+        #[inline(always)]
+        pub const fn set_MRRQ1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\]: M-Bus read request 2: grant of 4 x (value + 1) data, up to 64.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRRQ2(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: M-Bus read request 2: grant of 4 x (value + 1) data, up to 64.
+        #[inline(always)]
+        pub const fn set_MRRQ2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: M-Bus read request 3: grant of 4 x (value + 1) data, up to 64.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRRQ3(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: M-Bus read request 3: grant of 4 x (value + 1) data, up to 64.
+        #[inline(always)]
+        pub const fn set_MRRQ3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\]: M-Bus read request 4: grant of 4 x (value + 1) data, up to 64.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRRQ4(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: M-Bus read request 4: grant of 4 x (value + 1) data, up to 64.
+        #[inline(always)]
+        pub const fn set_MRRQ4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: M-Bus read request 5: grant of 4 x (value + 1) data, up to 64.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRRQ5(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: M-Bus read request 5: grant of 4 x (value + 1) data, up to 64.
+        #[inline(always)]
+        pub const fn set_MRRQ5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+    }
+    impl Default for SLI_CLIENT_GRANT_LEN {
+        #[inline(always)]
+        fn default() -> SLI_CLIENT_GRANT_LEN {
+            SLI_CLIENT_GRANT_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_CLIENT_GRANT_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_CLIENT_GRANT_LEN")
+                .field("MRRQ0", &self.MRRQ0())
+                .field("MRRQ1", &self.MRRQ1())
+                .field("MRRQ2", &self.MRRQ2())
+                .field("MRRQ3", &self.MRRQ3())
+                .field("MRRQ4", &self.MRRQ4())
+                .field("MRRQ5", &self.MRRQ5())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_CLIENT_GRANT_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_CLIENT_GRANT_LEN {{ MRRQ0: {=u8:?}, MRRQ1: {=u8:?}, MRRQ2: {=u8:?}, MRRQ3: {=u8:?}, MRRQ4: {=u8:?}, MRRQ5: {=u8:?} }}",
+                self.MRRQ0(), self.MRRQ1(), self.MRRQ2(), self.MRRQ3(), self.MRRQ4(),
+                self.MRRQ5()
+            )
+        }
+    }
+    ///Client interrupt sources.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_CLIENT_INTR(pub u32);
+    impl SLI_CLIENT_INTR {
+        ///Bit \[0\] (read-only): AHB slave split buffer write full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASLV_SPL_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): AHB slave split buffer write full.
+        #[inline(always)]
+        pub const fn set_ASLV_SPL_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Writing into the completion header FIFO of the AHB slave found it full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASLV_COH_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Writing into the completion header FIFO of the AHB slave found it full.
+        #[inline(always)]
+        pub const fn set_ASLV_COH_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Writing into the write header FIFO of the AHB slave found it full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASLV_WRH_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Writing into the write header FIFO of the AHB slave found it full.
+        #[inline(always)]
+        pub const fn set_ASLV_WRH_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Writing into the write data FIFO of the AHB slave found it full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASLV_WRD_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Writing into the write data FIFO of the AHB slave found it full.
+        #[inline(always)]
+        pub const fn set_ASLV_WRD_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Reading the completion data FIFO of the AHB slave found it empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASLV_COD_RD_EMPTY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Reading the completion data FIFO of the AHB slave found it empty.
+        #[inline(always)]
+        pub const fn set_ASLV_COD_RD_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): AHB arbiter split back error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AARB_SPLITBACK_ERR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): AHB arbiter split back error.
+        #[inline(always)]
+        pub const fn set_AARB_SPLITBACK_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): AHB slave split control error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASLV_SPL_CTL_ERR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): AHB slave split control error.
+        #[inline(always)]
+        pub const fn set_ASLV_SPL_CTL_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): A write to the AHB slave could not be merged, the buffer is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASLV_MG_FULL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): A write to the AHB slave could not be merged, the buffer is full.
+        #[inline(always)]
+        pub const fn set_ASLV_MG_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Reading the credit data FIFO of the AHB master found it empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AMAS_CRD_RD_EMPTY(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Reading the credit data FIFO of the AHB master found it empty.
+        #[inline(always)]
+        pub const fn set_AMAS_CRD_RD_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): AHB master length buffer write full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AMAS_LEN_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): AHB master length buffer write full.
+        #[inline(always)]
+        pub const fn set_AMAS_LEN_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): AHB master data buffer write full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AMAS_DAT_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): AHB master data buffer write full.
+        #[inline(always)]
+        pub const fn set_AMAS_DAT_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Reading the write data FIFO of the AHB slave found it empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASLV_WRD_RD_EMPTY(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Reading the write data FIFO of the AHB slave found it empty.
+        #[inline(always)]
+        pub const fn set_ASLV_WRD_RD_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): AHB master data buffer read empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AMAS_DAT_RD_EMPTY(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): AHB master data buffer read empty.
+        #[inline(always)]
+        pub const fn set_AMAS_DAT_RD_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): M-Bus read request length overflow.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRQ_LEN_ERR(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): M-Bus read request length overflow.
+        #[inline(always)]
+        pub const fn set_MRQ_LEN_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Round robin arbiter error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRR_ARB_ERR(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Round robin arbiter error.
+        #[inline(always)]
+        pub const fn set_SRR_ARB_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Writing into the completion data FIFO of the AHB slave found it full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASLV_COD_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Writing into the completion data FIFO of the AHB slave found it full.
+        #[inline(always)]
+        pub const fn set_ASLV_COD_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (read-only): Writing into the credit header FIFO of the AHB master found it full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AMAS_CRH_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Writing into the credit header FIFO of the AHB master found it full.
+        #[inline(always)]
+        pub const fn set_AMAS_CRH_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): Writing into the credit data FIFO of the AHB master found it full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AMAS_CRD_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Writing into the credit data FIFO of the AHB master found it full.
+        #[inline(always)]
+        pub const fn set_AMAS_CRD_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): M-Bus complete buffer write full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_COM_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): M-Bus complete buffer write full.
+        #[inline(always)]
+        pub const fn set_MBUS_COM_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): M-Bus complete header with odd data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_COMH_ODD(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): M-Bus complete header with odd data.
+        #[inline(always)]
+        pub const fn set_MBUS_COMH_ODD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[21\] (read-only): M-Bus information buffer read empty, and the M-Bus complete buffer can be read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_INF_RD_EMPTY(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (read-only): M-Bus information buffer read empty, and the M-Bus complete buffer can be read.
+        #[inline(always)]
+        pub const fn set_MBUS_INF_RD_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for SLI_CLIENT_INTR {
+        #[inline(always)]
+        fn default() -> SLI_CLIENT_INTR {
+            SLI_CLIENT_INTR(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_CLIENT_INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_CLIENT_INTR")
+                .field("ASLV_SPL_WR_FULL", &self.ASLV_SPL_WR_FULL())
+                .field("ASLV_COH_WR_FULL", &self.ASLV_COH_WR_FULL())
+                .field("ASLV_WRH_WR_FULL", &self.ASLV_WRH_WR_FULL())
+                .field("ASLV_WRD_WR_FULL", &self.ASLV_WRD_WR_FULL())
+                .field("ASLV_COD_RD_EMPTY", &self.ASLV_COD_RD_EMPTY())
+                .field("AARB_SPLITBACK_ERR", &self.AARB_SPLITBACK_ERR())
+                .field("ASLV_SPL_CTL_ERR", &self.ASLV_SPL_CTL_ERR())
+                .field("ASLV_MG_FULL", &self.ASLV_MG_FULL())
+                .field("AMAS_CRD_RD_EMPTY", &self.AMAS_CRD_RD_EMPTY())
+                .field("AMAS_LEN_WR_FULL", &self.AMAS_LEN_WR_FULL())
+                .field("AMAS_DAT_WR_FULL", &self.AMAS_DAT_WR_FULL())
+                .field("ASLV_WRD_RD_EMPTY", &self.ASLV_WRD_RD_EMPTY())
+                .field("AMAS_DAT_RD_EMPTY", &self.AMAS_DAT_RD_EMPTY())
+                .field("MRQ_LEN_ERR", &self.MRQ_LEN_ERR())
+                .field("SRR_ARB_ERR", &self.SRR_ARB_ERR())
+                .field("ASLV_COD_WR_FULL", &self.ASLV_COD_WR_FULL())
+                .field("AMAS_CRH_WR_FULL", &self.AMAS_CRH_WR_FULL())
+                .field("AMAS_CRD_WR_FULL", &self.AMAS_CRD_WR_FULL())
+                .field("MBUS_COM_WR_FULL", &self.MBUS_COM_WR_FULL())
+                .field("MBUS_COMH_ODD", &self.MBUS_COMH_ODD())
+                .field("MBUS_INF_RD_EMPTY", &self.MBUS_INF_RD_EMPTY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_CLIENT_INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_CLIENT_INTR {{ ASLV_SPL_WR_FULL: {=bool:?}, ASLV_COH_WR_FULL: {=bool:?}, ASLV_WRH_WR_FULL: {=bool:?}, ASLV_WRD_WR_FULL: {=bool:?}, ASLV_COD_RD_EMPTY: {=bool:?}, AARB_SPLITBACK_ERR: {=bool:?}, ASLV_SPL_CTL_ERR: {=bool:?}, ASLV_MG_FULL: {=bool:?}, AMAS_CRD_RD_EMPTY: {=bool:?}, AMAS_LEN_WR_FULL: {=bool:?}, AMAS_DAT_WR_FULL: {=bool:?}, ASLV_WRD_RD_EMPTY: {=bool:?}, AMAS_DAT_RD_EMPTY: {=bool:?}, MRQ_LEN_ERR: {=bool:?}, SRR_ARB_ERR: {=bool:?}, ASLV_COD_WR_FULL: {=bool:?}, AMAS_CRH_WR_FULL: {=bool:?}, AMAS_CRD_WR_FULL: {=bool:?}, MBUS_COM_WR_FULL: {=bool:?}, MBUS_COMH_ODD: {=bool:?}, MBUS_INF_RD_EMPTY: {=bool:?} }}",
+                self.ASLV_SPL_WR_FULL(), self.ASLV_COH_WR_FULL(), self
+                .ASLV_WRH_WR_FULL(), self.ASLV_WRD_WR_FULL(), self.ASLV_COD_RD_EMPTY(),
+                self.AARB_SPLITBACK_ERR(), self.ASLV_SPL_CTL_ERR(), self.ASLV_MG_FULL(),
+                self.AMAS_CRD_RD_EMPTY(), self.AMAS_LEN_WR_FULL(), self
+                .AMAS_DAT_WR_FULL(), self.ASLV_WRD_RD_EMPTY(), self.AMAS_DAT_RD_EMPTY(),
+                self.MRQ_LEN_ERR(), self.SRR_ARB_ERR(), self.ASLV_COD_WR_FULL(), self
+                .AMAS_CRH_WR_FULL(), self.AMAS_CRD_WR_FULL(), self.MBUS_COM_WR_FULL(),
+                self.MBUS_COMH_ODD(), self.MBUS_INF_RD_EMPTY()
+            )
+        }
+    }
+    ///Clock inversion and delay.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_CLK_DELAY(pub u32);
+    impl SLI_CLK_DELAY {
+        ///Bits \[4:0\]: Input clock delay stage.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_CLK_DELAY(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Input clock delay stage.
+        #[inline(always)]
+        pub const fn set_IN_CLK_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bit \[5\]: Invert the input clock delay.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_CLK_DELAY_INV(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Invert the input clock delay.
+        #[inline(always)]
+        pub const fn set_IN_CLK_DELAY_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Invert the input engine clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_ENGINE_CLK_INV(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Invert the input engine clock.
+        #[inline(always)]
+        pub const fn set_IN_ENGINE_CLK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bits \[12:8\]: Output clock delay stage.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_CLK_DELAY(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[12:8\]: Output clock delay stage.
+        #[inline(always)]
+        pub const fn set_OUT_CLK_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 8usize)) | (((val as u32) & 0x1f) << 8usize);
+        }
+        ///Bit \[13\]: Invert the output clock delay.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_CLK_DELAY_INV(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Invert the output clock delay.
+        #[inline(always)]
+        pub const fn set_OUT_CLK_DELAY_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for SLI_CLK_DELAY {
+        #[inline(always)]
+        fn default() -> SLI_CLK_DELAY {
+            SLI_CLK_DELAY(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_CLK_DELAY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_CLK_DELAY")
+                .field("IN_CLK_DELAY", &self.IN_CLK_DELAY())
+                .field("IN_CLK_DELAY_INV", &self.IN_CLK_DELAY_INV())
+                .field("IN_ENGINE_CLK_INV", &self.IN_ENGINE_CLK_INV())
+                .field("OUT_CLK_DELAY", &self.OUT_CLK_DELAY())
+                .field("OUT_CLK_DELAY_INV", &self.OUT_CLK_DELAY_INV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_CLK_DELAY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_CLK_DELAY {{ IN_CLK_DELAY: {=u8:?}, IN_CLK_DELAY_INV: {=bool:?}, IN_ENGINE_CLK_INV: {=bool:?}, OUT_CLK_DELAY: {=u8:?}, OUT_CLK_DELAY_INV: {=bool:?} }}",
+                self.IN_CLK_DELAY(), self.IN_CLK_DELAY_INV(), self.IN_ENGINE_CLK_INV(),
+                self.OUT_CLK_DELAY(), self.OUT_CLK_DELAY_INV()
+            )
+        }
+    }
+    ///AHB short header base address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_HDR_BASE(pub u32);
+    impl SLI_HDR_BASE {
+        ///Bits \[31:24\]: Address bits 31:24.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Address bits 31:24.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SLI_HDR_BASE {
+        #[inline(always)]
+        fn default() -> SLI_HDR_BASE {
+            SLI_HDR_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_HDR_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_HDR_BASE").field("BASE", &self.BASE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_HDR_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SLI_HDR_BASE {{ BASE: {=u8:?} }}", self.BASE())
+        }
+    }
+    ///Engine control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_HOST_CTRL(pub u32);
+    impl SLI_HOST_CTRL {
+        ///Bit \[0\]: Use ENC_HDR_BASE as the encoder AHB short header base address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENC_HDR_BASE_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Use ENC_HDR_BASE as the encoder AHB short header base address.
+        #[inline(always)]
+        pub const fn set_ENC_HDR_BASE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable shared or shaped round robin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRR_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable shared or shaped round robin.
+        #[inline(always)]
+        pub const fn set_SRR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Disable DBI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_DBI(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Disable DBI.
+        #[inline(always)]
+        pub const fn set_DIS_DBI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Encoder arbitration: 0 = round robin, 1 = fixed priority.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENC_ARB_FIXED(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Encoder arbitration: 0 = round robin, 1 = fixed priority.
+        #[inline(always)]
+        pub const fn set_ENC_ARB_FIXED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for SLI_HOST_CTRL {
+        #[inline(always)]
+        fn default() -> SLI_HOST_CTRL {
+            SLI_HOST_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_HOST_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_HOST_CTRL")
+                .field("ENC_HDR_BASE_EN", &self.ENC_HDR_BASE_EN())
+                .field("SRR_EN", &self.SRR_EN())
+                .field("DIS_DBI", &self.DIS_DBI())
+                .field("ENC_ARB_FIXED", &self.ENC_ARB_FIXED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_HOST_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_HOST_CTRL {{ ENC_HDR_BASE_EN: {=bool:?}, SRR_EN: {=bool:?}, DIS_DBI: {=bool:?}, ENC_ARB_FIXED: {=bool:?} }}",
+                self.ENC_HDR_BASE_EN(), self.SRR_EN(), self.DIS_DBI(), self
+                .ENC_ARB_FIXED()
+            )
+        }
+    }
+    ///Host interrupt enables. Bit n enables bit n of INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_HOST_EN(pub u32);
+    impl SLI_HOST_EN {
+        ///Bit \[0\]: Enable the interrupt source at bit 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the interrupt source at bit 0.
+        #[inline(always)]
+        pub const fn set_EN0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the interrupt source at bit 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the interrupt source at bit 1.
+        #[inline(always)]
+        pub const fn set_EN1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Enable the interrupt source at bit 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable the interrupt source at bit 2.
+        #[inline(always)]
+        pub const fn set_EN2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Enable the interrupt source at bit 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Enable the interrupt source at bit 3.
+        #[inline(always)]
+        pub const fn set_EN3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Enable the interrupt source at bit 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable the interrupt source at bit 4.
+        #[inline(always)]
+        pub const fn set_EN4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Enable the interrupt source at bit 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Enable the interrupt source at bit 5.
+        #[inline(always)]
+        pub const fn set_EN5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Enable the interrupt source at bit 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Enable the interrupt source at bit 6.
+        #[inline(always)]
+        pub const fn set_EN6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Enable the interrupt source at bit 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Enable the interrupt source at bit 7.
+        #[inline(always)]
+        pub const fn set_EN7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Enable the interrupt source at bit 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Enable the interrupt source at bit 8.
+        #[inline(always)]
+        pub const fn set_EN8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Enable the interrupt source at bit 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Enable the interrupt source at bit 9.
+        #[inline(always)]
+        pub const fn set_EN9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Enable the interrupt source at bit 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Enable the interrupt source at bit 10.
+        #[inline(always)]
+        pub const fn set_EN10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Enable the interrupt source at bit 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Enable the interrupt source at bit 11.
+        #[inline(always)]
+        pub const fn set_EN11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Enable the interrupt source at bit 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Enable the interrupt source at bit 12.
+        #[inline(always)]
+        pub const fn set_EN12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[14\]: Enable the interrupt source at bit 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Enable the interrupt source at bit 14.
+        #[inline(always)]
+        pub const fn set_EN14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Enable the interrupt source at bit 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Enable the interrupt source at bit 15.
+        #[inline(always)]
+        pub const fn set_EN15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Enable the interrupt source at bit 16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN16(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable the interrupt source at bit 16.
+        #[inline(always)]
+        pub const fn set_EN16(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Enable the interrupt source at bit 17.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN17(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Enable the interrupt source at bit 17.
+        #[inline(always)]
+        pub const fn set_EN17(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Enable the interrupt source at bit 18.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN18(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Enable the interrupt source at bit 18.
+        #[inline(always)]
+        pub const fn set_EN18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Enable the interrupt source at bit 19.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN19(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Enable the interrupt source at bit 19.
+        #[inline(always)]
+        pub const fn set_EN19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Enable the interrupt source at bit 20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN20(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Enable the interrupt source at bit 20.
+        #[inline(always)]
+        pub const fn set_EN20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for SLI_HOST_EN {
+        #[inline(always)]
+        fn default() -> SLI_HOST_EN {
+            SLI_HOST_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_HOST_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_HOST_EN")
+                .field("EN0", &self.EN0())
+                .field("EN1", &self.EN1())
+                .field("EN2", &self.EN2())
+                .field("EN3", &self.EN3())
+                .field("EN4", &self.EN4())
+                .field("EN5", &self.EN5())
+                .field("EN6", &self.EN6())
+                .field("EN7", &self.EN7())
+                .field("EN8", &self.EN8())
+                .field("EN9", &self.EN9())
+                .field("EN10", &self.EN10())
+                .field("EN11", &self.EN11())
+                .field("EN12", &self.EN12())
+                .field("EN14", &self.EN14())
+                .field("EN15", &self.EN15())
+                .field("EN16", &self.EN16())
+                .field("EN17", &self.EN17())
+                .field("EN18", &self.EN18())
+                .field("EN19", &self.EN19())
+                .field("EN20", &self.EN20())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_HOST_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_HOST_EN {{ EN0: {=bool:?}, EN1: {=bool:?}, EN2: {=bool:?}, EN3: {=bool:?}, EN4: {=bool:?}, EN5: {=bool:?}, EN6: {=bool:?}, EN7: {=bool:?}, EN8: {=bool:?}, EN9: {=bool:?}, EN10: {=bool:?}, EN11: {=bool:?}, EN12: {=bool:?}, EN14: {=bool:?}, EN15: {=bool:?}, EN16: {=bool:?}, EN17: {=bool:?}, EN18: {=bool:?}, EN19: {=bool:?}, EN20: {=bool:?} }}",
+                self.EN0(), self.EN1(), self.EN2(), self.EN3(), self.EN4(), self.EN5(),
+                self.EN6(), self.EN7(), self.EN8(), self.EN9(), self.EN10(), self.EN11(),
+                self.EN12(), self.EN14(), self.EN15(), self.EN16(), self.EN17(), self
+                .EN18(), self.EN19(), self.EN20()
+            )
+        }
+    }
+    ///Host interrupt sources.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_HOST_INTR(pub u32);
+    impl SLI_HOST_INTR {
+        ///Bit \[18\] (read-only): M-Bus credit buffer write full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_CRD_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): M-Bus credit buffer write full.
+        #[inline(always)]
+        pub const fn set_MBUS_CRD_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): M-Bus length buffer write full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_LEN_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): M-Bus length buffer write full.
+        #[inline(always)]
+        pub const fn set_MBUS_LEN_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (read-only): M-Bus write request header with odd data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_WRRQH_ODD(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): M-Bus write request header with odd data.
+        #[inline(always)]
+        pub const fn set_MBUS_WRRQH_ODD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (read-only): M-Bus data buffer write full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_DAT_WR_FULL(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (read-only): M-Bus data buffer write full.
+        #[inline(always)]
+        pub const fn set_MBUS_DAT_WR_FULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for SLI_HOST_INTR {
+        #[inline(always)]
+        fn default() -> SLI_HOST_INTR {
+            SLI_HOST_INTR(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_HOST_INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_HOST_INTR")
+                .field("MBUS_CRD_WR_FULL", &self.MBUS_CRD_WR_FULL())
+                .field("MBUS_LEN_WR_FULL", &self.MBUS_LEN_WR_FULL())
+                .field("MBUS_WRRQH_ODD", &self.MBUS_WRRQH_ODD())
+                .field("MBUS_DAT_WR_FULL", &self.MBUS_DAT_WR_FULL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_HOST_INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_HOST_INTR {{ MBUS_CRD_WR_FULL: {=bool:?}, MBUS_LEN_WR_FULL: {=bool:?}, MBUS_WRRQH_ODD: {=bool:?}, MBUS_DAT_WR_FULL: {=bool:?} }}",
+                self.MBUS_CRD_WR_FULL(), self.MBUS_LEN_WR_FULL(), self.MBUS_WRRQH_ODD(),
+                self.MBUS_DAT_WR_FULL()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_HOST_VALUE32(pub u32);
+    impl SLI_HOST_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SLI_HOST_VALUE32 {
+        #[inline(always)]
+        fn default() -> SLI_HOST_VALUE32 {
+            SLI_HOST_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_HOST_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_HOST_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_HOST_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SLI_HOST_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Training pattern control and link status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_PATTERN_CTRL(pub u32);
+    impl SLI_PATTERN_CTRL {
+        ///Bits \[1:0\]: Pattern to send. A pattern lasts 64 clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE(&self) -> SLI_PATTERN_TYPE {
+            let val = (self.0 >> 0usize) & 0x03;
+            SLI_PATTERN_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Pattern to send. A pattern lasts 64 clock cycles.
+        #[inline(always)]
+        pub const fn set_TYPE(&mut self, val: SLI_PATTERN_TYPE) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[25\] (read-only): The link is up, seen in the MCLK domain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_UP_MCLK(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): The link is up, seen in the MCLK domain.
+        #[inline(always)]
+        pub const fn set_LINK_UP_MCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): The link is up, seen in the SOCLK domain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_UP_SOCLK(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): The link is up, seen in the SOCLK domain.
+        #[inline(always)]
+        pub const fn set_LINK_UP_SOCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): The link is up, seen in the SICLK domain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_UP_SICLK(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): The link is up, seen in the SICLK domain.
+        #[inline(always)]
+        pub const fn set_LINK_UP_SICLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): The link is up, seen in the HCLK domain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_UP_HCLK(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): The link is up, seen in the HCLK domain.
+        #[inline(always)]
+        pub const fn set_LINK_UP_HCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: The received pattern did not match the expected one.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MISMATCH(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: The received pattern did not match the expected one.
+        #[inline(always)]
+        pub const fn set_MISMATCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: The pattern timed out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: The pattern timed out.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): The pattern is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): The pattern is running.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SLI_PATTERN_CTRL {
+        #[inline(always)]
+        fn default() -> SLI_PATTERN_CTRL {
+            SLI_PATTERN_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_PATTERN_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_PATTERN_CTRL")
+                .field("TYPE", &self.TYPE())
+                .field("LINK_UP_MCLK", &self.LINK_UP_MCLK())
+                .field("LINK_UP_SOCLK", &self.LINK_UP_SOCLK())
+                .field("LINK_UP_SICLK", &self.LINK_UP_SICLK())
+                .field("LINK_UP_HCLK", &self.LINK_UP_HCLK())
+                .field("MISMATCH", &self.MISMATCH())
+                .field("TIMEOUT", &self.TIMEOUT())
+                .field("BUSY", &self.BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_PATTERN_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_PATTERN_CTRL {{ TYPE: {:?}, LINK_UP_MCLK: {=bool:?}, LINK_UP_SOCLK: {=bool:?}, LINK_UP_SICLK: {=bool:?}, LINK_UP_HCLK: {=bool:?}, MISMATCH: {=bool:?}, TIMEOUT: {=bool:?}, BUSY: {=bool:?} }}",
+                self.TYPE(), self.LINK_UP_MCLK(), self.LINK_UP_SOCLK(), self
+                .LINK_UP_SICLK(), self.LINK_UP_HCLK(), self.MISMATCH(), self.TIMEOUT(),
+                self.BUSY()
+            )
+        }
+    }
+    ///Delay stage for training.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_PATTERN_DELAY(pub u32);
+    impl SLI_PATTERN_DELAY {
+        ///Bits \[6:0\]: Delay stage.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DELAY(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Delay stage.
+        #[inline(always)]
+        pub const fn set_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bit \[7\]: Which clock tree gets DELAY: 0 = input clock tree (7 bits), 1 = output clock tree (6 bits).
+        #[must_use]
+        #[inline(always)]
+        pub const fn TREE_SEL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Which clock tree gets DELAY: 0 = input clock tree (7 bits), 1 = output clock tree (6 bits).
+        #[inline(always)]
+        pub const fn set_TREE_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for SLI_PATTERN_DELAY {
+        #[inline(always)]
+        fn default() -> SLI_PATTERN_DELAY {
+            SLI_PATTERN_DELAY(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_PATTERN_DELAY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_PATTERN_DELAY")
+                .field("DELAY", &self.DELAY())
+                .field("TREE_SEL", &self.TREE_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_PATTERN_DELAY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SLI_PATTERN_DELAY {{ DELAY: {=u8:?}, TREE_SEL: {=bool:?} }}", self
+                .DELAY(), self.TREE_SEL()
+            )
+        }
+    }
+    ///Read data size for the incrementing bursts, per AHB master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_RD_SIZE(pub u32);
+    impl SLI_RD_SIZE {
+        ///Bits \[1:0\]: Read size of AHB master 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER0(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 0usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Read size of AHB master 0.
+        #[inline(always)]
+        pub const fn set_MASTER0(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Read size of AHB master 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER1(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 2usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Read size of AHB master 1.
+        #[inline(always)]
+        pub const fn set_MASTER1(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[5:4\]: Read size of AHB master 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER2(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 4usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Read size of AHB master 2.
+        #[inline(always)]
+        pub const fn set_MASTER2(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[7:6\]: Read size of AHB master 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER3(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 6usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[7:6\]: Read size of AHB master 3.
+        #[inline(always)]
+        pub const fn set_MASTER3(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 6usize))
+                | (((val.to_bits() as u32) & 0x03) << 6usize);
+        }
+        ///Bits \[9:8\]: Read size of AHB master 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER4(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 8usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[9:8\]: Read size of AHB master 4.
+        #[inline(always)]
+        pub const fn set_MASTER4(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 8usize))
+                | (((val.to_bits() as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Read size of AHB master 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER5(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 10usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: Read size of AHB master 5.
+        #[inline(always)]
+        pub const fn set_MASTER5(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[13:12\]: Read size of AHB master 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER6(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 12usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[13:12\]: Read size of AHB master 6.
+        #[inline(always)]
+        pub const fn set_MASTER6(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 12usize))
+                | (((val.to_bits() as u32) & 0x03) << 12usize);
+        }
+        ///Bits \[15:14\]: Read size of AHB master 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER7(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 14usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[15:14\]: Read size of AHB master 7.
+        #[inline(always)]
+        pub const fn set_MASTER7(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 14usize))
+                | (((val.to_bits() as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[17:16\]: Read size of AHB master 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER8(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 16usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[17:16\]: Read size of AHB master 8.
+        #[inline(always)]
+        pub const fn set_MASTER8(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 16usize))
+                | (((val.to_bits() as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[19:18\]: Read size of AHB master 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER9(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 18usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[19:18\]: Read size of AHB master 9.
+        #[inline(always)]
+        pub const fn set_MASTER9(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 18usize))
+                | (((val.to_bits() as u32) & 0x03) << 18usize);
+        }
+        ///Bits \[21:20\]: Read size of AHB master 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER10(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 20usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[21:20\]: Read size of AHB master 10.
+        #[inline(always)]
+        pub const fn set_MASTER10(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 20usize))
+                | (((val.to_bits() as u32) & 0x03) << 20usize);
+        }
+        ///Bits \[23:22\]: Read size of AHB master 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER11(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 22usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[23:22\]: Read size of AHB master 11.
+        #[inline(always)]
+        pub const fn set_MASTER11(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 22usize))
+                | (((val.to_bits() as u32) & 0x03) << 22usize);
+        }
+        ///Bits \[25:24\]: Read size of AHB master 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER12(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 24usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[25:24\]: Read size of AHB master 12.
+        #[inline(always)]
+        pub const fn set_MASTER12(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 24usize))
+                | (((val.to_bits() as u32) & 0x03) << 24usize);
+        }
+        ///Bits \[27:26\]: Read size of AHB master 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER13(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 26usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[27:26\]: Read size of AHB master 13.
+        #[inline(always)]
+        pub const fn set_MASTER13(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 26usize))
+                | (((val.to_bits() as u32) & 0x03) << 26usize);
+        }
+        ///Bits \[29:28\]: Read size of AHB master 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER14(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 28usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[29:28\]: Read size of AHB master 14.
+        #[inline(always)]
+        pub const fn set_MASTER14(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 28usize))
+                | (((val.to_bits() as u32) & 0x03) << 28usize);
+        }
+        ///Bits \[31:30\]: Read size of AHB master 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER15(&self) -> SLI_RD_SIZE_VALUE {
+            let val = (self.0 >> 30usize) & 0x03;
+            SLI_RD_SIZE_VALUE::from_bits(val as u8)
+        }
+        ///Bits \[31:30\]: Read size of AHB master 15.
+        #[inline(always)]
+        pub const fn set_MASTER15(&mut self, val: SLI_RD_SIZE_VALUE) {
+            self.0 = (self.0 & !(0x03 << 30usize))
+                | (((val.to_bits() as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for SLI_RD_SIZE {
+        #[inline(always)]
+        fn default() -> SLI_RD_SIZE {
+            SLI_RD_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_RD_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_RD_SIZE")
+                .field("MASTER0", &self.MASTER0())
+                .field("MASTER1", &self.MASTER1())
+                .field("MASTER2", &self.MASTER2())
+                .field("MASTER3", &self.MASTER3())
+                .field("MASTER4", &self.MASTER4())
+                .field("MASTER5", &self.MASTER5())
+                .field("MASTER6", &self.MASTER6())
+                .field("MASTER7", &self.MASTER7())
+                .field("MASTER8", &self.MASTER8())
+                .field("MASTER9", &self.MASTER9())
+                .field("MASTER10", &self.MASTER10())
+                .field("MASTER11", &self.MASTER11())
+                .field("MASTER12", &self.MASTER12())
+                .field("MASTER13", &self.MASTER13())
+                .field("MASTER14", &self.MASTER14())
+                .field("MASTER15", &self.MASTER15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_RD_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_RD_SIZE {{ MASTER0: {:?}, MASTER1: {:?}, MASTER2: {:?}, MASTER3: {:?}, MASTER4: {:?}, MASTER5: {:?}, MASTER6: {:?}, MASTER7: {:?}, MASTER8: {:?}, MASTER9: {:?}, MASTER10: {:?}, MASTER11: {:?}, MASTER12: {:?}, MASTER13: {:?}, MASTER14: {:?}, MASTER15: {:?} }}",
+                self.MASTER0(), self.MASTER1(), self.MASTER2(), self.MASTER3(), self
+                .MASTER4(), self.MASTER5(), self.MASTER6(), self.MASTER7(), self
+                .MASTER8(), self.MASTER9(), self.MASTER10(), self.MASTER11(), self
+                .MASTER12(), self.MASTER13(), self.MASTER14(), self.MASTER15()
+            )
+        }
+    }
+    ///Round robin control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_SRR_CTRL(pub u32);
+    impl SLI_SRR_CTRL {
+        ///Bits \[2:0\]: Type of shared or shaped round robin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Type of shared or shaped round robin.
+        #[inline(always)]
+        pub const fn set_TYPE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[7:3\] (read-only): Initial value of the round robin counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNTER_INIT(&self) -> u8 {
+            let val = (self.0 >> 3usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[7:3\] (read-only): Initial value of the round robin counter.
+        #[inline(always)]
+        pub const fn set_COUNTER_INIT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 3usize)) | (((val as u32) & 0x1f) << 3usize);
+        }
+    }
+    impl Default for SLI_SRR_CTRL {
+        #[inline(always)]
+        fn default() -> SLI_SRR_CTRL {
+            SLI_SRR_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_SRR_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_SRR_CTRL")
+                .field("TYPE", &self.TYPE())
+                .field("COUNTER_INIT", &self.COUNTER_INIT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_SRR_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SLI_SRR_CTRL {{ TYPE: {=u8:?}, COUNTER_INIT: {=u8:?} }}", self
+                .TYPE(), self.COUNTER_INIT()
+            )
+        }
+    }
+    ///Round robin weights.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_SRR_WEIGHT(pub u32);
+    impl SLI_SRR_WEIGHT {
+        ///Bits \[7:0\]: Weight of request 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WEIGHT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Weight of request 0.
+        #[inline(always)]
+        pub const fn set_WEIGHT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Weight of request 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WEIGHT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Weight of request 1.
+        #[inline(always)]
+        pub const fn set_WEIGHT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Weight of request 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WEIGHT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Weight of request 2.
+        #[inline(always)]
+        pub const fn set_WEIGHT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Weight of request 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WEIGHT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Weight of request 3.
+        #[inline(always)]
+        pub const fn set_WEIGHT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SLI_SRR_WEIGHT {
+        #[inline(always)]
+        fn default() -> SLI_SRR_WEIGHT {
+            SLI_SRR_WEIGHT(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_SRR_WEIGHT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_SRR_WEIGHT")
+                .field("WEIGHT0", &self.WEIGHT0())
+                .field("WEIGHT1", &self.WEIGHT1())
+                .field("WEIGHT2", &self.WEIGHT2())
+                .field("WEIGHT3", &self.WEIGHT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_SRR_WEIGHT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLI_SRR_WEIGHT {{ WEIGHT0: {=u8:?}, WEIGHT1: {=u8:?}, WEIGHT2: {=u8:?}, WEIGHT3: {=u8:?} }}",
+                self.WEIGHT0(), self.WEIGHT1(), self.WEIGHT2(), self.WEIGHT3()
+            )
+        }
+    }
+    ///Training pattern.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SLI_PATTERN_TYPE {
+        ///Link-up pattern.
+        LINK_UP = 0x0,
+        ///Delay stage pattern.
+        DELAY_STAGE = 0x01,
+        ///Automatic pattern.
+        AUTO = 0x02,
+        ///Single test pattern.
+        SINGLE = 0x03,
+    }
+    impl SLI_PATTERN_TYPE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SLI_PATTERN_TYPE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SLI_PATTERN_TYPE {
+        #[inline(always)]
+        fn from(val: u8) -> SLI_PATTERN_TYPE {
+            SLI_PATTERN_TYPE::from_bits(val)
+        }
+    }
+    impl From<SLI_PATTERN_TYPE> for u8 {
+        #[inline(always)]
+        fn from(val: SLI_PATTERN_TYPE) -> u8 {
+            SLI_PATTERN_TYPE::to_bits(val)
+        }
+    }
+    ///Number of data per read burst.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SLI_RD_SIZE_VALUE {
+        ///1 data.
+        D1 = 0x0,
+        ///4 data.
+        D4 = 0x01,
+        ///8 data.
+        D8 = 0x02,
+        ///16 data.
+        D16 = 0x03,
+    }
+    impl SLI_RD_SIZE_VALUE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SLI_RD_SIZE_VALUE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SLI_RD_SIZE_VALUE {
+        #[inline(always)]
+        fn from(val: u8) -> SLI_RD_SIZE_VALUE {
+            SLI_RD_SIZE_VALUE::from_bits(val)
+        }
+    }
+    impl From<SLI_RD_SIZE_VALUE> for u8 {
+        #[inline(always)]
+        fn from(val: SLI_RD_SIZE_VALUE) -> u8 {
+            SLI_RD_SIZE_VALUE::to_bits(val)
         }
     }
 }

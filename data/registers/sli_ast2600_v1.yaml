@@ -1,0 +1,981 @@
+# AST2600 SLI: serial link between the two dies of the chip. One side is the host, the other the client; the layout is the same for most registers.
+
+block/SLI_HOST:
+  description: >
+    Serial link, host side. Carries bus traffic over a link with trained clock
+    delays and arbitrated by round robin.
+  items:
+    - name: INTR_STATUS
+      description: >
+        Status of errors and buffer conditions. Each bit is an interrupt
+        source. Reset 0.
+      byte_offset: 0x0
+      access: Read
+      fieldset: SLI_HOST_INTR
+
+    - name: INTR_EN
+      description: >
+        Interrupt enables for the bits of INTR_STATUS. Reset 0x000FFFFF.
+      byte_offset: 0x4
+      fieldset: SLI_HOST_EN
+
+    - name: DEC_HDR_BASE
+      description: >
+        Base address of the decoder AHB short header. Undefined after reset.
+      byte_offset: 0x8
+      fieldset: SLI_HDR_BASE
+
+    - name: ENC_HDR_BASE
+      description: >
+        Base address of the encoder AHB short header. Undefined after reset.
+      byte_offset: 0xc
+      fieldset: SLI_HDR_BASE
+
+    - name: CTRL
+      description: >
+        Engine control. Reset 0.
+      byte_offset: 0x10
+      fieldset: SLI_HOST_CTRL
+
+    - name: CLK_DELAY
+      description: >
+        Clock inversion and delay stages. Reset 0.
+      byte_offset: 0x14
+      fieldset: SLI_CLK_DELAY
+
+    - name: ENC_PATTERN
+      description: >
+        Pattern data sent by the encoder during link training. Undefined after
+        reset.
+      byte_offset: 0x20
+      fieldset: SLI_HOST_VALUE32
+
+    - name: PATTERN_DELAY
+      description: >
+        Delay stage used during link training. Undefined after reset.
+      byte_offset: 0x24
+      fieldset: SLI_PATTERN_DELAY
+
+    - name: DEC_PATTERN
+      description: >
+        Pattern data seen by the decoder during link training. Undefined after
+        reset.
+      byte_offset: 0x28
+      access: Read
+      fieldset: SLI_HOST_VALUE32
+
+    - name: PATTERN_CTRL
+      description: >
+        Link training pattern control and link status. Reset 0.
+      byte_offset: 0x2c
+      fieldset: SLI_PATTERN_CTRL
+
+    - name: SRR_CTRL
+      description: >
+        Shared or shaped round robin control. Reset 0.
+      byte_offset: 0x30
+      fieldset: SLI_SRR_CTRL
+
+    - name: SRR_WEIGHT
+      description: >
+        Round robin weights. Reset 0xFFFFFFFF.
+      byte_offset: 0x34
+      fieldset: SLI_SRR_WEIGHT
+
+    - name: RD_SIZE
+      description: >
+        Read data size for incrementing bursts of each AHB master. Reset 0.
+      byte_offset: 0x38
+      fieldset: SLI_RD_SIZE
+
+    - name: STAT_TIMER
+      description: >
+        Statistics timer, debug only. Statistics run for the value plus 1
+        clock cycles. It returns to 0 when finished. Reset 0.
+      byte_offset: 0x3c
+      fieldset: SLI_HOST_VALUE32
+
+    - name: DEC_TIMER
+      description: >
+        Decoder timer counter, debug only. Reset 0.
+      byte_offset: 0x40
+      access: Read
+      fieldset: SLI_HOST_VALUE32
+
+    - name: DEC_MBUS_COUNT
+      description: >
+        Decoder M-Bus statistic counter, debug only. Reset 0.
+      byte_offset: 0x44
+      access: Read
+      fieldset: SLI_HOST_VALUE32
+
+    - name: DEC_HDR_COUNT
+      description: >
+        Decoder header statistic counter, debug only. Reset 0.
+      byte_offset: 0x48
+      access: Read
+      fieldset: SLI_HOST_VALUE32
+
+    - name: DEC_AHB_COUNT
+      description: >
+        Decoder AHB statistic counter, debug only. Reset 0.
+      byte_offset: 0x4c
+      access: Read
+      fieldset: SLI_HOST_VALUE32
+
+    - name: ENC_TIMER
+      description: >
+        Encoder timer counter, debug only. Reset 0.
+      byte_offset: 0x50
+      access: Read
+      fieldset: SLI_HOST_VALUE32
+
+    - name: ENC_MBUS_COUNT
+      description: >
+        Encoder M-Bus statistic counter, debug only. Reset 0.
+      byte_offset: 0x54
+      access: Read
+      fieldset: SLI_HOST_VALUE32
+
+    - name: ENC_HDR_COUNT
+      description: >
+        Encoder header statistic counter, debug only. Reset 0.
+      byte_offset: 0x58
+      access: Read
+      fieldset: SLI_HOST_VALUE32
+
+    - name: ENC_AHB_COUNT
+      description: >
+        Encoder AHB statistic counter, debug only. Reset 0.
+      byte_offset: 0x5c
+      access: Read
+      fieldset: SLI_HOST_VALUE32
+
+block/SLI_CLIENT:
+  description: >
+    Serial link, client side. Same layout as the host side for the training
+    and arbitration registers.
+  items:
+    - name: INTR_STATUS
+      description: >
+        Status of errors and buffer conditions. Each bit is an interrupt
+        source. Reset 0.
+      byte_offset: 0x0
+      access: Read
+      fieldset: SLI_CLIENT_INTR
+
+    - name: INTR_EN
+      description: >
+        Interrupt enables for the bits of INTR_STATUS. Reset 0x000FFFFF.
+      byte_offset: 0x4
+      fieldset: SLI_CLIENT_EN
+
+    - name: DEC_HDR_BASE
+      description: >
+        Base address of the decoder AHB short header. Undefined after reset.
+      byte_offset: 0x8
+      fieldset: SLI_HDR_BASE
+
+    - name: ENC_HDR_BASE
+      description: >
+        Base address of the encoder AHB short header. Undefined after reset.
+      byte_offset: 0xc
+      fieldset: SLI_HDR_BASE
+
+    - name: CTRL
+      description: >
+        Engine control. Reset 0.
+      byte_offset: 0x10
+      fieldset: SLI_CLIENT_CTRL
+
+    - name: CLK_DELAY
+      description: >
+        Clock inversion and delay stages. Reset 0.
+      byte_offset: 0x14
+      fieldset: SLI_CLK_DELAY
+
+    - name: ENC_PATTERN
+      description: >
+        Pattern data sent by the encoder during link training. Undefined after
+        reset.
+      byte_offset: 0x20
+      fieldset: SLI_HOST_VALUE32
+
+    - name: PATTERN_DELAY
+      description: >
+        Delay stage used during link training. Undefined after reset.
+      byte_offset: 0x24
+      fieldset: SLI_PATTERN_DELAY
+
+    - name: DEC_PATTERN
+      description: >
+        Pattern data seen by the decoder during link training. Undefined after
+        reset.
+      byte_offset: 0x28
+      access: Read
+      fieldset: SLI_HOST_VALUE32
+
+    - name: PATTERN_CTRL
+      description: >
+        Link training pattern control and link status. Reset 0.
+      byte_offset: 0x2c
+      fieldset: SLI_PATTERN_CTRL
+
+    - name: SRR_CTRL
+      description: >
+        Shared or shaped round robin control. Reset 0.
+      byte_offset: 0x30
+      fieldset: SLI_SRR_CTRL
+
+    - name: SRR_WEIGHT
+      description: >
+        Round robin weights. Reset 0xFFFFFFFF.
+      byte_offset: 0x34
+      fieldset: SLI_SRR_WEIGHT
+
+    - name: RD_SIZE
+      description: >
+        Read data size for incrementing bursts of each AHB master. Reset 0.
+      byte_offset: 0x38
+      fieldset: SLI_RD_SIZE
+
+    - name: GRANT_LEN
+      description: >
+        M-Bus encoder arbitration grant length per M-Bus read request source.
+        Reset 0.
+      byte_offset: 0x3c
+      fieldset: SLI_CLIENT_GRANT_LEN
+
+fieldset/SLI_HOST_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SLI_HOST_INTR:
+  description: >
+    Host interrupt sources.
+  fields:
+    - name: MBUS_CRD_WR_FULL
+      description: >
+        Bit [18] (read-only): M-Bus credit buffer write full.
+      bit_offset: 18
+      bit_size: 1
+    - name: MBUS_LEN_WR_FULL
+      description: >
+        Bit [19] (read-only): M-Bus length buffer write full.
+      bit_offset: 19
+      bit_size: 1
+    - name: MBUS_WRRQH_ODD
+      description: >
+        Bit [20] (read-only): M-Bus write request header with odd data.
+      bit_offset: 20
+      bit_size: 1
+    - name: MBUS_DAT_WR_FULL
+      description: >
+        Bit [21] (read-only): M-Bus data buffer write full.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/SLI_CLIENT_INTR:
+  description: >
+    Client interrupt sources.
+  fields:
+    - name: ASLV_SPL_WR_FULL
+      description: >
+        Bit [0] (read-only): AHB slave split buffer write full.
+      bit_offset: 0
+      bit_size: 1
+    - name: ASLV_COH_WR_FULL
+      description: >
+        Bit [1] (read-only): Writing into the completion header FIFO of the
+        AHB slave found it full.
+      bit_offset: 1
+      bit_size: 1
+    - name: ASLV_WRH_WR_FULL
+      description: >
+        Bit [2] (read-only): Writing into the write header FIFO of the AHB
+        slave found it full.
+      bit_offset: 2
+      bit_size: 1
+    - name: ASLV_WRD_WR_FULL
+      description: >
+        Bit [3] (read-only): Writing into the write data FIFO of the AHB slave
+        found it full.
+      bit_offset: 3
+      bit_size: 1
+    - name: ASLV_COD_RD_EMPTY
+      description: >
+        Bit [4] (read-only): Reading the completion data FIFO of the AHB slave
+        found it empty.
+      bit_offset: 4
+      bit_size: 1
+    - name: AARB_SPLITBACK_ERR
+      description: >
+        Bit [5] (read-only): AHB arbiter split back error.
+      bit_offset: 5
+      bit_size: 1
+    - name: ASLV_SPL_CTL_ERR
+      description: >
+        Bit [6] (read-only): AHB slave split control error.
+      bit_offset: 6
+      bit_size: 1
+    - name: ASLV_MG_FULL
+      description: >
+        Bit [7] (read-only): A write to the AHB slave could not be merged, the
+        buffer is full.
+      bit_offset: 7
+      bit_size: 1
+    - name: AMAS_CRD_RD_EMPTY
+      description: >
+        Bit [8] (read-only): Reading the credit data FIFO of the AHB master
+        found it empty.
+      bit_offset: 8
+      bit_size: 1
+    - name: AMAS_LEN_WR_FULL
+      description: >
+        Bit [9] (read-only): AHB master length buffer write full.
+      bit_offset: 9
+      bit_size: 1
+    - name: AMAS_DAT_WR_FULL
+      description: >
+        Bit [10] (read-only): AHB master data buffer write full.
+      bit_offset: 10
+      bit_size: 1
+    - name: ASLV_WRD_RD_EMPTY
+      description: >
+        Bit [11] (read-only): Reading the write data FIFO of the AHB slave
+        found it empty.
+      bit_offset: 11
+      bit_size: 1
+    - name: AMAS_DAT_RD_EMPTY
+      description: >
+        Bit [12] (read-only): AHB master data buffer read empty.
+      bit_offset: 12
+      bit_size: 1
+    - name: MRQ_LEN_ERR
+      description: >
+        Bit [13] (read-only): M-Bus read request length overflow.
+      bit_offset: 13
+      bit_size: 1
+    - name: SRR_ARB_ERR
+      description: >
+        Bit [14] (read-only): Round robin arbiter error.
+      bit_offset: 14
+      bit_size: 1
+    - name: ASLV_COD_WR_FULL
+      description: >
+        Bit [15] (read-only): Writing into the completion data FIFO of the AHB
+        slave found it full.
+      bit_offset: 15
+      bit_size: 1
+    - name: AMAS_CRH_WR_FULL
+      description: >
+        Bit [16] (read-only): Writing into the credit header FIFO of the AHB
+        master found it full.
+      bit_offset: 16
+      bit_size: 1
+    - name: AMAS_CRD_WR_FULL
+      description: >
+        Bit [17] (read-only): Writing into the credit data FIFO of the AHB
+        master found it full.
+      bit_offset: 17
+      bit_size: 1
+    - name: MBUS_COM_WR_FULL
+      description: >
+        Bit [18] (read-only): M-Bus complete buffer write full.
+      bit_offset: 18
+      bit_size: 1
+    - name: MBUS_COMH_ODD
+      description: >
+        Bit [19] (read-only): M-Bus complete header with odd data.
+      bit_offset: 19
+      bit_size: 1
+    - name: MBUS_INF_RD_EMPTY
+      description: >
+        Bit [21] (read-only): M-Bus information buffer read empty, and the
+        M-Bus complete buffer can be read.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/SLI_HOST_EN:
+  description: >
+    Host interrupt enables. Bit n enables bit n of INTR_STATUS.
+  fields:
+    - name: EN0
+      description: >
+        Bit [0]: Enable the interrupt source at bit 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: EN1
+      description: >
+        Bit [1]: Enable the interrupt source at bit 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: EN2
+      description: >
+        Bit [2]: Enable the interrupt source at bit 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: EN3
+      description: >
+        Bit [3]: Enable the interrupt source at bit 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: EN4
+      description: >
+        Bit [4]: Enable the interrupt source at bit 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: EN5
+      description: >
+        Bit [5]: Enable the interrupt source at bit 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: EN6
+      description: >
+        Bit [6]: Enable the interrupt source at bit 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: EN7
+      description: >
+        Bit [7]: Enable the interrupt source at bit 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: EN8
+      description: >
+        Bit [8]: Enable the interrupt source at bit 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: EN9
+      description: >
+        Bit [9]: Enable the interrupt source at bit 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: EN10
+      description: >
+        Bit [10]: Enable the interrupt source at bit 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: EN11
+      description: >
+        Bit [11]: Enable the interrupt source at bit 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: EN12
+      description: >
+        Bit [12]: Enable the interrupt source at bit 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: EN14
+      description: >
+        Bit [14]: Enable the interrupt source at bit 14.
+      bit_offset: 14
+      bit_size: 1
+    - name: EN15
+      description: >
+        Bit [15]: Enable the interrupt source at bit 15.
+      bit_offset: 15
+      bit_size: 1
+    - name: EN16
+      description: >
+        Bit [16]: Enable the interrupt source at bit 16.
+      bit_offset: 16
+      bit_size: 1
+    - name: EN17
+      description: >
+        Bit [17]: Enable the interrupt source at bit 17.
+      bit_offset: 17
+      bit_size: 1
+    - name: EN18
+      description: >
+        Bit [18]: Enable the interrupt source at bit 18.
+      bit_offset: 18
+      bit_size: 1
+    - name: EN19
+      description: >
+        Bit [19]: Enable the interrupt source at bit 19.
+      bit_offset: 19
+      bit_size: 1
+    - name: EN20
+      description: >
+        Bit [20]: Enable the interrupt source at bit 20.
+      bit_offset: 20
+      bit_size: 1
+
+fieldset/SLI_CLIENT_EN:
+  description: >
+    Client interrupt enables. Bit n enables bit n of INTR_STATUS.
+  fields:
+    - name: EN0
+      description: >
+        Bit [0]: Enable the interrupt source at bit 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: EN1
+      description: >
+        Bit [1]: Enable the interrupt source at bit 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: EN2
+      description: >
+        Bit [2]: Enable the interrupt source at bit 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: EN3
+      description: >
+        Bit [3]: Enable the interrupt source at bit 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: EN4
+      description: >
+        Bit [4]: Enable the interrupt source at bit 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: EN5
+      description: >
+        Bit [5]: Enable the interrupt source at bit 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: EN6
+      description: >
+        Bit [6]: Enable the interrupt source at bit 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: EN7
+      description: >
+        Bit [7]: Enable the interrupt source at bit 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: EN8
+      description: >
+        Bit [8]: Enable the interrupt source at bit 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: EN9
+      description: >
+        Bit [9]: Enable the interrupt source at bit 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: EN10
+      description: >
+        Bit [10]: Enable the interrupt source at bit 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: EN11
+      description: >
+        Bit [11]: Enable the interrupt source at bit 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: EN12
+      description: >
+        Bit [12]: Enable the interrupt source at bit 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: EN13
+      description: >
+        Bit [13]: Enable the interrupt source at bit 13.
+      bit_offset: 13
+      bit_size: 1
+    - name: EN14
+      description: >
+        Bit [14]: Enable the interrupt source at bit 14.
+      bit_offset: 14
+      bit_size: 1
+    - name: EN15
+      description: >
+        Bit [15]: Enable the interrupt source at bit 15.
+      bit_offset: 15
+      bit_size: 1
+    - name: EN16
+      description: >
+        Bit [16]: Enable the interrupt source at bit 16.
+      bit_offset: 16
+      bit_size: 1
+    - name: EN17
+      description: >
+        Bit [17]: Enable the interrupt source at bit 17.
+      bit_offset: 17
+      bit_size: 1
+    - name: EN18
+      description: >
+        Bit [18]: Enable the interrupt source at bit 18.
+      bit_offset: 18
+      bit_size: 1
+    - name: EN20
+      description: >
+        Bit [20]: Enable the interrupt source at bit 20.
+      bit_offset: 20
+      bit_size: 1
+
+fieldset/SLI_HDR_BASE:
+  description: >
+    AHB short header base address.
+  fields:
+    - name: BASE
+      description: >
+        Bits [31:24]: Address bits 31:24.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SLI_CLK_DELAY:
+  description: >
+    Clock inversion and delay.
+  fields:
+    - name: IN_CLK_DELAY
+      description: >
+        Bits [4:0]: Input clock delay stage.
+      bit_offset: 0
+      bit_size: 5
+    - name: IN_CLK_DELAY_INV
+      description: >
+        Bit [5]: Invert the input clock delay.
+      bit_offset: 5
+      bit_size: 1
+    - name: IN_ENGINE_CLK_INV
+      description: >
+        Bit [6]: Invert the input engine clock.
+      bit_offset: 6
+      bit_size: 1
+    - name: OUT_CLK_DELAY
+      description: >
+        Bits [12:8]: Output clock delay stage.
+      bit_offset: 8
+      bit_size: 5
+    - name: OUT_CLK_DELAY_INV
+      description: >
+        Bit [13]: Invert the output clock delay.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/SLI_PATTERN_DELAY:
+  description: >
+    Delay stage for training.
+  fields:
+    - name: DELAY
+      description: >
+        Bits [6:0]: Delay stage.
+      bit_offset: 0
+      bit_size: 7
+    - name: TREE_SEL
+      description: >
+        Bit [7]: Which clock tree gets DELAY: 0 = input clock tree (7 bits), 1
+        = output clock tree (6 bits).
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/SLI_PATTERN_CTRL:
+  description: >
+    Training pattern control and link status.
+  fields:
+    - name: TYPE
+      description: >
+        Bits [1:0]: Pattern to send. A pattern lasts 64 clock cycles.
+      bit_offset: 0
+      bit_size: 2
+      enum: SLI_PATTERN_TYPE
+    - name: LINK_UP_MCLK
+      description: >
+        Bit [25] (read-only): The link is up, seen in the MCLK domain.
+      bit_offset: 25
+      bit_size: 1
+    - name: LINK_UP_SOCLK
+      description: >
+        Bit [26] (read-only): The link is up, seen in the SOCLK domain.
+      bit_offset: 26
+      bit_size: 1
+    - name: LINK_UP_SICLK
+      description: >
+        Bit [27] (read-only): The link is up, seen in the SICLK domain.
+      bit_offset: 27
+      bit_size: 1
+    - name: LINK_UP_HCLK
+      description: >
+        Bit [28] (read-only): The link is up, seen in the HCLK domain.
+      bit_offset: 28
+      bit_size: 1
+    - name: MISMATCH
+      description: >
+        Bit [29]: The received pattern did not match the expected one.
+      bit_offset: 29
+      bit_size: 1
+    - name: TIMEOUT
+      description: >
+        Bit [30]: The pattern timed out.
+      bit_offset: 30
+      bit_size: 1
+    - name: BUSY
+      description: >
+        Bit [31] (read-only): The pattern is running.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SLI_SRR_CTRL:
+  description: >
+    Round robin control.
+  fields:
+    - name: TYPE
+      description: >
+        Bits [2:0]: Type of shared or shaped round robin.
+      bit_offset: 0
+      bit_size: 3
+    - name: COUNTER_INIT
+      description: >
+        Bits [7:3] (read-only): Initial value of the round robin counter.
+      bit_offset: 3
+      bit_size: 5
+
+fieldset/SLI_SRR_WEIGHT:
+  description: >
+    Round robin weights.
+  fields:
+    - name: WEIGHT0
+      description: >
+        Bits [7:0]: Weight of request 0.
+      bit_offset: 0
+      bit_size: 8
+    - name: WEIGHT1
+      description: >
+        Bits [15:8]: Weight of request 1.
+      bit_offset: 8
+      bit_size: 8
+    - name: WEIGHT2
+      description: >
+        Bits [23:16]: Weight of request 2.
+      bit_offset: 16
+      bit_size: 8
+    - name: WEIGHT3
+      description: >
+        Bits [31:24]: Weight of request 3.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SLI_RD_SIZE:
+  description: >
+    Read data size for the incrementing bursts, per AHB master.
+  fields:
+    - name: MASTER0
+      description: >
+        Bits [1:0]: Read size of AHB master 0.
+      bit_offset: 0
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER1
+      description: >
+        Bits [3:2]: Read size of AHB master 1.
+      bit_offset: 2
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER2
+      description: >
+        Bits [5:4]: Read size of AHB master 2.
+      bit_offset: 4
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER3
+      description: >
+        Bits [7:6]: Read size of AHB master 3.
+      bit_offset: 6
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER4
+      description: >
+        Bits [9:8]: Read size of AHB master 4.
+      bit_offset: 8
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER5
+      description: >
+        Bits [11:10]: Read size of AHB master 5.
+      bit_offset: 10
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER6
+      description: >
+        Bits [13:12]: Read size of AHB master 6.
+      bit_offset: 12
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER7
+      description: >
+        Bits [15:14]: Read size of AHB master 7.
+      bit_offset: 14
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER8
+      description: >
+        Bits [17:16]: Read size of AHB master 8.
+      bit_offset: 16
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER9
+      description: >
+        Bits [19:18]: Read size of AHB master 9.
+      bit_offset: 18
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER10
+      description: >
+        Bits [21:20]: Read size of AHB master 10.
+      bit_offset: 20
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER11
+      description: >
+        Bits [23:22]: Read size of AHB master 11.
+      bit_offset: 22
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER12
+      description: >
+        Bits [25:24]: Read size of AHB master 12.
+      bit_offset: 24
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER13
+      description: >
+        Bits [27:26]: Read size of AHB master 13.
+      bit_offset: 26
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER14
+      description: >
+        Bits [29:28]: Read size of AHB master 14.
+      bit_offset: 28
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+    - name: MASTER15
+      description: >
+        Bits [31:30]: Read size of AHB master 15.
+      bit_offset: 30
+      bit_size: 2
+      enum: SLI_RD_SIZE_VALUE
+
+fieldset/SLI_HOST_CTRL:
+  description: >
+    Engine control.
+  fields:
+    - name: ENC_HDR_BASE_EN
+      description: >
+        Bit [0]: Use ENC_HDR_BASE as the encoder AHB short header base
+        address.
+      bit_offset: 0
+      bit_size: 1
+    - name: SRR_EN
+      description: >
+        Bit [1]: Enable shared or shaped round robin.
+      bit_offset: 1
+      bit_size: 1
+    - name: DIS_DBI
+      description: >
+        Bit [2]: Disable DBI.
+      bit_offset: 2
+      bit_size: 1
+    - name: ENC_ARB_FIXED
+      description: >
+        Bit [3]: Encoder arbitration: 0 = round robin, 1 = fixed priority.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/SLI_CLIENT_CTRL:
+  description: >
+    Engine control.
+  fields:
+    - name: MBUS_ARB_RR
+      description: >
+        Bit [4]: M-Bus encoder arbitration: 0 = fixed priority, 1 = round
+        robin.
+      bit_offset: 4
+      bit_size: 1
+    - name: MBUS_GRANT_LEN_EN
+      description: >
+        Bit [5]: Enable the M-Bus encoder grant length control, see GRANT_LEN.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/SLI_CLIENT_GRANT_LEN:
+  description: >
+    M-Bus encoder arbitration grant length per M-Bus read request source.
+  fields:
+    - name: MRRQ0
+      description: >
+        Bits [3:0]: M-Bus read request 0: grant of 4 x (value + 1) data, up to
+        64.
+      bit_offset: 0
+      bit_size: 4
+    - name: MRRQ1
+      description: >
+        Bits [7:4]: M-Bus read request 1: grant of 4 x (value + 1) data, up to
+        64.
+      bit_offset: 4
+      bit_size: 4
+    - name: MRRQ2
+      description: >
+        Bits [11:8]: M-Bus read request 2: grant of 4 x (value + 1) data, up
+        to 64.
+      bit_offset: 8
+      bit_size: 4
+    - name: MRRQ3
+      description: >
+        Bits [15:12]: M-Bus read request 3: grant of 4 x (value + 1) data, up
+        to 64.
+      bit_offset: 12
+      bit_size: 4
+    - name: MRRQ4
+      description: >
+        Bits [19:16]: M-Bus read request 4: grant of 4 x (value + 1) data, up
+        to 64.
+      bit_offset: 16
+      bit_size: 4
+    - name: MRRQ5
+      description: >
+        Bits [23:20]: M-Bus read request 5: grant of 4 x (value + 1) data, up
+        to 64.
+      bit_offset: 20
+      bit_size: 4
+
+enum/SLI_PATTERN_TYPE:
+  description: >
+    Training pattern.
+  bit_size: 2
+  variants:
+    - name: LINK_UP
+      description: >
+        Link-up pattern.
+      value: 0
+    - name: DELAY_STAGE
+      description: >
+        Delay stage pattern.
+      value: 1
+    - name: AUTO
+      description: >
+        Automatic pattern.
+      value: 2
+    - name: SINGLE
+      description: >
+        Single test pattern.
+      value: 3
+
+enum/SLI_RD_SIZE_VALUE:
+  description: >
+    Number of data per read burst.
+  bit_size: 2
+  variants:
+    - name: D1
+      description: >
+        1 data.
+      value: 0
+    - name: D4
+      description: >
+        4 data.
+      value: 1
+    - name: D8
+      description: >
+        8 data.
+      value: 2
+    - name: D16
+      description: >
+        16 data.
+      value: 3
