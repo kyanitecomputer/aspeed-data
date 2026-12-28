@@ -114,6 +114,10 @@ pub const ADC0: adc_ast2600_v1::ADC = unsafe {
 pub const ADC1: adc_ast2600_v1::ADC = unsafe {
     adc_ast2600_v1::ADC::from_ptr(0x1e6e_9100usize as _)
 };
+///DisplayPort transmitter
+pub const DPTX: dptx_ast2600_v1::DPTX = unsafe {
+    dptx_ast2600_v1::DPTX::from_ptr(0x1e6e_b000usize as _)
+};
 ///PCIe root complex or bridge
 pub const PCIEH0: pcieh_ast2600_v1::PCIEH = unsafe {
     pcieh_ast2600_v1::PCIEH::from_ptr(0x1e6e_d000usize as _)
@@ -6758,6 +6762,5855 @@ pub mod common {
             let mut val = self.read();
             f(&mut val);
             self.write_value(val);
+        }
+    }
+}
+pub mod dptx_ast2600_v1 {
+    ///DisplayPort transmitter: main link, AUX channel, hot plug detect, PHY control and interrupts to CPU, DPMCU and VGA.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for DPTX {}
+    unsafe impl Sync for DPTX {}
+    impl DPTX {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///AUX path and clock, and interrupts of the DP transmitter to the CPU. Reset 0x19000000.
+        #[inline(always)]
+        pub const fn INT_CPU_CFG(
+            self,
+        ) -> crate::common::Reg<INT_CPU_CFG_F, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Status of the interrupts to the CPU. Reset 0.
+        #[inline(always)]
+        pub const fn INT_CPU_STATUS(
+            self,
+        ) -> crate::common::Reg<INT_STATUS_F, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Enable, mask and clear of the eight software interrupts to the CPU. Software raises them through the register bank of the DPMCU. Reset 0x00FFFF00.
+        #[inline(always)]
+        pub const fn SWINT_CPU_CFG(
+            self,
+        ) -> crate::common::Reg<SWINT_CFG_F, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Status of the software interrupts to the CPU. Reset 0.
+        #[inline(always)]
+        pub const fn SWINT_CPU_STATUS(
+            self,
+        ) -> crate::common::Reg<SWINT_STATUS_F, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Down counter timer, control. Three timers, 0x10 apart. Raises its interrupt at the warning value and at zero. Reset 0.
+        #[inline(always)]
+        pub const fn CPU_TIMER_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TIMER_CTRL_F, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x10usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Timer start value and tick. Reset 0.
+        #[inline(always)]
+        pub const fn CPU_TIMER_INIT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TIMER_INIT_F, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x14usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Timer flags and current value. Reset 0.
+        #[inline(always)]
+        pub const fn CPU_TIMER_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TIMER_STATUS_F, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x18usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Version number of the DP transmitter. Reset 0x20190815.
+        #[inline(always)]
+        pub const fn VERSION(
+            self,
+        ) -> crate::common::Reg<DPTX_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Interrupts of the DP transmitter to the DPMCU. Reset 0x00C00000.
+        #[inline(always)]
+        pub const fn INT_MCU_CFG(
+            self,
+        ) -> crate::common::Reg<INT_CFG_F, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Status of the interrupts to the DPMCU. Reset 0.
+        #[inline(always)]
+        pub const fn INT_MCU_STATUS(
+            self,
+        ) -> crate::common::Reg<INT_STATUS_F, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Enable, mask and clear of the eight software interrupts to the DPMCU. Reset 0.
+        #[inline(always)]
+        pub const fn SWINT_MCU_CFG(
+            self,
+        ) -> crate::common::Reg<SWINT_CFG_F, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Status of the software interrupts to the DPMCU. Reset 0.
+        #[inline(always)]
+        pub const fn SWINT_MCU_STATUS(
+            self,
+        ) -> crate::common::Reg<SWINT_STATUS_F, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Down counter timer, control. Three timers, 0x10 apart. Raises its interrupt at the warning value and at zero. Reset 0.
+        #[inline(always)]
+        pub const fn MCU_TIMER_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TIMER_CTRL_F, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x50usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Timer start value and tick. Reset 0.
+        #[inline(always)]
+        pub const fn MCU_TIMER_INIT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TIMER_INIT_F, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x54usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Timer flags and current value. Reset 0.
+        #[inline(always)]
+        pub const fn MCU_TIMER_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TIMER_STATUS_F, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x58usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Hot plug detect state. Reset 0.
+        #[inline(always)]
+        pub const fn HPD_STATUS(
+            self,
+        ) -> crate::common::Reg<DPTX_HPD_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Low times of HPD that make an IRQ pulse. Reset 0.
+        #[inline(always)]
+        pub const fn HPD_IRQ_CFG(
+            self,
+        ) -> crate::common::Reg<DPTX_HPD_IRQ_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Low time of HPD that counts as an event. Reset 0.
+        #[inline(always)]
+        pub const fn HPD_EVENT_CFG(
+            self,
+        ) -> crate::common::Reg<DPTX_HPD_EVENT_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Control of AUX requests. Fill AUX_REQ_ADDR and AUX_REQ_DATA, then write TRIGGER. Reset 0.
+        #[inline(always)]
+        pub const fn AUX_REQ_CTRL(
+            self,
+        ) -> crate::common::Reg<DPTX_AUX_REQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Address and length of an AUX request. Reset 0.
+        #[inline(always)]
+        pub const fn AUX_REQ_ADDR(
+            self,
+        ) -> crate::common::Reg<DPTX_AUX_REQ_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Data bytes 0 to 15 of an AUX request, four per register, lowest byte first. Reset 0.
+        #[inline(always)]
+        pub const fn AUX_REQ_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<AUX_DATA_F, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x90usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Data bytes 0 to 15 of an AUX reply, four per register, lowest byte first. Reset 0.
+        #[inline(always)]
+        pub const fn AUX_REPLY_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<AUX_DATA_R_F, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xa0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Header and statistics of the last AUX reply. Reset 0.
+        #[inline(always)]
+        pub const fn AUX_REPLY_STATUS(
+            self,
+        ) -> crate::common::Reg<DPTX_AUX_REPLY_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///AUX reply handling. Reset 0.
+        #[inline(always)]
+        pub const fn AUX_REPLY_CFG(
+            self,
+        ) -> crate::common::Reg<DPTX_AUX_REPLY_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Automatic AUX transactions of the link firmware. Reset 0.
+        #[inline(always)]
+        pub const fn AUX_AUTO_CFG(
+            self,
+        ) -> crate::common::Reg<DPTX_AUX_AUTO_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb8usize) as _)
+            }
+        }
+        ///Main link settings by hardware state. Reset 0.
+        #[inline(always)]
+        pub const fn LINK_CFG(
+            self,
+        ) -> crate::common::Reg<DPTX_LINK_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Source of the MSA Mvid and VB-ID. Reset 0.
+        #[inline(always)]
+        pub const fn MVID_CFG(
+            self,
+        ) -> crate::common::Reg<DPTX_MVID_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///MSA Mvid set by software, from the pixel clock and the link rate. Reset 0x000028A9.
+        #[inline(always)]
+        pub const fn MSA_MVID(
+            self,
+        ) -> crate::common::Reg<MSA_VALUE24, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc8usize) as _)
+            }
+        }
+        ///MSA Nvid. Reset 0x00008000.
+        #[inline(always)]
+        pub const fn MSA_NVID(
+            self,
+        ) -> crate::common::Reg<MSA_VALUE24, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xccusize) as _)
+            }
+        }
+        ///Total sizes of the video frame in the MSA packet. Reset 0x031B0706.
+        #[inline(always)]
+        pub const fn MSA_TOTAL(
+            self,
+        ) -> crate::common::Reg<DPTX_MSA_TOTAL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Start of the active area in the MSA packet. Reset 0x00180170.
+        #[inline(always)]
+        pub const fn MSA_START(
+            self,
+        ) -> crate::common::Reg<DPTX_MSA_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Size of the active area in the MSA packet. Reset 0x03000556.
+        #[inline(always)]
+        pub const fn MSA_SIZE(
+            self,
+        ) -> crate::common::Reg<DPTX_MSA_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _)
+            }
+        }
+        ///Sync widths in the MSA packet. Reset 0x00700006.
+        #[inline(always)]
+        pub const fn MSA_SYNC(
+            self,
+        ) -> crate::common::Reg<DPTX_MSA_SYNC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xdcusize) as _)
+            }
+        }
+        ///Miscellaneous bytes of the MSA packet. Reset 0.
+        #[inline(always)]
+        pub const fn MSA_MISC(
+            self,
+        ) -> crate::common::Reg<DPTX_MSA_MISC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _)
+            }
+        }
+        ///Test patterns on the main link. Reset 0x10000100.
+        #[inline(always)]
+        pub const fn PATTERN_CFG(
+            self,
+        ) -> crate::common::Reg<DPTX_PATTERN_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe4usize) as _)
+            }
+        }
+        ///Digital PHY: encoder, scrambler and lane skew. Reset 0x00001642.
+        #[inline(always)]
+        pub const fn PHY_DIG_CFG(
+            self,
+        ) -> crate::common::Reg<DPTX_PHY_DIG_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe8usize) as _)
+            }
+        }
+        ///Custom test pattern, bits 31:0 of 80. Reset 0xAAAAAAAA.
+        #[inline(always)]
+        pub const fn ENC_CUSTOM_PAT0(
+            self,
+        ) -> crate::common::Reg<DPTX_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xecusize) as _)
+            }
+        }
+        ///Custom test pattern, bits 63:32 of 80. Reset 0xAAAAAAAA.
+        #[inline(always)]
+        pub const fn ENC_CUSTOM_PAT1(
+            self,
+        ) -> crate::common::Reg<DPTX_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+        ///Custom test pattern, bits 79:64 of 80, in bits 15:0. Reset 0x0000AAAA.
+        #[inline(always)]
+        pub const fn ENC_CUSTOM_PAT2(
+            self,
+        ) -> crate::common::Reg<DPTX_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf4usize) as _)
+            }
+        }
+        ///Transfer unit and link settings chosen by firmware. A transfer unit has 64 symbols. Reset 0x16371120.
+        #[inline(always)]
+        pub const fn TU_CFG(self) -> crate::common::Reg<DPTX_TU_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf8usize) as _)
+            }
+        }
+        ///Link training state and main link debug. Reset 0.
+        #[inline(always)]
+        pub const fn TRAIN_STATUS(
+            self,
+        ) -> crate::common::Reg<DPTX_TRAIN_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xfcusize) as _)
+            }
+        }
+        ///Resets and clock phase of the transmitter. Reset 0x11000000.
+        #[inline(always)]
+        pub const fn CFG(self) -> crate::common::Reg<DPTX_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _)
+            }
+        }
+        ///Analog PHY power and mode signals. Turn AUX_ON and MAIN_ON off only when the matching ready bit is 1. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_CFG(
+            self,
+        ) -> crate::common::Reg<DPTX_PHY_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///More PHY signals. Reset 0x22113121.
+        #[inline(always)]
+        pub const fn PHY_CFG2(
+            self,
+        ) -> crate::common::Reg<DPTX_PHY_CFG2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _)
+            }
+        }
+        ///PHY signals seen on the AUX channel. Reset 0x22001221.
+        #[inline(always)]
+        pub const fn PHY_STATUS(
+            self,
+        ) -> crate::common::Reg<DPTX_PHY_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x010cusize) as _)
+            }
+        }
+        ///Vendor control and debug of the PHY. Reset 0x00000C00.
+        #[inline(always)]
+        pub const fn PHY_VENDOR(
+            self,
+        ) -> crate::common::Reg<DPTX_PHY_VENDOR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0110usize) as _)
+            }
+        }
+        ///Vendor status output of the PHY. Reset 0x00002878.
+        #[inline(always)]
+        pub const fn PHY_XCFGO(
+            self,
+        ) -> crate::common::Reg<DPTX_PHY_XCFGO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0114usize) as _)
+            }
+        }
+        ///Vendor configuration input of the PHY, 160 bits, lowest word first. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_XCFGI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<DPTX_VALUE32, crate::common::RW> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0118usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Reference clock of the PHY. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_CLK_SEL(
+            self,
+        ) -> crate::common::Reg<DPTX_PHY_CLK_SEL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x012cusize) as _)
+            }
+        }
+        ///Capture of the symbols that the transmitter gets back, for debugging. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_RXDATA_CTRL(
+            self,
+        ) -> crate::common::Reg<DPTX_PHY_RXDATA_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0138usize) as _)
+            }
+        }
+        ///Automatic shift for the captured symbols. Reset 0x80800000.
+        #[inline(always)]
+        pub const fn PHY_RXDATA_AUTO(
+            self,
+        ) -> crate::common::Reg<DPTX_PHY_RXDATA_AUTO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x013cusize) as _)
+            }
+        }
+        ///Captured symbols of lane 0, 127 bits, lowest word first. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_RXDATA_L0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<DPTX_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0140usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Captured symbols of lane 1, 127 bits, lowest word first. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_RXDATA_L1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<DPTX_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0150usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Interrupts of the DP transmitter to the VGA. Only the AUX and hot plug sources exist. Reset 0x00FFFF00.
+        #[inline(always)]
+        pub const fn INT_VGA_CFG(
+            self,
+        ) -> crate::common::Reg<INT_VGA_CFG_F, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0160usize) as _)
+            }
+        }
+        ///Status of the interrupts to the VGA. Reset 0.
+        #[inline(always)]
+        pub const fn INT_VGA_STATUS(
+            self,
+        ) -> crate::common::Reg<INT_VGA_STATUS_F, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0164usize) as _)
+            }
+        }
+        ///Enable, mask and clear of the eight software interrupts to the VGA. Reset 0x00FFFF00.
+        #[inline(always)]
+        pub const fn SWINT_VGA_CFG(
+            self,
+        ) -> crate::common::Reg<SWINT_CFG_F, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0168usize) as _)
+            }
+        }
+        ///Status of the software interrupts to the VGA. Reset 0.
+        #[inline(always)]
+        pub const fn SWINT_VGA_STATUS(
+            self,
+        ) -> crate::common::Reg<SWINT_STATUS_F, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x016cusize) as _)
+            }
+        }
+        ///Video line buffer between the VGA and the transmitter. Reset 0x00003F3F.
+        #[inline(always)]
+        pub const fn LINE_BUF_CFG(
+            self,
+        ) -> crate::common::Reg<DPTX_LINE_BUF_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0180usize) as _)
+            }
+        }
+    }
+    ///Four bytes of an AUX request.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AUX_DATA_F(pub u32);
+    impl AUX_DATA_F {
+        ///Bits \[7:0\]: Byte 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Byte 0.
+        #[inline(always)]
+        pub const fn set_BYTE0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Byte 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Byte 1.
+        #[inline(always)]
+        pub const fn set_BYTE1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Byte 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Byte 2.
+        #[inline(always)]
+        pub const fn set_BYTE2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Byte 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Byte 3.
+        #[inline(always)]
+        pub const fn set_BYTE3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for AUX_DATA_F {
+        #[inline(always)]
+        fn default() -> AUX_DATA_F {
+            AUX_DATA_F(0)
+        }
+    }
+    impl core::fmt::Debug for AUX_DATA_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AUX_DATA_F")
+                .field("BYTE0", &self.BYTE0())
+                .field("BYTE1", &self.BYTE1())
+                .field("BYTE2", &self.BYTE2())
+                .field("BYTE3", &self.BYTE3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AUX_DATA_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AUX_DATA_F {{ BYTE0: {=u8:?}, BYTE1: {=u8:?}, BYTE2: {=u8:?}, BYTE3: {=u8:?} }}",
+                self.BYTE0(), self.BYTE1(), self.BYTE2(), self.BYTE3()
+            )
+        }
+    }
+    ///Four bytes of an AUX reply.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AUX_DATA_R_F(pub u32);
+    impl AUX_DATA_R_F {
+        ///Bits \[7:0\] (read-only): Byte 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Byte 0.
+        #[inline(always)]
+        pub const fn set_BYTE0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Byte 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Byte 1.
+        #[inline(always)]
+        pub const fn set_BYTE1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Byte 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Byte 2.
+        #[inline(always)]
+        pub const fn set_BYTE2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Byte 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Byte 3.
+        #[inline(always)]
+        pub const fn set_BYTE3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for AUX_DATA_R_F {
+        #[inline(always)]
+        fn default() -> AUX_DATA_R_F {
+            AUX_DATA_R_F(0)
+        }
+    }
+    impl core::fmt::Debug for AUX_DATA_R_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AUX_DATA_R_F")
+                .field("BYTE0", &self.BYTE0())
+                .field("BYTE1", &self.BYTE1())
+                .field("BYTE2", &self.BYTE2())
+                .field("BYTE3", &self.BYTE3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AUX_DATA_R_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AUX_DATA_R_F {{ BYTE0: {=u8:?}, BYTE1: {=u8:?}, BYTE2: {=u8:?}, BYTE3: {=u8:?} }}",
+                self.BYTE0(), self.BYTE1(), self.BYTE2(), self.BYTE3()
+            )
+        }
+    }
+    ///Automatic AUX transactions of the link firmware.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_AUX_AUTO_CFG(pub u32);
+    impl DPTX_AUX_AUTO_CFG {
+        ///Bit \[0\]: Read DPCD 0x00000 to 0x000FF before the link training starts.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_00000_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Read DPCD 0x00000 to 0x000FF before the link training starts.
+        #[inline(always)]
+        pub const fn set_RD_00000_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: Read DPCD 0x00203 when checking the link status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_00203_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Read DPCD 0x00203 when checking the link status.
+        #[inline(always)]
+        pub const fn set_RD_00203_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: Write I2C address 0x30 over AUX while reading the EDID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EDID_WR_30_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write I2C address 0x30 over AUX while reading the EDID.
+        #[inline(always)]
+        pub const fn set_EDID_WR_30_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[15:12\]: How many times the same DPCD write is repeated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_REPEAT_NUM(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: How many times the same DPCD write is repeated.
+        #[inline(always)]
+        pub const fn set_WR_REPEAT_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bit \[16\]: Allow the lowest link rate, 1.62 Gbps.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RBR_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Allow the lowest link rate, 1.62 Gbps.
+        #[inline(always)]
+        pub const fn set_RBR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[20\]: Read DPCD 0x00205 every 5 ms.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_00205_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Read DPCD 0x00205 every 5 ms.
+        #[inline(always)]
+        pub const fn set_RD_00205_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[24\]: Source of the video format: 0 = the host, through PCIe scratch registers 0xE0, 0xE1 and 0xE4, 1 = the BMC, at addresses 0x18000DE0 and 0x18000DE4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIDEO_FMT_BMC(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Source of the video format: 0 = the host, through PCIe scratch registers 0xE0, 0xE1 and 0xE4, 1 = the BMC, at addresses 0x18000DE0 and 0x18000DE4.
+        #[inline(always)]
+        pub const fn set_VIDEO_FMT_BMC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[28\]: 0 = the host reads the EDID through the PCIe scratch registers, 1 = not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_EDID_OFF(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 0 = the host reads the EDID through the PCIe scratch registers, 1 = not.
+        #[inline(always)]
+        pub const fn set_HOST_EDID_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for DPTX_AUX_AUTO_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_AUX_AUTO_CFG {
+            DPTX_AUX_AUTO_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_AUX_AUTO_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_AUX_AUTO_CFG")
+                .field("RD_00000_EN", &self.RD_00000_EN())
+                .field("RD_00203_EN", &self.RD_00203_EN())
+                .field("EDID_WR_30_EN", &self.EDID_WR_30_EN())
+                .field("WR_REPEAT_NUM", &self.WR_REPEAT_NUM())
+                .field("RBR_EN", &self.RBR_EN())
+                .field("RD_00205_EN", &self.RD_00205_EN())
+                .field("VIDEO_FMT_BMC", &self.VIDEO_FMT_BMC())
+                .field("HOST_EDID_OFF", &self.HOST_EDID_OFF())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_AUX_AUTO_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_AUX_AUTO_CFG {{ RD_00000_EN: {=bool:?}, RD_00203_EN: {=bool:?}, EDID_WR_30_EN: {=bool:?}, WR_REPEAT_NUM: {=u8:?}, RBR_EN: {=bool:?}, RD_00205_EN: {=bool:?}, VIDEO_FMT_BMC: {=bool:?}, HOST_EDID_OFF: {=bool:?} }}",
+                self.RD_00000_EN(), self.RD_00203_EN(), self.EDID_WR_30_EN(), self
+                .WR_REPEAT_NUM(), self.RBR_EN(), self.RD_00205_EN(), self
+                .VIDEO_FMT_BMC(), self.HOST_EDID_OFF()
+            )
+        }
+    }
+    ///AUX reply handling.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_AUX_REPLY_CFG(pub u32);
+    impl DPTX_AUX_REPLY_CFG {
+        ///Bits \[8:0\] (read-only): Reply timeout in microseconds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_US(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[8:0\] (read-only): Reply timeout in microseconds.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_US(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 0usize))
+                | (((val as u32) & 0x01ff) << 0usize);
+        }
+        ///Bit \[12\]: 1 = send the request again after a reply timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_RETRY_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = send the request again after a reply timeout.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_RETRY_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: 0 = normal operation, 1 = loopback test mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOOPBACK(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 0 = normal operation, 1 = loopback test mode.
+        #[inline(always)]
+        pub const fn set_LOOPBACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for DPTX_AUX_REPLY_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_AUX_REPLY_CFG {
+            DPTX_AUX_REPLY_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_AUX_REPLY_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_AUX_REPLY_CFG")
+                .field("TIMEOUT_US", &self.TIMEOUT_US())
+                .field("TIMEOUT_RETRY_EN", &self.TIMEOUT_RETRY_EN())
+                .field("LOOPBACK", &self.LOOPBACK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_AUX_REPLY_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_AUX_REPLY_CFG {{ TIMEOUT_US: {=u16:?}, TIMEOUT_RETRY_EN: {=bool:?}, LOOPBACK: {=bool:?} }}",
+                self.TIMEOUT_US(), self.TIMEOUT_RETRY_EN(), self.LOOPBACK()
+            )
+        }
+    }
+    ///Header and statistics of the last AUX reply.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_AUX_REPLY_STATUS(pub u32);
+    impl DPTX_AUX_REPLY_STATUS {
+        ///Bits \[7:4\] (read-only): Reply command received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): Reply command received.
+        #[inline(always)]
+        pub const fn set_CMD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[12:8\] (read-only): Number of data bytes received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_NUM(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[12:8\] (read-only): Number of data bytes received.
+        #[inline(always)]
+        pub const fn set_DATA_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 8usize)) | (((val as u32) & 0x1f) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Number of falling edges seen on the reply.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FALL_NUM(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Number of falling edges seen on the reply.
+        #[inline(always)]
+        pub const fn set_FALL_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Number of rising edges seen on the reply.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RISE_NUM(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Number of rising edges seen on the reply.
+        #[inline(always)]
+        pub const fn set_RISE_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for DPTX_AUX_REPLY_STATUS {
+        #[inline(always)]
+        fn default() -> DPTX_AUX_REPLY_STATUS {
+            DPTX_AUX_REPLY_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_AUX_REPLY_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_AUX_REPLY_STATUS")
+                .field("CMD", &self.CMD())
+                .field("DATA_NUM", &self.DATA_NUM())
+                .field("FALL_NUM", &self.FALL_NUM())
+                .field("RISE_NUM", &self.RISE_NUM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_AUX_REPLY_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_AUX_REPLY_STATUS {{ CMD: {=u8:?}, DATA_NUM: {=u8:?}, FALL_NUM: {=u8:?}, RISE_NUM: {=u8:?} }}",
+                self.CMD(), self.DATA_NUM(), self.FALL_NUM(), self.RISE_NUM()
+            )
+        }
+    }
+    ///Address and length of an AUX request.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_AUX_REQ_ADDR(pub u32);
+    impl DPTX_AUX_REQ_ADDR {
+        ///Bits \[19:0\] (write-only): AUX address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\] (write-only): AUX address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+        ///Bits \[27:24\]: Number of data bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LENGTH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Number of data bytes.
+        #[inline(always)]
+        pub const fn set_LENGTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+    }
+    impl Default for DPTX_AUX_REQ_ADDR {
+        #[inline(always)]
+        fn default() -> DPTX_AUX_REQ_ADDR {
+            DPTX_AUX_REQ_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_AUX_REQ_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_AUX_REQ_ADDR")
+                .field("ADDR", &self.ADDR())
+                .field("LENGTH", &self.LENGTH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_AUX_REQ_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPTX_AUX_REQ_ADDR {{ ADDR: {=u32:?}, LENGTH: {=u8:?} }}", self
+                .ADDR(), self.LENGTH()
+            )
+        }
+    }
+    ///Control of AUX requests. Fill AUX_REQ_ADDR and AUX_REQ_DATA, then write TRIGGER.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_AUX_REQ_CTRL(pub u32);
+    impl DPTX_AUX_REQ_CTRL {
+        ///Bit \[0\] (write-only): Write 1 to reset the AUX channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to reset the AUX channel.
+        #[inline(always)]
+        pub const fn set_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (write-only): Write 1 to send the request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Write 1 to send the request.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\] (read-only): 1 = the reply has been received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): 1 = the reply has been received.
+        #[inline(always)]
+        pub const fn set_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\] (read-only): 1 = waiting for the reply.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AWAITING_REPLY(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): 1 = waiting for the reply.
+        #[inline(always)]
+        pub const fn set_AWAITING_REPLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: End the request packet after the address field.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_END_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: End the request packet after the address field.
+        #[inline(always)]
+        pub const fn set_ADDR_END_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[20\]: End the request packet after the length field.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN_END_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: End the request packet after the length field.
+        #[inline(always)]
+        pub const fn set_LEN_END_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bits \[31:28\] (read-only): AUX command of the request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\] (read-only): AUX command of the request.
+        #[inline(always)]
+        pub const fn set_CMD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for DPTX_AUX_REQ_CTRL {
+        #[inline(always)]
+        fn default() -> DPTX_AUX_REQ_CTRL {
+            DPTX_AUX_REQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_AUX_REQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_AUX_REQ_CTRL")
+                .field("RESET", &self.RESET())
+                .field("TRIGGER", &self.TRIGGER())
+                .field("DONE", &self.DONE())
+                .field("AWAITING_REPLY", &self.AWAITING_REPLY())
+                .field("ADDR_END_EN", &self.ADDR_END_EN())
+                .field("LEN_END_EN", &self.LEN_END_EN())
+                .field("CMD", &self.CMD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_AUX_REQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_AUX_REQ_CTRL {{ RESET: {=bool:?}, TRIGGER: {=bool:?}, DONE: {=bool:?}, AWAITING_REPLY: {=bool:?}, ADDR_END_EN: {=bool:?}, LEN_END_EN: {=bool:?}, CMD: {=u8:?} }}",
+                self.RESET(), self.TRIGGER(), self.DONE(), self.AWAITING_REPLY(), self
+                .ADDR_END_EN(), self.LEN_END_EN(), self.CMD()
+            )
+        }
+    }
+    ///Resets and clock phase of the transmitter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_CFG(pub u32);
+    impl DPTX_CFG {
+        ///Bit \[0\]: Clock phase of the lane 0 serialiser interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L0_CLK_INV(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Clock phase of the lane 0 serialiser interface.
+        #[inline(always)]
+        pub const fn set_L0_CLK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Clock phase of the lane 1 serialiser interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L1_CLK_INV(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Clock phase of the lane 1 serialiser interface.
+        #[inline(always)]
+        pub const fn set_L1_CLK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[8\]: Clock phase of the lane 0 debug receive interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L0_RX_CLK_INV(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Clock phase of the lane 0 debug receive interface.
+        #[inline(always)]
+        pub const fn set_L0_RX_CLK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Clock phase of the lane 1 debug receive interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L1_RX_CLK_INV(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Clock phase of the lane 1 debug receive interface.
+        #[inline(always)]
+        pub const fn set_L1_RX_CLK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[16\]: Clock phase of the PHY at one tenth of the link rate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CLK_INV(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Clock phase of the PHY at one tenth of the link rate.
+        #[inline(always)]
+        pub const fn set_TX_CLK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[20\]: 0 = normal SoC operation, 1 = work as the test chip of a single lane PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_TEST_MODE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 0 = normal SoC operation, 1 = work as the test chip of a single lane PHY.
+        #[inline(always)]
+        pub const fn set_PHY_TEST_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Bit order of the 20-bit symbol to the analog PHY: 0 = normal, 1 = reversed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYMBOL_ORDER_REV(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Bit order of the 20-bit symbol to the analog PHY: 0 = normal, 1 = reversed.
+        #[inline(always)]
+        pub const fn set_SYMBOL_ORDER_REV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Serialiser order: 0 = LSB first, 1 = MSB first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYMBOL_MSB_FIRST(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Serialiser order: 0 = LSB first, 1 = MSB first.
+        #[inline(always)]
+        pub const fn set_SYMBOL_MSB_FIRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[24\]: 0 = reset the AUX channel, 1 = run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_RESETN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 0 = reset the AUX channel, 1 = run.
+        #[inline(always)]
+        pub const fn set_AUX_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[28\]: 0 = reset the transmitter, 1 = run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_RESETN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 0 = reset the transmitter, 1 = run.
+        #[inline(always)]
+        pub const fn set_TX_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for DPTX_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_CFG {
+            DPTX_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_CFG")
+                .field("L0_CLK_INV", &self.L0_CLK_INV())
+                .field("L1_CLK_INV", &self.L1_CLK_INV())
+                .field("L0_RX_CLK_INV", &self.L0_RX_CLK_INV())
+                .field("L1_RX_CLK_INV", &self.L1_RX_CLK_INV())
+                .field("TX_CLK_INV", &self.TX_CLK_INV())
+                .field("PHY_TEST_MODE", &self.PHY_TEST_MODE())
+                .field("SYMBOL_ORDER_REV", &self.SYMBOL_ORDER_REV())
+                .field("SYMBOL_MSB_FIRST", &self.SYMBOL_MSB_FIRST())
+                .field("AUX_RESETN", &self.AUX_RESETN())
+                .field("TX_RESETN", &self.TX_RESETN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_CFG {{ L0_CLK_INV: {=bool:?}, L1_CLK_INV: {=bool:?}, L0_RX_CLK_INV: {=bool:?}, L1_RX_CLK_INV: {=bool:?}, TX_CLK_INV: {=bool:?}, PHY_TEST_MODE: {=bool:?}, SYMBOL_ORDER_REV: {=bool:?}, SYMBOL_MSB_FIRST: {=bool:?}, AUX_RESETN: {=bool:?}, TX_RESETN: {=bool:?} }}",
+                self.L0_CLK_INV(), self.L1_CLK_INV(), self.L0_RX_CLK_INV(), self
+                .L1_RX_CLK_INV(), self.TX_CLK_INV(), self.PHY_TEST_MODE(), self
+                .SYMBOL_ORDER_REV(), self.SYMBOL_MSB_FIRST(), self.AUX_RESETN(), self
+                .TX_RESETN()
+            )
+        }
+    }
+    ///Low time of HPD that counts as an event.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_HPD_EVENT_CFG(pub u32);
+    impl DPTX_HPD_EVENT_CFG {
+        ///Bits \[11:0\]: Minimum low time in microseconds; a longer low period raises the HPD event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVENT_MIN_US(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Minimum low time in microseconds; a longer low period raises the HPD event.
+        #[inline(always)]
+        pub const fn set_EVENT_MIN_US(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for DPTX_HPD_EVENT_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_HPD_EVENT_CFG {
+            DPTX_HPD_EVENT_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_HPD_EVENT_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_HPD_EVENT_CFG")
+                .field("EVENT_MIN_US", &self.EVENT_MIN_US())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_HPD_EVENT_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPTX_HPD_EVENT_CFG {{ EVENT_MIN_US: {=u16:?} }}", self.EVENT_MIN_US()
+            )
+        }
+    }
+    ///Low times of HPD that make an IRQ pulse.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_HPD_IRQ_CFG(pub u32);
+    impl DPTX_HPD_IRQ_CFG {
+        ///Bits \[9:0\]: Minimum low time in microseconds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_MIN_US(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Minimum low time in microseconds.
+        #[inline(always)]
+        pub const fn set_IRQ_MIN_US(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[27:16\]: The pulse counts as an IRQ when LOW_CNT is between the minimum and this maximum, in microseconds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_MAX_US(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: The pulse counts as an IRQ when LOW_CNT is between the minimum and this maximum, in microseconds.
+        #[inline(always)]
+        pub const fn set_IRQ_MAX_US(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for DPTX_HPD_IRQ_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_HPD_IRQ_CFG {
+            DPTX_HPD_IRQ_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_HPD_IRQ_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_HPD_IRQ_CFG")
+                .field("IRQ_MIN_US", &self.IRQ_MIN_US())
+                .field("IRQ_MAX_US", &self.IRQ_MAX_US())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_HPD_IRQ_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPTX_HPD_IRQ_CFG {{ IRQ_MIN_US: {=u16:?}, IRQ_MAX_US: {=u16:?} }}",
+                self.IRQ_MIN_US(), self.IRQ_MAX_US()
+            )
+        }
+    }
+    ///Hot plug detect state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_HPD_STATUS(pub u32);
+    impl DPTX_HPD_STATUS {
+        ///Bits \[11:0\] (read-only): Length of the last low period of HPD, in microseconds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOW_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Length of the last low period of HPD, in microseconds.
+        #[inline(always)]
+        pub const fn set_LOW_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[24\]: Count how long HPD is low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOW_CNT_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Count how long HPD is low.
+        #[inline(always)]
+        pub const fn set_LOW_CNT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[28\] (read-only): Level of the hot plug detect input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Level of the hot plug detect input.
+        #[inline(always)]
+        pub const fn set_HPD_IN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for DPTX_HPD_STATUS {
+        #[inline(always)]
+        fn default() -> DPTX_HPD_STATUS {
+            DPTX_HPD_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_HPD_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_HPD_STATUS")
+                .field("LOW_CNT", &self.LOW_CNT())
+                .field("LOW_CNT_EN", &self.LOW_CNT_EN())
+                .field("HPD_IN", &self.HPD_IN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_HPD_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_HPD_STATUS {{ LOW_CNT: {=u16:?}, LOW_CNT_EN: {=bool:?}, HPD_IN: {=bool:?} }}",
+                self.LOW_CNT(), self.LOW_CNT_EN(), self.HPD_IN()
+            )
+        }
+    }
+    ///Video line buffer between the VGA and the transmitter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_LINE_BUF_CFG(pub u32);
+    impl DPTX_LINE_BUF_CFG {
+        ///Bits \[6:0\]: Pixel clocks from the first active pixel to the blanking end symbol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READY_LATENCY(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Pixel clocks from the first active pixel to the blanking end symbol.
+        #[inline(always)]
+        pub const fn set_READY_LATENCY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bits \[14:8\]: Pixel clocks from the last active pixel to the blanking start symbol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EMPTY_LATENCY(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Pixel clocks from the last active pixel to the blanking start symbol.
+        #[inline(always)]
+        pub const fn set_EMPTY_LATENCY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bit \[16\]: 0 = timing as the video input, with front and back porch. 1 = retimed, no front porch, sync at the start of blanking.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMING_SEL(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 0 = timing as the video input, with front and back porch. 1 = retimed, no front porch, sync at the start of blanking.
+        #[inline(always)]
+        pub const fn set_TIMING_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Invert the VSYNC polarity of the VGA output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_INVERT(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Invert the VSYNC polarity of the VGA output.
+        #[inline(always)]
+        pub const fn set_VSYNC_INVERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Invert the HSYNC polarity of the VGA output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_INVERT(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Invert the HSYNC polarity of the VGA output.
+        #[inline(always)]
+        pub const fn set_HSYNC_INVERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[20\]: Enable the line buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Enable the line buffer.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bits \[27:24\]: Pattern. Bits 1:0: colour (0 = red, 1 = green, 2 = blue, 3 = all). Bits 3:2: value (0 = fixed 127, 1 = rises per pixel, 2 = rises per line, 3 = rises per frame).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAT_SEL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Pattern. Bits 1:0: colour (0 = red, 1 = green, 2 = blue, 3 = all). Bits 3:2: value (0 = fixed 127, 1 = rises per pixel, 2 = rises per line, 3 = rises per frame).
+        #[inline(always)]
+        pub const fn set_PAT_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bit \[28\]: Generate a test pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAT_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Generate a test pattern.
+        #[inline(always)]
+        pub const fn set_PAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for DPTX_LINE_BUF_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_LINE_BUF_CFG {
+            DPTX_LINE_BUF_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_LINE_BUF_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_LINE_BUF_CFG")
+                .field("READY_LATENCY", &self.READY_LATENCY())
+                .field("EMPTY_LATENCY", &self.EMPTY_LATENCY())
+                .field("TIMING_SEL", &self.TIMING_SEL())
+                .field("VSYNC_INVERT", &self.VSYNC_INVERT())
+                .field("HSYNC_INVERT", &self.HSYNC_INVERT())
+                .field("EN", &self.EN())
+                .field("PAT_SEL", &self.PAT_SEL())
+                .field("PAT_EN", &self.PAT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_LINE_BUF_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_LINE_BUF_CFG {{ READY_LATENCY: {=u8:?}, EMPTY_LATENCY: {=u8:?}, TIMING_SEL: {=bool:?}, VSYNC_INVERT: {=bool:?}, HSYNC_INVERT: {=bool:?}, EN: {=bool:?}, PAT_SEL: {=u8:?}, PAT_EN: {=bool:?} }}",
+                self.READY_LATENCY(), self.EMPTY_LATENCY(), self.TIMING_SEL(), self
+                .VSYNC_INVERT(), self.HSYNC_INVERT(), self.EN(), self.PAT_SEL(), self
+                .PAT_EN()
+            )
+        }
+    }
+    ///Main link settings by hardware state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_LINK_CFG(pub u32);
+    impl DPTX_LINK_CFG {
+        ///Bit \[0\]: Write 1 to reset the main link layer and the digital PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKT_RESET(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to reset the main link layer and the digital PHY.
+        #[inline(always)]
+        pub const fn set_PKT_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[6:4\]: Number of active lanes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LANE_NUM(&self) -> LANE_NUM {
+            let val = (self.0 >> 4usize) & 0x07;
+            LANE_NUM::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Number of active lanes.
+        #[inline(always)]
+        pub const fn set_LANE_NUM(&mut self, val: LANE_NUM) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[9:8\]: Link rate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_RATE(&self) -> LINK_RATE {
+            let val = (self.0 >> 8usize) & 0x03;
+            LINK_RATE::from_bits(val as u8)
+        }
+        ///Bits \[9:8\]: Link rate.
+        #[inline(always)]
+        pub const fn set_LINK_RATE(&mut self, val: LINK_RATE) {
+            self.0 = (self.0 & !(0x03 << 8usize))
+                | (((val.to_bits() as u32) & 0x03) << 8usize);
+        }
+        ///Bit \[12\]: 0 = default framing, 1 = enhanced framing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENHANCED_FRAMING(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 0 = default framing, 1 = enhanced framing.
+        #[inline(always)]
+        pub const fn set_ENHANCED_FRAMING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for DPTX_LINK_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_LINK_CFG {
+            DPTX_LINK_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_LINK_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_LINK_CFG")
+                .field("PKT_RESET", &self.PKT_RESET())
+                .field("LANE_NUM", &self.LANE_NUM())
+                .field("LINK_RATE", &self.LINK_RATE())
+                .field("ENHANCED_FRAMING", &self.ENHANCED_FRAMING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_LINK_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_LINK_CFG {{ PKT_RESET: {=bool:?}, LANE_NUM: {:?}, LINK_RATE: {:?}, ENHANCED_FRAMING: {=bool:?} }}",
+                self.PKT_RESET(), self.LANE_NUM(), self.LINK_RATE(), self
+                .ENHANCED_FRAMING()
+            )
+        }
+    }
+    ///Miscellaneous bytes of the MSA packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_MSA_MISC(pub u32);
+    impl DPTX_MSA_MISC {
+        ///Bits \[7:0\]: MISC0 byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MISC0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: MISC0 byte.
+        #[inline(always)]
+        pub const fn set_MISC0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: MISC1 byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MISC1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: MISC1 byte.
+        #[inline(always)]
+        pub const fn set_MISC1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for DPTX_MSA_MISC {
+        #[inline(always)]
+        fn default() -> DPTX_MSA_MISC {
+            DPTX_MSA_MISC(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_MSA_MISC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_MSA_MISC")
+                .field("MISC0", &self.MISC0())
+                .field("MISC1", &self.MISC1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_MSA_MISC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPTX_MSA_MISC {{ MISC0: {=u8:?}, MISC1: {=u8:?} }}", self.MISC0(),
+                self.MISC1()
+            )
+        }
+    }
+    ///Size of the active area in the MSA packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_MSA_SIZE(pub u32);
+    impl DPTX_MSA_SIZE {
+        ///Bits \[15:0\]: Active pixels per line.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HWIDTH(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Active pixels per line.
+        #[inline(always)]
+        pub const fn set_HWIDTH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Active lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VHEIGHT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Active lines.
+        #[inline(always)]
+        pub const fn set_VHEIGHT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for DPTX_MSA_SIZE {
+        #[inline(always)]
+        fn default() -> DPTX_MSA_SIZE {
+            DPTX_MSA_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_MSA_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_MSA_SIZE")
+                .field("HWIDTH", &self.HWIDTH())
+                .field("VHEIGHT", &self.VHEIGHT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_MSA_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPTX_MSA_SIZE {{ HWIDTH: {=u16:?}, VHEIGHT: {=u16:?} }}", self
+                .HWIDTH(), self.VHEIGHT()
+            )
+        }
+    }
+    ///Start of the active area in the MSA packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_MSA_START(pub u32);
+    impl DPTX_MSA_START {
+        ///Bits \[15:0\]: Horizontal: sync + back porch, plus the front porch if LINE_BUF_CFG.TIMING_SEL is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSTART(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Horizontal: sync + back porch, plus the front porch if LINE_BUF_CFG.TIMING_SEL is 1.
+        #[inline(always)]
+        pub const fn set_HSTART(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Vertical: sync + back porch, plus the front porch if LINE_BUF_CFG.TIMING_SEL is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSTART(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Vertical: sync + back porch, plus the front porch if LINE_BUF_CFG.TIMING_SEL is 1.
+        #[inline(always)]
+        pub const fn set_VSTART(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for DPTX_MSA_START {
+        #[inline(always)]
+        fn default() -> DPTX_MSA_START {
+            DPTX_MSA_START(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_MSA_START {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_MSA_START")
+                .field("HSTART", &self.HSTART())
+                .field("VSTART", &self.VSTART())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_MSA_START {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPTX_MSA_START {{ HSTART: {=u16:?}, VSTART: {=u16:?} }}", self
+                .HSTART(), self.VSTART()
+            )
+        }
+    }
+    ///Sync widths in the MSA packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_MSA_SYNC(pub u32);
+    impl DPTX_MSA_SYNC {
+        ///Bits \[15:0\]: Horizontal sync width.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSPHSW(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Horizontal sync width.
+        #[inline(always)]
+        pub const fn set_HSPHSW(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Vertical sync width.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSPVSW(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Vertical sync width.
+        #[inline(always)]
+        pub const fn set_VSPVSW(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for DPTX_MSA_SYNC {
+        #[inline(always)]
+        fn default() -> DPTX_MSA_SYNC {
+            DPTX_MSA_SYNC(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_MSA_SYNC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_MSA_SYNC")
+                .field("HSPHSW", &self.HSPHSW())
+                .field("VSPVSW", &self.VSPVSW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_MSA_SYNC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPTX_MSA_SYNC {{ HSPHSW: {=u16:?}, VSPVSW: {=u16:?} }}", self
+                .HSPHSW(), self.VSPVSW()
+            )
+        }
+    }
+    ///Total sizes of the video frame in the MSA packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_MSA_TOTAL(pub u32);
+    impl DPTX_MSA_TOTAL {
+        ///Bits \[15:0\]: Pixels per line: horizontal sync + back porch + active + front porch.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HTOTAL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Pixels per line: horizontal sync + back porch + active + front porch.
+        #[inline(always)]
+        pub const fn set_HTOTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Lines per frame: vertical sync + back porch + active + front porch.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VTOTAL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Lines per frame: vertical sync + back porch + active + front porch.
+        #[inline(always)]
+        pub const fn set_VTOTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for DPTX_MSA_TOTAL {
+        #[inline(always)]
+        fn default() -> DPTX_MSA_TOTAL {
+            DPTX_MSA_TOTAL(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_MSA_TOTAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_MSA_TOTAL")
+                .field("HTOTAL", &self.HTOTAL())
+                .field("VTOTAL", &self.VTOTAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_MSA_TOTAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPTX_MSA_TOTAL {{ HTOTAL: {=u16:?}, VTOTAL: {=u16:?} }}", self
+                .HTOTAL(), self.VTOTAL()
+            )
+        }
+    }
+    ///Source of the MSA Mvid and VB-ID.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_MVID_CFG(pub u32);
+    impl DPTX_MVID_CFG {
+        ///Bits \[23:0\]: Mvid calculated by hardware, so that video clock period times Mvid equals symbol clock period times Nvid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MVID_HW(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\]: Mvid calculated by hardware, so that video clock period times Mvid equals symbol clock period times Nvid.
+        #[inline(always)]
+        pub const fn set_MVID_HW(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+        ///Bit \[24\]: MSA Mvid comes from: 0 = MSA_MVID, 1 = the hardware value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MVID_HW_SEL(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: MSA Mvid comes from: 0 = MSA_MVID, 1 = the hardware value.
+        #[inline(always)]
+        pub const fn set_MVID_HW_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[29\]: Bit 5 of VB-ID (HDCP sync detect).
+        #[must_use]
+        #[inline(always)]
+        pub const fn VBID5(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Bit 5 of VB-ID (HDCP sync detect).
+        #[inline(always)]
+        pub const fn set_VBID5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for DPTX_MVID_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_MVID_CFG {
+            DPTX_MVID_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_MVID_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_MVID_CFG")
+                .field("MVID_HW", &self.MVID_HW())
+                .field("MVID_HW_SEL", &self.MVID_HW_SEL())
+                .field("VBID5", &self.VBID5())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_MVID_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_MVID_CFG {{ MVID_HW: {=u32:?}, MVID_HW_SEL: {=bool:?}, VBID5: {=bool:?} }}",
+                self.MVID_HW(), self.MVID_HW_SEL(), self.VBID5()
+            )
+        }
+    }
+    ///Test patterns on the main link.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_PATTERN_CFG(pub u32);
+    impl DPTX_PATTERN_CFG {
+        ///Bits \[15:0\]: Symbol count of the HBR2 compliance pattern, after which the scrambler is reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn QUAL_PAT5_SYMBOLS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Symbol count of the HBR2 compliance pattern, after which the scrambler is reset.
+        #[inline(always)]
+        pub const fn set_QUAL_PAT5_SYMBOLS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[18:16\]: Link quality test pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn QUAL_PAT(&self) -> QUAL_PAT {
+            let val = (self.0 >> 16usize) & 0x07;
+            QUAL_PAT::from_bits(val as u8)
+        }
+        ///Bits \[18:16\]: Link quality test pattern.
+        #[inline(always)]
+        pub const fn set_QUAL_PAT(&mut self, val: QUAL_PAT) {
+            self.0 = (self.0 & !(0x07 << 16usize))
+                | (((val.to_bits() as u32) & 0x07) << 16usize);
+        }
+        ///Bit \[24\]: 1 = send the VB-ID idle pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE_PAT_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = send the VB-ID idle pattern.
+        #[inline(always)]
+        pub const fn set_IDLE_PAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bits \[29:28\]: Link training pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_PAT(&self) -> LINK_PAT {
+            let val = (self.0 >> 28usize) & 0x03;
+            LINK_PAT::from_bits(val as u8)
+        }
+        ///Bits \[29:28\]: Link training pattern.
+        #[inline(always)]
+        pub const fn set_LINK_PAT(&mut self, val: LINK_PAT) {
+            self.0 = (self.0 & !(0x03 << 28usize))
+                | (((val.to_bits() as u32) & 0x03) << 28usize);
+        }
+    }
+    impl Default for DPTX_PATTERN_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_PATTERN_CFG {
+            DPTX_PATTERN_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_PATTERN_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_PATTERN_CFG")
+                .field("QUAL_PAT5_SYMBOLS", &self.QUAL_PAT5_SYMBOLS())
+                .field("QUAL_PAT", &self.QUAL_PAT())
+                .field("IDLE_PAT_EN", &self.IDLE_PAT_EN())
+                .field("LINK_PAT", &self.LINK_PAT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_PATTERN_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_PATTERN_CFG {{ QUAL_PAT5_SYMBOLS: {=u16:?}, QUAL_PAT: {:?}, IDLE_PAT_EN: {=bool:?}, LINK_PAT: {:?} }}",
+                self.QUAL_PAT5_SYMBOLS(), self.QUAL_PAT(), self.IDLE_PAT_EN(), self
+                .LINK_PAT()
+            )
+        }
+    }
+    ///Analog PHY power and mode signals. Turn AUX_ON and MAIN_ON off only when the matching ready bit is 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_PHY_CFG(pub u32);
+    impl DPTX_PHY_CFG {
+        ///Bit \[0\]: PHY data bus width: 0 = 20 bits, 1 = 40 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_WIDTH(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: PHY data bus width: 0 = 20 bits, 1 = 40 bits.
+        #[inline(always)]
+        pub const fn set_DATA_WIDTH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: 1 = spread spectrum on the main link lanes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAIN_SSCG_ON(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = spread spectrum on the main link lanes.
+        #[inline(always)]
+        pub const fn set_MAIN_SSCG_ON(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: 1 = switch the main link on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAIN_ON(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = switch the main link on.
+        #[inline(always)]
+        pub const fn set_MAIN_ON(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = main link ready and sending differential data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAIN_RDY(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = main link ready and sending differential data.
+        #[inline(always)]
+        pub const fn set_MAIN_RDY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[12\]: 1 = switch the AUX channel on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_ON(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = switch the AUX channel on.
+        #[inline(always)]
+        pub const fn set_AUX_ON(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): 1 = AUX channel ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_RDY(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): 1 = AUX channel ready.
+        #[inline(always)]
+        pub const fn set_AUX_RDY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[16\]: Internal loopback mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERNAL_LOOPBACK(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Internal loopback mode.
+        #[inline(always)]
+        pub const fn set_INTERNAL_LOOPBACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[20\]: PLL-alive mode: keeps the divided link clocks running. Turn MAIN_ON on and wait for MAIN_RDY before using it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLL_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: PLL-alive mode: keeps the divided link clocks running. Turn MAIN_ON on and wait for MAIN_RDY before using it.
+        #[inline(always)]
+        pub const fn set_PLL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[24\]: 0 = DisplayPort reset, puts all PHYs in their default state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DP_RESETN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 0 = DisplayPort reset, puts all PHYs in their default state.
+        #[inline(always)]
+        pub const fn set_DP_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[28\]: 1 = power on reset, puts all PHYs in their default state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PONRST(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = power on reset, puts all PHYs in their default state.
+        #[inline(always)]
+        pub const fn set_PONRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for DPTX_PHY_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_PHY_CFG {
+            DPTX_PHY_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_PHY_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_PHY_CFG")
+                .field("DATA_WIDTH", &self.DATA_WIDTH())
+                .field("MAIN_SSCG_ON", &self.MAIN_SSCG_ON())
+                .field("MAIN_ON", &self.MAIN_ON())
+                .field("MAIN_RDY", &self.MAIN_RDY())
+                .field("AUX_ON", &self.AUX_ON())
+                .field("AUX_RDY", &self.AUX_RDY())
+                .field("INTERNAL_LOOPBACK", &self.INTERNAL_LOOPBACK())
+                .field("PLL_EN", &self.PLL_EN())
+                .field("DP_RESETN", &self.DP_RESETN())
+                .field("PONRST", &self.PONRST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_PHY_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_PHY_CFG {{ DATA_WIDTH: {=bool:?}, MAIN_SSCG_ON: {=bool:?}, MAIN_ON: {=bool:?}, MAIN_RDY: {=bool:?}, AUX_ON: {=bool:?}, AUX_RDY: {=bool:?}, INTERNAL_LOOPBACK: {=bool:?}, PLL_EN: {=bool:?}, DP_RESETN: {=bool:?}, PONRST: {=bool:?} }}",
+                self.DATA_WIDTH(), self.MAIN_SSCG_ON(), self.MAIN_ON(), self.MAIN_RDY(),
+                self.AUX_ON(), self.AUX_RDY(), self.INTERNAL_LOOPBACK(), self.PLL_EN(),
+                self.DP_RESETN(), self.PONRST()
+            )
+        }
+    }
+    ///More PHY signals.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_PHY_CFG2(pub u32);
+    impl DPTX_PHY_CFG2 {
+        ///Bit \[0\]: Enable the AUX data input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_IE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the AUX data input.
+        #[inline(always)]
+        pub const fn set_AUX_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[5:4\]: Frequency of the input clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XTAL_SEL(&self) -> XTAL_SEL {
+            let val = (self.0 >> 4usize) & 0x03;
+            XTAL_SEL::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Frequency of the input clock.
+        #[inline(always)]
+        pub const fn set_XTAL_SEL(&mut self, val: XTAL_SEL) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[9:8\]: Link signalling rate. Change it only with the main link off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RATE(&self) -> LINK_RATE {
+            let val = (self.0 >> 8usize) & 0x03;
+            LINK_RATE::from_bits(val as u8)
+        }
+        ///Bits \[9:8\]: Link signalling rate. Change it only with the main link off.
+        #[inline(always)]
+        pub const fn set_RATE(&mut self, val: LINK_RATE) {
+            self.0 = (self.0 & !(0x03 << 8usize))
+                | (((val.to_bits() as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[13:12\]: Lanes in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_SEL(&self) -> PORT_SEL {
+            let val = (self.0 >> 12usize) & 0x03;
+            PORT_SEL::from_bits(val as u8)
+        }
+        ///Bits \[13:12\]: Lanes in use.
+        #[inline(always)]
+        pub const fn set_PORT_SEL(&mut self, val: PORT_SEL) {
+            self.0 = (self.0 & !(0x03 << 12usize))
+                | (((val.to_bits() as u32) & 0x03) << 12usize);
+        }
+        ///Bit \[16\]: Pad pair of lane 0: 0 = pair 2, 1 = pair 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LANE0_TX_SEL(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Pad pair of lane 0: 0 = pair 2, 1 = pair 1.
+        #[inline(always)]
+        pub const fn set_LANE0_TX_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[20\]: Pad pair of lane 1: 0 = pair 2, 1 = pair 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LANE1_TX_SEL(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Pad pair of lane 1: 0 = pair 2, 1 = pair 1.
+        #[inline(always)]
+        pub const fn set_LANE1_TX_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bits \[25:24\]: Transmitter de-emphasis of lane 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LANE0_DEEMPH(&self) -> DEEMPH {
+            let val = (self.0 >> 24usize) & 0x03;
+            DEEMPH::from_bits(val as u8)
+        }
+        ///Bits \[25:24\]: Transmitter de-emphasis of lane 0.
+        #[inline(always)]
+        pub const fn set_LANE0_DEEMPH(&mut self, val: DEEMPH) {
+            self.0 = (self.0 & !(0x03 << 24usize))
+                | (((val.to_bits() as u32) & 0x03) << 24usize);
+        }
+        ///Bits \[29:28\]: Transmitter de-emphasis of lane 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LANE1_DEEMPH(&self) -> DEEMPH {
+            let val = (self.0 >> 28usize) & 0x03;
+            DEEMPH::from_bits(val as u8)
+        }
+        ///Bits \[29:28\]: Transmitter de-emphasis of lane 1.
+        #[inline(always)]
+        pub const fn set_LANE1_DEEMPH(&mut self, val: DEEMPH) {
+            self.0 = (self.0 & !(0x03 << 28usize))
+                | (((val.to_bits() as u32) & 0x03) << 28usize);
+        }
+    }
+    impl Default for DPTX_PHY_CFG2 {
+        #[inline(always)]
+        fn default() -> DPTX_PHY_CFG2 {
+            DPTX_PHY_CFG2(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_PHY_CFG2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_PHY_CFG2")
+                .field("AUX_IE", &self.AUX_IE())
+                .field("XTAL_SEL", &self.XTAL_SEL())
+                .field("RATE", &self.RATE())
+                .field("PORT_SEL", &self.PORT_SEL())
+                .field("LANE0_TX_SEL", &self.LANE0_TX_SEL())
+                .field("LANE1_TX_SEL", &self.LANE1_TX_SEL())
+                .field("LANE0_DEEMPH", &self.LANE0_DEEMPH())
+                .field("LANE1_DEEMPH", &self.LANE1_DEEMPH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_PHY_CFG2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_PHY_CFG2 {{ AUX_IE: {=bool:?}, XTAL_SEL: {:?}, RATE: {:?}, PORT_SEL: {:?}, LANE0_TX_SEL: {=bool:?}, LANE1_TX_SEL: {=bool:?}, LANE0_DEEMPH: {:?}, LANE1_DEEMPH: {:?} }}",
+                self.AUX_IE(), self.XTAL_SEL(), self.RATE(), self.PORT_SEL(), self
+                .LANE0_TX_SEL(), self.LANE1_TX_SEL(), self.LANE0_DEEMPH(), self
+                .LANE1_DEEMPH()
+            )
+        }
+    }
+    ///Reference clock of the PHY.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_PHY_CLK_SEL(pub u32);
+    impl DPTX_PHY_CLK_SEL {
+        ///Bits \[1:0\]: Source of the 25 MHz reference.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CORECLK_SEL(&self) -> CORECLK_SEL {
+            let val = (self.0 >> 0usize) & 0x03;
+            CORECLK_SEL::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Source of the 25 MHz reference.
+        #[inline(always)]
+        pub const fn set_CORECLK_SEL(&mut self, val: CORECLK_SEL) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for DPTX_PHY_CLK_SEL {
+        #[inline(always)]
+        fn default() -> DPTX_PHY_CLK_SEL {
+            DPTX_PHY_CLK_SEL(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_PHY_CLK_SEL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_PHY_CLK_SEL")
+                .field("CORECLK_SEL", &self.CORECLK_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_PHY_CLK_SEL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPTX_PHY_CLK_SEL {{ CORECLK_SEL: {:?} }}", self.CORECLK_SEL()
+            )
+        }
+    }
+    ///Digital PHY: encoder, scrambler and lane skew.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_PHY_DIG_CFG(pub u32);
+    impl DPTX_PHY_DIG_CFG {
+        ///Bits \[1:0\]: Skew between lane 0 and lane 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SKEW_01(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Skew between lane 0 and lane 1.
+        #[inline(always)]
+        pub const fn set_SKEW_01(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[12\]: Enable the scrambler.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCRAMBLE_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Enable the scrambler.
+        #[inline(always)]
+        pub const fn set_SCRAMBLE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Scrambler reset value: 0 = 0xFFFF, 1 = 0xFFFE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCRAMBLE_ALT_RESET(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Scrambler reset value: 0 = 0xFFFF, 1 = 0xFFFE.
+        #[inline(always)]
+        pub const fn set_SCRAMBLE_ALT_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[16\]: Encoder output bit order: 0 = normal, 1 = reversed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENC_BIT_REVERSE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Encoder output bit order: 0 = normal, 1 = reversed.
+        #[inline(always)]
+        pub const fn set_ENC_BIT_REVERSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[20\]: Send 10-bit zeros from the encoder.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENC_ZERO_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Send 10-bit zeros from the encoder.
+        #[inline(always)]
+        pub const fn set_ENC_ZERO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[24\]: Send a PRBS7 test pattern from the encoder.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENC_PRBS7_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Send a PRBS7 test pattern from the encoder.
+        #[inline(always)]
+        pub const fn set_ENC_PRBS7_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[28\]: Send the 80-bit custom pattern from the encoder.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENC_CUSTOM_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Send the 80-bit custom pattern from the encoder.
+        #[inline(always)]
+        pub const fn set_ENC_CUSTOM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for DPTX_PHY_DIG_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_PHY_DIG_CFG {
+            DPTX_PHY_DIG_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_PHY_DIG_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_PHY_DIG_CFG")
+                .field("SKEW_01", &self.SKEW_01())
+                .field("SCRAMBLE_EN", &self.SCRAMBLE_EN())
+                .field("SCRAMBLE_ALT_RESET", &self.SCRAMBLE_ALT_RESET())
+                .field("ENC_BIT_REVERSE", &self.ENC_BIT_REVERSE())
+                .field("ENC_ZERO_EN", &self.ENC_ZERO_EN())
+                .field("ENC_PRBS7_EN", &self.ENC_PRBS7_EN())
+                .field("ENC_CUSTOM_EN", &self.ENC_CUSTOM_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_PHY_DIG_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_PHY_DIG_CFG {{ SKEW_01: {=u8:?}, SCRAMBLE_EN: {=bool:?}, SCRAMBLE_ALT_RESET: {=bool:?}, ENC_BIT_REVERSE: {=bool:?}, ENC_ZERO_EN: {=bool:?}, ENC_PRBS7_EN: {=bool:?}, ENC_CUSTOM_EN: {=bool:?} }}",
+                self.SKEW_01(), self.SCRAMBLE_EN(), self.SCRAMBLE_ALT_RESET(), self
+                .ENC_BIT_REVERSE(), self.ENC_ZERO_EN(), self.ENC_PRBS7_EN(), self
+                .ENC_CUSTOM_EN()
+            )
+        }
+    }
+    ///Automatic shift for the captured symbols.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_PHY_RXDATA_AUTO(pub u32);
+    impl DPTX_PHY_RXDATA_AUTO {
+        ///Bits \[23:16\]: Right shift of lane 0 found by automatic matching.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L0_LATCH_SEL_AUTO(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Right shift of lane 0 found by automatic matching.
+        #[inline(always)]
+        pub const fn set_L0_LATCH_SEL_AUTO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Right shift of lane 1 found by automatic matching.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L1_LATCH_SEL_AUTO(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Right shift of lane 1 found by automatic matching.
+        #[inline(always)]
+        pub const fn set_L1_LATCH_SEL_AUTO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for DPTX_PHY_RXDATA_AUTO {
+        #[inline(always)]
+        fn default() -> DPTX_PHY_RXDATA_AUTO {
+            DPTX_PHY_RXDATA_AUTO(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_PHY_RXDATA_AUTO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_PHY_RXDATA_AUTO")
+                .field("L0_LATCH_SEL_AUTO", &self.L0_LATCH_SEL_AUTO())
+                .field("L1_LATCH_SEL_AUTO", &self.L1_LATCH_SEL_AUTO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_PHY_RXDATA_AUTO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_PHY_RXDATA_AUTO {{ L0_LATCH_SEL_AUTO: {=u8:?}, L1_LATCH_SEL_AUTO: {=u8:?} }}",
+                self.L0_LATCH_SEL_AUTO(), self.L1_LATCH_SEL_AUTO()
+            )
+        }
+    }
+    ///Capture of the symbols that the transmitter gets back, for debugging.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_PHY_RXDATA_CTRL(pub u32);
+    impl DPTX_PHY_RXDATA_CTRL {
+        ///Bit \[0\]: Write 1 to capture symbols.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LATCH_CMD(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to capture symbols.
+        #[inline(always)]
+        pub const fn set_LATCH_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): 1 = the captured data is valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LATCH_READY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): 1 = the captured data is valid.
+        #[inline(always)]
+        pub const fn set_LATCH_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[22:16\]: Right shift of the captured lane 0 symbols.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L0_LATCH_SEL(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\]: Right shift of the captured lane 0 symbols.
+        #[inline(always)]
+        pub const fn set_L0_LATCH_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bits \[30:24\]: Right shift of the captured lane 1 symbols.
+        #[must_use]
+        #[inline(always)]
+        pub const fn L1_LATCH_SEL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\]: Right shift of the captured lane 1 symbols.
+        #[inline(always)]
+        pub const fn set_L1_LATCH_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+    }
+    impl Default for DPTX_PHY_RXDATA_CTRL {
+        #[inline(always)]
+        fn default() -> DPTX_PHY_RXDATA_CTRL {
+            DPTX_PHY_RXDATA_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_PHY_RXDATA_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_PHY_RXDATA_CTRL")
+                .field("LATCH_CMD", &self.LATCH_CMD())
+                .field("LATCH_READY", &self.LATCH_READY())
+                .field("L0_LATCH_SEL", &self.L0_LATCH_SEL())
+                .field("L1_LATCH_SEL", &self.L1_LATCH_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_PHY_RXDATA_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_PHY_RXDATA_CTRL {{ LATCH_CMD: {=bool:?}, LATCH_READY: {=bool:?}, L0_LATCH_SEL: {=u8:?}, L1_LATCH_SEL: {=u8:?} }}",
+                self.LATCH_CMD(), self.LATCH_READY(), self.L0_LATCH_SEL(), self
+                .L1_LATCH_SEL()
+            )
+        }
+    }
+    ///PHY signals seen on the AUX channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_PHY_STATUS(pub u32);
+    impl DPTX_PHY_STATUS {
+        ///Bit \[0\] (read-only): 0 = differential signal present, 1 = no differential signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_HSSQ(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 0 = differential signal present, 1 = no differential signal.
+        #[inline(always)]
+        pub const fn set_AUX_HSSQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): AUX receive data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_RCV(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): AUX receive data.
+        #[inline(always)]
+        pub const fn set_AUX_RCV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\] (read-only): AUX transmit data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_VI(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): AUX transmit data.
+        #[inline(always)]
+        pub const fn set_AUX_VI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\] (read-only): AUX data output enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_OE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): AUX data output enable.
+        #[inline(always)]
+        pub const fn set_AUX_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for DPTX_PHY_STATUS {
+        #[inline(always)]
+        fn default() -> DPTX_PHY_STATUS {
+            DPTX_PHY_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_PHY_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_PHY_STATUS")
+                .field("AUX_HSSQ", &self.AUX_HSSQ())
+                .field("AUX_RCV", &self.AUX_RCV())
+                .field("AUX_VI", &self.AUX_VI())
+                .field("AUX_OE", &self.AUX_OE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_PHY_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_PHY_STATUS {{ AUX_HSSQ: {=bool:?}, AUX_RCV: {=bool:?}, AUX_VI: {=bool:?}, AUX_OE: {=bool:?} }}",
+                self.AUX_HSSQ(), self.AUX_RCV(), self.AUX_VI(), self.AUX_OE()
+            )
+        }
+    }
+    ///Vendor control and debug of the PHY.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_PHY_VENDOR(pub u32);
+    impl DPTX_PHY_VENDOR {
+        ///Bits \[15:0\] (read-only): Debug output, for software monitoring.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBUG_OUT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Debug output, for software monitoring.
+        #[inline(always)]
+        pub const fn set_DEBUG_OUT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[19:16\]: Debug selection, reserved for software control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBUG_SEL(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Debug selection, reserved for software control.
+        #[inline(always)]
+        pub const fn set_DEBUG_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[27:24\]: Vendor defined control, normally 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VCONTROL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Vendor defined control, normally 0.
+        #[inline(always)]
+        pub const fn set_VCONTROL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+    }
+    impl Default for DPTX_PHY_VENDOR {
+        #[inline(always)]
+        fn default() -> DPTX_PHY_VENDOR {
+            DPTX_PHY_VENDOR(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_PHY_VENDOR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_PHY_VENDOR")
+                .field("DEBUG_OUT", &self.DEBUG_OUT())
+                .field("DEBUG_SEL", &self.DEBUG_SEL())
+                .field("VCONTROL", &self.VCONTROL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_PHY_VENDOR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_PHY_VENDOR {{ DEBUG_OUT: {=u16:?}, DEBUG_SEL: {=u8:?}, VCONTROL: {=u8:?} }}",
+                self.DEBUG_OUT(), self.DEBUG_SEL(), self.VCONTROL()
+            )
+        }
+    }
+    ///Vendor status output of the PHY.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_PHY_XCFGO(pub u32);
+    impl DPTX_PHY_XCFGO {
+        ///Bits \[14:0\] (read-only): Vendor status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XCFGO(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\] (read-only): Vendor status.
+        #[inline(always)]
+        pub const fn set_XCFGO(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+    }
+    impl Default for DPTX_PHY_XCFGO {
+        #[inline(always)]
+        fn default() -> DPTX_PHY_XCFGO {
+            DPTX_PHY_XCFGO(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_PHY_XCFGO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_PHY_XCFGO").field("XCFGO", &self.XCFGO()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_PHY_XCFGO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DPTX_PHY_XCFGO {{ XCFGO: {=u16:?} }}", self.XCFGO())
+        }
+    }
+    ///Link training state and main link debug.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_TRAIN_STATUS(pub u32);
+    impl DPTX_TRAIN_STATUS {
+        ///Bits \[11:0\] (read-only): State of the packet state machine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKT_FSM(&self) -> PKT_FSM {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            PKT_FSM::from_bits(val as u16)
+        }
+        ///Bits \[11:0\] (read-only): State of the packet state machine.
+        #[inline(always)]
+        pub const fn set_PKT_FSM(&mut self, val: PKT_FSM) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val.to_bits() as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[19:16\]: Selects the debug signals.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBUG_SEL(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Selects the debug signals.
+        #[inline(always)]
+        pub const fn set_DEBUG_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bit \[20\]: First phase running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DOING_1ST(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: First phase running.
+        #[inline(always)]
+        pub const fn set_DOING_1ST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Second phase running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DOING_2ND(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Second phase running.
+        #[inline(always)]
+        pub const fn set_DOING_2ND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[24\]: First phase done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE_1ST(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: First phase done.
+        #[inline(always)]
+        pub const fn set_DONE_1ST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Second phase done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE_2ND(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Second phase done.
+        #[inline(always)]
+        pub const fn set_DONE_2ND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[28\]: First phase failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAIL_1ST(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: First phase failed.
+        #[inline(always)]
+        pub const fn set_FAIL_1ST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Second phase failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAIL_2ND(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Second phase failed.
+        #[inline(always)]
+        pub const fn set_FAIL_2ND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Second phase failed in clock recovery.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAIL_2ND_CR(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Second phase failed in clock recovery.
+        #[inline(always)]
+        pub const fn set_FAIL_2ND_CR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Second phase failed in equalization.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAIL_2ND_EQ(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Second phase failed in equalization.
+        #[inline(always)]
+        pub const fn set_FAIL_2ND_EQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for DPTX_TRAIN_STATUS {
+        #[inline(always)]
+        fn default() -> DPTX_TRAIN_STATUS {
+            DPTX_TRAIN_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_TRAIN_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_TRAIN_STATUS")
+                .field("PKT_FSM", &self.PKT_FSM())
+                .field("DEBUG_SEL", &self.DEBUG_SEL())
+                .field("DOING_1ST", &self.DOING_1ST())
+                .field("DOING_2ND", &self.DOING_2ND())
+                .field("DONE_1ST", &self.DONE_1ST())
+                .field("DONE_2ND", &self.DONE_2ND())
+                .field("FAIL_1ST", &self.FAIL_1ST())
+                .field("FAIL_2ND", &self.FAIL_2ND())
+                .field("FAIL_2ND_CR", &self.FAIL_2ND_CR())
+                .field("FAIL_2ND_EQ", &self.FAIL_2ND_EQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_TRAIN_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_TRAIN_STATUS {{ PKT_FSM: {:?}, DEBUG_SEL: {=u8:?}, DOING_1ST: {=bool:?}, DOING_2ND: {=bool:?}, DONE_1ST: {=bool:?}, DONE_2ND: {=bool:?}, FAIL_1ST: {=bool:?}, FAIL_2ND: {=bool:?}, FAIL_2ND_CR: {=bool:?}, FAIL_2ND_EQ: {=bool:?} }}",
+                self.PKT_FSM(), self.DEBUG_SEL(), self.DOING_1ST(), self.DOING_2ND(),
+                self.DONE_1ST(), self.DONE_2ND(), self.FAIL_1ST(), self.FAIL_2ND(), self
+                .FAIL_2ND_CR(), self.FAIL_2ND_EQ()
+            )
+        }
+    }
+    ///Transfer unit and link settings chosen by firmware. A transfer unit has 64 symbols.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_TU_CFG(pub u32);
+    impl DPTX_TU_CFG {
+        ///Bit \[0\]: Send the same symbols on lanes 0 and 1, for boards that route them to different places.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LANE1_DUP_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Send the same symbols on lanes 0 and 1, for boards that route them to different places.
+        #[inline(always)]
+        pub const fn set_LANE1_DUP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable down spread spectrum if the sink reports it in DPCD 0x00003 bit 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSCG_EN_FW(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable down spread spectrum if the sink reports it in DPCD 0x00003 bit 0.
+        #[inline(always)]
+        pub const fn set_SSCG_EN_FW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[6:4\]: Number of active lanes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LANE_NUM_FW(&self) -> LANE_NUM {
+            let val = (self.0 >> 4usize) & 0x07;
+            LANE_NUM::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Number of active lanes.
+        #[inline(always)]
+        pub const fn set_LANE_NUM_FW(&mut self, val: LANE_NUM) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[9:8\]: Link rate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_RATE_FW(&self) -> LINK_RATE {
+            let val = (self.0 >> 8usize) & 0x03;
+            LINK_RATE::from_bits(val as u8)
+        }
+        ///Bits \[9:8\]: Link rate.
+        #[inline(always)]
+        pub const fn set_LINK_RATE_FW(&mut self, val: LINK_RATE) {
+            self.0 = (self.0 & !(0x03 << 8usize))
+                | (((val.to_bits() as u32) & 0x03) << 8usize);
+        }
+        ///Bit \[12\]: 0 = default framing, 1 = enhanced framing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENHANCED_FRAMING_FW(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 0 = default framing, 1 = enhanced framing.
+        #[inline(always)]
+        pub const fn set_ENHANCED_FRAMING_FW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bits \[21:16\]: Fraction of valid symbols times 256, rounded down. For .63 write 161.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TU_VALID_FRAC(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Fraction of valid symbols times 256, rounded down. For .63 write 161.
+        #[inline(always)]
+        pub const fn set_TU_VALID_FRAC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bits \[30:24\]: Integer part of the valid symbols per transfer unit. For 51.63 write 51.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TU_VALID_INT(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\]: Integer part of the valid symbols per transfer unit. For 51.63 write 51.
+        #[inline(always)]
+        pub const fn set_TU_VALID_INT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+    }
+    impl Default for DPTX_TU_CFG {
+        #[inline(always)]
+        fn default() -> DPTX_TU_CFG {
+            DPTX_TU_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_TU_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_TU_CFG")
+                .field("LANE1_DUP_EN", &self.LANE1_DUP_EN())
+                .field("SSCG_EN_FW", &self.SSCG_EN_FW())
+                .field("LANE_NUM_FW", &self.LANE_NUM_FW())
+                .field("LINK_RATE_FW", &self.LINK_RATE_FW())
+                .field("ENHANCED_FRAMING_FW", &self.ENHANCED_FRAMING_FW())
+                .field("TU_VALID_FRAC", &self.TU_VALID_FRAC())
+                .field("TU_VALID_INT", &self.TU_VALID_INT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_TU_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPTX_TU_CFG {{ LANE1_DUP_EN: {=bool:?}, SSCG_EN_FW: {=bool:?}, LANE_NUM_FW: {:?}, LINK_RATE_FW: {:?}, ENHANCED_FRAMING_FW: {=bool:?}, TU_VALID_FRAC: {=u8:?}, TU_VALID_INT: {=u8:?} }}",
+                self.LANE1_DUP_EN(), self.SSCG_EN_FW(), self.LANE_NUM_FW(), self
+                .LINK_RATE_FW(), self.ENHANCED_FRAMING_FW(), self.TU_VALID_FRAC(), self
+                .TU_VALID_INT()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPTX_VALUE32(pub u32);
+    impl DPTX_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for DPTX_VALUE32 {
+        #[inline(always)]
+        fn default() -> DPTX_VALUE32 {
+            DPTX_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for DPTX_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPTX_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPTX_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DPTX_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Interrupts to the DPMCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INT_CFG_F(pub u32);
+    impl INT_CFG_F {
+        ///Bit \[0\] (write-only): Write 1 to clear MCU timer 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER0_CLR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to clear MCU timer 0.
+        #[inline(always)]
+        pub const fn set_TIMER0_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Write 1 to clear MCU timer 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER1_CLR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Write 1 to clear MCU timer 1.
+        #[inline(always)]
+        pub const fn set_TIMER1_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Write 1 to clear MCU timer 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER2_CLR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Write 1 to clear MCU timer 2.
+        #[inline(always)]
+        pub const fn set_TIMER2_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write-only): Write 1 to clear HPD IRQ pulse.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_CLR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Write 1 to clear HPD IRQ pulse.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write-only): Write 1 to clear HPD low period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_CLR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Write 1 to clear HPD low period.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write-only): Write 1 to clear HPD event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_CLR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write-only): Write 1 to clear HPD event.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write-only): Write 1 to clear AUX reply done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_CLR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write-only): Write 1 to clear AUX reply done.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write-only): Write 1 to clear AUX reply timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_CLR(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write-only): Write 1 to clear AUX reply timeout.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: MCU timer 0: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER0_MASK(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: MCU timer 0: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_TIMER0_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: MCU timer 1: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER1_MASK(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: MCU timer 1: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_TIMER1_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: MCU timer 2: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER2_MASK(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: MCU timer 2: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_TIMER2_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: HPD IRQ pulse: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_MASK(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: HPD IRQ pulse: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: HPD low period: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_MASK(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: HPD low period: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: HPD event: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_MASK(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: HPD event: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: AUX reply done: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_MASK(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: AUX reply done: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: AUX reply timeout: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_MASK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: AUX reply timeout: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Enable MCU timer 0 as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER0_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable MCU timer 0 as a source.
+        #[inline(always)]
+        pub const fn set_TIMER0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Enable MCU timer 1 as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER1_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Enable MCU timer 1 as a source.
+        #[inline(always)]
+        pub const fn set_TIMER1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Enable MCU timer 2 as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER2_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Enable MCU timer 2 as a source.
+        #[inline(always)]
+        pub const fn set_TIMER2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Enable HPD IRQ pulse as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Enable HPD IRQ pulse as a source.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Enable HPD low period as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Enable HPD low period as a source.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Enable HPD event as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Enable HPD event as a source.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Enable AUX reply done as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Enable AUX reply done as a source.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Enable AUX reply timeout as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Enable AUX reply timeout as a source.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for INT_CFG_F {
+        #[inline(always)]
+        fn default() -> INT_CFG_F {
+            INT_CFG_F(0)
+        }
+    }
+    impl core::fmt::Debug for INT_CFG_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INT_CFG_F")
+                .field("TIMER0_CLR", &self.TIMER0_CLR())
+                .field("TIMER1_CLR", &self.TIMER1_CLR())
+                .field("TIMER2_CLR", &self.TIMER2_CLR())
+                .field("HPD_IRQ_CLR", &self.HPD_IRQ_CLR())
+                .field("HPD_LOW_CLR", &self.HPD_LOW_CLR())
+                .field("HPD_EVENT_CLR", &self.HPD_EVENT_CLR())
+                .field("AUX_DONE_CLR", &self.AUX_DONE_CLR())
+                .field("AUX_TIMEOUT_CLR", &self.AUX_TIMEOUT_CLR())
+                .field("TIMER0_MASK", &self.TIMER0_MASK())
+                .field("TIMER1_MASK", &self.TIMER1_MASK())
+                .field("TIMER2_MASK", &self.TIMER2_MASK())
+                .field("HPD_IRQ_MASK", &self.HPD_IRQ_MASK())
+                .field("HPD_LOW_MASK", &self.HPD_LOW_MASK())
+                .field("HPD_EVENT_MASK", &self.HPD_EVENT_MASK())
+                .field("AUX_DONE_MASK", &self.AUX_DONE_MASK())
+                .field("AUX_TIMEOUT_MASK", &self.AUX_TIMEOUT_MASK())
+                .field("TIMER0_EN", &self.TIMER0_EN())
+                .field("TIMER1_EN", &self.TIMER1_EN())
+                .field("TIMER2_EN", &self.TIMER2_EN())
+                .field("HPD_IRQ_EN", &self.HPD_IRQ_EN())
+                .field("HPD_LOW_EN", &self.HPD_LOW_EN())
+                .field("HPD_EVENT_EN", &self.HPD_EVENT_EN())
+                .field("AUX_DONE_EN", &self.AUX_DONE_EN())
+                .field("AUX_TIMEOUT_EN", &self.AUX_TIMEOUT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INT_CFG_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INT_CFG_F {{ TIMER0_CLR: {=bool:?}, TIMER1_CLR: {=bool:?}, TIMER2_CLR: {=bool:?}, HPD_IRQ_CLR: {=bool:?}, HPD_LOW_CLR: {=bool:?}, HPD_EVENT_CLR: {=bool:?}, AUX_DONE_CLR: {=bool:?}, AUX_TIMEOUT_CLR: {=bool:?}, TIMER0_MASK: {=bool:?}, TIMER1_MASK: {=bool:?}, TIMER2_MASK: {=bool:?}, HPD_IRQ_MASK: {=bool:?}, HPD_LOW_MASK: {=bool:?}, HPD_EVENT_MASK: {=bool:?}, AUX_DONE_MASK: {=bool:?}, AUX_TIMEOUT_MASK: {=bool:?}, TIMER0_EN: {=bool:?}, TIMER1_EN: {=bool:?}, TIMER2_EN: {=bool:?}, HPD_IRQ_EN: {=bool:?}, HPD_LOW_EN: {=bool:?}, HPD_EVENT_EN: {=bool:?}, AUX_DONE_EN: {=bool:?}, AUX_TIMEOUT_EN: {=bool:?} }}",
+                self.TIMER0_CLR(), self.TIMER1_CLR(), self.TIMER2_CLR(), self
+                .HPD_IRQ_CLR(), self.HPD_LOW_CLR(), self.HPD_EVENT_CLR(), self
+                .AUX_DONE_CLR(), self.AUX_TIMEOUT_CLR(), self.TIMER0_MASK(), self
+                .TIMER1_MASK(), self.TIMER2_MASK(), self.HPD_IRQ_MASK(), self
+                .HPD_LOW_MASK(), self.HPD_EVENT_MASK(), self.AUX_DONE_MASK(), self
+                .AUX_TIMEOUT_MASK(), self.TIMER0_EN(), self.TIMER1_EN(), self
+                .TIMER2_EN(), self.HPD_IRQ_EN(), self.HPD_LOW_EN(), self.HPD_EVENT_EN(),
+                self.AUX_DONE_EN(), self.AUX_TIMEOUT_EN()
+            )
+        }
+    }
+    ///Interrupts to the CPU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INT_CPU_CFG_F(pub u32);
+    impl INT_CPU_CFG_F {
+        ///Bit \[0\] (write-only): Write 1 to clear CPU timer 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER0_CLR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to clear CPU timer 0.
+        #[inline(always)]
+        pub const fn set_TIMER0_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Write 1 to clear CPU timer 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER1_CLR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Write 1 to clear CPU timer 1.
+        #[inline(always)]
+        pub const fn set_TIMER1_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Write 1 to clear CPU timer 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER2_CLR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Write 1 to clear CPU timer 2.
+        #[inline(always)]
+        pub const fn set_TIMER2_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write-only): Write 1 to clear HPD IRQ pulse.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_CLR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Write 1 to clear HPD IRQ pulse.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write-only): Write 1 to clear HPD low period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_CLR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Write 1 to clear HPD low period.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write-only): Write 1 to clear HPD event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_CLR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write-only): Write 1 to clear HPD event.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write-only): Write 1 to clear AUX reply done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_CLR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write-only): Write 1 to clear AUX reply done.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write-only): Write 1 to clear AUX reply timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_CLR(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write-only): Write 1 to clear AUX reply timeout.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: CPU timer 0: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER0_MASK(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: CPU timer 0: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_TIMER0_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: CPU timer 1: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER1_MASK(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: CPU timer 1: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_TIMER1_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: CPU timer 2: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER2_MASK(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: CPU timer 2: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_TIMER2_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: HPD IRQ pulse: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_MASK(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: HPD IRQ pulse: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: HPD low period: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_MASK(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: HPD low period: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: HPD event: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_MASK(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: HPD event: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: AUX reply done: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_MASK(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: AUX reply done: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: AUX reply timeout: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_MASK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: AUX reply timeout: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Enable CPU timer 0 as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER0_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable CPU timer 0 as a source.
+        #[inline(always)]
+        pub const fn set_TIMER0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Enable CPU timer 1 as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER1_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Enable CPU timer 1 as a source.
+        #[inline(always)]
+        pub const fn set_TIMER1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Enable CPU timer 2 as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER2_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Enable CPU timer 2 as a source.
+        #[inline(always)]
+        pub const fn set_TIMER2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Enable HPD IRQ pulse as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Enable HPD IRQ pulse as a source.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Enable HPD low period as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Enable HPD low period as a source.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Enable HPD event as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Enable HPD event as a source.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Enable AUX reply done as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Enable AUX reply done as a source.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Enable AUX reply timeout as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Enable AUX reply timeout as a source.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[29:24\]: AUX sampling clock frequency in MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_CLK_MHZ(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: AUX sampling clock frequency in MHz.
+        #[inline(always)]
+        pub const fn set_AUX_CLK_MHZ(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+        ///Bit \[30\]: AUX sampling clock: 0 = external 25 MHz crystal, 1 = from the DP PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_CLK_PHY(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: AUX sampling clock: 0 = external 25 MHz crystal, 1 = from the DP PHY.
+        #[inline(always)]
+        pub const fn set_AUX_CLK_PHY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: AUX channel path: 0 = through the DP PHY, 1 = through three GPIO pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_BY_GPIO(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: AUX channel path: 0 = through the DP PHY, 1 = through three GPIO pins.
+        #[inline(always)]
+        pub const fn set_AUX_BY_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for INT_CPU_CFG_F {
+        #[inline(always)]
+        fn default() -> INT_CPU_CFG_F {
+            INT_CPU_CFG_F(0)
+        }
+    }
+    impl core::fmt::Debug for INT_CPU_CFG_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INT_CPU_CFG_F")
+                .field("TIMER0_CLR", &self.TIMER0_CLR())
+                .field("TIMER1_CLR", &self.TIMER1_CLR())
+                .field("TIMER2_CLR", &self.TIMER2_CLR())
+                .field("HPD_IRQ_CLR", &self.HPD_IRQ_CLR())
+                .field("HPD_LOW_CLR", &self.HPD_LOW_CLR())
+                .field("HPD_EVENT_CLR", &self.HPD_EVENT_CLR())
+                .field("AUX_DONE_CLR", &self.AUX_DONE_CLR())
+                .field("AUX_TIMEOUT_CLR", &self.AUX_TIMEOUT_CLR())
+                .field("TIMER0_MASK", &self.TIMER0_MASK())
+                .field("TIMER1_MASK", &self.TIMER1_MASK())
+                .field("TIMER2_MASK", &self.TIMER2_MASK())
+                .field("HPD_IRQ_MASK", &self.HPD_IRQ_MASK())
+                .field("HPD_LOW_MASK", &self.HPD_LOW_MASK())
+                .field("HPD_EVENT_MASK", &self.HPD_EVENT_MASK())
+                .field("AUX_DONE_MASK", &self.AUX_DONE_MASK())
+                .field("AUX_TIMEOUT_MASK", &self.AUX_TIMEOUT_MASK())
+                .field("TIMER0_EN", &self.TIMER0_EN())
+                .field("TIMER1_EN", &self.TIMER1_EN())
+                .field("TIMER2_EN", &self.TIMER2_EN())
+                .field("HPD_IRQ_EN", &self.HPD_IRQ_EN())
+                .field("HPD_LOW_EN", &self.HPD_LOW_EN())
+                .field("HPD_EVENT_EN", &self.HPD_EVENT_EN())
+                .field("AUX_DONE_EN", &self.AUX_DONE_EN())
+                .field("AUX_TIMEOUT_EN", &self.AUX_TIMEOUT_EN())
+                .field("AUX_CLK_MHZ", &self.AUX_CLK_MHZ())
+                .field("AUX_CLK_PHY", &self.AUX_CLK_PHY())
+                .field("AUX_BY_GPIO", &self.AUX_BY_GPIO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INT_CPU_CFG_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INT_CPU_CFG_F {{ TIMER0_CLR: {=bool:?}, TIMER1_CLR: {=bool:?}, TIMER2_CLR: {=bool:?}, HPD_IRQ_CLR: {=bool:?}, HPD_LOW_CLR: {=bool:?}, HPD_EVENT_CLR: {=bool:?}, AUX_DONE_CLR: {=bool:?}, AUX_TIMEOUT_CLR: {=bool:?}, TIMER0_MASK: {=bool:?}, TIMER1_MASK: {=bool:?}, TIMER2_MASK: {=bool:?}, HPD_IRQ_MASK: {=bool:?}, HPD_LOW_MASK: {=bool:?}, HPD_EVENT_MASK: {=bool:?}, AUX_DONE_MASK: {=bool:?}, AUX_TIMEOUT_MASK: {=bool:?}, TIMER0_EN: {=bool:?}, TIMER1_EN: {=bool:?}, TIMER2_EN: {=bool:?}, HPD_IRQ_EN: {=bool:?}, HPD_LOW_EN: {=bool:?}, HPD_EVENT_EN: {=bool:?}, AUX_DONE_EN: {=bool:?}, AUX_TIMEOUT_EN: {=bool:?}, AUX_CLK_MHZ: {=u8:?}, AUX_CLK_PHY: {=bool:?}, AUX_BY_GPIO: {=bool:?} }}",
+                self.TIMER0_CLR(), self.TIMER1_CLR(), self.TIMER2_CLR(), self
+                .HPD_IRQ_CLR(), self.HPD_LOW_CLR(), self.HPD_EVENT_CLR(), self
+                .AUX_DONE_CLR(), self.AUX_TIMEOUT_CLR(), self.TIMER0_MASK(), self
+                .TIMER1_MASK(), self.TIMER2_MASK(), self.HPD_IRQ_MASK(), self
+                .HPD_LOW_MASK(), self.HPD_EVENT_MASK(), self.AUX_DONE_MASK(), self
+                .AUX_TIMEOUT_MASK(), self.TIMER0_EN(), self.TIMER1_EN(), self
+                .TIMER2_EN(), self.HPD_IRQ_EN(), self.HPD_LOW_EN(), self.HPD_EVENT_EN(),
+                self.AUX_DONE_EN(), self.AUX_TIMEOUT_EN(), self.AUX_CLK_MHZ(), self
+                .AUX_CLK_PHY(), self.AUX_BY_GPIO()
+            )
+        }
+    }
+    ///Interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INT_STATUS_F(pub u32);
+    impl INT_STATUS_F {
+        ///Bit \[0\] (read-only): Status of CPU timer 0 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER0_MASKED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Status of CPU timer 0 after the mask.
+        #[inline(always)]
+        pub const fn set_TIMER0_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Status of CPU timer 1 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER1_MASKED(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Status of CPU timer 1 after the mask.
+        #[inline(always)]
+        pub const fn set_TIMER1_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Status of CPU timer 2 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER2_MASKED(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Status of CPU timer 2 after the mask.
+        #[inline(always)]
+        pub const fn set_TIMER2_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Status of HPD IRQ pulse after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_MASKED(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Status of HPD IRQ pulse after the mask.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Status of HPD low period after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_MASKED(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Status of HPD low period after the mask.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Status of HPD event after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_MASKED(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Status of HPD event after the mask.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Status of AUX reply done after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_MASKED(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Status of AUX reply done after the mask.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Status of AUX reply timeout after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_MASKED(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Status of AUX reply timeout after the mask.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Raw status of CPU timer 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER0_RAW(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Raw status of CPU timer 0.
+        #[inline(always)]
+        pub const fn set_TIMER0_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Raw status of CPU timer 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER1_RAW(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Raw status of CPU timer 1.
+        #[inline(always)]
+        pub const fn set_TIMER1_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Raw status of CPU timer 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER2_RAW(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Raw status of CPU timer 2.
+        #[inline(always)]
+        pub const fn set_TIMER2_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Raw status of HPD IRQ pulse.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_RAW(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Raw status of HPD IRQ pulse.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Raw status of HPD low period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_RAW(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Raw status of HPD low period.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Raw status of HPD event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_RAW(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Raw status of HPD event.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Raw status of AUX reply done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_RAW(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Raw status of AUX reply done.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Raw status of AUX reply timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_RAW(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Raw status of AUX reply timeout.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for INT_STATUS_F {
+        #[inline(always)]
+        fn default() -> INT_STATUS_F {
+            INT_STATUS_F(0)
+        }
+    }
+    impl core::fmt::Debug for INT_STATUS_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INT_STATUS_F")
+                .field("TIMER0_MASKED", &self.TIMER0_MASKED())
+                .field("TIMER1_MASKED", &self.TIMER1_MASKED())
+                .field("TIMER2_MASKED", &self.TIMER2_MASKED())
+                .field("HPD_IRQ_MASKED", &self.HPD_IRQ_MASKED())
+                .field("HPD_LOW_MASKED", &self.HPD_LOW_MASKED())
+                .field("HPD_EVENT_MASKED", &self.HPD_EVENT_MASKED())
+                .field("AUX_DONE_MASKED", &self.AUX_DONE_MASKED())
+                .field("AUX_TIMEOUT_MASKED", &self.AUX_TIMEOUT_MASKED())
+                .field("TIMER0_RAW", &self.TIMER0_RAW())
+                .field("TIMER1_RAW", &self.TIMER1_RAW())
+                .field("TIMER2_RAW", &self.TIMER2_RAW())
+                .field("HPD_IRQ_RAW", &self.HPD_IRQ_RAW())
+                .field("HPD_LOW_RAW", &self.HPD_LOW_RAW())
+                .field("HPD_EVENT_RAW", &self.HPD_EVENT_RAW())
+                .field("AUX_DONE_RAW", &self.AUX_DONE_RAW())
+                .field("AUX_TIMEOUT_RAW", &self.AUX_TIMEOUT_RAW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INT_STATUS_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INT_STATUS_F {{ TIMER0_MASKED: {=bool:?}, TIMER1_MASKED: {=bool:?}, TIMER2_MASKED: {=bool:?}, HPD_IRQ_MASKED: {=bool:?}, HPD_LOW_MASKED: {=bool:?}, HPD_EVENT_MASKED: {=bool:?}, AUX_DONE_MASKED: {=bool:?}, AUX_TIMEOUT_MASKED: {=bool:?}, TIMER0_RAW: {=bool:?}, TIMER1_RAW: {=bool:?}, TIMER2_RAW: {=bool:?}, HPD_IRQ_RAW: {=bool:?}, HPD_LOW_RAW: {=bool:?}, HPD_EVENT_RAW: {=bool:?}, AUX_DONE_RAW: {=bool:?}, AUX_TIMEOUT_RAW: {=bool:?} }}",
+                self.TIMER0_MASKED(), self.TIMER1_MASKED(), self.TIMER2_MASKED(), self
+                .HPD_IRQ_MASKED(), self.HPD_LOW_MASKED(), self.HPD_EVENT_MASKED(), self
+                .AUX_DONE_MASKED(), self.AUX_TIMEOUT_MASKED(), self.TIMER0_RAW(), self
+                .TIMER1_RAW(), self.TIMER2_RAW(), self.HPD_IRQ_RAW(), self.HPD_LOW_RAW(),
+                self.HPD_EVENT_RAW(), self.AUX_DONE_RAW(), self.AUX_TIMEOUT_RAW()
+            )
+        }
+    }
+    ///Interrupts to the VGA.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INT_VGA_CFG_F(pub u32);
+    impl INT_VGA_CFG_F {
+        ///Bit \[3\] (write-only): Write 1 to clear HPD IRQ pulse.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_CLR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Write 1 to clear HPD IRQ pulse.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write-only): Write 1 to clear HPD low period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_CLR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Write 1 to clear HPD low period.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write-only): Write 1 to clear HPD event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_CLR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write-only): Write 1 to clear HPD event.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write-only): Write 1 to clear AUX reply done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_CLR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write-only): Write 1 to clear AUX reply done.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write-only): Write 1 to clear AUX reply timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_CLR(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write-only): Write 1 to clear AUX reply timeout.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[11\]: HPD IRQ pulse: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_MASK(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: HPD IRQ pulse: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: HPD low period: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_MASK(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: HPD low period: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: HPD event: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_MASK(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: HPD event: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: AUX reply done: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_MASK(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: AUX reply done: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: AUX reply timeout: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_MASK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: AUX reply timeout: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[19\]: Enable HPD IRQ pulse as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Enable HPD IRQ pulse as a source.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Enable HPD low period as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Enable HPD low period as a source.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Enable HPD event as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Enable HPD event as a source.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Enable AUX reply done as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Enable AUX reply done as a source.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Enable AUX reply timeout as a source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Enable AUX reply timeout as a source.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for INT_VGA_CFG_F {
+        #[inline(always)]
+        fn default() -> INT_VGA_CFG_F {
+            INT_VGA_CFG_F(0)
+        }
+    }
+    impl core::fmt::Debug for INT_VGA_CFG_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INT_VGA_CFG_F")
+                .field("HPD_IRQ_CLR", &self.HPD_IRQ_CLR())
+                .field("HPD_LOW_CLR", &self.HPD_LOW_CLR())
+                .field("HPD_EVENT_CLR", &self.HPD_EVENT_CLR())
+                .field("AUX_DONE_CLR", &self.AUX_DONE_CLR())
+                .field("AUX_TIMEOUT_CLR", &self.AUX_TIMEOUT_CLR())
+                .field("HPD_IRQ_MASK", &self.HPD_IRQ_MASK())
+                .field("HPD_LOW_MASK", &self.HPD_LOW_MASK())
+                .field("HPD_EVENT_MASK", &self.HPD_EVENT_MASK())
+                .field("AUX_DONE_MASK", &self.AUX_DONE_MASK())
+                .field("AUX_TIMEOUT_MASK", &self.AUX_TIMEOUT_MASK())
+                .field("HPD_IRQ_EN", &self.HPD_IRQ_EN())
+                .field("HPD_LOW_EN", &self.HPD_LOW_EN())
+                .field("HPD_EVENT_EN", &self.HPD_EVENT_EN())
+                .field("AUX_DONE_EN", &self.AUX_DONE_EN())
+                .field("AUX_TIMEOUT_EN", &self.AUX_TIMEOUT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INT_VGA_CFG_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INT_VGA_CFG_F {{ HPD_IRQ_CLR: {=bool:?}, HPD_LOW_CLR: {=bool:?}, HPD_EVENT_CLR: {=bool:?}, AUX_DONE_CLR: {=bool:?}, AUX_TIMEOUT_CLR: {=bool:?}, HPD_IRQ_MASK: {=bool:?}, HPD_LOW_MASK: {=bool:?}, HPD_EVENT_MASK: {=bool:?}, AUX_DONE_MASK: {=bool:?}, AUX_TIMEOUT_MASK: {=bool:?}, HPD_IRQ_EN: {=bool:?}, HPD_LOW_EN: {=bool:?}, HPD_EVENT_EN: {=bool:?}, AUX_DONE_EN: {=bool:?}, AUX_TIMEOUT_EN: {=bool:?} }}",
+                self.HPD_IRQ_CLR(), self.HPD_LOW_CLR(), self.HPD_EVENT_CLR(), self
+                .AUX_DONE_CLR(), self.AUX_TIMEOUT_CLR(), self.HPD_IRQ_MASK(), self
+                .HPD_LOW_MASK(), self.HPD_EVENT_MASK(), self.AUX_DONE_MASK(), self
+                .AUX_TIMEOUT_MASK(), self.HPD_IRQ_EN(), self.HPD_LOW_EN(), self
+                .HPD_EVENT_EN(), self.AUX_DONE_EN(), self.AUX_TIMEOUT_EN()
+            )
+        }
+    }
+    ///Interrupt status to the VGA.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INT_VGA_STATUS_F(pub u32);
+    impl INT_VGA_STATUS_F {
+        ///Bit \[3\] (read-only): Status of HPD IRQ pulse after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_MASKED(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Status of HPD IRQ pulse after the mask.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Status of HPD low period after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_MASKED(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Status of HPD low period after the mask.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Status of HPD event after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_MASKED(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Status of HPD event after the mask.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Status of AUX reply done after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_MASKED(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Status of AUX reply done after the mask.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Status of AUX reply timeout after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_MASKED(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Status of AUX reply timeout after the mask.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[11\] (read-only): Raw status of HPD IRQ pulse.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_IRQ_RAW(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Raw status of HPD IRQ pulse.
+        #[inline(always)]
+        pub const fn set_HPD_IRQ_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Raw status of HPD low period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_LOW_RAW(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Raw status of HPD low period.
+        #[inline(always)]
+        pub const fn set_HPD_LOW_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Raw status of HPD event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPD_EVENT_RAW(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Raw status of HPD event.
+        #[inline(always)]
+        pub const fn set_HPD_EVENT_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Raw status of AUX reply done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_DONE_RAW(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Raw status of AUX reply done.
+        #[inline(always)]
+        pub const fn set_AUX_DONE_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Raw status of AUX reply timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUX_TIMEOUT_RAW(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Raw status of AUX reply timeout.
+        #[inline(always)]
+        pub const fn set_AUX_TIMEOUT_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for INT_VGA_STATUS_F {
+        #[inline(always)]
+        fn default() -> INT_VGA_STATUS_F {
+            INT_VGA_STATUS_F(0)
+        }
+    }
+    impl core::fmt::Debug for INT_VGA_STATUS_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INT_VGA_STATUS_F")
+                .field("HPD_IRQ_MASKED", &self.HPD_IRQ_MASKED())
+                .field("HPD_LOW_MASKED", &self.HPD_LOW_MASKED())
+                .field("HPD_EVENT_MASKED", &self.HPD_EVENT_MASKED())
+                .field("AUX_DONE_MASKED", &self.AUX_DONE_MASKED())
+                .field("AUX_TIMEOUT_MASKED", &self.AUX_TIMEOUT_MASKED())
+                .field("HPD_IRQ_RAW", &self.HPD_IRQ_RAW())
+                .field("HPD_LOW_RAW", &self.HPD_LOW_RAW())
+                .field("HPD_EVENT_RAW", &self.HPD_EVENT_RAW())
+                .field("AUX_DONE_RAW", &self.AUX_DONE_RAW())
+                .field("AUX_TIMEOUT_RAW", &self.AUX_TIMEOUT_RAW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INT_VGA_STATUS_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INT_VGA_STATUS_F {{ HPD_IRQ_MASKED: {=bool:?}, HPD_LOW_MASKED: {=bool:?}, HPD_EVENT_MASKED: {=bool:?}, AUX_DONE_MASKED: {=bool:?}, AUX_TIMEOUT_MASKED: {=bool:?}, HPD_IRQ_RAW: {=bool:?}, HPD_LOW_RAW: {=bool:?}, HPD_EVENT_RAW: {=bool:?}, AUX_DONE_RAW: {=bool:?}, AUX_TIMEOUT_RAW: {=bool:?} }}",
+                self.HPD_IRQ_MASKED(), self.HPD_LOW_MASKED(), self.HPD_EVENT_MASKED(),
+                self.AUX_DONE_MASKED(), self.AUX_TIMEOUT_MASKED(), self.HPD_IRQ_RAW(),
+                self.HPD_LOW_RAW(), self.HPD_EVENT_RAW(), self.AUX_DONE_RAW(), self
+                .AUX_TIMEOUT_RAW()
+            )
+        }
+    }
+    ///A 24-bit MSA value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MSA_VALUE24(pub u32);
+    impl MSA_VALUE24 {
+        ///Bits \[23:0\]: Value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\]: Value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for MSA_VALUE24 {
+        #[inline(always)]
+        fn default() -> MSA_VALUE24 {
+            MSA_VALUE24(0)
+        }
+    }
+    impl core::fmt::Debug for MSA_VALUE24 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MSA_VALUE24").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MSA_VALUE24 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MSA_VALUE24 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Software interrupt configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SWINT_CFG_F(pub u32);
+    impl SWINT_CFG_F {
+        ///Bit \[0\] (write-only): Write 1 to clear software interrupt 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW0_CLR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to clear software interrupt 0.
+        #[inline(always)]
+        pub const fn set_SW0_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Write 1 to clear software interrupt 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW1_CLR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Write 1 to clear software interrupt 1.
+        #[inline(always)]
+        pub const fn set_SW1_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Write 1 to clear software interrupt 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW2_CLR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Write 1 to clear software interrupt 2.
+        #[inline(always)]
+        pub const fn set_SW2_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write-only): Write 1 to clear software interrupt 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW3_CLR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Write 1 to clear software interrupt 3.
+        #[inline(always)]
+        pub const fn set_SW3_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write-only): Write 1 to clear software interrupt 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW4_CLR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Write 1 to clear software interrupt 4.
+        #[inline(always)]
+        pub const fn set_SW4_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write-only): Write 1 to clear software interrupt 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW5_CLR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write-only): Write 1 to clear software interrupt 5.
+        #[inline(always)]
+        pub const fn set_SW5_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write-only): Write 1 to clear software interrupt 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW6_CLR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write-only): Write 1 to clear software interrupt 6.
+        #[inline(always)]
+        pub const fn set_SW6_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write-only): Write 1 to clear software interrupt 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW7_CLR(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write-only): Write 1 to clear software interrupt 7.
+        #[inline(always)]
+        pub const fn set_SW7_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Software interrupt 0: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW0_MASK(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Software interrupt 0: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW0_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Software interrupt 1: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW1_MASK(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Software interrupt 1: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW1_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Software interrupt 2: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW2_MASK(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Software interrupt 2: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW2_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Software interrupt 3: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW3_MASK(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Software interrupt 3: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW3_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Software interrupt 4: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW4_MASK(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Software interrupt 4: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW4_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Software interrupt 5: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW5_MASK(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Software interrupt 5: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW5_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Software interrupt 6: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW6_MASK(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Software interrupt 6: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW6_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Software interrupt 7: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW7_MASK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Software interrupt 7: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW7_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Enable software interrupt 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW0_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable software interrupt 0.
+        #[inline(always)]
+        pub const fn set_SW0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Enable software interrupt 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW1_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Enable software interrupt 1.
+        #[inline(always)]
+        pub const fn set_SW1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Enable software interrupt 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW2_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Enable software interrupt 2.
+        #[inline(always)]
+        pub const fn set_SW2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Enable software interrupt 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW3_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Enable software interrupt 3.
+        #[inline(always)]
+        pub const fn set_SW3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Enable software interrupt 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW4_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Enable software interrupt 4.
+        #[inline(always)]
+        pub const fn set_SW4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Enable software interrupt 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW5_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Enable software interrupt 5.
+        #[inline(always)]
+        pub const fn set_SW5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Enable software interrupt 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW6_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Enable software interrupt 6.
+        #[inline(always)]
+        pub const fn set_SW6_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Enable software interrupt 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW7_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Enable software interrupt 7.
+        #[inline(always)]
+        pub const fn set_SW7_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for SWINT_CFG_F {
+        #[inline(always)]
+        fn default() -> SWINT_CFG_F {
+            SWINT_CFG_F(0)
+        }
+    }
+    impl core::fmt::Debug for SWINT_CFG_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SWINT_CFG_F")
+                .field("SW0_CLR", &self.SW0_CLR())
+                .field("SW1_CLR", &self.SW1_CLR())
+                .field("SW2_CLR", &self.SW2_CLR())
+                .field("SW3_CLR", &self.SW3_CLR())
+                .field("SW4_CLR", &self.SW4_CLR())
+                .field("SW5_CLR", &self.SW5_CLR())
+                .field("SW6_CLR", &self.SW6_CLR())
+                .field("SW7_CLR", &self.SW7_CLR())
+                .field("SW0_MASK", &self.SW0_MASK())
+                .field("SW1_MASK", &self.SW1_MASK())
+                .field("SW2_MASK", &self.SW2_MASK())
+                .field("SW3_MASK", &self.SW3_MASK())
+                .field("SW4_MASK", &self.SW4_MASK())
+                .field("SW5_MASK", &self.SW5_MASK())
+                .field("SW6_MASK", &self.SW6_MASK())
+                .field("SW7_MASK", &self.SW7_MASK())
+                .field("SW0_EN", &self.SW0_EN())
+                .field("SW1_EN", &self.SW1_EN())
+                .field("SW2_EN", &self.SW2_EN())
+                .field("SW3_EN", &self.SW3_EN())
+                .field("SW4_EN", &self.SW4_EN())
+                .field("SW5_EN", &self.SW5_EN())
+                .field("SW6_EN", &self.SW6_EN())
+                .field("SW7_EN", &self.SW7_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SWINT_CFG_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SWINT_CFG_F {{ SW0_CLR: {=bool:?}, SW1_CLR: {=bool:?}, SW2_CLR: {=bool:?}, SW3_CLR: {=bool:?}, SW4_CLR: {=bool:?}, SW5_CLR: {=bool:?}, SW6_CLR: {=bool:?}, SW7_CLR: {=bool:?}, SW0_MASK: {=bool:?}, SW1_MASK: {=bool:?}, SW2_MASK: {=bool:?}, SW3_MASK: {=bool:?}, SW4_MASK: {=bool:?}, SW5_MASK: {=bool:?}, SW6_MASK: {=bool:?}, SW7_MASK: {=bool:?}, SW0_EN: {=bool:?}, SW1_EN: {=bool:?}, SW2_EN: {=bool:?}, SW3_EN: {=bool:?}, SW4_EN: {=bool:?}, SW5_EN: {=bool:?}, SW6_EN: {=bool:?}, SW7_EN: {=bool:?} }}",
+                self.SW0_CLR(), self.SW1_CLR(), self.SW2_CLR(), self.SW3_CLR(), self
+                .SW4_CLR(), self.SW5_CLR(), self.SW6_CLR(), self.SW7_CLR(), self
+                .SW0_MASK(), self.SW1_MASK(), self.SW2_MASK(), self.SW3_MASK(), self
+                .SW4_MASK(), self.SW5_MASK(), self.SW6_MASK(), self.SW7_MASK(), self
+                .SW0_EN(), self.SW1_EN(), self.SW2_EN(), self.SW3_EN(), self.SW4_EN(),
+                self.SW5_EN(), self.SW6_EN(), self.SW7_EN()
+            )
+        }
+    }
+    ///Software interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SWINT_STATUS_F(pub u32);
+    impl SWINT_STATUS_F {
+        ///Bit \[0\] (read-only): Status of software interrupt 0 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW0_MASKED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Status of software interrupt 0 after the mask.
+        #[inline(always)]
+        pub const fn set_SW0_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Status of software interrupt 1 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW1_MASKED(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Status of software interrupt 1 after the mask.
+        #[inline(always)]
+        pub const fn set_SW1_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Status of software interrupt 2 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW2_MASKED(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Status of software interrupt 2 after the mask.
+        #[inline(always)]
+        pub const fn set_SW2_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Status of software interrupt 3 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW3_MASKED(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Status of software interrupt 3 after the mask.
+        #[inline(always)]
+        pub const fn set_SW3_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Status of software interrupt 4 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW4_MASKED(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Status of software interrupt 4 after the mask.
+        #[inline(always)]
+        pub const fn set_SW4_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Status of software interrupt 5 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW5_MASKED(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Status of software interrupt 5 after the mask.
+        #[inline(always)]
+        pub const fn set_SW5_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Status of software interrupt 6 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW6_MASKED(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Status of software interrupt 6 after the mask.
+        #[inline(always)]
+        pub const fn set_SW6_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Status of software interrupt 7 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW7_MASKED(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Status of software interrupt 7 after the mask.
+        #[inline(always)]
+        pub const fn set_SW7_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Raw status of software interrupt 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW0_RAW(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Raw status of software interrupt 0.
+        #[inline(always)]
+        pub const fn set_SW0_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Raw status of software interrupt 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW1_RAW(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Raw status of software interrupt 1.
+        #[inline(always)]
+        pub const fn set_SW1_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Raw status of software interrupt 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW2_RAW(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Raw status of software interrupt 2.
+        #[inline(always)]
+        pub const fn set_SW2_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Raw status of software interrupt 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW3_RAW(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Raw status of software interrupt 3.
+        #[inline(always)]
+        pub const fn set_SW3_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Raw status of software interrupt 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW4_RAW(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Raw status of software interrupt 4.
+        #[inline(always)]
+        pub const fn set_SW4_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Raw status of software interrupt 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW5_RAW(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Raw status of software interrupt 5.
+        #[inline(always)]
+        pub const fn set_SW5_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Raw status of software interrupt 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW6_RAW(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Raw status of software interrupt 6.
+        #[inline(always)]
+        pub const fn set_SW6_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Raw status of software interrupt 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW7_RAW(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Raw status of software interrupt 7.
+        #[inline(always)]
+        pub const fn set_SW7_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for SWINT_STATUS_F {
+        #[inline(always)]
+        fn default() -> SWINT_STATUS_F {
+            SWINT_STATUS_F(0)
+        }
+    }
+    impl core::fmt::Debug for SWINT_STATUS_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SWINT_STATUS_F")
+                .field("SW0_MASKED", &self.SW0_MASKED())
+                .field("SW1_MASKED", &self.SW1_MASKED())
+                .field("SW2_MASKED", &self.SW2_MASKED())
+                .field("SW3_MASKED", &self.SW3_MASKED())
+                .field("SW4_MASKED", &self.SW4_MASKED())
+                .field("SW5_MASKED", &self.SW5_MASKED())
+                .field("SW6_MASKED", &self.SW6_MASKED())
+                .field("SW7_MASKED", &self.SW7_MASKED())
+                .field("SW0_RAW", &self.SW0_RAW())
+                .field("SW1_RAW", &self.SW1_RAW())
+                .field("SW2_RAW", &self.SW2_RAW())
+                .field("SW3_RAW", &self.SW3_RAW())
+                .field("SW4_RAW", &self.SW4_RAW())
+                .field("SW5_RAW", &self.SW5_RAW())
+                .field("SW6_RAW", &self.SW6_RAW())
+                .field("SW7_RAW", &self.SW7_RAW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SWINT_STATUS_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SWINT_STATUS_F {{ SW0_MASKED: {=bool:?}, SW1_MASKED: {=bool:?}, SW2_MASKED: {=bool:?}, SW3_MASKED: {=bool:?}, SW4_MASKED: {=bool:?}, SW5_MASKED: {=bool:?}, SW6_MASKED: {=bool:?}, SW7_MASKED: {=bool:?}, SW0_RAW: {=bool:?}, SW1_RAW: {=bool:?}, SW2_RAW: {=bool:?}, SW3_RAW: {=bool:?}, SW4_RAW: {=bool:?}, SW5_RAW: {=bool:?}, SW6_RAW: {=bool:?}, SW7_RAW: {=bool:?} }}",
+                self.SW0_MASKED(), self.SW1_MASKED(), self.SW2_MASKED(), self
+                .SW3_MASKED(), self.SW4_MASKED(), self.SW5_MASKED(), self.SW6_MASKED(),
+                self.SW7_MASKED(), self.SW0_RAW(), self.SW1_RAW(), self.SW2_RAW(), self
+                .SW3_RAW(), self.SW4_RAW(), self.SW5_RAW(), self.SW6_RAW(), self
+                .SW7_RAW()
+            )
+        }
+    }
+    ///Timer control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER_CTRL_F(pub u32);
+    impl TIMER_CTRL_F {
+        ///Bits \[29:0\]: Raise the warning when the counter reaches this value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WARN(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[29:0\]: Raise the warning when the counter reaches this value.
+        #[inline(always)]
+        pub const fn set_WARN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 0usize))
+                | (((val as u32) & 0x3fff_ffff) << 0usize);
+        }
+        ///Bit \[30\]: 0 = stop at zero, 1 = restart at zero.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 0 = stop at zero, 1 = restart at zero.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Run the timer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Run the timer.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for TIMER_CTRL_F {
+        #[inline(always)]
+        fn default() -> TIMER_CTRL_F {
+            TIMER_CTRL_F(0)
+        }
+    }
+    impl core::fmt::Debug for TIMER_CTRL_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TIMER_CTRL_F")
+                .field("WARN", &self.WARN())
+                .field("MODE", &self.MODE())
+                .field("EN", &self.EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TIMER_CTRL_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "TIMER_CTRL_F {{ WARN: {=u32:?}, MODE: {=bool:?}, EN: {=bool:?} }}",
+                self.WARN(), self.MODE(), self.EN()
+            )
+        }
+    }
+    ///Timer start value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER_INIT_F(pub u32);
+    impl TIMER_INIT_F {
+        ///Bits \[29:0\]: Value the counter counts down from.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[29:0\]: Value the counter counts down from.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 0usize))
+                | (((val as u32) & 0x3fff_ffff) << 0usize);
+        }
+        ///Bits \[31:30\]: Tick period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TICK(&self) -> TICK {
+            let val = (self.0 >> 30usize) & 0x03;
+            TICK::from_bits(val as u8)
+        }
+        ///Bits \[31:30\]: Tick period.
+        #[inline(always)]
+        pub const fn set_TICK(&mut self, val: TICK) {
+            self.0 = (self.0 & !(0x03 << 30usize))
+                | (((val.to_bits() as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for TIMER_INIT_F {
+        #[inline(always)]
+        fn default() -> TIMER_INIT_F {
+            TIMER_INIT_F(0)
+        }
+    }
+    impl core::fmt::Debug for TIMER_INIT_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TIMER_INIT_F")
+                .field("START", &self.START())
+                .field("TICK", &self.TICK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TIMER_INIT_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "TIMER_INIT_F {{ START: {=u32:?}, TICK: {:?} }}", self.START(), self
+                .TICK()
+            )
+        }
+    }
+    ///Timer flags and value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER_STATUS_F(pub u32);
+    impl TIMER_STATUS_F {
+        ///Bits \[29:0\]: Current counter value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURRENT(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[29:0\]: Current counter value.
+        #[inline(always)]
+        pub const fn set_CURRENT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 0usize))
+                | (((val as u32) & 0x3fff_ffff) << 0usize);
+        }
+        ///Bit \[30\] (write 1 to clear): 1 = the counter reached the warning value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WARN_FLAG(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write 1 to clear): 1 = the counter reached the warning value.
+        #[inline(always)]
+        pub const fn set_WARN_FLAG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write 1 to clear): 1 = the counter reached zero.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ZERO_FLAG(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): 1 = the counter reached zero.
+        #[inline(always)]
+        pub const fn set_ZERO_FLAG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for TIMER_STATUS_F {
+        #[inline(always)]
+        fn default() -> TIMER_STATUS_F {
+            TIMER_STATUS_F(0)
+        }
+    }
+    impl core::fmt::Debug for TIMER_STATUS_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TIMER_STATUS_F")
+                .field("CURRENT", &self.CURRENT())
+                .field("WARN_FLAG", &self.WARN_FLAG())
+                .field("ZERO_FLAG", &self.ZERO_FLAG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TIMER_STATUS_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "TIMER_STATUS_F {{ CURRENT: {=u32:?}, WARN_FLAG: {=bool:?}, ZERO_FLAG: {=bool:?} }}",
+                self.CURRENT(), self.WARN_FLAG(), self.ZERO_FLAG()
+            )
+        }
+    }
+    ///Source of the PHY reference clock.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum CORECLK_SEL {
+        ///25 MHz from the system control unit.
+        SCU = 0x0,
+        ///25 MHz from the pad.
+        PAD = 0x01,
+        ///25 MHz from PCIe port 1.
+        PCIE1 = 0x02,
+        ///25 MHz from PCIe port 2.
+        PCIE2 = 0x03,
+    }
+    impl CORECLK_SEL {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> CORECLK_SEL {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for CORECLK_SEL {
+        #[inline(always)]
+        fn from(val: u8) -> CORECLK_SEL {
+            CORECLK_SEL::from_bits(val)
+        }
+    }
+    impl From<CORECLK_SEL> for u8 {
+        #[inline(always)]
+        fn from(val: CORECLK_SEL) -> u8 {
+            CORECLK_SEL::to_bits(val)
+        }
+    }
+    ///Transmitter de-emphasis.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum DEEMPH {
+        ///3.5 dB.
+        DB3_5 = 0x0,
+        ///6 dB.
+        DB6 = 0x01,
+        ///0 dB.
+        DB0 = 0x02,
+        ///0 dB.
+        DB0_ALT = 0x03,
+    }
+    impl DEEMPH {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> DEEMPH {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for DEEMPH {
+        #[inline(always)]
+        fn from(val: u8) -> DEEMPH {
+            DEEMPH::from_bits(val)
+        }
+    }
+    impl From<DEEMPH> for u8 {
+        #[inline(always)]
+        fn from(val: DEEMPH) -> u8 {
+            DEEMPH::to_bits(val)
+        }
+    }
+    ///Number of lanes.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LANE_NUM {
+        ///All lanes inactive.
+        NONE = 0x0,
+        ///1 lane.
+        ONE = 0x01,
+        ///2 lanes.
+        TWO = 0x02,
+        _RESERVED_3 = 0x03,
+        _RESERVED_4 = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl LANE_NUM {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LANE_NUM {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LANE_NUM {
+        #[inline(always)]
+        fn from(val: u8) -> LANE_NUM {
+            LANE_NUM::from_bits(val)
+        }
+    }
+    impl From<LANE_NUM> for u8 {
+        #[inline(always)]
+        fn from(val: LANE_NUM) -> u8 {
+            LANE_NUM::to_bits(val)
+        }
+    }
+    ///Link training pattern.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LINK_PAT {
+        ///No training pattern.
+        OFF = 0x0,
+        ///Training pattern 1.
+        TPS1 = 0x01,
+        ///Training pattern 2.
+        TPS2 = 0x02,
+        ///Training pattern 3.
+        TPS3 = 0x03,
+    }
+    impl LINK_PAT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LINK_PAT {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LINK_PAT {
+        #[inline(always)]
+        fn from(val: u8) -> LINK_PAT {
+            LINK_PAT::from_bits(val)
+        }
+    }
+    impl From<LINK_PAT> for u8 {
+        #[inline(always)]
+        fn from(val: LINK_PAT) -> u8 {
+            LINK_PAT::to_bits(val)
+        }
+    }
+    ///Link rate.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LINK_RATE {
+        ///1.62 Gbps per lane.
+        RBR = 0x0,
+        ///2.70 Gbps per lane.
+        HBR = 0x01,
+        ///5.40 Gbps per lane.
+        HBR2 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl LINK_RATE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LINK_RATE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LINK_RATE {
+        #[inline(always)]
+        fn from(val: u8) -> LINK_RATE {
+            LINK_RATE::from_bits(val)
+        }
+    }
+    impl From<LINK_RATE> for u8 {
+        #[inline(always)]
+        fn from(val: LINK_RATE) -> u8 {
+            LINK_RATE::to_bits(val)
+        }
+    }
+    ///State of the packet state machine, one bit per state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct PKT_FSM(u16);
+    impl PKT_FSM {
+        ///Idle.
+        pub const IDLE: Self = Self(0x01);
+        ///Vertical blanking, BS, VB-ID, MSA.
+        pub const VBLANK_VBID_MSA: Self = Self(0x02);
+        ///Vertical blanking, BS, VB-ID.
+        pub const VBLANK_HB_VBID: Self = Self(0x04);
+        ///Vertical blanking, other data.
+        pub const VBLANK_OTHER: Self = Self(0x08);
+        ///Active video.
+        pub const VIDEO_ACTIVE: Self = Self(0x10);
+        ///Active video, horizontal blanking, BS, VB-ID.
+        pub const VIDEO_HB_VBID: Self = Self(0x20);
+        ///Active video, horizontal blanking, other data.
+        pub const VIDEO_HB_OTHER: Self = Self(0x40);
+        ///Pattern idle.
+        pub const PAT_IDLE: Self = Self(0x80);
+        ///Symbol error rate pattern.
+        pub const PAT_SERM: Self = Self(0x0100);
+        ///Pattern 2520, part 1.
+        pub const PAT_2520_1: Self = Self(0x0200);
+        ///Pattern 2520, part 2.
+        pub const PAT_2520_2: Self = Self(0x0400);
+        ///Pattern 2520, part 3.
+        pub const PAT_2520_3: Self = Self(0x0800);
+    }
+    impl PKT_FSM {
+        pub const fn from_bits(val: u16) -> PKT_FSM {
+            Self(val & 0x0fff)
+        }
+        pub const fn to_bits(self) -> u16 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for PKT_FSM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x01 => f.write_str("IDLE"),
+                0x02 => f.write_str("VBLANK_VBID_MSA"),
+                0x04 => f.write_str("VBLANK_HB_VBID"),
+                0x08 => f.write_str("VBLANK_OTHER"),
+                0x10 => f.write_str("VIDEO_ACTIVE"),
+                0x20 => f.write_str("VIDEO_HB_VBID"),
+                0x40 => f.write_str("VIDEO_HB_OTHER"),
+                0x80 => f.write_str("PAT_IDLE"),
+                0x0100 => f.write_str("PAT_SERM"),
+                0x0200 => f.write_str("PAT_2520_1"),
+                0x0400 => f.write_str("PAT_2520_2"),
+                0x0800 => f.write_str("PAT_2520_3"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PKT_FSM {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x01 => defmt::write!(f, "IDLE"),
+                0x02 => defmt::write!(f, "VBLANK_VBID_MSA"),
+                0x04 => defmt::write!(f, "VBLANK_HB_VBID"),
+                0x08 => defmt::write!(f, "VBLANK_OTHER"),
+                0x10 => defmt::write!(f, "VIDEO_ACTIVE"),
+                0x20 => defmt::write!(f, "VIDEO_HB_VBID"),
+                0x40 => defmt::write!(f, "VIDEO_HB_OTHER"),
+                0x80 => defmt::write!(f, "PAT_IDLE"),
+                0x0100 => defmt::write!(f, "PAT_SERM"),
+                0x0200 => defmt::write!(f, "PAT_2520_1"),
+                0x0400 => defmt::write!(f, "PAT_2520_2"),
+                0x0800 => defmt::write!(f, "PAT_2520_3"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u16> for PKT_FSM {
+        #[inline(always)]
+        fn from(val: u16) -> PKT_FSM {
+            PKT_FSM::from_bits(val)
+        }
+    }
+    impl From<PKT_FSM> for u16 {
+        #[inline(always)]
+        fn from(val: PKT_FSM) -> u16 {
+            PKT_FSM::to_bits(val)
+        }
+    }
+    ///Lanes in use.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PORT_SEL {
+        _RESERVED_0 = 0x0,
+        ///Lane 0 only.
+        LANE0 = 0x01,
+        ///Lane 1 only.
+        LANE1 = 0x02,
+        ///Lanes 0 and 1.
+        BOTH = 0x03,
+    }
+    impl PORT_SEL {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PORT_SEL {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PORT_SEL {
+        #[inline(always)]
+        fn from(val: u8) -> PORT_SEL {
+            PORT_SEL::from_bits(val)
+        }
+    }
+    impl From<PORT_SEL> for u8 {
+        #[inline(always)]
+        fn from(val: PORT_SEL) -> u8 {
+            PORT_SEL::to_bits(val)
+        }
+    }
+    ///Link quality test pattern.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum QUAL_PAT {
+        _RESERVED_0 = 0x0,
+        _RESERVED_1 = 0x01,
+        ///Symbol error rate measurement pattern.
+        SERM = 0x02,
+        _RESERVED_3 = 0x03,
+        _RESERVED_4 = 0x04,
+        ///HBR2 compliance eye pattern.
+        HBR2_EYE = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl QUAL_PAT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> QUAL_PAT {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for QUAL_PAT {
+        #[inline(always)]
+        fn from(val: u8) -> QUAL_PAT {
+            QUAL_PAT::from_bits(val)
+        }
+    }
+    impl From<QUAL_PAT> for u8 {
+        #[inline(always)]
+        fn from(val: QUAL_PAT) -> u8 {
+            QUAL_PAT::to_bits(val)
+        }
+    }
+    ///Timer tick period.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum TICK {
+        ///1 us.
+        US1 = 0x0,
+        ///10 us.
+        US10 = 0x01,
+        ///100 us.
+        US100 = 0x02,
+        ///1 ms.
+        MS1 = 0x03,
+    }
+    impl TICK {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> TICK {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for TICK {
+        #[inline(always)]
+        fn from(val: u8) -> TICK {
+            TICK::from_bits(val)
+        }
+    }
+    impl From<TICK> for u8 {
+        #[inline(always)]
+        fn from(val: TICK) -> u8 {
+            TICK::to_bits(val)
+        }
+    }
+    ///Frequency of the input clock.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum XTAL_SEL {
+        ///10 MHz.
+        MHZ10 = 0x0,
+        ///12 MHz.
+        MHZ12 = 0x01,
+        ///25 MHz.
+        MHZ25 = 0x02,
+        ///27 MHz.
+        MHZ27 = 0x03,
+    }
+    impl XTAL_SEL {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> XTAL_SEL {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for XTAL_SEL {
+        #[inline(always)]
+        fn from(val: u8) -> XTAL_SEL {
+            XTAL_SEL::from_bits(val)
+        }
+    }
+    impl From<XTAL_SEL> for u8 {
+        #[inline(always)]
+        fn from(val: XTAL_SEL) -> u8 {
+            XTAL_SEL::to_bits(val)
         }
     }
 }

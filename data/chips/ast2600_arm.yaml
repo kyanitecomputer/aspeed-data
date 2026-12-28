@@ -289,4 +289,9 @@ peripherals:
     address: 0x1E720000
     description: "Write protection of the SRAM"
 
+  - name:    DPTX
+    block:   dptx_ast2600_v1::DPTX
+    address: 0x1E6EB000
+    description: "DisplayPort transmitter"
+
 interrupts: []

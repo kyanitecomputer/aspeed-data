@@ -1,0 +1,2314 @@
+# AST2600 DisplayPort source: main link transmitter with up to 2 lanes, AUX channel,
+# hot plug detection and the interface to the digital PHY. The video comes from the
+# VGA through a line buffer. Three interrupt outputs (CPU, DPMCU, VGA) have their
+# own enable, mask and clear bits: a source raises its raw status, the mask bit
+# lets the raw status through, the clear bit (write 1, reads 0) removes it.
+# Clear bits and trigger bits fall back to 0 by themselves after one clock.
+
+block/DPTX:
+  description: >
+    DisplayPort transmitter: main link, AUX channel, hot plug detect, PHY
+    control and interrupts to CPU, DPMCU and VGA.
+  items:
+    - name: INT_CPU_CFG
+      description: >
+        AUX path and clock, and interrupts of the DP transmitter to the CPU.
+        Reset 0x19000000.
+      byte_offset: 0x0
+      fieldset: INT_CPU_CFG_F
+
+    - name: INT_CPU_STATUS
+      description: >
+        Status of the interrupts to the CPU. Reset 0.
+      byte_offset: 0x4
+      access: Read
+      fieldset: INT_STATUS_F
+
+    - name: SWINT_CPU_CFG
+      description: >
+        Enable, mask and clear of the eight software interrupts to the CPU.
+        Software raises them through the register bank of the DPMCU. Reset
+        0x00FFFF00.
+      byte_offset: 0x8
+      fieldset: SWINT_CFG_F
+
+    - name: SWINT_CPU_STATUS
+      description: >
+        Status of the software interrupts to the CPU. Reset 0.
+      byte_offset: 0xc
+      access: Read
+      fieldset: SWINT_STATUS_F
+
+    - name: CPU_TIMER_CTRL
+      description: >
+        Down counter timer, control. Three timers, 0x10 apart. Raises its
+        interrupt at the warning value and at zero. Reset 0.
+      array:
+        len: 3
+        stride: 0x10
+      byte_offset: 0x10
+      fieldset: TIMER_CTRL_F
+
+    - name: CPU_TIMER_INIT
+      description: >
+        Timer start value and tick. Reset 0.
+      array:
+        len: 3
+        stride: 0x10
+      byte_offset: 0x14
+      fieldset: TIMER_INIT_F
+
+    - name: CPU_TIMER_STATUS
+      description: >
+        Timer flags and current value. Reset 0.
+      array:
+        len: 3
+        stride: 0x10
+      byte_offset: 0x18
+      fieldset: TIMER_STATUS_F
+
+    - name: VERSION
+      description: >
+        Version number of the DP transmitter. Reset 0x20190815.
+      byte_offset: 0x1c
+      access: Read
+      fieldset: DPTX_VALUE32
+
+    - name: INT_MCU_CFG
+      description: >
+        Interrupts of the DP transmitter to the DPMCU. Reset 0x00C00000.
+      byte_offset: 0x40
+      fieldset: INT_CFG_F
+
+    - name: INT_MCU_STATUS
+      description: >
+        Status of the interrupts to the DPMCU. Reset 0.
+      byte_offset: 0x44
+      access: Read
+      fieldset: INT_STATUS_F
+
+    - name: SWINT_MCU_CFG
+      description: >
+        Enable, mask and clear of the eight software interrupts to the DPMCU.
+        Reset 0.
+      byte_offset: 0x48
+      fieldset: SWINT_CFG_F
+
+    - name: SWINT_MCU_STATUS
+      description: >
+        Status of the software interrupts to the DPMCU. Reset 0.
+      byte_offset: 0x4c
+      access: Read
+      fieldset: SWINT_STATUS_F
+
+    - name: MCU_TIMER_CTRL
+      description: >
+        Down counter timer, control. Three timers, 0x10 apart. Raises its
+        interrupt at the warning value and at zero. Reset 0.
+      array:
+        len: 3
+        stride: 0x10
+      byte_offset: 0x50
+      fieldset: TIMER_CTRL_F
+
+    - name: MCU_TIMER_INIT
+      description: >
+        Timer start value and tick. Reset 0.
+      array:
+        len: 3
+        stride: 0x10
+      byte_offset: 0x54
+      fieldset: TIMER_INIT_F
+
+    - name: MCU_TIMER_STATUS
+      description: >
+        Timer flags and current value. Reset 0.
+      array:
+        len: 3
+        stride: 0x10
+      byte_offset: 0x58
+      fieldset: TIMER_STATUS_F
+
+    - name: HPD_STATUS
+      description: >
+        Hot plug detect state. Reset 0.
+      byte_offset: 0x7c
+      access: Read
+      fieldset: DPTX_HPD_STATUS
+
+    - name: HPD_IRQ_CFG
+      description: >
+        Low times of HPD that make an IRQ pulse. Reset 0.
+      byte_offset: 0x80
+      fieldset: DPTX_HPD_IRQ_CFG
+
+    - name: HPD_EVENT_CFG
+      description: >
+        Low time of HPD that counts as an event. Reset 0.
+      byte_offset: 0x84
+      fieldset: DPTX_HPD_EVENT_CFG
+
+    - name: AUX_REQ_CTRL
+      description: >
+        Control of AUX requests. Fill AUX_REQ_ADDR and AUX_REQ_DATA, then
+        write TRIGGER. Reset 0.
+      byte_offset: 0x88
+      fieldset: DPTX_AUX_REQ_CTRL
+
+    - name: AUX_REQ_ADDR
+      description: >
+        Address and length of an AUX request. Reset 0.
+      byte_offset: 0x8c
+      fieldset: DPTX_AUX_REQ_ADDR
+
+    - name: AUX_REQ_DATA
+      description: >
+        Data bytes 0 to 15 of an AUX request, four per register, lowest byte
+        first. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x90
+      fieldset: AUX_DATA_F
+
+    - name: AUX_REPLY_DATA
+      description: >
+        Data bytes 0 to 15 of an AUX reply, four per register, lowest byte
+        first. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0xa0
+      access: Read
+      fieldset: AUX_DATA_R_F
+
+    - name: AUX_REPLY_STATUS
+      description: >
+        Header and statistics of the last AUX reply. Reset 0.
+      byte_offset: 0xb0
+      access: Read
+      fieldset: DPTX_AUX_REPLY_STATUS
+
+    - name: AUX_REPLY_CFG
+      description: >
+        AUX reply handling. Reset 0.
+      byte_offset: 0xb4
+      fieldset: DPTX_AUX_REPLY_CFG
+
+    - name: AUX_AUTO_CFG
+      description: >
+        Automatic AUX transactions of the link firmware. Reset 0.
+      byte_offset: 0xb8
+      fieldset: DPTX_AUX_AUTO_CFG
+
+    - name: LINK_CFG
+      description: >
+        Main link settings by hardware state. Reset 0.
+      byte_offset: 0xc0
+      fieldset: DPTX_LINK_CFG
+
+    - name: MVID_CFG
+      description: >
+        Source of the MSA Mvid and VB-ID. Reset 0.
+      byte_offset: 0xc4
+      fieldset: DPTX_MVID_CFG
+
+    - name: MSA_MVID
+      description: >
+        MSA Mvid set by software, from the pixel clock and the link rate.
+        Reset 0x000028A9.
+      byte_offset: 0xc8
+      fieldset: MSA_VALUE24
+
+    - name: MSA_NVID
+      description: >
+        MSA Nvid. Reset 0x00008000.
+      byte_offset: 0xcc
+      fieldset: MSA_VALUE24
+
+    - name: MSA_TOTAL
+      description: >
+        Total sizes of the video frame in the MSA packet. Reset 0x031B0706.
+      byte_offset: 0xd0
+      fieldset: DPTX_MSA_TOTAL
+
+    - name: MSA_START
+      description: >
+        Start of the active area in the MSA packet. Reset 0x00180170.
+      byte_offset: 0xd4
+      fieldset: DPTX_MSA_START
+
+    - name: MSA_SIZE
+      description: >
+        Size of the active area in the MSA packet. Reset 0x03000556.
+      byte_offset: 0xd8
+      fieldset: DPTX_MSA_SIZE
+
+    - name: MSA_SYNC
+      description: >
+        Sync widths in the MSA packet. Reset 0x00700006.
+      byte_offset: 0xdc
+      fieldset: DPTX_MSA_SYNC
+
+    - name: MSA_MISC
+      description: >
+        Miscellaneous bytes of the MSA packet. Reset 0.
+      byte_offset: 0xe0
+      fieldset: DPTX_MSA_MISC
+
+    - name: PATTERN_CFG
+      description: >
+        Test patterns on the main link. Reset 0x10000100.
+      byte_offset: 0xe4
+      fieldset: DPTX_PATTERN_CFG
+
+    - name: PHY_DIG_CFG
+      description: >
+        Digital PHY: encoder, scrambler and lane skew. Reset 0x00001642.
+      byte_offset: 0xe8
+      fieldset: DPTX_PHY_DIG_CFG
+
+    - name: ENC_CUSTOM_PAT0
+      description: >
+        Custom test pattern, bits 31:0 of 80. Reset 0xAAAAAAAA.
+      byte_offset: 0xec
+      fieldset: DPTX_VALUE32
+
+    - name: ENC_CUSTOM_PAT1
+      description: >
+        Custom test pattern, bits 63:32 of 80. Reset 0xAAAAAAAA.
+      byte_offset: 0xf0
+      fieldset: DPTX_VALUE32
+
+    - name: ENC_CUSTOM_PAT2
+      description: >
+        Custom test pattern, bits 79:64 of 80, in bits 15:0. Reset 0x0000AAAA.
+      byte_offset: 0xf4
+      fieldset: DPTX_VALUE32
+
+    - name: TU_CFG
+      description: >
+        Transfer unit and link settings chosen by firmware. A transfer unit
+        has 64 symbols. Reset 0x16371120.
+      byte_offset: 0xf8
+      fieldset: DPTX_TU_CFG
+
+    - name: TRAIN_STATUS
+      description: >
+        Link training state and main link debug. Reset 0.
+      byte_offset: 0xfc
+      fieldset: DPTX_TRAIN_STATUS
+
+    - name: CFG
+      description: >
+        Resets and clock phase of the transmitter. Reset 0x11000000.
+      byte_offset: 0x100
+      fieldset: DPTX_CFG
+
+    - name: PHY_CFG
+      description: >
+        Analog PHY power and mode signals. Turn AUX_ON and MAIN_ON off only
+        when the matching ready bit is 1. Reset 0.
+      byte_offset: 0x104
+      fieldset: DPTX_PHY_CFG
+
+    - name: PHY_CFG2
+      description: >
+        More PHY signals. Reset 0x22113121.
+      byte_offset: 0x108
+      fieldset: DPTX_PHY_CFG2
+
+    - name: PHY_STATUS
+      description: >
+        PHY signals seen on the AUX channel. Reset 0x22001221.
+      byte_offset: 0x10c
+      access: Read
+      fieldset: DPTX_PHY_STATUS
+
+    - name: PHY_VENDOR
+      description: >
+        Vendor control and debug of the PHY. Reset 0x00000C00.
+      byte_offset: 0x110
+      fieldset: DPTX_PHY_VENDOR
+
+    - name: PHY_XCFGO
+      description: >
+        Vendor status output of the PHY. Reset 0x00002878.
+      byte_offset: 0x114
+      access: Read
+      fieldset: DPTX_PHY_XCFGO
+
+    - name: PHY_XCFGI
+      description: >
+        Vendor configuration input of the PHY, 160 bits, lowest word first.
+        Reset 0.
+      array:
+        len: 5
+        stride: 0x4
+      byte_offset: 0x118
+      fieldset: DPTX_VALUE32
+
+    - name: PHY_CLK_SEL
+      description: >
+        Reference clock of the PHY. Reset 0.
+      byte_offset: 0x12c
+      fieldset: DPTX_PHY_CLK_SEL
+
+    - name: PHY_RXDATA_CTRL
+      description: >
+        Capture of the symbols that the transmitter gets back, for debugging.
+        Reset 0.
+      byte_offset: 0x138
+      fieldset: DPTX_PHY_RXDATA_CTRL
+
+    - name: PHY_RXDATA_AUTO
+      description: >
+        Automatic shift for the captured symbols. Reset 0x80800000.
+      byte_offset: 0x13c
+      fieldset: DPTX_PHY_RXDATA_AUTO
+
+    - name: PHY_RXDATA_L0
+      description: >
+        Captured symbols of lane 0, 127 bits, lowest word first. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x140
+      access: Read
+      fieldset: DPTX_VALUE32
+
+    - name: PHY_RXDATA_L1
+      description: >
+        Captured symbols of lane 1, 127 bits, lowest word first. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x150
+      access: Read
+      fieldset: DPTX_VALUE32
+
+    - name: INT_VGA_CFG
+      description: >
+        Interrupts of the DP transmitter to the VGA. Only the AUX and hot plug
+        sources exist. Reset 0x00FFFF00.
+      byte_offset: 0x160
+      fieldset: INT_VGA_CFG_F
+
+    - name: INT_VGA_STATUS
+      description: >
+        Status of the interrupts to the VGA. Reset 0.
+      byte_offset: 0x164
+      access: Read
+      fieldset: INT_VGA_STATUS_F
+
+    - name: SWINT_VGA_CFG
+      description: >
+        Enable, mask and clear of the eight software interrupts to the VGA.
+        Reset 0x00FFFF00.
+      byte_offset: 0x168
+      fieldset: SWINT_CFG_F
+
+    - name: SWINT_VGA_STATUS
+      description: >
+        Status of the software interrupts to the VGA. Reset 0.
+      byte_offset: 0x16c
+      access: Read
+      fieldset: SWINT_STATUS_F
+
+    - name: LINE_BUF_CFG
+      description: >
+        Video line buffer between the VGA and the transmitter. Reset
+        0x00003F3F.
+      byte_offset: 0x180
+      fieldset: DPTX_LINE_BUF_CFG
+
+fieldset/DPTX_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/INT_CPU_CFG_F:
+  description: >
+    Interrupts to the CPU.
+  fields:
+    - name: TIMER0_CLR
+      description: >
+        Bit [0] (write-only): Write 1 to clear CPU timer 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: TIMER1_CLR
+      description: >
+        Bit [1] (write-only): Write 1 to clear CPU timer 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: TIMER2_CLR
+      description: >
+        Bit [2] (write-only): Write 1 to clear CPU timer 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: HPD_IRQ_CLR
+      description: >
+        Bit [3] (write-only): Write 1 to clear HPD IRQ pulse.
+      bit_offset: 3
+      bit_size: 1
+    - name: HPD_LOW_CLR
+      description: >
+        Bit [4] (write-only): Write 1 to clear HPD low period.
+      bit_offset: 4
+      bit_size: 1
+    - name: HPD_EVENT_CLR
+      description: >
+        Bit [5] (write-only): Write 1 to clear HPD event.
+      bit_offset: 5
+      bit_size: 1
+    - name: AUX_DONE_CLR
+      description: >
+        Bit [6] (write-only): Write 1 to clear AUX reply done.
+      bit_offset: 6
+      bit_size: 1
+    - name: AUX_TIMEOUT_CLR
+      description: >
+        Bit [7] (write-only): Write 1 to clear AUX reply timeout.
+      bit_offset: 7
+      bit_size: 1
+    - name: TIMER0_MASK
+      description: >
+        Bit [8]: CPU timer 0: 0 = raw status ignored, 1 = raw status passes.
+      bit_offset: 8
+      bit_size: 1
+    - name: TIMER1_MASK
+      description: >
+        Bit [9]: CPU timer 1: 0 = raw status ignored, 1 = raw status passes.
+      bit_offset: 9
+      bit_size: 1
+    - name: TIMER2_MASK
+      description: >
+        Bit [10]: CPU timer 2: 0 = raw status ignored, 1 = raw status passes.
+      bit_offset: 10
+      bit_size: 1
+    - name: HPD_IRQ_MASK
+      description: >
+        Bit [11]: HPD IRQ pulse: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 11
+      bit_size: 1
+    - name: HPD_LOW_MASK
+      description: >
+        Bit [12]: HPD low period: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 12
+      bit_size: 1
+    - name: HPD_EVENT_MASK
+      description: >
+        Bit [13]: HPD event: 0 = raw status ignored, 1 = raw status passes.
+      bit_offset: 13
+      bit_size: 1
+    - name: AUX_DONE_MASK
+      description: >
+        Bit [14]: AUX reply done: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 14
+      bit_size: 1
+    - name: AUX_TIMEOUT_MASK
+      description: >
+        Bit [15]: AUX reply timeout: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 15
+      bit_size: 1
+    - name: TIMER0_EN
+      description: >
+        Bit [16]: Enable CPU timer 0 as a source.
+      bit_offset: 16
+      bit_size: 1
+    - name: TIMER1_EN
+      description: >
+        Bit [17]: Enable CPU timer 1 as a source.
+      bit_offset: 17
+      bit_size: 1
+    - name: TIMER2_EN
+      description: >
+        Bit [18]: Enable CPU timer 2 as a source.
+      bit_offset: 18
+      bit_size: 1
+    - name: HPD_IRQ_EN
+      description: >
+        Bit [19]: Enable HPD IRQ pulse as a source.
+      bit_offset: 19
+      bit_size: 1
+    - name: HPD_LOW_EN
+      description: >
+        Bit [20]: Enable HPD low period as a source.
+      bit_offset: 20
+      bit_size: 1
+    - name: HPD_EVENT_EN
+      description: >
+        Bit [21]: Enable HPD event as a source.
+      bit_offset: 21
+      bit_size: 1
+    - name: AUX_DONE_EN
+      description: >
+        Bit [22]: Enable AUX reply done as a source.
+      bit_offset: 22
+      bit_size: 1
+    - name: AUX_TIMEOUT_EN
+      description: >
+        Bit [23]: Enable AUX reply timeout as a source.
+      bit_offset: 23
+      bit_size: 1
+    - name: AUX_CLK_MHZ
+      description: >
+        Bits [29:24]: AUX sampling clock frequency in MHz.
+      bit_offset: 24
+      bit_size: 6
+    - name: AUX_CLK_PHY
+      description: >
+        Bit [30]: AUX sampling clock: 0 = external 25 MHz crystal, 1 = from
+        the DP PHY.
+      bit_offset: 30
+      bit_size: 1
+    - name: AUX_BY_GPIO
+      description: >
+        Bit [31]: AUX channel path: 0 = through the DP PHY, 1 = through three
+        GPIO pins.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/INT_CFG_F:
+  description: >
+    Interrupts to the DPMCU.
+  fields:
+    - name: TIMER0_CLR
+      description: >
+        Bit [0] (write-only): Write 1 to clear MCU timer 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: TIMER1_CLR
+      description: >
+        Bit [1] (write-only): Write 1 to clear MCU timer 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: TIMER2_CLR
+      description: >
+        Bit [2] (write-only): Write 1 to clear MCU timer 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: HPD_IRQ_CLR
+      description: >
+        Bit [3] (write-only): Write 1 to clear HPD IRQ pulse.
+      bit_offset: 3
+      bit_size: 1
+    - name: HPD_LOW_CLR
+      description: >
+        Bit [4] (write-only): Write 1 to clear HPD low period.
+      bit_offset: 4
+      bit_size: 1
+    - name: HPD_EVENT_CLR
+      description: >
+        Bit [5] (write-only): Write 1 to clear HPD event.
+      bit_offset: 5
+      bit_size: 1
+    - name: AUX_DONE_CLR
+      description: >
+        Bit [6] (write-only): Write 1 to clear AUX reply done.
+      bit_offset: 6
+      bit_size: 1
+    - name: AUX_TIMEOUT_CLR
+      description: >
+        Bit [7] (write-only): Write 1 to clear AUX reply timeout.
+      bit_offset: 7
+      bit_size: 1
+    - name: TIMER0_MASK
+      description: >
+        Bit [8]: MCU timer 0: 0 = raw status ignored, 1 = raw status passes.
+      bit_offset: 8
+      bit_size: 1
+    - name: TIMER1_MASK
+      description: >
+        Bit [9]: MCU timer 1: 0 = raw status ignored, 1 = raw status passes.
+      bit_offset: 9
+      bit_size: 1
+    - name: TIMER2_MASK
+      description: >
+        Bit [10]: MCU timer 2: 0 = raw status ignored, 1 = raw status passes.
+      bit_offset: 10
+      bit_size: 1
+    - name: HPD_IRQ_MASK
+      description: >
+        Bit [11]: HPD IRQ pulse: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 11
+      bit_size: 1
+    - name: HPD_LOW_MASK
+      description: >
+        Bit [12]: HPD low period: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 12
+      bit_size: 1
+    - name: HPD_EVENT_MASK
+      description: >
+        Bit [13]: HPD event: 0 = raw status ignored, 1 = raw status passes.
+      bit_offset: 13
+      bit_size: 1
+    - name: AUX_DONE_MASK
+      description: >
+        Bit [14]: AUX reply done: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 14
+      bit_size: 1
+    - name: AUX_TIMEOUT_MASK
+      description: >
+        Bit [15]: AUX reply timeout: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 15
+      bit_size: 1
+    - name: TIMER0_EN
+      description: >
+        Bit [16]: Enable MCU timer 0 as a source.
+      bit_offset: 16
+      bit_size: 1
+    - name: TIMER1_EN
+      description: >
+        Bit [17]: Enable MCU timer 1 as a source.
+      bit_offset: 17
+      bit_size: 1
+    - name: TIMER2_EN
+      description: >
+        Bit [18]: Enable MCU timer 2 as a source.
+      bit_offset: 18
+      bit_size: 1
+    - name: HPD_IRQ_EN
+      description: >
+        Bit [19]: Enable HPD IRQ pulse as a source.
+      bit_offset: 19
+      bit_size: 1
+    - name: HPD_LOW_EN
+      description: >
+        Bit [20]: Enable HPD low period as a source.
+      bit_offset: 20
+      bit_size: 1
+    - name: HPD_EVENT_EN
+      description: >
+        Bit [21]: Enable HPD event as a source.
+      bit_offset: 21
+      bit_size: 1
+    - name: AUX_DONE_EN
+      description: >
+        Bit [22]: Enable AUX reply done as a source.
+      bit_offset: 22
+      bit_size: 1
+    - name: AUX_TIMEOUT_EN
+      description: >
+        Bit [23]: Enable AUX reply timeout as a source.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/INT_VGA_CFG_F:
+  description: >
+    Interrupts to the VGA.
+  fields:
+    - name: HPD_IRQ_CLR
+      description: >
+        Bit [3] (write-only): Write 1 to clear HPD IRQ pulse.
+      bit_offset: 3
+      bit_size: 1
+    - name: HPD_LOW_CLR
+      description: >
+        Bit [4] (write-only): Write 1 to clear HPD low period.
+      bit_offset: 4
+      bit_size: 1
+    - name: HPD_EVENT_CLR
+      description: >
+        Bit [5] (write-only): Write 1 to clear HPD event.
+      bit_offset: 5
+      bit_size: 1
+    - name: AUX_DONE_CLR
+      description: >
+        Bit [6] (write-only): Write 1 to clear AUX reply done.
+      bit_offset: 6
+      bit_size: 1
+    - name: AUX_TIMEOUT_CLR
+      description: >
+        Bit [7] (write-only): Write 1 to clear AUX reply timeout.
+      bit_offset: 7
+      bit_size: 1
+    - name: HPD_IRQ_MASK
+      description: >
+        Bit [11]: HPD IRQ pulse: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 11
+      bit_size: 1
+    - name: HPD_LOW_MASK
+      description: >
+        Bit [12]: HPD low period: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 12
+      bit_size: 1
+    - name: HPD_EVENT_MASK
+      description: >
+        Bit [13]: HPD event: 0 = raw status ignored, 1 = raw status passes.
+      bit_offset: 13
+      bit_size: 1
+    - name: AUX_DONE_MASK
+      description: >
+        Bit [14]: AUX reply done: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 14
+      bit_size: 1
+    - name: AUX_TIMEOUT_MASK
+      description: >
+        Bit [15]: AUX reply timeout: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 15
+      bit_size: 1
+    - name: HPD_IRQ_EN
+      description: >
+        Bit [19]: Enable HPD IRQ pulse as a source.
+      bit_offset: 19
+      bit_size: 1
+    - name: HPD_LOW_EN
+      description: >
+        Bit [20]: Enable HPD low period as a source.
+      bit_offset: 20
+      bit_size: 1
+    - name: HPD_EVENT_EN
+      description: >
+        Bit [21]: Enable HPD event as a source.
+      bit_offset: 21
+      bit_size: 1
+    - name: AUX_DONE_EN
+      description: >
+        Bit [22]: Enable AUX reply done as a source.
+      bit_offset: 22
+      bit_size: 1
+    - name: AUX_TIMEOUT_EN
+      description: >
+        Bit [23]: Enable AUX reply timeout as a source.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/INT_STATUS_F:
+  description: >
+    Interrupt status.
+  fields:
+    - name: TIMER0_MASKED
+      description: >
+        Bit [0] (read-only): Status of CPU timer 0 after the mask.
+      bit_offset: 0
+      bit_size: 1
+    - name: TIMER1_MASKED
+      description: >
+        Bit [1] (read-only): Status of CPU timer 1 after the mask.
+      bit_offset: 1
+      bit_size: 1
+    - name: TIMER2_MASKED
+      description: >
+        Bit [2] (read-only): Status of CPU timer 2 after the mask.
+      bit_offset: 2
+      bit_size: 1
+    - name: HPD_IRQ_MASKED
+      description: >
+        Bit [3] (read-only): Status of HPD IRQ pulse after the mask.
+      bit_offset: 3
+      bit_size: 1
+    - name: HPD_LOW_MASKED
+      description: >
+        Bit [4] (read-only): Status of HPD low period after the mask.
+      bit_offset: 4
+      bit_size: 1
+    - name: HPD_EVENT_MASKED
+      description: >
+        Bit [5] (read-only): Status of HPD event after the mask.
+      bit_offset: 5
+      bit_size: 1
+    - name: AUX_DONE_MASKED
+      description: >
+        Bit [6] (read-only): Status of AUX reply done after the mask.
+      bit_offset: 6
+      bit_size: 1
+    - name: AUX_TIMEOUT_MASKED
+      description: >
+        Bit [7] (read-only): Status of AUX reply timeout after the mask.
+      bit_offset: 7
+      bit_size: 1
+    - name: TIMER0_RAW
+      description: >
+        Bit [8] (read-only): Raw status of CPU timer 0.
+      bit_offset: 8
+      bit_size: 1
+    - name: TIMER1_RAW
+      description: >
+        Bit [9] (read-only): Raw status of CPU timer 1.
+      bit_offset: 9
+      bit_size: 1
+    - name: TIMER2_RAW
+      description: >
+        Bit [10] (read-only): Raw status of CPU timer 2.
+      bit_offset: 10
+      bit_size: 1
+    - name: HPD_IRQ_RAW
+      description: >
+        Bit [11] (read-only): Raw status of HPD IRQ pulse.
+      bit_offset: 11
+      bit_size: 1
+    - name: HPD_LOW_RAW
+      description: >
+        Bit [12] (read-only): Raw status of HPD low period.
+      bit_offset: 12
+      bit_size: 1
+    - name: HPD_EVENT_RAW
+      description: >
+        Bit [13] (read-only): Raw status of HPD event.
+      bit_offset: 13
+      bit_size: 1
+    - name: AUX_DONE_RAW
+      description: >
+        Bit [14] (read-only): Raw status of AUX reply done.
+      bit_offset: 14
+      bit_size: 1
+    - name: AUX_TIMEOUT_RAW
+      description: >
+        Bit [15] (read-only): Raw status of AUX reply timeout.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/INT_VGA_STATUS_F:
+  description: >
+    Interrupt status to the VGA.
+  fields:
+    - name: HPD_IRQ_MASKED
+      description: >
+        Bit [3] (read-only): Status of HPD IRQ pulse after the mask.
+      bit_offset: 3
+      bit_size: 1
+    - name: HPD_LOW_MASKED
+      description: >
+        Bit [4] (read-only): Status of HPD low period after the mask.
+      bit_offset: 4
+      bit_size: 1
+    - name: HPD_EVENT_MASKED
+      description: >
+        Bit [5] (read-only): Status of HPD event after the mask.
+      bit_offset: 5
+      bit_size: 1
+    - name: AUX_DONE_MASKED
+      description: >
+        Bit [6] (read-only): Status of AUX reply done after the mask.
+      bit_offset: 6
+      bit_size: 1
+    - name: AUX_TIMEOUT_MASKED
+      description: >
+        Bit [7] (read-only): Status of AUX reply timeout after the mask.
+      bit_offset: 7
+      bit_size: 1
+    - name: HPD_IRQ_RAW
+      description: >
+        Bit [11] (read-only): Raw status of HPD IRQ pulse.
+      bit_offset: 11
+      bit_size: 1
+    - name: HPD_LOW_RAW
+      description: >
+        Bit [12] (read-only): Raw status of HPD low period.
+      bit_offset: 12
+      bit_size: 1
+    - name: HPD_EVENT_RAW
+      description: >
+        Bit [13] (read-only): Raw status of HPD event.
+      bit_offset: 13
+      bit_size: 1
+    - name: AUX_DONE_RAW
+      description: >
+        Bit [14] (read-only): Raw status of AUX reply done.
+      bit_offset: 14
+      bit_size: 1
+    - name: AUX_TIMEOUT_RAW
+      description: >
+        Bit [15] (read-only): Raw status of AUX reply timeout.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/SWINT_CFG_F:
+  description: >
+    Software interrupt configuration.
+  fields:
+    - name: SW0_CLR
+      description: >
+        Bit [0] (write-only): Write 1 to clear software interrupt 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: SW1_CLR
+      description: >
+        Bit [1] (write-only): Write 1 to clear software interrupt 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: SW2_CLR
+      description: >
+        Bit [2] (write-only): Write 1 to clear software interrupt 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: SW3_CLR
+      description: >
+        Bit [3] (write-only): Write 1 to clear software interrupt 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: SW4_CLR
+      description: >
+        Bit [4] (write-only): Write 1 to clear software interrupt 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: SW5_CLR
+      description: >
+        Bit [5] (write-only): Write 1 to clear software interrupt 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: SW6_CLR
+      description: >
+        Bit [6] (write-only): Write 1 to clear software interrupt 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: SW7_CLR
+      description: >
+        Bit [7] (write-only): Write 1 to clear software interrupt 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: SW0_MASK
+      description: >
+        Bit [8]: Software interrupt 0: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 8
+      bit_size: 1
+    - name: SW1_MASK
+      description: >
+        Bit [9]: Software interrupt 1: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 9
+      bit_size: 1
+    - name: SW2_MASK
+      description: >
+        Bit [10]: Software interrupt 2: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 10
+      bit_size: 1
+    - name: SW3_MASK
+      description: >
+        Bit [11]: Software interrupt 3: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 11
+      bit_size: 1
+    - name: SW4_MASK
+      description: >
+        Bit [12]: Software interrupt 4: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 12
+      bit_size: 1
+    - name: SW5_MASK
+      description: >
+        Bit [13]: Software interrupt 5: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 13
+      bit_size: 1
+    - name: SW6_MASK
+      description: >
+        Bit [14]: Software interrupt 6: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 14
+      bit_size: 1
+    - name: SW7_MASK
+      description: >
+        Bit [15]: Software interrupt 7: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 15
+      bit_size: 1
+    - name: SW0_EN
+      description: >
+        Bit [16]: Enable software interrupt 0.
+      bit_offset: 16
+      bit_size: 1
+    - name: SW1_EN
+      description: >
+        Bit [17]: Enable software interrupt 1.
+      bit_offset: 17
+      bit_size: 1
+    - name: SW2_EN
+      description: >
+        Bit [18]: Enable software interrupt 2.
+      bit_offset: 18
+      bit_size: 1
+    - name: SW3_EN
+      description: >
+        Bit [19]: Enable software interrupt 3.
+      bit_offset: 19
+      bit_size: 1
+    - name: SW4_EN
+      description: >
+        Bit [20]: Enable software interrupt 4.
+      bit_offset: 20
+      bit_size: 1
+    - name: SW5_EN
+      description: >
+        Bit [21]: Enable software interrupt 5.
+      bit_offset: 21
+      bit_size: 1
+    - name: SW6_EN
+      description: >
+        Bit [22]: Enable software interrupt 6.
+      bit_offset: 22
+      bit_size: 1
+    - name: SW7_EN
+      description: >
+        Bit [23]: Enable software interrupt 7.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/SWINT_STATUS_F:
+  description: >
+    Software interrupt status.
+  fields:
+    - name: SW0_MASKED
+      description: >
+        Bit [0] (read-only): Status of software interrupt 0 after the mask.
+      bit_offset: 0
+      bit_size: 1
+    - name: SW1_MASKED
+      description: >
+        Bit [1] (read-only): Status of software interrupt 1 after the mask.
+      bit_offset: 1
+      bit_size: 1
+    - name: SW2_MASKED
+      description: >
+        Bit [2] (read-only): Status of software interrupt 2 after the mask.
+      bit_offset: 2
+      bit_size: 1
+    - name: SW3_MASKED
+      description: >
+        Bit [3] (read-only): Status of software interrupt 3 after the mask.
+      bit_offset: 3
+      bit_size: 1
+    - name: SW4_MASKED
+      description: >
+        Bit [4] (read-only): Status of software interrupt 4 after the mask.
+      bit_offset: 4
+      bit_size: 1
+    - name: SW5_MASKED
+      description: >
+        Bit [5] (read-only): Status of software interrupt 5 after the mask.
+      bit_offset: 5
+      bit_size: 1
+    - name: SW6_MASKED
+      description: >
+        Bit [6] (read-only): Status of software interrupt 6 after the mask.
+      bit_offset: 6
+      bit_size: 1
+    - name: SW7_MASKED
+      description: >
+        Bit [7] (read-only): Status of software interrupt 7 after the mask.
+      bit_offset: 7
+      bit_size: 1
+    - name: SW0_RAW
+      description: >
+        Bit [8] (read-only): Raw status of software interrupt 0.
+      bit_offset: 8
+      bit_size: 1
+    - name: SW1_RAW
+      description: >
+        Bit [9] (read-only): Raw status of software interrupt 1.
+      bit_offset: 9
+      bit_size: 1
+    - name: SW2_RAW
+      description: >
+        Bit [10] (read-only): Raw status of software interrupt 2.
+      bit_offset: 10
+      bit_size: 1
+    - name: SW3_RAW
+      description: >
+        Bit [11] (read-only): Raw status of software interrupt 3.
+      bit_offset: 11
+      bit_size: 1
+    - name: SW4_RAW
+      description: >
+        Bit [12] (read-only): Raw status of software interrupt 4.
+      bit_offset: 12
+      bit_size: 1
+    - name: SW5_RAW
+      description: >
+        Bit [13] (read-only): Raw status of software interrupt 5.
+      bit_offset: 13
+      bit_size: 1
+    - name: SW6_RAW
+      description: >
+        Bit [14] (read-only): Raw status of software interrupt 6.
+      bit_offset: 14
+      bit_size: 1
+    - name: SW7_RAW
+      description: >
+        Bit [15] (read-only): Raw status of software interrupt 7.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/TIMER_CTRL_F:
+  description: >
+    Timer control.
+  fields:
+    - name: WARN
+      description: >
+        Bits [29:0]: Raise the warning when the counter reaches this value.
+      bit_offset: 0
+      bit_size: 30
+    - name: MODE
+      description: >
+        Bit [30]: 0 = stop at zero, 1 = restart at zero.
+      bit_offset: 30
+      bit_size: 1
+    - name: EN
+      description: >
+        Bit [31]: Run the timer.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/TIMER_INIT_F:
+  description: >
+    Timer start value.
+  fields:
+    - name: START
+      description: >
+        Bits [29:0]: Value the counter counts down from.
+      bit_offset: 0
+      bit_size: 30
+    - name: TICK
+      description: >
+        Bits [31:30]: Tick period.
+      bit_offset: 30
+      bit_size: 2
+      enum: TICK
+
+fieldset/TIMER_STATUS_F:
+  description: >
+    Timer flags and value.
+  fields:
+    - name: CURRENT
+      description: >
+        Bits [29:0]: Current counter value.
+      bit_offset: 0
+      bit_size: 30
+    - name: WARN_FLAG
+      description: >
+        Bit [30] (write 1 to clear): 1 = the counter reached the warning
+        value.
+      bit_offset: 30
+      bit_size: 1
+    - name: ZERO_FLAG
+      description: >
+        Bit [31] (write 1 to clear): 1 = the counter reached zero.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/AUX_DATA_F:
+  description: >
+    Four bytes of an AUX request.
+  fields:
+    - name: BYTE0
+      description: >
+        Bits [7:0]: Byte 0.
+      bit_offset: 0
+      bit_size: 8
+    - name: BYTE1
+      description: >
+        Bits [15:8]: Byte 1.
+      bit_offset: 8
+      bit_size: 8
+    - name: BYTE2
+      description: >
+        Bits [23:16]: Byte 2.
+      bit_offset: 16
+      bit_size: 8
+    - name: BYTE3
+      description: >
+        Bits [31:24]: Byte 3.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/AUX_DATA_R_F:
+  description: >
+    Four bytes of an AUX reply.
+  fields:
+    - name: BYTE0
+      description: >
+        Bits [7:0] (read-only): Byte 0.
+      bit_offset: 0
+      bit_size: 8
+    - name: BYTE1
+      description: >
+        Bits [15:8] (read-only): Byte 1.
+      bit_offset: 8
+      bit_size: 8
+    - name: BYTE2
+      description: >
+        Bits [23:16] (read-only): Byte 2.
+      bit_offset: 16
+      bit_size: 8
+    - name: BYTE3
+      description: >
+        Bits [31:24] (read-only): Byte 3.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/MSA_VALUE24:
+  description: >
+    A 24-bit MSA value.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [23:0]: Value.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/DPTX_HPD_STATUS:
+  description: >
+    Hot plug detect state.
+  fields:
+    - name: LOW_CNT
+      description: >
+        Bits [11:0] (read-only): Length of the last low period of HPD, in
+        microseconds.
+      bit_offset: 0
+      bit_size: 12
+    - name: LOW_CNT_EN
+      description: >
+        Bit [24]: Count how long HPD is low.
+      bit_offset: 24
+      bit_size: 1
+    - name: HPD_IN
+      description: >
+        Bit [28] (read-only): Level of the hot plug detect input.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/DPTX_HPD_IRQ_CFG:
+  description: >
+    Low times of HPD that make an IRQ pulse.
+  fields:
+    - name: IRQ_MIN_US
+      description: >
+        Bits [9:0]: Minimum low time in microseconds.
+      bit_offset: 0
+      bit_size: 10
+    - name: IRQ_MAX_US
+      description: >
+        Bits [27:16]: The pulse counts as an IRQ when LOW_CNT is between the
+        minimum and this maximum, in microseconds.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/DPTX_HPD_EVENT_CFG:
+  description: >
+    Low time of HPD that counts as an event.
+  fields:
+    - name: EVENT_MIN_US
+      description: >
+        Bits [11:0]: Minimum low time in microseconds; a longer low period
+        raises the HPD event.
+      bit_offset: 0
+      bit_size: 12
+
+fieldset/DPTX_AUX_REQ_CTRL:
+  description: >
+    Control of AUX requests. Fill AUX_REQ_ADDR and AUX_REQ_DATA, then write
+    TRIGGER.
+  fields:
+    - name: RESET
+      description: >
+        Bit [0] (write-only): Write 1 to reset the AUX channel.
+      bit_offset: 0
+      bit_size: 1
+    - name: TRIGGER
+      description: >
+        Bit [4] (write-only): Write 1 to send the request.
+      bit_offset: 4
+      bit_size: 1
+    - name: DONE
+      description: >
+        Bit [8] (read-only): 1 = the reply has been received.
+      bit_offset: 8
+      bit_size: 1
+    - name: AWAITING_REPLY
+      description: >
+        Bit [12] (read-only): 1 = waiting for the reply.
+      bit_offset: 12
+      bit_size: 1
+    - name: ADDR_END_EN
+      description: >
+        Bit [16]: End the request packet after the address field.
+      bit_offset: 16
+      bit_size: 1
+    - name: LEN_END_EN
+      description: >
+        Bit [20]: End the request packet after the length field.
+      bit_offset: 20
+      bit_size: 1
+    - name: CMD
+      description: >
+        Bits [31:28] (read-only): AUX command of the request.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/DPTX_AUX_REQ_ADDR:
+  description: >
+    Address and length of an AUX request.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [19:0] (write-only): AUX address.
+      bit_offset: 0
+      bit_size: 20
+    - name: LENGTH
+      description: >
+        Bits [27:24]: Number of data bytes.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/DPTX_AUX_REPLY_STATUS:
+  description: >
+    Header and statistics of the last AUX reply.
+  fields:
+    - name: CMD
+      description: >
+        Bits [7:4] (read-only): Reply command received.
+      bit_offset: 4
+      bit_size: 4
+    - name: DATA_NUM
+      description: >
+        Bits [12:8] (read-only): Number of data bytes received.
+      bit_offset: 8
+      bit_size: 5
+    - name: FALL_NUM
+      description: >
+        Bits [23:16] (read-only): Number of falling edges seen on the reply.
+      bit_offset: 16
+      bit_size: 8
+    - name: RISE_NUM
+      description: >
+        Bits [31:24] (read-only): Number of rising edges seen on the reply.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/DPTX_AUX_REPLY_CFG:
+  description: >
+    AUX reply handling.
+  fields:
+    - name: TIMEOUT_US
+      description: >
+        Bits [8:0] (read-only): Reply timeout in microseconds.
+      bit_offset: 0
+      bit_size: 9
+    - name: TIMEOUT_RETRY_EN
+      description: >
+        Bit [12]: 1 = send the request again after a reply timeout.
+      bit_offset: 12
+      bit_size: 1
+    - name: LOOPBACK
+      description: >
+        Bit [16]: 0 = normal operation, 1 = loopback test mode.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/DPTX_AUX_AUTO_CFG:
+  description: >
+    Automatic AUX transactions of the link firmware.
+  fields:
+    - name: RD_00000_EN
+      description: >
+        Bit [0]: Read DPCD 0x00000 to 0x000FF before the link training starts.
+      bit_offset: 0
+      bit_size: 1
+    - name: RD_00203_EN
+      description: >
+        Bit [4]: Read DPCD 0x00203 when checking the link status.
+      bit_offset: 4
+      bit_size: 1
+    - name: EDID_WR_30_EN
+      description: >
+        Bit [8]: Write I2C address 0x30 over AUX while reading the EDID.
+      bit_offset: 8
+      bit_size: 1
+    - name: WR_REPEAT_NUM
+      description: >
+        Bits [15:12]: How many times the same DPCD write is repeated.
+      bit_offset: 12
+      bit_size: 4
+    - name: RBR_EN
+      description: >
+        Bit [16]: Allow the lowest link rate, 1.62 Gbps.
+      bit_offset: 16
+      bit_size: 1
+    - name: RD_00205_EN
+      description: >
+        Bit [20]: Read DPCD 0x00205 every 5 ms.
+      bit_offset: 20
+      bit_size: 1
+    - name: VIDEO_FMT_BMC
+      description: >
+        Bit [24]: Source of the video format: 0 = the host, through PCIe
+        scratch registers 0xE0, 0xE1 and 0xE4, 1 = the BMC, at addresses
+        0x18000DE0 and 0x18000DE4.
+      bit_offset: 24
+      bit_size: 1
+    - name: HOST_EDID_OFF
+      description: >
+        Bit [28]: 0 = the host reads the EDID through the PCIe scratch
+        registers, 1 = not.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/DPTX_LINK_CFG:
+  description: >
+    Main link settings by hardware state.
+  fields:
+    - name: PKT_RESET
+      description: >
+        Bit [0]: Write 1 to reset the main link layer and the digital PHY.
+      bit_offset: 0
+      bit_size: 1
+    - name: LANE_NUM
+      description: >
+        Bits [6:4]: Number of active lanes.
+      bit_offset: 4
+      bit_size: 3
+      enum: LANE_NUM
+    - name: LINK_RATE
+      description: >
+        Bits [9:8]: Link rate.
+      bit_offset: 8
+      bit_size: 2
+      enum: LINK_RATE
+    - name: ENHANCED_FRAMING
+      description: >
+        Bit [12]: 0 = default framing, 1 = enhanced framing.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/DPTX_MVID_CFG:
+  description: >
+    Source of the MSA Mvid and VB-ID.
+  fields:
+    - name: MVID_HW
+      description: >
+        Bits [23:0]: Mvid calculated by hardware, so that video clock period
+        times Mvid equals symbol clock period times Nvid.
+      bit_offset: 0
+      bit_size: 24
+    - name: MVID_HW_SEL
+      description: >
+        Bit [24]: MSA Mvid comes from: 0 = MSA_MVID, 1 = the hardware value.
+      bit_offset: 24
+      bit_size: 1
+    - name: VBID5
+      description: >
+        Bit [29]: Bit 5 of VB-ID (HDCP sync detect).
+      bit_offset: 29
+      bit_size: 1
+
+fieldset/DPTX_MSA_TOTAL:
+  description: >
+    Total sizes of the video frame in the MSA packet.
+  fields:
+    - name: HTOTAL
+      description: >
+        Bits [15:0]: Pixels per line: horizontal sync + back porch + active +
+        front porch.
+      bit_offset: 0
+      bit_size: 16
+    - name: VTOTAL
+      description: >
+        Bits [31:16]: Lines per frame: vertical sync + back porch + active +
+        front porch.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/DPTX_MSA_START:
+  description: >
+    Start of the active area in the MSA packet.
+  fields:
+    - name: HSTART
+      description: >
+        Bits [15:0]: Horizontal: sync + back porch, plus the front porch if
+        LINE_BUF_CFG.TIMING_SEL is 1.
+      bit_offset: 0
+      bit_size: 16
+    - name: VSTART
+      description: >
+        Bits [31:16]: Vertical: sync + back porch, plus the front porch if
+        LINE_BUF_CFG.TIMING_SEL is 1.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/DPTX_MSA_SIZE:
+  description: >
+    Size of the active area in the MSA packet.
+  fields:
+    - name: HWIDTH
+      description: >
+        Bits [15:0]: Active pixels per line.
+      bit_offset: 0
+      bit_size: 16
+    - name: VHEIGHT
+      description: >
+        Bits [31:16]: Active lines.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/DPTX_MSA_SYNC:
+  description: >
+    Sync widths in the MSA packet.
+  fields:
+    - name: HSPHSW
+      description: >
+        Bits [15:0]: Horizontal sync width.
+      bit_offset: 0
+      bit_size: 16
+    - name: VSPVSW
+      description: >
+        Bits [31:16]: Vertical sync width.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/DPTX_MSA_MISC:
+  description: >
+    Miscellaneous bytes of the MSA packet.
+  fields:
+    - name: MISC0
+      description: >
+        Bits [7:0]: MISC0 byte.
+      bit_offset: 0
+      bit_size: 8
+    - name: MISC1
+      description: >
+        Bits [15:8]: MISC1 byte.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/DPTX_PATTERN_CFG:
+  description: >
+    Test patterns on the main link.
+  fields:
+    - name: QUAL_PAT5_SYMBOLS
+      description: >
+        Bits [15:0]: Symbol count of the HBR2 compliance pattern, after which
+        the scrambler is reset.
+      bit_offset: 0
+      bit_size: 16
+    - name: QUAL_PAT
+      description: >
+        Bits [18:16]: Link quality test pattern.
+      bit_offset: 16
+      bit_size: 3
+      enum: QUAL_PAT
+    - name: IDLE_PAT_EN
+      description: >
+        Bit [24]: 1 = send the VB-ID idle pattern.
+      bit_offset: 24
+      bit_size: 1
+    - name: LINK_PAT
+      description: >
+        Bits [29:28]: Link training pattern.
+      bit_offset: 28
+      bit_size: 2
+      enum: LINK_PAT
+
+fieldset/DPTX_PHY_DIG_CFG:
+  description: >
+    Digital PHY: encoder, scrambler and lane skew.
+  fields:
+    - name: SKEW_01
+      description: >
+        Bits [1:0]: Skew between lane 0 and lane 1.
+      bit_offset: 0
+      bit_size: 2
+    - name: SCRAMBLE_EN
+      description: >
+        Bit [12]: Enable the scrambler.
+      bit_offset: 12
+      bit_size: 1
+    - name: SCRAMBLE_ALT_RESET
+      description: >
+        Bit [13]: Scrambler reset value: 0 = 0xFFFF, 1 = 0xFFFE.
+      bit_offset: 13
+      bit_size: 1
+    - name: ENC_BIT_REVERSE
+      description: >
+        Bit [16]: Encoder output bit order: 0 = normal, 1 = reversed.
+      bit_offset: 16
+      bit_size: 1
+    - name: ENC_ZERO_EN
+      description: >
+        Bit [20]: Send 10-bit zeros from the encoder.
+      bit_offset: 20
+      bit_size: 1
+    - name: ENC_PRBS7_EN
+      description: >
+        Bit [24]: Send a PRBS7 test pattern from the encoder.
+      bit_offset: 24
+      bit_size: 1
+    - name: ENC_CUSTOM_EN
+      description: >
+        Bit [28]: Send the 80-bit custom pattern from the encoder.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/DPTX_TU_CFG:
+  description: >
+    Transfer unit and link settings chosen by firmware. A transfer unit has 64
+    symbols.
+  fields:
+    - name: LANE1_DUP_EN
+      description: >
+        Bit [0]: Send the same symbols on lanes 0 and 1, for boards that route
+        them to different places.
+      bit_offset: 0
+      bit_size: 1
+    - name: SSCG_EN_FW
+      description: >
+        Bit [1]: Enable down spread spectrum if the sink reports it in DPCD
+        0x00003 bit 0.
+      bit_offset: 1
+      bit_size: 1
+    - name: LANE_NUM_FW
+      description: >
+        Bits [6:4]: Number of active lanes.
+      bit_offset: 4
+      bit_size: 3
+      enum: LANE_NUM
+    - name: LINK_RATE_FW
+      description: >
+        Bits [9:8]: Link rate.
+      bit_offset: 8
+      bit_size: 2
+      enum: LINK_RATE
+    - name: ENHANCED_FRAMING_FW
+      description: >
+        Bit [12]: 0 = default framing, 1 = enhanced framing.
+      bit_offset: 12
+      bit_size: 1
+    - name: TU_VALID_FRAC
+      description: >
+        Bits [21:16]: Fraction of valid symbols times 256, rounded down. For
+        .63 write 161.
+      bit_offset: 16
+      bit_size: 6
+    - name: TU_VALID_INT
+      description: >
+        Bits [30:24]: Integer part of the valid symbols per transfer unit. For
+        51.63 write 51.
+      bit_offset: 24
+      bit_size: 7
+
+fieldset/DPTX_TRAIN_STATUS:
+  description: >
+    Link training state and main link debug.
+  fields:
+    - name: PKT_FSM
+      description: >
+        Bits [11:0] (read-only): State of the packet state machine.
+      bit_offset: 0
+      bit_size: 12
+      enum: PKT_FSM
+    - name: DEBUG_SEL
+      description: >
+        Bits [19:16]: Selects the debug signals.
+      bit_offset: 16
+      bit_size: 4
+    - name: DOING_1ST
+      description: >
+        Bit [20]: First phase running.
+      bit_offset: 20
+      bit_size: 1
+    - name: DOING_2ND
+      description: >
+        Bit [21]: Second phase running.
+      bit_offset: 21
+      bit_size: 1
+    - name: DONE_1ST
+      description: >
+        Bit [24]: First phase done.
+      bit_offset: 24
+      bit_size: 1
+    - name: DONE_2ND
+      description: >
+        Bit [25]: Second phase done.
+      bit_offset: 25
+      bit_size: 1
+    - name: FAIL_1ST
+      description: >
+        Bit [28]: First phase failed.
+      bit_offset: 28
+      bit_size: 1
+    - name: FAIL_2ND
+      description: >
+        Bit [29]: Second phase failed.
+      bit_offset: 29
+      bit_size: 1
+    - name: FAIL_2ND_CR
+      description: >
+        Bit [30]: Second phase failed in clock recovery.
+      bit_offset: 30
+      bit_size: 1
+    - name: FAIL_2ND_EQ
+      description: >
+        Bit [31]: Second phase failed in equalization.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/DPTX_CFG:
+  description: >
+    Resets and clock phase of the transmitter.
+  fields:
+    - name: L0_CLK_INV
+      description: >
+        Bit [0]: Clock phase of the lane 0 serialiser interface.
+      bit_offset: 0
+      bit_size: 1
+    - name: L1_CLK_INV
+      description: >
+        Bit [1]: Clock phase of the lane 1 serialiser interface.
+      bit_offset: 1
+      bit_size: 1
+    - name: L0_RX_CLK_INV
+      description: >
+        Bit [8]: Clock phase of the lane 0 debug receive interface.
+      bit_offset: 8
+      bit_size: 1
+    - name: L1_RX_CLK_INV
+      description: >
+        Bit [9]: Clock phase of the lane 1 debug receive interface.
+      bit_offset: 9
+      bit_size: 1
+    - name: TX_CLK_INV
+      description: >
+        Bit [16]: Clock phase of the PHY at one tenth of the link rate.
+      bit_offset: 16
+      bit_size: 1
+    - name: PHY_TEST_MODE
+      description: >
+        Bit [20]: 0 = normal SoC operation, 1 = work as the test chip of a
+        single lane PHY.
+      bit_offset: 20
+      bit_size: 1
+    - name: SYMBOL_ORDER_REV
+      description: >
+        Bit [21]: Bit order of the 20-bit symbol to the analog PHY: 0 =
+        normal, 1 = reversed.
+      bit_offset: 21
+      bit_size: 1
+    - name: SYMBOL_MSB_FIRST
+      description: >
+        Bit [22]: Serialiser order: 0 = LSB first, 1 = MSB first.
+      bit_offset: 22
+      bit_size: 1
+    - name: AUX_RESETN
+      description: >
+        Bit [24]: 0 = reset the AUX channel, 1 = run.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_RESETN
+      description: >
+        Bit [28]: 0 = reset the transmitter, 1 = run.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/DPTX_PHY_CFG:
+  description: >
+    Analog PHY power and mode signals. Turn AUX_ON and MAIN_ON off only when
+    the matching ready bit is 1.
+  fields:
+    - name: DATA_WIDTH
+      description: >
+        Bit [0]: PHY data bus width: 0 = 20 bits, 1 = 40 bits.
+      bit_offset: 0
+      bit_size: 1
+    - name: MAIN_SSCG_ON
+      description: >
+        Bit [4]: 1 = spread spectrum on the main link lanes.
+      bit_offset: 4
+      bit_size: 1
+    - name: MAIN_ON
+      description: >
+        Bit [8]: 1 = switch the main link on.
+      bit_offset: 8
+      bit_size: 1
+    - name: MAIN_RDY
+      description: >
+        Bit [9]: 1 = main link ready and sending differential data.
+      bit_offset: 9
+      bit_size: 1
+    - name: AUX_ON
+      description: >
+        Bit [12]: 1 = switch the AUX channel on.
+      bit_offset: 12
+      bit_size: 1
+    - name: AUX_RDY
+      description: >
+        Bit [13] (read-only): 1 = AUX channel ready.
+      bit_offset: 13
+      bit_size: 1
+    - name: INTERNAL_LOOPBACK
+      description: >
+        Bit [16]: Internal loopback mode.
+      bit_offset: 16
+      bit_size: 1
+    - name: PLL_EN
+      description: >
+        Bit [20]: PLL-alive mode: keeps the divided link clocks running. Turn
+        MAIN_ON on and wait for MAIN_RDY before using it.
+      bit_offset: 20
+      bit_size: 1
+    - name: DP_RESETN
+      description: >
+        Bit [24]: 0 = DisplayPort reset, puts all PHYs in their default state.
+      bit_offset: 24
+      bit_size: 1
+    - name: PONRST
+      description: >
+        Bit [28]: 1 = power on reset, puts all PHYs in their default state.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/DPTX_PHY_CFG2:
+  description: >
+    More PHY signals.
+  fields:
+    - name: AUX_IE
+      description: >
+        Bit [0]: Enable the AUX data input.
+      bit_offset: 0
+      bit_size: 1
+    - name: XTAL_SEL
+      description: >
+        Bits [5:4]: Frequency of the input clock.
+      bit_offset: 4
+      bit_size: 2
+      enum: XTAL_SEL
+    - name: RATE
+      description: >
+        Bits [9:8]: Link signalling rate. Change it only with the main link
+        off.
+      bit_offset: 8
+      bit_size: 2
+      enum: LINK_RATE
+    - name: PORT_SEL
+      description: >
+        Bits [13:12]: Lanes in use.
+      bit_offset: 12
+      bit_size: 2
+      enum: PORT_SEL
+    - name: LANE0_TX_SEL
+      description: >
+        Bit [16]: Pad pair of lane 0: 0 = pair 2, 1 = pair 1.
+      bit_offset: 16
+      bit_size: 1
+    - name: LANE1_TX_SEL
+      description: >
+        Bit [20]: Pad pair of lane 1: 0 = pair 2, 1 = pair 1.
+      bit_offset: 20
+      bit_size: 1
+    - name: LANE0_DEEMPH
+      description: >
+        Bits [25:24]: Transmitter de-emphasis of lane 0.
+      bit_offset: 24
+      bit_size: 2
+      enum: DEEMPH
+    - name: LANE1_DEEMPH
+      description: >
+        Bits [29:28]: Transmitter de-emphasis of lane 1.
+      bit_offset: 28
+      bit_size: 2
+      enum: DEEMPH
+
+fieldset/DPTX_PHY_STATUS:
+  description: >
+    PHY signals seen on the AUX channel.
+  fields:
+    - name: AUX_HSSQ
+      description: >
+        Bit [0] (read-only): 0 = differential signal present, 1 = no
+        differential signal.
+      bit_offset: 0
+      bit_size: 1
+    - name: AUX_RCV
+      description: >
+        Bit [4] (read-only): AUX receive data.
+      bit_offset: 4
+      bit_size: 1
+    - name: AUX_VI
+      description: >
+        Bit [8] (read-only): AUX transmit data.
+      bit_offset: 8
+      bit_size: 1
+    - name: AUX_OE
+      description: >
+        Bit [12] (read-only): AUX data output enable.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/DPTX_PHY_VENDOR:
+  description: >
+    Vendor control and debug of the PHY.
+  fields:
+    - name: DEBUG_OUT
+      description: >
+        Bits [15:0] (read-only): Debug output, for software monitoring.
+      bit_offset: 0
+      bit_size: 16
+    - name: DEBUG_SEL
+      description: >
+        Bits [19:16]: Debug selection, reserved for software control.
+      bit_offset: 16
+      bit_size: 4
+    - name: VCONTROL
+      description: >
+        Bits [27:24]: Vendor defined control, normally 0.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/DPTX_PHY_XCFGO:
+  description: >
+    Vendor status output of the PHY.
+  fields:
+    - name: XCFGO
+      description: >
+        Bits [14:0] (read-only): Vendor status.
+      bit_offset: 0
+      bit_size: 15
+
+fieldset/DPTX_PHY_CLK_SEL:
+  description: >
+    Reference clock of the PHY.
+  fields:
+    - name: CORECLK_SEL
+      description: >
+        Bits [1:0]: Source of the 25 MHz reference.
+      bit_offset: 0
+      bit_size: 2
+      enum: CORECLK_SEL
+
+fieldset/DPTX_PHY_RXDATA_CTRL:
+  description: >
+    Capture of the symbols that the transmitter gets back, for debugging.
+  fields:
+    - name: LATCH_CMD
+      description: >
+        Bit [0]: Write 1 to capture symbols.
+      bit_offset: 0
+      bit_size: 1
+    - name: LATCH_READY
+      description: >
+        Bit [4] (read-only): 1 = the captured data is valid.
+      bit_offset: 4
+      bit_size: 1
+    - name: L0_LATCH_SEL
+      description: >
+        Bits [22:16]: Right shift of the captured lane 0 symbols.
+      bit_offset: 16
+      bit_size: 7
+    - name: L1_LATCH_SEL
+      description: >
+        Bits [30:24]: Right shift of the captured lane 1 symbols.
+      bit_offset: 24
+      bit_size: 7
+
+fieldset/DPTX_PHY_RXDATA_AUTO:
+  description: >
+    Automatic shift for the captured symbols.
+  fields:
+    - name: L0_LATCH_SEL_AUTO
+      description: >
+        Bits [23:16]: Right shift of lane 0 found by automatic matching.
+      bit_offset: 16
+      bit_size: 8
+    - name: L1_LATCH_SEL_AUTO
+      description: >
+        Bits [31:24]: Right shift of lane 1 found by automatic matching.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/DPTX_LINE_BUF_CFG:
+  description: >
+    Video line buffer between the VGA and the transmitter.
+  fields:
+    - name: READY_LATENCY
+      description: >
+        Bits [6:0]: Pixel clocks from the first active pixel to the blanking
+        end symbol.
+      bit_offset: 0
+      bit_size: 7
+    - name: EMPTY_LATENCY
+      description: >
+        Bits [14:8]: Pixel clocks from the last active pixel to the blanking
+        start symbol.
+      bit_offset: 8
+      bit_size: 7
+    - name: TIMING_SEL
+      description: >
+        Bit [16]: 0 = timing as the video input, with front and back porch. 1
+        = retimed, no front porch, sync at the start of blanking.
+      bit_offset: 16
+      bit_size: 1
+    - name: VSYNC_INVERT
+      description: >
+        Bit [17]: Invert the VSYNC polarity of the VGA output.
+      bit_offset: 17
+      bit_size: 1
+    - name: HSYNC_INVERT
+      description: >
+        Bit [18]: Invert the HSYNC polarity of the VGA output.
+      bit_offset: 18
+      bit_size: 1
+    - name: EN
+      description: >
+        Bit [20]: Enable the line buffer.
+      bit_offset: 20
+      bit_size: 1
+    - name: PAT_SEL
+      description: >
+        Bits [27:24]: Pattern. Bits 1:0: colour (0 = red, 1 = green, 2 = blue,
+        3 = all). Bits 3:2: value (0 = fixed 127, 1 = rises per pixel, 2 =
+        rises per line, 3 = rises per frame).
+      bit_offset: 24
+      bit_size: 4
+    - name: PAT_EN
+      description: >
+        Bit [28]: Generate a test pattern.
+      bit_offset: 28
+      bit_size: 1
+
+enum/TICK:
+  description: >
+    Timer tick period.
+  bit_size: 2
+  variants:
+    - name: US1
+      description: >
+        1 us.
+      value: 0
+    - name: US10
+      description: >
+        10 us.
+      value: 1
+    - name: US100
+      description: >
+        100 us.
+      value: 2
+    - name: MS1
+      description: >
+        1 ms.
+      value: 3
+
+enum/LINK_RATE:
+  description: >
+    Link rate.
+  bit_size: 2
+  variants:
+    - name: RBR
+      description: >
+        1.62 Gbps per lane.
+      value: 0
+    - name: HBR
+      description: >
+        2.70 Gbps per lane.
+      value: 1
+    - name: HBR2
+      description: >
+        5.40 Gbps per lane.
+      value: 2
+
+enum/LANE_NUM:
+  description: >
+    Number of lanes.
+  bit_size: 3
+  variants:
+    - name: NONE
+      description: >
+        All lanes inactive.
+      value: 0
+    - name: ONE
+      description: >
+        1 lane.
+      value: 1
+    - name: TWO
+      description: >
+        2 lanes.
+      value: 2
+
+enum/LINK_PAT:
+  description: >
+    Link training pattern.
+  bit_size: 2
+  variants:
+    - name: OFF
+      description: >
+        No training pattern.
+      value: 0
+    - name: TPS1
+      description: >
+        Training pattern 1.
+      value: 1
+    - name: TPS2
+      description: >
+        Training pattern 2.
+      value: 2
+    - name: TPS3
+      description: >
+        Training pattern 3.
+      value: 3
+
+enum/QUAL_PAT:
+  description: >
+    Link quality test pattern.
+  bit_size: 3
+  variants:
+    - name: SERM
+      description: >
+        Symbol error rate measurement pattern.
+      value: 2
+    - name: HBR2_EYE
+      description: >
+        HBR2 compliance eye pattern.
+      value: 5
+
+enum/DEEMPH:
+  description: >
+    Transmitter de-emphasis.
+  bit_size: 2
+  variants:
+    - name: DB3_5
+      description: >
+        3.5 dB.
+      value: 0
+    - name: DB6
+      description: >
+        6 dB.
+      value: 1
+    - name: DB0
+      description: >
+        0 dB.
+      value: 2
+    - name: DB0_ALT
+      description: >
+        0 dB.
+      value: 3
+
+enum/PORT_SEL:
+  description: >
+    Lanes in use.
+  bit_size: 2
+  variants:
+    - name: LANE0
+      description: >
+        Lane 0 only.
+      value: 1
+    - name: LANE1
+      description: >
+        Lane 1 only.
+      value: 2
+    - name: BOTH
+      description: >
+        Lanes 0 and 1.
+      value: 3
+
+enum/XTAL_SEL:
+  description: >
+    Frequency of the input clock.
+  bit_size: 2
+  variants:
+    - name: MHZ10
+      description: >
+        10 MHz.
+      value: 0
+    - name: MHZ12
+      description: >
+        12 MHz.
+      value: 1
+    - name: MHZ25
+      description: >
+        25 MHz.
+      value: 2
+    - name: MHZ27
+      description: >
+        27 MHz.
+      value: 3
+
+enum/CORECLK_SEL:
+  description: >
+    Source of the PHY reference clock.
+  bit_size: 2
+  variants:
+    - name: SCU
+      description: >
+        25 MHz from the system control unit.
+      value: 0
+    - name: PAD
+      description: >
+        25 MHz from the pad.
+      value: 1
+    - name: PCIE1
+      description: >
+        25 MHz from PCIe port 1.
+      value: 2
+    - name: PCIE2
+      description: >
+        25 MHz from PCIe port 2.
+      value: 3
+
+enum/PKT_FSM:
+  description: >
+    State of the packet state machine, one bit per state.
+  bit_size: 12
+  variants:
+    - name: IDLE
+      description: >
+        Idle.
+      value: 1
+    - name: VBLANK_VBID_MSA
+      description: >
+        Vertical blanking, BS, VB-ID, MSA.
+      value: 2
+    - name: VBLANK_HB_VBID
+      description: >
+        Vertical blanking, BS, VB-ID.
+      value: 4
+    - name: VBLANK_OTHER
+      description: >
+        Vertical blanking, other data.
+      value: 8
+    - name: VIDEO_ACTIVE
+      description: >
+        Active video.
+      value: 16
+    - name: VIDEO_HB_VBID
+      description: >
+        Active video, horizontal blanking, BS, VB-ID.
+      value: 32
+    - name: VIDEO_HB_OTHER
+      description: >
+        Active video, horizontal blanking, other data.
+      value: 64
+    - name: PAT_IDLE
+      description: >
+        Pattern idle.
+      value: 128
+    - name: PAT_SERM
+      description: >
+        Symbol error rate pattern.
+      value: 256
+    - name: PAT_2520_1
+      description: >
+        Pattern 2520, part 1.
+      value: 512
+    - name: PAT_2520_2
+      description: >
+        Pattern 2520, part 2.
+      value: 1024
+    - name: PAT_2520_3
+      description: >
+        Pattern 2520, part 3.
+      value: 2048
