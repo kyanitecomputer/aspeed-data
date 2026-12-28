@@ -69,4 +69,6 @@ const (
 	USBDEVBase = 0x1e6a2000
 	// USB 1.1 HID device controller
 	USBHIDBase = 0x1e6e1000
+	// USB 1.1 host controller
+	UHCIBase = 0x1e6b0000
 )
