@@ -1,108 +1,2748 @@
-# AST2700 Interrupt Controller Global (INTCG / INTC1G) — routing controller.
-#
-# The AST2700 has two global interrupt routing controllers:
-#
-#   INTCG  (CPU-die): routes CPU-die IRQs to one of: PSP, SSP, TSP, BootMCU.
-#   INTC1G (IO-die):  routes IO-die IRQs to one of: PSP, SSP, TSP, BootMCU.
-#
-# Each IRQ source has three select bits spread across three register banks
-# (CSEL0/CSEL1/CSEL2). The combination selects the target processor:
-#
-#   CSEL2[n] CSEL1[n] CSEL0[n]  Target
-#     0        0        1       PSP (CA35)
-#     0        1        0       SSP
-#     0        1        1       TSP
-#     1        0        0       BootMCU
-#     (other)                   reserved / disabled
-#
-# INTCG register layout (CPU-die, base 0x72100000 SSP view):
-#   0x200 + 4*n: CSEL0[32*n .. 32*n+31]  — up to 12 words for 384 IRQs
-#   0x300 + 4*n: CSEL1[32*n .. 32*n+31]
-#   0x400 + 4*n: CSEL2[32*n .. 32*n+31]
-#
-# INTC1G register layout (IO-die, base 0x74C18000 SSP view / 0x14C18000 BootMCU):
-#   0x014: Interrupt status register (W1C)
-#   0x080 + 4*n: CSEL0[32*n .. 32*n+31]
-#   0x0A0 + 4*n: CSEL1[32*n .. 32*n+31]
-#   0x0C0 + 4*n: CSEL2[32*n .. 32*n+31]
-
-# ── INTCG (CPU-die global interrupt routing controller) ───────────────────────
+# AST2700 interrupt controller of the CPU die (INTC0). It takes 480 interrupt sources, INT0 to INT479, and sends
+# each one to the PSP (the Cortex-A35 cores through the GIC), the SSP or the TSP. Sources 0 to 127 are routed
+# one by one. Sources 128 and up arrive in groups of 32 and leave as one interrupt line per group, with an
+# enable bit and a status bit per source. Sources 128 to 319 come from INTC1 of the I/O die.
+# The 16 byte blocks of an enable and a status register at the end are also described as INTC_IC.
+# The INTC1G block is the controller of the I/O die. Its base is 0x14C18000 on the PSP bus.
 
 block/INTCG:
   description: >
-    AST2700 CPU-die global interrupt routing controller (INTCG).
-    Routes CPU-die interrupt sources to PSP, SSP, TSP, or BootMCU.
-    Base address (SSP view): 0x72100000.
-    CSEL registers are 32-bit arrays indexed by IRQ group (4 bytes per 32 IRQs).
+    Interrupt controller INTC0 of the CPU die: routes interrupt sources to the
+    PSP, SSP or TSP and passes interrupts between those cores.
   items:
+    - name: PSP_SWINT_EN
+      description: >
+        Passes the software and reset interrupts of the SSP and TSP to the
+        PSP. Reset 0.
+      byte_offset: 0x10
+      fieldset: INTCG_PSP_SWINT_EN
+
+    - name: PSP_SWINT_STATUS
+      description: >
+        Pending software and reset interrupts that the SSP and TSP sent to the
+        PSP. Reset 0.
+      byte_offset: 0x14
+      fieldset: INTCG_PSP_SWINT_STATUS
+
+    - name: PSP_SWINT_TRIGGER
+      description: >
+        Raises software interrupts towards the SSP and the TSP. Writing 0 does
+        nothing. Reset 0.
+      byte_offset: 0x18
+      fieldset: INTCG_PSP_SWINT_TRIGGER
+
+    - name: SSP_SWINT_EN
+      description: >
+        Passes the software and reset interrupts of the PSP and TSP to the
+        SSP. Reset 0.
+      byte_offset: 0x20
+      fieldset: INTCG_SSP_SWINT_EN
+
+    - name: SSP_SWINT_STATUS
+      description: >
+        Pending software and reset interrupts that the PSP and TSP sent to the
+        SSP. Reset 0.
+      byte_offset: 0x24
+      fieldset: INTCG_SSP_SWINT_STATUS
+
+    - name: SSP_SWINT_TRIGGER
+      description: >
+        Raises software interrupts towards the PSP and the TSP. Writing 0 does
+        nothing. Reset 0.
+      byte_offset: 0x28
+      fieldset: INTCG_SSP_SWINT_TRIGGER
+
+    - name: TSP_SWINT_EN
+      description: >
+        Passes the software and reset interrupts of the PSP and SSP to the
+        TSP. Reset 0.
+      byte_offset: 0x30
+      fieldset: INTCG_TSP_SWINT_EN
+
+    - name: TSP_SWINT_STATUS
+      description: >
+        Pending software and reset interrupts that the PSP and SSP sent to the
+        TSP. Reset 0.
+      byte_offset: 0x34
+      fieldset: INTCG_TSP_SWINT_STATUS
+
+    - name: TSP_SWINT_TRIGGER
+      description: >
+        Raises software interrupts towards the PSP and the SSP. Writing 0 does
+        nothing. Reset 0.
+      byte_offset: 0x38
+      fieldset: INTCG_TSP_SWINT_TRIGGER
+
+    - name: PROTECT
+      description: >
+        Locks groups of registers. Each bit can be set by writing 1; leave it
+        0 only for tests. Reset 0.
+      byte_offset: 0x40
+      fieldset: INTCG_PROTECT
+
+    - name: EXT_PROTECT
+      description: >
+        Master filter for the last raw status register. Reset 0.
+      byte_offset: 0x44
+      fieldset: INTCG_EXT_PROTECT
+
+    - name: RAW_STATUS
+      description: >
+        Raw level of the sources INT0 to INT127, 32 per word, word i holds
+        INT(32*i) to INT(32*i+31). Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x80
+      access: Read
+      fieldset: INT_RAW
+
+    - name: RAW_STATUS_EXT
+      description: >
+        Raw level of the sources INT128 to INT415, word i holds INT(128+32*i)
+        to INT(128+32*i+31). Reset 0.
+      array:
+        len: 9
+        stride: 0x4
+      byte_offset: 0xc0
+      access: Read
+      fieldset: INT_RAW
+
+    - name: EVENT_COUNT
+      description: >
+        Event counters of the sources from INT128 up, 16 sources per word,
+        word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are
+        documented, the other words are listed without details. Reset 0.
+      array:
+        len: 18
+        stride: 0x4
+      byte_offset: 0x100
+      access: Read
+      fieldset: INTCG_EVENT_COUNT
+
     - name: CSEL0
       description: >
-        IRQ route select bank 0.
-        Bit n set: this IRQ source uses select code that includes bit 0 = 1.
-        See INTCG architecture description for the 3-bit code encoding.
-        Array: CSEL0[0] covers IRQs 0-31, CSEL0[1] covers IRQs 32-63, etc.
-      byte_offset: 0x200
+        Bit 0 of the route of the sources INT0 to INT479, word i holds
+        INT(32*i) to INT(32*i+31). The route of a source is the 3 bit value
+        CSEL2:CSEL1:CSEL0 made of the same bit in the three registers. Sources
+        0 to 127 (words 0 to 3): 0 = GIC input of the same number (PSP), 1 =
+        SSP interrupt of the same number, 2 = TSP interrupt of the same
+        number. Sources 128 and up (words 4 to 14) go to one line per group of
+        32. For word 4+g: 0 = GIC input 128+g, 1 = SSPINT 128+g, 2 = TSPINT
+        128+g, 4 = GIC input 160+g, 5 = GIC input 176+g. All other values are
+        reserved. The GIC inputs 128+g, 160+g and 176+g are separate lines for
+        the same sources, so that they can have different privileges. Reset 0.
       array:
-        len: 12
-        stride: 4
+        len: 15
+        stride: 0x4
+      byte_offset: 0x200
+      fieldset: ROUTE_BITS
 
     - name: CSEL1
       description: >
-        IRQ route select bank 1.
-        Bit n set: this IRQ source uses select code that includes bit 1 = 1.
-      byte_offset: 0x300
+        Bit 1 of the route of the sources INT0 to INT479, word i holds
+        INT(32*i) to INT(32*i+31). The route of a source is the 3 bit value
+        CSEL2:CSEL1:CSEL0 made of the same bit in the three registers. Sources
+        0 to 127 (words 0 to 3): 0 = GIC input of the same number (PSP), 1 =
+        SSP interrupt of the same number, 2 = TSP interrupt of the same
+        number. Sources 128 and up (words 4 to 14) go to one line per group of
+        32. For word 4+g: 0 = GIC input 128+g, 1 = SSPINT 128+g, 2 = TSPINT
+        128+g, 4 = GIC input 160+g, 5 = GIC input 176+g. All other values are
+        reserved. The GIC inputs 128+g, 160+g and 176+g are separate lines for
+        the same sources, so that they can have different privileges. Reset 0.
       array:
-        len: 12
-        stride: 4
+        len: 15
+        stride: 0x4
+      byte_offset: 0x300
+      fieldset: ROUTE_BITS
 
     - name: CSEL2
       description: >
-        IRQ route select bank 2.
-        Bit n set: this IRQ source uses select code that includes bit 2 = 1.
-      byte_offset: 0x400
+        Bit 2 of the route of the sources INT0 to INT479, word i holds
+        INT(32*i) to INT(32*i+31). The route of a source is the 3 bit value
+        CSEL2:CSEL1:CSEL0 made of the same bit in the three registers. Sources
+        0 to 127 (words 0 to 3): 0 = GIC input of the same number (PSP), 1 =
+        SSP interrupt of the same number, 2 = TSP interrupt of the same
+        number. Sources 128 and up (words 4 to 14) go to one line per group of
+        32. For word 4+g: 0 = GIC input 128+g, 1 = SSPINT 128+g, 2 = TSPINT
+        128+g, 4 = GIC input 160+g, 5 = GIC input 176+g. All other values are
+        reserved. The GIC inputs 128+g, 160+g and 176+g are separate lines for
+        the same sources, so that they can have different privileges. Reset 0.
       array:
-        len: 12
-        stride: 4
+        len: 15
+        stride: 0x4
+      byte_offset: 0x400
+      fieldset: ROUTE_BITS
 
-# ── INTC1G (IO-die global interrupt routing controller) ───────────────────────
+    - name: GIC128_EN
+      description: >
+        Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on
+        GIC input 128+k, k = 0 to 10. Works only for sources that CSEL routes
+        to this input. Reset 0.
+      array:
+        len: 11
+        stride: 0x100
+      byte_offset: 0x1000
+      fieldset: ENABLE_BITS
+
+    - name: GIC128_STATUS
+      description: >
+        Pending sources of group k on GIC input 128+k. Works only for sources
+        that CSEL routes to this input. Reset 0.
+      array:
+        len: 11
+        stride: 0x100
+      byte_offset: 0x1004
+      fieldset: STATUS_BITS
+
+    - name: GIC160_EN
+      description: >
+        Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on
+        GIC input 160+k, k = 0 to 10. Works only for sources that CSEL routes
+        to this input. Reset 0.
+      array:
+        len: 11
+        stride: 0x100
+      byte_offset: 0x1010
+      fieldset: ENABLE_BITS
+
+    - name: GIC160_STATUS
+      description: >
+        Pending sources of group k on GIC input 160+k. Works only for sources
+        that CSEL routes to this input. Reset 0.
+      array:
+        len: 11
+        stride: 0x100
+      byte_offset: 0x1014
+      fieldset: STATUS_BITS
+
+    - name: GIC176_EN
+      description: >
+        Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on
+        GIC input 176+k, k = 0 to 10. Works only for sources that CSEL routes
+        to this input. Reset 0.
+      array:
+        len: 11
+        stride: 0x100
+      byte_offset: 0x1020
+      fieldset: ENABLE_BITS
+
+    - name: GIC176_STATUS
+      description: >
+        Pending sources of group k on GIC input 176+k. Works only for sources
+        that CSEL routes to this input. Reset 0.
+      array:
+        len: 11
+        stride: 0x100
+      byte_offset: 0x1024
+      fieldset: STATUS_BITS
+
+    - name: GICM_EN
+      description: >
+        Enables the lines INTM0 to INTM9 (i = 0), INTM30 to INTM39 (i = 1) or
+        INTM40 to INTM49 (i = 2). Bit n is GIC input 192+16*i+n. Works only
+        for lines that are routed to the PSP. Reset 0.
+      array:
+        len: 3
+        stride: 0x10
+      byte_offset: 0x1b00
+      fieldset: LINE_EN
+
+    - name: GICM_STATUS
+      description: >
+        Pending lines of INTM0 to INTM9 (i = 0), INTM30 to INTM39 (i = 1) or
+        INTM40 to INTM49 (i = 2). Bit n is GIC input 192+16*i+n. Reset 0.
+      array:
+        len: 3
+        stride: 0x10
+      byte_offset: 0x1b04
+      fieldset: LINE_STATUS
+
+    - name: SSP_EN
+      description: >
+        Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on
+        SSPINT 128+k, k = 0 to 10. Works only for sources that CSEL routes to
+        this line. Reset 0.
+      array:
+        len: 11
+        stride: 0x100
+      byte_offset: 0x2000
+      fieldset: ENABLE_BITS
+
+    - name: SSP_STATUS
+      description: >
+        Pending sources of group k on SSPINT 128+k. Works only for sources
+        that CSEL routes to this line. Reset 0.
+      array:
+        len: 11
+        stride: 0x100
+      byte_offset: 0x2004
+      fieldset: STATUS_BITS
+
+    - name: SSP_M_EN
+      description: >
+        Enables the lines INTM10 to INTM19 (bit n is INTM10+n, SSPINT 160+n).
+        Reset 0.
+      byte_offset: 0x2b00
+      fieldset: LINE_EN
+
+    - name: SSP_M_STATUS
+      description: >
+        Pending lines INTM10 to INTM19 (bit n is INTM10+n, SSPINT 160+n).
+        Reset 0.
+      byte_offset: 0x2b04
+      fieldset: LINE_STATUS
+
+    - name: TSP_EN
+      description: >
+        Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on
+        TSPINT 128+k, k = 0 to 10. Works only for sources that CSEL routes to
+        this line. Reset 0.
+      array:
+        len: 11
+        stride: 0x100
+      byte_offset: 0x3000
+      fieldset: ENABLE_BITS
+
+    - name: TSP_STATUS
+      description: >
+        Pending sources of group k on TSPINT 128+k. Works only for sources
+        that CSEL routes to this line. Reset 0.
+      array:
+        len: 11
+        stride: 0x100
+      byte_offset: 0x3004
+      fieldset: STATUS_BITS
+
+    - name: TSP_M_EN
+      description: >
+        Enables the lines INTM20 to INTM29 (bit n is INTM20+n, TSPINT 160+n).
+        Reset 0.
+      byte_offset: 0x3b00
+      fieldset: LINE_EN
+
+    - name: TSP_M_STATUS
+      description: >
+        Pending lines INTM20 to INTM29 (bit n is INTM20+n, TSPINT 160+n).
+        Reset 0.
+      byte_offset: 0x3b04
+      fieldset: LINE_STATUS
 
 block/INTC1G:
   description: >
-    AST2700 IO-die global interrupt routing controller (INTC1G).
-    Routes IO-die interrupt sources to PSP, SSP, TSP, or BootMCU.
-    Base address (SSP view): 0x74C18000. BootMCU view: 0x14C18000.
-    CSEL register arrays are at different offsets than the CPU-die INTCG.
-    Also contains a raw interrupt status register used during SLI init.
+    Interrupt controller INTC1 of the I/O die: groups the sources INT128 to
+    INT319 and passes them to INTC0 or to the BootMCU.
   items:
+    - name: PROTECT
+      description: >
+        Locks groups of registers. Each bit can be set by writing 1; leave it
+        0 only for tests. Reset 0.
+      byte_offset: 0x0
+      fieldset: INTC1G_PROTECT
+
+    - name: INTR_EN
+      description: >
+        Passes the reset interrupts of the other cores to the BootMCU. Reset
+        0.
+      byte_offset: 0x10
+      fieldset: INTC1G_INTR_EN
+
     - name: INTR_STATUS
       description: >
-        Raw interrupt status register (write-1-to-clear).
-        Indicates which IO-die interrupt sources are currently pending.
-        Write the read-back value to clear all pending status bits.
-        Used during SLI init to flush the reset interrupt.
-      byte_offset: 0x014
+        Pending reset interrupts for the BootMCU. Reset 0.
+      byte_offset: 0x14
+      fieldset: INTC1G_INTR_STATUS
+
+    - name: SW_TRIGGER
+      description: >
+        Raises a source by software, for tests. Word i holds INT(128+32*i) to
+        INT(128+32*i+31). Reset 0.
+      array:
+        len: 6
+        stride: 0x4
+      byte_offset: 0x40
+      access: Write
+      fieldset: TRIGGER_BITS
+
+    - name: RAW_READBACK
+      description: >
+        Raw state of the software triggered sources, for tests. Word i holds
+        INT(128+32*i) to INT(128+32*i+31). Reset 0.
+      array:
+        len: 6
+        stride: 0x4
+      byte_offset: 0x60
+      access: Read
+      fieldset: READBACK_BITS
 
     - name: CSEL0
       description: >
-        IRQ route select bank 0.
-        Same encoding as INTCG.CSEL0 but at offset 0x080.
-      byte_offset: 0x080
+        Bit 0 of the route of the sources INT128 to INT319, word i holds
+        INT(128+32*i) to INT(128+32*i+31). The route of source INT(128+32*i+n)
+        is the 3 bit value CSEL2:CSEL1:CSEL0 of bit n of word i: 0 = merged
+        into INTM(i), seen at GIC input 192+i (default), 1 = forwarded to
+        INTC0 as source INT(128+32*i+n), which routes it on, with no enable or
+        status here, 2 = merged into INTM(10+i), SSPINT 160+i, 3 = merged into
+        INTM(20+i), TSPINT 160+i, 4 = merged into INTM(30+i), GIC input 208+i,
+        5 = merged into INTM(40+i), GIC input 224+i, 6 = sent to the BootMCU,
+        7 = reserved. Reset 0.
       array:
-        len: 8
-        stride: 4
+        len: 6
+        stride: 0x4
+      byte_offset: 0x80
+      fieldset: ROUTE_BITS
 
     - name: CSEL1
       description: >
-        IRQ route select bank 1.
-      byte_offset: 0x0A0
+        Bit 1 of the route of the sources INT128 to INT319, word i holds
+        INT(128+32*i) to INT(128+32*i+31). The route of source INT(128+32*i+n)
+        is the 3 bit value CSEL2:CSEL1:CSEL0 of bit n of word i: 0 = merged
+        into INTM(i), seen at GIC input 192+i (default), 1 = forwarded to
+        INTC0 as source INT(128+32*i+n), which routes it on, with no enable or
+        status here, 2 = merged into INTM(10+i), SSPINT 160+i, 3 = merged into
+        INTM(20+i), TSPINT 160+i, 4 = merged into INTM(30+i), GIC input 208+i,
+        5 = merged into INTM(40+i), GIC input 224+i, 6 = sent to the BootMCU,
+        7 = reserved. Reset 0.
       array:
-        len: 8
-        stride: 4
+        len: 6
+        stride: 0x4
+      byte_offset: 0xa0
+      fieldset: ROUTE_BITS
 
     - name: CSEL2
       description: >
-        IRQ route select bank 2.
-      byte_offset: 0x0C0
+        Bit 2 of the route of the sources INT128 to INT319, word i holds
+        INT(128+32*i) to INT(128+32*i+31). The route of source INT(128+32*i+n)
+        is the 3 bit value CSEL2:CSEL1:CSEL0 of bit n of word i: 0 = merged
+        into INTM(i), seen at GIC input 192+i (default), 1 = forwarded to
+        INTC0 as source INT(128+32*i+n), which routes it on, with no enable or
+        status here, 2 = merged into INTM(10+i), SSPINT 160+i, 3 = merged into
+        INTM(20+i), TSPINT 160+i, 4 = merged into INTM(30+i), GIC input 208+i,
+        5 = merged into INTM(40+i), GIC input 224+i, 6 = sent to the BootMCU,
+        7 = reserved. Reset 0.
       array:
-        len: 8
-        stride: 4
+        len: 6
+        stride: 0x4
+      byte_offset: 0xc0
+      fieldset: ROUTE_BITS
+
+    - name: GIC192_EN
+      description: >
+        Enables the sources of group i on the output INTM0 to INTM5 (bit n of
+        word i is INT(128+32*i+n)), GIC input 192+i. Works only for sources
+        that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x100
+      fieldset: ENABLE_BITS
+
+    - name: GIC192_STATUS
+      description: >
+        Pending sources of group i on the output INTM0 to INTM5 (bit n of word
+        i is INT(128+32*i+n)), GIC input 192+i. Works only for sources that
+        CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x104
+      fieldset: STATUS_BITS
+
+    - name: SSP160_EN
+      description: >
+        Enables the sources of group i on the output INTM10 to INTM15, SSPINT
+        160+i. Works only for sources that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x180
+      fieldset: ENABLE_BITS
+
+    - name: SSP160_STATUS
+      description: >
+        Pending sources of group i on the output INTM10 to INTM15, SSPINT
+        160+i. Works only for sources that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x184
+      fieldset: STATUS_BITS
+
+    - name: TSP160_EN
+      description: >
+        Enables the sources of group i on the output INTM20 to INTM25, TSPINT
+        160+i. Works only for sources that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x200
+      fieldset: ENABLE_BITS
+
+    - name: TSP160_STATUS
+      description: >
+        Pending sources of group i on the output INTM20 to INTM25, TSPINT
+        160+i. Works only for sources that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x204
+      fieldset: STATUS_BITS
+
+    - name: GIC208_EN
+      description: >
+        Enables the sources of group i on the output INTM30 to INTM35, GIC
+        input 208+i. Works only for sources that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x280
+      fieldset: ENABLE_BITS
+
+    - name: GIC208_STATUS
+      description: >
+        Pending sources of group i on the output INTM30 to INTM35, GIC input
+        208+i. Works only for sources that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x284
+      fieldset: STATUS_BITS
+
+    - name: GIC224_EN
+      description: >
+        Enables the sources of group i on the output INTM40 to INTM45, GIC
+        input 224+i. Works only for sources that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x300
+      fieldset: ENABLE_BITS
+
+    - name: GIC224_STATUS
+      description: >
+        Pending sources of group i on the output INTM40 to INTM45, GIC input
+        224+i. Works only for sources that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x304
+      fieldset: STATUS_BITS
+
+    - name: BOOTMCU_EN
+      description: >
+        Enables the sources of group i on the output to the BootMCU. Works
+        only for sources that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x380
+      fieldset: ENABLE_BITS
+
+    - name: BOOTMCU_STATUS
+      description: >
+        Pending sources of group i on the output to the BootMCU. Works only
+        for sources that CSEL routes there. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x384
+      fieldset: STATUS_BITS
+
+fieldset/INT_RAW:
+  description: >
+    Raw level of the 32 sources of a word.
+  fields:
+    - name: SRC0
+      description: >
+        Bit [0] (read-only): Source 0 of the word.
+      bit_offset: 0
+      bit_size: 1
+    - name: SRC1
+      description: >
+        Bit [1] (read-only): Source 1 of the word.
+      bit_offset: 1
+      bit_size: 1
+    - name: SRC2
+      description: >
+        Bit [2] (read-only): Source 2 of the word.
+      bit_offset: 2
+      bit_size: 1
+    - name: SRC3
+      description: >
+        Bit [3] (read-only): Source 3 of the word.
+      bit_offset: 3
+      bit_size: 1
+    - name: SRC4
+      description: >
+        Bit [4] (read-only): Source 4 of the word.
+      bit_offset: 4
+      bit_size: 1
+    - name: SRC5
+      description: >
+        Bit [5] (read-only): Source 5 of the word.
+      bit_offset: 5
+      bit_size: 1
+    - name: SRC6
+      description: >
+        Bit [6] (read-only): Source 6 of the word.
+      bit_offset: 6
+      bit_size: 1
+    - name: SRC7
+      description: >
+        Bit [7] (read-only): Source 7 of the word.
+      bit_offset: 7
+      bit_size: 1
+    - name: SRC8
+      description: >
+        Bit [8] (read-only): Source 8 of the word.
+      bit_offset: 8
+      bit_size: 1
+    - name: SRC9
+      description: >
+        Bit [9] (read-only): Source 9 of the word.
+      bit_offset: 9
+      bit_size: 1
+    - name: SRC10
+      description: >
+        Bit [10] (read-only): Source 10 of the word.
+      bit_offset: 10
+      bit_size: 1
+    - name: SRC11
+      description: >
+        Bit [11] (read-only): Source 11 of the word.
+      bit_offset: 11
+      bit_size: 1
+    - name: SRC12
+      description: >
+        Bit [12] (read-only): Source 12 of the word.
+      bit_offset: 12
+      bit_size: 1
+    - name: SRC13
+      description: >
+        Bit [13] (read-only): Source 13 of the word.
+      bit_offset: 13
+      bit_size: 1
+    - name: SRC14
+      description: >
+        Bit [14] (read-only): Source 14 of the word.
+      bit_offset: 14
+      bit_size: 1
+    - name: SRC15
+      description: >
+        Bit [15] (read-only): Source 15 of the word.
+      bit_offset: 15
+      bit_size: 1
+    - name: SRC16
+      description: >
+        Bit [16] (read-only): Source 16 of the word.
+      bit_offset: 16
+      bit_size: 1
+    - name: SRC17
+      description: >
+        Bit [17] (read-only): Source 17 of the word.
+      bit_offset: 17
+      bit_size: 1
+    - name: SRC18
+      description: >
+        Bit [18] (read-only): Source 18 of the word.
+      bit_offset: 18
+      bit_size: 1
+    - name: SRC19
+      description: >
+        Bit [19] (read-only): Source 19 of the word.
+      bit_offset: 19
+      bit_size: 1
+    - name: SRC20
+      description: >
+        Bit [20] (read-only): Source 20 of the word.
+      bit_offset: 20
+      bit_size: 1
+    - name: SRC21
+      description: >
+        Bit [21] (read-only): Source 21 of the word.
+      bit_offset: 21
+      bit_size: 1
+    - name: SRC22
+      description: >
+        Bit [22] (read-only): Source 22 of the word.
+      bit_offset: 22
+      bit_size: 1
+    - name: SRC23
+      description: >
+        Bit [23] (read-only): Source 23 of the word.
+      bit_offset: 23
+      bit_size: 1
+    - name: SRC24
+      description: >
+        Bit [24] (read-only): Source 24 of the word.
+      bit_offset: 24
+      bit_size: 1
+    - name: SRC25
+      description: >
+        Bit [25] (read-only): Source 25 of the word.
+      bit_offset: 25
+      bit_size: 1
+    - name: SRC26
+      description: >
+        Bit [26] (read-only): Source 26 of the word.
+      bit_offset: 26
+      bit_size: 1
+    - name: SRC27
+      description: >
+        Bit [27] (read-only): Source 27 of the word.
+      bit_offset: 27
+      bit_size: 1
+    - name: SRC28
+      description: >
+        Bit [28] (read-only): Source 28 of the word.
+      bit_offset: 28
+      bit_size: 1
+    - name: SRC29
+      description: >
+        Bit [29] (read-only): Source 29 of the word.
+      bit_offset: 29
+      bit_size: 1
+    - name: SRC30
+      description: >
+        Bit [30] (read-only): Source 30 of the word.
+      bit_offset: 30
+      bit_size: 1
+    - name: SRC31
+      description: >
+        Bit [31] (read-only): Source 31 of the word.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/ROUTE_BITS:
+  description: >
+    One route bit for each of the 32 sources of a word.
+  fields:
+    - name: SRC0
+      description: >
+        Bit [0]: Route bit of source 0 of the word.
+      bit_offset: 0
+      bit_size: 1
+    - name: SRC1
+      description: >
+        Bit [1]: Route bit of source 1 of the word.
+      bit_offset: 1
+      bit_size: 1
+    - name: SRC2
+      description: >
+        Bit [2]: Route bit of source 2 of the word.
+      bit_offset: 2
+      bit_size: 1
+    - name: SRC3
+      description: >
+        Bit [3]: Route bit of source 3 of the word.
+      bit_offset: 3
+      bit_size: 1
+    - name: SRC4
+      description: >
+        Bit [4]: Route bit of source 4 of the word.
+      bit_offset: 4
+      bit_size: 1
+    - name: SRC5
+      description: >
+        Bit [5]: Route bit of source 5 of the word.
+      bit_offset: 5
+      bit_size: 1
+    - name: SRC6
+      description: >
+        Bit [6]: Route bit of source 6 of the word.
+      bit_offset: 6
+      bit_size: 1
+    - name: SRC7
+      description: >
+        Bit [7]: Route bit of source 7 of the word.
+      bit_offset: 7
+      bit_size: 1
+    - name: SRC8
+      description: >
+        Bit [8]: Route bit of source 8 of the word.
+      bit_offset: 8
+      bit_size: 1
+    - name: SRC9
+      description: >
+        Bit [9]: Route bit of source 9 of the word.
+      bit_offset: 9
+      bit_size: 1
+    - name: SRC10
+      description: >
+        Bit [10]: Route bit of source 10 of the word.
+      bit_offset: 10
+      bit_size: 1
+    - name: SRC11
+      description: >
+        Bit [11]: Route bit of source 11 of the word.
+      bit_offset: 11
+      bit_size: 1
+    - name: SRC12
+      description: >
+        Bit [12]: Route bit of source 12 of the word.
+      bit_offset: 12
+      bit_size: 1
+    - name: SRC13
+      description: >
+        Bit [13]: Route bit of source 13 of the word.
+      bit_offset: 13
+      bit_size: 1
+    - name: SRC14
+      description: >
+        Bit [14]: Route bit of source 14 of the word.
+      bit_offset: 14
+      bit_size: 1
+    - name: SRC15
+      description: >
+        Bit [15]: Route bit of source 15 of the word.
+      bit_offset: 15
+      bit_size: 1
+    - name: SRC16
+      description: >
+        Bit [16]: Route bit of source 16 of the word.
+      bit_offset: 16
+      bit_size: 1
+    - name: SRC17
+      description: >
+        Bit [17]: Route bit of source 17 of the word.
+      bit_offset: 17
+      bit_size: 1
+    - name: SRC18
+      description: >
+        Bit [18]: Route bit of source 18 of the word.
+      bit_offset: 18
+      bit_size: 1
+    - name: SRC19
+      description: >
+        Bit [19]: Route bit of source 19 of the word.
+      bit_offset: 19
+      bit_size: 1
+    - name: SRC20
+      description: >
+        Bit [20]: Route bit of source 20 of the word.
+      bit_offset: 20
+      bit_size: 1
+    - name: SRC21
+      description: >
+        Bit [21]: Route bit of source 21 of the word.
+      bit_offset: 21
+      bit_size: 1
+    - name: SRC22
+      description: >
+        Bit [22]: Route bit of source 22 of the word.
+      bit_offset: 22
+      bit_size: 1
+    - name: SRC23
+      description: >
+        Bit [23]: Route bit of source 23 of the word.
+      bit_offset: 23
+      bit_size: 1
+    - name: SRC24
+      description: >
+        Bit [24]: Route bit of source 24 of the word.
+      bit_offset: 24
+      bit_size: 1
+    - name: SRC25
+      description: >
+        Bit [25]: Route bit of source 25 of the word.
+      bit_offset: 25
+      bit_size: 1
+    - name: SRC26
+      description: >
+        Bit [26]: Route bit of source 26 of the word.
+      bit_offset: 26
+      bit_size: 1
+    - name: SRC27
+      description: >
+        Bit [27]: Route bit of source 27 of the word.
+      bit_offset: 27
+      bit_size: 1
+    - name: SRC28
+      description: >
+        Bit [28]: Route bit of source 28 of the word.
+      bit_offset: 28
+      bit_size: 1
+    - name: SRC29
+      description: >
+        Bit [29]: Route bit of source 29 of the word.
+      bit_offset: 29
+      bit_size: 1
+    - name: SRC30
+      description: >
+        Bit [30]: Route bit of source 30 of the word.
+      bit_offset: 30
+      bit_size: 1
+    - name: SRC31
+      description: >
+        Bit [31]: Route bit of source 31 of the word.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/ENABLE_BITS:
+  description: >
+    Interrupt enable for each of the 32 sources of a group.
+  fields:
+    - name: SRC0
+      description: >
+        Bit [0]: Source 0 of the group, 1 = enabled.
+      bit_offset: 0
+      bit_size: 1
+    - name: SRC1
+      description: >
+        Bit [1]: Source 1 of the group, 1 = enabled.
+      bit_offset: 1
+      bit_size: 1
+    - name: SRC2
+      description: >
+        Bit [2]: Source 2 of the group, 1 = enabled.
+      bit_offset: 2
+      bit_size: 1
+    - name: SRC3
+      description: >
+        Bit [3]: Source 3 of the group, 1 = enabled.
+      bit_offset: 3
+      bit_size: 1
+    - name: SRC4
+      description: >
+        Bit [4]: Source 4 of the group, 1 = enabled.
+      bit_offset: 4
+      bit_size: 1
+    - name: SRC5
+      description: >
+        Bit [5]: Source 5 of the group, 1 = enabled.
+      bit_offset: 5
+      bit_size: 1
+    - name: SRC6
+      description: >
+        Bit [6]: Source 6 of the group, 1 = enabled.
+      bit_offset: 6
+      bit_size: 1
+    - name: SRC7
+      description: >
+        Bit [7]: Source 7 of the group, 1 = enabled.
+      bit_offset: 7
+      bit_size: 1
+    - name: SRC8
+      description: >
+        Bit [8]: Source 8 of the group, 1 = enabled.
+      bit_offset: 8
+      bit_size: 1
+    - name: SRC9
+      description: >
+        Bit [9]: Source 9 of the group, 1 = enabled.
+      bit_offset: 9
+      bit_size: 1
+    - name: SRC10
+      description: >
+        Bit [10]: Source 10 of the group, 1 = enabled.
+      bit_offset: 10
+      bit_size: 1
+    - name: SRC11
+      description: >
+        Bit [11]: Source 11 of the group, 1 = enabled.
+      bit_offset: 11
+      bit_size: 1
+    - name: SRC12
+      description: >
+        Bit [12]: Source 12 of the group, 1 = enabled.
+      bit_offset: 12
+      bit_size: 1
+    - name: SRC13
+      description: >
+        Bit [13]: Source 13 of the group, 1 = enabled.
+      bit_offset: 13
+      bit_size: 1
+    - name: SRC14
+      description: >
+        Bit [14]: Source 14 of the group, 1 = enabled.
+      bit_offset: 14
+      bit_size: 1
+    - name: SRC15
+      description: >
+        Bit [15]: Source 15 of the group, 1 = enabled.
+      bit_offset: 15
+      bit_size: 1
+    - name: SRC16
+      description: >
+        Bit [16]: Source 16 of the group, 1 = enabled.
+      bit_offset: 16
+      bit_size: 1
+    - name: SRC17
+      description: >
+        Bit [17]: Source 17 of the group, 1 = enabled.
+      bit_offset: 17
+      bit_size: 1
+    - name: SRC18
+      description: >
+        Bit [18]: Source 18 of the group, 1 = enabled.
+      bit_offset: 18
+      bit_size: 1
+    - name: SRC19
+      description: >
+        Bit [19]: Source 19 of the group, 1 = enabled.
+      bit_offset: 19
+      bit_size: 1
+    - name: SRC20
+      description: >
+        Bit [20]: Source 20 of the group, 1 = enabled.
+      bit_offset: 20
+      bit_size: 1
+    - name: SRC21
+      description: >
+        Bit [21]: Source 21 of the group, 1 = enabled.
+      bit_offset: 21
+      bit_size: 1
+    - name: SRC22
+      description: >
+        Bit [22]: Source 22 of the group, 1 = enabled.
+      bit_offset: 22
+      bit_size: 1
+    - name: SRC23
+      description: >
+        Bit [23]: Source 23 of the group, 1 = enabled.
+      bit_offset: 23
+      bit_size: 1
+    - name: SRC24
+      description: >
+        Bit [24]: Source 24 of the group, 1 = enabled.
+      bit_offset: 24
+      bit_size: 1
+    - name: SRC25
+      description: >
+        Bit [25]: Source 25 of the group, 1 = enabled.
+      bit_offset: 25
+      bit_size: 1
+    - name: SRC26
+      description: >
+        Bit [26]: Source 26 of the group, 1 = enabled.
+      bit_offset: 26
+      bit_size: 1
+    - name: SRC27
+      description: >
+        Bit [27]: Source 27 of the group, 1 = enabled.
+      bit_offset: 27
+      bit_size: 1
+    - name: SRC28
+      description: >
+        Bit [28]: Source 28 of the group, 1 = enabled.
+      bit_offset: 28
+      bit_size: 1
+    - name: SRC29
+      description: >
+        Bit [29]: Source 29 of the group, 1 = enabled.
+      bit_offset: 29
+      bit_size: 1
+    - name: SRC30
+      description: >
+        Bit [30]: Source 30 of the group, 1 = enabled.
+      bit_offset: 30
+      bit_size: 1
+    - name: SRC31
+      description: >
+        Bit [31]: Source 31 of the group, 1 = enabled.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/STATUS_BITS:
+  description: >
+    Pending state of each of the 32 sources of a group.
+  fields:
+    - name: SRC0
+      description: >
+        Bit [0] (write 1 to clear): Source 0 of the group is pending, write 1
+        to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: SRC1
+      description: >
+        Bit [1] (write 1 to clear): Source 1 of the group is pending, write 1
+        to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: SRC2
+      description: >
+        Bit [2] (write 1 to clear): Source 2 of the group is pending, write 1
+        to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: SRC3
+      description: >
+        Bit [3] (write 1 to clear): Source 3 of the group is pending, write 1
+        to clear.
+      bit_offset: 3
+      bit_size: 1
+    - name: SRC4
+      description: >
+        Bit [4] (write 1 to clear): Source 4 of the group is pending, write 1
+        to clear.
+      bit_offset: 4
+      bit_size: 1
+    - name: SRC5
+      description: >
+        Bit [5] (write 1 to clear): Source 5 of the group is pending, write 1
+        to clear.
+      bit_offset: 5
+      bit_size: 1
+    - name: SRC6
+      description: >
+        Bit [6] (write 1 to clear): Source 6 of the group is pending, write 1
+        to clear.
+      bit_offset: 6
+      bit_size: 1
+    - name: SRC7
+      description: >
+        Bit [7] (write 1 to clear): Source 7 of the group is pending, write 1
+        to clear.
+      bit_offset: 7
+      bit_size: 1
+    - name: SRC8
+      description: >
+        Bit [8] (write 1 to clear): Source 8 of the group is pending, write 1
+        to clear.
+      bit_offset: 8
+      bit_size: 1
+    - name: SRC9
+      description: >
+        Bit [9] (write 1 to clear): Source 9 of the group is pending, write 1
+        to clear.
+      bit_offset: 9
+      bit_size: 1
+    - name: SRC10
+      description: >
+        Bit [10] (write 1 to clear): Source 10 of the group is pending, write
+        1 to clear.
+      bit_offset: 10
+      bit_size: 1
+    - name: SRC11
+      description: >
+        Bit [11] (write 1 to clear): Source 11 of the group is pending, write
+        1 to clear.
+      bit_offset: 11
+      bit_size: 1
+    - name: SRC12
+      description: >
+        Bit [12] (write 1 to clear): Source 12 of the group is pending, write
+        1 to clear.
+      bit_offset: 12
+      bit_size: 1
+    - name: SRC13
+      description: >
+        Bit [13] (write 1 to clear): Source 13 of the group is pending, write
+        1 to clear.
+      bit_offset: 13
+      bit_size: 1
+    - name: SRC14
+      description: >
+        Bit [14] (write 1 to clear): Source 14 of the group is pending, write
+        1 to clear.
+      bit_offset: 14
+      bit_size: 1
+    - name: SRC15
+      description: >
+        Bit [15] (write 1 to clear): Source 15 of the group is pending, write
+        1 to clear.
+      bit_offset: 15
+      bit_size: 1
+    - name: SRC16
+      description: >
+        Bit [16] (write 1 to clear): Source 16 of the group is pending, write
+        1 to clear.
+      bit_offset: 16
+      bit_size: 1
+    - name: SRC17
+      description: >
+        Bit [17] (write 1 to clear): Source 17 of the group is pending, write
+        1 to clear.
+      bit_offset: 17
+      bit_size: 1
+    - name: SRC18
+      description: >
+        Bit [18] (write 1 to clear): Source 18 of the group is pending, write
+        1 to clear.
+      bit_offset: 18
+      bit_size: 1
+    - name: SRC19
+      description: >
+        Bit [19] (write 1 to clear): Source 19 of the group is pending, write
+        1 to clear.
+      bit_offset: 19
+      bit_size: 1
+    - name: SRC20
+      description: >
+        Bit [20] (write 1 to clear): Source 20 of the group is pending, write
+        1 to clear.
+      bit_offset: 20
+      bit_size: 1
+    - name: SRC21
+      description: >
+        Bit [21] (write 1 to clear): Source 21 of the group is pending, write
+        1 to clear.
+      bit_offset: 21
+      bit_size: 1
+    - name: SRC22
+      description: >
+        Bit [22] (write 1 to clear): Source 22 of the group is pending, write
+        1 to clear.
+      bit_offset: 22
+      bit_size: 1
+    - name: SRC23
+      description: >
+        Bit [23] (write 1 to clear): Source 23 of the group is pending, write
+        1 to clear.
+      bit_offset: 23
+      bit_size: 1
+    - name: SRC24
+      description: >
+        Bit [24] (write 1 to clear): Source 24 of the group is pending, write
+        1 to clear.
+      bit_offset: 24
+      bit_size: 1
+    - name: SRC25
+      description: >
+        Bit [25] (write 1 to clear): Source 25 of the group is pending, write
+        1 to clear.
+      bit_offset: 25
+      bit_size: 1
+    - name: SRC26
+      description: >
+        Bit [26] (write 1 to clear): Source 26 of the group is pending, write
+        1 to clear.
+      bit_offset: 26
+      bit_size: 1
+    - name: SRC27
+      description: >
+        Bit [27] (write 1 to clear): Source 27 of the group is pending, write
+        1 to clear.
+      bit_offset: 27
+      bit_size: 1
+    - name: SRC28
+      description: >
+        Bit [28] (write 1 to clear): Source 28 of the group is pending, write
+        1 to clear.
+      bit_offset: 28
+      bit_size: 1
+    - name: SRC29
+      description: >
+        Bit [29] (write 1 to clear): Source 29 of the group is pending, write
+        1 to clear.
+      bit_offset: 29
+      bit_size: 1
+    - name: SRC30
+      description: >
+        Bit [30] (write 1 to clear): Source 30 of the group is pending, write
+        1 to clear.
+      bit_offset: 30
+      bit_size: 1
+    - name: SRC31
+      description: >
+        Bit [31] (write 1 to clear): Source 31 of the group is pending, write
+        1 to clear.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/TRIGGER_BITS:
+  description: >
+    Software trigger for each of the 32 sources of a word.
+  fields:
+    - name: SRC0
+      description: >
+        Bit [0] (write-only): Write 1 to raise source 0 of the word.
+      bit_offset: 0
+      bit_size: 1
+    - name: SRC1
+      description: >
+        Bit [1] (write-only): Write 1 to raise source 1 of the word.
+      bit_offset: 1
+      bit_size: 1
+    - name: SRC2
+      description: >
+        Bit [2] (write-only): Write 1 to raise source 2 of the word.
+      bit_offset: 2
+      bit_size: 1
+    - name: SRC3
+      description: >
+        Bit [3] (write-only): Write 1 to raise source 3 of the word.
+      bit_offset: 3
+      bit_size: 1
+    - name: SRC4
+      description: >
+        Bit [4] (write-only): Write 1 to raise source 4 of the word.
+      bit_offset: 4
+      bit_size: 1
+    - name: SRC5
+      description: >
+        Bit [5] (write-only): Write 1 to raise source 5 of the word.
+      bit_offset: 5
+      bit_size: 1
+    - name: SRC6
+      description: >
+        Bit [6] (write-only): Write 1 to raise source 6 of the word.
+      bit_offset: 6
+      bit_size: 1
+    - name: SRC7
+      description: >
+        Bit [7] (write-only): Write 1 to raise source 7 of the word.
+      bit_offset: 7
+      bit_size: 1
+    - name: SRC8
+      description: >
+        Bit [8] (write-only): Write 1 to raise source 8 of the word.
+      bit_offset: 8
+      bit_size: 1
+    - name: SRC9
+      description: >
+        Bit [9] (write-only): Write 1 to raise source 9 of the word.
+      bit_offset: 9
+      bit_size: 1
+    - name: SRC10
+      description: >
+        Bit [10] (write-only): Write 1 to raise source 10 of the word.
+      bit_offset: 10
+      bit_size: 1
+    - name: SRC11
+      description: >
+        Bit [11] (write-only): Write 1 to raise source 11 of the word.
+      bit_offset: 11
+      bit_size: 1
+    - name: SRC12
+      description: >
+        Bit [12] (write-only): Write 1 to raise source 12 of the word.
+      bit_offset: 12
+      bit_size: 1
+    - name: SRC13
+      description: >
+        Bit [13] (write-only): Write 1 to raise source 13 of the word.
+      bit_offset: 13
+      bit_size: 1
+    - name: SRC14
+      description: >
+        Bit [14] (write-only): Write 1 to raise source 14 of the word.
+      bit_offset: 14
+      bit_size: 1
+    - name: SRC15
+      description: >
+        Bit [15] (write-only): Write 1 to raise source 15 of the word.
+      bit_offset: 15
+      bit_size: 1
+    - name: SRC16
+      description: >
+        Bit [16] (write-only): Write 1 to raise source 16 of the word.
+      bit_offset: 16
+      bit_size: 1
+    - name: SRC17
+      description: >
+        Bit [17] (write-only): Write 1 to raise source 17 of the word.
+      bit_offset: 17
+      bit_size: 1
+    - name: SRC18
+      description: >
+        Bit [18] (write-only): Write 1 to raise source 18 of the word.
+      bit_offset: 18
+      bit_size: 1
+    - name: SRC19
+      description: >
+        Bit [19] (write-only): Write 1 to raise source 19 of the word.
+      bit_offset: 19
+      bit_size: 1
+    - name: SRC20
+      description: >
+        Bit [20] (write-only): Write 1 to raise source 20 of the word.
+      bit_offset: 20
+      bit_size: 1
+    - name: SRC21
+      description: >
+        Bit [21] (write-only): Write 1 to raise source 21 of the word.
+      bit_offset: 21
+      bit_size: 1
+    - name: SRC22
+      description: >
+        Bit [22] (write-only): Write 1 to raise source 22 of the word.
+      bit_offset: 22
+      bit_size: 1
+    - name: SRC23
+      description: >
+        Bit [23] (write-only): Write 1 to raise source 23 of the word.
+      bit_offset: 23
+      bit_size: 1
+    - name: SRC24
+      description: >
+        Bit [24] (write-only): Write 1 to raise source 24 of the word.
+      bit_offset: 24
+      bit_size: 1
+    - name: SRC25
+      description: >
+        Bit [25] (write-only): Write 1 to raise source 25 of the word.
+      bit_offset: 25
+      bit_size: 1
+    - name: SRC26
+      description: >
+        Bit [26] (write-only): Write 1 to raise source 26 of the word.
+      bit_offset: 26
+      bit_size: 1
+    - name: SRC27
+      description: >
+        Bit [27] (write-only): Write 1 to raise source 27 of the word.
+      bit_offset: 27
+      bit_size: 1
+    - name: SRC28
+      description: >
+        Bit [28] (write-only): Write 1 to raise source 28 of the word.
+      bit_offset: 28
+      bit_size: 1
+    - name: SRC29
+      description: >
+        Bit [29] (write-only): Write 1 to raise source 29 of the word.
+      bit_offset: 29
+      bit_size: 1
+    - name: SRC30
+      description: >
+        Bit [30] (write-only): Write 1 to raise source 30 of the word.
+      bit_offset: 30
+      bit_size: 1
+    - name: SRC31
+      description: >
+        Bit [31] (write-only): Write 1 to raise source 31 of the word.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/READBACK_BITS:
+  description: >
+    Software triggered state of each of the 32 sources of a word.
+  fields:
+    - name: SRC0
+      description: >
+        Bit [0] (read-only): Source 0 of the word.
+      bit_offset: 0
+      bit_size: 1
+    - name: SRC1
+      description: >
+        Bit [1] (read-only): Source 1 of the word.
+      bit_offset: 1
+      bit_size: 1
+    - name: SRC2
+      description: >
+        Bit [2] (read-only): Source 2 of the word.
+      bit_offset: 2
+      bit_size: 1
+    - name: SRC3
+      description: >
+        Bit [3] (read-only): Source 3 of the word.
+      bit_offset: 3
+      bit_size: 1
+    - name: SRC4
+      description: >
+        Bit [4] (read-only): Source 4 of the word.
+      bit_offset: 4
+      bit_size: 1
+    - name: SRC5
+      description: >
+        Bit [5] (read-only): Source 5 of the word.
+      bit_offset: 5
+      bit_size: 1
+    - name: SRC6
+      description: >
+        Bit [6] (read-only): Source 6 of the word.
+      bit_offset: 6
+      bit_size: 1
+    - name: SRC7
+      description: >
+        Bit [7] (read-only): Source 7 of the word.
+      bit_offset: 7
+      bit_size: 1
+    - name: SRC8
+      description: >
+        Bit [8] (read-only): Source 8 of the word.
+      bit_offset: 8
+      bit_size: 1
+    - name: SRC9
+      description: >
+        Bit [9] (read-only): Source 9 of the word.
+      bit_offset: 9
+      bit_size: 1
+    - name: SRC10
+      description: >
+        Bit [10] (read-only): Source 10 of the word.
+      bit_offset: 10
+      bit_size: 1
+    - name: SRC11
+      description: >
+        Bit [11] (read-only): Source 11 of the word.
+      bit_offset: 11
+      bit_size: 1
+    - name: SRC12
+      description: >
+        Bit [12] (read-only): Source 12 of the word.
+      bit_offset: 12
+      bit_size: 1
+    - name: SRC13
+      description: >
+        Bit [13] (read-only): Source 13 of the word.
+      bit_offset: 13
+      bit_size: 1
+    - name: SRC14
+      description: >
+        Bit [14] (read-only): Source 14 of the word.
+      bit_offset: 14
+      bit_size: 1
+    - name: SRC15
+      description: >
+        Bit [15] (read-only): Source 15 of the word.
+      bit_offset: 15
+      bit_size: 1
+    - name: SRC16
+      description: >
+        Bit [16] (read-only): Source 16 of the word.
+      bit_offset: 16
+      bit_size: 1
+    - name: SRC17
+      description: >
+        Bit [17] (read-only): Source 17 of the word.
+      bit_offset: 17
+      bit_size: 1
+    - name: SRC18
+      description: >
+        Bit [18] (read-only): Source 18 of the word.
+      bit_offset: 18
+      bit_size: 1
+    - name: SRC19
+      description: >
+        Bit [19] (read-only): Source 19 of the word.
+      bit_offset: 19
+      bit_size: 1
+    - name: SRC20
+      description: >
+        Bit [20] (read-only): Source 20 of the word.
+      bit_offset: 20
+      bit_size: 1
+    - name: SRC21
+      description: >
+        Bit [21] (read-only): Source 21 of the word.
+      bit_offset: 21
+      bit_size: 1
+    - name: SRC22
+      description: >
+        Bit [22] (read-only): Source 22 of the word.
+      bit_offset: 22
+      bit_size: 1
+    - name: SRC23
+      description: >
+        Bit [23] (read-only): Source 23 of the word.
+      bit_offset: 23
+      bit_size: 1
+    - name: SRC24
+      description: >
+        Bit [24] (read-only): Source 24 of the word.
+      bit_offset: 24
+      bit_size: 1
+    - name: SRC25
+      description: >
+        Bit [25] (read-only): Source 25 of the word.
+      bit_offset: 25
+      bit_size: 1
+    - name: SRC26
+      description: >
+        Bit [26] (read-only): Source 26 of the word.
+      bit_offset: 26
+      bit_size: 1
+    - name: SRC27
+      description: >
+        Bit [27] (read-only): Source 27 of the word.
+      bit_offset: 27
+      bit_size: 1
+    - name: SRC28
+      description: >
+        Bit [28] (read-only): Source 28 of the word.
+      bit_offset: 28
+      bit_size: 1
+    - name: SRC29
+      description: >
+        Bit [29] (read-only): Source 29 of the word.
+      bit_offset: 29
+      bit_size: 1
+    - name: SRC30
+      description: >
+        Bit [30] (read-only): Source 30 of the word.
+      bit_offset: 30
+      bit_size: 1
+    - name: SRC31
+      description: >
+        Bit [31] (read-only): Source 31 of the word.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/LINE_EN:
+  description: >
+    Enable of ten merged lines.
+  fields:
+    - name: LINE0
+      description: >
+        Bit [0]: Line 0 of the register, 1 = enabled.
+      bit_offset: 0
+      bit_size: 1
+    - name: LINE1
+      description: >
+        Bit [1]: Line 1 of the register, 1 = enabled.
+      bit_offset: 1
+      bit_size: 1
+    - name: LINE2
+      description: >
+        Bit [2]: Line 2 of the register, 1 = enabled.
+      bit_offset: 2
+      bit_size: 1
+    - name: LINE3
+      description: >
+        Bit [3]: Line 3 of the register, 1 = enabled.
+      bit_offset: 3
+      bit_size: 1
+    - name: LINE4
+      description: >
+        Bit [4]: Line 4 of the register, 1 = enabled.
+      bit_offset: 4
+      bit_size: 1
+    - name: LINE5
+      description: >
+        Bit [5]: Line 5 of the register, 1 = enabled.
+      bit_offset: 5
+      bit_size: 1
+    - name: LINE6
+      description: >
+        Bit [6]: Line 6 of the register, 1 = enabled.
+      bit_offset: 6
+      bit_size: 1
+    - name: LINE7
+      description: >
+        Bit [7]: Line 7 of the register, 1 = enabled.
+      bit_offset: 7
+      bit_size: 1
+    - name: LINE8
+      description: >
+        Bit [8]: Line 8 of the register, 1 = enabled.
+      bit_offset: 8
+      bit_size: 1
+    - name: LINE9
+      description: >
+        Bit [9]: Line 9 of the register, 1 = enabled.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/LINE_STATUS:
+  description: >
+    Pending state of ten merged lines.
+  fields:
+    - name: LINE0
+      description: >
+        Bit [0] (write 1 to clear): Line 0 of the register is pending, write 1
+        to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: LINE1
+      description: >
+        Bit [1] (write 1 to clear): Line 1 of the register is pending, write 1
+        to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: LINE2
+      description: >
+        Bit [2] (write 1 to clear): Line 2 of the register is pending, write 1
+        to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: LINE3
+      description: >
+        Bit [3] (write 1 to clear): Line 3 of the register is pending, write 1
+        to clear.
+      bit_offset: 3
+      bit_size: 1
+    - name: LINE4
+      description: >
+        Bit [4] (write 1 to clear): Line 4 of the register is pending, write 1
+        to clear.
+      bit_offset: 4
+      bit_size: 1
+    - name: LINE5
+      description: >
+        Bit [5] (write 1 to clear): Line 5 of the register is pending, write 1
+        to clear.
+      bit_offset: 5
+      bit_size: 1
+    - name: LINE6
+      description: >
+        Bit [6] (write 1 to clear): Line 6 of the register is pending, write 1
+        to clear.
+      bit_offset: 6
+      bit_size: 1
+    - name: LINE7
+      description: >
+        Bit [7] (write 1 to clear): Line 7 of the register is pending, write 1
+        to clear.
+      bit_offset: 7
+      bit_size: 1
+    - name: LINE8
+      description: >
+        Bit [8] (write 1 to clear): Line 8 of the register is pending, write 1
+        to clear.
+      bit_offset: 8
+      bit_size: 1
+    - name: LINE9
+      description: >
+        Bit [9] (write 1 to clear): Line 9 of the register is pending, write 1
+        to clear.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/INTCG_PSP_SWINT_EN:
+  description: >
+    Passes the software and reset interrupts of the SSP and TSP to the PSP.
+  fields:
+    - name: SSP_SW0
+      description: >
+        Bit [0]: Software interrupt 0 of the SSP, GIC input 144, 1 = pass it
+        on.
+      bit_offset: 0
+      bit_size: 1
+    - name: SSP_SW1
+      description: >
+        Bit [1]: Software interrupt 1 of the SSP, GIC input 145, 1 = pass it
+        on.
+      bit_offset: 1
+      bit_size: 1
+    - name: SSP_SW2
+      description: >
+        Bit [2]: Software interrupt 2 of the SSP, GIC input 146, 1 = pass it
+        on.
+      bit_offset: 2
+      bit_size: 1
+    - name: SSP_SW3
+      description: >
+        Bit [3]: Software interrupt 3 of the SSP, GIC input 147, 1 = pass it
+        on.
+      bit_offset: 3
+      bit_size: 1
+    - name: SSP_SW4
+      description: >
+        Bit [4]: Software interrupt 4 of the SSP, GIC input 148, 1 = pass it
+        on.
+      bit_offset: 4
+      bit_size: 1
+    - name: SSP_SW5
+      description: >
+        Bit [5]: Software interrupt 5 of the SSP, GIC input 149, 1 = pass it
+        on.
+      bit_offset: 5
+      bit_size: 1
+    - name: SSP_SW6
+      description: >
+        Bit [6]: Software interrupt 6 of the SSP, GIC input 150, 1 = pass it
+        on.
+      bit_offset: 6
+      bit_size: 1
+    - name: SSP_RESET
+      description: >
+        Bit [7]: Reset interrupt of the SSP, GIC input 151, 1 = pass it on.
+      bit_offset: 7
+      bit_size: 1
+    - name: TSP_SW0
+      description: >
+        Bit [8]: Software interrupt 0 of the TSP, GIC input 152, 1 = pass it
+        on.
+      bit_offset: 8
+      bit_size: 1
+    - name: TSP_SW1
+      description: >
+        Bit [9]: Software interrupt 1 of the TSP, GIC input 153, 1 = pass it
+        on.
+      bit_offset: 9
+      bit_size: 1
+    - name: TSP_SW2
+      description: >
+        Bit [10]: Software interrupt 2 of the TSP, GIC input 154, 1 = pass it
+        on.
+      bit_offset: 10
+      bit_size: 1
+    - name: TSP_SW3
+      description: >
+        Bit [11]: Software interrupt 3 of the TSP, GIC input 155, 1 = pass it
+        on.
+      bit_offset: 11
+      bit_size: 1
+    - name: TSP_SW4
+      description: >
+        Bit [12]: Software interrupt 4 of the TSP, GIC input 156, 1 = pass it
+        on.
+      bit_offset: 12
+      bit_size: 1
+    - name: TSP_SW5
+      description: >
+        Bit [13]: Software interrupt 5 of the TSP, GIC input 157, 1 = pass it
+        on.
+      bit_offset: 13
+      bit_size: 1
+    - name: TSP_SW6
+      description: >
+        Bit [14]: Software interrupt 6 of the TSP, GIC input 158, 1 = pass it
+        on.
+      bit_offset: 14
+      bit_size: 1
+    - name: TSP_RESET
+      description: >
+        Bit [15]: Reset interrupt of the TSP, GIC input 159, 1 = pass it on.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/INTCG_PSP_SWINT_STATUS:
+  description: >
+    Pending software and reset interrupts that the SSP and TSP sent to the
+    PSP.
+  fields:
+    - name: SSP_SW0
+      description: >
+        Bit [0] (write 1 to clear): Software interrupt 0 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: SSP_SW1
+      description: >
+        Bit [1] (write 1 to clear): Software interrupt 1 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: SSP_SW2
+      description: >
+        Bit [2] (write 1 to clear): Software interrupt 2 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: SSP_SW3
+      description: >
+        Bit [3] (write 1 to clear): Software interrupt 3 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 3
+      bit_size: 1
+    - name: SSP_SW4
+      description: >
+        Bit [4] (write 1 to clear): Software interrupt 4 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 4
+      bit_size: 1
+    - name: SSP_SW5
+      description: >
+        Bit [5] (write 1 to clear): Software interrupt 5 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 5
+      bit_size: 1
+    - name: SSP_SW6
+      description: >
+        Bit [6] (write 1 to clear): Software interrupt 6 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 6
+      bit_size: 1
+    - name: SSP_RESET
+      description: >
+        Bit [7] (write 1 to clear): Reset interrupt of the SSP is pending,
+        write 1 to clear.
+      bit_offset: 7
+      bit_size: 1
+    - name: TSP_SW0
+      description: >
+        Bit [8] (write 1 to clear): Software interrupt 0 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 8
+      bit_size: 1
+    - name: TSP_SW1
+      description: >
+        Bit [9] (write 1 to clear): Software interrupt 1 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 9
+      bit_size: 1
+    - name: TSP_SW2
+      description: >
+        Bit [10] (write 1 to clear): Software interrupt 2 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 10
+      bit_size: 1
+    - name: TSP_SW3
+      description: >
+        Bit [11] (write 1 to clear): Software interrupt 3 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 11
+      bit_size: 1
+    - name: TSP_SW4
+      description: >
+        Bit [12] (write 1 to clear): Software interrupt 4 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 12
+      bit_size: 1
+    - name: TSP_SW5
+      description: >
+        Bit [13] (write 1 to clear): Software interrupt 5 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 13
+      bit_size: 1
+    - name: TSP_SW6
+      description: >
+        Bit [14] (write 1 to clear): Software interrupt 6 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 14
+      bit_size: 1
+    - name: TSP_RESET
+      description: >
+        Bit [15] (write 1 to clear): Reset interrupt of the TSP is pending,
+        write 1 to clear.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/INTCG_PSP_SWINT_TRIGGER:
+  description: >
+    Raises software interrupts towards the SSP and the TSP. Writing 0 does
+    nothing.
+  fields:
+    - name: SSP_SW0
+      description: >
+        Bit [0]: Write 1 to raise software interrupt 0 of the PSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: SSP_SW1
+      description: >
+        Bit [1]: Write 1 to raise software interrupt 1 of the PSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: SSP_SW2
+      description: >
+        Bit [2]: Write 1 to raise software interrupt 2 of the PSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: SSP_SW3
+      description: >
+        Bit [3]: Write 1 to raise software interrupt 3 of the PSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: SSP_SW4
+      description: >
+        Bit [4]: Write 1 to raise software interrupt 4 of the PSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: SSP_SW5
+      description: >
+        Bit [5]: Write 1 to raise software interrupt 5 of the PSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: SSP_SW6
+      description: >
+        Bit [6]: Write 1 to raise software interrupt 6 of the PSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: TSP_SW0
+      description: >
+        Bit [8]: Write 1 to raise software interrupt 0 of the PSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 0.
+      bit_offset: 8
+      bit_size: 1
+    - name: TSP_SW1
+      description: >
+        Bit [9]: Write 1 to raise software interrupt 1 of the PSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 1.
+      bit_offset: 9
+      bit_size: 1
+    - name: TSP_SW2
+      description: >
+        Bit [10]: Write 1 to raise software interrupt 2 of the PSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 2.
+      bit_offset: 10
+      bit_size: 1
+    - name: TSP_SW3
+      description: >
+        Bit [11]: Write 1 to raise software interrupt 3 of the PSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 3.
+      bit_offset: 11
+      bit_size: 1
+    - name: TSP_SW4
+      description: >
+        Bit [12]: Write 1 to raise software interrupt 4 of the PSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 4.
+      bit_offset: 12
+      bit_size: 1
+    - name: TSP_SW5
+      description: >
+        Bit [13]: Write 1 to raise software interrupt 5 of the PSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 5.
+      bit_offset: 13
+      bit_size: 1
+    - name: TSP_SW6
+      description: >
+        Bit [14]: Write 1 to raise software interrupt 6 of the PSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 6.
+      bit_offset: 14
+      bit_size: 1
+
+fieldset/INTCG_SSP_SWINT_EN:
+  description: >
+    Passes the software and reset interrupts of the PSP and TSP to the SSP.
+  fields:
+    - name: PSP_SW0
+      description: >
+        Bit [0]: Software interrupt 0 of the PSP, SSP interrupt 144, 1 = pass
+        it on.
+      bit_offset: 0
+      bit_size: 1
+    - name: PSP_SW1
+      description: >
+        Bit [1]: Software interrupt 1 of the PSP, SSP interrupt 145, 1 = pass
+        it on.
+      bit_offset: 1
+      bit_size: 1
+    - name: PSP_SW2
+      description: >
+        Bit [2]: Software interrupt 2 of the PSP, SSP interrupt 146, 1 = pass
+        it on.
+      bit_offset: 2
+      bit_size: 1
+    - name: PSP_SW3
+      description: >
+        Bit [3]: Software interrupt 3 of the PSP, SSP interrupt 147, 1 = pass
+        it on.
+      bit_offset: 3
+      bit_size: 1
+    - name: PSP_SW4
+      description: >
+        Bit [4]: Software interrupt 4 of the PSP, SSP interrupt 148, 1 = pass
+        it on.
+      bit_offset: 4
+      bit_size: 1
+    - name: PSP_SW5
+      description: >
+        Bit [5]: Software interrupt 5 of the PSP, SSP interrupt 149, 1 = pass
+        it on.
+      bit_offset: 5
+      bit_size: 1
+    - name: PSP_SW6
+      description: >
+        Bit [6]: Software interrupt 6 of the PSP, SSP interrupt 150, 1 = pass
+        it on.
+      bit_offset: 6
+      bit_size: 1
+    - name: PSP_RESET
+      description: >
+        Bit [7]: Reset interrupt of the PSP, SSP interrupt 151, 1 = pass it
+        on.
+      bit_offset: 7
+      bit_size: 1
+    - name: TSP_SW0
+      description: >
+        Bit [8]: Software interrupt 0 of the TSP, SSP interrupt 152, 1 = pass
+        it on.
+      bit_offset: 8
+      bit_size: 1
+    - name: TSP_SW1
+      description: >
+        Bit [9]: Software interrupt 1 of the TSP, SSP interrupt 153, 1 = pass
+        it on.
+      bit_offset: 9
+      bit_size: 1
+    - name: TSP_SW2
+      description: >
+        Bit [10]: Software interrupt 2 of the TSP, SSP interrupt 154, 1 = pass
+        it on.
+      bit_offset: 10
+      bit_size: 1
+    - name: TSP_SW3
+      description: >
+        Bit [11]: Software interrupt 3 of the TSP, SSP interrupt 155, 1 = pass
+        it on.
+      bit_offset: 11
+      bit_size: 1
+    - name: TSP_SW4
+      description: >
+        Bit [12]: Software interrupt 4 of the TSP, SSP interrupt 156, 1 = pass
+        it on.
+      bit_offset: 12
+      bit_size: 1
+    - name: TSP_SW5
+      description: >
+        Bit [13]: Software interrupt 5 of the TSP, SSP interrupt 157, 1 = pass
+        it on.
+      bit_offset: 13
+      bit_size: 1
+    - name: TSP_SW6
+      description: >
+        Bit [14]: Software interrupt 6 of the TSP, SSP interrupt 158, 1 = pass
+        it on.
+      bit_offset: 14
+      bit_size: 1
+    - name: TSP_RESET
+      description: >
+        Bit [15]: Reset interrupt of the TSP, SSP interrupt 159, 1 = pass it
+        on.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/INTCG_SSP_SWINT_STATUS:
+  description: >
+    Pending software and reset interrupts that the PSP and TSP sent to the
+    SSP.
+  fields:
+    - name: PSP_SW0
+      description: >
+        Bit [0] (write 1 to clear): Software interrupt 0 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: PSP_SW1
+      description: >
+        Bit [1] (write 1 to clear): Software interrupt 1 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: PSP_SW2
+      description: >
+        Bit [2] (write 1 to clear): Software interrupt 2 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: PSP_SW3
+      description: >
+        Bit [3] (write 1 to clear): Software interrupt 3 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 3
+      bit_size: 1
+    - name: PSP_SW4
+      description: >
+        Bit [4] (write 1 to clear): Software interrupt 4 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 4
+      bit_size: 1
+    - name: PSP_SW5
+      description: >
+        Bit [5] (write 1 to clear): Software interrupt 5 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 5
+      bit_size: 1
+    - name: PSP_SW6
+      description: >
+        Bit [6] (write 1 to clear): Software interrupt 6 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 6
+      bit_size: 1
+    - name: PSP_RESET
+      description: >
+        Bit [7] (write 1 to clear): Reset interrupt of the PSP is pending,
+        write 1 to clear.
+      bit_offset: 7
+      bit_size: 1
+    - name: TSP_SW0
+      description: >
+        Bit [8] (write 1 to clear): Software interrupt 0 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 8
+      bit_size: 1
+    - name: TSP_SW1
+      description: >
+        Bit [9] (write 1 to clear): Software interrupt 1 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 9
+      bit_size: 1
+    - name: TSP_SW2
+      description: >
+        Bit [10] (write 1 to clear): Software interrupt 2 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 10
+      bit_size: 1
+    - name: TSP_SW3
+      description: >
+        Bit [11] (write 1 to clear): Software interrupt 3 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 11
+      bit_size: 1
+    - name: TSP_SW4
+      description: >
+        Bit [12] (write 1 to clear): Software interrupt 4 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 12
+      bit_size: 1
+    - name: TSP_SW5
+      description: >
+        Bit [13] (write 1 to clear): Software interrupt 5 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 13
+      bit_size: 1
+    - name: TSP_SW6
+      description: >
+        Bit [14] (write 1 to clear): Software interrupt 6 of the TSP is
+        pending, write 1 to clear.
+      bit_offset: 14
+      bit_size: 1
+    - name: TSP_RESET
+      description: >
+        Bit [15] (write 1 to clear): Reset interrupt of the TSP is pending,
+        write 1 to clear.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/INTCG_SSP_SWINT_TRIGGER:
+  description: >
+    Raises software interrupts towards the PSP and the TSP. Writing 0 does
+    nothing.
+  fields:
+    - name: PSP_SW0
+      description: >
+        Bit [0]: Write 1 to raise software interrupt 0 of the SSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: PSP_SW1
+      description: >
+        Bit [1]: Write 1 to raise software interrupt 1 of the SSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: PSP_SW2
+      description: >
+        Bit [2]: Write 1 to raise software interrupt 2 of the SSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: PSP_SW3
+      description: >
+        Bit [3]: Write 1 to raise software interrupt 3 of the SSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: PSP_SW4
+      description: >
+        Bit [4]: Write 1 to raise software interrupt 4 of the SSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: PSP_SW5
+      description: >
+        Bit [5]: Write 1 to raise software interrupt 5 of the SSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: PSP_SW6
+      description: >
+        Bit [6]: Write 1 to raise software interrupt 6 of the SSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: TSP_SW0
+      description: >
+        Bit [8]: Write 1 to raise software interrupt 0 of the SSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: TSP_SW1
+      description: >
+        Bit [9]: Write 1 to raise software interrupt 1 of the SSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: TSP_SW2
+      description: >
+        Bit [10]: Write 1 to raise software interrupt 2 of the SSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: TSP_SW3
+      description: >
+        Bit [11]: Write 1 to raise software interrupt 3 of the SSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: TSP_SW4
+      description: >
+        Bit [12]: Write 1 to raise software interrupt 4 of the SSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: TSP_SW5
+      description: >
+        Bit [13]: Write 1 to raise software interrupt 5 of the SSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 13.
+      bit_offset: 13
+      bit_size: 1
+    - name: TSP_SW6
+      description: >
+        Bit [14]: Write 1 to raise software interrupt 6 of the SSP at the TSP.
+        The TSP clears it in its TSP_SWINT_STATUS bit 14.
+      bit_offset: 14
+      bit_size: 1
+
+fieldset/INTCG_TSP_SWINT_EN:
+  description: >
+    Passes the software and reset interrupts of the PSP and SSP to the TSP.
+  fields:
+    - name: PSP_SW0
+      description: >
+        Bit [0]: Software interrupt 0 of the PSP, TSP interrupt 144, 1 = pass
+        it on.
+      bit_offset: 0
+      bit_size: 1
+    - name: PSP_SW1
+      description: >
+        Bit [1]: Software interrupt 1 of the PSP, TSP interrupt 145, 1 = pass
+        it on.
+      bit_offset: 1
+      bit_size: 1
+    - name: PSP_SW2
+      description: >
+        Bit [2]: Software interrupt 2 of the PSP, TSP interrupt 146, 1 = pass
+        it on.
+      bit_offset: 2
+      bit_size: 1
+    - name: PSP_SW3
+      description: >
+        Bit [3]: Software interrupt 3 of the PSP, TSP interrupt 147, 1 = pass
+        it on.
+      bit_offset: 3
+      bit_size: 1
+    - name: PSP_SW4
+      description: >
+        Bit [4]: Software interrupt 4 of the PSP, TSP interrupt 148, 1 = pass
+        it on.
+      bit_offset: 4
+      bit_size: 1
+    - name: PSP_SW5
+      description: >
+        Bit [5]: Software interrupt 5 of the PSP, TSP interrupt 149, 1 = pass
+        it on.
+      bit_offset: 5
+      bit_size: 1
+    - name: PSP_SW6
+      description: >
+        Bit [6]: Software interrupt 6 of the PSP, TSP interrupt 150, 1 = pass
+        it on.
+      bit_offset: 6
+      bit_size: 1
+    - name: PSP_RESET
+      description: >
+        Bit [7]: Reset interrupt of the PSP, TSP interrupt 151, 1 = pass it
+        on.
+      bit_offset: 7
+      bit_size: 1
+    - name: SSP_SW0
+      description: >
+        Bit [8]: Software interrupt 0 of the SSP, TSP interrupt 152, 1 = pass
+        it on.
+      bit_offset: 8
+      bit_size: 1
+    - name: SSP_SW1
+      description: >
+        Bit [9]: Software interrupt 1 of the SSP, TSP interrupt 153, 1 = pass
+        it on.
+      bit_offset: 9
+      bit_size: 1
+    - name: SSP_SW2
+      description: >
+        Bit [10]: Software interrupt 2 of the SSP, TSP interrupt 154, 1 = pass
+        it on.
+      bit_offset: 10
+      bit_size: 1
+    - name: SSP_SW3
+      description: >
+        Bit [11]: Software interrupt 3 of the SSP, TSP interrupt 155, 1 = pass
+        it on.
+      bit_offset: 11
+      bit_size: 1
+    - name: SSP_SW4
+      description: >
+        Bit [12]: Software interrupt 4 of the SSP, TSP interrupt 156, 1 = pass
+        it on.
+      bit_offset: 12
+      bit_size: 1
+    - name: SSP_SW5
+      description: >
+        Bit [13]: Software interrupt 5 of the SSP, TSP interrupt 157, 1 = pass
+        it on.
+      bit_offset: 13
+      bit_size: 1
+    - name: SSP_SW6
+      description: >
+        Bit [14]: Software interrupt 6 of the SSP, TSP interrupt 158, 1 = pass
+        it on.
+      bit_offset: 14
+      bit_size: 1
+    - name: SSP_RESET
+      description: >
+        Bit [15]: Reset interrupt of the SSP, TSP interrupt 159, 1 = pass it
+        on.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/INTCG_TSP_SWINT_STATUS:
+  description: >
+    Pending software and reset interrupts that the PSP and SSP sent to the
+    TSP.
+  fields:
+    - name: PSP_SW0
+      description: >
+        Bit [0] (write 1 to clear): Software interrupt 0 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: PSP_SW1
+      description: >
+        Bit [1] (write 1 to clear): Software interrupt 1 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: PSP_SW2
+      description: >
+        Bit [2] (write 1 to clear): Software interrupt 2 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: PSP_SW3
+      description: >
+        Bit [3] (write 1 to clear): Software interrupt 3 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 3
+      bit_size: 1
+    - name: PSP_SW4
+      description: >
+        Bit [4] (write 1 to clear): Software interrupt 4 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 4
+      bit_size: 1
+    - name: PSP_SW5
+      description: >
+        Bit [5] (write 1 to clear): Software interrupt 5 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 5
+      bit_size: 1
+    - name: PSP_SW6
+      description: >
+        Bit [6] (write 1 to clear): Software interrupt 6 of the PSP is
+        pending, write 1 to clear.
+      bit_offset: 6
+      bit_size: 1
+    - name: PSP_RESET
+      description: >
+        Bit [7] (write 1 to clear): Reset interrupt of the PSP is pending,
+        write 1 to clear.
+      bit_offset: 7
+      bit_size: 1
+    - name: SSP_SW0
+      description: >
+        Bit [8] (write 1 to clear): Software interrupt 0 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 8
+      bit_size: 1
+    - name: SSP_SW1
+      description: >
+        Bit [9] (write 1 to clear): Software interrupt 1 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 9
+      bit_size: 1
+    - name: SSP_SW2
+      description: >
+        Bit [10] (write 1 to clear): Software interrupt 2 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 10
+      bit_size: 1
+    - name: SSP_SW3
+      description: >
+        Bit [11] (write 1 to clear): Software interrupt 3 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 11
+      bit_size: 1
+    - name: SSP_SW4
+      description: >
+        Bit [12] (write 1 to clear): Software interrupt 4 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 12
+      bit_size: 1
+    - name: SSP_SW5
+      description: >
+        Bit [13] (write 1 to clear): Software interrupt 5 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 13
+      bit_size: 1
+    - name: SSP_SW6
+      description: >
+        Bit [14] (write 1 to clear): Software interrupt 6 of the SSP is
+        pending, write 1 to clear.
+      bit_offset: 14
+      bit_size: 1
+    - name: SSP_RESET
+      description: >
+        Bit [15] (write 1 to clear): Reset interrupt of the SSP is pending,
+        write 1 to clear.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/INTCG_TSP_SWINT_TRIGGER:
+  description: >
+    Raises software interrupts towards the PSP and the SSP. Writing 0 does
+    nothing.
+  fields:
+    - name: PSP_SW0
+      description: >
+        Bit [0]: Write 1 to raise software interrupt 0 of the TSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 8.
+      bit_offset: 0
+      bit_size: 1
+    - name: PSP_SW1
+      description: >
+        Bit [1]: Write 1 to raise software interrupt 1 of the TSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 9.
+      bit_offset: 1
+      bit_size: 1
+    - name: PSP_SW2
+      description: >
+        Bit [2]: Write 1 to raise software interrupt 2 of the TSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 10.
+      bit_offset: 2
+      bit_size: 1
+    - name: PSP_SW3
+      description: >
+        Bit [3]: Write 1 to raise software interrupt 3 of the TSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 11.
+      bit_offset: 3
+      bit_size: 1
+    - name: PSP_SW4
+      description: >
+        Bit [4]: Write 1 to raise software interrupt 4 of the TSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 12.
+      bit_offset: 4
+      bit_size: 1
+    - name: PSP_SW5
+      description: >
+        Bit [5]: Write 1 to raise software interrupt 5 of the TSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 13.
+      bit_offset: 5
+      bit_size: 1
+    - name: PSP_SW6
+      description: >
+        Bit [6]: Write 1 to raise software interrupt 6 of the TSP at the PSP.
+        The PSP clears it in its PSP_SWINT_STATUS bit 14.
+      bit_offset: 6
+      bit_size: 1
+    - name: SSP_SW0
+      description: >
+        Bit [8]: Write 1 to raise software interrupt 0 of the TSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: SSP_SW1
+      description: >
+        Bit [9]: Write 1 to raise software interrupt 1 of the TSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: SSP_SW2
+      description: >
+        Bit [10]: Write 1 to raise software interrupt 2 of the TSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: SSP_SW3
+      description: >
+        Bit [11]: Write 1 to raise software interrupt 3 of the TSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: SSP_SW4
+      description: >
+        Bit [12]: Write 1 to raise software interrupt 4 of the TSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: SSP_SW5
+      description: >
+        Bit [13]: Write 1 to raise software interrupt 5 of the TSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 13.
+      bit_offset: 13
+      bit_size: 1
+    - name: SSP_SW6
+      description: >
+        Bit [14]: Write 1 to raise software interrupt 6 of the TSP at the SSP.
+        The SSP clears it in its SSP_SWINT_STATUS bit 14.
+      bit_offset: 14
+      bit_size: 1
+
+fieldset/INTCG_PROTECT:
+  description: >
+    Locks groups of registers. Each bit can be set by writing 1; leave it 0
+    only for tests.
+  fields:
+    - name: PSP_ONLY
+      description: >
+        Bit [0]: Only the PSP may access PSP_SWINT_EN, PSP_SWINT_STATUS,
+        PSP_SWINT_TRIGGER and the PSP enable and status registers from 0x1000.
+      bit_offset: 0
+      bit_size: 1
+    - name: SSP_ONLY
+      description: >
+        Bit [1]: Only the SSP may access SSP_SWINT_EN, SSP_SWINT_STATUS,
+        SSP_SWINT_TRIGGER and the SSP enable and status registers from 0x2000.
+      bit_offset: 1
+      bit_size: 1
+    - name: TSP_ONLY
+      description: >
+        Bit [2]: Only the TSP may access TSP_SWINT_EN, TSP_SWINT_STATUS,
+        TSP_SWINT_TRIGGER and the TSP enable and status registers from 0x3000.
+      bit_offset: 2
+      bit_size: 1
+    - name: RAW_C0_D4_RO
+      description: >
+        Bit [3]: Makes the raw status registers at offsets 0xC0 to 0xD4 read
+        only.
+      bit_offset: 3
+      bit_size: 1
+    - name: RAW_D8_DC_RO
+      description: >
+        Bit [4]: Makes the raw status registers at offsets 0xD8 and 0xDC read
+        only.
+      bit_offset: 4
+      bit_size: 1
+    - name: RAW_E0_RO
+      description: >
+        Bit [5]: Makes the last raw status register (RAW_STATUS_EXT[8], offset
+        0xE0) read only.
+      bit_offset: 5
+      bit_size: 1
+    - name: ROUTE_RO
+      description: >
+        Bit [6]: Makes EXT_PROTECT, CSEL0 and CSEL1 read only.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/INTCG_EXT_PROTECT:
+  description: >
+    Master filter for the last raw status register.
+  fields:
+    - name: MASTER_ID
+      description: >
+        Bits [6:0]: Only the bus master with this ID may access offset 0xE0. 0
+        = any master.
+      bit_offset: 0
+      bit_size: 7
+
+fieldset/INTCG_EVENT_COUNT:
+  description: >
+    Event counters of the sources from INT128 up, 16 sources per word, word i
+    starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are documented,
+    the other words are listed without details.
+  fields:
+    - name: COUNT
+      description: >
+        Bits [1:0] (read-only): Number of events seen on the first source of
+        the word.
+      bit_offset: 0
+      bit_size: 2
+
+fieldset/INTC1G_PROTECT:
+  description: >
+    Locks groups of registers. Each bit can be set by writing 1; leave it 0
+    only for tests.
+  fields:
+    - name: PSP_WRITE
+      description: >
+        Bit [0]: Only the PSP may write the GIC192 groups (0x100 to 0x150),
+        and only its secure side may write the GIC208 and GIC224 groups (0x280
+        to 0x2D0 and 0x300 to 0x350).
+      bit_offset: 0
+      bit_size: 1
+    - name: SSP_WRITE
+      description: >
+        Bit [1]: Only the SSP may write the SSP groups (0x180 to 0x1D0).
+      bit_offset: 1
+      bit_size: 1
+    - name: TSP_WRITE
+      description: >
+        Bit [2]: Only the TSP may write the TSP groups (0x200 to 0x250).
+      bit_offset: 2
+      bit_size: 1
+    - name: CSEL_RO
+      description: >
+        Bit [3]: Makes the route registers (0x80 to 0xD4) read only.
+      bit_offset: 3
+      bit_size: 1
+    - name: CSEL_NO_READ
+      description: >
+        Bit [4]: Makes the route registers (0x80 to 0xD4) unreadable.
+      bit_offset: 4
+      bit_size: 1
+    - name: PSP_READ
+      description: >
+        Bit [5]: Only the PSP may read the GIC192 groups (0x100 to 0x150), and
+        only its secure side may read the GIC208 and GIC224 groups (0x280 to
+        0x2D0 and 0x300 to 0x350).
+      bit_offset: 5
+      bit_size: 1
+    - name: SSP_READ
+      description: >
+        Bit [6]: Only the SSP may read the SSP groups (0x180 to 0x1D0).
+      bit_offset: 6
+      bit_size: 1
+    - name: TSP_READ
+      description: >
+        Bit [7]: Only the TSP may read the TSP groups (0x200 to 0x250).
+      bit_offset: 7
+      bit_size: 1
+    - name: RESET_INT_BOOTMCU
+      description: >
+        Bit [9]: Only the BootMCU may write INTR_EN and INTR_STATUS.
+      bit_offset: 9
+      bit_size: 1
+    - name: TRIGGER_LOCK
+      description: >
+        Bit [10]: Makes SW_TRIGGER and RAW_READBACK (0x40 to 0x74) unreadable
+        and unwritable. Test registers.
+      bit_offset: 10
+      bit_size: 1
+    - name: RESET_INT_EN
+      description: >
+        Bit [11]: Enables the reset interrupts of the PSP, SSP and TSP.
+      bit_offset: 11
+      bit_size: 1
+
+fieldset/INTC1G_INTR_EN:
+  description: >
+    Passes the reset interrupts of the other cores to the BootMCU.
+  fields:
+    - name: PSP_RESET
+      description: >
+        Bit [0]: Reset interrupt of the PSP.
+      bit_offset: 0
+      bit_size: 1
+    - name: SSP_RESET
+      description: >
+        Bit [1]: Reset interrupt of the SSP.
+      bit_offset: 1
+      bit_size: 1
+    - name: TSP_RESET
+      description: >
+        Bit [2]: Reset interrupt of the TSP.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/INTC1G_INTR_STATUS:
+  description: >
+    Pending reset interrupts for the BootMCU.
+  fields:
+    - name: PSP_RESET
+      description: >
+        Bit [0] (write 1 to clear): The PSP reset interrupt is pending, write
+        1 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: SSP_RESET
+      description: >
+        Bit [1] (write 1 to clear): The SSP reset interrupt is pending, write
+        1 to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: TSP_RESET
+      description: >
+        Bit [2] (write 1 to clear): The TSP reset interrupt is pending, write
+        1 to clear.
+      bit_offset: 2
+      bit_size: 1

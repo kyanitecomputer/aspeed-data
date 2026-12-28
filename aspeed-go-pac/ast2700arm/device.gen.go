@@ -83,6 +83,10 @@ const (
 	EhcicBase = 0x14121000
 	// USB 2.0 host controller of port D
 	EhcidBase = 0x14123000
+	// Interrupt controller of the CPU die
+	INTC0Base = 0x12100000
+	// Interrupt controller of the I/O die
+	INTC1Base = 0x14c18000
 )
 
 // Interrupt numbers.

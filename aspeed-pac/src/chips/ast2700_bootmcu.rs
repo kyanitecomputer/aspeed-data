@@ -8029,7 +8029,7 @@ pub mod gfx_ast2700_v1 {
     }
 }
 pub mod intcg_ast2700_v1 {
-    ///AST2700 IO-die global interrupt routing controller (INTC1G). Routes IO-die interrupt sources to PSP, SSP, TSP, or BootMCU. Base address (SSP view): 0x74C18000. BootMCU view: 0x14C18000. CSEL register arrays are at different offsets than the CPU-die INTCG. Also contains a raw interrupt status register used during SLI init.
+    ///Interrupt controller INTC1 of the I/O die: groups the sources INT128 to INT319 and passes them to INTC0 or to the BootMCU.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct INTC1G {
         ptr: *mut u8,
@@ -8045,54 +8045,254 @@ pub mod intcg_ast2700_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///Raw interrupt status register (write-1-to-clear). Indicates which IO-die interrupt sources are currently pending. Write the read-back value to clear all pending status bits. Used during SLI init to flush the reset interrupt.
+        ///Locks groups of registers. Each bit can be set by writing 1; leave it 0 only for tests. Reset 0.
         #[inline(always)]
-        pub const fn INTR_STATUS(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn PROTECT(
+            self,
+        ) -> crate::common::Reg<INTC1G_PROTECT, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Passes the reset interrupts of the other cores to the BootMCU. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_EN(
+            self,
+        ) -> crate::common::Reg<INTC1G_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Pending reset interrupts for the BootMCU. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<INTC1G_INTR_STATUS, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }
         }
-        ///IRQ route select bank 0. Same encoding as INTCG.CSEL0 but at offset 0x080.
+        ///Raises a source by software, for tests. Word i holds INT(128+32*i) to INT(128+32*i+31). Reset 0.
+        #[inline(always)]
+        pub const fn SW_TRIGGER(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<TRIGGER_BITS, crate::common::W> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x40usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Raw state of the software triggered sources, for tests. Word i holds INT(128+32*i) to INT(128+32*i+31). Reset 0.
+        #[inline(always)]
+        pub const fn RAW_READBACK(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<READBACK_BITS, crate::common::R> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x60usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Bit 0 of the route of the sources INT128 to INT319, word i holds INT(128+32*i) to INT(128+32*i+31). The route of source INT(128+32*i+n) is the 3 bit value CSEL2:CSEL1:CSEL0 of bit n of word i: 0 = merged into INTM(i), seen at GIC input 192+i (default), 1 = forwarded to INTC0 as source INT(128+32*i+n), which routes it on, with no enable or status here, 2 = merged into INTM(10+i), SSPINT 160+i, 3 = merged into INTM(20+i), TSPINT 160+i, 4 = merged into INTM(30+i), GIC input 208+i, 5 = merged into INTM(40+i), GIC input 224+i, 6 = sent to the BootMCU, 7 = reserved. Reset 0.
         #[inline(always)]
         pub const fn CSEL0(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 8usize);
+        ) -> crate::common::Reg<ROUTE_BITS, crate::common::RW> {
+            assert!(n < 6usize);
             unsafe {
                 crate::common::Reg::from_ptr(
                     self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
                 )
             }
         }
-        ///IRQ route select bank 1.
+        ///Bit 1 of the route of the sources INT128 to INT319, word i holds INT(128+32*i) to INT(128+32*i+31). The route of source INT(128+32*i+n) is the 3 bit value CSEL2:CSEL1:CSEL0 of bit n of word i: 0 = merged into INTM(i), seen at GIC input 192+i (default), 1 = forwarded to INTC0 as source INT(128+32*i+n), which routes it on, with no enable or status here, 2 = merged into INTM(10+i), SSPINT 160+i, 3 = merged into INTM(20+i), TSPINT 160+i, 4 = merged into INTM(30+i), GIC input 208+i, 5 = merged into INTM(40+i), GIC input 224+i, 6 = sent to the BootMCU, 7 = reserved. Reset 0.
         #[inline(always)]
         pub const fn CSEL1(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 8usize);
+        ) -> crate::common::Reg<ROUTE_BITS, crate::common::RW> {
+            assert!(n < 6usize);
             unsafe {
                 crate::common::Reg::from_ptr(
                     self.ptr.wrapping_add(0xa0usize + n * 4usize) as _,
                 )
             }
         }
-        ///IRQ route select bank 2.
+        ///Bit 2 of the route of the sources INT128 to INT319, word i holds INT(128+32*i) to INT(128+32*i+31). The route of source INT(128+32*i+n) is the 3 bit value CSEL2:CSEL1:CSEL0 of bit n of word i: 0 = merged into INTM(i), seen at GIC input 192+i (default), 1 = forwarded to INTC0 as source INT(128+32*i+n), which routes it on, with no enable or status here, 2 = merged into INTM(10+i), SSPINT 160+i, 3 = merged into INTM(20+i), TSPINT 160+i, 4 = merged into INTM(30+i), GIC input 208+i, 5 = merged into INTM(40+i), GIC input 224+i, 6 = sent to the BootMCU, 7 = reserved. Reset 0.
         #[inline(always)]
         pub const fn CSEL2(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 8usize);
+        ) -> crate::common::Reg<ROUTE_BITS, crate::common::RW> {
+            assert!(n < 6usize);
             unsafe {
                 crate::common::Reg::from_ptr(
                     self.ptr.wrapping_add(0xc0usize + n * 4usize) as _,
                 )
             }
         }
+        ///Enables the sources of group i on the output INTM0 to INTM5 (bit n of word i is INT(128+32*i+n)), GIC input 192+i. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn GIC192_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group i on the output INTM0 to INTM5 (bit n of word i is INT(128+32*i+n)), GIC input 192+i. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn GIC192_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0104usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Enables the sources of group i on the output INTM10 to INTM15, SSPINT 160+i. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn SSP160_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0180usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group i on the output INTM10 to INTM15, SSPINT 160+i. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn SSP160_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0184usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Enables the sources of group i on the output INTM20 to INTM25, TSPINT 160+i. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn TSP160_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0200usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group i on the output INTM20 to INTM25, TSPINT 160+i. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn TSP160_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0204usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Enables the sources of group i on the output INTM30 to INTM35, GIC input 208+i. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn GIC208_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0280usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group i on the output INTM30 to INTM35, GIC input 208+i. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn GIC208_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0284usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Enables the sources of group i on the output INTM40 to INTM45, GIC input 224+i. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn GIC224_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0300usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group i on the output INTM40 to INTM45, GIC input 224+i. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn GIC224_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0304usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Enables the sources of group i on the output to the BootMCU. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn BOOTMCU_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0380usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group i on the output to the BootMCU. Works only for sources that CSEL routes there. Reset 0.
+        #[inline(always)]
+        pub const fn BOOTMCU_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0384usize + n * 16usize) as _,
+                )
+            }
+        }
     }
-    ///AST2700 CPU-die global interrupt routing controller (INTCG). Routes CPU-die interrupt sources to PSP, SSP, TSP, or BootMCU. Base address (SSP view): 0x72100000. CSEL registers are 32-bit arrays indexed by IRQ group (4 bytes per 32 IRQs).
+    ///Interrupt controller INTC0 of the CPU die: routes interrupt sources to the PSP, SSP or TSP and passes interrupts between those cores.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct INTCG {
         ptr: *mut u8,
@@ -8108,44 +8308,5962 @@ pub mod intcg_ast2700_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///IRQ route select bank 0. Bit n set: this IRQ source uses select code that includes bit 0 = 1. See INTCG architecture description for the 3-bit code encoding. Array: CSEL0\[0\] covers IRQs 0-31, CSEL0\[1\] covers IRQs 32-63, etc.
+        ///Passes the software and reset interrupts of the SSP and TSP to the PSP. Reset 0.
+        #[inline(always)]
+        pub const fn PSP_SWINT_EN(
+            self,
+        ) -> crate::common::Reg<INTCG_PSP_SWINT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Pending software and reset interrupts that the SSP and TSP sent to the PSP. Reset 0.
+        #[inline(always)]
+        pub const fn PSP_SWINT_STATUS(
+            self,
+        ) -> crate::common::Reg<INTCG_PSP_SWINT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Raises software interrupts towards the SSP and the TSP. Writing 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn PSP_SWINT_TRIGGER(
+            self,
+        ) -> crate::common::Reg<INTCG_PSP_SWINT_TRIGGER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Passes the software and reset interrupts of the PSP and TSP to the SSP. Reset 0.
+        #[inline(always)]
+        pub const fn SSP_SWINT_EN(
+            self,
+        ) -> crate::common::Reg<INTCG_SSP_SWINT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Pending software and reset interrupts that the PSP and TSP sent to the SSP. Reset 0.
+        #[inline(always)]
+        pub const fn SSP_SWINT_STATUS(
+            self,
+        ) -> crate::common::Reg<INTCG_SSP_SWINT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Raises software interrupts towards the PSP and the TSP. Writing 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn SSP_SWINT_TRIGGER(
+            self,
+        ) -> crate::common::Reg<INTCG_SSP_SWINT_TRIGGER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Passes the software and reset interrupts of the PSP and SSP to the TSP. Reset 0.
+        #[inline(always)]
+        pub const fn TSP_SWINT_EN(
+            self,
+        ) -> crate::common::Reg<INTCG_TSP_SWINT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Pending software and reset interrupts that the PSP and SSP sent to the TSP. Reset 0.
+        #[inline(always)]
+        pub const fn TSP_SWINT_STATUS(
+            self,
+        ) -> crate::common::Reg<INTCG_TSP_SWINT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Raises software interrupts towards the PSP and the SSP. Writing 0 does nothing. Reset 0.
+        #[inline(always)]
+        pub const fn TSP_SWINT_TRIGGER(
+            self,
+        ) -> crate::common::Reg<INTCG_TSP_SWINT_TRIGGER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Locks groups of registers. Each bit can be set by writing 1; leave it 0 only for tests. Reset 0.
+        #[inline(always)]
+        pub const fn PROTECT(
+            self,
+        ) -> crate::common::Reg<INTCG_PROTECT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Master filter for the last raw status register. Reset 0.
+        #[inline(always)]
+        pub const fn EXT_PROTECT(
+            self,
+        ) -> crate::common::Reg<INTCG_EXT_PROTECT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Raw level of the sources INT0 to INT127, 32 per word, word i holds INT(32*i) to INT(32*i+31). Reset 0.
+        #[inline(always)]
+        pub const fn RAW_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<INT_RAW, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Raw level of the sources INT128 to INT415, word i holds INT(128+32*i) to INT(128+32*i+31). Reset 0.
+        #[inline(always)]
+        pub const fn RAW_STATUS_EXT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<INT_RAW, crate::common::R> {
+            assert!(n < 9usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xc0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are documented, the other words are listed without details. Reset 0.
+        #[inline(always)]
+        pub const fn EVENT_COUNT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<INTCG_EVENT_COUNT, crate::common::R> {
+            assert!(n < 18usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Bit 0 of the route of the sources INT0 to INT479, word i holds INT(32*i) to INT(32*i+31). The route of a source is the 3 bit value CSEL2:CSEL1:CSEL0 made of the same bit in the three registers. Sources 0 to 127 (words 0 to 3): 0 = GIC input of the same number (PSP), 1 = SSP interrupt of the same number, 2 = TSP interrupt of the same number. Sources 128 and up (words 4 to 14) go to one line per group of 32. For word 4+g: 0 = GIC input 128+g, 1 = SSPINT 128+g, 2 = TSPINT 128+g, 4 = GIC input 160+g, 5 = GIC input 176+g. All other values are reserved. The GIC inputs 128+g, 160+g and 176+g are separate lines for the same sources, so that they can have different privileges. Reset 0.
         #[inline(always)]
         pub const fn CSEL0(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 12usize);
+        ) -> crate::common::Reg<ROUTE_BITS, crate::common::RW> {
+            assert!(n < 15usize);
             unsafe {
                 crate::common::Reg::from_ptr(
                     self.ptr.wrapping_add(0x0200usize + n * 4usize) as _,
                 )
             }
         }
-        ///IRQ route select bank 1. Bit n set: this IRQ source uses select code that includes bit 1 = 1.
+        ///Bit 1 of the route of the sources INT0 to INT479, word i holds INT(32*i) to INT(32*i+31). The route of a source is the 3 bit value CSEL2:CSEL1:CSEL0 made of the same bit in the three registers. Sources 0 to 127 (words 0 to 3): 0 = GIC input of the same number (PSP), 1 = SSP interrupt of the same number, 2 = TSP interrupt of the same number. Sources 128 and up (words 4 to 14) go to one line per group of 32. For word 4+g: 0 = GIC input 128+g, 1 = SSPINT 128+g, 2 = TSPINT 128+g, 4 = GIC input 160+g, 5 = GIC input 176+g. All other values are reserved. The GIC inputs 128+g, 160+g and 176+g are separate lines for the same sources, so that they can have different privileges. Reset 0.
         #[inline(always)]
         pub const fn CSEL1(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 12usize);
+        ) -> crate::common::Reg<ROUTE_BITS, crate::common::RW> {
+            assert!(n < 15usize);
             unsafe {
                 crate::common::Reg::from_ptr(
                     self.ptr.wrapping_add(0x0300usize + n * 4usize) as _,
                 )
             }
         }
-        ///IRQ route select bank 2. Bit n set: this IRQ source uses select code that includes bit 2 = 1.
+        ///Bit 2 of the route of the sources INT0 to INT479, word i holds INT(32*i) to INT(32*i+31). The route of a source is the 3 bit value CSEL2:CSEL1:CSEL0 made of the same bit in the three registers. Sources 0 to 127 (words 0 to 3): 0 = GIC input of the same number (PSP), 1 = SSP interrupt of the same number, 2 = TSP interrupt of the same number. Sources 128 and up (words 4 to 14) go to one line per group of 32. For word 4+g: 0 = GIC input 128+g, 1 = SSPINT 128+g, 2 = TSPINT 128+g, 4 = GIC input 160+g, 5 = GIC input 176+g. All other values are reserved. The GIC inputs 128+g, 160+g and 176+g are separate lines for the same sources, so that they can have different privileges. Reset 0.
         #[inline(always)]
         pub const fn CSEL2(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
-            assert!(n < 12usize);
+        ) -> crate::common::Reg<ROUTE_BITS, crate::common::RW> {
+            assert!(n < 15usize);
             unsafe {
                 crate::common::Reg::from_ptr(
                     self.ptr.wrapping_add(0x0400usize + n * 4usize) as _,
                 )
             }
+        }
+        ///Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on GIC input 128+k, k = 0 to 10. Works only for sources that CSEL routes to this input. Reset 0.
+        #[inline(always)]
+        pub const fn GIC128_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 11usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1000usize + n * 256usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group k on GIC input 128+k. Works only for sources that CSEL routes to this input. Reset 0.
+        #[inline(always)]
+        pub const fn GIC128_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 11usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1004usize + n * 256usize) as _,
+                )
+            }
+        }
+        ///Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on GIC input 160+k, k = 0 to 10. Works only for sources that CSEL routes to this input. Reset 0.
+        #[inline(always)]
+        pub const fn GIC160_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 11usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1010usize + n * 256usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group k on GIC input 160+k. Works only for sources that CSEL routes to this input. Reset 0.
+        #[inline(always)]
+        pub const fn GIC160_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 11usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1014usize + n * 256usize) as _,
+                )
+            }
+        }
+        ///Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on GIC input 176+k, k = 0 to 10. Works only for sources that CSEL routes to this input. Reset 0.
+        #[inline(always)]
+        pub const fn GIC176_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 11usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1020usize + n * 256usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group k on GIC input 176+k. Works only for sources that CSEL routes to this input. Reset 0.
+        #[inline(always)]
+        pub const fn GIC176_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 11usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1024usize + n * 256usize) as _,
+                )
+            }
+        }
+        ///Enables the lines INTM0 to INTM9 (i = 0), INTM30 to INTM39 (i = 1) or INTM40 to INTM49 (i = 2). Bit n is GIC input 192+16*i+n. Works only for lines that are routed to the PSP. Reset 0.
+        #[inline(always)]
+        pub const fn GICM_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LINE_EN, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1b00usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Pending lines of INTM0 to INTM9 (i = 0), INTM30 to INTM39 (i = 1) or INTM40 to INTM49 (i = 2). Bit n is GIC input 192+16*i+n. Reset 0.
+        #[inline(always)]
+        pub const fn GICM_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LINE_STATUS, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1b04usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on SSPINT 128+k, k = 0 to 10. Works only for sources that CSEL routes to this line. Reset 0.
+        #[inline(always)]
+        pub const fn SSP_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 11usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x2000usize + n * 256usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group k on SSPINT 128+k. Works only for sources that CSEL routes to this line. Reset 0.
+        #[inline(always)]
+        pub const fn SSP_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 11usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x2004usize + n * 256usize) as _,
+                )
+            }
+        }
+        ///Enables the lines INTM10 to INTM19 (bit n is INTM10+n, SSPINT 160+n). Reset 0.
+        #[inline(always)]
+        pub const fn SSP_M_EN(self) -> crate::common::Reg<LINE_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2b00usize) as _)
+            }
+        }
+        ///Pending lines INTM10 to INTM19 (bit n is INTM10+n, SSPINT 160+n). Reset 0.
+        #[inline(always)]
+        pub const fn SSP_M_STATUS(
+            self,
+        ) -> crate::common::Reg<LINE_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2b04usize) as _)
+            }
+        }
+        ///Enables the sources of group k (INT(128+32*k) to INT(128+32*k+31)) on TSPINT 128+k, k = 0 to 10. Works only for sources that CSEL routes to this line. Reset 0.
+        #[inline(always)]
+        pub const fn TSP_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ENABLE_BITS, crate::common::RW> {
+            assert!(n < 11usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x3000usize + n * 256usize) as _,
+                )
+            }
+        }
+        ///Pending sources of group k on TSPINT 128+k. Works only for sources that CSEL routes to this line. Reset 0.
+        #[inline(always)]
+        pub const fn TSP_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<STATUS_BITS, crate::common::RW> {
+            assert!(n < 11usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x3004usize + n * 256usize) as _,
+                )
+            }
+        }
+        ///Enables the lines INTM20 to INTM29 (bit n is INTM20+n, TSPINT 160+n). Reset 0.
+        #[inline(always)]
+        pub const fn TSP_M_EN(self) -> crate::common::Reg<LINE_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3b00usize) as _)
+            }
+        }
+        ///Pending lines INTM20 to INTM29 (bit n is INTM20+n, TSPINT 160+n). Reset 0.
+        #[inline(always)]
+        pub const fn TSP_M_STATUS(
+            self,
+        ) -> crate::common::Reg<LINE_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3b04usize) as _)
+            }
+        }
+    }
+    ///Interrupt enable for each of the 32 sources of a group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ENABLE_BITS(pub u32);
+    impl ENABLE_BITS {
+        ///Bit \[0\]: Source 0 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Source 0 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Source 1 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Source 1 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Source 2 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Source 2 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Source 3 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Source 3 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Source 4 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Source 4 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Source 5 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Source 5 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Source 6 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Source 6 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Source 7 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Source 7 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Source 8 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Source 8 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Source 9 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Source 9 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Source 10 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Source 10 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Source 11 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Source 11 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Source 12 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Source 12 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Source 13 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Source 13 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Source 14 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Source 14 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Source 15 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Source 15 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Source 16 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC16(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Source 16 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC16(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Source 17 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC17(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Source 17 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC17(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Source 18 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC18(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Source 18 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Source 19 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC19(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Source 19 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Source 20 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC20(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Source 20 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Source 21 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC21(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Source 21 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC21(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Source 22 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC22(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Source 22 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC22(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Source 23 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC23(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Source 23 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC23(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Source 24 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC24(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Source 24 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC24(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Source 25 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC25(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Source 25 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC25(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Source 26 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC26(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Source 26 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC26(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Source 27 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC27(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Source 27 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC27(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Source 28 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC28(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Source 28 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC28(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Source 29 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC29(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Source 29 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC29(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Source 30 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC30(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Source 30 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC30(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Source 31 of the group, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC31(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Source 31 of the group, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_SRC31(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ENABLE_BITS {
+        #[inline(always)]
+        fn default() -> ENABLE_BITS {
+            ENABLE_BITS(0)
+        }
+    }
+    impl core::fmt::Debug for ENABLE_BITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ENABLE_BITS")
+                .field("SRC0", &self.SRC0())
+                .field("SRC1", &self.SRC1())
+                .field("SRC2", &self.SRC2())
+                .field("SRC3", &self.SRC3())
+                .field("SRC4", &self.SRC4())
+                .field("SRC5", &self.SRC5())
+                .field("SRC6", &self.SRC6())
+                .field("SRC7", &self.SRC7())
+                .field("SRC8", &self.SRC8())
+                .field("SRC9", &self.SRC9())
+                .field("SRC10", &self.SRC10())
+                .field("SRC11", &self.SRC11())
+                .field("SRC12", &self.SRC12())
+                .field("SRC13", &self.SRC13())
+                .field("SRC14", &self.SRC14())
+                .field("SRC15", &self.SRC15())
+                .field("SRC16", &self.SRC16())
+                .field("SRC17", &self.SRC17())
+                .field("SRC18", &self.SRC18())
+                .field("SRC19", &self.SRC19())
+                .field("SRC20", &self.SRC20())
+                .field("SRC21", &self.SRC21())
+                .field("SRC22", &self.SRC22())
+                .field("SRC23", &self.SRC23())
+                .field("SRC24", &self.SRC24())
+                .field("SRC25", &self.SRC25())
+                .field("SRC26", &self.SRC26())
+                .field("SRC27", &self.SRC27())
+                .field("SRC28", &self.SRC28())
+                .field("SRC29", &self.SRC29())
+                .field("SRC30", &self.SRC30())
+                .field("SRC31", &self.SRC31())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ENABLE_BITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ENABLE_BITS {{ SRC0: {=bool:?}, SRC1: {=bool:?}, SRC2: {=bool:?}, SRC3: {=bool:?}, SRC4: {=bool:?}, SRC5: {=bool:?}, SRC6: {=bool:?}, SRC7: {=bool:?}, SRC8: {=bool:?}, SRC9: {=bool:?}, SRC10: {=bool:?}, SRC11: {=bool:?}, SRC12: {=bool:?}, SRC13: {=bool:?}, SRC14: {=bool:?}, SRC15: {=bool:?}, SRC16: {=bool:?}, SRC17: {=bool:?}, SRC18: {=bool:?}, SRC19: {=bool:?}, SRC20: {=bool:?}, SRC21: {=bool:?}, SRC22: {=bool:?}, SRC23: {=bool:?}, SRC24: {=bool:?}, SRC25: {=bool:?}, SRC26: {=bool:?}, SRC27: {=bool:?}, SRC28: {=bool:?}, SRC29: {=bool:?}, SRC30: {=bool:?}, SRC31: {=bool:?} }}",
+                self.SRC0(), self.SRC1(), self.SRC2(), self.SRC3(), self.SRC4(), self
+                .SRC5(), self.SRC6(), self.SRC7(), self.SRC8(), self.SRC9(), self
+                .SRC10(), self.SRC11(), self.SRC12(), self.SRC13(), self.SRC14(), self
+                .SRC15(), self.SRC16(), self.SRC17(), self.SRC18(), self.SRC19(), self
+                .SRC20(), self.SRC21(), self.SRC22(), self.SRC23(), self.SRC24(), self
+                .SRC25(), self.SRC26(), self.SRC27(), self.SRC28(), self.SRC29(), self
+                .SRC30(), self.SRC31()
+            )
+        }
+    }
+    ///Passes the reset interrupts of the other cores to the BootMCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTC1G_INTR_EN(pub u32);
+    impl INTC1G_INTR_EN {
+        ///Bit \[0\]: Reset interrupt of the PSP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_RESET(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Reset interrupt of the PSP.
+        #[inline(always)]
+        pub const fn set_PSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Reset interrupt of the SSP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_RESET(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Reset interrupt of the SSP.
+        #[inline(always)]
+        pub const fn set_SSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Reset interrupt of the TSP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_RESET(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Reset interrupt of the TSP.
+        #[inline(always)]
+        pub const fn set_TSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for INTC1G_INTR_EN {
+        #[inline(always)]
+        fn default() -> INTC1G_INTR_EN {
+            INTC1G_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for INTC1G_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTC1G_INTR_EN")
+                .field("PSP_RESET", &self.PSP_RESET())
+                .field("SSP_RESET", &self.SSP_RESET())
+                .field("TSP_RESET", &self.TSP_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTC1G_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTC1G_INTR_EN {{ PSP_RESET: {=bool:?}, SSP_RESET: {=bool:?}, TSP_RESET: {=bool:?} }}",
+                self.PSP_RESET(), self.SSP_RESET(), self.TSP_RESET()
+            )
+        }
+    }
+    ///Pending reset interrupts for the BootMCU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTC1G_INTR_STATUS(pub u32);
+    impl INTC1G_INTR_STATUS {
+        ///Bit \[0\] (write 1 to clear): The PSP reset interrupt is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_RESET(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): The PSP reset interrupt is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): The SSP reset interrupt is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_RESET(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): The SSP reset interrupt is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): The TSP reset interrupt is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_RESET(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): The TSP reset interrupt is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for INTC1G_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> INTC1G_INTR_STATUS {
+            INTC1G_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for INTC1G_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTC1G_INTR_STATUS")
+                .field("PSP_RESET", &self.PSP_RESET())
+                .field("SSP_RESET", &self.SSP_RESET())
+                .field("TSP_RESET", &self.TSP_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTC1G_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTC1G_INTR_STATUS {{ PSP_RESET: {=bool:?}, SSP_RESET: {=bool:?}, TSP_RESET: {=bool:?} }}",
+                self.PSP_RESET(), self.SSP_RESET(), self.TSP_RESET()
+            )
+        }
+    }
+    ///Locks groups of registers. Each bit can be set by writing 1; leave it 0 only for tests.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTC1G_PROTECT(pub u32);
+    impl INTC1G_PROTECT {
+        ///Bit \[0\]: Only the PSP may write the GIC192 groups (0x100 to 0x150), and only its secure side may write the GIC208 and GIC224 groups (0x280 to 0x2D0 and 0x300 to 0x350).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_WRITE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Only the PSP may write the GIC192 groups (0x100 to 0x150), and only its secure side may write the GIC208 and GIC224 groups (0x280 to 0x2D0 and 0x300 to 0x350).
+        #[inline(always)]
+        pub const fn set_PSP_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Only the SSP may write the SSP groups (0x180 to 0x1D0).
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_WRITE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Only the SSP may write the SSP groups (0x180 to 0x1D0).
+        #[inline(always)]
+        pub const fn set_SSP_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Only the TSP may write the TSP groups (0x200 to 0x250).
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_WRITE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Only the TSP may write the TSP groups (0x200 to 0x250).
+        #[inline(always)]
+        pub const fn set_TSP_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Makes the route registers (0x80 to 0xD4) read only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CSEL_RO(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Makes the route registers (0x80 to 0xD4) read only.
+        #[inline(always)]
+        pub const fn set_CSEL_RO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Makes the route registers (0x80 to 0xD4) unreadable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CSEL_NO_READ(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Makes the route registers (0x80 to 0xD4) unreadable.
+        #[inline(always)]
+        pub const fn set_CSEL_NO_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Only the PSP may read the GIC192 groups (0x100 to 0x150), and only its secure side may read the GIC208 and GIC224 groups (0x280 to 0x2D0 and 0x300 to 0x350).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_READ(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Only the PSP may read the GIC192 groups (0x100 to 0x150), and only its secure side may read the GIC208 and GIC224 groups (0x280 to 0x2D0 and 0x300 to 0x350).
+        #[inline(always)]
+        pub const fn set_PSP_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Only the SSP may read the SSP groups (0x180 to 0x1D0).
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_READ(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Only the SSP may read the SSP groups (0x180 to 0x1D0).
+        #[inline(always)]
+        pub const fn set_SSP_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Only the TSP may read the TSP groups (0x200 to 0x250).
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_READ(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Only the TSP may read the TSP groups (0x200 to 0x250).
+        #[inline(always)]
+        pub const fn set_TSP_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[9\]: Only the BootMCU may write INTR_EN and INTR_STATUS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_INT_BOOTMCU(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Only the BootMCU may write INTR_EN and INTR_STATUS.
+        #[inline(always)]
+        pub const fn set_RESET_INT_BOOTMCU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Makes SW_TRIGGER and RAW_READBACK (0x40 to 0x74) unreadable and unwritable. Test registers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER_LOCK(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Makes SW_TRIGGER and RAW_READBACK (0x40 to 0x74) unreadable and unwritable. Test registers.
+        #[inline(always)]
+        pub const fn set_TRIGGER_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Enables the reset interrupts of the PSP, SSP and TSP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_INT_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Enables the reset interrupts of the PSP, SSP and TSP.
+        #[inline(always)]
+        pub const fn set_RESET_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+    }
+    impl Default for INTC1G_PROTECT {
+        #[inline(always)]
+        fn default() -> INTC1G_PROTECT {
+            INTC1G_PROTECT(0)
+        }
+    }
+    impl core::fmt::Debug for INTC1G_PROTECT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTC1G_PROTECT")
+                .field("PSP_WRITE", &self.PSP_WRITE())
+                .field("SSP_WRITE", &self.SSP_WRITE())
+                .field("TSP_WRITE", &self.TSP_WRITE())
+                .field("CSEL_RO", &self.CSEL_RO())
+                .field("CSEL_NO_READ", &self.CSEL_NO_READ())
+                .field("PSP_READ", &self.PSP_READ())
+                .field("SSP_READ", &self.SSP_READ())
+                .field("TSP_READ", &self.TSP_READ())
+                .field("RESET_INT_BOOTMCU", &self.RESET_INT_BOOTMCU())
+                .field("TRIGGER_LOCK", &self.TRIGGER_LOCK())
+                .field("RESET_INT_EN", &self.RESET_INT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTC1G_PROTECT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTC1G_PROTECT {{ PSP_WRITE: {=bool:?}, SSP_WRITE: {=bool:?}, TSP_WRITE: {=bool:?}, CSEL_RO: {=bool:?}, CSEL_NO_READ: {=bool:?}, PSP_READ: {=bool:?}, SSP_READ: {=bool:?}, TSP_READ: {=bool:?}, RESET_INT_BOOTMCU: {=bool:?}, TRIGGER_LOCK: {=bool:?}, RESET_INT_EN: {=bool:?} }}",
+                self.PSP_WRITE(), self.SSP_WRITE(), self.TSP_WRITE(), self.CSEL_RO(),
+                self.CSEL_NO_READ(), self.PSP_READ(), self.SSP_READ(), self.TSP_READ(),
+                self.RESET_INT_BOOTMCU(), self.TRIGGER_LOCK(), self.RESET_INT_EN()
+            )
+        }
+    }
+    ///Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are documented, the other words are listed without details.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_EVENT_COUNT(pub u32);
+    impl INTCG_EVENT_COUNT {
+        ///Bits \[1:0\] (read-only): Number of events seen on the first source of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\] (read-only): Number of events seen on the first source of the word.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for INTCG_EVENT_COUNT {
+        #[inline(always)]
+        fn default() -> INTCG_EVENT_COUNT {
+            INTCG_EVENT_COUNT(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_EVENT_COUNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_EVENT_COUNT").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_EVENT_COUNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "INTCG_EVENT_COUNT {{ COUNT: {=u8:?} }}", self.COUNT())
+        }
+    }
+    ///Master filter for the last raw status register.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_EXT_PROTECT(pub u32);
+    impl INTCG_EXT_PROTECT {
+        ///Bits \[6:0\]: Only the bus master with this ID may access offset 0xE0. 0 = any master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Only the bus master with this ID may access offset 0xE0. 0 = any master.
+        #[inline(always)]
+        pub const fn set_MASTER_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+    }
+    impl Default for INTCG_EXT_PROTECT {
+        #[inline(always)]
+        fn default() -> INTCG_EXT_PROTECT {
+            INTCG_EXT_PROTECT(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_EXT_PROTECT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_EXT_PROTECT")
+                .field("MASTER_ID", &self.MASTER_ID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_EXT_PROTECT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "INTCG_EXT_PROTECT {{ MASTER_ID: {=u8:?} }}", self.MASTER_ID()
+            )
+        }
+    }
+    ///Locks groups of registers. Each bit can be set by writing 1; leave it 0 only for tests.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_PROTECT(pub u32);
+    impl INTCG_PROTECT {
+        ///Bit \[0\]: Only the PSP may access PSP_SWINT_EN, PSP_SWINT_STATUS, PSP_SWINT_TRIGGER and the PSP enable and status registers from 0x1000.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_ONLY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Only the PSP may access PSP_SWINT_EN, PSP_SWINT_STATUS, PSP_SWINT_TRIGGER and the PSP enable and status registers from 0x1000.
+        #[inline(always)]
+        pub const fn set_PSP_ONLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Only the SSP may access SSP_SWINT_EN, SSP_SWINT_STATUS, SSP_SWINT_TRIGGER and the SSP enable and status registers from 0x2000.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_ONLY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Only the SSP may access SSP_SWINT_EN, SSP_SWINT_STATUS, SSP_SWINT_TRIGGER and the SSP enable and status registers from 0x2000.
+        #[inline(always)]
+        pub const fn set_SSP_ONLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Only the TSP may access TSP_SWINT_EN, TSP_SWINT_STATUS, TSP_SWINT_TRIGGER and the TSP enable and status registers from 0x3000.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_ONLY(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Only the TSP may access TSP_SWINT_EN, TSP_SWINT_STATUS, TSP_SWINT_TRIGGER and the TSP enable and status registers from 0x3000.
+        #[inline(always)]
+        pub const fn set_TSP_ONLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Makes the raw status registers at offsets 0xC0 to 0xD4 read only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAW_C0_D4_RO(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Makes the raw status registers at offsets 0xC0 to 0xD4 read only.
+        #[inline(always)]
+        pub const fn set_RAW_C0_D4_RO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Makes the raw status registers at offsets 0xD8 and 0xDC read only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAW_D8_DC_RO(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Makes the raw status registers at offsets 0xD8 and 0xDC read only.
+        #[inline(always)]
+        pub const fn set_RAW_D8_DC_RO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Makes the last raw status register (RAW_STATUS_EXT\[8\], offset 0xE0) read only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAW_E0_RO(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Makes the last raw status register (RAW_STATUS_EXT\[8\], offset 0xE0) read only.
+        #[inline(always)]
+        pub const fn set_RAW_E0_RO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Makes EXT_PROTECT, CSEL0 and CSEL1 read only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROUTE_RO(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Makes EXT_PROTECT, CSEL0 and CSEL1 read only.
+        #[inline(always)]
+        pub const fn set_ROUTE_RO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for INTCG_PROTECT {
+        #[inline(always)]
+        fn default() -> INTCG_PROTECT {
+            INTCG_PROTECT(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_PROTECT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_PROTECT")
+                .field("PSP_ONLY", &self.PSP_ONLY())
+                .field("SSP_ONLY", &self.SSP_ONLY())
+                .field("TSP_ONLY", &self.TSP_ONLY())
+                .field("RAW_C0_D4_RO", &self.RAW_C0_D4_RO())
+                .field("RAW_D8_DC_RO", &self.RAW_D8_DC_RO())
+                .field("RAW_E0_RO", &self.RAW_E0_RO())
+                .field("ROUTE_RO", &self.ROUTE_RO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_PROTECT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTCG_PROTECT {{ PSP_ONLY: {=bool:?}, SSP_ONLY: {=bool:?}, TSP_ONLY: {=bool:?}, RAW_C0_D4_RO: {=bool:?}, RAW_D8_DC_RO: {=bool:?}, RAW_E0_RO: {=bool:?}, ROUTE_RO: {=bool:?} }}",
+                self.PSP_ONLY(), self.SSP_ONLY(), self.TSP_ONLY(), self.RAW_C0_D4_RO(),
+                self.RAW_D8_DC_RO(), self.RAW_E0_RO(), self.ROUTE_RO()
+            )
+        }
+    }
+    ///Passes the software and reset interrupts of the SSP and TSP to the PSP.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_PSP_SWINT_EN(pub u32);
+    impl INTCG_PSP_SWINT_EN {
+        ///Bit \[0\]: Software interrupt 0 of the SSP, GIC input 144, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Software interrupt 0 of the SSP, GIC input 144, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Software interrupt 1 of the SSP, GIC input 145, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Software interrupt 1 of the SSP, GIC input 145, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Software interrupt 2 of the SSP, GIC input 146, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Software interrupt 2 of the SSP, GIC input 146, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Software interrupt 3 of the SSP, GIC input 147, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Software interrupt 3 of the SSP, GIC input 147, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Software interrupt 4 of the SSP, GIC input 148, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Software interrupt 4 of the SSP, GIC input 148, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Software interrupt 5 of the SSP, GIC input 149, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Software interrupt 5 of the SSP, GIC input 149, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Software interrupt 6 of the SSP, GIC input 150, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Software interrupt 6 of the SSP, GIC input 150, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Reset interrupt of the SSP, GIC input 151, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_RESET(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Reset interrupt of the SSP, GIC input 151, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Software interrupt 0 of the TSP, GIC input 152, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Software interrupt 0 of the TSP, GIC input 152, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Software interrupt 1 of the TSP, GIC input 153, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Software interrupt 1 of the TSP, GIC input 153, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Software interrupt 2 of the TSP, GIC input 154, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Software interrupt 2 of the TSP, GIC input 154, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Software interrupt 3 of the TSP, GIC input 155, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Software interrupt 3 of the TSP, GIC input 155, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Software interrupt 4 of the TSP, GIC input 156, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Software interrupt 4 of the TSP, GIC input 156, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Software interrupt 5 of the TSP, GIC input 157, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Software interrupt 5 of the TSP, GIC input 157, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Software interrupt 6 of the TSP, GIC input 158, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW6(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Software interrupt 6 of the TSP, GIC input 158, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Reset interrupt of the TSP, GIC input 159, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_RESET(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Reset interrupt of the TSP, GIC input 159, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for INTCG_PSP_SWINT_EN {
+        #[inline(always)]
+        fn default() -> INTCG_PSP_SWINT_EN {
+            INTCG_PSP_SWINT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_PSP_SWINT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_PSP_SWINT_EN")
+                .field("SSP_SW0", &self.SSP_SW0())
+                .field("SSP_SW1", &self.SSP_SW1())
+                .field("SSP_SW2", &self.SSP_SW2())
+                .field("SSP_SW3", &self.SSP_SW3())
+                .field("SSP_SW4", &self.SSP_SW4())
+                .field("SSP_SW5", &self.SSP_SW5())
+                .field("SSP_SW6", &self.SSP_SW6())
+                .field("SSP_RESET", &self.SSP_RESET())
+                .field("TSP_SW0", &self.TSP_SW0())
+                .field("TSP_SW1", &self.TSP_SW1())
+                .field("TSP_SW2", &self.TSP_SW2())
+                .field("TSP_SW3", &self.TSP_SW3())
+                .field("TSP_SW4", &self.TSP_SW4())
+                .field("TSP_SW5", &self.TSP_SW5())
+                .field("TSP_SW6", &self.TSP_SW6())
+                .field("TSP_RESET", &self.TSP_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_PSP_SWINT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTCG_PSP_SWINT_EN {{ SSP_SW0: {=bool:?}, SSP_SW1: {=bool:?}, SSP_SW2: {=bool:?}, SSP_SW3: {=bool:?}, SSP_SW4: {=bool:?}, SSP_SW5: {=bool:?}, SSP_SW6: {=bool:?}, SSP_RESET: {=bool:?}, TSP_SW0: {=bool:?}, TSP_SW1: {=bool:?}, TSP_SW2: {=bool:?}, TSP_SW3: {=bool:?}, TSP_SW4: {=bool:?}, TSP_SW5: {=bool:?}, TSP_SW6: {=bool:?}, TSP_RESET: {=bool:?} }}",
+                self.SSP_SW0(), self.SSP_SW1(), self.SSP_SW2(), self.SSP_SW3(), self
+                .SSP_SW4(), self.SSP_SW5(), self.SSP_SW6(), self.SSP_RESET(), self
+                .TSP_SW0(), self.TSP_SW1(), self.TSP_SW2(), self.TSP_SW3(), self
+                .TSP_SW4(), self.TSP_SW5(), self.TSP_SW6(), self.TSP_RESET()
+            )
+        }
+    }
+    ///Pending software and reset interrupts that the SSP and TSP sent to the PSP.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_PSP_SWINT_STATUS(pub u32);
+    impl INTCG_PSP_SWINT_STATUS {
+        ///Bit \[0\] (write 1 to clear): Software interrupt 0 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Software interrupt 0 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Software interrupt 1 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Software interrupt 1 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Software interrupt 2 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Software interrupt 2 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Software interrupt 3 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Software interrupt 3 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Software interrupt 4 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Software interrupt 4 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Software interrupt 5 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Software interrupt 5 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Software interrupt 6 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Software interrupt 6 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Reset interrupt of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_RESET(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Reset interrupt of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Software interrupt 0 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Software interrupt 0 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Software interrupt 1 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Software interrupt 1 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Software interrupt 2 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Software interrupt 2 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Software interrupt 3 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Software interrupt 3 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): Software interrupt 4 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): Software interrupt 4 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Software interrupt 5 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Software interrupt 5 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): Software interrupt 6 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW6(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): Software interrupt 6 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Reset interrupt of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_RESET(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Reset interrupt of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for INTCG_PSP_SWINT_STATUS {
+        #[inline(always)]
+        fn default() -> INTCG_PSP_SWINT_STATUS {
+            INTCG_PSP_SWINT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_PSP_SWINT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_PSP_SWINT_STATUS")
+                .field("SSP_SW0", &self.SSP_SW0())
+                .field("SSP_SW1", &self.SSP_SW1())
+                .field("SSP_SW2", &self.SSP_SW2())
+                .field("SSP_SW3", &self.SSP_SW3())
+                .field("SSP_SW4", &self.SSP_SW4())
+                .field("SSP_SW5", &self.SSP_SW5())
+                .field("SSP_SW6", &self.SSP_SW6())
+                .field("SSP_RESET", &self.SSP_RESET())
+                .field("TSP_SW0", &self.TSP_SW0())
+                .field("TSP_SW1", &self.TSP_SW1())
+                .field("TSP_SW2", &self.TSP_SW2())
+                .field("TSP_SW3", &self.TSP_SW3())
+                .field("TSP_SW4", &self.TSP_SW4())
+                .field("TSP_SW5", &self.TSP_SW5())
+                .field("TSP_SW6", &self.TSP_SW6())
+                .field("TSP_RESET", &self.TSP_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_PSP_SWINT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTCG_PSP_SWINT_STATUS {{ SSP_SW0: {=bool:?}, SSP_SW1: {=bool:?}, SSP_SW2: {=bool:?}, SSP_SW3: {=bool:?}, SSP_SW4: {=bool:?}, SSP_SW5: {=bool:?}, SSP_SW6: {=bool:?}, SSP_RESET: {=bool:?}, TSP_SW0: {=bool:?}, TSP_SW1: {=bool:?}, TSP_SW2: {=bool:?}, TSP_SW3: {=bool:?}, TSP_SW4: {=bool:?}, TSP_SW5: {=bool:?}, TSP_SW6: {=bool:?}, TSP_RESET: {=bool:?} }}",
+                self.SSP_SW0(), self.SSP_SW1(), self.SSP_SW2(), self.SSP_SW3(), self
+                .SSP_SW4(), self.SSP_SW5(), self.SSP_SW6(), self.SSP_RESET(), self
+                .TSP_SW0(), self.TSP_SW1(), self.TSP_SW2(), self.TSP_SW3(), self
+                .TSP_SW4(), self.TSP_SW5(), self.TSP_SW6(), self.TSP_RESET()
+            )
+        }
+    }
+    ///Raises software interrupts towards the SSP and the TSP. Writing 0 does nothing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_PSP_SWINT_TRIGGER(pub u32);
+    impl INTCG_PSP_SWINT_TRIGGER {
+        ///Bit \[0\]: Write 1 to raise software interrupt 0 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to raise software interrupt 0 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 0.
+        #[inline(always)]
+        pub const fn set_SSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to raise software interrupt 1 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to raise software interrupt 1 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 1.
+        #[inline(always)]
+        pub const fn set_SSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to raise software interrupt 2 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to raise software interrupt 2 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 2.
+        #[inline(always)]
+        pub const fn set_SSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to raise software interrupt 3 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to raise software interrupt 3 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 3.
+        #[inline(always)]
+        pub const fn set_SSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to raise software interrupt 4 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to raise software interrupt 4 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 4.
+        #[inline(always)]
+        pub const fn set_SSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to raise software interrupt 5 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to raise software interrupt 5 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 5.
+        #[inline(always)]
+        pub const fn set_SSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to raise software interrupt 6 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to raise software interrupt 6 of the PSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 6.
+        #[inline(always)]
+        pub const fn set_SSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: Write 1 to raise software interrupt 0 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to raise software interrupt 0 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 0.
+        #[inline(always)]
+        pub const fn set_TSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to raise software interrupt 1 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to raise software interrupt 1 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 1.
+        #[inline(always)]
+        pub const fn set_TSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Write 1 to raise software interrupt 2 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Write 1 to raise software interrupt 2 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 2.
+        #[inline(always)]
+        pub const fn set_TSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Write 1 to raise software interrupt 3 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Write 1 to raise software interrupt 3 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 3.
+        #[inline(always)]
+        pub const fn set_TSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Write 1 to raise software interrupt 4 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Write 1 to raise software interrupt 4 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 4.
+        #[inline(always)]
+        pub const fn set_TSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Write 1 to raise software interrupt 5 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Write 1 to raise software interrupt 5 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 5.
+        #[inline(always)]
+        pub const fn set_TSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Write 1 to raise software interrupt 6 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW6(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Write 1 to raise software interrupt 6 of the PSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 6.
+        #[inline(always)]
+        pub const fn set_TSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+    }
+    impl Default for INTCG_PSP_SWINT_TRIGGER {
+        #[inline(always)]
+        fn default() -> INTCG_PSP_SWINT_TRIGGER {
+            INTCG_PSP_SWINT_TRIGGER(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_PSP_SWINT_TRIGGER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_PSP_SWINT_TRIGGER")
+                .field("SSP_SW0", &self.SSP_SW0())
+                .field("SSP_SW1", &self.SSP_SW1())
+                .field("SSP_SW2", &self.SSP_SW2())
+                .field("SSP_SW3", &self.SSP_SW3())
+                .field("SSP_SW4", &self.SSP_SW4())
+                .field("SSP_SW5", &self.SSP_SW5())
+                .field("SSP_SW6", &self.SSP_SW6())
+                .field("TSP_SW0", &self.TSP_SW0())
+                .field("TSP_SW1", &self.TSP_SW1())
+                .field("TSP_SW2", &self.TSP_SW2())
+                .field("TSP_SW3", &self.TSP_SW3())
+                .field("TSP_SW4", &self.TSP_SW4())
+                .field("TSP_SW5", &self.TSP_SW5())
+                .field("TSP_SW6", &self.TSP_SW6())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_PSP_SWINT_TRIGGER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTCG_PSP_SWINT_TRIGGER {{ SSP_SW0: {=bool:?}, SSP_SW1: {=bool:?}, SSP_SW2: {=bool:?}, SSP_SW3: {=bool:?}, SSP_SW4: {=bool:?}, SSP_SW5: {=bool:?}, SSP_SW6: {=bool:?}, TSP_SW0: {=bool:?}, TSP_SW1: {=bool:?}, TSP_SW2: {=bool:?}, TSP_SW3: {=bool:?}, TSP_SW4: {=bool:?}, TSP_SW5: {=bool:?}, TSP_SW6: {=bool:?} }}",
+                self.SSP_SW0(), self.SSP_SW1(), self.SSP_SW2(), self.SSP_SW3(), self
+                .SSP_SW4(), self.SSP_SW5(), self.SSP_SW6(), self.TSP_SW0(), self
+                .TSP_SW1(), self.TSP_SW2(), self.TSP_SW3(), self.TSP_SW4(), self
+                .TSP_SW5(), self.TSP_SW6()
+            )
+        }
+    }
+    ///Passes the software and reset interrupts of the PSP and TSP to the SSP.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_SSP_SWINT_EN(pub u32);
+    impl INTCG_SSP_SWINT_EN {
+        ///Bit \[0\]: Software interrupt 0 of the PSP, SSP interrupt 144, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Software interrupt 0 of the PSP, SSP interrupt 144, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Software interrupt 1 of the PSP, SSP interrupt 145, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Software interrupt 1 of the PSP, SSP interrupt 145, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Software interrupt 2 of the PSP, SSP interrupt 146, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Software interrupt 2 of the PSP, SSP interrupt 146, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Software interrupt 3 of the PSP, SSP interrupt 147, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Software interrupt 3 of the PSP, SSP interrupt 147, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Software interrupt 4 of the PSP, SSP interrupt 148, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Software interrupt 4 of the PSP, SSP interrupt 148, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Software interrupt 5 of the PSP, SSP interrupt 149, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Software interrupt 5 of the PSP, SSP interrupt 149, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Software interrupt 6 of the PSP, SSP interrupt 150, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Software interrupt 6 of the PSP, SSP interrupt 150, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Reset interrupt of the PSP, SSP interrupt 151, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_RESET(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Reset interrupt of the PSP, SSP interrupt 151, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Software interrupt 0 of the TSP, SSP interrupt 152, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Software interrupt 0 of the TSP, SSP interrupt 152, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Software interrupt 1 of the TSP, SSP interrupt 153, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Software interrupt 1 of the TSP, SSP interrupt 153, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Software interrupt 2 of the TSP, SSP interrupt 154, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Software interrupt 2 of the TSP, SSP interrupt 154, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Software interrupt 3 of the TSP, SSP interrupt 155, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Software interrupt 3 of the TSP, SSP interrupt 155, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Software interrupt 4 of the TSP, SSP interrupt 156, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Software interrupt 4 of the TSP, SSP interrupt 156, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Software interrupt 5 of the TSP, SSP interrupt 157, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Software interrupt 5 of the TSP, SSP interrupt 157, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Software interrupt 6 of the TSP, SSP interrupt 158, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW6(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Software interrupt 6 of the TSP, SSP interrupt 158, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Reset interrupt of the TSP, SSP interrupt 159, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_RESET(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Reset interrupt of the TSP, SSP interrupt 159, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_TSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for INTCG_SSP_SWINT_EN {
+        #[inline(always)]
+        fn default() -> INTCG_SSP_SWINT_EN {
+            INTCG_SSP_SWINT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_SSP_SWINT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_SSP_SWINT_EN")
+                .field("PSP_SW0", &self.PSP_SW0())
+                .field("PSP_SW1", &self.PSP_SW1())
+                .field("PSP_SW2", &self.PSP_SW2())
+                .field("PSP_SW3", &self.PSP_SW3())
+                .field("PSP_SW4", &self.PSP_SW4())
+                .field("PSP_SW5", &self.PSP_SW5())
+                .field("PSP_SW6", &self.PSP_SW6())
+                .field("PSP_RESET", &self.PSP_RESET())
+                .field("TSP_SW0", &self.TSP_SW0())
+                .field("TSP_SW1", &self.TSP_SW1())
+                .field("TSP_SW2", &self.TSP_SW2())
+                .field("TSP_SW3", &self.TSP_SW3())
+                .field("TSP_SW4", &self.TSP_SW4())
+                .field("TSP_SW5", &self.TSP_SW5())
+                .field("TSP_SW6", &self.TSP_SW6())
+                .field("TSP_RESET", &self.TSP_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_SSP_SWINT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTCG_SSP_SWINT_EN {{ PSP_SW0: {=bool:?}, PSP_SW1: {=bool:?}, PSP_SW2: {=bool:?}, PSP_SW3: {=bool:?}, PSP_SW4: {=bool:?}, PSP_SW5: {=bool:?}, PSP_SW6: {=bool:?}, PSP_RESET: {=bool:?}, TSP_SW0: {=bool:?}, TSP_SW1: {=bool:?}, TSP_SW2: {=bool:?}, TSP_SW3: {=bool:?}, TSP_SW4: {=bool:?}, TSP_SW5: {=bool:?}, TSP_SW6: {=bool:?}, TSP_RESET: {=bool:?} }}",
+                self.PSP_SW0(), self.PSP_SW1(), self.PSP_SW2(), self.PSP_SW3(), self
+                .PSP_SW4(), self.PSP_SW5(), self.PSP_SW6(), self.PSP_RESET(), self
+                .TSP_SW0(), self.TSP_SW1(), self.TSP_SW2(), self.TSP_SW3(), self
+                .TSP_SW4(), self.TSP_SW5(), self.TSP_SW6(), self.TSP_RESET()
+            )
+        }
+    }
+    ///Pending software and reset interrupts that the PSP and TSP sent to the SSP.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_SSP_SWINT_STATUS(pub u32);
+    impl INTCG_SSP_SWINT_STATUS {
+        ///Bit \[0\] (write 1 to clear): Software interrupt 0 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Software interrupt 0 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Software interrupt 1 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Software interrupt 1 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Software interrupt 2 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Software interrupt 2 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Software interrupt 3 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Software interrupt 3 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Software interrupt 4 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Software interrupt 4 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Software interrupt 5 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Software interrupt 5 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Software interrupt 6 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Software interrupt 6 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Reset interrupt of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_RESET(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Reset interrupt of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Software interrupt 0 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Software interrupt 0 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Software interrupt 1 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Software interrupt 1 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Software interrupt 2 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Software interrupt 2 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Software interrupt 3 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Software interrupt 3 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): Software interrupt 4 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): Software interrupt 4 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Software interrupt 5 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Software interrupt 5 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): Software interrupt 6 of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW6(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): Software interrupt 6 of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Reset interrupt of the TSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_RESET(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Reset interrupt of the TSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for INTCG_SSP_SWINT_STATUS {
+        #[inline(always)]
+        fn default() -> INTCG_SSP_SWINT_STATUS {
+            INTCG_SSP_SWINT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_SSP_SWINT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_SSP_SWINT_STATUS")
+                .field("PSP_SW0", &self.PSP_SW0())
+                .field("PSP_SW1", &self.PSP_SW1())
+                .field("PSP_SW2", &self.PSP_SW2())
+                .field("PSP_SW3", &self.PSP_SW3())
+                .field("PSP_SW4", &self.PSP_SW4())
+                .field("PSP_SW5", &self.PSP_SW5())
+                .field("PSP_SW6", &self.PSP_SW6())
+                .field("PSP_RESET", &self.PSP_RESET())
+                .field("TSP_SW0", &self.TSP_SW0())
+                .field("TSP_SW1", &self.TSP_SW1())
+                .field("TSP_SW2", &self.TSP_SW2())
+                .field("TSP_SW3", &self.TSP_SW3())
+                .field("TSP_SW4", &self.TSP_SW4())
+                .field("TSP_SW5", &self.TSP_SW5())
+                .field("TSP_SW6", &self.TSP_SW6())
+                .field("TSP_RESET", &self.TSP_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_SSP_SWINT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTCG_SSP_SWINT_STATUS {{ PSP_SW0: {=bool:?}, PSP_SW1: {=bool:?}, PSP_SW2: {=bool:?}, PSP_SW3: {=bool:?}, PSP_SW4: {=bool:?}, PSP_SW5: {=bool:?}, PSP_SW6: {=bool:?}, PSP_RESET: {=bool:?}, TSP_SW0: {=bool:?}, TSP_SW1: {=bool:?}, TSP_SW2: {=bool:?}, TSP_SW3: {=bool:?}, TSP_SW4: {=bool:?}, TSP_SW5: {=bool:?}, TSP_SW6: {=bool:?}, TSP_RESET: {=bool:?} }}",
+                self.PSP_SW0(), self.PSP_SW1(), self.PSP_SW2(), self.PSP_SW3(), self
+                .PSP_SW4(), self.PSP_SW5(), self.PSP_SW6(), self.PSP_RESET(), self
+                .TSP_SW0(), self.TSP_SW1(), self.TSP_SW2(), self.TSP_SW3(), self
+                .TSP_SW4(), self.TSP_SW5(), self.TSP_SW6(), self.TSP_RESET()
+            )
+        }
+    }
+    ///Raises software interrupts towards the PSP and the TSP. Writing 0 does nothing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_SSP_SWINT_TRIGGER(pub u32);
+    impl INTCG_SSP_SWINT_TRIGGER {
+        ///Bit \[0\]: Write 1 to raise software interrupt 0 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to raise software interrupt 0 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 0.
+        #[inline(always)]
+        pub const fn set_PSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to raise software interrupt 1 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to raise software interrupt 1 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 1.
+        #[inline(always)]
+        pub const fn set_PSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to raise software interrupt 2 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to raise software interrupt 2 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 2.
+        #[inline(always)]
+        pub const fn set_PSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to raise software interrupt 3 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to raise software interrupt 3 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 3.
+        #[inline(always)]
+        pub const fn set_PSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to raise software interrupt 4 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to raise software interrupt 4 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 4.
+        #[inline(always)]
+        pub const fn set_PSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to raise software interrupt 5 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to raise software interrupt 5 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 5.
+        #[inline(always)]
+        pub const fn set_PSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to raise software interrupt 6 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to raise software interrupt 6 of the SSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 6.
+        #[inline(always)]
+        pub const fn set_PSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: Write 1 to raise software interrupt 0 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to raise software interrupt 0 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 8.
+        #[inline(always)]
+        pub const fn set_TSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to raise software interrupt 1 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to raise software interrupt 1 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 9.
+        #[inline(always)]
+        pub const fn set_TSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Write 1 to raise software interrupt 2 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Write 1 to raise software interrupt 2 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 10.
+        #[inline(always)]
+        pub const fn set_TSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Write 1 to raise software interrupt 3 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Write 1 to raise software interrupt 3 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 11.
+        #[inline(always)]
+        pub const fn set_TSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Write 1 to raise software interrupt 4 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Write 1 to raise software interrupt 4 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 12.
+        #[inline(always)]
+        pub const fn set_TSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Write 1 to raise software interrupt 5 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Write 1 to raise software interrupt 5 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 13.
+        #[inline(always)]
+        pub const fn set_TSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Write 1 to raise software interrupt 6 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP_SW6(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Write 1 to raise software interrupt 6 of the SSP at the TSP. The TSP clears it in its TSP_SWINT_STATUS bit 14.
+        #[inline(always)]
+        pub const fn set_TSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+    }
+    impl Default for INTCG_SSP_SWINT_TRIGGER {
+        #[inline(always)]
+        fn default() -> INTCG_SSP_SWINT_TRIGGER {
+            INTCG_SSP_SWINT_TRIGGER(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_SSP_SWINT_TRIGGER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_SSP_SWINT_TRIGGER")
+                .field("PSP_SW0", &self.PSP_SW0())
+                .field("PSP_SW1", &self.PSP_SW1())
+                .field("PSP_SW2", &self.PSP_SW2())
+                .field("PSP_SW3", &self.PSP_SW3())
+                .field("PSP_SW4", &self.PSP_SW4())
+                .field("PSP_SW5", &self.PSP_SW5())
+                .field("PSP_SW6", &self.PSP_SW6())
+                .field("TSP_SW0", &self.TSP_SW0())
+                .field("TSP_SW1", &self.TSP_SW1())
+                .field("TSP_SW2", &self.TSP_SW2())
+                .field("TSP_SW3", &self.TSP_SW3())
+                .field("TSP_SW4", &self.TSP_SW4())
+                .field("TSP_SW5", &self.TSP_SW5())
+                .field("TSP_SW6", &self.TSP_SW6())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_SSP_SWINT_TRIGGER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTCG_SSP_SWINT_TRIGGER {{ PSP_SW0: {=bool:?}, PSP_SW1: {=bool:?}, PSP_SW2: {=bool:?}, PSP_SW3: {=bool:?}, PSP_SW4: {=bool:?}, PSP_SW5: {=bool:?}, PSP_SW6: {=bool:?}, TSP_SW0: {=bool:?}, TSP_SW1: {=bool:?}, TSP_SW2: {=bool:?}, TSP_SW3: {=bool:?}, TSP_SW4: {=bool:?}, TSP_SW5: {=bool:?}, TSP_SW6: {=bool:?} }}",
+                self.PSP_SW0(), self.PSP_SW1(), self.PSP_SW2(), self.PSP_SW3(), self
+                .PSP_SW4(), self.PSP_SW5(), self.PSP_SW6(), self.TSP_SW0(), self
+                .TSP_SW1(), self.TSP_SW2(), self.TSP_SW3(), self.TSP_SW4(), self
+                .TSP_SW5(), self.TSP_SW6()
+            )
+        }
+    }
+    ///Passes the software and reset interrupts of the PSP and SSP to the TSP.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_TSP_SWINT_EN(pub u32);
+    impl INTCG_TSP_SWINT_EN {
+        ///Bit \[0\]: Software interrupt 0 of the PSP, TSP interrupt 144, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Software interrupt 0 of the PSP, TSP interrupt 144, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Software interrupt 1 of the PSP, TSP interrupt 145, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Software interrupt 1 of the PSP, TSP interrupt 145, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Software interrupt 2 of the PSP, TSP interrupt 146, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Software interrupt 2 of the PSP, TSP interrupt 146, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Software interrupt 3 of the PSP, TSP interrupt 147, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Software interrupt 3 of the PSP, TSP interrupt 147, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Software interrupt 4 of the PSP, TSP interrupt 148, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Software interrupt 4 of the PSP, TSP interrupt 148, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Software interrupt 5 of the PSP, TSP interrupt 149, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Software interrupt 5 of the PSP, TSP interrupt 149, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Software interrupt 6 of the PSP, TSP interrupt 150, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Software interrupt 6 of the PSP, TSP interrupt 150, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Reset interrupt of the PSP, TSP interrupt 151, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_RESET(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Reset interrupt of the PSP, TSP interrupt 151, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_PSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Software interrupt 0 of the SSP, TSP interrupt 152, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Software interrupt 0 of the SSP, TSP interrupt 152, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Software interrupt 1 of the SSP, TSP interrupt 153, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Software interrupt 1 of the SSP, TSP interrupt 153, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Software interrupt 2 of the SSP, TSP interrupt 154, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Software interrupt 2 of the SSP, TSP interrupt 154, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Software interrupt 3 of the SSP, TSP interrupt 155, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Software interrupt 3 of the SSP, TSP interrupt 155, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Software interrupt 4 of the SSP, TSP interrupt 156, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Software interrupt 4 of the SSP, TSP interrupt 156, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Software interrupt 5 of the SSP, TSP interrupt 157, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Software interrupt 5 of the SSP, TSP interrupt 157, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Software interrupt 6 of the SSP, TSP interrupt 158, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW6(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Software interrupt 6 of the SSP, TSP interrupt 158, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Reset interrupt of the SSP, TSP interrupt 159, 1 = pass it on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_RESET(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Reset interrupt of the SSP, TSP interrupt 159, 1 = pass it on.
+        #[inline(always)]
+        pub const fn set_SSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for INTCG_TSP_SWINT_EN {
+        #[inline(always)]
+        fn default() -> INTCG_TSP_SWINT_EN {
+            INTCG_TSP_SWINT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_TSP_SWINT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_TSP_SWINT_EN")
+                .field("PSP_SW0", &self.PSP_SW0())
+                .field("PSP_SW1", &self.PSP_SW1())
+                .field("PSP_SW2", &self.PSP_SW2())
+                .field("PSP_SW3", &self.PSP_SW3())
+                .field("PSP_SW4", &self.PSP_SW4())
+                .field("PSP_SW5", &self.PSP_SW5())
+                .field("PSP_SW6", &self.PSP_SW6())
+                .field("PSP_RESET", &self.PSP_RESET())
+                .field("SSP_SW0", &self.SSP_SW0())
+                .field("SSP_SW1", &self.SSP_SW1())
+                .field("SSP_SW2", &self.SSP_SW2())
+                .field("SSP_SW3", &self.SSP_SW3())
+                .field("SSP_SW4", &self.SSP_SW4())
+                .field("SSP_SW5", &self.SSP_SW5())
+                .field("SSP_SW6", &self.SSP_SW6())
+                .field("SSP_RESET", &self.SSP_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_TSP_SWINT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTCG_TSP_SWINT_EN {{ PSP_SW0: {=bool:?}, PSP_SW1: {=bool:?}, PSP_SW2: {=bool:?}, PSP_SW3: {=bool:?}, PSP_SW4: {=bool:?}, PSP_SW5: {=bool:?}, PSP_SW6: {=bool:?}, PSP_RESET: {=bool:?}, SSP_SW0: {=bool:?}, SSP_SW1: {=bool:?}, SSP_SW2: {=bool:?}, SSP_SW3: {=bool:?}, SSP_SW4: {=bool:?}, SSP_SW5: {=bool:?}, SSP_SW6: {=bool:?}, SSP_RESET: {=bool:?} }}",
+                self.PSP_SW0(), self.PSP_SW1(), self.PSP_SW2(), self.PSP_SW3(), self
+                .PSP_SW4(), self.PSP_SW5(), self.PSP_SW6(), self.PSP_RESET(), self
+                .SSP_SW0(), self.SSP_SW1(), self.SSP_SW2(), self.SSP_SW3(), self
+                .SSP_SW4(), self.SSP_SW5(), self.SSP_SW6(), self.SSP_RESET()
+            )
+        }
+    }
+    ///Pending software and reset interrupts that the PSP and SSP sent to the TSP.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_TSP_SWINT_STATUS(pub u32);
+    impl INTCG_TSP_SWINT_STATUS {
+        ///Bit \[0\] (write 1 to clear): Software interrupt 0 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Software interrupt 0 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Software interrupt 1 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Software interrupt 1 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Software interrupt 2 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Software interrupt 2 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Software interrupt 3 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Software interrupt 3 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Software interrupt 4 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Software interrupt 4 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Software interrupt 5 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Software interrupt 5 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Software interrupt 6 of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Software interrupt 6 of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Reset interrupt of the PSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_RESET(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Reset interrupt of the PSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Software interrupt 0 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Software interrupt 0 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Software interrupt 1 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Software interrupt 1 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Software interrupt 2 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Software interrupt 2 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Software interrupt 3 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Software interrupt 3 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): Software interrupt 4 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): Software interrupt 4 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Software interrupt 5 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Software interrupt 5 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): Software interrupt 6 of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW6(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): Software interrupt 6 of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Reset interrupt of the SSP is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_RESET(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Reset interrupt of the SSP is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SSP_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for INTCG_TSP_SWINT_STATUS {
+        #[inline(always)]
+        fn default() -> INTCG_TSP_SWINT_STATUS {
+            INTCG_TSP_SWINT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_TSP_SWINT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_TSP_SWINT_STATUS")
+                .field("PSP_SW0", &self.PSP_SW0())
+                .field("PSP_SW1", &self.PSP_SW1())
+                .field("PSP_SW2", &self.PSP_SW2())
+                .field("PSP_SW3", &self.PSP_SW3())
+                .field("PSP_SW4", &self.PSP_SW4())
+                .field("PSP_SW5", &self.PSP_SW5())
+                .field("PSP_SW6", &self.PSP_SW6())
+                .field("PSP_RESET", &self.PSP_RESET())
+                .field("SSP_SW0", &self.SSP_SW0())
+                .field("SSP_SW1", &self.SSP_SW1())
+                .field("SSP_SW2", &self.SSP_SW2())
+                .field("SSP_SW3", &self.SSP_SW3())
+                .field("SSP_SW4", &self.SSP_SW4())
+                .field("SSP_SW5", &self.SSP_SW5())
+                .field("SSP_SW6", &self.SSP_SW6())
+                .field("SSP_RESET", &self.SSP_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_TSP_SWINT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTCG_TSP_SWINT_STATUS {{ PSP_SW0: {=bool:?}, PSP_SW1: {=bool:?}, PSP_SW2: {=bool:?}, PSP_SW3: {=bool:?}, PSP_SW4: {=bool:?}, PSP_SW5: {=bool:?}, PSP_SW6: {=bool:?}, PSP_RESET: {=bool:?}, SSP_SW0: {=bool:?}, SSP_SW1: {=bool:?}, SSP_SW2: {=bool:?}, SSP_SW3: {=bool:?}, SSP_SW4: {=bool:?}, SSP_SW5: {=bool:?}, SSP_SW6: {=bool:?}, SSP_RESET: {=bool:?} }}",
+                self.PSP_SW0(), self.PSP_SW1(), self.PSP_SW2(), self.PSP_SW3(), self
+                .PSP_SW4(), self.PSP_SW5(), self.PSP_SW6(), self.PSP_RESET(), self
+                .SSP_SW0(), self.SSP_SW1(), self.SSP_SW2(), self.SSP_SW3(), self
+                .SSP_SW4(), self.SSP_SW5(), self.SSP_SW6(), self.SSP_RESET()
+            )
+        }
+    }
+    ///Raises software interrupts towards the PSP and the SSP. Writing 0 does nothing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTCG_TSP_SWINT_TRIGGER(pub u32);
+    impl INTCG_TSP_SWINT_TRIGGER {
+        ///Bit \[0\]: Write 1 to raise software interrupt 0 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to raise software interrupt 0 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 8.
+        #[inline(always)]
+        pub const fn set_PSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to raise software interrupt 1 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to raise software interrupt 1 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 9.
+        #[inline(always)]
+        pub const fn set_PSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to raise software interrupt 2 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to raise software interrupt 2 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 10.
+        #[inline(always)]
+        pub const fn set_PSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to raise software interrupt 3 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to raise software interrupt 3 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 11.
+        #[inline(always)]
+        pub const fn set_PSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to raise software interrupt 4 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to raise software interrupt 4 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 12.
+        #[inline(always)]
+        pub const fn set_PSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to raise software interrupt 5 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to raise software interrupt 5 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 13.
+        #[inline(always)]
+        pub const fn set_PSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to raise software interrupt 6 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PSP_SW6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to raise software interrupt 6 of the TSP at the PSP. The PSP clears it in its PSP_SWINT_STATUS bit 14.
+        #[inline(always)]
+        pub const fn set_PSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: Write 1 to raise software interrupt 0 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to raise software interrupt 0 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 8.
+        #[inline(always)]
+        pub const fn set_SSP_SW0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to raise software interrupt 1 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to raise software interrupt 1 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 9.
+        #[inline(always)]
+        pub const fn set_SSP_SW1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Write 1 to raise software interrupt 2 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Write 1 to raise software interrupt 2 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 10.
+        #[inline(always)]
+        pub const fn set_SSP_SW2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Write 1 to raise software interrupt 3 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Write 1 to raise software interrupt 3 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 11.
+        #[inline(always)]
+        pub const fn set_SSP_SW3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Write 1 to raise software interrupt 4 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Write 1 to raise software interrupt 4 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 12.
+        #[inline(always)]
+        pub const fn set_SSP_SW4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Write 1 to raise software interrupt 5 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Write 1 to raise software interrupt 5 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 13.
+        #[inline(always)]
+        pub const fn set_SSP_SW5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Write 1 to raise software interrupt 6 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP_SW6(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Write 1 to raise software interrupt 6 of the TSP at the SSP. The SSP clears it in its SSP_SWINT_STATUS bit 14.
+        #[inline(always)]
+        pub const fn set_SSP_SW6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+    }
+    impl Default for INTCG_TSP_SWINT_TRIGGER {
+        #[inline(always)]
+        fn default() -> INTCG_TSP_SWINT_TRIGGER {
+            INTCG_TSP_SWINT_TRIGGER(0)
+        }
+    }
+    impl core::fmt::Debug for INTCG_TSP_SWINT_TRIGGER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTCG_TSP_SWINT_TRIGGER")
+                .field("PSP_SW0", &self.PSP_SW0())
+                .field("PSP_SW1", &self.PSP_SW1())
+                .field("PSP_SW2", &self.PSP_SW2())
+                .field("PSP_SW3", &self.PSP_SW3())
+                .field("PSP_SW4", &self.PSP_SW4())
+                .field("PSP_SW5", &self.PSP_SW5())
+                .field("PSP_SW6", &self.PSP_SW6())
+                .field("SSP_SW0", &self.SSP_SW0())
+                .field("SSP_SW1", &self.SSP_SW1())
+                .field("SSP_SW2", &self.SSP_SW2())
+                .field("SSP_SW3", &self.SSP_SW3())
+                .field("SSP_SW4", &self.SSP_SW4())
+                .field("SSP_SW5", &self.SSP_SW5())
+                .field("SSP_SW6", &self.SSP_SW6())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTCG_TSP_SWINT_TRIGGER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTCG_TSP_SWINT_TRIGGER {{ PSP_SW0: {=bool:?}, PSP_SW1: {=bool:?}, PSP_SW2: {=bool:?}, PSP_SW3: {=bool:?}, PSP_SW4: {=bool:?}, PSP_SW5: {=bool:?}, PSP_SW6: {=bool:?}, SSP_SW0: {=bool:?}, SSP_SW1: {=bool:?}, SSP_SW2: {=bool:?}, SSP_SW3: {=bool:?}, SSP_SW4: {=bool:?}, SSP_SW5: {=bool:?}, SSP_SW6: {=bool:?} }}",
+                self.PSP_SW0(), self.PSP_SW1(), self.PSP_SW2(), self.PSP_SW3(), self
+                .PSP_SW4(), self.PSP_SW5(), self.PSP_SW6(), self.SSP_SW0(), self
+                .SSP_SW1(), self.SSP_SW2(), self.SSP_SW3(), self.SSP_SW4(), self
+                .SSP_SW5(), self.SSP_SW6()
+            )
+        }
+    }
+    ///Raw level of the 32 sources of a word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INT_RAW(pub u32);
+    impl INT_RAW {
+        ///Bit \[0\] (read-only): Source 0 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Source 0 of the word.
+        #[inline(always)]
+        pub const fn set_SRC0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Source 1 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Source 1 of the word.
+        #[inline(always)]
+        pub const fn set_SRC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Source 2 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Source 2 of the word.
+        #[inline(always)]
+        pub const fn set_SRC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Source 3 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Source 3 of the word.
+        #[inline(always)]
+        pub const fn set_SRC3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Source 4 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Source 4 of the word.
+        #[inline(always)]
+        pub const fn set_SRC4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Source 5 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Source 5 of the word.
+        #[inline(always)]
+        pub const fn set_SRC5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Source 6 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Source 6 of the word.
+        #[inline(always)]
+        pub const fn set_SRC6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Source 7 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Source 7 of the word.
+        #[inline(always)]
+        pub const fn set_SRC7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Source 8 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Source 8 of the word.
+        #[inline(always)]
+        pub const fn set_SRC8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Source 9 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Source 9 of the word.
+        #[inline(always)]
+        pub const fn set_SRC9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Source 10 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Source 10 of the word.
+        #[inline(always)]
+        pub const fn set_SRC10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Source 11 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Source 11 of the word.
+        #[inline(always)]
+        pub const fn set_SRC11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Source 12 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Source 12 of the word.
+        #[inline(always)]
+        pub const fn set_SRC12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Source 13 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Source 13 of the word.
+        #[inline(always)]
+        pub const fn set_SRC13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Source 14 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Source 14 of the word.
+        #[inline(always)]
+        pub const fn set_SRC14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Source 15 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Source 15 of the word.
+        #[inline(always)]
+        pub const fn set_SRC15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (read-only): Source 16 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC16(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Source 16 of the word.
+        #[inline(always)]
+        pub const fn set_SRC16(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): Source 17 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC17(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Source 17 of the word.
+        #[inline(always)]
+        pub const fn set_SRC17(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): Source 18 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC18(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): Source 18 of the word.
+        #[inline(always)]
+        pub const fn set_SRC18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): Source 19 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC19(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): Source 19 of the word.
+        #[inline(always)]
+        pub const fn set_SRC19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (read-only): Source 20 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC20(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): Source 20 of the word.
+        #[inline(always)]
+        pub const fn set_SRC20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (read-only): Source 21 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC21(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (read-only): Source 21 of the word.
+        #[inline(always)]
+        pub const fn set_SRC21(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (read-only): Source 22 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC22(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (read-only): Source 22 of the word.
+        #[inline(always)]
+        pub const fn set_SRC22(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (read-only): Source 23 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC23(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (read-only): Source 23 of the word.
+        #[inline(always)]
+        pub const fn set_SRC23(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (read-only): Source 24 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC24(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Source 24 of the word.
+        #[inline(always)]
+        pub const fn set_SRC24(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): Source 25 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC25(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): Source 25 of the word.
+        #[inline(always)]
+        pub const fn set_SRC25(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): Source 26 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC26(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): Source 26 of the word.
+        #[inline(always)]
+        pub const fn set_SRC26(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): Source 27 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC27(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): Source 27 of the word.
+        #[inline(always)]
+        pub const fn set_SRC27(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): Source 28 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC28(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Source 28 of the word.
+        #[inline(always)]
+        pub const fn set_SRC28(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Source 29 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC29(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Source 29 of the word.
+        #[inline(always)]
+        pub const fn set_SRC29(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): Source 30 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC30(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Source 30 of the word.
+        #[inline(always)]
+        pub const fn set_SRC30(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): Source 31 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC31(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Source 31 of the word.
+        #[inline(always)]
+        pub const fn set_SRC31(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for INT_RAW {
+        #[inline(always)]
+        fn default() -> INT_RAW {
+            INT_RAW(0)
+        }
+    }
+    impl core::fmt::Debug for INT_RAW {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INT_RAW")
+                .field("SRC0", &self.SRC0())
+                .field("SRC1", &self.SRC1())
+                .field("SRC2", &self.SRC2())
+                .field("SRC3", &self.SRC3())
+                .field("SRC4", &self.SRC4())
+                .field("SRC5", &self.SRC5())
+                .field("SRC6", &self.SRC6())
+                .field("SRC7", &self.SRC7())
+                .field("SRC8", &self.SRC8())
+                .field("SRC9", &self.SRC9())
+                .field("SRC10", &self.SRC10())
+                .field("SRC11", &self.SRC11())
+                .field("SRC12", &self.SRC12())
+                .field("SRC13", &self.SRC13())
+                .field("SRC14", &self.SRC14())
+                .field("SRC15", &self.SRC15())
+                .field("SRC16", &self.SRC16())
+                .field("SRC17", &self.SRC17())
+                .field("SRC18", &self.SRC18())
+                .field("SRC19", &self.SRC19())
+                .field("SRC20", &self.SRC20())
+                .field("SRC21", &self.SRC21())
+                .field("SRC22", &self.SRC22())
+                .field("SRC23", &self.SRC23())
+                .field("SRC24", &self.SRC24())
+                .field("SRC25", &self.SRC25())
+                .field("SRC26", &self.SRC26())
+                .field("SRC27", &self.SRC27())
+                .field("SRC28", &self.SRC28())
+                .field("SRC29", &self.SRC29())
+                .field("SRC30", &self.SRC30())
+                .field("SRC31", &self.SRC31())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INT_RAW {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INT_RAW {{ SRC0: {=bool:?}, SRC1: {=bool:?}, SRC2: {=bool:?}, SRC3: {=bool:?}, SRC4: {=bool:?}, SRC5: {=bool:?}, SRC6: {=bool:?}, SRC7: {=bool:?}, SRC8: {=bool:?}, SRC9: {=bool:?}, SRC10: {=bool:?}, SRC11: {=bool:?}, SRC12: {=bool:?}, SRC13: {=bool:?}, SRC14: {=bool:?}, SRC15: {=bool:?}, SRC16: {=bool:?}, SRC17: {=bool:?}, SRC18: {=bool:?}, SRC19: {=bool:?}, SRC20: {=bool:?}, SRC21: {=bool:?}, SRC22: {=bool:?}, SRC23: {=bool:?}, SRC24: {=bool:?}, SRC25: {=bool:?}, SRC26: {=bool:?}, SRC27: {=bool:?}, SRC28: {=bool:?}, SRC29: {=bool:?}, SRC30: {=bool:?}, SRC31: {=bool:?} }}",
+                self.SRC0(), self.SRC1(), self.SRC2(), self.SRC3(), self.SRC4(), self
+                .SRC5(), self.SRC6(), self.SRC7(), self.SRC8(), self.SRC9(), self
+                .SRC10(), self.SRC11(), self.SRC12(), self.SRC13(), self.SRC14(), self
+                .SRC15(), self.SRC16(), self.SRC17(), self.SRC18(), self.SRC19(), self
+                .SRC20(), self.SRC21(), self.SRC22(), self.SRC23(), self.SRC24(), self
+                .SRC25(), self.SRC26(), self.SRC27(), self.SRC28(), self.SRC29(), self
+                .SRC30(), self.SRC31()
+            )
+        }
+    }
+    ///Enable of ten merged lines.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LINE_EN(pub u32);
+    impl LINE_EN {
+        ///Bit \[0\]: Line 0 of the register, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Line 0 of the register, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_LINE0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Line 1 of the register, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Line 1 of the register, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_LINE1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Line 2 of the register, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Line 2 of the register, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_LINE2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Line 3 of the register, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Line 3 of the register, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_LINE3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Line 4 of the register, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Line 4 of the register, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_LINE4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Line 5 of the register, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Line 5 of the register, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_LINE5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Line 6 of the register, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Line 6 of the register, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_LINE6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Line 7 of the register, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Line 7 of the register, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_LINE7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Line 8 of the register, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Line 8 of the register, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_LINE8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Line 9 of the register, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Line 9 of the register, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_LINE9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for LINE_EN {
+        #[inline(always)]
+        fn default() -> LINE_EN {
+            LINE_EN(0)
+        }
+    }
+    impl core::fmt::Debug for LINE_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LINE_EN")
+                .field("LINE0", &self.LINE0())
+                .field("LINE1", &self.LINE1())
+                .field("LINE2", &self.LINE2())
+                .field("LINE3", &self.LINE3())
+                .field("LINE4", &self.LINE4())
+                .field("LINE5", &self.LINE5())
+                .field("LINE6", &self.LINE6())
+                .field("LINE7", &self.LINE7())
+                .field("LINE8", &self.LINE8())
+                .field("LINE9", &self.LINE9())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LINE_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LINE_EN {{ LINE0: {=bool:?}, LINE1: {=bool:?}, LINE2: {=bool:?}, LINE3: {=bool:?}, LINE4: {=bool:?}, LINE5: {=bool:?}, LINE6: {=bool:?}, LINE7: {=bool:?}, LINE8: {=bool:?}, LINE9: {=bool:?} }}",
+                self.LINE0(), self.LINE1(), self.LINE2(), self.LINE3(), self.LINE4(),
+                self.LINE5(), self.LINE6(), self.LINE7(), self.LINE8(), self.LINE9()
+            )
+        }
+    }
+    ///Pending state of ten merged lines.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LINE_STATUS(pub u32);
+    impl LINE_STATUS {
+        ///Bit \[0\] (write 1 to clear): Line 0 of the register is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Line 0 of the register is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_LINE0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Line 1 of the register is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Line 1 of the register is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_LINE1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Line 2 of the register is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Line 2 of the register is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_LINE2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Line 3 of the register is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Line 3 of the register is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_LINE3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Line 4 of the register is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Line 4 of the register is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_LINE4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Line 5 of the register is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Line 5 of the register is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_LINE5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Line 6 of the register is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Line 6 of the register is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_LINE6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Line 7 of the register is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Line 7 of the register is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_LINE7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Line 8 of the register is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Line 8 of the register is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_LINE8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Line 9 of the register is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Line 9 of the register is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_LINE9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for LINE_STATUS {
+        #[inline(always)]
+        fn default() -> LINE_STATUS {
+            LINE_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for LINE_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LINE_STATUS")
+                .field("LINE0", &self.LINE0())
+                .field("LINE1", &self.LINE1())
+                .field("LINE2", &self.LINE2())
+                .field("LINE3", &self.LINE3())
+                .field("LINE4", &self.LINE4())
+                .field("LINE5", &self.LINE5())
+                .field("LINE6", &self.LINE6())
+                .field("LINE7", &self.LINE7())
+                .field("LINE8", &self.LINE8())
+                .field("LINE9", &self.LINE9())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LINE_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LINE_STATUS {{ LINE0: {=bool:?}, LINE1: {=bool:?}, LINE2: {=bool:?}, LINE3: {=bool:?}, LINE4: {=bool:?}, LINE5: {=bool:?}, LINE6: {=bool:?}, LINE7: {=bool:?}, LINE8: {=bool:?}, LINE9: {=bool:?} }}",
+                self.LINE0(), self.LINE1(), self.LINE2(), self.LINE3(), self.LINE4(),
+                self.LINE5(), self.LINE6(), self.LINE7(), self.LINE8(), self.LINE9()
+            )
+        }
+    }
+    ///Software triggered state of each of the 32 sources of a word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct READBACK_BITS(pub u32);
+    impl READBACK_BITS {
+        ///Bit \[0\] (read-only): Source 0 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Source 0 of the word.
+        #[inline(always)]
+        pub const fn set_SRC0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Source 1 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Source 1 of the word.
+        #[inline(always)]
+        pub const fn set_SRC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Source 2 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Source 2 of the word.
+        #[inline(always)]
+        pub const fn set_SRC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Source 3 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Source 3 of the word.
+        #[inline(always)]
+        pub const fn set_SRC3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Source 4 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Source 4 of the word.
+        #[inline(always)]
+        pub const fn set_SRC4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Source 5 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Source 5 of the word.
+        #[inline(always)]
+        pub const fn set_SRC5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Source 6 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Source 6 of the word.
+        #[inline(always)]
+        pub const fn set_SRC6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Source 7 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Source 7 of the word.
+        #[inline(always)]
+        pub const fn set_SRC7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Source 8 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Source 8 of the word.
+        #[inline(always)]
+        pub const fn set_SRC8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Source 9 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Source 9 of the word.
+        #[inline(always)]
+        pub const fn set_SRC9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Source 10 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Source 10 of the word.
+        #[inline(always)]
+        pub const fn set_SRC10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Source 11 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Source 11 of the word.
+        #[inline(always)]
+        pub const fn set_SRC11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Source 12 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Source 12 of the word.
+        #[inline(always)]
+        pub const fn set_SRC12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Source 13 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Source 13 of the word.
+        #[inline(always)]
+        pub const fn set_SRC13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Source 14 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Source 14 of the word.
+        #[inline(always)]
+        pub const fn set_SRC14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Source 15 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Source 15 of the word.
+        #[inline(always)]
+        pub const fn set_SRC15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (read-only): Source 16 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC16(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Source 16 of the word.
+        #[inline(always)]
+        pub const fn set_SRC16(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): Source 17 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC17(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Source 17 of the word.
+        #[inline(always)]
+        pub const fn set_SRC17(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): Source 18 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC18(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): Source 18 of the word.
+        #[inline(always)]
+        pub const fn set_SRC18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): Source 19 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC19(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): Source 19 of the word.
+        #[inline(always)]
+        pub const fn set_SRC19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (read-only): Source 20 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC20(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): Source 20 of the word.
+        #[inline(always)]
+        pub const fn set_SRC20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (read-only): Source 21 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC21(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (read-only): Source 21 of the word.
+        #[inline(always)]
+        pub const fn set_SRC21(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (read-only): Source 22 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC22(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (read-only): Source 22 of the word.
+        #[inline(always)]
+        pub const fn set_SRC22(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (read-only): Source 23 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC23(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (read-only): Source 23 of the word.
+        #[inline(always)]
+        pub const fn set_SRC23(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (read-only): Source 24 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC24(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Source 24 of the word.
+        #[inline(always)]
+        pub const fn set_SRC24(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): Source 25 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC25(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): Source 25 of the word.
+        #[inline(always)]
+        pub const fn set_SRC25(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): Source 26 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC26(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): Source 26 of the word.
+        #[inline(always)]
+        pub const fn set_SRC26(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): Source 27 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC27(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): Source 27 of the word.
+        #[inline(always)]
+        pub const fn set_SRC27(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): Source 28 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC28(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Source 28 of the word.
+        #[inline(always)]
+        pub const fn set_SRC28(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Source 29 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC29(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Source 29 of the word.
+        #[inline(always)]
+        pub const fn set_SRC29(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): Source 30 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC30(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Source 30 of the word.
+        #[inline(always)]
+        pub const fn set_SRC30(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): Source 31 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC31(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Source 31 of the word.
+        #[inline(always)]
+        pub const fn set_SRC31(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for READBACK_BITS {
+        #[inline(always)]
+        fn default() -> READBACK_BITS {
+            READBACK_BITS(0)
+        }
+    }
+    impl core::fmt::Debug for READBACK_BITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("READBACK_BITS")
+                .field("SRC0", &self.SRC0())
+                .field("SRC1", &self.SRC1())
+                .field("SRC2", &self.SRC2())
+                .field("SRC3", &self.SRC3())
+                .field("SRC4", &self.SRC4())
+                .field("SRC5", &self.SRC5())
+                .field("SRC6", &self.SRC6())
+                .field("SRC7", &self.SRC7())
+                .field("SRC8", &self.SRC8())
+                .field("SRC9", &self.SRC9())
+                .field("SRC10", &self.SRC10())
+                .field("SRC11", &self.SRC11())
+                .field("SRC12", &self.SRC12())
+                .field("SRC13", &self.SRC13())
+                .field("SRC14", &self.SRC14())
+                .field("SRC15", &self.SRC15())
+                .field("SRC16", &self.SRC16())
+                .field("SRC17", &self.SRC17())
+                .field("SRC18", &self.SRC18())
+                .field("SRC19", &self.SRC19())
+                .field("SRC20", &self.SRC20())
+                .field("SRC21", &self.SRC21())
+                .field("SRC22", &self.SRC22())
+                .field("SRC23", &self.SRC23())
+                .field("SRC24", &self.SRC24())
+                .field("SRC25", &self.SRC25())
+                .field("SRC26", &self.SRC26())
+                .field("SRC27", &self.SRC27())
+                .field("SRC28", &self.SRC28())
+                .field("SRC29", &self.SRC29())
+                .field("SRC30", &self.SRC30())
+                .field("SRC31", &self.SRC31())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for READBACK_BITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "READBACK_BITS {{ SRC0: {=bool:?}, SRC1: {=bool:?}, SRC2: {=bool:?}, SRC3: {=bool:?}, SRC4: {=bool:?}, SRC5: {=bool:?}, SRC6: {=bool:?}, SRC7: {=bool:?}, SRC8: {=bool:?}, SRC9: {=bool:?}, SRC10: {=bool:?}, SRC11: {=bool:?}, SRC12: {=bool:?}, SRC13: {=bool:?}, SRC14: {=bool:?}, SRC15: {=bool:?}, SRC16: {=bool:?}, SRC17: {=bool:?}, SRC18: {=bool:?}, SRC19: {=bool:?}, SRC20: {=bool:?}, SRC21: {=bool:?}, SRC22: {=bool:?}, SRC23: {=bool:?}, SRC24: {=bool:?}, SRC25: {=bool:?}, SRC26: {=bool:?}, SRC27: {=bool:?}, SRC28: {=bool:?}, SRC29: {=bool:?}, SRC30: {=bool:?}, SRC31: {=bool:?} }}",
+                self.SRC0(), self.SRC1(), self.SRC2(), self.SRC3(), self.SRC4(), self
+                .SRC5(), self.SRC6(), self.SRC7(), self.SRC8(), self.SRC9(), self
+                .SRC10(), self.SRC11(), self.SRC12(), self.SRC13(), self.SRC14(), self
+                .SRC15(), self.SRC16(), self.SRC17(), self.SRC18(), self.SRC19(), self
+                .SRC20(), self.SRC21(), self.SRC22(), self.SRC23(), self.SRC24(), self
+                .SRC25(), self.SRC26(), self.SRC27(), self.SRC28(), self.SRC29(), self
+                .SRC30(), self.SRC31()
+            )
+        }
+    }
+    ///One route bit for each of the 32 sources of a word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ROUTE_BITS(pub u32);
+    impl ROUTE_BITS {
+        ///Bit \[0\]: Route bit of source 0 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Route bit of source 0 of the word.
+        #[inline(always)]
+        pub const fn set_SRC0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Route bit of source 1 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Route bit of source 1 of the word.
+        #[inline(always)]
+        pub const fn set_SRC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Route bit of source 2 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Route bit of source 2 of the word.
+        #[inline(always)]
+        pub const fn set_SRC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Route bit of source 3 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Route bit of source 3 of the word.
+        #[inline(always)]
+        pub const fn set_SRC3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Route bit of source 4 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Route bit of source 4 of the word.
+        #[inline(always)]
+        pub const fn set_SRC4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Route bit of source 5 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Route bit of source 5 of the word.
+        #[inline(always)]
+        pub const fn set_SRC5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Route bit of source 6 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Route bit of source 6 of the word.
+        #[inline(always)]
+        pub const fn set_SRC6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Route bit of source 7 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Route bit of source 7 of the word.
+        #[inline(always)]
+        pub const fn set_SRC7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Route bit of source 8 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Route bit of source 8 of the word.
+        #[inline(always)]
+        pub const fn set_SRC8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Route bit of source 9 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Route bit of source 9 of the word.
+        #[inline(always)]
+        pub const fn set_SRC9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Route bit of source 10 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Route bit of source 10 of the word.
+        #[inline(always)]
+        pub const fn set_SRC10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Route bit of source 11 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Route bit of source 11 of the word.
+        #[inline(always)]
+        pub const fn set_SRC11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Route bit of source 12 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Route bit of source 12 of the word.
+        #[inline(always)]
+        pub const fn set_SRC12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Route bit of source 13 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Route bit of source 13 of the word.
+        #[inline(always)]
+        pub const fn set_SRC13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Route bit of source 14 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Route bit of source 14 of the word.
+        #[inline(always)]
+        pub const fn set_SRC14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Route bit of source 15 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Route bit of source 15 of the word.
+        #[inline(always)]
+        pub const fn set_SRC15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Route bit of source 16 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC16(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Route bit of source 16 of the word.
+        #[inline(always)]
+        pub const fn set_SRC16(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Route bit of source 17 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC17(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Route bit of source 17 of the word.
+        #[inline(always)]
+        pub const fn set_SRC17(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Route bit of source 18 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC18(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Route bit of source 18 of the word.
+        #[inline(always)]
+        pub const fn set_SRC18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Route bit of source 19 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC19(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Route bit of source 19 of the word.
+        #[inline(always)]
+        pub const fn set_SRC19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Route bit of source 20 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC20(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Route bit of source 20 of the word.
+        #[inline(always)]
+        pub const fn set_SRC20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Route bit of source 21 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC21(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Route bit of source 21 of the word.
+        #[inline(always)]
+        pub const fn set_SRC21(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Route bit of source 22 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC22(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Route bit of source 22 of the word.
+        #[inline(always)]
+        pub const fn set_SRC22(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Route bit of source 23 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC23(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Route bit of source 23 of the word.
+        #[inline(always)]
+        pub const fn set_SRC23(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Route bit of source 24 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC24(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Route bit of source 24 of the word.
+        #[inline(always)]
+        pub const fn set_SRC24(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Route bit of source 25 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC25(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Route bit of source 25 of the word.
+        #[inline(always)]
+        pub const fn set_SRC25(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Route bit of source 26 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC26(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Route bit of source 26 of the word.
+        #[inline(always)]
+        pub const fn set_SRC26(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Route bit of source 27 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC27(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Route bit of source 27 of the word.
+        #[inline(always)]
+        pub const fn set_SRC27(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Route bit of source 28 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC28(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Route bit of source 28 of the word.
+        #[inline(always)]
+        pub const fn set_SRC28(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Route bit of source 29 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC29(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Route bit of source 29 of the word.
+        #[inline(always)]
+        pub const fn set_SRC29(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Route bit of source 30 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC30(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Route bit of source 30 of the word.
+        #[inline(always)]
+        pub const fn set_SRC30(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Route bit of source 31 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC31(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Route bit of source 31 of the word.
+        #[inline(always)]
+        pub const fn set_SRC31(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ROUTE_BITS {
+        #[inline(always)]
+        fn default() -> ROUTE_BITS {
+            ROUTE_BITS(0)
+        }
+    }
+    impl core::fmt::Debug for ROUTE_BITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ROUTE_BITS")
+                .field("SRC0", &self.SRC0())
+                .field("SRC1", &self.SRC1())
+                .field("SRC2", &self.SRC2())
+                .field("SRC3", &self.SRC3())
+                .field("SRC4", &self.SRC4())
+                .field("SRC5", &self.SRC5())
+                .field("SRC6", &self.SRC6())
+                .field("SRC7", &self.SRC7())
+                .field("SRC8", &self.SRC8())
+                .field("SRC9", &self.SRC9())
+                .field("SRC10", &self.SRC10())
+                .field("SRC11", &self.SRC11())
+                .field("SRC12", &self.SRC12())
+                .field("SRC13", &self.SRC13())
+                .field("SRC14", &self.SRC14())
+                .field("SRC15", &self.SRC15())
+                .field("SRC16", &self.SRC16())
+                .field("SRC17", &self.SRC17())
+                .field("SRC18", &self.SRC18())
+                .field("SRC19", &self.SRC19())
+                .field("SRC20", &self.SRC20())
+                .field("SRC21", &self.SRC21())
+                .field("SRC22", &self.SRC22())
+                .field("SRC23", &self.SRC23())
+                .field("SRC24", &self.SRC24())
+                .field("SRC25", &self.SRC25())
+                .field("SRC26", &self.SRC26())
+                .field("SRC27", &self.SRC27())
+                .field("SRC28", &self.SRC28())
+                .field("SRC29", &self.SRC29())
+                .field("SRC30", &self.SRC30())
+                .field("SRC31", &self.SRC31())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ROUTE_BITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ROUTE_BITS {{ SRC0: {=bool:?}, SRC1: {=bool:?}, SRC2: {=bool:?}, SRC3: {=bool:?}, SRC4: {=bool:?}, SRC5: {=bool:?}, SRC6: {=bool:?}, SRC7: {=bool:?}, SRC8: {=bool:?}, SRC9: {=bool:?}, SRC10: {=bool:?}, SRC11: {=bool:?}, SRC12: {=bool:?}, SRC13: {=bool:?}, SRC14: {=bool:?}, SRC15: {=bool:?}, SRC16: {=bool:?}, SRC17: {=bool:?}, SRC18: {=bool:?}, SRC19: {=bool:?}, SRC20: {=bool:?}, SRC21: {=bool:?}, SRC22: {=bool:?}, SRC23: {=bool:?}, SRC24: {=bool:?}, SRC25: {=bool:?}, SRC26: {=bool:?}, SRC27: {=bool:?}, SRC28: {=bool:?}, SRC29: {=bool:?}, SRC30: {=bool:?}, SRC31: {=bool:?} }}",
+                self.SRC0(), self.SRC1(), self.SRC2(), self.SRC3(), self.SRC4(), self
+                .SRC5(), self.SRC6(), self.SRC7(), self.SRC8(), self.SRC9(), self
+                .SRC10(), self.SRC11(), self.SRC12(), self.SRC13(), self.SRC14(), self
+                .SRC15(), self.SRC16(), self.SRC17(), self.SRC18(), self.SRC19(), self
+                .SRC20(), self.SRC21(), self.SRC22(), self.SRC23(), self.SRC24(), self
+                .SRC25(), self.SRC26(), self.SRC27(), self.SRC28(), self.SRC29(), self
+                .SRC30(), self.SRC31()
+            )
+        }
+    }
+    ///Pending state of each of the 32 sources of a group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct STATUS_BITS(pub u32);
+    impl STATUS_BITS {
+        ///Bit \[0\] (write 1 to clear): Source 0 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Source 0 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Source 1 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Source 1 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Source 2 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Source 2 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Source 3 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Source 3 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Source 4 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Source 4 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Source 5 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Source 5 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Source 6 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Source 6 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Source 7 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Source 7 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Source 8 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Source 8 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Source 9 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Source 9 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Source 10 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Source 10 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Source 11 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Source 11 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): Source 12 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): Source 12 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Source 13 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Source 13 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): Source 14 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): Source 14 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Source 15 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Source 15 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Source 16 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC16(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Source 16 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC16(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): Source 17 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC17(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): Source 17 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC17(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): Source 18 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC18(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): Source 18 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (write 1 to clear): Source 19 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC19(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (write 1 to clear): Source 19 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (write 1 to clear): Source 20 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC20(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write 1 to clear): Source 20 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (write 1 to clear): Source 21 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC21(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (write 1 to clear): Source 21 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC21(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (write 1 to clear): Source 22 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC22(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (write 1 to clear): Source 22 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC22(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (write 1 to clear): Source 23 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC23(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (write 1 to clear): Source 23 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC23(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (write 1 to clear): Source 24 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC24(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): Source 24 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC24(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write 1 to clear): Source 25 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC25(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write 1 to clear): Source 25 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC25(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (write 1 to clear): Source 26 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC26(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (write 1 to clear): Source 26 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC26(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (write 1 to clear): Source 27 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC27(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (write 1 to clear): Source 27 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC27(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (write 1 to clear): Source 28 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC28(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (write 1 to clear): Source 28 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC28(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (write 1 to clear): Source 29 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC29(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (write 1 to clear): Source 29 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC29(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (write 1 to clear): Source 30 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC30(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write 1 to clear): Source 30 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC30(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Source 31 of the group is pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC31(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Source 31 of the group is pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SRC31(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for STATUS_BITS {
+        #[inline(always)]
+        fn default() -> STATUS_BITS {
+            STATUS_BITS(0)
+        }
+    }
+    impl core::fmt::Debug for STATUS_BITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("STATUS_BITS")
+                .field("SRC0", &self.SRC0())
+                .field("SRC1", &self.SRC1())
+                .field("SRC2", &self.SRC2())
+                .field("SRC3", &self.SRC3())
+                .field("SRC4", &self.SRC4())
+                .field("SRC5", &self.SRC5())
+                .field("SRC6", &self.SRC6())
+                .field("SRC7", &self.SRC7())
+                .field("SRC8", &self.SRC8())
+                .field("SRC9", &self.SRC9())
+                .field("SRC10", &self.SRC10())
+                .field("SRC11", &self.SRC11())
+                .field("SRC12", &self.SRC12())
+                .field("SRC13", &self.SRC13())
+                .field("SRC14", &self.SRC14())
+                .field("SRC15", &self.SRC15())
+                .field("SRC16", &self.SRC16())
+                .field("SRC17", &self.SRC17())
+                .field("SRC18", &self.SRC18())
+                .field("SRC19", &self.SRC19())
+                .field("SRC20", &self.SRC20())
+                .field("SRC21", &self.SRC21())
+                .field("SRC22", &self.SRC22())
+                .field("SRC23", &self.SRC23())
+                .field("SRC24", &self.SRC24())
+                .field("SRC25", &self.SRC25())
+                .field("SRC26", &self.SRC26())
+                .field("SRC27", &self.SRC27())
+                .field("SRC28", &self.SRC28())
+                .field("SRC29", &self.SRC29())
+                .field("SRC30", &self.SRC30())
+                .field("SRC31", &self.SRC31())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for STATUS_BITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "STATUS_BITS {{ SRC0: {=bool:?}, SRC1: {=bool:?}, SRC2: {=bool:?}, SRC3: {=bool:?}, SRC4: {=bool:?}, SRC5: {=bool:?}, SRC6: {=bool:?}, SRC7: {=bool:?}, SRC8: {=bool:?}, SRC9: {=bool:?}, SRC10: {=bool:?}, SRC11: {=bool:?}, SRC12: {=bool:?}, SRC13: {=bool:?}, SRC14: {=bool:?}, SRC15: {=bool:?}, SRC16: {=bool:?}, SRC17: {=bool:?}, SRC18: {=bool:?}, SRC19: {=bool:?}, SRC20: {=bool:?}, SRC21: {=bool:?}, SRC22: {=bool:?}, SRC23: {=bool:?}, SRC24: {=bool:?}, SRC25: {=bool:?}, SRC26: {=bool:?}, SRC27: {=bool:?}, SRC28: {=bool:?}, SRC29: {=bool:?}, SRC30: {=bool:?}, SRC31: {=bool:?} }}",
+                self.SRC0(), self.SRC1(), self.SRC2(), self.SRC3(), self.SRC4(), self
+                .SRC5(), self.SRC6(), self.SRC7(), self.SRC8(), self.SRC9(), self
+                .SRC10(), self.SRC11(), self.SRC12(), self.SRC13(), self.SRC14(), self
+                .SRC15(), self.SRC16(), self.SRC17(), self.SRC18(), self.SRC19(), self
+                .SRC20(), self.SRC21(), self.SRC22(), self.SRC23(), self.SRC24(), self
+                .SRC25(), self.SRC26(), self.SRC27(), self.SRC28(), self.SRC29(), self
+                .SRC30(), self.SRC31()
+            )
+        }
+    }
+    ///Software trigger for each of the 32 sources of a word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TRIGGER_BITS(pub u32);
+    impl TRIGGER_BITS {
+        ///Bit \[0\] (write-only): Write 1 to raise source 0 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to raise source 0 of the word.
+        #[inline(always)]
+        pub const fn set_SRC0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Write 1 to raise source 1 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Write 1 to raise source 1 of the word.
+        #[inline(always)]
+        pub const fn set_SRC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Write 1 to raise source 2 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Write 1 to raise source 2 of the word.
+        #[inline(always)]
+        pub const fn set_SRC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write-only): Write 1 to raise source 3 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Write 1 to raise source 3 of the word.
+        #[inline(always)]
+        pub const fn set_SRC3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write-only): Write 1 to raise source 4 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Write 1 to raise source 4 of the word.
+        #[inline(always)]
+        pub const fn set_SRC4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write-only): Write 1 to raise source 5 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write-only): Write 1 to raise source 5 of the word.
+        #[inline(always)]
+        pub const fn set_SRC5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write-only): Write 1 to raise source 6 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write-only): Write 1 to raise source 6 of the word.
+        #[inline(always)]
+        pub const fn set_SRC6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write-only): Write 1 to raise source 7 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write-only): Write 1 to raise source 7 of the word.
+        #[inline(always)]
+        pub const fn set_SRC7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write-only): Write 1 to raise source 8 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write-only): Write 1 to raise source 8 of the word.
+        #[inline(always)]
+        pub const fn set_SRC8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write-only): Write 1 to raise source 9 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write-only): Write 1 to raise source 9 of the word.
+        #[inline(always)]
+        pub const fn set_SRC9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write-only): Write 1 to raise source 10 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write-only): Write 1 to raise source 10 of the word.
+        #[inline(always)]
+        pub const fn set_SRC10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write-only): Write 1 to raise source 11 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write-only): Write 1 to raise source 11 of the word.
+        #[inline(always)]
+        pub const fn set_SRC11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write-only): Write 1 to raise source 12 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write-only): Write 1 to raise source 12 of the word.
+        #[inline(always)]
+        pub const fn set_SRC12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write-only): Write 1 to raise source 13 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write-only): Write 1 to raise source 13 of the word.
+        #[inline(always)]
+        pub const fn set_SRC13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write-only): Write 1 to raise source 14 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write-only): Write 1 to raise source 14 of the word.
+        #[inline(always)]
+        pub const fn set_SRC14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write-only): Write 1 to raise source 15 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write-only): Write 1 to raise source 15 of the word.
+        #[inline(always)]
+        pub const fn set_SRC15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (write-only): Write 1 to raise source 16 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC16(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write-only): Write 1 to raise source 16 of the word.
+        #[inline(always)]
+        pub const fn set_SRC16(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write-only): Write 1 to raise source 17 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC17(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write-only): Write 1 to raise source 17 of the word.
+        #[inline(always)]
+        pub const fn set_SRC17(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write-only): Write 1 to raise source 18 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC18(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write-only): Write 1 to raise source 18 of the word.
+        #[inline(always)]
+        pub const fn set_SRC18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (write-only): Write 1 to raise source 19 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC19(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (write-only): Write 1 to raise source 19 of the word.
+        #[inline(always)]
+        pub const fn set_SRC19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (write-only): Write 1 to raise source 20 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC20(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write-only): Write 1 to raise source 20 of the word.
+        #[inline(always)]
+        pub const fn set_SRC20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (write-only): Write 1 to raise source 21 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC21(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (write-only): Write 1 to raise source 21 of the word.
+        #[inline(always)]
+        pub const fn set_SRC21(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (write-only): Write 1 to raise source 22 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC22(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (write-only): Write 1 to raise source 22 of the word.
+        #[inline(always)]
+        pub const fn set_SRC22(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (write-only): Write 1 to raise source 23 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC23(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (write-only): Write 1 to raise source 23 of the word.
+        #[inline(always)]
+        pub const fn set_SRC23(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (write-only): Write 1 to raise source 24 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC24(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write-only): Write 1 to raise source 24 of the word.
+        #[inline(always)]
+        pub const fn set_SRC24(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write-only): Write 1 to raise source 25 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC25(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write-only): Write 1 to raise source 25 of the word.
+        #[inline(always)]
+        pub const fn set_SRC25(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (write-only): Write 1 to raise source 26 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC26(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (write-only): Write 1 to raise source 26 of the word.
+        #[inline(always)]
+        pub const fn set_SRC26(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (write-only): Write 1 to raise source 27 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC27(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (write-only): Write 1 to raise source 27 of the word.
+        #[inline(always)]
+        pub const fn set_SRC27(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (write-only): Write 1 to raise source 28 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC28(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (write-only): Write 1 to raise source 28 of the word.
+        #[inline(always)]
+        pub const fn set_SRC28(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (write-only): Write 1 to raise source 29 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC29(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (write-only): Write 1 to raise source 29 of the word.
+        #[inline(always)]
+        pub const fn set_SRC29(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (write-only): Write 1 to raise source 30 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC30(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write-only): Write 1 to raise source 30 of the word.
+        #[inline(always)]
+        pub const fn set_SRC30(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write-only): Write 1 to raise source 31 of the word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC31(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write-only): Write 1 to raise source 31 of the word.
+        #[inline(always)]
+        pub const fn set_SRC31(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for TRIGGER_BITS {
+        #[inline(always)]
+        fn default() -> TRIGGER_BITS {
+            TRIGGER_BITS(0)
+        }
+    }
+    impl core::fmt::Debug for TRIGGER_BITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TRIGGER_BITS")
+                .field("SRC0", &self.SRC0())
+                .field("SRC1", &self.SRC1())
+                .field("SRC2", &self.SRC2())
+                .field("SRC3", &self.SRC3())
+                .field("SRC4", &self.SRC4())
+                .field("SRC5", &self.SRC5())
+                .field("SRC6", &self.SRC6())
+                .field("SRC7", &self.SRC7())
+                .field("SRC8", &self.SRC8())
+                .field("SRC9", &self.SRC9())
+                .field("SRC10", &self.SRC10())
+                .field("SRC11", &self.SRC11())
+                .field("SRC12", &self.SRC12())
+                .field("SRC13", &self.SRC13())
+                .field("SRC14", &self.SRC14())
+                .field("SRC15", &self.SRC15())
+                .field("SRC16", &self.SRC16())
+                .field("SRC17", &self.SRC17())
+                .field("SRC18", &self.SRC18())
+                .field("SRC19", &self.SRC19())
+                .field("SRC20", &self.SRC20())
+                .field("SRC21", &self.SRC21())
+                .field("SRC22", &self.SRC22())
+                .field("SRC23", &self.SRC23())
+                .field("SRC24", &self.SRC24())
+                .field("SRC25", &self.SRC25())
+                .field("SRC26", &self.SRC26())
+                .field("SRC27", &self.SRC27())
+                .field("SRC28", &self.SRC28())
+                .field("SRC29", &self.SRC29())
+                .field("SRC30", &self.SRC30())
+                .field("SRC31", &self.SRC31())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TRIGGER_BITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "TRIGGER_BITS {{ SRC0: {=bool:?}, SRC1: {=bool:?}, SRC2: {=bool:?}, SRC3: {=bool:?}, SRC4: {=bool:?}, SRC5: {=bool:?}, SRC6: {=bool:?}, SRC7: {=bool:?}, SRC8: {=bool:?}, SRC9: {=bool:?}, SRC10: {=bool:?}, SRC11: {=bool:?}, SRC12: {=bool:?}, SRC13: {=bool:?}, SRC14: {=bool:?}, SRC15: {=bool:?}, SRC16: {=bool:?}, SRC17: {=bool:?}, SRC18: {=bool:?}, SRC19: {=bool:?}, SRC20: {=bool:?}, SRC21: {=bool:?}, SRC22: {=bool:?}, SRC23: {=bool:?}, SRC24: {=bool:?}, SRC25: {=bool:?}, SRC26: {=bool:?}, SRC27: {=bool:?}, SRC28: {=bool:?}, SRC29: {=bool:?}, SRC30: {=bool:?}, SRC31: {=bool:?} }}",
+                self.SRC0(), self.SRC1(), self.SRC2(), self.SRC3(), self.SRC4(), self
+                .SRC5(), self.SRC6(), self.SRC7(), self.SRC8(), self.SRC9(), self
+                .SRC10(), self.SRC11(), self.SRC12(), self.SRC13(), self.SRC14(), self
+                .SRC15(), self.SRC16(), self.SRC17(), self.SRC18(), self.SRC19(), self
+                .SRC20(), self.SRC21(), self.SRC22(), self.SRC23(), self.SRC24(), self
+                .SRC25(), self.SRC26(), self.SRC27(), self.SRC28(), self.SRC29(), self
+                .SRC30(), self.SRC31()
+            )
         }
     }
 }
