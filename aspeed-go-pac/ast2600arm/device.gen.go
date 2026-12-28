@@ -129,4 +129,8 @@ const (
 	SGPIO1Base = 0x1e780500
 	// Serial GPIO master 2
 	SGPIO2Base = 0x1e780600
+	// Serial GPIO monitor 1
+	SGPIOSlave1Base = 0x1e780700
+	// Serial GPIO monitor 2
+	SGPIOSlave2Base = 0x1e780740
 )
