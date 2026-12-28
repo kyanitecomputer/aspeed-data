@@ -309,4 +309,9 @@ peripherals:
     address: 0x1E760000
     description: "2D graphics engine"
 
+  - name:    GPIO
+    block:   gpio_ast2600_v1::GPIO
+    address: 0x1E780000
+    description: "GPIO of the 3.3 V pins"
+
 interrupts: []

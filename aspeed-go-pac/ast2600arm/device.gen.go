@@ -121,4 +121,6 @@ const (
 	GPMCUBase = 0x18800000
 	// 2D graphics engine
 	GFX2DBase = 0x1e760000
+	// GPIO of the 3.3 V pins
+	GPIOBase = 0x1e780000
 )
