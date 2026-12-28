@@ -194,6 +194,10 @@ pub const GFX2D: gfx2d_ast2600_v1::GFX2D = unsafe {
 pub const H2X: h2x_ast2600_v1::H2X = unsafe {
     h2x_ast2600_v1::H2X::from_ptr(0x1e77_0000usize as _)
 };
+///GPIO of the 3.3 V pins
+pub const GPIO: gpio_ast2600_v1::GPIO = unsafe {
+    gpio_ast2600_v1::GPIO::from_ptr(0x1e78_0000usize as _)
+};
 ///Real time clock
 pub const RTC: rtc_ast2600_v1::RTC = unsafe {
     rtc_ast2600_v1::RTC::from_ptr(0x1e78_1000usize as _)
@@ -34304,6 +34308,5754 @@ pub mod gfx_ast2600_v1 {
         #[inline(always)]
         fn from(val: GFX_FORMAT) -> u8 {
             GFX_FORMAT::to_bits(val)
+        }
+    }
+}
+pub mod gpio_ast2600_v1 {
+    ///Parallel GPIO of the 3.3 V pins: data, direction, interrupts, debounce, watchdog tolerance, access permissions and blinking for 208 pins.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for GPIO {}
+    unsafe impl Sync for GPIO {}
+    impl GPIO {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Pin data of ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_DATA(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_P4, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Pin direction of ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_DIR(
+            self,
+        ) -> crate::common::Reg<GPIO_DIR_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Interrupt enable of ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INT_EN(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_EN_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt polarity of ports A-D. Trigger mode of a pin from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011 high level, 1xx both edges. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INT_TYPE0(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Interrupt edge or level choice of ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INT_TYPE1(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Interrupt both-edges choice of ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INT_TYPE2(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Interrupt status of ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_STATUS_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Watchdog reset tolerance of ports A-D. A marked pin keeps its DATA and DIR bits over a watchdog reset. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_TOLERANT(
+            self,
+        ) -> crate::common::Reg<GPIO_TOLERANT_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Pin data of ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_DATA(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Pin direction of ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_DIR(
+            self,
+        ) -> crate::common::Reg<GPIO_DIR_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Interrupt enable of ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INT_EN(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_EN_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Interrupt polarity of ports E-H. Trigger mode of a pin from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011 high level, 1xx both edges. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INT_TYPE0(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Interrupt edge or level choice of ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INT_TYPE1(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Interrupt both-edges choice of ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INT_TYPE2(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Interrupt status of ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_STATUS_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Watchdog reset tolerance of ports E-H. A marked pin keeps its DATA and DIR bits over a watchdog reset. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_TOLERANT(
+            self,
+        ) -> crate::common::Reg<GPIO_TOLERANT_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Debounce timer choice of ports A-D, low bit. With DEBOUNCE2: 00 = none, 10 = DEBOUNCE_TIME\[0\], 01 = DEBOUNCE_TIME\[1\], 11 = DEBOUNCE_TIME\[2\] (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_DEBOUNCE1(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Debounce timer choice of ports A-D, high bit. See DEBOUNCE1. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_DEBOUNCE2(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Debounce timer choice of ports E-H, low bit. With DEBOUNCE2: 00 = none, 10 = DEBOUNCE_TIME\[0\], 01 = DEBOUNCE_TIME\[1\], 11 = DEBOUNCE_TIME\[2\] (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_DEBOUNCE1(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Debounce timer choice of ports E-H, high bit. See DEBOUNCE1. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_DEBOUNCE2(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Debounce timers 1 to 3 that DEBOUNCE1 and DEBOUNCE2 select. Sampling period of a pin is PCLK period times VALUE. Reset 0.
+        #[inline(always)]
+        pub const fn DEBOUNCE_TIME(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE_TIME, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x50usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Master allowed to use ports A-D, low bit. With CMD_SRC1: 00 = main CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Only used while the port is in legacy mode. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_CMD_SRC0(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Master allowed to use ports A-D, high bit. See CMD_SRC0. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_CMD_SRC1(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Master allowed to use ports E-H, low bit. With CMD_SRC1: 00 = main CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Only used while the port is in legacy mode. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_CMD_SRC0(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Master allowed to use ports E-H, high bit. See CMD_SRC0. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_CMD_SRC1(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///Pin data of ports I-L. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_DATA(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Pin direction of ports I-L. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_DIR(
+            self,
+        ) -> crate::common::Reg<GPIO_DIR_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Pin data of ports M-P. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_DATA(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Pin direction of ports M-P. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_DIR(
+            self,
+        ) -> crate::common::Reg<GPIO_DIR_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Pin data of ports Q-T. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_DATA(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_QRST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Pin direction of ports Q-T. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_DIR(
+            self,
+        ) -> crate::common::Reg<GPIO_DIR_QRST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Pin data of ports U-X. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_DATA(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_UVWX, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Pin direction of ports U-X. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_DIR(
+            self,
+        ) -> crate::common::Reg<GPIO_DIR_UVWX, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Master allowed to use ports I-L, low bit. With CMD_SRC1: 00 = main CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Only used while the port is in legacy mode. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_CMD_SRC0(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Master allowed to use ports I-L, high bit. See CMD_SRC0. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_CMD_SRC1(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Interrupt enable of ports I-L. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INT_EN(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_EN_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Interrupt polarity of ports I-L. Trigger mode of a pin from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011 high level, 1xx both edges. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INT_TYPE0(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///Interrupt edge or level choice of ports I-L. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INT_TYPE1(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Interrupt both-edges choice of ports I-L. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INT_TYPE2(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
+            }
+        }
+        ///Interrupt status of ports I-L. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_STATUS_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
+            }
+        }
+        ///Watchdog reset tolerance of ports I-L. A marked pin keeps its DATA and DIR bits over a watchdog reset. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_TOLERANT(
+            self,
+        ) -> crate::common::Reg<GPIO_TOLERANT_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xacusize) as _)
+            }
+        }
+        ///Debounce timer choice of ports I-L, low bit. With DEBOUNCE2: 00 = none, 10 = DEBOUNCE_TIME\[0\], 01 = DEBOUNCE_TIME\[1\], 11 = DEBOUNCE_TIME\[2\] (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_DEBOUNCE1(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Debounce timer choice of ports I-L, high bit. See DEBOUNCE1. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_DEBOUNCE2(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Input hold of ports I-L. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INPUT_MASK(
+            self,
+        ) -> crate::common::Reg<GPIO_INPUT_MASK_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb8usize) as _)
+            }
+        }
+        ///The last value written to the DATA register of ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_DATA_READ(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_READ32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///The last value written to the DATA register of ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_DATA_READ(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_READ32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///The last value written to the DATA register of ports I-L. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_DATA_READ(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_READ32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc8usize) as _)
+            }
+        }
+        ///The last value written to the DATA register of ports M-P. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_DATA_READ(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_READ32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xccusize) as _)
+            }
+        }
+        ///The last value written to the DATA register of ports Q-T. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_DATA_READ(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_READ32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///The last value written to the DATA register of ports U-X. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_DATA_READ(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_READ16, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///The last value written to the DATA register of ports Y-Z. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_DATA_READ(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_READ16, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _)
+            }
+        }
+        ///Master allowed to use ports M-P, low bit. With CMD_SRC1: 00 = main CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Only used while the port is in legacy mode. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_CMD_SRC0(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _)
+            }
+        }
+        ///Master allowed to use ports M-P, high bit. See CMD_SRC0. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_CMD_SRC1(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe4usize) as _)
+            }
+        }
+        ///Interrupt enable of ports M-P. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_INT_EN(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_EN_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe8usize) as _)
+            }
+        }
+        ///Interrupt polarity of ports M-P. Trigger mode of a pin from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011 high level, 1xx both edges. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_INT_TYPE0(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xecusize) as _)
+            }
+        }
+        ///Interrupt edge or level choice of ports M-P. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_INT_TYPE1(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+        ///Interrupt both-edges choice of ports M-P. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_INT_TYPE2(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf4usize) as _)
+            }
+        }
+        ///Interrupt status of ports M-P. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_STATUS_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf8usize) as _)
+            }
+        }
+        ///Watchdog reset tolerance of ports M-P. A marked pin keeps its DATA and DIR bits over a watchdog reset. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_TOLERANT(
+            self,
+        ) -> crate::common::Reg<GPIO_TOLERANT_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xfcusize) as _)
+            }
+        }
+        ///Debounce timer choice of ports M-P, low bit. With DEBOUNCE2: 00 = none, 10 = DEBOUNCE_TIME\[0\], 01 = DEBOUNCE_TIME\[1\], 11 = DEBOUNCE_TIME\[2\] (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_DEBOUNCE1(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _)
+            }
+        }
+        ///Debounce timer choice of ports M-P, high bit. See DEBOUNCE1. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_DEBOUNCE2(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///Input hold of ports M-P. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_INPUT_MASK(
+            self,
+        ) -> crate::common::Reg<GPIO_INPUT_MASK_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _)
+            }
+        }
+        ///Master allowed to use ports Q-T, low bit. With CMD_SRC1: 00 = main CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Only used while the port is in legacy mode. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_CMD_SRC0(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0110usize) as _)
+            }
+        }
+        ///Master allowed to use ports Q-T, high bit. See CMD_SRC0. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_CMD_SRC1(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0114usize) as _)
+            }
+        }
+        ///Interrupt enable of ports Q-T. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_INT_EN(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_EN_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0118usize) as _)
+            }
+        }
+        ///Interrupt polarity of ports Q-T. Trigger mode of a pin from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011 high level, 1xx both edges. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_INT_TYPE0(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x011cusize) as _)
+            }
+        }
+        ///Interrupt edge or level choice of ports Q-T. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_INT_TYPE1(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0120usize) as _)
+            }
+        }
+        ///Interrupt both-edges choice of ports Q-T. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_INT_TYPE2(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0124usize) as _)
+            }
+        }
+        ///Interrupt status of ports Q-T. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_STATUS_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0128usize) as _)
+            }
+        }
+        ///Watchdog reset tolerance of ports Q-T. A marked pin keeps its DATA and DIR bits over a watchdog reset. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_TOLERANT(
+            self,
+        ) -> crate::common::Reg<GPIO_TOLERANT_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x012cusize) as _)
+            }
+        }
+        ///Debounce timer choice of ports Q-T, low bit. With DEBOUNCE2: 00 = none, 10 = DEBOUNCE_TIME\[0\], 01 = DEBOUNCE_TIME\[1\], 11 = DEBOUNCE_TIME\[2\] (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn QRST_DEBOUNCE1(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0130usize) as _)
+            }
+        }
+        ///Debounce timer choice of ports Q-T, high bit. See DEBOUNCE1. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_DEBOUNCE2(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0134usize) as _)
+            }
+        }
+        ///Input hold of ports Q-T. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_INPUT_MASK(
+            self,
+        ) -> crate::common::Reg<GPIO_INPUT_MASK_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0138usize) as _)
+            }
+        }
+        ///Master allowed to use ports U-X, low bit. With CMD_SRC1: 00 = main CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Only used while the port is in legacy mode. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_CMD_SRC0(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0140usize) as _)
+            }
+        }
+        ///Master allowed to use ports U-X, high bit. See CMD_SRC0. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_CMD_SRC1(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0144usize) as _)
+            }
+        }
+        ///Interrupt enable of ports U-X. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_INT_EN(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_EN_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0148usize) as _)
+            }
+        }
+        ///Interrupt polarity of ports U-X. Trigger mode of a pin from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011 high level, 1xx both edges. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_INT_TYPE0(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x014cusize) as _)
+            }
+        }
+        ///Interrupt edge or level choice of ports U-X. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_INT_TYPE1(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0150usize) as _)
+            }
+        }
+        ///Interrupt both-edges choice of ports U-X. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_INT_TYPE2(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0154usize) as _)
+            }
+        }
+        ///Interrupt status of ports U-X. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_STATUS_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0158usize) as _)
+            }
+        }
+        ///Watchdog reset tolerance of ports U-X. A marked pin keeps its DATA and DIR bits over a watchdog reset. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_TOLERANT(
+            self,
+        ) -> crate::common::Reg<GPIO_TOLERANT_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x015cusize) as _)
+            }
+        }
+        ///Debounce timer choice of ports U-X, low bit. With DEBOUNCE2: 00 = none, 10 = DEBOUNCE_TIME\[0\], 01 = DEBOUNCE_TIME\[1\], 11 = DEBOUNCE_TIME\[2\] (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_DEBOUNCE1(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0160usize) as _)
+            }
+        }
+        ///Debounce timer choice of ports U-X, high bit. See DEBOUNCE1. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_DEBOUNCE2(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0164usize) as _)
+            }
+        }
+        ///Input hold of ports U-X. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_INPUT_MASK(
+            self,
+        ) -> crate::common::Reg<GPIO_INPUT_MASK_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0168usize) as _)
+            }
+        }
+        ///Master allowed to use ports Y-Z, low bit. With CMD_SRC1: 00 = main CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Only used while the port is in legacy mode. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_CMD_SRC0(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC0_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0170usize) as _)
+            }
+        }
+        ///Master allowed to use ports Y-Z, high bit. See CMD_SRC0. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_CMD_SRC1(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC1_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0174usize) as _)
+            }
+        }
+        ///Interrupt enable of ports Y-Z. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_INT_EN(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_EN_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0178usize) as _)
+            }
+        }
+        ///Interrupt polarity of ports Y-Z. Trigger mode of a pin from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011 high level, 1xx both edges. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_INT_TYPE0(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE0_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x017cusize) as _)
+            }
+        }
+        ///Interrupt edge or level choice of ports Y-Z. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_INT_TYPE1(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE1_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0180usize) as _)
+            }
+        }
+        ///Interrupt both-edges choice of ports Y-Z. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_INT_TYPE2(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_TYPE2_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0184usize) as _)
+            }
+        }
+        ///Interrupt status of ports Y-Z. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<GPIO_INT_STATUS_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0188usize) as _)
+            }
+        }
+        ///Watchdog reset tolerance of ports Y-Z. A marked pin keeps its DATA and DIR bits over a watchdog reset. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_TOLERANT(
+            self,
+        ) -> crate::common::Reg<GPIO_TOLERANT_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x018cusize) as _)
+            }
+        }
+        ///Debounce timer choice of ports Y-Z, low bit. With DEBOUNCE2: 00 = none, 10 = DEBOUNCE_TIME\[0\], 01 = DEBOUNCE_TIME\[1\], 11 = DEBOUNCE_TIME\[2\] (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn YZ_DEBOUNCE1(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE1_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0190usize) as _)
+            }
+        }
+        ///Debounce timer choice of ports Y-Z, high bit. See DEBOUNCE1. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_DEBOUNCE2(
+            self,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE2_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0194usize) as _)
+            }
+        }
+        ///Input hold of port Y. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_INPUT_MASK(
+            self,
+        ) -> crate::common::Reg<GPIO_INPUT_MASK_Y, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0198usize) as _)
+            }
+        }
+        ///Input hold of ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INPUT_MASK(
+            self,
+        ) -> crate::common::Reg<GPIO_INPUT_MASK_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01d0usize) as _)
+            }
+        }
+        ///Input hold of ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INPUT_MASK(
+            self,
+        ) -> crate::common::Reg<GPIO_INPUT_MASK_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01d4usize) as _)
+            }
+        }
+        ///Pin data of ports Y-Z. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_DATA(
+            self,
+        ) -> crate::common::Reg<GPIO_DATA_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01e0usize) as _)
+            }
+        }
+        ///Pin direction of ports Y-Z. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_DIR(self) -> crate::common::Reg<GPIO_DIR_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01e4usize) as _)
+            }
+        }
+        ///Who may write the registers of ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_WR_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_WR_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x022cusize) as _)
+            }
+        }
+        ///Who may read the registers of ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_RD_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_RD_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0230usize) as _)
+            }
+        }
+        ///Blink counter choice of ports A-D, low bit. With BLINK_SEL2: 00 = no blink, 01 = counter 1, 10 = counter 2, 11 = counter 3 (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_BLINK_SEL1(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0238usize) as _)
+            }
+        }
+        ///Blink counter choice of ports A-D, high bit. See BLINK_SEL1. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_BLINK_SEL2(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x023cusize) as _)
+            }
+        }
+        ///Who may write the registers of ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_WR_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_WR_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x027cusize) as _)
+            }
+        }
+        ///Who may read the registers of ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_RD_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_RD_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0280usize) as _)
+            }
+        }
+        ///Blink counter choice of ports E-H, low bit. With BLINK_SEL2: 00 = no blink, 01 = counter 1, 10 = counter 2, 11 = counter 3 (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_BLINK_SEL1(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0288usize) as _)
+            }
+        }
+        ///Blink counter choice of ports E-H, high bit. See BLINK_SEL1. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_BLINK_SEL2(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x028cusize) as _)
+            }
+        }
+        ///Access to one pin of one register by pin number, instead of the whole bank register. Write: fill NUMBER, TYPE and DATA, set READ = 0, then write. Read: fill NUMBER and TYPE, set READ = 1, write, then read this register and take DATA. Reset 0.
+        #[inline(always)]
+        pub const fn INDEX(self) -> crate::common::Reg<GPIO_INDEX, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02acusize) as _)
+            }
+        }
+        ///Blink clock divider: counters that run from PCLK use PCLK / (VALUE + 1). Reset 0.
+        #[inline(always)]
+        pub const fn BLINK_DIV(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_DIV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02b0usize) as _)
+            }
+        }
+        ///Blink counter enables and clock choice. Reset 0.
+        #[inline(always)]
+        pub const fn BLINK_CTRL(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02b4usize) as _)
+            }
+        }
+        ///Blink counters 1 to 3: low and high time of the output. Reset 0.
+        #[inline(always)]
+        pub const fn BLINK_CFG(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_BLINK_CFG, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x02b8usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Which bus master is meant by MST1 to MST5 in the permission registers. The default is main CPU, LPC, coprocessor, main CPU, main CPU. Reset 0x109A61.
+        #[inline(always)]
+        pub const fn CMD_SRC_SEL(
+            self,
+        ) -> crate::common::Reg<GPIO_CMD_SRC_SEL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02d0usize) as _)
+            }
+        }
+        ///Who may write the registers of ports I-L. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_WR_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_WR_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x032cusize) as _)
+            }
+        }
+        ///Who may read the registers of ports I-L. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_RD_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_RD_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0330usize) as _)
+            }
+        }
+        ///Blink counter choice of ports I-L, low bit. With BLINK_SEL2: 00 = no blink, 01 = counter 1, 10 = counter 2, 11 = counter 3 (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_BLINK_SEL1(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0338usize) as _)
+            }
+        }
+        ///Blink counter choice of ports I-L, high bit. See BLINK_SEL1. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_BLINK_SEL2(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x033cusize) as _)
+            }
+        }
+        ///Who may write the registers of ports M-P. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_WR_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_WR_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x037cusize) as _)
+            }
+        }
+        ///Who may read the registers of ports M-P. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_RD_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_RD_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0380usize) as _)
+            }
+        }
+        ///Blink counter choice of ports M-P, low bit. With BLINK_SEL2: 00 = no blink, 01 = counter 1, 10 = counter 2, 11 = counter 3 (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_BLINK_SEL1(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0388usize) as _)
+            }
+        }
+        ///Blink counter choice of ports M-P, high bit. See BLINK_SEL1. Reset 0.
+        #[inline(always)]
+        pub const fn MNOP_BLINK_SEL2(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x038cusize) as _)
+            }
+        }
+        ///Who may write the registers of ports Q-T. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_WR_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_WR_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03ccusize) as _)
+            }
+        }
+        ///Who may read the registers of ports Q-T. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_RD_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_RD_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03d0usize) as _)
+            }
+        }
+        ///Blink counter choice of ports Q-T, low bit. With BLINK_SEL2: 00 = no blink, 01 = counter 1, 10 = counter 2, 11 = counter 3 (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn QRST_BLINK_SEL1(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL1_QRST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03d8usize) as _)
+            }
+        }
+        ///Blink counter choice of ports Q-T, high bit. See BLINK_SEL1. Reset 0.
+        #[inline(always)]
+        pub const fn QRST_BLINK_SEL2(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL2_QRST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03dcusize) as _)
+            }
+        }
+        ///Who may write the registers of ports U-X. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_WR_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_WR_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x041cusize) as _)
+            }
+        }
+        ///Who may read the registers of ports U-X. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_RD_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_RD_PERM_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0420usize) as _)
+            }
+        }
+        ///Blink counter choice of ports U-X, low bit. With BLINK_SEL2: 00 = no blink, 01 = counter 1, 10 = counter 2, 11 = counter 3 (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_BLINK_SEL1(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL1_UVWX, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0428usize) as _)
+            }
+        }
+        ///Blink counter choice of ports U-X, high bit. See BLINK_SEL1. Reset 0.
+        #[inline(always)]
+        pub const fn UVWX_BLINK_SEL2(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL2_UVWX, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x042cusize) as _)
+            }
+        }
+        ///Who may write the registers of ports Y-Z. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_WR_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_WR_PERM_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x046cusize) as _)
+            }
+        }
+        ///Who may read the registers of ports Y-Z. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_RD_PERM(
+            self,
+        ) -> crate::common::Reg<GPIO_RD_PERM_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0470usize) as _)
+            }
+        }
+        ///Blink counter choice of ports Y-Z, low bit. With BLINK_SEL2: 00 = no blink, 01 = counter 1, 10 = counter 2, 11 = counter 3 (high bit first). Reset 0.
+        #[inline(always)]
+        pub const fn YZ_BLINK_SEL1(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL1_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0478usize) as _)
+            }
+        }
+        ///Blink counter choice of ports Y-Z, high bit. See BLINK_SEL1. Reset 0.
+        #[inline(always)]
+        pub const fn YZ_BLINK_SEL2(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_SEL2_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x047cusize) as _)
+            }
+        }
+    }
+    ///Blink timing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_CFG(pub u32);
+    impl GPIO_BLINK_CFG {
+        ///Bits \[15:0\]: Clock cycles the output is high, minus one.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HIGH(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Clock cycles the output is high, minus one.
+        #[inline(always)]
+        pub const fn set_HIGH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Clock cycles the output is low, minus one.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOW(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Clock cycles the output is low, minus one.
+        #[inline(always)]
+        pub const fn set_LOW(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for GPIO_BLINK_CFG {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_CFG {
+            GPIO_BLINK_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_CFG")
+                .field("HIGH", &self.HIGH())
+                .field("LOW", &self.LOW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_BLINK_CFG {{ HIGH: {=u16:?}, LOW: {=u16:?} }}", self.HIGH(),
+                self.LOW()
+            )
+        }
+    }
+    ///Blink counters 1 to 3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_CTRL(pub u32);
+    impl GPIO_BLINK_CTRL {
+        ///Bit \[0\]: Run counter 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT1_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Run counter 1.
+        #[inline(always)]
+        pub const fn set_CNT1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Counter 1 clock: 0 = PCLK / (BLINK_DIV + 1), 1 = 1 MHz clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT1_CLK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Counter 1 clock: 0 = PCLK / (BLINK_DIV + 1), 1 = 1 MHz clock.
+        #[inline(always)]
+        pub const fn set_CNT1_CLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Run counter 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT2_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Run counter 2.
+        #[inline(always)]
+        pub const fn set_CNT2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Counter 2 clock: 0 = PCLK / (BLINK_DIV + 1), 1 = 1 MHz clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT2_CLK(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Counter 2 clock: 0 = PCLK / (BLINK_DIV + 1), 1 = 1 MHz clock.
+        #[inline(always)]
+        pub const fn set_CNT2_CLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[8\]: Run counter 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT3_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Run counter 3.
+        #[inline(always)]
+        pub const fn set_CNT3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Counter 3 clock: 0 = PCLK / (BLINK_DIV + 1), 1 = 1 MHz clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT3_CLK(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Counter 3 clock: 0 = PCLK / (BLINK_DIV + 1), 1 = 1 MHz clock.
+        #[inline(always)]
+        pub const fn set_CNT3_CLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for GPIO_BLINK_CTRL {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_CTRL {
+            GPIO_BLINK_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_CTRL")
+                .field("CNT1_EN", &self.CNT1_EN())
+                .field("CNT1_CLK", &self.CNT1_CLK())
+                .field("CNT2_EN", &self.CNT2_EN())
+                .field("CNT2_CLK", &self.CNT2_CLK())
+                .field("CNT3_EN", &self.CNT3_EN())
+                .field("CNT3_CLK", &self.CNT3_CLK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_BLINK_CTRL {{ CNT1_EN: {=bool:?}, CNT1_CLK: {=bool:?}, CNT2_EN: {=bool:?}, CNT2_CLK: {=bool:?}, CNT3_EN: {=bool:?}, CNT3_CLK: {=bool:?} }}",
+                self.CNT1_EN(), self.CNT1_CLK(), self.CNT2_EN(), self.CNT2_CLK(), self
+                .CNT3_EN(), self.CNT3_CLK()
+            )
+        }
+    }
+    ///Blink clock divider.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_DIV(pub u32);
+    impl GPIO_BLINK_DIV {
+        ///Bits \[23:0\]: Divider minus one.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\]: Divider minus one.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for GPIO_BLINK_DIV {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_DIV {
+            GPIO_BLINK_DIV(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_DIV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_DIV").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_DIV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GPIO_BLINK_DIV {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///BLINK_SEL1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_SEL1_P2(pub u32);
+    impl GPIO_BLINK_SEL1_P2 {
+        ///Bits \[7:0\]: Pins of the first port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_BLINK_SEL1_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_SEL1_P2 {
+            GPIO_BLINK_SEL1_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_SEL1_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_SEL1_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_SEL1_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_BLINK_SEL1_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///BLINK_SEL1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_SEL1_P4(pub u32);
+    impl GPIO_BLINK_SEL1_P4 {
+        ///Bits \[7:0\]: Pins of the first port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_BLINK_SEL1_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_SEL1_P4 {
+            GPIO_BLINK_SEL1_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_SEL1_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_SEL1_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_SEL1_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_BLINK_SEL1_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///BLINK_SEL1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_SEL1_QRST(pub u32);
+    impl GPIO_BLINK_SEL1_QRST {
+        ///Bits \[7:0\]: Pins of the first port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for GPIO_BLINK_SEL1_QRST {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_SEL1_QRST {
+            GPIO_BLINK_SEL1_QRST(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_SEL1_QRST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_SEL1_QRST")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_SEL1_QRST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_BLINK_SEL1_QRST {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2()
+            )
+        }
+    }
+    ///BLINK_SEL1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_SEL1_UVWX(pub u32);
+    impl GPIO_BLINK_SEL1_UVWX {
+        ///Bits \[15:8\]: Pins of the second port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: low bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: low bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_BLINK_SEL1_UVWX {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_SEL1_UVWX {
+            GPIO_BLINK_SEL1_UVWX(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_SEL1_UVWX {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_SEL1_UVWX")
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_SEL1_UVWX {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_BLINK_SEL1_UVWX {{ PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///BLINK_SEL2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_SEL2_P2(pub u32);
+    impl GPIO_BLINK_SEL2_P2 {
+        ///Bits \[7:0\]: Pins of the first port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_BLINK_SEL2_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_SEL2_P2 {
+            GPIO_BLINK_SEL2_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_SEL2_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_SEL2_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_SEL2_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_BLINK_SEL2_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///BLINK_SEL2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_SEL2_P4(pub u32);
+    impl GPIO_BLINK_SEL2_P4 {
+        ///Bits \[7:0\]: Pins of the first port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_BLINK_SEL2_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_SEL2_P4 {
+            GPIO_BLINK_SEL2_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_SEL2_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_SEL2_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_SEL2_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_BLINK_SEL2_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///BLINK_SEL2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_SEL2_QRST(pub u32);
+    impl GPIO_BLINK_SEL2_QRST {
+        ///Bits \[7:0\]: Pins of the first port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for GPIO_BLINK_SEL2_QRST {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_SEL2_QRST {
+            GPIO_BLINK_SEL2_QRST(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_SEL2_QRST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_SEL2_QRST")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_SEL2_QRST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_BLINK_SEL2_QRST {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2()
+            )
+        }
+    }
+    ///BLINK_SEL2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_SEL2_UVWX(pub u32);
+    impl GPIO_BLINK_SEL2_UVWX {
+        ///Bits \[15:8\]: Pins of the second port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: high bit of the blink counter choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: high bit of the blink counter choice.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_BLINK_SEL2_UVWX {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_SEL2_UVWX {
+            GPIO_BLINK_SEL2_UVWX(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_SEL2_UVWX {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_SEL2_UVWX")
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_SEL2_UVWX {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_BLINK_SEL2_UVWX {{ PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///CMD_SRC0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_CMD_SRC0_P2(pub u32);
+    impl GPIO_CMD_SRC0_P2 {
+        ///Bit \[0\]: Low bit of the master allowed to use the first port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Low bit of the master allowed to use the first port.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[8\]: Low bit of the master allowed to use the second port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Low bit of the master allowed to use the second port.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for GPIO_CMD_SRC0_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_CMD_SRC0_P2 {
+            GPIO_CMD_SRC0_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_CMD_SRC0_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_CMD_SRC0_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_CMD_SRC0_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_CMD_SRC0_P2 {{ PORT0: {=bool:?}, PORT1: {=bool:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///CMD_SRC0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_CMD_SRC0_P4(pub u32);
+    impl GPIO_CMD_SRC0_P4 {
+        ///Bit \[0\]: Low bit of the master allowed to use the first port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Low bit of the master allowed to use the first port.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[8\]: Low bit of the master allowed to use the second port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Low bit of the master allowed to use the second port.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[16\]: Low bit of the master allowed to use the third port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Low bit of the master allowed to use the third port.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[24\]: Low bit of the master allowed to use the fourth port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Low bit of the master allowed to use the fourth port.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for GPIO_CMD_SRC0_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_CMD_SRC0_P4 {
+            GPIO_CMD_SRC0_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_CMD_SRC0_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_CMD_SRC0_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_CMD_SRC0_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_CMD_SRC0_P4 {{ PORT0: {=bool:?}, PORT1: {=bool:?}, PORT2: {=bool:?}, PORT3: {=bool:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///CMD_SRC1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_CMD_SRC1_P2(pub u32);
+    impl GPIO_CMD_SRC1_P2 {
+        ///Bit \[0\]: High bit of the master allowed to use the first port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: High bit of the master allowed to use the first port.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[8\]: High bit of the master allowed to use the second port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: High bit of the master allowed to use the second port.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for GPIO_CMD_SRC1_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_CMD_SRC1_P2 {
+            GPIO_CMD_SRC1_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_CMD_SRC1_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_CMD_SRC1_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_CMD_SRC1_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_CMD_SRC1_P2 {{ PORT0: {=bool:?}, PORT1: {=bool:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///CMD_SRC1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_CMD_SRC1_P4(pub u32);
+    impl GPIO_CMD_SRC1_P4 {
+        ///Bit \[0\]: High bit of the master allowed to use the first port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: High bit of the master allowed to use the first port.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[8\]: High bit of the master allowed to use the second port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: High bit of the master allowed to use the second port.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[16\]: High bit of the master allowed to use the third port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: High bit of the master allowed to use the third port.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[24\]: High bit of the master allowed to use the fourth port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: High bit of the master allowed to use the fourth port.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for GPIO_CMD_SRC1_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_CMD_SRC1_P4 {
+            GPIO_CMD_SRC1_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_CMD_SRC1_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_CMD_SRC1_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_CMD_SRC1_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_CMD_SRC1_P4 {{ PORT0: {=bool:?}, PORT1: {=bool:?}, PORT2: {=bool:?}, PORT3: {=bool:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///Master identities.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_CMD_SRC_SEL(pub u32);
+    impl GPIO_CMD_SRC_SEL {
+        ///Bits \[4:0\]: Identity of master 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER1(&self) -> GPIO_MASTER {
+            let val = (self.0 >> 0usize) & 0x1f;
+            GPIO_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[4:0\]: Identity of master 1.
+        #[inline(always)]
+        pub const fn set_MASTER1(&mut self, val: GPIO_MASTER) {
+            self.0 = (self.0 & !(0x1f << 0usize))
+                | (((val.to_bits() as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[9:5\]: Identity of master 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER2(&self) -> GPIO_MASTER {
+            let val = (self.0 >> 5usize) & 0x1f;
+            GPIO_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[9:5\]: Identity of master 2.
+        #[inline(always)]
+        pub const fn set_MASTER2(&mut self, val: GPIO_MASTER) {
+            self.0 = (self.0 & !(0x1f << 5usize))
+                | (((val.to_bits() as u32) & 0x1f) << 5usize);
+        }
+        ///Bits \[14:10\]: Identity of master 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER3(&self) -> GPIO_MASTER {
+            let val = (self.0 >> 10usize) & 0x1f;
+            GPIO_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[14:10\]: Identity of master 3.
+        #[inline(always)]
+        pub const fn set_MASTER3(&mut self, val: GPIO_MASTER) {
+            self.0 = (self.0 & !(0x1f << 10usize))
+                | (((val.to_bits() as u32) & 0x1f) << 10usize);
+        }
+        ///Bits \[19:15\]: Identity of master 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER4(&self) -> GPIO_MASTER {
+            let val = (self.0 >> 15usize) & 0x1f;
+            GPIO_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[19:15\]: Identity of master 4.
+        #[inline(always)]
+        pub const fn set_MASTER4(&mut self, val: GPIO_MASTER) {
+            self.0 = (self.0 & !(0x1f << 15usize))
+                | (((val.to_bits() as u32) & 0x1f) << 15usize);
+        }
+        ///Bits \[24:20\]: Identity of master 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER5(&self) -> GPIO_MASTER {
+            let val = (self.0 >> 20usize) & 0x1f;
+            GPIO_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[24:20\]: Identity of master 5.
+        #[inline(always)]
+        pub const fn set_MASTER5(&mut self, val: GPIO_MASTER) {
+            self.0 = (self.0 & !(0x1f << 20usize))
+                | (((val.to_bits() as u32) & 0x1f) << 20usize);
+        }
+        ///Bit \[31\]: Set to 1 to freeze this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Set to 1 to freeze this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GPIO_CMD_SRC_SEL {
+        #[inline(always)]
+        fn default() -> GPIO_CMD_SRC_SEL {
+            GPIO_CMD_SRC_SEL(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_CMD_SRC_SEL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_CMD_SRC_SEL")
+                .field("MASTER1", &self.MASTER1())
+                .field("MASTER2", &self.MASTER2())
+                .field("MASTER3", &self.MASTER3())
+                .field("MASTER4", &self.MASTER4())
+                .field("MASTER5", &self.MASTER5())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_CMD_SRC_SEL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_CMD_SRC_SEL {{ MASTER1: {:?}, MASTER2: {:?}, MASTER3: {:?}, MASTER4: {:?}, MASTER5: {:?}, LOCK: {=bool:?} }}",
+                self.MASTER1(), self.MASTER2(), self.MASTER3(), self.MASTER4(), self
+                .MASTER5(), self.LOCK()
+            )
+        }
+    }
+    ///DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DATA_P2(pub u32);
+    impl GPIO_DATA_P2 {
+        ///Bits \[7:0\]: Pins of the first port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_DATA_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_DATA_P2 {
+            GPIO_DATA_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DATA_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DATA_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DATA_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_DATA_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self.PORT0(),
+                self.PORT1()
+            )
+        }
+    }
+    ///DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DATA_P4(pub u32);
+    impl GPIO_DATA_P4 {
+        ///Bits \[7:0\]: Pins of the first port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_DATA_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_DATA_P4 {
+            GPIO_DATA_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DATA_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DATA_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DATA_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_DATA_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DATA_QRST(pub u32);
+    impl GPIO_DATA_QRST {
+        ///Bits \[7:0\]: Pins of the first port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Pins of port T, input only: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Pins of port T, input only: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_DATA_QRST {
+        #[inline(always)]
+        fn default() -> GPIO_DATA_QRST {
+            GPIO_DATA_QRST(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DATA_QRST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DATA_QRST")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DATA_QRST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_DATA_QRST {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///Last written data, 16 bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DATA_READ16(pub u32);
+    impl GPIO_DATA_READ16 {
+        ///Bits \[15:0\] (read-only): Bits of the last written DATA value, port by port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Bits of the last written DATA value, port by port.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for GPIO_DATA_READ16 {
+        #[inline(always)]
+        fn default() -> GPIO_DATA_READ16 {
+            GPIO_DATA_READ16(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DATA_READ16 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DATA_READ16").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DATA_READ16 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GPIO_DATA_READ16 {{ VALUE: {=u16:?} }}", self.VALUE())
+        }
+    }
+    ///Last written data, 32 bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DATA_READ32(pub u32);
+    impl GPIO_DATA_READ32 {
+        ///Bits \[31:0\] (read-only): Bits of the last written DATA value, port by port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Bits of the last written DATA value, port by port.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for GPIO_DATA_READ32 {
+        #[inline(always)]
+        fn default() -> GPIO_DATA_READ32 {
+            GPIO_DATA_READ32(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DATA_READ32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DATA_READ32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DATA_READ32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GPIO_DATA_READ32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DATA_UVWX(pub u32);
+    impl GPIO_DATA_UVWX {
+        ///Bits \[7:0\] (read-only): Pins of port U, input only: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Pins of port U, input only: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port. Write: output level of pins that are outputs. Read: level on the pin.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_DATA_UVWX {
+        #[inline(always)]
+        fn default() -> GPIO_DATA_UVWX {
+            GPIO_DATA_UVWX(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DATA_UVWX {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DATA_UVWX")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DATA_UVWX {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_DATA_UVWX {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///DEBOUNCE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DEBOUNCE1_P2(pub u32);
+    impl GPIO_DEBOUNCE1_P2 {
+        ///Bits \[7:0\]: Pins of the first port: low bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: low bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_DEBOUNCE1_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_DEBOUNCE1_P2 {
+            GPIO_DEBOUNCE1_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DEBOUNCE1_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DEBOUNCE1_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DEBOUNCE1_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_DEBOUNCE1_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///DEBOUNCE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DEBOUNCE1_P4(pub u32);
+    impl GPIO_DEBOUNCE1_P4 {
+        ///Bits \[7:0\]: Pins of the first port: low bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: low bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: low bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: low bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: low bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: low bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: low bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_DEBOUNCE1_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_DEBOUNCE1_P4 {
+            GPIO_DEBOUNCE1_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DEBOUNCE1_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DEBOUNCE1_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DEBOUNCE1_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_DEBOUNCE1_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///DEBOUNCE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DEBOUNCE2_P2(pub u32);
+    impl GPIO_DEBOUNCE2_P2 {
+        ///Bits \[7:0\]: Pins of the first port: high bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: high bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_DEBOUNCE2_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_DEBOUNCE2_P2 {
+            GPIO_DEBOUNCE2_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DEBOUNCE2_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DEBOUNCE2_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DEBOUNCE2_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_DEBOUNCE2_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///DEBOUNCE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DEBOUNCE2_P4(pub u32);
+    impl GPIO_DEBOUNCE2_P4 {
+        ///Bits \[7:0\]: Pins of the first port: high bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: high bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: high bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: high bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: high bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: high bit of the debounce timer choice.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: high bit of the debounce timer choice.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_DEBOUNCE2_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_DEBOUNCE2_P4 {
+            GPIO_DEBOUNCE2_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DEBOUNCE2_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DEBOUNCE2_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DEBOUNCE2_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_DEBOUNCE2_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///Debounce timer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DEBOUNCE_TIME(pub u32);
+    impl GPIO_DEBOUNCE_TIME {
+        ///Bits \[23:0\]: Timer period in PCLK cycles. A pin needs a stable level for twice this time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\]: Timer period in PCLK cycles. A pin needs a stable level for twice this time.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for GPIO_DEBOUNCE_TIME {
+        #[inline(always)]
+        fn default() -> GPIO_DEBOUNCE_TIME {
+            GPIO_DEBOUNCE_TIME(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DEBOUNCE_TIME {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DEBOUNCE_TIME").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DEBOUNCE_TIME {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GPIO_DEBOUNCE_TIME {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///DIR bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DIR_P2(pub u32);
+    impl GPIO_DIR_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_DIR_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_DIR_P2 {
+            GPIO_DIR_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DIR_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DIR_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DIR_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_DIR_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self.PORT0(), self
+                .PORT1()
+            )
+        }
+    }
+    ///DIR bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DIR_P4(pub u32);
+    impl GPIO_DIR_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_DIR_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_DIR_P4 {
+            GPIO_DIR_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DIR_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DIR_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DIR_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_DIR_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///DIR bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DIR_QRST(pub u32);
+    impl GPIO_DIR_QRST {
+        ///Bits \[7:0\]: Pins of the first port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for GPIO_DIR_QRST {
+        #[inline(always)]
+        fn default() -> GPIO_DIR_QRST {
+            GPIO_DIR_QRST(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DIR_QRST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DIR_QRST")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DIR_QRST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_DIR_QRST {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2()
+            )
+        }
+    }
+    ///DIR bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DIR_UVWX(pub u32);
+    impl GPIO_DIR_UVWX {
+        ///Bits \[15:8\]: Pins of the second port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_DIR_UVWX {
+        #[inline(always)]
+        fn default() -> GPIO_DIR_UVWX {
+            GPIO_DIR_UVWX(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DIR_UVWX {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DIR_UVWX")
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DIR_UVWX {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_DIR_UVWX {{ PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///Indexed pin access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INDEX(pub u32);
+    impl GPIO_INDEX {
+        ///Bits \[7:0\]: Pin number 0 for A0, 1 for A1, 8 for B0 and so on up to 0xCF for Z7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NUMBER(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pin number 0 for A0, 1 for A1, 8 for B0 and so on up to 0xCF for Z7.
+        #[inline(always)]
+        pub const fn set_NUMBER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bit \[12\]: 0 = write the pin, 1 = read the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 0 = write the pin, 1 = read the pin.
+        #[inline(always)]
+        pub const fn set_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bits \[19:16\]: Register to reach.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE(&self) -> GPIO_INDEX_TYPE {
+            let val = (self.0 >> 16usize) & 0x0f;
+            GPIO_INDEX_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[19:16\]: Register to reach.
+        #[inline(always)]
+        pub const fn set_TYPE(&mut self, val: GPIO_INDEX_TYPE) {
+            self.0 = (self.0 & !(0x0f << 16usize))
+                | (((val.to_bits() as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[31:20\]: Value of the selected pin. Bit 20 is the single bit of DATA, DIR, TOLERANT and INPUT_MASK. For INT: bit 20 enable, 21 type 0, 22 type 1, 23 type 2, 24 status. For DEBOUNCE: bits 20 and 21 are choice bits 1 and 2. For CMD_SRC: bits 20 and 21 are source bits 0 and 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u16 {
+            let val = (self.0 >> 20usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[31:20\]: Value of the selected pin. Bit 20 is the single bit of DATA, DIR, TOLERANT and INPUT_MASK. For INT: bit 20 enable, 21 type 0, 22 type 1, 23 type 2, 24 status. For DEBOUNCE: bits 20 and 21 are choice bits 1 and 2. For CMD_SRC: bits 20 and 21 are source bits 0 and 1.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 20usize))
+                | (((val as u32) & 0x0fff) << 20usize);
+        }
+    }
+    impl Default for GPIO_INDEX {
+        #[inline(always)]
+        fn default() -> GPIO_INDEX {
+            GPIO_INDEX(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INDEX {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INDEX")
+                .field("NUMBER", &self.NUMBER())
+                .field("READ", &self.READ())
+                .field("TYPE", &self.TYPE())
+                .field("DATA", &self.DATA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INDEX {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_INDEX {{ NUMBER: {=u8:?}, READ: {=bool:?}, TYPE: {:?}, DATA: {=u16:?} }}",
+                self.NUMBER(), self.READ(), self.TYPE(), self.DATA()
+            )
+        }
+    }
+    ///INPUT_MASK bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INPUT_MASK_P4(pub u32);
+    impl GPIO_INPUT_MASK_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 1 = the DATA bit is held and does not follow the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 1 = the DATA bit is held and does not follow the pin.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = the DATA bit is held and does not follow the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = the DATA bit is held and does not follow the pin.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 1 = the DATA bit is held and does not follow the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 1 = the DATA bit is held and does not follow the pin.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 1 = the DATA bit is held and does not follow the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 1 = the DATA bit is held and does not follow the pin.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_INPUT_MASK_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_INPUT_MASK_P4 {
+            GPIO_INPUT_MASK_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INPUT_MASK_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INPUT_MASK_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INPUT_MASK_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_INPUT_MASK_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///Input hold, port Y only.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INPUT_MASK_Y(pub u32);
+    impl GPIO_INPUT_MASK_Y {
+        ///Bits \[7:0\]: Pins of the first port: 1 = the DATA bit is held and does not follow the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 1 = the DATA bit is held and does not follow the pin.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for GPIO_INPUT_MASK_Y {
+        #[inline(always)]
+        fn default() -> GPIO_INPUT_MASK_Y {
+            GPIO_INPUT_MASK_Y(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INPUT_MASK_Y {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INPUT_MASK_Y").field("PORT0", &self.PORT0()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INPUT_MASK_Y {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GPIO_INPUT_MASK_Y {{ PORT0: {=u8:?} }}", self.PORT0())
+        }
+    }
+    ///INT_EN bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_EN_P2(pub u32);
+    impl GPIO_INT_EN_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_INT_EN_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_INT_EN_P2 {
+            GPIO_INT_EN_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_EN_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_EN_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_EN_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_INT_EN_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self.PORT0(),
+                self.PORT1()
+            )
+        }
+    }
+    ///INT_EN bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_EN_P4(pub u32);
+    impl GPIO_INT_EN_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_INT_EN_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_INT_EN_P4 {
+            GPIO_INT_EN_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_EN_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_EN_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_EN_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_INT_EN_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///INT_STATUS bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_STATUS_P2(pub u32);
+    impl GPIO_INT_STATUS_P2 {
+        ///Bits \[7:0\] (write 1 to clear): Pins of the first port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write 1 to clear): Pins of the first port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pins of the second port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pins of the second port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_INT_STATUS_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_INT_STATUS_P2 {
+            GPIO_INT_STATUS_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_STATUS_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_STATUS_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_STATUS_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_INT_STATUS_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///INT_STATUS bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_STATUS_P4(pub u32);
+    impl GPIO_INT_STATUS_P4 {
+        ///Bits \[7:0\] (write 1 to clear): Pins of the first port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write 1 to clear): Pins of the first port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pins of the second port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pins of the second port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (write 1 to clear): Pins of the third port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (write 1 to clear): Pins of the third port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (write 1 to clear): Pins of the fourth port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (write 1 to clear): Pins of the fourth port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_INT_STATUS_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_INT_STATUS_P4 {
+            GPIO_INT_STATUS_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_STATUS_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_STATUS_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_STATUS_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_INT_STATUS_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///INT_TYPE0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_TYPE0_P2(pub u32);
+    impl GPIO_INT_TYPE0_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_INT_TYPE0_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_INT_TYPE0_P2 {
+            GPIO_INT_TYPE0_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_TYPE0_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_TYPE0_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_TYPE0_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_INT_TYPE0_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///INT_TYPE0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_TYPE0_P4(pub u32);
+    impl GPIO_INT_TYPE0_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_INT_TYPE0_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_INT_TYPE0_P4 {
+            GPIO_INT_TYPE0_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_TYPE0_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_TYPE0_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_TYPE0_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_INT_TYPE0_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///INT_TYPE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_TYPE1_P2(pub u32);
+    impl GPIO_INT_TYPE1_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_INT_TYPE1_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_INT_TYPE1_P2 {
+            GPIO_INT_TYPE1_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_TYPE1_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_TYPE1_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_TYPE1_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_INT_TYPE1_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///INT_TYPE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_TYPE1_P4(pub u32);
+    impl GPIO_INT_TYPE1_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_INT_TYPE1_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_INT_TYPE1_P4 {
+            GPIO_INT_TYPE1_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_TYPE1_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_TYPE1_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_TYPE1_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_INT_TYPE1_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///INT_TYPE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_TYPE2_P2(pub u32);
+    impl GPIO_INT_TYPE2_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_INT_TYPE2_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_INT_TYPE2_P2 {
+            GPIO_INT_TYPE2_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_TYPE2_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_TYPE2_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_TYPE2_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_INT_TYPE2_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///INT_TYPE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_TYPE2_P4(pub u32);
+    impl GPIO_INT_TYPE2_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_INT_TYPE2_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_INT_TYPE2_P4 {
+            GPIO_INT_TYPE2_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_TYPE2_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_TYPE2_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_TYPE2_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_INT_TYPE2_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///Permission bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_RD_PERM_P2(pub u32);
+    impl GPIO_RD_PERM_P2 {
+        ///Bit \[0\]: First port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: First port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: First port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST2(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: First port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: First port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST3(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: First port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: First port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST4(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: First port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: First port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST5(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: First port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: First port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_OTHERS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: First port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: First port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: First port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT0_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Set to 1 to freeze all bits of the first port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_LOCK(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Set to 1 to freeze all bits of the first port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT0_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST1(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST2(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST3(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST4(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST5(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Second port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_OTHERS(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Second port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Second port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Second port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT1_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Set to 1 to freeze all bits of the second port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_LOCK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Set to 1 to freeze all bits of the second port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT1_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for GPIO_RD_PERM_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_RD_PERM_P2 {
+            GPIO_RD_PERM_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_RD_PERM_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_RD_PERM_P2")
+                .field("PORT0_MST1", &self.PORT0_MST1())
+                .field("PORT0_MST2", &self.PORT0_MST2())
+                .field("PORT0_MST3", &self.PORT0_MST3())
+                .field("PORT0_MST4", &self.PORT0_MST4())
+                .field("PORT0_MST5", &self.PORT0_MST5())
+                .field("PORT0_OTHERS", &self.PORT0_OTHERS())
+                .field("PORT0_NEW_MODE", &self.PORT0_NEW_MODE())
+                .field("PORT0_LOCK", &self.PORT0_LOCK())
+                .field("PORT1_MST1", &self.PORT1_MST1())
+                .field("PORT1_MST2", &self.PORT1_MST2())
+                .field("PORT1_MST3", &self.PORT1_MST3())
+                .field("PORT1_MST4", &self.PORT1_MST4())
+                .field("PORT1_MST5", &self.PORT1_MST5())
+                .field("PORT1_OTHERS", &self.PORT1_OTHERS())
+                .field("PORT1_NEW_MODE", &self.PORT1_NEW_MODE())
+                .field("PORT1_LOCK", &self.PORT1_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_RD_PERM_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_RD_PERM_P2 {{ PORT0_MST1: {=bool:?}, PORT0_MST2: {=bool:?}, PORT0_MST3: {=bool:?}, PORT0_MST4: {=bool:?}, PORT0_MST5: {=bool:?}, PORT0_OTHERS: {=bool:?}, PORT0_NEW_MODE: {=bool:?}, PORT0_LOCK: {=bool:?}, PORT1_MST1: {=bool:?}, PORT1_MST2: {=bool:?}, PORT1_MST3: {=bool:?}, PORT1_MST4: {=bool:?}, PORT1_MST5: {=bool:?}, PORT1_OTHERS: {=bool:?}, PORT1_NEW_MODE: {=bool:?}, PORT1_LOCK: {=bool:?} }}",
+                self.PORT0_MST1(), self.PORT0_MST2(), self.PORT0_MST3(), self
+                .PORT0_MST4(), self.PORT0_MST5(), self.PORT0_OTHERS(), self
+                .PORT0_NEW_MODE(), self.PORT0_LOCK(), self.PORT1_MST1(), self
+                .PORT1_MST2(), self.PORT1_MST3(), self.PORT1_MST4(), self.PORT1_MST5(),
+                self.PORT1_OTHERS(), self.PORT1_NEW_MODE(), self.PORT1_LOCK()
+            )
+        }
+    }
+    ///Permission bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_RD_PERM_P4(pub u32);
+    impl GPIO_RD_PERM_P4 {
+        ///Bit \[0\]: First port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: First port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: First port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST2(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: First port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: First port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST3(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: First port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: First port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST4(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: First port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: First port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST5(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: First port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: First port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_OTHERS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: First port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[inline(always)]
+        pub const fn set_PORT0_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: First port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: First port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT0_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Set to 1 to freeze all bits of the first port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_LOCK(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Set to 1 to freeze all bits of the first port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT0_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST1(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST2(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST3(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST4(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST5(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Second port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_OTHERS(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Second port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[inline(always)]
+        pub const fn set_PORT1_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Second port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Second port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT1_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Set to 1 to freeze all bits of the second port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_LOCK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Set to 1 to freeze all bits of the second port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT1_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_MST1(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[inline(always)]
+        pub const fn set_PORT2_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_MST2(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[inline(always)]
+        pub const fn set_PORT2_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_MST3(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[inline(always)]
+        pub const fn set_PORT2_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_MST4(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[inline(always)]
+        pub const fn set_PORT2_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_MST5(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[inline(always)]
+        pub const fn set_PORT2_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Third port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_OTHERS(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Third port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[inline(always)]
+        pub const fn set_PORT2_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Third port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Third port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT2_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Set to 1 to freeze all bits of the third port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_LOCK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Set to 1 to freeze all bits of the third port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT2_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_MST1(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER1 may read it.
+        #[inline(always)]
+        pub const fn set_PORT3_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_MST2(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER2 may read it.
+        #[inline(always)]
+        pub const fn set_PORT3_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_MST3(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER3 may read it.
+        #[inline(always)]
+        pub const fn set_PORT3_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_MST4(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER4 may read it.
+        #[inline(always)]
+        pub const fn set_PORT3_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_MST5(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER5 may read it.
+        #[inline(always)]
+        pub const fn set_PORT3_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Fourth port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_OTHERS(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Fourth port: 1 = a master other than the five of CMD_SRC_SEL may read it.
+        #[inline(always)]
+        pub const fn set_PORT3_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Fourth port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Fourth port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT3_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Set to 1 to freeze all bits of the fourth port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Set to 1 to freeze all bits of the fourth port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT3_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GPIO_RD_PERM_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_RD_PERM_P4 {
+            GPIO_RD_PERM_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_RD_PERM_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_RD_PERM_P4")
+                .field("PORT0_MST1", &self.PORT0_MST1())
+                .field("PORT0_MST2", &self.PORT0_MST2())
+                .field("PORT0_MST3", &self.PORT0_MST3())
+                .field("PORT0_MST4", &self.PORT0_MST4())
+                .field("PORT0_MST5", &self.PORT0_MST5())
+                .field("PORT0_OTHERS", &self.PORT0_OTHERS())
+                .field("PORT0_NEW_MODE", &self.PORT0_NEW_MODE())
+                .field("PORT0_LOCK", &self.PORT0_LOCK())
+                .field("PORT1_MST1", &self.PORT1_MST1())
+                .field("PORT1_MST2", &self.PORT1_MST2())
+                .field("PORT1_MST3", &self.PORT1_MST3())
+                .field("PORT1_MST4", &self.PORT1_MST4())
+                .field("PORT1_MST5", &self.PORT1_MST5())
+                .field("PORT1_OTHERS", &self.PORT1_OTHERS())
+                .field("PORT1_NEW_MODE", &self.PORT1_NEW_MODE())
+                .field("PORT1_LOCK", &self.PORT1_LOCK())
+                .field("PORT2_MST1", &self.PORT2_MST1())
+                .field("PORT2_MST2", &self.PORT2_MST2())
+                .field("PORT2_MST3", &self.PORT2_MST3())
+                .field("PORT2_MST4", &self.PORT2_MST4())
+                .field("PORT2_MST5", &self.PORT2_MST5())
+                .field("PORT2_OTHERS", &self.PORT2_OTHERS())
+                .field("PORT2_NEW_MODE", &self.PORT2_NEW_MODE())
+                .field("PORT2_LOCK", &self.PORT2_LOCK())
+                .field("PORT3_MST1", &self.PORT3_MST1())
+                .field("PORT3_MST2", &self.PORT3_MST2())
+                .field("PORT3_MST3", &self.PORT3_MST3())
+                .field("PORT3_MST4", &self.PORT3_MST4())
+                .field("PORT3_MST5", &self.PORT3_MST5())
+                .field("PORT3_OTHERS", &self.PORT3_OTHERS())
+                .field("PORT3_NEW_MODE", &self.PORT3_NEW_MODE())
+                .field("PORT3_LOCK", &self.PORT3_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_RD_PERM_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_RD_PERM_P4 {{ PORT0_MST1: {=bool:?}, PORT0_MST2: {=bool:?}, PORT0_MST3: {=bool:?}, PORT0_MST4: {=bool:?}, PORT0_MST5: {=bool:?}, PORT0_OTHERS: {=bool:?}, PORT0_NEW_MODE: {=bool:?}, PORT0_LOCK: {=bool:?}, PORT1_MST1: {=bool:?}, PORT1_MST2: {=bool:?}, PORT1_MST3: {=bool:?}, PORT1_MST4: {=bool:?}, PORT1_MST5: {=bool:?}, PORT1_OTHERS: {=bool:?}, PORT1_NEW_MODE: {=bool:?}, PORT1_LOCK: {=bool:?}, PORT2_MST1: {=bool:?}, PORT2_MST2: {=bool:?}, PORT2_MST3: {=bool:?}, PORT2_MST4: {=bool:?}, PORT2_MST5: {=bool:?}, PORT2_OTHERS: {=bool:?}, PORT2_NEW_MODE: {=bool:?}, PORT2_LOCK: {=bool:?}, PORT3_MST1: {=bool:?}, PORT3_MST2: {=bool:?}, PORT3_MST3: {=bool:?}, PORT3_MST4: {=bool:?}, PORT3_MST5: {=bool:?}, PORT3_OTHERS: {=bool:?}, PORT3_NEW_MODE: {=bool:?}, PORT3_LOCK: {=bool:?} }}",
+                self.PORT0_MST1(), self.PORT0_MST2(), self.PORT0_MST3(), self
+                .PORT0_MST4(), self.PORT0_MST5(), self.PORT0_OTHERS(), self
+                .PORT0_NEW_MODE(), self.PORT0_LOCK(), self.PORT1_MST1(), self
+                .PORT1_MST2(), self.PORT1_MST3(), self.PORT1_MST4(), self.PORT1_MST5(),
+                self.PORT1_OTHERS(), self.PORT1_NEW_MODE(), self.PORT1_LOCK(), self
+                .PORT2_MST1(), self.PORT2_MST2(), self.PORT2_MST3(), self.PORT2_MST4(),
+                self.PORT2_MST5(), self.PORT2_OTHERS(), self.PORT2_NEW_MODE(), self
+                .PORT2_LOCK(), self.PORT3_MST1(), self.PORT3_MST2(), self.PORT3_MST3(),
+                self.PORT3_MST4(), self.PORT3_MST5(), self.PORT3_OTHERS(), self
+                .PORT3_NEW_MODE(), self.PORT3_LOCK()
+            )
+        }
+    }
+    ///TOLERANT bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_TOLERANT_P2(pub u32);
+    impl GPIO_TOLERANT_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for GPIO_TOLERANT_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_TOLERANT_P2 {
+            GPIO_TOLERANT_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_TOLERANT_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_TOLERANT_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_TOLERANT_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_TOLERANT_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self.PORT0(),
+                self.PORT1()
+            )
+        }
+    }
+    ///TOLERANT bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_TOLERANT_P4(pub u32);
+    impl GPIO_TOLERANT_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 1 = keep the DATA and DIR bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_TOLERANT_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_TOLERANT_P4 {
+            GPIO_TOLERANT_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_TOLERANT_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_TOLERANT_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_TOLERANT_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_TOLERANT_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///Permission bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_WR_PERM_P2(pub u32);
+    impl GPIO_WR_PERM_P2 {
+        ///Bit \[0\]: First port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: First port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: First port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST2(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: First port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: First port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST3(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: First port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: First port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST4(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: First port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: First port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST5(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: First port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: First port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_OTHERS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: First port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: First port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: First port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT0_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Set to 1 to freeze all bits of the first port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_LOCK(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Set to 1 to freeze all bits of the first port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT0_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST1(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST2(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST3(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST4(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST5(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Second port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_OTHERS(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Second port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Second port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Second port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT1_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Set to 1 to freeze all bits of the second port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_LOCK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Set to 1 to freeze all bits of the second port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT1_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for GPIO_WR_PERM_P2 {
+        #[inline(always)]
+        fn default() -> GPIO_WR_PERM_P2 {
+            GPIO_WR_PERM_P2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_WR_PERM_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_WR_PERM_P2")
+                .field("PORT0_MST1", &self.PORT0_MST1())
+                .field("PORT0_MST2", &self.PORT0_MST2())
+                .field("PORT0_MST3", &self.PORT0_MST3())
+                .field("PORT0_MST4", &self.PORT0_MST4())
+                .field("PORT0_MST5", &self.PORT0_MST5())
+                .field("PORT0_OTHERS", &self.PORT0_OTHERS())
+                .field("PORT0_NEW_MODE", &self.PORT0_NEW_MODE())
+                .field("PORT0_LOCK", &self.PORT0_LOCK())
+                .field("PORT1_MST1", &self.PORT1_MST1())
+                .field("PORT1_MST2", &self.PORT1_MST2())
+                .field("PORT1_MST3", &self.PORT1_MST3())
+                .field("PORT1_MST4", &self.PORT1_MST4())
+                .field("PORT1_MST5", &self.PORT1_MST5())
+                .field("PORT1_OTHERS", &self.PORT1_OTHERS())
+                .field("PORT1_NEW_MODE", &self.PORT1_NEW_MODE())
+                .field("PORT1_LOCK", &self.PORT1_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_WR_PERM_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_WR_PERM_P2 {{ PORT0_MST1: {=bool:?}, PORT0_MST2: {=bool:?}, PORT0_MST3: {=bool:?}, PORT0_MST4: {=bool:?}, PORT0_MST5: {=bool:?}, PORT0_OTHERS: {=bool:?}, PORT0_NEW_MODE: {=bool:?}, PORT0_LOCK: {=bool:?}, PORT1_MST1: {=bool:?}, PORT1_MST2: {=bool:?}, PORT1_MST3: {=bool:?}, PORT1_MST4: {=bool:?}, PORT1_MST5: {=bool:?}, PORT1_OTHERS: {=bool:?}, PORT1_NEW_MODE: {=bool:?}, PORT1_LOCK: {=bool:?} }}",
+                self.PORT0_MST1(), self.PORT0_MST2(), self.PORT0_MST3(), self
+                .PORT0_MST4(), self.PORT0_MST5(), self.PORT0_OTHERS(), self
+                .PORT0_NEW_MODE(), self.PORT0_LOCK(), self.PORT1_MST1(), self
+                .PORT1_MST2(), self.PORT1_MST3(), self.PORT1_MST4(), self.PORT1_MST5(),
+                self.PORT1_OTHERS(), self.PORT1_NEW_MODE(), self.PORT1_LOCK()
+            )
+        }
+    }
+    ///Permission bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W; PORT3 = D, H, L, P, T, X.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_WR_PERM_P4(pub u32);
+    impl GPIO_WR_PERM_P4 {
+        ///Bit \[0\]: First port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: First port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: First port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST2(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: First port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: First port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST3(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: First port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: First port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST4(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: First port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: First port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_MST5(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: First port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: First port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_OTHERS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: First port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[inline(always)]
+        pub const fn set_PORT0_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: First port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: First port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT0_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Set to 1 to freeze all bits of the first port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0_LOCK(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Set to 1 to freeze all bits of the first port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT0_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST1(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST2(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST3(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST4(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_MST5(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Second port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Second port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_OTHERS(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Second port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[inline(always)]
+        pub const fn set_PORT1_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Second port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Second port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT1_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Set to 1 to freeze all bits of the second port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1_LOCK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Set to 1 to freeze all bits of the second port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT1_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_MST1(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[inline(always)]
+        pub const fn set_PORT2_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_MST2(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[inline(always)]
+        pub const fn set_PORT2_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_MST3(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[inline(always)]
+        pub const fn set_PORT2_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_MST4(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[inline(always)]
+        pub const fn set_PORT2_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_MST5(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Third port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[inline(always)]
+        pub const fn set_PORT2_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Third port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_OTHERS(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Third port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[inline(always)]
+        pub const fn set_PORT2_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Third port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Third port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT2_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Set to 1 to freeze all bits of the third port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2_LOCK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Set to 1 to freeze all bits of the third port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT2_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_MST1(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER1 may write it.
+        #[inline(always)]
+        pub const fn set_PORT3_MST1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_MST2(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER2 may write it.
+        #[inline(always)]
+        pub const fn set_PORT3_MST2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_MST3(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER3 may write it.
+        #[inline(always)]
+        pub const fn set_PORT3_MST3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_MST4(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER4 may write it.
+        #[inline(always)]
+        pub const fn set_PORT3_MST4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_MST5(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Fourth port: 1 = the master of CMD_SRC_SEL.MASTER5 may write it.
+        #[inline(always)]
+        pub const fn set_PORT3_MST5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Fourth port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_OTHERS(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Fourth port: 1 = a master other than the five of CMD_SRC_SEL may write it.
+        #[inline(always)]
+        pub const fn set_PORT3_OTHERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Fourth port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_NEW_MODE(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Fourth port: 0 = the master is chosen by CMD_SRC0 and CMD_SRC1, 1 = the permission bits of this register decide.
+        #[inline(always)]
+        pub const fn set_PORT3_NEW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Set to 1 to freeze all bits of the fourth port in this register until a full chip reset. It cannot be cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3_LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Set to 1 to freeze all bits of the fourth port in this register until a full chip reset. It cannot be cleared.
+        #[inline(always)]
+        pub const fn set_PORT3_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GPIO_WR_PERM_P4 {
+        #[inline(always)]
+        fn default() -> GPIO_WR_PERM_P4 {
+            GPIO_WR_PERM_P4(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_WR_PERM_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_WR_PERM_P4")
+                .field("PORT0_MST1", &self.PORT0_MST1())
+                .field("PORT0_MST2", &self.PORT0_MST2())
+                .field("PORT0_MST3", &self.PORT0_MST3())
+                .field("PORT0_MST4", &self.PORT0_MST4())
+                .field("PORT0_MST5", &self.PORT0_MST5())
+                .field("PORT0_OTHERS", &self.PORT0_OTHERS())
+                .field("PORT0_NEW_MODE", &self.PORT0_NEW_MODE())
+                .field("PORT0_LOCK", &self.PORT0_LOCK())
+                .field("PORT1_MST1", &self.PORT1_MST1())
+                .field("PORT1_MST2", &self.PORT1_MST2())
+                .field("PORT1_MST3", &self.PORT1_MST3())
+                .field("PORT1_MST4", &self.PORT1_MST4())
+                .field("PORT1_MST5", &self.PORT1_MST5())
+                .field("PORT1_OTHERS", &self.PORT1_OTHERS())
+                .field("PORT1_NEW_MODE", &self.PORT1_NEW_MODE())
+                .field("PORT1_LOCK", &self.PORT1_LOCK())
+                .field("PORT2_MST1", &self.PORT2_MST1())
+                .field("PORT2_MST2", &self.PORT2_MST2())
+                .field("PORT2_MST3", &self.PORT2_MST3())
+                .field("PORT2_MST4", &self.PORT2_MST4())
+                .field("PORT2_MST5", &self.PORT2_MST5())
+                .field("PORT2_OTHERS", &self.PORT2_OTHERS())
+                .field("PORT2_NEW_MODE", &self.PORT2_NEW_MODE())
+                .field("PORT2_LOCK", &self.PORT2_LOCK())
+                .field("PORT3_MST1", &self.PORT3_MST1())
+                .field("PORT3_MST2", &self.PORT3_MST2())
+                .field("PORT3_MST3", &self.PORT3_MST3())
+                .field("PORT3_MST4", &self.PORT3_MST4())
+                .field("PORT3_MST5", &self.PORT3_MST5())
+                .field("PORT3_OTHERS", &self.PORT3_OTHERS())
+                .field("PORT3_NEW_MODE", &self.PORT3_NEW_MODE())
+                .field("PORT3_LOCK", &self.PORT3_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_WR_PERM_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_WR_PERM_P4 {{ PORT0_MST1: {=bool:?}, PORT0_MST2: {=bool:?}, PORT0_MST3: {=bool:?}, PORT0_MST4: {=bool:?}, PORT0_MST5: {=bool:?}, PORT0_OTHERS: {=bool:?}, PORT0_NEW_MODE: {=bool:?}, PORT0_LOCK: {=bool:?}, PORT1_MST1: {=bool:?}, PORT1_MST2: {=bool:?}, PORT1_MST3: {=bool:?}, PORT1_MST4: {=bool:?}, PORT1_MST5: {=bool:?}, PORT1_OTHERS: {=bool:?}, PORT1_NEW_MODE: {=bool:?}, PORT1_LOCK: {=bool:?}, PORT2_MST1: {=bool:?}, PORT2_MST2: {=bool:?}, PORT2_MST3: {=bool:?}, PORT2_MST4: {=bool:?}, PORT2_MST5: {=bool:?}, PORT2_OTHERS: {=bool:?}, PORT2_NEW_MODE: {=bool:?}, PORT2_LOCK: {=bool:?}, PORT3_MST1: {=bool:?}, PORT3_MST2: {=bool:?}, PORT3_MST3: {=bool:?}, PORT3_MST4: {=bool:?}, PORT3_MST5: {=bool:?}, PORT3_OTHERS: {=bool:?}, PORT3_NEW_MODE: {=bool:?}, PORT3_LOCK: {=bool:?} }}",
+                self.PORT0_MST1(), self.PORT0_MST2(), self.PORT0_MST3(), self
+                .PORT0_MST4(), self.PORT0_MST5(), self.PORT0_OTHERS(), self
+                .PORT0_NEW_MODE(), self.PORT0_LOCK(), self.PORT1_MST1(), self
+                .PORT1_MST2(), self.PORT1_MST3(), self.PORT1_MST4(), self.PORT1_MST5(),
+                self.PORT1_OTHERS(), self.PORT1_NEW_MODE(), self.PORT1_LOCK(), self
+                .PORT2_MST1(), self.PORT2_MST2(), self.PORT2_MST3(), self.PORT2_MST4(),
+                self.PORT2_MST5(), self.PORT2_OTHERS(), self.PORT2_NEW_MODE(), self
+                .PORT2_LOCK(), self.PORT3_MST1(), self.PORT3_MST2(), self.PORT3_MST3(),
+                self.PORT3_MST4(), self.PORT3_MST5(), self.PORT3_OTHERS(), self
+                .PORT3_NEW_MODE(), self.PORT3_LOCK()
+            )
+        }
+    }
+    ///Which register of the pin the index access reaches.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GPIO_INDEX_TYPE {
+        ///DATA.
+        DATA = 0x0,
+        ///DIR.
+        DIR = 0x01,
+        ///Interrupt bits.
+        INT = 0x02,
+        ///Debounce choice.
+        DEBOUNCE = 0x03,
+        ///TOLERANT.
+        TOLERANT = 0x04,
+        ///Legacy master choice.
+        CMD_SRC = 0x05,
+        ///INPUT_MASK.
+        INPUT_MASK = 0x06,
+        _RESERVED_7 = 0x07,
+        ///Write permission register.
+        WR_PERM = 0x08,
+        ///Read permission register.
+        RD_PERM = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl GPIO_INDEX_TYPE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GPIO_INDEX_TYPE {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GPIO_INDEX_TYPE {
+        #[inline(always)]
+        fn from(val: u8) -> GPIO_INDEX_TYPE {
+            GPIO_INDEX_TYPE::from_bits(val)
+        }
+    }
+    impl From<GPIO_INDEX_TYPE> for u8 {
+        #[inline(always)]
+        fn from(val: GPIO_INDEX_TYPE) -> u8 {
+            GPIO_INDEX_TYPE::to_bits(val)
+        }
+    }
+    ///Bus master that can be given access to GPIO ports.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GPIO_MASTER {
+        _RESERVED_0 = 0x0,
+        ///Main CPU.
+        PRIMARY = 0x01,
+        _RESERVED_2 = 0x02,
+        _RESERVED_3 = 0x03,
+        _RESERVED_4 = 0x04,
+        _RESERVED_5 = 0x05,
+        ///Coprocessor.
+        COPROCESSOR = 0x06,
+        _RESERVED_7 = 0x07,
+        _RESERVED_8 = 0x08,
+        _RESERVED_9 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+        _RESERVED_10 = 0x10,
+        _RESERVED_11 = 0x11,
+        _RESERVED_12 = 0x12,
+        ///Host through LPC.
+        LPC = 0x13,
+        _RESERVED_14 = 0x14,
+        _RESERVED_15 = 0x15,
+        _RESERVED_16 = 0x16,
+        _RESERVED_17 = 0x17,
+        _RESERVED_18 = 0x18,
+        _RESERVED_19 = 0x19,
+        _RESERVED_1a = 0x1a,
+        _RESERVED_1b = 0x1b,
+        _RESERVED_1c = 0x1c,
+        _RESERVED_1d = 0x1d,
+        _RESERVED_1e = 0x1e,
+        _RESERVED_1f = 0x1f,
+    }
+    impl GPIO_MASTER {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GPIO_MASTER {
+            unsafe { core::mem::transmute(val & 0x1f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GPIO_MASTER {
+        #[inline(always)]
+        fn from(val: u8) -> GPIO_MASTER {
+            GPIO_MASTER::from_bits(val)
+        }
+    }
+    impl From<GPIO_MASTER> for u8 {
+        #[inline(always)]
+        fn from(val: GPIO_MASTER) -> u8 {
+            GPIO_MASTER::to_bits(val)
         }
     }
 }
