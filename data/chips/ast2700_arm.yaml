@@ -814,6 +814,11 @@ peripherals:
     address: 0x14C32200
     description: "Mailbox of host node 1"
 
+  - name:    I2C
+    block:   i2c_ast2700_v1::I2C_GLOBAL
+    address: 0x14C0F000
+    description: "I2C controllers"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

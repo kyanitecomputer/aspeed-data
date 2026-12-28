@@ -1,0 +1,2043 @@
+# AST2700 I2C/SMBus controller: one global register block and 16 buses, on the I/O die.
+# I2C_GLOBAL 0x14C0_F000. Device n (0 to 15) sits at 0x14C0_F000 + 0x100 * (n + 1), so device 0 is at 0x14C0_F100.
+# There is only one register layout (master and slave have their own commands and interrupts, packet mode runs a whole transfer on its own).
+# Clock: base clock = PCLK / (ACTIME_BASE + 1), or with the new divider mode of the global control the dividers of CLK_DIV.
+# Status registers clear by writing 1. Interrupt enable registers use the same bit positions as the status registers they belong to.
+# Bits that the document leaves unnamed or calls reserved are not described.
+
+block/I2C_GLOBAL:
+  description: >
+    Global registers of the 16 I2C buses: interrupt summary, mode selection,
+    base dividers and lock.
+  items:
+    - name: IRQ_STATUS
+      description: >
+        Devices with a master interrupt pending (all interrupts when they are
+        merged). Reset 0.
+      byte_offset: 0x0
+      access: Read
+      fieldset: I2C_DEV_IRQ
+
+    - name: SLAVE_IRQ_STATUS
+      description: >
+        Devices with a slave interrupt pending, when the interrupts are kept
+        apart. Reset 0.
+      byte_offset: 0x4
+      access: Read
+      fieldset: I2C_DEV_IRQ
+
+    - name: CTRL
+      description: >
+        Global control for all devices. Reset 0x4.
+      byte_offset: 0xc
+      fieldset: I2C_GLOBAL_CTRL
+
+    - name: CLK_DIV
+      description: >
+        Base dividers, used with the new divider mode. Reset 0.
+      byte_offset: 0x10
+      fieldset: I2C_CLK_DIV
+
+    - name: FIFO_CFG0
+      description: >
+        Buffer configuration of the devices, first word. The document gives no
+        field layout. Reset 0x66666666.
+      byte_offset: 0x14
+      fieldset: I2C_GLOBAL_VALUE32
+
+    - name: FIFO_CFG1
+      description: >
+        Buffer configuration of the devices, second word. The document gives
+        no field layout. Reset 0x66666666.
+      byte_offset: 0x18
+      fieldset: I2C_GLOBAL_VALUE32
+
+    - name: MARB_CFG
+      description: >
+        Master arbitration configuration. The document gives no field layout.
+        Reset 0.
+      byte_offset: 0x1c
+      fieldset: I2C_GLOBAL_VALUE32
+
+    - name: WLOCK
+      description: >
+        Write lock for security. Each bit can be set once. Reset 0.
+      byte_offset: 0x20
+      fieldset: I2C_GLOBAL_WLOCK
+
+    - name: DEV
+      description: >
+        The 16 I2C devices.
+      array:
+        len: 16
+        stride: 0x100
+      byte_offset: 0x100
+      block: I2C
+
+block/I2C:
+  description: >
+    I2C device: master and slave with separate commands and interrupts, packet
+    mode, DMA with 40-bit buffer addresses, logs and debug state.
+  items:
+    - name: FUNC_CTRL
+      description: >
+        Function control of master and slave. Reset 0.
+      byte_offset: 0x0
+      fieldset: I2C_FUNC_CTRL
+
+    - name: CLK_TIMING
+      description: >
+        Clock and AC timing. Reset 0x8.
+      byte_offset: 0x4
+      fieldset: I2C_CLK_TIMING
+
+    - name: TX_RX_BUF
+      description: >
+        Byte buffer and line state. Reset 0.
+      byte_offset: 0x8
+      fieldset: I2C_TX_RX_BUF
+
+    - name: MASTER_IRQ_CTRL
+      description: >
+        Master interrupt enable. Reset 0.
+      byte_offset: 0x10
+      fieldset: I2C_MASTER_IRQ_CTRL
+
+    - name: MASTER_IRQ_STATUS
+      description: >
+        Master interrupt status. Reset 0.
+      byte_offset: 0x14
+      fieldset: I2C_MASTER_IRQ_STATUS
+
+    - name: MASTER_CMD
+      description: >
+        Master commands. Reset 0.
+      byte_offset: 0x18
+      fieldset: I2C_MASTER_CMD
+
+    - name: MASTER_DMA_LEN
+      description: >
+        Master DMA lengths. Reset 0.
+      byte_offset: 0x1c
+      fieldset: I2C_MASTER_DMA_LEN
+
+    - name: SLAVE_IRQ_CTRL
+      description: >
+        Slave interrupt enable. Reset 0.
+      byte_offset: 0x20
+      fieldset: I2C_SLAVE_IRQ_CTRL
+
+    - name: SLAVE_IRQ_STATUS
+      description: >
+        Slave interrupt status. Reset 0.
+      byte_offset: 0x24
+      fieldset: I2C_SLAVE_IRQ_STATUS
+
+    - name: SLAVE_CMD
+      description: >
+        Slave commands. Reset 0.
+      byte_offset: 0x28
+      fieldset: I2C_SLAVE_CMD
+
+    - name: SLAVE_DMA_LEN
+      description: >
+        Slave DMA lengths. Reset 0.
+      byte_offset: 0x2c
+      fieldset: I2C_SLAVE_DMA_LEN
+
+    - name: MASTER_DMA_TX_BASE_LO
+      description: >
+        Master transmit DMA buffer address, bits 31:0. Reset 0.
+      byte_offset: 0x30
+      fieldset: I2C_DMA_ADDR_LO
+
+    - name: MASTER_DMA_RX_BASE_LO
+      description: >
+        Master receive DMA buffer address, bits 31:0. Reset 0.
+      byte_offset: 0x34
+      fieldset: I2C_DMA_ADDR_LO
+
+    - name: SLAVE_DMA_TX_BASE_LO
+      description: >
+        Slave transmit DMA buffer address, bits 31:0. Reset 0.
+      byte_offset: 0x38
+      fieldset: I2C_DMA_ADDR_LO
+
+    - name: SLAVE_DMA_RX_BASE_LO
+      description: >
+        Slave receive DMA buffer address, bits 31:0. Reset 0.
+      byte_offset: 0x3c
+      fieldset: I2C_DMA_ADDR_LO
+
+    - name: SLAVE_ADDR
+      description: >
+        Slave addresses 0 to 3. Reset 0.
+      byte_offset: 0x40
+      fieldset: I2C_SLAVE_ADDR
+
+    - name: SLAVE_ADDR_EXT
+      description: >
+        Slave addresses 4 to 7. Reset 0.
+      byte_offset: 0x44
+      fieldset: I2C_SLAVE_ADDR_EXT
+
+    - name: MASTER_DMA_STATUS
+      description: >
+        Master DMA transferred lengths. Reset 0.
+      byte_offset: 0x48
+      fieldset: I2C_DMA_STATUS
+
+    - name: SLAVE_DMA_STATUS
+      description: >
+        Slave DMA transferred lengths. Reset 0.
+      byte_offset: 0x4c
+      fieldset: I2C_DMA_STATUS
+
+    - name: DMA_CFG
+      description: >
+        DMA engine configuration. The document gives no field layout. Reset
+        0x404.
+      byte_offset: 0x50
+      fieldset: I2C_DMA_CFG
+
+    - name: DMA_STA
+      description: >
+        DMA engine enable and clear. Reset 0.
+      byte_offset: 0x54
+      fieldset: I2C_DMA_CTRL
+
+    - name: MASTER_DMA_TX_BASE_HI
+      description: >
+        Master transmit DMA buffer address, bits 39:32. Reset 0.
+      byte_offset: 0x60
+      fieldset: I2C_DMA_ADDR_HI
+
+    - name: MASTER_DMA_RX_BASE_HI
+      description: >
+        Master receive DMA buffer address, bits 39:32. Reset 0.
+      byte_offset: 0x64
+      fieldset: I2C_DMA_ADDR_HI
+
+    - name: SLAVE_DMA_TX_BASE_HI
+      description: >
+        Slave transmit DMA buffer address, bits 39:32. Reset 0.
+      byte_offset: 0x68
+      fieldset: I2C_DMA_ADDR_HI
+
+    - name: SLAVE_DMA_RX_BASE_HI
+      description: >
+        Slave receive DMA buffer address, bits 39:32. Reset 0.
+      byte_offset: 0x6c
+      fieldset: I2C_DMA_ADDR_HI
+
+    - name: AC_TIMING0
+      description: >
+        Extra AC timing and pin options. Reset 0x2FFF.
+      byte_offset: 0x70
+      fieldset: I2C_AC_TIMING0
+
+    - name: AC_TIMING1
+      description: >
+        Master and slave time-out counters. Reset 0.
+      byte_offset: 0x74
+      fieldset: I2C_AC_TIMING1
+
+    - name: DEBUG
+      description: >
+        Internal state of the device. Reset 0.
+      byte_offset: 0x78
+      access: Read
+      fieldset: I2C_DEBUG
+
+    - name: HS_ACTIME
+      description: >
+        High speed AC timing. The document gives no field layout. Reset
+        0x00EFF000.
+      byte_offset: 0x7c
+      fieldset: I2C_HS_ACTIME
+
+    - name: SADDR_LOG
+      description: >
+        Log of slave addresses that matched, for debugging. Reset 0.
+      byte_offset: 0x80
+      fieldset: I2C_SADDR_LOG
+
+    - name: SBYTE_LOG
+      description: >
+        Log of transferred bytes, for debugging. Reset 0.
+      byte_offset: 0x84
+      fieldset: I2C_SBYTE_LOG
+
+    - name: MIRQ_LOG
+      description: >
+        Log of master events, reads 0 when it is empty. Reset 0.
+      byte_offset: 0x88
+      access: Read
+      fieldset: I2C_MIRQ_LOG
+
+    - name: SIRQ_LOG
+      description: >
+        Log of slave events, reads 0 when it is empty. Reset 0.
+      byte_offset: 0x8c
+      access: Read
+      fieldset: I2C_SIRQ_LOG
+
+    - name: WLOCK
+      description: >
+        Write lock of the device. The document gives no field layout. Reset 0.
+      byte_offset: 0x90
+      fieldset: I2C_WLOCK
+
+    - name: VERSION_CTL
+      description: >
+        Switches for hardware behaviours, one bit each. Reset 0xFFFFFFFF.
+      byte_offset: 0x94
+      fieldset: I2C_VERSION_CTL
+
+    - name: MCMDQ
+      description: >
+        Master command queue entry for the user mode of packet transfers. The
+        document gives no field layout. Reset 0.
+      byte_offset: 0x98
+      fieldset: I2C_MCMDQ
+
+    - name: MISC2
+      description: >
+        Glitch filter thresholds. Reset 0x1020.
+      byte_offset: 0x9c
+      fieldset: I2C_MISC2
+
+fieldset/I2C_GLOBAL_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I2C_DEV_IRQ:
+  description: >
+    One bit per device that has an interrupt pending. Read only, cleared in
+    the device itself.
+  fields:
+    - name: DEV0_INT
+      description: >
+        Bit [0] (read-only): Interrupt of device 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: DEV1_INT
+      description: >
+        Bit [1] (read-only): Interrupt of device 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: DEV2_INT
+      description: >
+        Bit [2] (read-only): Interrupt of device 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: DEV3_INT
+      description: >
+        Bit [3] (read-only): Interrupt of device 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: DEV4_INT
+      description: >
+        Bit [4] (read-only): Interrupt of device 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: DEV5_INT
+      description: >
+        Bit [5] (read-only): Interrupt of device 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: DEV6_INT
+      description: >
+        Bit [6] (read-only): Interrupt of device 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: DEV7_INT
+      description: >
+        Bit [7] (read-only): Interrupt of device 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: DEV8_INT
+      description: >
+        Bit [8] (read-only): Interrupt of device 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: DEV9_INT
+      description: >
+        Bit [9] (read-only): Interrupt of device 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: DEV10_INT
+      description: >
+        Bit [10] (read-only): Interrupt of device 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: DEV11_INT
+      description: >
+        Bit [11] (read-only): Interrupt of device 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: DEV12_INT
+      description: >
+        Bit [12] (read-only): Interrupt of device 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: DEV13_INT
+      description: >
+        Bit [13] (read-only): Interrupt of device 13.
+      bit_offset: 13
+      bit_size: 1
+    - name: DEV14_INT
+      description: >
+        Bit [14] (read-only): Interrupt of device 14.
+      bit_offset: 14
+      bit_size: 1
+    - name: DEV15_INT
+      description: >
+        Bit [15] (read-only): Interrupt of device 15.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/I2C_GLOBAL_CTRL:
+  description: >
+    Global control.
+  fields:
+    - name: CLK_DIVIDER_MODE
+      description: >
+        Bit [1]: Clock divider scheme of all devices: 0 = old, 1 = new (uses
+        CLK_DIV).
+      bit_offset: 1
+      bit_size: 1
+    - name: REG_MODE
+      description: >
+        Bit [2] (read-only): Register layout of the devices, always 1 here.
+      bit_offset: 2
+      bit_size: 1
+    - name: SEPARATE_MASTER_SLAVE_INTS
+      description: >
+        Bit [3]: 0 = master and slave interrupts both show in IRQ_STATUS, 1 =
+        master ones there and slave ones in SLAVE_IRQ_STATUS.
+      bit_offset: 3
+      bit_size: 1
+    - name: SLAVE_PKT_RX_FULL_ACTION
+      description: >
+        Bit [4]: Slave packet mode, receive buffer full: 0 = raise the packet
+        done interrupt and hold SCL low, 1 = wait for a Repeated Start or Stop
+        and answer NACK to more data.
+      bit_offset: 4
+      bit_size: 1
+    - name: MASTER_TURNAROUND_DELAY
+      description: >
+        Bits [11:8]: Delay between master transmit and receive in packet mode,
+        in base clock cycles, 0 = none.
+      bit_offset: 8
+      bit_size: 4
+
+fieldset/I2C_CLK_DIV:
+  description: >
+    Base dividers of the new clock divider mode. Divider = 1 + value / 2, from
+    1 for 0 up to 128.5 for 255.
+  fields:
+    - name: BASE_CLK1_DIV
+      description: >
+        Bits [7:0]: Base divider 1.
+      bit_offset: 0
+      bit_size: 8
+    - name: BASE_CLK2_DIV
+      description: >
+        Bits [15:8]: Base divider 2.
+      bit_offset: 8
+      bit_size: 8
+    - name: BASE_CLK3_DIV
+      description: >
+        Bits [23:16]: Base divider 3.
+      bit_offset: 16
+      bit_size: 8
+    - name: BASE_CLK4_DIV
+      description: >
+        Bits [31:24]: Base divider 4.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I2C_FUNC_CTRL:
+  description: >
+    Function control.
+  fields:
+    - name: ENBL_MASTER_FN
+      description: >
+        Bit [0]: 1 = master function on.
+      bit_offset: 0
+      bit_size: 1
+    - name: ENBL_SLAVE_FN
+      description: >
+        Bit [1]: 1 = slave function on.
+      bit_offset: 1
+      bit_size: 1
+    - name: DEBOUNCE
+      description: >
+        Bits [5:4]: Debounce length for noisy inputs.
+      bit_offset: 4
+      bit_size: 2
+      enum: I2C_DEBOUNCE
+    - name: ENBL_HIGH_SPEED_MODE
+      description: >
+        Bit [6]: Master only. 1 = high speed mode, 3.4 Mbit/s, buffer or DMA
+        transfers only.
+      bit_offset: 6
+      bit_size: 1
+    - name: ENBL_SCL_DRIVE_HIGH_1T
+      description: >
+        Bit [7]: Master only. 1 = SCL is driven high actively for one PCLK
+        cycle, in high speed mode until it is really high.
+      bit_offset: 7
+      bit_size: 1
+    - name: ENBL_SDA_DRIVE_HIGH_1T
+      description: >
+        Bit [8]: 1 = SDA is driven high actively for one PCLK cycle before it
+        is released.
+      bit_offset: 8
+      bit_size: 1
+    - name: ENBL_SLAVE_ADDR_RANGE
+      description: >
+        Bit [9]: 1 = match every slave address from address 1 up to address 2,
+        reported as address 1.
+      bit_offset: 9
+      bit_size: 1
+    - name: ENBL_SCL_DIRECT_DRIVE
+      description: >
+        Bit [14]: 1 = SCL is always driven, never open drain. Single master
+        and no clock stretching device on the bus.
+      bit_offset: 14
+      bit_size: 1
+    - name: DIS_MULTI_MASTER
+      description: >
+        Bit [15]: 1 = no arbitration, for a single master bus.
+      bit_offset: 15
+      bit_size: 1
+    - name: ENBL_MASTER_AUTO_SDA_RECOVERY
+      description: >
+        Bit [16]: Master clocks out pulses to free a stuck SDA before a Start.
+        Single master only.
+      bit_offset: 16
+      bit_size: 1
+    - name: ENBL_BUS_AUTORELEASE_TIMEOUT
+      description: >
+        Bit [17]: Release the bus on an SCL low, SDA low or slave inactive
+        time-out.
+      bit_offset: 17
+      bit_size: 1
+    - name: MASTER_PKT_RETRY_COUNT
+      description: >
+        Bits [19:18]: Times a failed master packet command is tried again, 0
+        to 3.
+      bit_offset: 18
+      bit_size: 2
+    - name: ENBL_SLAVE_PKT_SAVE_ADDR
+      description: >
+        Bit [20]: Slave packet receive: 1 = store the address byte in the
+        buffer.
+      bit_offset: 20
+      bit_size: 1
+
+fieldset/I2C_CLK_TIMING:
+  description: >
+    Clock and AC timing.
+  fields:
+    - name: ACTIME_BASE
+      description: >
+        Bits [7:0]: Divider of the base clock: PCLK / (value + 1).
+      bit_offset: 0
+      bit_size: 8
+    - name: TIMEOUT_BASE
+      description: >
+        Bits [9:8]: Time-out clock period, (value + 1) x 0.25 ms at 100 MHz
+        PCLK.
+      bit_offset: 8
+      bit_size: 2
+    - name: THDDAT
+      description: >
+        Bits [11:10]: Data hold time of master and slave, in base clocks.
+      bit_offset: 10
+      bit_size: 2
+    - name: TCKLOW
+      description: >
+        Bits [15:12]: Master SCL low time. Values 0 to 2 are not guaranteed, n
+        from 3 to 15 means n + 1 base clock cycles.
+      bit_offset: 12
+      bit_size: 4
+    - name: TCKHIGH
+      description: >
+        Bits [19:16]: Master SCL high time. Values 0 to 2 are not guaranteed,
+        n from 3 to 15 means n + 1 base clock cycles.
+      bit_offset: 16
+      bit_size: 4
+    - name: TCKHIGH_MIN
+      description: >
+        Bits [23:20]: Minimum SCL high time in base clocks, checked by
+        sampling SCL back. Keep it at or below TCKHIGH. Values 0 to 2 mean
+        off, n from 3 to 15 means n + 1 cycles.
+      bit_offset: 20
+      bit_size: 4
+
+fieldset/I2C_TX_RX_BUF:
+  description: >
+    Byte buffer and line state.
+  fields:
+    - name: TX_BYTE
+      description: >
+        Bits [7:0] (read-only): Byte to transmit, valid when DMA is off.
+      bit_offset: 0
+      bit_size: 8
+    - name: RX_BYTE
+      description: >
+        Bits [15:8] (read-only): Received byte, valid when DMA is off.
+      bit_offset: 8
+      bit_size: 8
+    - name: BUS_BUSY
+      description: >
+        Bit [16] (read-only): 1 = the bus is busy.
+      bit_offset: 16
+      bit_size: 1
+    - name: SDA_LINE
+      description: >
+        Bit [17] (read-only): Sampled SDA level.
+      bit_offset: 17
+      bit_size: 1
+    - name: SCL_LINE
+      description: >
+        Bit [18] (read-only): Sampled SCL level.
+      bit_offset: 18
+      bit_size: 1
+    - name: SCL_O
+      description: >
+        Bit [25] (read-only): SCL output value.
+      bit_offset: 25
+      bit_size: 1
+    - name: SCL_OE
+      description: >
+        Bit [26] (read-only): SCL output enable.
+      bit_offset: 26
+      bit_size: 1
+    - name: SDA_O
+      description: >
+        Bit [27] (read-only): SDA output value.
+      bit_offset: 27
+      bit_size: 1
+    - name: SDA_OE
+      description: >
+        Bit [28] (read-only): SDA output enable.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/I2C_MASTER_IRQ_CTRL:
+  description: >
+    Master interrupt enables, 1 = enabled. Bit n enables the status bit n.
+  fields:
+    - name: ENBL_TX_ACK_INT
+      description: >
+        Bit [0]: Interrupt for: transmit ended with ack.
+      bit_offset: 0
+      bit_size: 1
+    - name: ENBL_TX_NACK_INT
+      description: >
+        Bit [1]: Interrupt for: transmit ended with nack.
+      bit_offset: 1
+      bit_size: 1
+    - name: ENBL_RX_DONE_INT
+      description: >
+        Bit [2]: Interrupt for: receive done.
+      bit_offset: 2
+      bit_size: 1
+    - name: ENBL_NORMAL_STOP_INT
+      description: >
+        Bit [4]: Interrupt for: normal stop.
+      bit_offset: 4
+      bit_size: 1
+    - name: ENBL_ABN_START_STOP_INT
+      description: >
+        Bit [5]: Interrupt for: start or stop in an illegal state.
+      bit_offset: 5
+      bit_size: 1
+    - name: ENBL_SCL_TIMEOUT_INT
+      description: >
+        Bit [6]: Interrupt for: SCL low time-out.
+      bit_offset: 6
+      bit_size: 1
+    - name: ENBL_ABN_ACTION_INT
+      description: >
+        Bit [8]: Interrupt for: abnormal action happened.
+      bit_offset: 8
+      bit_size: 1
+    - name: ENBL_ABN_EVENT_INT
+      description: >
+        Bit [11]: Interrupt for: abnormal event: an abnormal action, or a
+        release by time-out.
+      bit_offset: 11
+      bit_size: 1
+    - name: ENBL_SMBUS_ALERT_INT
+      description: >
+        Bit [12]: Interrupt for: SMBus device alert.
+      bit_offset: 12
+      bit_size: 1
+    - name: ENBL_BUS_RECOVER_DONE_INT
+      description: >
+        Bit [13]: Interrupt for: bus recovery is done.
+      bit_offset: 13
+      bit_size: 1
+    - name: ENBL_SDA_TIMEOUT_INT
+      description: >
+        Bit [14]: Interrupt for: SDA low time-out.
+      bit_offset: 14
+      bit_size: 1
+    - name: ENBL_BUS_RECOVER_FAIL_INT
+      description: >
+        Bit [15]: Interrupt for: bus recovery failed.
+      bit_offset: 15
+      bit_size: 1
+    - name: ENBL_PKT_CMD_DONE_INT
+      description: >
+        Bit [16]: Interrupt for: packet command done.
+      bit_offset: 16
+      bit_size: 1
+    - name: ENBL_PKT_CMD_FAIL_INT
+      description: >
+        Bit [17]: Interrupt for: packet command failed.
+      bit_offset: 17
+      bit_size: 1
+    - name: ENBL_EVENT_DONE_INT
+      description: >
+        Bit [20]: Interrupt for: event done.
+      bit_offset: 20
+      bit_size: 1
+    - name: ENBL_RX_WAIT_NO_CMD_INT
+      description: >
+        Bit [24]: Interrupt for: waiting to receive with no command given.
+      bit_offset: 24
+      bit_size: 1
+    - name: ENBL_TX_WAIT_NO_CMD_INT
+      description: >
+        Bit [25]: Interrupt for: waiting to transmit with no command given.
+      bit_offset: 25
+      bit_size: 1
+    - name: ENBL_BUS_IDLE_UNCLEARED_INT
+      description: >
+        Bit [26]: Interrupt for: the bus is idle but the status was not fully
+        cleared.
+      bit_offset: 26
+      bit_size: 1
+    - name: ENBL_BUS_DONE_INT
+      description: >
+        Bit [27]: Interrupt for: bus done.
+      bit_offset: 27
+      bit_size: 1
+    - name: ENBL_IRQ_LOG_NOT_EMPTY_INT
+      description: >
+        Bit [29]: Interrupt for: the interrupt log holds an entry.
+      bit_offset: 29
+      bit_size: 1
+
+fieldset/I2C_MASTER_IRQ_STATUS:
+  description: >
+    Master interrupt status, write 1 to clear.
+  fields:
+    - name: TX_ACK_STS
+      description: >
+        Bit [0] (write 1 to clear): Transmit ended with ACK.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_NACK_STS
+      description: >
+        Bit [1] (write 1 to clear): Transmit ended with NACK.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_DONE_STS
+      description: >
+        Bit [2] (write 1 to clear): Receive done.
+      bit_offset: 2
+      bit_size: 1
+    - name: NORMAL_STOP_STS
+      description: >
+        Bit [4] (write 1 to clear): Normal Stop.
+      bit_offset: 4
+      bit_size: 1
+    - name: ABN_START_STOP_STS
+      description: >
+        Bit [5] (write 1 to clear): Start or Stop in an illegal state.
+      bit_offset: 5
+      bit_size: 1
+    - name: SCL_TIMEOUT_STS
+      description: >
+        Bit [6] (write 1 to clear): SCL low time-out.
+      bit_offset: 6
+      bit_size: 1
+    - name: ABN_ACTION_STS
+      description: >
+        Bit [8] (write 1 to clear): Abnormal action happened.
+      bit_offset: 8
+      bit_size: 1
+    - name: ABN_EVENT_STS
+      description: >
+        Bit [11] (write 1 to clear): Abnormal event: an abnormal action, or a
+        release by time-out.
+      bit_offset: 11
+      bit_size: 1
+    - name: SMBUS_ALERT_STS
+      description: >
+        Bit [12] (write 1 to clear): SMBus device alert.
+      bit_offset: 12
+      bit_size: 1
+    - name: BUS_RECOVER_DONE_STS
+      description: >
+        Bit [13] (write 1 to clear): Bus recovery is done.
+      bit_offset: 13
+      bit_size: 1
+    - name: SDA_TIMEOUT_STS
+      description: >
+        Bit [14] (write 1 to clear): SDA low time-out.
+      bit_offset: 14
+      bit_size: 1
+    - name: BUS_RECOVER_FAIL_STS
+      description: >
+        Bit [15] (write 1 to clear): Bus recovery failed.
+      bit_offset: 15
+      bit_size: 1
+    - name: PKT_CMD_DONE_STS
+      description: >
+        Bit [16] (write 1 to clear): Packet command done.
+      bit_offset: 16
+      bit_size: 1
+    - name: PKT_CMD_FAIL_STS
+      description: >
+        Bit [17] (write 1 to clear): Packet command failed.
+      bit_offset: 17
+      bit_size: 1
+    - name: EVENT_DONE_STS
+      description: >
+        Bit [20] (write 1 to clear): Event done.
+      bit_offset: 20
+      bit_size: 1
+    - name: RX_WAIT_NO_CMD_STS
+      description: >
+        Bit [24] (write 1 to clear): Waiting to receive with no command given.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_WAIT_NO_CMD_STS
+      description: >
+        Bit [25] (write 1 to clear): Waiting to transmit with no command
+        given.
+      bit_offset: 25
+      bit_size: 1
+    - name: BUS_IDLE_UNCLEARED_STS
+      description: >
+        Bit [26] (write 1 to clear): The bus is idle but the status was not
+        fully cleared.
+      bit_offset: 26
+      bit_size: 1
+    - name: BUS_DONE_STS
+      description: >
+        Bit [27] (write 1 to clear): Bus done.
+      bit_offset: 27
+      bit_size: 1
+    - name: IRQ_LOG_NOT_EMPTY_STS
+      description: >
+        Bit [29] (write 1 to clear): The interrupt log holds an entry.
+      bit_offset: 29
+      bit_size: 1
+
+fieldset/I2C_SLAVE_IRQ_CTRL:
+  description: >
+    Slave interrupt enables, 1 = enabled. Bit n enables the status bit n.
+  fields:
+    - name: ENBL_TX_ACK_INT
+      description: >
+        Bit [0]: Interrupt for: transmit ended with ack.
+      bit_offset: 0
+      bit_size: 1
+    - name: ENBL_TX_NACK_INT
+      description: >
+        Bit [1]: Interrupt for: transmit ended with nack.
+      bit_offset: 1
+      bit_size: 1
+    - name: ENBL_RX_DONE_INT
+      description: >
+        Bit [2]: Interrupt for: receive done.
+      bit_offset: 2
+      bit_size: 1
+    - name: ENBL_RX_DONE_NACK_INT
+      description: >
+        Bit [3]: Interrupt for: receive done, ended by answering nack.
+      bit_offset: 3
+      bit_size: 1
+    - name: ENBL_NORMAL_STOP_INT
+      description: >
+        Bit [4]: Interrupt for: normal stop.
+      bit_offset: 4
+      bit_size: 1
+    - name: ENBL_ABN_START_STOP_INT
+      description: >
+        Bit [5]: Interrupt for: start or stop in an illegal state.
+      bit_offset: 5
+      bit_size: 1
+    - name: ENBL_SCL_TIMEOUT_INT
+      description: >
+        Bit [6]: Interrupt for: slave scl low time-out.
+      bit_offset: 6
+      bit_size: 1
+    - name: ENBL_SLAVE_ADDR_MATCH_INT
+      description: >
+        Bit [7]: Interrupt for: A slave address matched.
+      bit_offset: 7
+      bit_size: 1
+    - name: ENBL_ABN_ACTION_INT
+      description: >
+        Bit [8]: Interrupt for: abnormal action happened.
+      bit_offset: 8
+      bit_size: 1
+    - name: ENBL_ABN_EVENT_INT
+      description: >
+        Bit [11]: Interrupt for: abnormal event: an abnormal action, or a
+        release by time-out.
+      bit_offset: 11
+      bit_size: 1
+    - name: ENBL_SDA_TIMEOUT_INT
+      description: >
+        Bit [14]: Interrupt for: slave sda low time-out.
+      bit_offset: 14
+      bit_size: 1
+    - name: ENBL_SLAVE_INACTIVE_TIMEOUT_INT
+      description: >
+        Bit [15]: Interrupt for: slave stayed inactive too long.
+      bit_offset: 15
+      bit_size: 1
+    - name: ENBL_PKT_CMD_DONE_INT
+      description: >
+        Bit [16]: Interrupt for: packet command done.
+      bit_offset: 16
+      bit_size: 1
+    - name: ENBL_PKT_CMD_FAIL_INT
+      description: >
+        Bit [17]: Interrupt for: packet command failed.
+      bit_offset: 17
+      bit_size: 1
+    - name: ENBL_EVENT_DONE_INT
+      description: >
+        Bit [20]: Interrupt for: event done.
+      bit_offset: 20
+      bit_size: 1
+    - name: ENBL_RX_WAIT_NO_CMD_INT
+      description: >
+        Bit [24]: Interrupt for: waiting to receive with no command given.
+      bit_offset: 24
+      bit_size: 1
+    - name: ENBL_TX_WAIT_NO_CMD_INT
+      description: >
+        Bit [25]: Interrupt for: waiting to transmit with no command given.
+      bit_offset: 25
+      bit_size: 1
+    - name: ENBL_BUS_IDLE_UNCLEARED_INT
+      description: >
+        Bit [26]: Interrupt for: the bus is idle but the status was not fully
+        cleared.
+      bit_offset: 26
+      bit_size: 1
+    - name: ENBL_BUS_DONE_INT
+      description: >
+        Bit [27]: Interrupt for: bus done.
+      bit_offset: 27
+      bit_size: 1
+    - name: ENBL_ADDR_MATCH_MULTI_INT
+      description: >
+        Bit [28]: Interrupt for: more than one slave address matched.
+      bit_offset: 28
+      bit_size: 1
+    - name: ENBL_IRQ_LOG_NOT_EMPTY_INT
+      description: >
+        Bit [29]: Interrupt for: the interrupt log holds an entry.
+      bit_offset: 29
+      bit_size: 1
+
+fieldset/I2C_SLAVE_IRQ_STATUS:
+  description: >
+    Slave interrupt status, write 1 to clear.
+  fields:
+    - name: TX_ACK_STS
+      description: >
+        Bit [0] (write 1 to clear): Transmit ended with ACK.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_NACK_STS
+      description: >
+        Bit [1] (write 1 to clear): Transmit ended with NACK.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_DONE_STS
+      description: >
+        Bit [2] (write 1 to clear): Receive done.
+      bit_offset: 2
+      bit_size: 1
+    - name: RX_DONE_NACK_STS
+      description: >
+        Bit [3] (write 1 to clear): Receive done, ended by answering NACK.
+      bit_offset: 3
+      bit_size: 1
+    - name: NORMAL_STOP_STS
+      description: >
+        Bit [4] (write 1 to clear): Normal Stop.
+      bit_offset: 4
+      bit_size: 1
+    - name: ABN_START_STOP_STS
+      description: >
+        Bit [5] (write 1 to clear): Start or Stop in an illegal state.
+      bit_offset: 5
+      bit_size: 1
+    - name: SCL_TIMEOUT_STS
+      description: >
+        Bit [6] (write 1 to clear): Slave SCL low time-out.
+      bit_offset: 6
+      bit_size: 1
+    - name: SLAVE_ADDR_MATCH_STS
+      description: >
+        Bit [7] (write 1 to clear): A slave address matched.
+      bit_offset: 7
+      bit_size: 1
+    - name: ABN_ACTION_STS
+      description: >
+        Bit [8] (write 1 to clear): Abnormal action happened.
+      bit_offset: 8
+      bit_size: 1
+    - name: ABN_EVENT_STS
+      description: >
+        Bit [11] (write 1 to clear): Abnormal event: an abnormal action, or a
+        release by time-out.
+      bit_offset: 11
+      bit_size: 1
+    - name: SDA_TIMEOUT_STS
+      description: >
+        Bit [14] (write 1 to clear): Slave SDA low time-out.
+      bit_offset: 14
+      bit_size: 1
+    - name: SLAVE_INACTIVE_TIMEOUT_STS
+      description: >
+        Bit [15] (write 1 to clear): Slave stayed inactive too long.
+      bit_offset: 15
+      bit_size: 1
+    - name: PKT_CMD_DONE_STS
+      description: >
+        Bit [16] (write 1 to clear): Packet command done.
+      bit_offset: 16
+      bit_size: 1
+    - name: PKT_CMD_FAIL_STS
+      description: >
+        Bit [17] (write 1 to clear): Packet command failed.
+      bit_offset: 17
+      bit_size: 1
+    - name: EVENT_DONE_STS
+      description: >
+        Bit [20] (write 1 to clear): Event done.
+      bit_offset: 20
+      bit_size: 1
+    - name: RX_WAIT_NO_CMD_STS
+      description: >
+        Bit [24] (write 1 to clear): Waiting to receive with no command given.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_WAIT_NO_CMD_STS
+      description: >
+        Bit [25] (write 1 to clear): Waiting to transmit with no command
+        given.
+      bit_offset: 25
+      bit_size: 1
+    - name: BUS_IDLE_UNCLEARED_STS
+      description: >
+        Bit [26] (write 1 to clear): The bus is idle but the status was not
+        fully cleared.
+      bit_offset: 26
+      bit_size: 1
+    - name: BUS_DONE_STS
+      description: >
+        Bit [27] (write 1 to clear): Bus done.
+      bit_offset: 27
+      bit_size: 1
+    - name: ADDR_MATCH_MULTI_STS
+      description: >
+        Bit [28] (write 1 to clear): More than one slave address matched.
+      bit_offset: 28
+      bit_size: 1
+    - name: IRQ_LOG_NOT_EMPTY_STS
+      description: >
+        Bit [29] (write 1 to clear): The interrupt log holds an entry.
+      bit_offset: 29
+      bit_size: 1
+
+fieldset/I2C_MASTER_CMD:
+  description: >
+    Master commands. Hardware clears each command when it is done.
+  fields:
+    - name: MASTER_START_CMD
+      description: >
+        Bit [0]: Send a Start or Repeated Start.
+      bit_offset: 0
+      bit_size: 1
+    - name: MASTER_TX_CMD
+      description: >
+        Bit [1]: Start a master transmit.
+      bit_offset: 1
+      bit_size: 1
+    - name: MASTER_RX_CMD
+      description: >
+        Bit [3]: Start a master receive.
+      bit_offset: 3
+      bit_size: 1
+    - name: MASTER_RX_LAST
+      description: >
+        Bit [4]: 0 = ACK after the last received byte, 1 = NACK. A Stop
+        command also gives NACK.
+      bit_offset: 4
+      bit_size: 1
+    - name: MASTER_STOP_CMD
+      description: >
+        Bit [5]: Send a Stop. Takes priority.
+      bit_offset: 5
+      bit_size: 1
+    - name: ENBL_TX_POOL
+      description: >
+        Bit [6]: Use the master transmit pool buffer.
+      bit_offset: 6
+      bit_size: 1
+    - name: ENBL_RX_POOL
+      description: >
+        Bit [7]: Use the master receive pool buffer.
+      bit_offset: 7
+      bit_size: 1
+    - name: ENBL_TX_DMA
+      description: >
+        Bit [8]: Use the master transmit DMA buffer.
+      bit_offset: 8
+      bit_size: 1
+    - name: ENBL_RX_DMA
+      description: >
+        Bit [9]: Use the master receive DMA buffer.
+      bit_offset: 9
+      bit_size: 1
+    - name: ENBL_SMBUS_RX_PROTOCOL
+      description: >
+        Bit [10]: Use the SMBus read protocol, only with ENBL_RX_DMA.
+      bit_offset: 10
+      bit_size: 1
+    - name: ENBL_BUS_RECOVER_CMD
+      description: >
+        Bit [11]: Write 1 to start a bus recovery: 1 to 9 SCL pulses until SDA
+        is released. Needs SCL high and the state machine idle.
+      bit_offset: 11
+      bit_size: 1
+    - name: SCL_O_GPIO
+      description: >
+        Bit [12]: Direct SCL output value, only while master and slave are
+        both off.
+      bit_offset: 12
+      bit_size: 1
+    - name: SCL_OE_GPIO
+      description: >
+        Bit [13]: Direct SCL output enable, only while master and slave are
+        both off.
+      bit_offset: 13
+      bit_size: 1
+    - name: SDA_O_GPIO
+      description: >
+        Bit [14]: Direct SDA output value, only while master and slave are
+        both off.
+      bit_offset: 14
+      bit_size: 1
+    - name: SDA_OE_GPIO
+      description: >
+        Bit [15]: Direct SDA output enable, only while master and slave are
+        both off. Frees a locked bus.
+      bit_offset: 15
+      bit_size: 1
+    - name: ENBL_PKT_OP
+      description: >
+        Bit [16]: 0 = stepping commands, 1 = packet mode: the controller runs
+        the whole chain, recovers a locked SDA, retries and interrupts once at
+        the end.
+      bit_offset: 16
+      bit_size: 1
+    - name: HS_MASTER_CODE_LSB
+      description: >
+        Bits [19:17]: Low 3 bits of the high speed master code 00001xxx.
+        Packet mode only.
+      bit_offset: 17
+      bit_size: 3
+    - name: TARGET_ADDR
+      description: >
+        Bits [30:24]: Target device address for packet mode.
+      bit_offset: 24
+      bit_size: 7
+
+fieldset/I2C_MASTER_DMA_LEN:
+  description: >
+    Master DMA lengths.
+  fields:
+    - name: DMA_TX_LEN
+      description: >
+        Bits [11:0]: Master transmit buffer length minus 1 in bytes: 0 = 1
+        byte, 4095 = 4096 bytes.
+      bit_offset: 0
+      bit_size: 12
+    - name: DMA_TX_LEN_WE
+      description: >
+        Bit [15] (write-only): Write enable for the transmit length of this
+        write, lets you set one length without reading the other.
+      bit_offset: 15
+      bit_size: 1
+    - name: DMA_RX_LEN
+      description: >
+        Bits [27:16]: Master receive buffer length minus 1 in bytes: 0 = 1
+        byte, 4095 = 4096 bytes.
+      bit_offset: 16
+      bit_size: 12
+    - name: DMA_RX_LEN_WE
+      description: >
+        Bit [31] (write-only): Write enable for the receive length of this
+        write. If both enables are 0, both lengths are written.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I2C_SLAVE_DMA_LEN:
+  description: >
+    Slave DMA lengths.
+  fields:
+    - name: DMA_TX_LEN
+      description: >
+        Bits [11:0]: Slave transmit buffer length minus 1 in bytes: 0 = 1
+        byte, 4095 = 4096 bytes.
+      bit_offset: 0
+      bit_size: 12
+    - name: DMA_TX_LEN_WE
+      description: >
+        Bit [15] (write-only): Write enable for the transmit length of this
+        write, lets you set one length without reading the other.
+      bit_offset: 15
+      bit_size: 1
+    - name: DMA_RX_LEN
+      description: >
+        Bits [27:16]: Slave receive buffer length minus 1 in bytes: 0 = 1
+        byte, 4095 = 4096 bytes.
+      bit_offset: 16
+      bit_size: 12
+    - name: DMA_RX_LEN_WE
+      description: >
+        Bit [31] (write-only): Write enable for the receive length of this
+        write. If both enables are 0, both lengths are written.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I2C_SLAVE_CMD:
+  description: >
+    Slave commands. Hardware clears each command when it is done.
+  fields:
+    - name: SLAVE_TX_CMD
+      description: >
+        Bit [2]: Start a slave transmit. Cleared when the buffer is empty or a
+        bus contention was seen.
+      bit_offset: 2
+      bit_size: 1
+    - name: SLAVE_RX_LAST
+      description: >
+        Bit [4]: 0 = a receive goes on with ACK, 1 = it ends with NACK. In
+        pool and DMA mode the NACK follows the last byte.
+      bit_offset: 4
+      bit_size: 1
+    - name: ENBL_TX_DMA
+      description: >
+        Bit [8]: Use the slave transmit DMA buffer.
+      bit_offset: 8
+      bit_size: 1
+    - name: ENBL_RX_DMA
+      description: >
+        Bit [9]: Use the slave receive DMA buffer.
+      bit_offset: 9
+      bit_size: 1
+    - name: ENBL_SLAVE_ALERT_SIG
+      description: >
+        Bit [10]: Write 1 to drive the SMBus alert to the bus master. Cleared
+        by hardware after a packet with a matching address.
+      bit_offset: 10
+      bit_size: 1
+    - name: ENBL_PKT_OP
+      description: >
+        Bit [16]: 1 = slave packet mode: the controller runs the commands
+        itself, detects time-outs and interrupts at the end.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/I2C_DMA_ADDR_LO:
+  description: >
+    DMA buffer address in memory, low part.
+  fields:
+    - name: ADDR_LO
+      description: >
+        Bits [31:0]: Address bits 31:0.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I2C_DMA_ADDR_HI:
+  description: >
+    DMA buffer address in memory, high part.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [7:0]: Address bits 39:32.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/I2C_SLAVE_ADDR:
+  description: >
+    Slave addresses 0 to 3, 7 bits each.
+  fields:
+    - name: SLAVE_ADDR0
+      description: >
+        Bits [6:0]: Slave address 0.
+      bit_offset: 0
+      bit_size: 7
+    - name: ENBL_SLAVE_ADDR0
+      description: >
+        Bit [7]: 1 = slave address 0 is on.
+      bit_offset: 7
+      bit_size: 1
+    - name: SLAVE_ADDR1
+      description: >
+        Bits [14:8]: Slave address 1.
+      bit_offset: 8
+      bit_size: 7
+    - name: ENBL_SLAVE_ADDR1
+      description: >
+        Bit [15]: 1 = slave address 1 is on.
+      bit_offset: 15
+      bit_size: 1
+    - name: SLAVE_ADDR2
+      description: >
+        Bits [22:16]: Slave address 2.
+      bit_offset: 16
+      bit_size: 7
+    - name: ENBL_SLAVE_ADDR2
+      description: >
+        Bit [23]: 1 = slave address 2 is on.
+      bit_offset: 23
+      bit_size: 1
+    - name: SLAVE_ADDR3
+      description: >
+        Bits [30:24]: Slave address 3.
+      bit_offset: 24
+      bit_size: 7
+    - name: ENBL_SLAVE_ADDR3
+      description: >
+        Bit [31]: 1 = slave address 3 is on.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I2C_SLAVE_ADDR_EXT:
+  description: >
+    Slave addresses 4 to 7, 7 bits each.
+  fields:
+    - name: SLAVE_ADDR4
+      description: >
+        Bits [6:0]: Slave address 4.
+      bit_offset: 0
+      bit_size: 7
+    - name: ENBL_SLAVE_ADDR4
+      description: >
+        Bit [7]: 1 = slave address 4 is on.
+      bit_offset: 7
+      bit_size: 1
+    - name: SLAVE_ADDR5
+      description: >
+        Bits [14:8]: Slave address 5.
+      bit_offset: 8
+      bit_size: 7
+    - name: ENBL_SLAVE_ADDR5
+      description: >
+        Bit [15]: 1 = slave address 5 is on.
+      bit_offset: 15
+      bit_size: 1
+    - name: SLAVE_ADDR6
+      description: >
+        Bits [22:16]: Slave address 6.
+      bit_offset: 16
+      bit_size: 7
+    - name: ENBL_SLAVE_ADDR6
+      description: >
+        Bit [23]: 1 = slave address 6 is on.
+      bit_offset: 23
+      bit_size: 1
+    - name: SLAVE_ADDR7
+      description: >
+        Bits [30:24]: Slave address 7.
+      bit_offset: 24
+      bit_size: 7
+    - name: ENBL_SLAVE_ADDR7
+      description: >
+        Bit [31]: 1 = slave address 7 is on.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I2C_DMA_STATUS:
+  description: >
+    Bytes moved by the last DMA transfer. A write clears both counters.
+  fields:
+    - name: DMA_TX_ACTUAL_LEN
+      description: >
+        Bits [15:0]: Bytes transmitted.
+      bit_offset: 0
+      bit_size: 16
+    - name: DMA_RX_ACTUAL_LEN
+      description: >
+        Bits [31:16]: Bytes received.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I2C_DMA_CTRL:
+  description: >
+    DMA engine enable and clear.
+  fields:
+    - name: WDMA_EN
+      description: >
+        Bit [0]: Enable the write DMA channel.
+      bit_offset: 0
+      bit_size: 1
+    - name: WDMA_CLR
+      description: >
+        Bit [1]: Clear the write DMA channel.
+      bit_offset: 1
+      bit_size: 1
+    - name: RDMA_EN
+      description: >
+        Bit [16]: Enable the read DMA channel.
+      bit_offset: 16
+      bit_size: 1
+    - name: RDMA_CLR
+      description: >
+        Bit [17]: Clear the read DMA channel.
+      bit_offset: 17
+      bit_size: 1
+
+fieldset/I2C_AC_TIMING0:
+  description: >
+    Extra AC timing and pin options.
+  fields:
+    - name: TACST
+      description: >
+        Bits [3:0]: Setup time for Stop and Repeated Start.
+      bit_offset: 0
+      bit_size: 4
+    - name: THDSTA
+      description: >
+        Bits [7:4]: Hold time after Start.
+      bit_offset: 4
+      bit_size: 4
+    - name: TBUF
+      description: >
+        Bits [11:8]: Idle time the bus must show after a Stop before a new
+        Start.
+      bit_offset: 8
+      bit_size: 4
+    - name: TSUDAT
+      description: >
+        Bits [15:12]: Data setup time.
+      bit_offset: 12
+      bit_size: 4
+    - name: IO_CFG
+      description: >
+        Bits [19:16]: Pin options: bit 0 = filter glitches on SCL for 1 cycle,
+        bit 1 = the same for SDA, bit 3 = fix the SDA and SCL outputs at 0.
+      bit_offset: 16
+      bit_size: 4
+
+fieldset/I2C_AC_TIMING1:
+  description: >
+    Time-out counters, in cycles of the time-out base clock (0 = no time-out).
+  fields:
+    - name: MTIMEOUT
+      description: >
+        Bits [7:0]: Master time-out for SCL low and SDA low.
+      bit_offset: 0
+      bit_size: 8
+    - name: STIMEOUT
+      description: >
+        Bits [23:16]: Slave time-out for SCL low, SDA low and a slave that
+        stays active.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I2C_DEBUG:
+  description: >
+    Internal state of the device.
+  fields:
+    - name: BUS_BUSY
+      description: >
+        Bit [0] (read-only): Bus busy.
+      bit_offset: 0
+      bit_size: 1
+    - name: BUS_WRITE
+      description: >
+        Bit [1] (read-only): Bus write.
+      bit_offset: 1
+      bit_size: 1
+    - name: SCL
+      description: >
+        Bit [2] (read-only): SCL level.
+      bit_offset: 2
+      bit_size: 1
+    - name: SDA
+      description: >
+        Bit [3] (read-only): SDA level.
+      bit_offset: 3
+      bit_size: 1
+    - name: SCL_O
+      description: >
+        Bit [4] (read-only): SCL output value.
+      bit_offset: 4
+      bit_size: 1
+    - name: SCL_OE
+      description: >
+        Bit [5] (read-only): SCL output enable.
+      bit_offset: 5
+      bit_size: 1
+    - name: SDA_O
+      description: >
+        Bit [6] (read-only): SDA output value.
+      bit_offset: 6
+      bit_size: 1
+    - name: SDA_OE
+      description: >
+        Bit [7] (read-only): SDA output enable.
+      bit_offset: 7
+      bit_size: 1
+    - name: CMD_MODE
+      description: >
+        Bits [15:8] (read-only): Command mode.
+      bit_offset: 8
+      bit_size: 8
+      enum: I2C_CMD_MODE
+    - name: ACT_MODE
+      description: >
+        Bits [23:16] (read-only): Activity mode.
+      bit_offset: 16
+      bit_size: 8
+      enum: I2C_ACT_MODE
+    - name: MCMD_SEQ
+      description: >
+        Bits [31:24] (read-only): Master command sequence state.
+      bit_offset: 24
+      bit_size: 8
+      enum: I2C_MCMD_SEQ
+
+fieldset/I2C_MIRQ_LOG:
+  description: >
+    Master event log.
+  fields:
+    - name: STOP
+      description: >
+        Bit [0] (read-only): Stop.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_DONE
+      description: >
+        Bit [1] (read-only): Transmit done.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_DONE
+      description: >
+        Bit [2] (read-only): Receive done.
+      bit_offset: 2
+      bit_size: 1
+    - name: START_DONE
+      description: >
+        Bit [3] (read-only): Start done.
+      bit_offset: 3
+      bit_size: 1
+    - name: PKT_DONE
+      description: >
+        Bit [4] (read-only): Master packet done.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/I2C_SIRQ_LOG:
+  description: >
+    Slave event log.
+  fields:
+    - name: STOP
+      description: >
+        Bit [0] (read-only): Stop.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_DONE
+      description: >
+        Bit [1] (read-only): Transmit done.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_DONE
+      description: >
+        Bit [2] (read-only): Receive done.
+      bit_offset: 2
+      bit_size: 1
+    - name: ADDR_HIT
+      description: >
+        Bit [3] (read-only): Slave address hit.
+      bit_offset: 3
+      bit_size: 1
+    - name: PKT_DONE
+      description: >
+        Bit [4] (read-only): Slave packet done.
+      bit_offset: 4
+      bit_size: 1
+    - name: ADDR_NACK
+      description: >
+        Bit [5] (read-only): Slave address answered with NACK.
+      bit_offset: 5
+      bit_size: 1
+    - name: ADDR
+      description: >
+        Bits [15:8] (read-only): Slave address that matched.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/I2C_VERSION_CTL:
+  description: >
+    Hardware behaviour switches. Bit 31 down to 10 concern abnormal conditions
+    of the master, others its fail and event handling.
+  fields:
+    - name: SPKG_DONE_AUTO
+      description: >
+        Bit [0]: Slave packet done by automatic detection.
+      bit_offset: 0
+      bit_size: 1
+    - name: AUTO_CLEAR_LEN_ACT
+      description: >
+        Bit [1]: Clear the actual lengths when a command starts.
+      bit_offset: 1
+      bit_size: 1
+    - name: DMA_INSTEAD_OF_POOL
+      description: >
+        Bit [2]: Use DMA mode instead of pool buffer mode.
+      bit_offset: 2
+      bit_size: 1
+    - name: SADDR_HIT_BY_COUNT
+      description: >
+        Bit [3]: Raise the address hit interrupt by an address hit count.
+      bit_offset: 3
+      bit_size: 1
+    - name: MORE_MST_EVENTS
+      description: >
+        Bit [4]: Report master events in bits 31:24 of the master interrupt
+        status.
+      bit_offset: 4
+      bit_size: 1
+    - name: MORE_SLV_EVENTS
+      description: >
+        Bit [5]: Report more slave events in bits 31:24 of the slave interrupt
+        status.
+      bit_offset: 5
+      bit_size: 1
+    - name: DATA_DONE_FOR_RX_DONE
+      description: >
+        Bit [6]: Use data done for receive done and data ACK for transmit
+        done.
+      bit_offset: 6
+      bit_size: 1
+    - name: FIXED_TIMEOUT_BASE
+      description: >
+        Bit [7]: Fixed time-out base for the selection.
+      bit_offset: 7
+      bit_size: 1
+    - name: LOCK_IOBUS_BY_IRQSTA
+      description: >
+        Bit [8]: Lock the bus by the interrupt status.
+      bit_offset: 8
+      bit_size: 1
+    - name: MPKG_DONE_ON_IDLE_FAIL
+      description: >
+        Bit [10]: Send packet done when idle after a packet failure.
+      bit_offset: 10
+      bit_size: 1
+    - name: AUTO_STOP_NACK_MRXACK
+      description: >
+        Bit [11]: Automatic Stop on a NACK in the master receive ACK state.
+      bit_offset: 11
+      bit_size: 1
+    - name: FAIL_ON_ABN_MST_SP
+      description: >
+        Bit [12]: Fail on an abnormal master Stop or Start.
+      bit_offset: 12
+      bit_size: 1
+    - name: FAIL_ON_ABN_SLV_SP
+      description: >
+        Bit [13]: Fail on an abnormal slave Stop or Start.
+      bit_offset: 13
+      bit_size: 1
+    - name: AC_TOLERANCE_START_STOP
+      description: >
+        Bit [14]: AC tolerance for Start and Stop.
+      bit_offset: 14
+      bit_size: 1
+    - name: INVALID_SDA_MULTI_SLAVE
+      description: >
+        Bit [15]: Treat SDA as invalid when several slaves are detected.
+      bit_offset: 15
+      bit_size: 1
+    - name: ABN_MST_SCL_FALL_TBUF
+      description: >
+        Bit [16]: Abnormal master when SCL falls in the bus free time.
+      bit_offset: 16
+      bit_size: 1
+    - name: ABN_MST_SDA_FALL_TBUF
+      description: >
+        Bit [17]: Abnormal master when SDA falls in the bus free time.
+      bit_offset: 17
+      bit_size: 1
+    - name: ABN_MST_SCL_FALL_MS_HDSTA
+      description: >
+        Bit [18]: Abnormal master when SCL falls in the start hold.
+      bit_offset: 18
+      bit_size: 1
+    - name: ABN_MST_SDA_LOW_MSR_SUDAT
+      description: >
+        Bit [19]: Abnormal master when SDA is low in the data setup.
+      bit_offset: 19
+      bit_size: 1
+    - name: ABN_MST_SDA_FALL_MSR_SUDAT
+      description: >
+        Bit [20]: Abnormal master when SDA falls in the data setup.
+      bit_offset: 20
+      bit_size: 1
+    - name: ABN_MST_SCL_FALL_MSR_SUSTA
+      description: >
+        Bit [21]: Abnormal master when SCL falls in the repeated start setup.
+      bit_offset: 21
+      bit_size: 1
+    - name: ABN_MST_SDA_LOW_MSR_SUSTA
+      description: >
+        Bit [22]: Abnormal master when SDA is low in the repeated start setup.
+      bit_offset: 22
+      bit_size: 1
+    - name: ABN_MST_SCL_FALL_MST_HI
+      description: >
+        Bit [23]: Abnormal master when SCL falls in the clock high phase.
+      bit_offset: 23
+      bit_size: 1
+    - name: ABN_MST_BAD_SDA_MST_HI
+      description: >
+        Bit [24]: Abnormal master on an unexpected SDA in the clock high
+        phase.
+      bit_offset: 24
+      bit_size: 1
+    - name: ABN_MST_BAD_SDA_MST_HI_TXACK
+      description: >
+        Bit [25]: Abnormal master on an unexpected SDA in the clock high phase
+        and transmit ACK.
+      bit_offset: 25
+      bit_size: 1
+    - name: ABN_MST_SCL_FALL_MP_SUDAT
+      description: >
+        Bit [26]: Abnormal master when SCL falls in the packet data setup.
+      bit_offset: 26
+      bit_size: 1
+    - name: ABN_MST_SCL_LOW_MP_HDSTA
+      description: >
+        Bit [27]: Abnormal master when SCL is low in the packet start hold.
+      bit_offset: 27
+      bit_size: 1
+    - name: ABN_MST_SDA_LOW_MP_HDSTA
+      description: >
+        Bit [28]: Abnormal master when SDA is low in the packet start hold.
+      bit_offset: 28
+      bit_size: 1
+    - name: ABN_MST_SDA_RISE_SCL_HIGH
+      description: >
+        Bit [30]: Abnormal master when SDA rises while SCL is high.
+      bit_offset: 30
+      bit_size: 1
+    - name: ABN_MST_SDA_FALL_SCL_HIGH
+      description: >
+        Bit [31]: Abnormal master when SDA falls while SCL is high.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I2C_MISC2:
+  description: >
+    Glitch filter thresholds.
+  fields:
+    - name: DEB_TH
+      description: >
+        Bits [7:0]: Largest glitch width filtered when the debounce setting is
+        3.
+      bit_offset: 0
+      bit_size: 8
+    - name: SP_TH
+      description: >
+        Bits [15:8]: Threshold against unexpected Start and Stop caused by
+        poor AC timing.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/I2C_GLOBAL_WLOCK:
+  description: >
+    Write lock for security. Each bit can be set once.
+  fields:
+    - name: GWLOCK
+      description: >
+        Bits [3:0]: Lock bits that protect global state, a bit stays set once
+        written.
+      bit_offset: 0
+      bit_size: 4
+
+fieldset/I2C_DMA_CFG:
+  description: >
+    DMA engine configuration. The document gives no field layout.
+  fields:
+    - name: DMA_CFG
+      description: >
+        Bits [31:0]: Configuration word of the DMA engine.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I2C_HS_ACTIME:
+  description: >
+    High speed AC timing. The document gives no field layout.
+  fields:
+    - name: HS_ACTIME
+      description: >
+        Bits [31:0]: High speed timing word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I2C_SADDR_LOG:
+  description: >
+    Log of slave addresses that matched, for debugging.
+  fields:
+    - name: SADDR_LOG
+      description: >
+        Bits [31:0]: Address log word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I2C_SBYTE_LOG:
+  description: >
+    Log of transferred bytes, for debugging.
+  fields:
+    - name: SBYTE_LOG
+      description: >
+        Bits [31:0]: Byte log word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I2C_WLOCK:
+  description: >
+    Write lock of the device. The document gives no field layout.
+  fields:
+    - name: WLOCK
+      description: >
+        Bits [31:0]: Lock word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I2C_MCMDQ:
+  description: >
+    Master command queue entry for the user mode of packet transfers. The
+    document gives no field layout.
+  fields:
+    - name: MCMDQ
+      description: >
+        Bits [31:0]: Command queue word.
+      bit_offset: 0
+      bit_size: 32
+
+enum/I2C_DEBOUNCE:
+  description: >
+    Debounce length.
+  bit_size: 2
+  variants:
+    - name: T2
+      description: >
+        2 clock cycles.
+      value: 0
+    - name: T4
+      description: >
+        4 clock cycles.
+      value: 1
+    - name: T8
+      description: >
+        8 clock cycles.
+      value: 2
+    - name: T32
+      description: >
+        32 clock cycles, set by the debounce threshold in MISC2.
+      value: 3
+
+enum/I2C_MCMD_SEQ:
+  description: >
+    Master command sequence state.
+  bit_size: 8
+  variants:
+    - name: IDLE
+      description: >
+        Idle.
+      value: 0
+    - name: PRE
+      description: >
+        Preparing.
+      value: 1
+    - name: SH
+      description: >
+        Start, high speed.
+      value: 8
+    - name: AH
+      description: >
+        Address, high speed.
+      value: 9
+    - name: SW
+      description: >
+        Start, write.
+      value: 10
+    - name: AW
+      description: >
+        Address, write.
+      value: 11
+    - name: SR
+      description: >
+        Start, read.
+      value: 12
+    - name: AR
+      description: >
+        Address, read.
+      value: 13
+    - name: STOP
+      description: >
+        Stop.
+      value: 15
+    - name: TXD
+      description: >
+        Transmit data.
+      value: 16
+    - name: RXD
+      description: >
+        Receive data.
+      value: 17
+    - name: WAIT
+      description: >
+        Waiting.
+      value: 32
+    - name: CMDQ
+      description: >
+        Command queue.
+      value: 33
+    - name: DONE
+      description: >
+        Done.
+      value: 48
+    - name: FAIL
+      description: >
+        Failed.
+      value: 49
+    - name: RETRY
+      description: >
+        Retrying.
+      value: 56
+
+enum/I2C_ACT_MODE:
+  description: >
+    Activity mode.
+  bit_size: 8
+  variants:
+    - name: IDLE
+      description: >
+        Idle.
+      value: 0
+    - name: TBUF
+      description: >
+        Bus free time.
+      value: 1
+    - name: ST
+      description: >
+        Start.
+      value: 2
+    - name: LOW
+      description: >
+        Clock low.
+      value: 16
+    - name: HIGH
+      description: >
+        Clock high.
+      value: 32
+
+enum/I2C_CMD_MODE:
+  description: >
+    Command mode.
+  bit_size: 8
+  variants:
+    - name: IDLE
+      description: >
+        Idle.
+      value: 0
+    - name: MACTIVE
+      description: >
+        Master active.
+      value: 16
+    - name: MSTART
+      description: >
+        Master Start.
+      value: 17
+    - name: MSTOP
+      description: >
+        Master Stop.
+      value: 18
+    - name: MSTARTR
+      description: >
+        Master Repeated Start.
+      value: 19
+    - name: MTXD
+      description: >
+        Master transmit data.
+      value: 20
+    - name: MRXACK
+      description: >
+        Master receive ACK.
+      value: 21
+    - name: MRXD
+      description: >
+        Master receive data.
+      value: 22
+    - name: MTXACK
+      description: >
+        Master transmit ACK.
+      value: 23
+    - name: RECOVERY
+      description: >
+        Bus recovery.
+      value: 31
+    - name: SWAIT
+      description: >
+        Slave waiting.
+      value: 32
+    - name: SSTOP
+      description: >
+        Slave Stop.
+      value: 34
+    - name: STXD
+      description: >
+        Slave transmit data.
+      value: 36
+    - name: SRXACK
+      description: >
+        Slave receive ACK.
+      value: 37
+    - name: SRXD
+      description: >
+        Slave receive data.
+      value: 38
+    - name: STXACK
+      description: >
+        Slave transmit ACK.
+      value: 39
