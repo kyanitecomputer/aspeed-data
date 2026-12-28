@@ -89,6 +89,8 @@ const (
 	LPCBase = 0x1e789000
 	// LPC+ bus master
 	LpcpBase = 0x1e6ec000
+	// Mailbox between the BMC and the host
+	MBOXBase = 0x1e789200
 )
 
 // Interrupt numbers.
