@@ -241,6 +241,22 @@ const (
 	H2b0Base = 0x1211a000
 	// Real time clock
 	RTCBase = 0x12c0f000
+	// Timer 0
+	Timer0Base = 0x12c10000
+	// Timer 1
+	Timer1Base = 0x12c10040
+	// Timer 2
+	Timer2Base = 0x12c10080
+	// Timer 3
+	Timer3Base = 0x12c100c0
+	// Timer 4
+	Timer4Base = 0x12c10100
+	// Timer 5
+	Timer5Base = 0x12c10140
+	// Timer 6
+	Timer6Base = 0x12c10180
+	// Timer 7
+	Timer7Base = 0x12c101c0
 )
 
 // Interrupt numbers.

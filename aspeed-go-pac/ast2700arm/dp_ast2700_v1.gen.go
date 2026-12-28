@@ -28,10 +28,10 @@ func (p DP) WriteCPUSwIntrCtrl(v SwIntrCtrl) { reg.Write32(p.Base+0x8, uint32(v)
 func (p DP) ReadCPUSwIntrStatus() SwIntrStatus { return SwIntrStatus(reg.Read32(p.Base + 0xc)) }
 
 // ReadCPUTimer0Ctrl reads CPU_TIMER0_CTRL: Down counter timer 0 of the CPU, control. It raises its interrupt at the warning value and at zero. Reset 0.
-func (p DP) ReadCPUTimer0Ctrl() TimerCtrl { return TimerCtrl(reg.Read32(p.Base + 0x10)) }
+func (p DP) ReadCPUTimer0Ctrl() DPTimerCtrl { return DPTimerCtrl(reg.Read32(p.Base + 0x10)) }
 
 // WriteCPUTimer0Ctrl writes CPU_TIMER0_CTRL.
-func (p DP) WriteCPUTimer0Ctrl(v TimerCtrl) { reg.Write32(p.Base+0x10, uint32(v)) }
+func (p DP) WriteCPUTimer0Ctrl(v DPTimerCtrl) { reg.Write32(p.Base+0x10, uint32(v)) }
 
 // ReadCPUTimer0Reload reads CPU_TIMER0_RELOAD: Timer 0 of the CPU, start value and tick. Reset 0.
 func (p DP) ReadCPUTimer0Reload() TimerReload { return TimerReload(reg.Read32(p.Base + 0x14)) }
@@ -49,10 +49,10 @@ func (p DP) WriteCPUTimer0Status(v TimerStatus) { reg.Write32(p.Base+0x18, uint3
 func (p DP) ReadVersion() DPValue32 { return DPValue32(reg.Read32(p.Base + 0x1c)) }
 
 // ReadCPUTimer1Ctrl reads CPU_TIMER1_CTRL: Down counter timer 1 of the CPU, control. It raises its interrupt at the warning value and at zero. Reset 0.
-func (p DP) ReadCPUTimer1Ctrl() TimerCtrl { return TimerCtrl(reg.Read32(p.Base + 0x20)) }
+func (p DP) ReadCPUTimer1Ctrl() DPTimerCtrl { return DPTimerCtrl(reg.Read32(p.Base + 0x20)) }
 
 // WriteCPUTimer1Ctrl writes CPU_TIMER1_CTRL.
-func (p DP) WriteCPUTimer1Ctrl(v TimerCtrl) { reg.Write32(p.Base+0x20, uint32(v)) }
+func (p DP) WriteCPUTimer1Ctrl(v DPTimerCtrl) { reg.Write32(p.Base+0x20, uint32(v)) }
 
 // ReadCPUTimer1Reload reads CPU_TIMER1_RELOAD: Timer 1 of the CPU, start value and tick. Reset 0.
 func (p DP) ReadCPUTimer1Reload() TimerReload { return TimerReload(reg.Read32(p.Base + 0x24)) }
@@ -85,10 +85,10 @@ func (p DP) WriteMCUSwIntrCtrl(v SwIntrCtrl) { reg.Write32(p.Base+0x48, uint32(v
 func (p DP) ReadMCUSwIntrStatus() SwIntrStatus { return SwIntrStatus(reg.Read32(p.Base + 0x4c)) }
 
 // ReadMCUTimer0Ctrl reads MCU_TIMER0_CTRL: Down counter timer 0 of the MCU, control. It raises its interrupt at the warning value and at zero. Reset 0.
-func (p DP) ReadMCUTimer0Ctrl() TimerCtrl { return TimerCtrl(reg.Read32(p.Base + 0x50)) }
+func (p DP) ReadMCUTimer0Ctrl() DPTimerCtrl { return DPTimerCtrl(reg.Read32(p.Base + 0x50)) }
 
 // WriteMCUTimer0Ctrl writes MCU_TIMER0_CTRL.
-func (p DP) WriteMCUTimer0Ctrl(v TimerCtrl) { reg.Write32(p.Base+0x50, uint32(v)) }
+func (p DP) WriteMCUTimer0Ctrl(v DPTimerCtrl) { reg.Write32(p.Base+0x50, uint32(v)) }
 
 // ReadMCUTimer0Reload reads MCU_TIMER0_RELOAD: Timer 0 of the MCU, start value and tick. Reset 0.
 func (p DP) ReadMCUTimer0Reload() TimerReload { return TimerReload(reg.Read32(p.Base + 0x54)) }
@@ -103,10 +103,10 @@ func (p DP) ReadMCUTimer0Status() TimerStatus { return TimerStatus(reg.Read32(p.
 func (p DP) WriteMCUTimer0Status(v TimerStatus) { reg.Write32(p.Base+0x58, uint32(v)) }
 
 // ReadMCUTimer1Ctrl reads MCU_TIMER1_CTRL: Down counter timer 1 of the MCU, control. It raises its interrupt at the warning value and at zero. Reset 0.
-func (p DP) ReadMCUTimer1Ctrl() TimerCtrl { return TimerCtrl(reg.Read32(p.Base + 0x60)) }
+func (p DP) ReadMCUTimer1Ctrl() DPTimerCtrl { return DPTimerCtrl(reg.Read32(p.Base + 0x60)) }
 
 // WriteMCUTimer1Ctrl writes MCU_TIMER1_CTRL.
-func (p DP) WriteMCUTimer1Ctrl(v TimerCtrl) { reg.Write32(p.Base+0x60, uint32(v)) }
+func (p DP) WriteMCUTimer1Ctrl(v DPTimerCtrl) { reg.Write32(p.Base+0x60, uint32(v)) }
 
 // ReadMCUTimer1Reload reads MCU_TIMER1_RELOAD: Timer 1 of the MCU, start value and tick. Reset 0.
 func (p DP) ReadMCUTimer1Reload() TimerReload { return TimerReload(reg.Read32(p.Base + 0x64)) }
@@ -2502,20 +2502,22 @@ func (v SwIntrStatus) Raw() uint8 { return uint8(v >> 8 & 0xff) }
 // WithRaw returns v with another Raw.
 func (v SwIntrStatus) WithRaw(x uint8) SwIntrStatus { return v&^(0xff<<8) | SwIntrStatus(x)&0xff<<8 }
 
-// TimerCtrl: Timer control.
-type TimerCtrl uint32
+// DPTimerCtrl: Timer control.
+type DPTimerCtrl uint32
 
 // CntWarn returns bits [29:0]: Raise the warning when the counter reaches this value.
-func (v TimerCtrl) CntWarn() uint32 { return uint32(v & 0x3fffffff) }
+func (v DPTimerCtrl) CntWarn() uint32 { return uint32(v & 0x3fffffff) }
 
 // WithCntWarn returns v with another CntWarn.
-func (v TimerCtrl) WithCntWarn(x uint32) TimerCtrl { return v&^0x3fffffff | TimerCtrl(x)&0x3fffffff }
+func (v DPTimerCtrl) WithCntWarn(x uint32) DPTimerCtrl {
+	return v&^0x3fffffff | DPTimerCtrl(x)&0x3fffffff
+}
 
 // ModeSel returns bit [30]: 0 = stop at zero, 1 = restart at zero.
-func (v TimerCtrl) ModeSel() bool { return v&(1<<30) != 0 }
+func (v DPTimerCtrl) ModeSel() bool { return v&(1<<30) != 0 }
 
 // WithModeSel returns v with another ModeSel.
-func (v TimerCtrl) WithModeSel(on bool) TimerCtrl {
+func (v DPTimerCtrl) WithModeSel(on bool) DPTimerCtrl {
 	if on {
 		return v | 1<<30
 	}
@@ -2523,10 +2525,10 @@ func (v TimerCtrl) WithModeSel(on bool) TimerCtrl {
 }
 
 // En returns bit [31]: Run the timer.
-func (v TimerCtrl) En() bool { return v&(1<<31) != 0 }
+func (v DPTimerCtrl) En() bool { return v&(1<<31) != 0 }
 
 // WithEn returns v with another En.
-func (v TimerCtrl) WithEn(on bool) TimerCtrl {
+func (v DPTimerCtrl) WithEn(on bool) DPTimerCtrl {
 	if on {
 		return v | 1<<31
 	}
