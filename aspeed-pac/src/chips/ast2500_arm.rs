@@ -199,6 +199,10 @@ pub const ADC: adc_ast2500_v1::ADC = unsafe {
 pub const LPCP: lpcplus_ast2500_v1::LPCP = unsafe {
     lpcplus_ast2500_v1::LPCP::from_ptr(0x1e6e_c000usize as _)
 };
+///PCIe host controller
+pub const PCIEH: pcieh_ast2500_v1::PCIEH = unsafe {
+    pcieh_ast2500_v1::PCIEH::from_ptr(0x1e6e_d000usize as _)
+};
 ///eSPI controller
 pub const ESPI: espi_ast2500_v1::ESPI = unsafe {
     espi_ast2500_v1::ESPI::from_ptr(0x1e6e_e000usize as _)
@@ -38145,6 +38149,409 @@ pub mod p2x_ast2500_v1 {
     impl defmt::Format for P2X_VALUE32 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "P2X_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+}
+pub mod pcieh_ast2500_v1 {
+    ///PCIe Gen2 x1 controller that acts as the root port or bridge. Holds a few settings and the link state.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for PCIEH {}
+    unsafe impl Sync for PCIEH {}
+    impl PCIEH {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Class code and revision the controller reports. Reset 0x06040004.
+        #[inline(always)]
+        pub const fn CLASS_REV(
+            self,
+        ) -> crate::common::Reg<PCIEH_CLASS_REV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Port type. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_CTRL(
+            self,
+        ) -> crate::common::Reg<PCIEH_PORT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Data word for the indirect configuration access. Reset 0.
+        #[inline(always)]
+        pub const fn CFG_DIN(
+            self,
+        ) -> crate::common::Reg<PCIEH_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Control of the indirect configuration access. Reset 0.
+        #[inline(always)]
+        pub const fn CFG_CTRL(
+            self,
+        ) -> crate::common::Reg<PCIEH_CFG_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Protection key. Reset 0.
+        #[inline(always)]
+        pub const fn KEY(self) -> crate::common::Reg<PCIEH_KEY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Negotiated link. Undefined after reset.
+        #[inline(always)]
+        pub const fn LINK_INFO(
+            self,
+        ) -> crate::common::Reg<PCIEH_LINK_INFO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+    }
+    ///Control of the indirect configuration access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_CFG_CTRL(pub u32);
+    impl PCIEH_CFG_CTRL {
+        ///Bits \[11:0\]: Address of the configuration register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CFG_ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Address of the configuration register.
+        #[inline(always)]
+        pub const fn set_CFG_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[12\]: Enable the read of the register chosen by CFG_ADDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CFG_RD_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Enable the read of the register chosen by CFG_ADDR.
+        #[inline(always)]
+        pub const fn set_CFG_RD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Enable the write of CFG_DIN to the register chosen by CFG_ADDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CFG_WR_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Enable the write of CFG_DIN to the register chosen by CFG_ADDR.
+        #[inline(always)]
+        pub const fn set_CFG_WR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for PCIEH_CFG_CTRL {
+        #[inline(always)]
+        fn default() -> PCIEH_CFG_CTRL {
+            PCIEH_CFG_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_CFG_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_CFG_CTRL")
+                .field("CFG_ADDR", &self.CFG_ADDR())
+                .field("CFG_RD_EN", &self.CFG_RD_EN())
+                .field("CFG_WR_EN", &self.CFG_WR_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_CFG_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIEH_CFG_CTRL {{ CFG_ADDR: {=u16:?}, CFG_RD_EN: {=bool:?}, CFG_WR_EN: {=bool:?} }}",
+                self.CFG_ADDR(), self.CFG_RD_EN(), self.CFG_WR_EN()
+            )
+        }
+    }
+    ///Class code and revision the controller reports.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_CLASS_REV(pub u32);
+    impl PCIEH_CLASS_REV {
+        ///Bits \[7:0\]: Revision ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REVISION(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Revision ID.
+        #[inline(always)]
+        pub const fn set_REVISION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:8\]: Class code.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLASS_CODE(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Class code.
+        #[inline(always)]
+        pub const fn set_CLASS_CODE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for PCIEH_CLASS_REV {
+        #[inline(always)]
+        fn default() -> PCIEH_CLASS_REV {
+            PCIEH_CLASS_REV(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_CLASS_REV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_CLASS_REV")
+                .field("REVISION", &self.REVISION())
+                .field("CLASS_CODE", &self.CLASS_CODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_CLASS_REV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PCIEH_CLASS_REV {{ REVISION: {=u8:?}, CLASS_CODE: {=u32:?} }}", self
+                .REVISION(), self.CLASS_CODE()
+            )
+        }
+    }
+    ///Protection key.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_KEY(pub u32);
+    impl PCIEH_KEY {
+        ///Bits \[7:0\]: Write 0xA8 to unlock, any other value locks. Reading gives the unlock status in bit 0: 1 = unlocked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Write 0xA8 to unlock, any other value locks. Reading gives the unlock status in bit 0: 1 = unlocked.
+        #[inline(always)]
+        pub const fn set_KEY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for PCIEH_KEY {
+        #[inline(always)]
+        fn default() -> PCIEH_KEY {
+            PCIEH_KEY(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_KEY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_KEY").field("KEY", &self.KEY()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_KEY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PCIEH_KEY {{ KEY: {=u8:?} }}", self.KEY())
+        }
+    }
+    ///Negotiated link.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_LINK_INFO(pub u32);
+    impl PCIEH_LINK_INFO {
+        ///Bit \[16\]: The link speed is 2.5 GT/s.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED_2_5G(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: The link speed is 2.5 GT/s.
+        #[inline(always)]
+        pub const fn set_SPEED_2_5G(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: The link speed is 5.0 GT/s.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED_5G(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: The link speed is 5.0 GT/s.
+        #[inline(always)]
+        pub const fn set_SPEED_5G(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[20\]: The link width is x1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WIDTH_X1(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: The link width is x1.
+        #[inline(always)]
+        pub const fn set_WIDTH_X1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for PCIEH_LINK_INFO {
+        #[inline(always)]
+        fn default() -> PCIEH_LINK_INFO {
+            PCIEH_LINK_INFO(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_LINK_INFO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_LINK_INFO")
+                .field("SPEED_2_5G", &self.SPEED_2_5G())
+                .field("SPEED_5G", &self.SPEED_5G())
+                .field("WIDTH_X1", &self.WIDTH_X1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_LINK_INFO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIEH_LINK_INFO {{ SPEED_2_5G: {=bool:?}, SPEED_5G: {=bool:?}, WIDTH_X1: {=bool:?} }}",
+                self.SPEED_2_5G(), self.SPEED_5G(), self.WIDTH_X1()
+            )
+        }
+    }
+    ///Port type.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_PORT_CTRL(pub u32);
+    impl PCIEH_PORT_CTRL {
+        ///Bits \[5:4\]: Port type. Other values are reserved.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_TYPE(&self) -> PCIEH_PORT_TYPE {
+            let val = (self.0 >> 4usize) & 0x03;
+            PCIEH_PORT_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Port type. Other values are reserved.
+        #[inline(always)]
+        pub const fn set_PORT_TYPE(&mut self, val: PCIEH_PORT_TYPE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+    }
+    impl Default for PCIEH_PORT_CTRL {
+        #[inline(always)]
+        fn default() -> PCIEH_PORT_CTRL {
+            PCIEH_PORT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_PORT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_PORT_CTRL")
+                .field("PORT_TYPE", &self.PORT_TYPE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_PORT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PCIEH_PORT_CTRL {{ PORT_TYPE: {:?} }}", self.PORT_TYPE())
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_VALUE32(pub u32);
+    impl PCIEH_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for PCIEH_VALUE32 {
+        #[inline(always)]
+        fn default() -> PCIEH_VALUE32 {
+            PCIEH_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PCIEH_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Port type.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PCIEH_PORT_TYPE {
+        ///Bridge.
+        BRIDGE = 0x0,
+        _RESERVED_1 = 0x01,
+        _RESERVED_2 = 0x02,
+        ///Root port.
+        ROOT_PORT = 0x03,
+    }
+    impl PCIEH_PORT_TYPE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PCIEH_PORT_TYPE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PCIEH_PORT_TYPE {
+        #[inline(always)]
+        fn from(val: u8) -> PCIEH_PORT_TYPE {
+            PCIEH_PORT_TYPE::from_bits(val)
+        }
+    }
+    impl From<PCIEH_PORT_TYPE> for u8 {
+        #[inline(always)]
+        fn from(val: PCIEH_PORT_TYPE) -> u8 {
+            PCIEH_PORT_TYPE::to_bits(val)
         }
     }
 }
