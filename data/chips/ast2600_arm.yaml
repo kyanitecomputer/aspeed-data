@@ -454,4 +454,9 @@ peripherals:
     address: 0x1E790700
     description: "UART 13"
 
+  - name:    UDMA
+    block:   udma_ast2600_v1::UDMA
+    address: 0x1E79E000
+    description: "DMA controller of the UARTs"
+
 interrupts: []

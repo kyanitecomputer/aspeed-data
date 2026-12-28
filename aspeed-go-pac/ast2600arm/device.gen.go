@@ -179,4 +179,6 @@ const (
 	UART12Base = 0x1e790600
 	// UART 13
 	UART13Base = 0x1e790700
+	// DMA controller of the UARTs
+	UDMABase = 0x1e79e000
 )
