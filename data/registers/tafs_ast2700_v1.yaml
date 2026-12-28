@@ -1,0 +1,188 @@
+# AST2700 TAFS/SAFS bridge: lets the eSPI host reach flash behind the BMC. The bridge either forwards flash commands to a SPI controller
+# (SPI mode) or serves the data from a memory area (DDR mode). The base and command settings can be locked until the next power reset.
+
+block/TAFS:
+  description: >
+    Bridge between the eSPI flash channel and a SPI controller or a memory
+    area.
+  items:
+    - name: CFG
+      description: >
+        Mode and command control. Reset 0x1.
+      byte_offset: 0x0
+      fieldset: TAFS_CFG
+
+    - name: WLOCK
+      description: >
+        Write-once locks. A bit can be set to 1 but not cleared until the next
+        power reset. Reset 0.
+      byte_offset: 0xc
+      fieldset: TAFS_WLOCK
+
+    - name: CBASE
+      description: >
+        Address base of the SPI controller, used in SPI mode. Bits 39:32 are
+        in MISC. Read-only after LOCK_BASE is set. Reset 0x10000.
+      byte_offset: 0x20
+      fieldset: TAFS_CBASE
+
+    - name: MBASE
+      description: >
+        Address base of the memory area, used in both modes. Bits 39:32 are in
+        MISC. Read-only after LOCK_BASE is set. Reset 0.
+      byte_offset: 0x24
+      fieldset: TAFS_MBASE
+
+    - name: CSET_READ
+      description: >
+        Command setting for the read command in SPI mode. Read-only after
+        LOCK_CMD is set. Reset 0x00130703.
+      byte_offset: 0x40
+      fieldset: TAFS_VALUE32
+
+    - name: CSET_WRITE_ENABLE
+      description: >
+        Command setting for the write enable command in SPI mode. Read-only
+        after LOCK_CMD is set. Reset 0x0006071E.
+      byte_offset: 0x44
+      fieldset: TAFS_VALUE32
+
+    - name: CSET_PAGE_PROGRAM
+      description: >
+        Command setting for the page program command in SPI mode. Read-only
+        after LOCK_CMD is set. Reset 0x00120703.
+      byte_offset: 0x48
+      fieldset: TAFS_VALUE32
+
+    - name: CSET_READ_STATUS
+      description: >
+        Command setting for the read status command in SPI mode. Read-only
+        after LOCK_CMD is set. Reset 0x00050715.
+      byte_offset: 0x4c
+      fieldset: TAFS_VALUE32
+
+    - name: CSET_ERASE_SEGMENT
+      description: >
+        Command setting for the erase command of a segment in SPI mode.
+        Read-only after LOCK_CMD is set. Reset 0x0021070E.
+      byte_offset: 0x50
+      fieldset: TAFS_VALUE32
+
+    - name: CSET_ERASE_32K
+      description: >
+        Command setting for the 32 KB erase command in SPI mode. Read-only
+        after LOCK_CMD is set. Reset 0x005C070E.
+      byte_offset: 0x54
+      fieldset: TAFS_VALUE32
+
+    - name: CSET_ERASE_64K
+      description: >
+        Command setting for the 64 KB erase command in SPI mode. Read-only
+        after LOCK_CMD is set. Reset 0x00DC070E.
+      byte_offset: 0x58
+      fieldset: TAFS_VALUE32
+
+    - name: MISC
+      description: >
+        High address bits of the two base addresses. Read-only after LOCK_CMD
+        is set. Reset 0.
+      byte_offset: 0x70
+      fieldset: TAFS_MISC
+
+    - name: INFO
+      description: >
+        General purpose information word. Reset 0.
+      byte_offset: 0x80
+      fieldset: TAFS_VALUE32
+
+    - name: DBG
+      description: >
+        Debug value. Reset 0.
+      byte_offset: 0xf0
+      access: Read
+      fieldset: TAFS_VALUE32
+
+fieldset/TAFS_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/TAFS_CFG:
+  description: >
+    Mode and command control.
+  fields:
+    - name: CMD_EN
+      description: >
+        Bit [0]: Mode: 1 = SPI mode, 0 = DDR mode.
+      bit_offset: 0
+      bit_size: 1
+    - name: CMD_STOP
+      description: >
+        Bit [1]: Stop the command engine.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/TAFS_WLOCK:
+  description: >
+    Write-once locks. A bit can be set to 1 but not cleared until the next
+    power reset.
+  fields:
+    - name: LOCK_BASE
+      description: >
+        Bit [0]: Lock the controller and memory base addresses (CBASE and
+        MBASE).
+      bit_offset: 0
+      bit_size: 1
+    - name: LOCK_CMD
+      description: >
+        Bit [1]: Lock the command settings and the high address bits (CSET
+        registers and MISC).
+      bit_offset: 1
+      bit_size: 1
+    - name: LOCK_SPARE
+      description: >
+        Bits [3:2]: Further lock bits without a known effect.
+      bit_offset: 2
+      bit_size: 2
+
+fieldset/TAFS_CBASE:
+  description: >
+    Address base of the SPI controller, used in SPI mode. Bits 39:32 are in
+    MISC. Read-only after LOCK_BASE is set.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:0]: Base address bits 31:0.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/TAFS_MBASE:
+  description: >
+    Address base of the memory area, used in both modes. Bits 39:32 are in
+    MISC. Read-only after LOCK_BASE is set.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:0]: Base address bits 31:0.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/TAFS_MISC:
+  description: >
+    High address bits of the two base addresses. Read-only after LOCK_CMD is
+    set.
+  fields:
+    - name: CBASE_HI
+      description: >
+        Bits [7:0]: Bits 39:32 of the SPI controller base.
+      bit_offset: 0
+      bit_size: 8
+    - name: MBASE_HI
+      description: >
+        Bits [15:8]: Bits 39:32 of the memory base. Example: for
+        0x40_0003_0000 write 0x4 here and 0x30000 to MBASE.
+      bit_offset: 8
+      bit_size: 8
