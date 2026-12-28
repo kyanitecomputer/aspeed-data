@@ -139,4 +139,6 @@ const (
 	FSI1Base = 0x1e79b000
 	// FSI master 2
 	FSI2Base = 0x1e79b100
+	// DMA controller of the I3C
+	I3CDMABase = 0x1e651000
 )

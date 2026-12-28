@@ -38,6 +38,10 @@ pub const SPI2: fmc_ast2600_v1::SPI = unsafe {
 pub const MDIO: mdio_ast2600_v1::MDIO = unsafe {
     mdio_ast2600_v1::MDIO::from_ptr(0x1e65_0000usize as _)
 };
+///DMA controller of the I3C
+pub const I3CDMA: i3cdma_ast2600_v1::I3CDMA = unsafe {
+    i3cdma_ast2600_v1::I3CDMA::from_ptr(0x1e65_1000usize as _)
+};
 ///Ethernet MAC 1
 pub const MAC1: mac_ast2600_v1::MAC = unsafe {
     mac_ast2600_v1::MAC::from_ptr(0x1e66_0000usize as _)
@@ -49309,6 +49313,3018 @@ pub mod hace_ast2600_v1 {
         #[inline(always)]
         fn from(val: HACE_SHA512_SEL) -> u8 {
             HACE_SHA512_SEL::to_bits(val)
+        }
+    }
+}
+pub mod i3cdma_ast2600_v1 {
+    ///DMA controller shared registers: interrupts, software handshake, enable and build parameters of the eight channels.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for I3CDMA {}
+    unsafe impl Sync for I3CDMA {}
+    impl I3CDMA {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///The channels.
+        #[inline(always)]
+        pub const fn CH(self, n: usize) -> I3CDMA_CH {
+            assert!(n < 8usize);
+            unsafe {
+                I3CDMA_CH::from_ptr(self.ptr.wrapping_add(0x0usize + n * 88usize) as _)
+            }
+        }
+        ///Raw interrupt events, one bit per channel. Entry 0 transfer done, 1 block done, 2 source transaction, 3 destination transaction, 4 error. Clear through INT_CLEAR. Reset 0.
+        #[inline(always)]
+        pub const fn INT_RAW(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<I3CDMA_INT_RAW, crate::common::RW> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x02c0usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Interrupt events that are not masked, one bit per channel. Same entries as INT_RAW. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<I3CDMA_INT_STATUS, crate::common::RW> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x02e8usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Interrupt masks, same entries as INT_RAW. Reset 0.
+        #[inline(always)]
+        pub const fn INT_MASK(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<I3CDMA_INT_MASK, crate::common::RW> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0310usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Clears interrupt events, same entries as INT_RAW. Reset 0.
+        #[inline(always)]
+        pub const fn INT_CLEAR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<I3CDMA_INT_CLEAR, crate::common::RW> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0338usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Which kinds of interrupt are active in any channel. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS_ALL(
+            self,
+        ) -> crate::common::Reg<I3CDMA_INT_STATUS_ALL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0360usize) as _)
+            }
+        }
+        ///Software burst request on the source side, one bit per channel. Reset 0.
+        #[inline(always)]
+        pub const fn REQ_SRC(
+            self,
+        ) -> crate::common::Reg<I3CDMA_SW_REQ, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0368usize) as _)
+            }
+        }
+        ///Software burst request on the destination side, one bit per channel. Reset 0.
+        #[inline(always)]
+        pub const fn REQ_DST(
+            self,
+        ) -> crate::common::Reg<I3CDMA_SW_REQ, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0370usize) as _)
+            }
+        }
+        ///Software single request on the source side, one bit per channel. Reset 0.
+        #[inline(always)]
+        pub const fn SGL_REQ_SRC(
+            self,
+        ) -> crate::common::Reg<I3CDMA_SW_REQ, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0378usize) as _)
+            }
+        }
+        ///Software single request on the destination side, one bit per channel. Reset 0.
+        #[inline(always)]
+        pub const fn SGL_REQ_DST(
+            self,
+        ) -> crate::common::Reg<I3CDMA_SW_REQ, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0380usize) as _)
+            }
+        }
+        ///Software mark of the last transaction of a block on the source side, one bit per channel. Reset 0.
+        #[inline(always)]
+        pub const fn LAST_SRC(
+            self,
+        ) -> crate::common::Reg<I3CDMA_SW_REQ, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0388usize) as _)
+            }
+        }
+        ///Software mark of the last transaction of a block on the destination side, one bit per channel. Reset 0.
+        #[inline(always)]
+        pub const fn LAST_DST(
+            self,
+        ) -> crate::common::Reg<I3CDMA_SW_REQ, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0390usize) as _)
+            }
+        }
+        ///Controller enable. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_CFG(
+            self,
+        ) -> crate::common::Reg<I3CDMA_DMA_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0398usize) as _)
+            }
+        }
+        ///Channel enable. Reset 0.
+        #[inline(always)]
+        pub const fn CH_EN(self) -> crate::common::Reg<I3CDMA_CH_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03a0usize) as _)
+            }
+        }
+        ///Fixed ID of the controller. Reset 0.
+        #[inline(always)]
+        pub const fn ID(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03a8usize) as _)
+            }
+        }
+        ///Test mode. Reset 0.
+        #[inline(always)]
+        pub const fn TEST(self) -> crate::common::Reg<I3CDMA_TEST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03b0usize) as _)
+            }
+        }
+        ///Low power timeout. Reset 8.
+        #[inline(always)]
+        pub const fn LP_TIMEOUT(
+            self,
+        ) -> crate::common::Reg<I3CDMA_LP_TIMEOUT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03b8usize) as _)
+            }
+        }
+        ///Build options of channel 7. Reset 0x1001001B.
+        #[inline(always)]
+        pub const fn PARAMS_CH7(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_PARAMS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03ccusize) as _)
+            }
+        }
+        ///Build options of channel 6. Reset 0x1001001B.
+        #[inline(always)]
+        pub const fn PARAMS_CH6(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_PARAMS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03d0usize) as _)
+            }
+        }
+        ///Build options of channel 5. Reset 0x1001001B.
+        #[inline(always)]
+        pub const fn PARAMS_CH5(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_PARAMS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03d4usize) as _)
+            }
+        }
+        ///Build options of channel 4. Reset 0x1001001B.
+        #[inline(always)]
+        pub const fn PARAMS_CH4(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_PARAMS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03d8usize) as _)
+            }
+        }
+        ///Build options of channel 3. Reset 0x1001001B.
+        #[inline(always)]
+        pub const fn PARAMS_CH3(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_PARAMS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03dcusize) as _)
+            }
+        }
+        ///Build options of channel 2. Reset 0x1001001B.
+        #[inline(always)]
+        pub const fn PARAMS_CH2(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_PARAMS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03e0usize) as _)
+            }
+        }
+        ///Build options of channel 1. Reset 0x1001001B.
+        #[inline(always)]
+        pub const fn PARAMS_CH1(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_PARAMS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03e4usize) as _)
+            }
+        }
+        ///Build options of channel 0. Reset 0x1001001B.
+        #[inline(always)]
+        pub const fn PARAMS_CH0(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_PARAMS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03e8usize) as _)
+            }
+        }
+        ///Kind of multi-block transfer that each channel supports. Reset 0.
+        #[inline(always)]
+        pub const fn PARAMS_BLK_TYPE(
+            self,
+        ) -> crate::common::Reg<I3CDMA_PARAMS_BLK_TYPE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03ecusize) as _)
+            }
+        }
+        ///Largest block size of each channel, in source items. Reset 0x33333333.
+        #[inline(always)]
+        pub const fn PARAMS_MAX_BLK(
+            self,
+        ) -> crate::common::Reg<I3CDMA_PARAMS_MAX_BLK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03f0usize) as _)
+            }
+        }
+        ///Build options of the controller as a whole. Reset 0x38000700.
+        #[inline(always)]
+        pub const fn PARAMS_CONFIG(
+            self,
+        ) -> crate::common::Reg<I3CDMA_PARAMS_CONFIG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03f4usize) as _)
+            }
+        }
+        ///Type number of the component. Reset 0x44571110.
+        #[inline(always)]
+        pub const fn COMP_TYPE(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03f8usize) as _)
+            }
+        }
+        ///Version number of the component. Reset 0x3232312A.
+        #[inline(always)]
+        pub const fn COMP_VERSION(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03fcusize) as _)
+            }
+        }
+    }
+    ///DMA channel: addresses, control, linked list pointer and configuration. Eight channels, 0x58 bytes apart.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CH {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for I3CDMA_CH {}
+    unsafe impl Sync for I3CDMA_CH {}
+    impl I3CDMA_CH {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Source address. Changes while the transfer runs. SINC says whether it counts up, down or stays. Reset 0.
+        #[inline(always)]
+        pub const fn SAR(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Destination address. Changes while the transfer runs. DINC says whether it counts up, down or stays. Reset 0.
+        #[inline(always)]
+        pub const fn DAR(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Pointer to the next item of a linked list of blocks. Reset 0.
+        #[inline(always)]
+        pub const fn LLP(self) -> crate::common::Reg<I3CDMA_CH_LLP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Control of the transfer, low word. Reset 0x00304825.
+        #[inline(always)]
+        pub const fn CTL_LO(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CTL_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Control of the transfer, high word. Reset 2.
+        #[inline(always)]
+        pub const fn CTL_HI(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CTL_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Source status that the hardware fetched from the address in SSTATAR. Reset 0.
+        #[inline(always)]
+        pub const fn SSTAT(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Destination status that the hardware fetched from the address in DSTATAR. Reset 0.
+        #[inline(always)]
+        pub const fn DSTAT(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Address that the source status is fetched from, written to the list item after each block. Reset 0.
+        #[inline(always)]
+        pub const fn SSTATAR(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Address that the destination status is fetched from, written to the list item after each block. Reset 0.
+        #[inline(always)]
+        pub const fn DSTATAR(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CH_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Configuration of the channel, low word. Reset 0x00000E00.
+        #[inline(always)]
+        pub const fn CFG_LO(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CFG_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Configuration of the channel, high word. Reset 4.
+        #[inline(always)]
+        pub const fn CFG_HI(
+            self,
+        ) -> crate::common::Reg<I3CDMA_CFG_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Gather of the source. Reset 0.
+        #[inline(always)]
+        pub const fn SGR(self) -> crate::common::Reg<I3CDMA_CH_SGR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Scatter of the destination. Reset 0.
+        #[inline(always)]
+        pub const fn DSR(self) -> crate::common::Reg<I3CDMA_CH_DSR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+    }
+    ///High word of the channel configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CFG_HI(pub u32);
+    impl I3CDMA_CFG_HI {
+        ///Bit \[0\]: Only when the destination peripheral controls the flow: 0 = serve source requests at once and read ahead, 1 = wait for a destination request first and do not read ahead.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FCMODE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Only when the destination peripheral controls the flow: 0 = serve source requests at once and read ahead, 1 = wait for a destination request first and do not read ahead.
+        #[inline(always)]
+        pub const fn set_FCMODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 0 = a burst request is served when one item fits, 1 = when half of the FIFO is free (source) or full (destination).
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_MODE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 0 = a burst request is served when one item fits, 1 = when half of the FIFO is free (source) or full (destination).
+        #[inline(always)]
+        pub const fn set_FIFO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[4:2\]: Protection bits of the bus accesses, mapped to bits 3:1 of the bus protection signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROTCTL(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[4:2\]: Protection bits of the bus accesses, mapped to bits 3:1 of the bus protection signal.
+        #[inline(always)]
+        pub const fn set_PROTCTL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 2usize)) | (((val as u32) & 0x07) << 2usize);
+        }
+        ///Bit \[5\]: Fetch the destination status from DSTATAR and write it to the list item after each block.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DS_UPD_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Fetch the destination status from DSTATAR and write it to the list item after each block.
+        #[inline(always)]
+        pub const fn set_DS_UPD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Fetch the source status from SSTATAR and write it to the list item after each block.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SS_UPD_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Fetch the source status from SSTATAR and write it to the list item after each block.
+        #[inline(always)]
+        pub const fn set_SS_UPD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bits \[10:7\]: Handshake interface of the source peripheral, when HS_SEL_SRC is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_PER(&self) -> u8 {
+            let val = (self.0 >> 7usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[10:7\]: Handshake interface of the source peripheral, when HS_SEL_SRC is 0.
+        #[inline(always)]
+        pub const fn set_SRC_PER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 7usize)) | (((val as u32) & 0x0f) << 7usize);
+        }
+        ///Bits \[14:11\]: Handshake interface of the destination peripheral, when HS_SEL_DST is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEST_PER(&self) -> u8 {
+            let val = (self.0 >> 11usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[14:11\]: Handshake interface of the destination peripheral, when HS_SEL_DST is 0.
+        #[inline(always)]
+        pub const fn set_DEST_PER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 11usize)) | (((val as u32) & 0x0f) << 11usize);
+        }
+    }
+    impl Default for I3CDMA_CFG_HI {
+        #[inline(always)]
+        fn default() -> I3CDMA_CFG_HI {
+            I3CDMA_CFG_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_CFG_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_CFG_HI")
+                .field("FCMODE", &self.FCMODE())
+                .field("FIFO_MODE", &self.FIFO_MODE())
+                .field("PROTCTL", &self.PROTCTL())
+                .field("DS_UPD_EN", &self.DS_UPD_EN())
+                .field("SS_UPD_EN", &self.SS_UPD_EN())
+                .field("SRC_PER", &self.SRC_PER())
+                .field("DEST_PER", &self.DEST_PER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_CFG_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3CDMA_CFG_HI {{ FCMODE: {=bool:?}, FIFO_MODE: {=bool:?}, PROTCTL: {=u8:?}, DS_UPD_EN: {=bool:?}, SS_UPD_EN: {=bool:?}, SRC_PER: {=u8:?}, DEST_PER: {=u8:?} }}",
+                self.FCMODE(), self.FIFO_MODE(), self.PROTCTL(), self.DS_UPD_EN(), self
+                .SS_UPD_EN(), self.SRC_PER(), self.DEST_PER()
+            )
+        }
+    }
+    ///Low word of the channel configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CFG_LO(pub u32);
+    impl I3CDMA_CFG_LO {
+        ///Bit \[8\] (read-only): 1 = the transfer from the source is suspended.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_SUSP(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): 1 = the transfer from the source is suspended.
+        #[inline(always)]
+        pub const fn set_CH_SUSP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): 1 = nothing is left in the FIFO of the channel. Together with CH_SUSP it allows a clean stop of the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_EMPTY(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): 1 = nothing is left in the FIFO of the channel. Together with CH_SUSP it allows a clean stop of the channel.
+        #[inline(always)]
+        pub const fn set_FIFO_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Destination requests come from: 0 = the hardware handshake, 1 = software. Ignored for memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HS_SEL_DST(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Destination requests come from: 0 = the hardware handshake, 1 = software. Ignored for memory.
+        #[inline(always)]
+        pub const fn set_HS_SEL_DST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Source requests come from: 0 = the hardware handshake, 1 = software. Ignored for memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HS_SEL_SRC(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Source requests come from: 0 = the hardware handshake, 1 = software. Ignored for memory.
+        #[inline(always)]
+        pub const fn set_HS_SEL_SRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[13:12\]: How long the channel lock holds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_CH_L(&self) -> I3CDMA_LOCK_LEVEL {
+            let val = (self.0 >> 12usize) & 0x03;
+            I3CDMA_LOCK_LEVEL::from_bits(val as u8)
+        }
+        ///Bits \[13:12\]: How long the channel lock holds.
+        #[inline(always)]
+        pub const fn set_LOCK_CH_L(&mut self, val: I3CDMA_LOCK_LEVEL) {
+            self.0 = (self.0 & !(0x03 << 12usize))
+                | (((val.to_bits() as u32) & 0x03) << 12usize);
+        }
+        ///Bits \[15:14\]: How long the bus lock holds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_B_L(&self) -> I3CDMA_LOCK_LEVEL {
+            let val = (self.0 >> 14usize) & 0x03;
+            I3CDMA_LOCK_LEVEL::from_bits(val as u8)
+        }
+        ///Bits \[15:14\]: How long the bus lock holds.
+        #[inline(always)]
+        pub const fn set_LOCK_B_L(&mut self, val: I3CDMA_LOCK_LEVEL) {
+            self.0 = (self.0 & !(0x03 << 14usize))
+                | (((val.to_bits() as u32) & 0x03) << 14usize);
+        }
+        ///Bit \[16\]: Lock the channel for the time LOCK_CH_L says, so no other channel gets the bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_CH(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Lock the channel for the time LOCK_CH_L says, so no other channel gets the bus.
+        #[inline(always)]
+        pub const fn set_LOCK_CH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Lock the bus for the time LOCK_B_L says.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_B(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Lock the bus for the time LOCK_B_L says.
+        #[inline(always)]
+        pub const fn set_LOCK_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Polarity of the destination handshake: 0 = active high, 1 = active low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DST_HS_POL(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Polarity of the destination handshake: 0 = active high, 1 = active low.
+        #[inline(always)]
+        pub const fn set_DST_HS_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Polarity of the source handshake: 0 = active high, 1 = active low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_HS_POL(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Polarity of the source handshake: 0 = active high, 1 = active low.
+        #[inline(always)]
+        pub const fn set_SRC_HS_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bits \[29:20\] (read-only): Longest bus burst of this channel. 0 means no limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_ABRST(&self) -> u16 {
+            let val = (self.0 >> 20usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[29:20\] (read-only): Longest bus burst of this channel. 0 means no limit.
+        #[inline(always)]
+        pub const fn set_MAX_ABRST(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 20usize))
+                | (((val as u32) & 0x03ff) << 20usize);
+        }
+        ///Bit \[30\]: Load the source address again at the end of each block of a multi-block transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RELOAD_SRC(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Load the source address again at the end of each block of a multi-block transfer.
+        #[inline(always)]
+        pub const fn set_RELOAD_SRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Load the destination address again at the end of each block of a multi-block transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RELOAD_DST(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Load the destination address again at the end of each block of a multi-block transfer.
+        #[inline(always)]
+        pub const fn set_RELOAD_DST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I3CDMA_CFG_LO {
+        #[inline(always)]
+        fn default() -> I3CDMA_CFG_LO {
+            I3CDMA_CFG_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_CFG_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_CFG_LO")
+                .field("CH_SUSP", &self.CH_SUSP())
+                .field("FIFO_EMPTY", &self.FIFO_EMPTY())
+                .field("HS_SEL_DST", &self.HS_SEL_DST())
+                .field("HS_SEL_SRC", &self.HS_SEL_SRC())
+                .field("LOCK_CH_L", &self.LOCK_CH_L())
+                .field("LOCK_B_L", &self.LOCK_B_L())
+                .field("LOCK_CH", &self.LOCK_CH())
+                .field("LOCK_B", &self.LOCK_B())
+                .field("DST_HS_POL", &self.DST_HS_POL())
+                .field("SRC_HS_POL", &self.SRC_HS_POL())
+                .field("MAX_ABRST", &self.MAX_ABRST())
+                .field("RELOAD_SRC", &self.RELOAD_SRC())
+                .field("RELOAD_DST", &self.RELOAD_DST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_CFG_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3CDMA_CFG_LO {{ CH_SUSP: {=bool:?}, FIFO_EMPTY: {=bool:?}, HS_SEL_DST: {=bool:?}, HS_SEL_SRC: {=bool:?}, LOCK_CH_L: {:?}, LOCK_B_L: {:?}, LOCK_CH: {=bool:?}, LOCK_B: {=bool:?}, DST_HS_POL: {=bool:?}, SRC_HS_POL: {=bool:?}, MAX_ABRST: {=u16:?}, RELOAD_SRC: {=bool:?}, RELOAD_DST: {=bool:?} }}",
+                self.CH_SUSP(), self.FIFO_EMPTY(), self.HS_SEL_DST(), self.HS_SEL_SRC(),
+                self.LOCK_CH_L(), self.LOCK_B_L(), self.LOCK_CH(), self.LOCK_B(), self
+                .DST_HS_POL(), self.SRC_HS_POL(), self.MAX_ABRST(), self.RELOAD_SRC(),
+                self.RELOAD_DST()
+            )
+        }
+    }
+    ///Scatter of the destination.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CH_DSR(pub u32);
+    impl I3CDMA_CH_DSR {
+        ///Bits \[19:0\]: Distance between two scatter points. The number of contiguous transfers between them is not described here.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DSI(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\]: Distance between two scatter points. The number of contiguous transfers between them is not described here.
+        #[inline(always)]
+        pub const fn set_DSI(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+    }
+    impl Default for I3CDMA_CH_DSR {
+        #[inline(always)]
+        fn default() -> I3CDMA_CH_DSR {
+            I3CDMA_CH_DSR(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_CH_DSR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_CH_DSR").field("DSI", &self.DSI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_CH_DSR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3CDMA_CH_DSR {{ DSI: {=u32:?} }}", self.DSI())
+        }
+    }
+    ///Channel enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CH_EN(pub u32);
+    impl I3CDMA_CH_EN {
+        ///Bits \[7:0\]: Bit n starts or stops channel n. The hardware clears it when the transfer is done, so software can poll it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Bit n starts or stops channel n. The hardware clears it when the transfer is done, so software can poll it.
+        #[inline(always)]
+        pub const fn set_CH_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (write-only): A channel bit can only be changed when its write enable bit is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_EN_WE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write-only): A channel bit can only be changed when its write enable bit is 1.
+        #[inline(always)]
+        pub const fn set_CH_EN_WE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for I3CDMA_CH_EN {
+        #[inline(always)]
+        fn default() -> I3CDMA_CH_EN {
+            I3CDMA_CH_EN(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_CH_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_CH_EN")
+                .field("CH_EN", &self.CH_EN())
+                .field("CH_EN_WE", &self.CH_EN_WE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_CH_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3CDMA_CH_EN {{ CH_EN: {=u8:?}, CH_EN_WE: {=u8:?} }}", self.CH_EN(),
+                self.CH_EN_WE()
+            )
+        }
+    }
+    ///Pointer to the next item of a linked list of blocks.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CH_LLP(pub u32);
+    impl I3CDMA_CH_LLP {
+        ///Bits \[1:0\]: Bus interface where the list is stored. Reads back the fixed value when the interface is hard-wired.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LMS(&self) -> I3CDMA_MASTER {
+            let val = (self.0 >> 0usize) & 0x03;
+            I3CDMA_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Bus interface where the list is stored. Reads back the fixed value when the interface is hard-wired.
+        #[inline(always)]
+        pub const fn set_LMS(&mut self, val: I3CDMA_MASTER) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[31:2\]: Address of the next list item, word aligned. Block chaining is on only when this is not 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOC(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Address of the next list item, word aligned. Block chaining is on only when this is not 0.
+        #[inline(always)]
+        pub const fn set_LOC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for I3CDMA_CH_LLP {
+        #[inline(always)]
+        fn default() -> I3CDMA_CH_LLP {
+            I3CDMA_CH_LLP(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_CH_LLP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_CH_LLP")
+                .field("LMS", &self.LMS())
+                .field("LOC", &self.LOC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_CH_LLP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3CDMA_CH_LLP {{ LMS: {:?}, LOC: {=u32:?} }}", self.LMS(), self.LOC()
+            )
+        }
+    }
+    ///Build options of one channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CH_PARAMS(pub u32);
+    impl I3CDMA_CH_PARAMS {
+        ///Bits \[2:0\] (read-only): Destination transfer width, fixed or programmable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DTW(&self) -> I3CDMA_HW_WIDTH {
+            let val = (self.0 >> 0usize) & 0x07;
+            I3CDMA_HW_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[2:0\] (read-only): Destination transfer width, fixed or programmable.
+        #[inline(always)]
+        pub const fn set_DTW(&mut self, val: I3CDMA_HW_WIDTH) {
+            self.0 = (self.0 & !(0x07 << 0usize))
+                | (((val.to_bits() as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[5:3\] (read-only): Source transfer width, fixed or programmable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STW(&self) -> I3CDMA_HW_WIDTH {
+            let val = (self.0 >> 3usize) & 0x07;
+            I3CDMA_HW_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[5:3\] (read-only): Source transfer width, fixed or programmable.
+        #[inline(always)]
+        pub const fn set_STW(&mut self, val: I3CDMA_HW_WIDTH) {
+            self.0 = (self.0 & !(0x07 << 3usize))
+                | (((val.to_bits() as u32) & 0x07) << 3usize);
+        }
+        ///Bit \[6\] (read-only): Fetching of the destination status and writing it to memory exists.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STAT_DST(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Fetching of the destination status and writing it to memory exists.
+        #[inline(always)]
+        pub const fn set_STAT_DST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Fetching of the source status and writing it to memory exists.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STAT_SRC(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Fetching of the source status and writing it to memory exists.
+        #[inline(always)]
+        pub const fn set_STAT_SRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Destination scatter exists.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DST_GAT_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Destination scatter exists.
+        #[inline(always)]
+        pub const fn set_DST_GAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Source gather exists.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_GAT_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Source gather exists.
+        #[inline(always)]
+        pub const fn set_SRC_GAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Channel and bus locking exist.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Channel and bus locking exist.
+        #[inline(always)]
+        pub const fn set_LOCK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Multi-block transfers exist.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MULTI_BLK_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Multi-block transfers exist.
+        #[inline(always)]
+        pub const fn set_MULTI_BLK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Control register write back after each block exists.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTL_WB_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Control register write back after each block exists.
+        #[inline(always)]
+        pub const fn set_CTL_WB_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): The LLP register of the channel is hard-wired.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_LLP(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): The LLP register of the channel is hard-wired.
+        #[inline(always)]
+        pub const fn set_HC_LLP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bits \[15:14\] (read-only): Who can control the flow.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FC(&self) -> I3CDMA_FC {
+            let val = (self.0 >> 14usize) & 0x03;
+            I3CDMA_FC::from_bits(val as u8)
+        }
+        ///Bits \[15:14\] (read-only): Who can control the flow.
+        #[inline(always)]
+        pub const fn set_FC(&mut self, val: I3CDMA_FC) {
+            self.0 = (self.0 & !(0x03 << 14usize))
+                | (((val.to_bits() as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[18:16\] (read-only): Largest burst size that can be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_MULT_SIZE(&self) -> I3CDMA_MAX_MULT {
+            let val = (self.0 >> 16usize) & 0x07;
+            I3CDMA_MAX_MULT::from_bits(val as u8)
+        }
+        ///Bits \[18:16\] (read-only): Largest burst size that can be set.
+        #[inline(always)]
+        pub const fn set_MAX_MULT_SIZE(&mut self, val: I3CDMA_MAX_MULT) {
+            self.0 = (self.0 & !(0x07 << 16usize))
+                | (((val.to_bits() as u32) & 0x07) << 16usize);
+        }
+        ///Bits \[21:19\] (read-only): Bus interface of the destination, fixed or programmable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMS(&self) -> I3CDMA_HW_MASTER {
+            let val = (self.0 >> 19usize) & 0x07;
+            I3CDMA_HW_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[21:19\] (read-only): Bus interface of the destination, fixed or programmable.
+        #[inline(always)]
+        pub const fn set_DMS(&mut self, val: I3CDMA_HW_MASTER) {
+            self.0 = (self.0 & !(0x07 << 19usize))
+                | (((val.to_bits() as u32) & 0x07) << 19usize);
+        }
+        ///Bits \[24:22\] (read-only): Bus interface of the list, fixed or programmable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LMS(&self) -> I3CDMA_HW_MASTER {
+            let val = (self.0 >> 22usize) & 0x07;
+            I3CDMA_HW_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[24:22\] (read-only): Bus interface of the list, fixed or programmable.
+        #[inline(always)]
+        pub const fn set_LMS(&mut self, val: I3CDMA_HW_MASTER) {
+            self.0 = (self.0 & !(0x07 << 22usize))
+                | (((val.to_bits() as u32) & 0x07) << 22usize);
+        }
+        ///Bits \[27:25\] (read-only): Bus interface of the source, fixed or programmable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMS(&self) -> I3CDMA_HW_MASTER {
+            let val = (self.0 >> 25usize) & 0x07;
+            I3CDMA_HW_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[27:25\] (read-only): Bus interface of the source, fixed or programmable.
+        #[inline(always)]
+        pub const fn set_SMS(&mut self, val: I3CDMA_HW_MASTER) {
+            self.0 = (self.0 & !(0x07 << 25usize))
+                | (((val.to_bits() as u32) & 0x07) << 25usize);
+        }
+        ///Bits \[30:28\] (read-only): Depth of the FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_DEPTH(&self) -> I3CDMA_FIFO_DEPTH {
+            let val = (self.0 >> 28usize) & 0x07;
+            I3CDMA_FIFO_DEPTH::from_bits(val as u8)
+        }
+        ///Bits \[30:28\] (read-only): Depth of the FIFO.
+        #[inline(always)]
+        pub const fn set_FIFO_DEPTH(&mut self, val: I3CDMA_FIFO_DEPTH) {
+            self.0 = (self.0 & !(0x07 << 28usize))
+                | (((val.to_bits() as u32) & 0x07) << 28usize);
+        }
+    }
+    impl Default for I3CDMA_CH_PARAMS {
+        #[inline(always)]
+        fn default() -> I3CDMA_CH_PARAMS {
+            I3CDMA_CH_PARAMS(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_CH_PARAMS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_CH_PARAMS")
+                .field("DTW", &self.DTW())
+                .field("STW", &self.STW())
+                .field("STAT_DST", &self.STAT_DST())
+                .field("STAT_SRC", &self.STAT_SRC())
+                .field("DST_GAT_EN", &self.DST_GAT_EN())
+                .field("SRC_GAT_EN", &self.SRC_GAT_EN())
+                .field("LOCK_EN", &self.LOCK_EN())
+                .field("MULTI_BLK_EN", &self.MULTI_BLK_EN())
+                .field("CTL_WB_EN", &self.CTL_WB_EN())
+                .field("HC_LLP", &self.HC_LLP())
+                .field("FC", &self.FC())
+                .field("MAX_MULT_SIZE", &self.MAX_MULT_SIZE())
+                .field("DMS", &self.DMS())
+                .field("LMS", &self.LMS())
+                .field("SMS", &self.SMS())
+                .field("FIFO_DEPTH", &self.FIFO_DEPTH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_CH_PARAMS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3CDMA_CH_PARAMS {{ DTW: {:?}, STW: {:?}, STAT_DST: {=bool:?}, STAT_SRC: {=bool:?}, DST_GAT_EN: {=bool:?}, SRC_GAT_EN: {=bool:?}, LOCK_EN: {=bool:?}, MULTI_BLK_EN: {=bool:?}, CTL_WB_EN: {=bool:?}, HC_LLP: {=bool:?}, FC: {:?}, MAX_MULT_SIZE: {:?}, DMS: {:?}, LMS: {:?}, SMS: {:?}, FIFO_DEPTH: {:?} }}",
+                self.DTW(), self.STW(), self.STAT_DST(), self.STAT_SRC(), self
+                .DST_GAT_EN(), self.SRC_GAT_EN(), self.LOCK_EN(), self.MULTI_BLK_EN(),
+                self.CTL_WB_EN(), self.HC_LLP(), self.FC(), self.MAX_MULT_SIZE(), self
+                .DMS(), self.LMS(), self.SMS(), self.FIFO_DEPTH()
+            )
+        }
+    }
+    ///Gather of the source.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CH_SGR(pub u32);
+    impl I3CDMA_CH_SGR {
+        ///Bits \[19:0\]: Distance between two gather points. The number of contiguous transfers between them is not described here.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGI(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\]: Distance between two gather points. The number of contiguous transfers between them is not described here.
+        #[inline(always)]
+        pub const fn set_SGI(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+    }
+    impl Default for I3CDMA_CH_SGR {
+        #[inline(always)]
+        fn default() -> I3CDMA_CH_SGR {
+            I3CDMA_CH_SGR(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_CH_SGR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_CH_SGR").field("SGI", &self.SGI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_CH_SGR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3CDMA_CH_SGR {{ SGI: {=u32:?} }}", self.SGI())
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CH_VALUE32(pub u32);
+    impl I3CDMA_CH_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3CDMA_CH_VALUE32 {
+        #[inline(always)]
+        fn default() -> I3CDMA_CH_VALUE32 {
+            I3CDMA_CH_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_CH_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_CH_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_CH_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3CDMA_CH_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///High word of the channel control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CTL_HI(pub u32);
+    impl I3CDMA_CTL_HI {
+        ///Bits \[4:0\]: Number of items of the block when the DMA controls the flow. While running it reads how many items were read from the source so far.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_TS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Number of items of the block when the DMA controls the flow. While running it reads how many items were read from the source so far.
+        #[inline(always)]
+        pub const fn set_BLOCK_TS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bit \[12\]: Written to 1 into the list item at the end of a block when status write back is on. Software clears it in the list before it starts and polls it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Written to 1 into the list item at the end of a block when status write back is on. Software clears it in the list before it starts and polls it.
+        #[inline(always)]
+        pub const fn set_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for I3CDMA_CTL_HI {
+        #[inline(always)]
+        fn default() -> I3CDMA_CTL_HI {
+            I3CDMA_CTL_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_CTL_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_CTL_HI")
+                .field("BLOCK_TS", &self.BLOCK_TS())
+                .field("DONE", &self.DONE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_CTL_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3CDMA_CTL_HI {{ BLOCK_TS: {=u8:?}, DONE: {=bool:?} }}", self
+                .BLOCK_TS(), self.DONE()
+            )
+        }
+    }
+    ///Low word of the channel control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_CTL_LO(pub u32);
+    impl I3CDMA_CTL_LO {
+        ///Bit \[0\]: Interrupts of the channel are on. When off, the raw interrupt bits still show events.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Interrupts of the channel are on. When off, the raw interrupt bits still show events.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[3:1\]: Width of a destination item. At most the width of the bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DST_TR_WIDTH(&self) -> I3CDMA_WIDTH {
+            let val = (self.0 >> 1usize) & 0x07;
+            I3CDMA_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[3:1\]: Width of a destination item. At most the width of the bus.
+        #[inline(always)]
+        pub const fn set_DST_TR_WIDTH(&mut self, val: I3CDMA_WIDTH) {
+            self.0 = (self.0 & !(0x07 << 1usize))
+                | (((val.to_bits() as u32) & 0x07) << 1usize);
+        }
+        ///Bits \[6:4\]: Width of a source item. At most the width of the bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_TR_WIDTH(&self) -> I3CDMA_WIDTH {
+            let val = (self.0 >> 4usize) & 0x07;
+            I3CDMA_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Width of a source item. At most the width of the bus.
+        #[inline(always)]
+        pub const fn set_SRC_TR_WIDTH(&mut self, val: I3CDMA_WIDTH) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[8:7\]: Destination address step. Use no change for a FIFO with a fixed address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DINC(&self) -> I3CDMA_INC {
+            let val = (self.0 >> 7usize) & 0x03;
+            I3CDMA_INC::from_bits(val as u8)
+        }
+        ///Bits \[8:7\]: Destination address step. Use no change for a FIFO with a fixed address.
+        #[inline(always)]
+        pub const fn set_DINC(&mut self, val: I3CDMA_INC) {
+            self.0 = (self.0 & !(0x03 << 7usize))
+                | (((val.to_bits() as u32) & 0x03) << 7usize);
+        }
+        ///Bits \[10:9\]: Source address step. Use no change for a FIFO with a fixed address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SINC(&self) -> I3CDMA_INC {
+            let val = (self.0 >> 9usize) & 0x03;
+            I3CDMA_INC::from_bits(val as u8)
+        }
+        ///Bits \[10:9\]: Source address step. Use no change for a FIFO with a fixed address.
+        #[inline(always)]
+        pub const fn set_SINC(&mut self, val: I3CDMA_INC) {
+            self.0 = (self.0 & !(0x03 << 9usize))
+                | (((val.to_bits() as u32) & 0x03) << 9usize);
+        }
+        ///Bits \[13:11\]: Number of items per burst to the destination.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEST_MSIZE(&self) -> I3CDMA_MSIZE {
+            let val = (self.0 >> 11usize) & 0x07;
+            I3CDMA_MSIZE::from_bits(val as u8)
+        }
+        ///Bits \[13:11\]: Number of items per burst to the destination.
+        #[inline(always)]
+        pub const fn set_DEST_MSIZE(&mut self, val: I3CDMA_MSIZE) {
+            self.0 = (self.0 & !(0x07 << 11usize))
+                | (((val.to_bits() as u32) & 0x07) << 11usize);
+        }
+        ///Bits \[16:14\]: Number of items per burst from the source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_MSIZE(&self) -> I3CDMA_MSIZE {
+            let val = (self.0 >> 14usize) & 0x07;
+            I3CDMA_MSIZE::from_bits(val as u8)
+        }
+        ///Bits \[16:14\]: Number of items per burst from the source.
+        #[inline(always)]
+        pub const fn set_SRC_MSIZE(&mut self, val: I3CDMA_MSIZE) {
+            self.0 = (self.0 & !(0x07 << 14usize))
+                | (((val.to_bits() as u32) & 0x07) << 14usize);
+        }
+        ///Bit \[17\]: Gather on the source. Only with an incrementing or decrementing address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_GATHER_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Gather on the source. Only with an incrementing or decrementing address.
+        #[inline(always)]
+        pub const fn set_SRC_GATHER_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Scatter on the destination. Only with an incrementing or decrementing address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DST_SCATTER_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Scatter on the destination. Only with an incrementing or decrementing address.
+        #[inline(always)]
+        pub const fn set_DST_SCATTER_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bits \[22:20\]: Transfer type and who controls the flow. Must stay the same in all blocks of a multi-block transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TT_FC(&self) -> I3CDMA_TT_FC {
+            let val = (self.0 >> 20usize) & 0x07;
+            I3CDMA_TT_FC::from_bits(val as u8)
+        }
+        ///Bits \[22:20\]: Transfer type and who controls the flow. Must stay the same in all blocks of a multi-block transfer.
+        #[inline(always)]
+        pub const fn set_TT_FC(&mut self, val: I3CDMA_TT_FC) {
+            self.0 = (self.0 & !(0x07 << 20usize))
+                | (((val.to_bits() as u32) & 0x07) << 20usize);
+        }
+        ///Bits \[24:23\]: Bus interface of the destination.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMS(&self) -> I3CDMA_MASTER {
+            let val = (self.0 >> 23usize) & 0x03;
+            I3CDMA_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[24:23\]: Bus interface of the destination.
+        #[inline(always)]
+        pub const fn set_DMS(&mut self, val: I3CDMA_MASTER) {
+            self.0 = (self.0 & !(0x03 << 23usize))
+                | (((val.to_bits() as u32) & 0x03) << 23usize);
+        }
+        ///Bits \[26:25\]: Bus interface of the source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMS(&self) -> I3CDMA_MASTER {
+            let val = (self.0 >> 25usize) & 0x03;
+            I3CDMA_MASTER::from_bits(val as u8)
+        }
+        ///Bits \[26:25\]: Bus interface of the source.
+        #[inline(always)]
+        pub const fn set_SMS(&mut self, val: I3CDMA_MASTER) {
+            self.0 = (self.0 & !(0x03 << 25usize))
+                | (((val.to_bits() as u32) & 0x03) << 25usize);
+        }
+        ///Bit \[27\]: Block chaining on the destination side. Needs LLP.LOC not 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LLP_DST_EN(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Block chaining on the destination side. Needs LLP.LOC not 0.
+        #[inline(always)]
+        pub const fn set_LLP_DST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Block chaining on the source side. Needs LLP.LOC not 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LLP_SRC_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Block chaining on the source side. Needs LLP.LOC not 0.
+        #[inline(always)]
+        pub const fn set_LLP_SRC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for I3CDMA_CTL_LO {
+        #[inline(always)]
+        fn default() -> I3CDMA_CTL_LO {
+            I3CDMA_CTL_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_CTL_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_CTL_LO")
+                .field("INT_EN", &self.INT_EN())
+                .field("DST_TR_WIDTH", &self.DST_TR_WIDTH())
+                .field("SRC_TR_WIDTH", &self.SRC_TR_WIDTH())
+                .field("DINC", &self.DINC())
+                .field("SINC", &self.SINC())
+                .field("DEST_MSIZE", &self.DEST_MSIZE())
+                .field("SRC_MSIZE", &self.SRC_MSIZE())
+                .field("SRC_GATHER_EN", &self.SRC_GATHER_EN())
+                .field("DST_SCATTER_EN", &self.DST_SCATTER_EN())
+                .field("TT_FC", &self.TT_FC())
+                .field("DMS", &self.DMS())
+                .field("SMS", &self.SMS())
+                .field("LLP_DST_EN", &self.LLP_DST_EN())
+                .field("LLP_SRC_EN", &self.LLP_SRC_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_CTL_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3CDMA_CTL_LO {{ INT_EN: {=bool:?}, DST_TR_WIDTH: {:?}, SRC_TR_WIDTH: {:?}, DINC: {:?}, SINC: {:?}, DEST_MSIZE: {:?}, SRC_MSIZE: {:?}, SRC_GATHER_EN: {=bool:?}, DST_SCATTER_EN: {=bool:?}, TT_FC: {:?}, DMS: {:?}, SMS: {:?}, LLP_DST_EN: {=bool:?}, LLP_SRC_EN: {=bool:?} }}",
+                self.INT_EN(), self.DST_TR_WIDTH(), self.SRC_TR_WIDTH(), self.DINC(),
+                self.SINC(), self.DEST_MSIZE(), self.SRC_MSIZE(), self.SRC_GATHER_EN(),
+                self.DST_SCATTER_EN(), self.TT_FC(), self.DMS(), self.SMS(), self
+                .LLP_DST_EN(), self.LLP_SRC_EN()
+            )
+        }
+    }
+    ///Controller enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_DMA_CFG(pub u32);
+    impl I3CDMA_DMA_CFG {
+        ///Bit \[0\]: 0 = controller off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = controller off, 1 = on.
+        #[inline(always)]
+        pub const fn set_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for I3CDMA_DMA_CFG {
+        #[inline(always)]
+        fn default() -> I3CDMA_DMA_CFG {
+            I3CDMA_DMA_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_DMA_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_DMA_CFG").field("DMA_EN", &self.DMA_EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_DMA_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3CDMA_DMA_CFG {{ DMA_EN: {=bool:?} }}", self.DMA_EN())
+        }
+    }
+    ///Clears interrupt events, same entries as INT_RAW.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_INT_CLEAR(pub u32);
+    impl I3CDMA_INT_CLEAR {
+        ///Bits \[7:0\]: Write 1 to clear the event of that channel, 0 has no effect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Write 1 to clear the event of that channel, 0 has no effect.
+        #[inline(always)]
+        pub const fn set_CLEAR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for I3CDMA_INT_CLEAR {
+        #[inline(always)]
+        fn default() -> I3CDMA_INT_CLEAR {
+            I3CDMA_INT_CLEAR(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_INT_CLEAR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_INT_CLEAR").field("CLEAR", &self.CLEAR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_INT_CLEAR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3CDMA_INT_CLEAR {{ CLEAR: {=u8:?} }}", self.CLEAR())
+        }
+    }
+    ///Interrupt masks, same entries as INT_RAW.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_INT_MASK(pub u32);
+    impl I3CDMA_INT_MASK {
+        ///Bits \[7:0\]: 0 = masked, 1 = interrupt can be raised.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_MASK(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: 0 = masked, 1 = interrupt can be raised.
+        #[inline(always)]
+        pub const fn set_INT_MASK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (write-only): A mask bit can only be changed when its write enable bit is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_MASK_WE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write-only): A mask bit can only be changed when its write enable bit is 1.
+        #[inline(always)]
+        pub const fn set_INT_MASK_WE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for I3CDMA_INT_MASK {
+        #[inline(always)]
+        fn default() -> I3CDMA_INT_MASK {
+            I3CDMA_INT_MASK(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_INT_MASK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_INT_MASK")
+                .field("INT_MASK", &self.INT_MASK())
+                .field("INT_MASK_WE", &self.INT_MASK_WE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_INT_MASK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3CDMA_INT_MASK {{ INT_MASK: {=u8:?}, INT_MASK_WE: {=u8:?} }}", self
+                .INT_MASK(), self.INT_MASK_WE()
+            )
+        }
+    }
+    ///Raw interrupt events, one bit per channel. Entry 0 transfer done, 1 block done, 2 source transaction, 3 destination transaction, 4 error. Clear through INT_CLEAR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_INT_RAW(pub u32);
+    impl I3CDMA_INT_RAW {
+        ///Bits \[7:0\]: 0 = inactive, 1 = event happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAW(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: 0 = inactive, 1 = event happened.
+        #[inline(always)]
+        pub const fn set_RAW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for I3CDMA_INT_RAW {
+        #[inline(always)]
+        fn default() -> I3CDMA_INT_RAW {
+            I3CDMA_INT_RAW(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_INT_RAW {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_INT_RAW").field("RAW", &self.RAW()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_INT_RAW {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3CDMA_INT_RAW {{ RAW: {=u8:?} }}", self.RAW())
+        }
+    }
+    ///Interrupt events that are not masked, one bit per channel. Same entries as INT_RAW.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_INT_STATUS(pub u32);
+    impl I3CDMA_INT_STATUS {
+        ///Bits \[7:0\]: 0 = inactive, 1 = active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: 0 = inactive, 1 = active.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for I3CDMA_INT_STATUS {
+        #[inline(always)]
+        fn default() -> I3CDMA_INT_STATUS {
+            I3CDMA_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_INT_STATUS").field("STATUS", &self.STATUS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3CDMA_INT_STATUS {{ STATUS: {=u8:?} }}", self.STATUS())
+        }
+    }
+    ///Which kinds of interrupt are active in any channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_INT_STATUS_ALL(pub u32);
+    impl I3CDMA_INT_STATUS_ALL {
+        ///Bit \[0\] (read-only): Any transfer status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TFR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Any transfer status bit is set.
+        #[inline(always)]
+        pub const fn set_TFR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Any block status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Any block status bit is set.
+        #[inline(always)]
+        pub const fn set_BLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Any source transaction status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_TRAN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Any source transaction status bit is set.
+        #[inline(always)]
+        pub const fn set_SRC_TRAN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Any destination transaction status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DST_TRAN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Any destination transaction status bit is set.
+        #[inline(always)]
+        pub const fn set_DST_TRAN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Any error status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Any error status bit is set.
+        #[inline(always)]
+        pub const fn set_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for I3CDMA_INT_STATUS_ALL {
+        #[inline(always)]
+        fn default() -> I3CDMA_INT_STATUS_ALL {
+            I3CDMA_INT_STATUS_ALL(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_INT_STATUS_ALL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_INT_STATUS_ALL")
+                .field("TFR", &self.TFR())
+                .field("BLOCK", &self.BLOCK())
+                .field("SRC_TRAN", &self.SRC_TRAN())
+                .field("DST_TRAN", &self.DST_TRAN())
+                .field("ERR", &self.ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_INT_STATUS_ALL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3CDMA_INT_STATUS_ALL {{ TFR: {=bool:?}, BLOCK: {=bool:?}, SRC_TRAN: {=bool:?}, DST_TRAN: {=bool:?}, ERR: {=bool:?} }}",
+                self.TFR(), self.BLOCK(), self.SRC_TRAN(), self.DST_TRAN(), self.ERR()
+            )
+        }
+    }
+    ///Low power timeout.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_LP_TIMEOUT(pub u32);
+    impl I3CDMA_LP_TIMEOUT {
+        ///Bits \[3:0\]: Timeout of the low power counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Timeout of the low power counter.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+    }
+    impl Default for I3CDMA_LP_TIMEOUT {
+        #[inline(always)]
+        fn default() -> I3CDMA_LP_TIMEOUT {
+            I3CDMA_LP_TIMEOUT(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_LP_TIMEOUT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_LP_TIMEOUT")
+                .field("TIMEOUT", &self.TIMEOUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_LP_TIMEOUT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3CDMA_LP_TIMEOUT {{ TIMEOUT: {=u8:?} }}", self.TIMEOUT())
+        }
+    }
+    ///Kind of multi-block transfer that each channel supports.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_PARAMS_BLK_TYPE(pub u32);
+    impl I3CDMA_PARAMS_BLK_TYPE {
+        ///Bits \[3:0\] (read-only): Channel 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH0(&self) -> I3CDMA_BLK_TYPE {
+            let val = (self.0 >> 0usize) & 0x0f;
+            I3CDMA_BLK_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[3:0\] (read-only): Channel 0.
+        #[inline(always)]
+        pub const fn set_CH0(&mut self, val: I3CDMA_BLK_TYPE) {
+            self.0 = (self.0 & !(0x0f << 0usize))
+                | (((val.to_bits() as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): Channel 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH1(&self) -> I3CDMA_BLK_TYPE {
+            let val = (self.0 >> 4usize) & 0x0f;
+            I3CDMA_BLK_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[7:4\] (read-only): Channel 1.
+        #[inline(always)]
+        pub const fn set_CH1(&mut self, val: I3CDMA_BLK_TYPE) {
+            self.0 = (self.0 & !(0x0f << 4usize))
+                | (((val.to_bits() as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\] (read-only): Channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH2(&self) -> I3CDMA_BLK_TYPE {
+            let val = (self.0 >> 8usize) & 0x0f;
+            I3CDMA_BLK_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[11:8\] (read-only): Channel 2.
+        #[inline(always)]
+        pub const fn set_CH2(&mut self, val: I3CDMA_BLK_TYPE) {
+            self.0 = (self.0 & !(0x0f << 8usize))
+                | (((val.to_bits() as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\] (read-only): Channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH3(&self) -> I3CDMA_BLK_TYPE {
+            let val = (self.0 >> 12usize) & 0x0f;
+            I3CDMA_BLK_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[15:12\] (read-only): Channel 3.
+        #[inline(always)]
+        pub const fn set_CH3(&mut self, val: I3CDMA_BLK_TYPE) {
+            self.0 = (self.0 & !(0x0f << 12usize))
+                | (((val.to_bits() as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\] (read-only): Channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH4(&self) -> I3CDMA_BLK_TYPE {
+            let val = (self.0 >> 16usize) & 0x0f;
+            I3CDMA_BLK_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[19:16\] (read-only): Channel 4.
+        #[inline(always)]
+        pub const fn set_CH4(&mut self, val: I3CDMA_BLK_TYPE) {
+            self.0 = (self.0 & !(0x0f << 16usize))
+                | (((val.to_bits() as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\] (read-only): Channel 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH5(&self) -> I3CDMA_BLK_TYPE {
+            let val = (self.0 >> 20usize) & 0x0f;
+            I3CDMA_BLK_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[23:20\] (read-only): Channel 5.
+        #[inline(always)]
+        pub const fn set_CH5(&mut self, val: I3CDMA_BLK_TYPE) {
+            self.0 = (self.0 & !(0x0f << 20usize))
+                | (((val.to_bits() as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[27:24\] (read-only): Channel 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH6(&self) -> I3CDMA_BLK_TYPE {
+            let val = (self.0 >> 24usize) & 0x0f;
+            I3CDMA_BLK_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[27:24\] (read-only): Channel 6.
+        #[inline(always)]
+        pub const fn set_CH6(&mut self, val: I3CDMA_BLK_TYPE) {
+            self.0 = (self.0 & !(0x0f << 24usize))
+                | (((val.to_bits() as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[31:28\] (read-only): Channel 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH7(&self) -> I3CDMA_BLK_TYPE {
+            let val = (self.0 >> 28usize) & 0x0f;
+            I3CDMA_BLK_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[31:28\] (read-only): Channel 7.
+        #[inline(always)]
+        pub const fn set_CH7(&mut self, val: I3CDMA_BLK_TYPE) {
+            self.0 = (self.0 & !(0x0f << 28usize))
+                | (((val.to_bits() as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for I3CDMA_PARAMS_BLK_TYPE {
+        #[inline(always)]
+        fn default() -> I3CDMA_PARAMS_BLK_TYPE {
+            I3CDMA_PARAMS_BLK_TYPE(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_PARAMS_BLK_TYPE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_PARAMS_BLK_TYPE")
+                .field("CH0", &self.CH0())
+                .field("CH1", &self.CH1())
+                .field("CH2", &self.CH2())
+                .field("CH3", &self.CH3())
+                .field("CH4", &self.CH4())
+                .field("CH5", &self.CH5())
+                .field("CH6", &self.CH6())
+                .field("CH7", &self.CH7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_PARAMS_BLK_TYPE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3CDMA_PARAMS_BLK_TYPE {{ CH0: {:?}, CH1: {:?}, CH2: {:?}, CH3: {:?}, CH4: {:?}, CH5: {:?}, CH6: {:?}, CH7: {:?} }}",
+                self.CH0(), self.CH1(), self.CH2(), self.CH3(), self.CH4(), self.CH5(),
+                self.CH6(), self.CH7()
+            )
+        }
+    }
+    ///Build options of the controller as a whole.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_PARAMS_CONFIG(pub u32);
+    impl I3CDMA_PARAMS_CONFIG {
+        ///Bit \[0\] (read-only): Endianness of the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BIG_ENDIAN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Endianness of the controller.
+        #[inline(always)]
+        pub const fn set_BIG_ENDIAN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[2:1\] (read-only): Which interrupt outputs exist.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_IO(&self) -> I3CDMA_INTR_IO {
+            let val = (self.0 >> 1usize) & 0x03;
+            I3CDMA_INTR_IO::from_bits(val as u8)
+        }
+        ///Bits \[2:1\] (read-only): Which interrupt outputs exist.
+        #[inline(always)]
+        pub const fn set_INTR_IO(&mut self, val: I3CDMA_INTR_IO) {
+            self.0 = (self.0 & !(0x03 << 1usize))
+                | (((val.to_bits() as u32) & 0x03) << 1usize);
+        }
+        ///Bit \[3\] (read-only): 1 = software can limit the bus burst length.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_ABRST(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): 1 = software can limit the bus burst length.
+        #[inline(always)]
+        pub const fn set_MAX_ABRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[10:8\] (read-only): Number of channels minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NUM_CHANNELS(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\] (read-only): Number of channels minus 1.
+        #[inline(always)]
+        pub const fn set_NUM_CHANNELS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[12:11\] (read-only): Number of bus master interfaces minus 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NUM_MASTER_INT(&self) -> u8 {
+            let val = (self.0 >> 11usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[12:11\] (read-only): Number of bus master interfaces minus 1.
+        #[inline(always)]
+        pub const fn set_NUM_MASTER_INT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 11usize)) | (((val as u32) & 0x03) << 11usize);
+        }
+        ///Bits \[14:13\] (read-only): Data width of the slave interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S_HDATA_WIDTH(&self) -> I3CDMA_BUS_WIDTH {
+            let val = (self.0 >> 13usize) & 0x03;
+            I3CDMA_BUS_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[14:13\] (read-only): Data width of the slave interface.
+        #[inline(always)]
+        pub const fn set_S_HDATA_WIDTH(&mut self, val: I3CDMA_BUS_WIDTH) {
+            self.0 = (self.0 & !(0x03 << 13usize))
+                | (((val.to_bits() as u32) & 0x03) << 13usize);
+        }
+        ///Bits \[16:15\] (read-only): Data width of bus interface 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M4_HDATA_WIDTH(&self) -> I3CDMA_BUS_WIDTH {
+            let val = (self.0 >> 15usize) & 0x03;
+            I3CDMA_BUS_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[16:15\] (read-only): Data width of bus interface 4.
+        #[inline(always)]
+        pub const fn set_M4_HDATA_WIDTH(&mut self, val: I3CDMA_BUS_WIDTH) {
+            self.0 = (self.0 & !(0x03 << 15usize))
+                | (((val.to_bits() as u32) & 0x03) << 15usize);
+        }
+        ///Bits \[18:17\] (read-only): Data width of bus interface 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M3_HDATA_WIDTH(&self) -> I3CDMA_BUS_WIDTH {
+            let val = (self.0 >> 17usize) & 0x03;
+            I3CDMA_BUS_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[18:17\] (read-only): Data width of bus interface 3.
+        #[inline(always)]
+        pub const fn set_M3_HDATA_WIDTH(&mut self, val: I3CDMA_BUS_WIDTH) {
+            self.0 = (self.0 & !(0x03 << 17usize))
+                | (((val.to_bits() as u32) & 0x03) << 17usize);
+        }
+        ///Bits \[20:19\] (read-only): Data width of bus interface 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M2_HDATA_WIDTH(&self) -> I3CDMA_BUS_WIDTH {
+            let val = (self.0 >> 19usize) & 0x03;
+            I3CDMA_BUS_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[20:19\] (read-only): Data width of bus interface 2.
+        #[inline(always)]
+        pub const fn set_M2_HDATA_WIDTH(&mut self, val: I3CDMA_BUS_WIDTH) {
+            self.0 = (self.0 & !(0x03 << 19usize))
+                | (((val.to_bits() as u32) & 0x03) << 19usize);
+        }
+        ///Bits \[22:21\] (read-only): Data width of bus interface 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M1_HDATA_WIDTH(&self) -> I3CDMA_BUS_WIDTH {
+            let val = (self.0 >> 21usize) & 0x03;
+            I3CDMA_BUS_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[22:21\] (read-only): Data width of bus interface 1.
+        #[inline(always)]
+        pub const fn set_M1_HDATA_WIDTH(&mut self, val: I3CDMA_BUS_WIDTH) {
+            self.0 = (self.0 & !(0x03 << 21usize))
+                | (((val.to_bits() as u32) & 0x03) << 21usize);
+        }
+        ///Bits \[27:23\] (read-only): Number of handshake interfaces, 0 to 16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NUM_HS_INT(&self) -> u8 {
+            let val = (self.0 >> 23usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[27:23\] (read-only): Number of handshake interfaces, 0 to 16.
+        #[inline(always)]
+        pub const fn set_NUM_HS_INT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 23usize)) | (((val as u32) & 0x1f) << 23usize);
+        }
+        ///Bit \[28\] (read-only): The encoded parameter registers exist.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADD_ENCODED_PARAMS(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): The encoded parameter registers exist.
+        #[inline(always)]
+        pub const fn set_ADD_ENCODED_PARAMS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Endianness is fixed at build time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATIC_ENDIAN_SELECT(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Endianness is fixed at build time.
+        #[inline(always)]
+        pub const fn set_STATIC_ENDIAN_SELECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for I3CDMA_PARAMS_CONFIG {
+        #[inline(always)]
+        fn default() -> I3CDMA_PARAMS_CONFIG {
+            I3CDMA_PARAMS_CONFIG(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_PARAMS_CONFIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_PARAMS_CONFIG")
+                .field("BIG_ENDIAN", &self.BIG_ENDIAN())
+                .field("INTR_IO", &self.INTR_IO())
+                .field("MAX_ABRST", &self.MAX_ABRST())
+                .field("NUM_CHANNELS", &self.NUM_CHANNELS())
+                .field("NUM_MASTER_INT", &self.NUM_MASTER_INT())
+                .field("S_HDATA_WIDTH", &self.S_HDATA_WIDTH())
+                .field("M4_HDATA_WIDTH", &self.M4_HDATA_WIDTH())
+                .field("M3_HDATA_WIDTH", &self.M3_HDATA_WIDTH())
+                .field("M2_HDATA_WIDTH", &self.M2_HDATA_WIDTH())
+                .field("M1_HDATA_WIDTH", &self.M1_HDATA_WIDTH())
+                .field("NUM_HS_INT", &self.NUM_HS_INT())
+                .field("ADD_ENCODED_PARAMS", &self.ADD_ENCODED_PARAMS())
+                .field("STATIC_ENDIAN_SELECT", &self.STATIC_ENDIAN_SELECT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_PARAMS_CONFIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3CDMA_PARAMS_CONFIG {{ BIG_ENDIAN: {=bool:?}, INTR_IO: {:?}, MAX_ABRST: {=bool:?}, NUM_CHANNELS: {=u8:?}, NUM_MASTER_INT: {=u8:?}, S_HDATA_WIDTH: {:?}, M4_HDATA_WIDTH: {:?}, M3_HDATA_WIDTH: {:?}, M2_HDATA_WIDTH: {:?}, M1_HDATA_WIDTH: {:?}, NUM_HS_INT: {=u8:?}, ADD_ENCODED_PARAMS: {=bool:?}, STATIC_ENDIAN_SELECT: {=bool:?} }}",
+                self.BIG_ENDIAN(), self.INTR_IO(), self.MAX_ABRST(), self.NUM_CHANNELS(),
+                self.NUM_MASTER_INT(), self.S_HDATA_WIDTH(), self.M4_HDATA_WIDTH(), self
+                .M3_HDATA_WIDTH(), self.M2_HDATA_WIDTH(), self.M1_HDATA_WIDTH(), self
+                .NUM_HS_INT(), self.ADD_ENCODED_PARAMS(), self.STATIC_ENDIAN_SELECT()
+            )
+        }
+    }
+    ///Largest block size of each channel, in source items.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_PARAMS_MAX_BLK(pub u32);
+    impl I3CDMA_PARAMS_MAX_BLK {
+        ///Bits \[3:0\] (read-only): Channel 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH0(&self) -> I3CDMA_MAX_BLK {
+            let val = (self.0 >> 0usize) & 0x0f;
+            I3CDMA_MAX_BLK::from_bits(val as u8)
+        }
+        ///Bits \[3:0\] (read-only): Channel 0.
+        #[inline(always)]
+        pub const fn set_CH0(&mut self, val: I3CDMA_MAX_BLK) {
+            self.0 = (self.0 & !(0x0f << 0usize))
+                | (((val.to_bits() as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): Channel 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH1(&self) -> I3CDMA_MAX_BLK {
+            let val = (self.0 >> 4usize) & 0x0f;
+            I3CDMA_MAX_BLK::from_bits(val as u8)
+        }
+        ///Bits \[7:4\] (read-only): Channel 1.
+        #[inline(always)]
+        pub const fn set_CH1(&mut self, val: I3CDMA_MAX_BLK) {
+            self.0 = (self.0 & !(0x0f << 4usize))
+                | (((val.to_bits() as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\] (read-only): Channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH2(&self) -> I3CDMA_MAX_BLK {
+            let val = (self.0 >> 8usize) & 0x0f;
+            I3CDMA_MAX_BLK::from_bits(val as u8)
+        }
+        ///Bits \[11:8\] (read-only): Channel 2.
+        #[inline(always)]
+        pub const fn set_CH2(&mut self, val: I3CDMA_MAX_BLK) {
+            self.0 = (self.0 & !(0x0f << 8usize))
+                | (((val.to_bits() as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\] (read-only): Channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH3(&self) -> I3CDMA_MAX_BLK {
+            let val = (self.0 >> 12usize) & 0x0f;
+            I3CDMA_MAX_BLK::from_bits(val as u8)
+        }
+        ///Bits \[15:12\] (read-only): Channel 3.
+        #[inline(always)]
+        pub const fn set_CH3(&mut self, val: I3CDMA_MAX_BLK) {
+            self.0 = (self.0 & !(0x0f << 12usize))
+                | (((val.to_bits() as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\] (read-only): Channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH4(&self) -> I3CDMA_MAX_BLK {
+            let val = (self.0 >> 16usize) & 0x0f;
+            I3CDMA_MAX_BLK::from_bits(val as u8)
+        }
+        ///Bits \[19:16\] (read-only): Channel 4.
+        #[inline(always)]
+        pub const fn set_CH4(&mut self, val: I3CDMA_MAX_BLK) {
+            self.0 = (self.0 & !(0x0f << 16usize))
+                | (((val.to_bits() as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\] (read-only): Channel 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH5(&self) -> I3CDMA_MAX_BLK {
+            let val = (self.0 >> 20usize) & 0x0f;
+            I3CDMA_MAX_BLK::from_bits(val as u8)
+        }
+        ///Bits \[23:20\] (read-only): Channel 5.
+        #[inline(always)]
+        pub const fn set_CH5(&mut self, val: I3CDMA_MAX_BLK) {
+            self.0 = (self.0 & !(0x0f << 20usize))
+                | (((val.to_bits() as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[27:24\] (read-only): Channel 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH6(&self) -> I3CDMA_MAX_BLK {
+            let val = (self.0 >> 24usize) & 0x0f;
+            I3CDMA_MAX_BLK::from_bits(val as u8)
+        }
+        ///Bits \[27:24\] (read-only): Channel 6.
+        #[inline(always)]
+        pub const fn set_CH6(&mut self, val: I3CDMA_MAX_BLK) {
+            self.0 = (self.0 & !(0x0f << 24usize))
+                | (((val.to_bits() as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[31:28\] (read-only): Channel 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH7(&self) -> I3CDMA_MAX_BLK {
+            let val = (self.0 >> 28usize) & 0x0f;
+            I3CDMA_MAX_BLK::from_bits(val as u8)
+        }
+        ///Bits \[31:28\] (read-only): Channel 7.
+        #[inline(always)]
+        pub const fn set_CH7(&mut self, val: I3CDMA_MAX_BLK) {
+            self.0 = (self.0 & !(0x0f << 28usize))
+                | (((val.to_bits() as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for I3CDMA_PARAMS_MAX_BLK {
+        #[inline(always)]
+        fn default() -> I3CDMA_PARAMS_MAX_BLK {
+            I3CDMA_PARAMS_MAX_BLK(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_PARAMS_MAX_BLK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_PARAMS_MAX_BLK")
+                .field("CH0", &self.CH0())
+                .field("CH1", &self.CH1())
+                .field("CH2", &self.CH2())
+                .field("CH3", &self.CH3())
+                .field("CH4", &self.CH4())
+                .field("CH5", &self.CH5())
+                .field("CH6", &self.CH6())
+                .field("CH7", &self.CH7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_PARAMS_MAX_BLK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3CDMA_PARAMS_MAX_BLK {{ CH0: {:?}, CH1: {:?}, CH2: {:?}, CH3: {:?}, CH4: {:?}, CH5: {:?}, CH6: {:?}, CH7: {:?} }}",
+                self.CH0(), self.CH1(), self.CH2(), self.CH3(), self.CH4(), self.CH5(),
+                self.CH6(), self.CH7()
+            )
+        }
+    }
+    ///Software request, only for the channels whose write enable bit is 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_SW_REQ(pub u32);
+    impl I3CDMA_SW_REQ {
+        ///Bits \[7:0\] (write-only): Request, one bit per channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write-only): Request, one bit per channel.
+        #[inline(always)]
+        pub const fn set_REQ(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (write-only): Write enable, bit n allows writing bit n of the request bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write-only): Write enable, bit n allows writing bit n of the request bits.
+        #[inline(always)]
+        pub const fn set_WE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for I3CDMA_SW_REQ {
+        #[inline(always)]
+        fn default() -> I3CDMA_SW_REQ {
+            I3CDMA_SW_REQ(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_SW_REQ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_SW_REQ")
+                .field("REQ", &self.REQ())
+                .field("WE", &self.WE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_SW_REQ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3CDMA_SW_REQ {{ REQ: {=u8:?}, WE: {=u8:?} }}", self.REQ(), self.WE()
+            )
+        }
+    }
+    ///Test mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3CDMA_TEST(pub u32);
+    impl I3CDMA_TEST {
+        ///Bit \[0\]: 0 = normal, 1 = test mode of the slave interface, where writable registers read back what was written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEST_SLV_IF(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = normal, 1 = test mode of the slave interface, where writable registers read back what was written.
+        #[inline(always)]
+        pub const fn set_TEST_SLV_IF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for I3CDMA_TEST {
+        #[inline(always)]
+        fn default() -> I3CDMA_TEST {
+            I3CDMA_TEST(0)
+        }
+    }
+    impl core::fmt::Debug for I3CDMA_TEST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3CDMA_TEST")
+                .field("TEST_SLV_IF", &self.TEST_SLV_IF())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3CDMA_TEST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3CDMA_TEST {{ TEST_SLV_IF: {=bool:?} }}", self.TEST_SLV_IF()
+            )
+        }
+    }
+    ///Kinds of multi-block transfer that a channel allows.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_BLK_TYPE {
+        ///All kinds.
+        PROGRAMMABLE = 0x0,
+        ///Source goes on contiguously, destination and control reload their first values.
+        CONT_RELOAD = 0x01,
+        ///Source and control reload, destination goes on contiguously.
+        RELOAD_CONT = 0x02,
+        ///Source, destination and control reload.
+        RELOAD_RELOAD = 0x03,
+        ///Source goes on contiguously, destination, control and list pointer come from the next list item.
+        CONT_LIST = 0x04,
+        ///Source reloads, destination, control and list pointer come from the next list item.
+        RELOAD_LIST = 0x05,
+        ///Source, control and list pointer come from the next list item, destination goes on contiguously.
+        LIST_CONT = 0x06,
+        ///Source, control and list pointer come from the next list item, destination reloads.
+        LIST_RELOAD = 0x07,
+        ///Source, destination, control and list pointer all come from the next list item.
+        LIST_LIST = 0x08,
+        _RESERVED_9 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl I3CDMA_BLK_TYPE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_BLK_TYPE {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_BLK_TYPE {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_BLK_TYPE {
+            I3CDMA_BLK_TYPE::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_BLK_TYPE> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_BLK_TYPE) -> u8 {
+            I3CDMA_BLK_TYPE::to_bits(val)
+        }
+    }
+    ///Data bus width.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_BUS_WIDTH {
+        ///32 bits.
+        BITS32 = 0x0,
+        ///64 bits.
+        BITS64 = 0x01,
+        ///128 bits.
+        BITS128 = 0x02,
+        ///256 bits.
+        BITS256 = 0x03,
+    }
+    impl I3CDMA_BUS_WIDTH {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_BUS_WIDTH {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_BUS_WIDTH {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_BUS_WIDTH {
+            I3CDMA_BUS_WIDTH::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_BUS_WIDTH> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_BUS_WIDTH) -> u8 {
+            I3CDMA_BUS_WIDTH::to_bits(val)
+        }
+    }
+    ///Flow controller options.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_FC {
+        ///Only the DMA.
+        DMA = 0x0,
+        ///Only the source.
+        SOURCE = 0x01,
+        ///Only the destination.
+        DESTINATION = 0x02,
+        ///Any of them.
+        ANY = 0x03,
+    }
+    impl I3CDMA_FC {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_FC {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_FC {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_FC {
+            I3CDMA_FC::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_FC> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_FC) -> u8 {
+            I3CDMA_FC::to_bits(val)
+        }
+    }
+    ///FIFO depth in bytes.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_FIFO_DEPTH {
+        ///8 bytes.
+        B8 = 0x0,
+        ///16 bytes.
+        B16 = 0x01,
+        ///32 bytes.
+        B32 = 0x02,
+        ///64 bytes.
+        B64 = 0x03,
+        ///128 bytes.
+        B128 = 0x04,
+        ///256 bytes.
+        B256 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl I3CDMA_FIFO_DEPTH {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_FIFO_DEPTH {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_FIFO_DEPTH {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_FIFO_DEPTH {
+            I3CDMA_FIFO_DEPTH::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_FIFO_DEPTH> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_FIFO_DEPTH) -> u8 {
+            I3CDMA_FIFO_DEPTH::to_bits(val)
+        }
+    }
+    ///Bus interface of a channel.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_HW_MASTER {
+        ///Fixed to interface 1.
+        MASTER1 = 0x0,
+        ///Fixed to interface 2.
+        MASTER2 = 0x01,
+        ///Fixed to interface 3.
+        MASTER3 = 0x02,
+        ///Fixed to interface 4.
+        MASTER4 = 0x03,
+        ///Selected by software.
+        PROGRAMMABLE = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl I3CDMA_HW_MASTER {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_HW_MASTER {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_HW_MASTER {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_HW_MASTER {
+            I3CDMA_HW_MASTER::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_HW_MASTER> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_HW_MASTER) -> u8 {
+            I3CDMA_HW_MASTER::to_bits(val)
+        }
+    }
+    ///Transfer width built into the channel.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_HW_WIDTH {
+        ///Programmable.
+        NO_HARDCODE = 0x0,
+        ///8 bits.
+        BITS8 = 0x01,
+        ///16 bits.
+        BITS16 = 0x02,
+        ///32 bits.
+        BITS32 = 0x03,
+        ///64 bits.
+        BITS64 = 0x04,
+        ///128 bits.
+        BITS128 = 0x05,
+        ///256 bits.
+        BITS256 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl I3CDMA_HW_WIDTH {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_HW_WIDTH {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_HW_WIDTH {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_HW_WIDTH {
+            I3CDMA_HW_WIDTH::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_HW_WIDTH> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_HW_WIDTH) -> u8 {
+            I3CDMA_HW_WIDTH::to_bits(val)
+        }
+    }
+    ///Address step.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_INC {
+        ///Count up.
+        INCREMENT = 0x0,
+        ///Count down.
+        DECREMENT = 0x01,
+        ///No change.
+        FIXED = 0x02,
+        ///No change.
+        FIXED2 = 0x03,
+    }
+    impl I3CDMA_INC {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_INC {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_INC {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_INC {
+            I3CDMA_INC::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_INC> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_INC) -> u8 {
+            I3CDMA_INC::to_bits(val)
+        }
+    }
+    ///Interrupt outputs.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_INTR_IO {
+        ///All interrupt signals.
+        ALL = 0x0,
+        ///Only the interrupt signals per type.
+        TYPE = 0x01,
+        ///Only the combined interrupt signals.
+        COMBINED = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl I3CDMA_INTR_IO {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_INTR_IO {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_INTR_IO {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_INTR_IO {
+            I3CDMA_INTR_IO::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_INTR_IO> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_INTR_IO) -> u8 {
+            I3CDMA_INTR_IO::to_bits(val)
+        }
+    }
+    ///Duration of a lock.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_LOCK_LEVEL {
+        ///Whole DMA transfer.
+        TRANSFER = 0x0,
+        ///One block.
+        BLOCK = 0x01,
+        ///One transaction.
+        TRANSACTION = 0x02,
+        ///One transaction.
+        TRANSACTION2 = 0x03,
+    }
+    impl I3CDMA_LOCK_LEVEL {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_LOCK_LEVEL {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_LOCK_LEVEL {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_LOCK_LEVEL {
+            I3CDMA_LOCK_LEVEL::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_LOCK_LEVEL> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_LOCK_LEVEL) -> u8 {
+            I3CDMA_LOCK_LEVEL::to_bits(val)
+        }
+    }
+    ///Bus interface.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_MASTER {
+        ///Interface 1.
+        MASTER1 = 0x0,
+        ///Interface 2.
+        MASTER2 = 0x01,
+        ///Interface 3.
+        MASTER3 = 0x02,
+        ///Interface 4.
+        MASTER4 = 0x03,
+    }
+    impl I3CDMA_MASTER {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_MASTER {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_MASTER {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_MASTER {
+            I3CDMA_MASTER::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_MASTER> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_MASTER) -> u8 {
+            I3CDMA_MASTER::to_bits(val)
+        }
+    }
+    ///Largest block size in source items.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_MAX_BLK {
+        ///3.
+        ITEMS3 = 0x0,
+        ///7.
+        ITEMS7 = 0x01,
+        ///15.
+        ITEMS15 = 0x02,
+        ///31.
+        ITEMS31 = 0x03,
+        ///63.
+        ITEMS63 = 0x04,
+        ///127.
+        ITEMS127 = 0x05,
+        ///255.
+        ITEMS255 = 0x06,
+        ///511.
+        ITEMS511 = 0x07,
+        ///1023.
+        ITEMS1023 = 0x08,
+        ///2047.
+        ITEMS2047 = 0x09,
+        ///4095.
+        ITEMS4095 = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl I3CDMA_MAX_BLK {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_MAX_BLK {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_MAX_BLK {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_MAX_BLK {
+            I3CDMA_MAX_BLK::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_MAX_BLK> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_MAX_BLK) -> u8 {
+            I3CDMA_MAX_BLK::to_bits(val)
+        }
+    }
+    ///Largest burst size.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_MAX_MULT {
+        ///4.
+        ITEMS4 = 0x0,
+        ///8.
+        ITEMS8 = 0x01,
+        ///16.
+        ITEMS16 = 0x02,
+        ///32.
+        ITEMS32 = 0x03,
+        ///64.
+        ITEMS64 = 0x04,
+        ///128.
+        ITEMS128 = 0x05,
+        ///256.
+        ITEMS256 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl I3CDMA_MAX_MULT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_MAX_MULT {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_MAX_MULT {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_MAX_MULT {
+            I3CDMA_MAX_MULT::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_MAX_MULT> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_MAX_MULT) -> u8 {
+            I3CDMA_MAX_MULT::to_bits(val)
+        }
+    }
+    ///Items per burst.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_MSIZE {
+        ///1 item.
+        ITEMS1 = 0x0,
+        ///4 items.
+        ITEMS4 = 0x01,
+        ///8 items.
+        ITEMS8 = 0x02,
+        ///16 items.
+        ITEMS16 = 0x03,
+        ///32 items.
+        ITEMS32 = 0x04,
+        ///64 items.
+        ITEMS64 = 0x05,
+        ///128 items.
+        ITEMS128 = 0x06,
+        ///256 items.
+        ITEMS256 = 0x07,
+    }
+    impl I3CDMA_MSIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_MSIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_MSIZE {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_MSIZE {
+            I3CDMA_MSIZE::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_MSIZE> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_MSIZE) -> u8 {
+            I3CDMA_MSIZE::to_bits(val)
+        }
+    }
+    ///Transfer type and flow controller.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_TT_FC {
+        ///Memory to memory, DMA controls the flow.
+        MEM_TO_MEM_DMA = 0x0,
+        ///Memory to peripheral, DMA controls the flow.
+        MEM_TO_PER_DMA = 0x01,
+        ///Peripheral to memory, DMA controls the flow.
+        PER_TO_MEM_DMA = 0x02,
+        ///Peripheral to peripheral, DMA controls the flow.
+        PER_TO_PER_DMA = 0x03,
+        ///Peripheral to memory, the peripheral controls the flow.
+        PER_TO_MEM_PER = 0x04,
+        ///Peripheral to peripheral, the source controls the flow.
+        PER_TO_PER_SRC = 0x05,
+        ///Memory to peripheral, the peripheral controls the flow.
+        MEM_TO_PER_PER = 0x06,
+        ///Peripheral to peripheral, the destination controls the flow.
+        PER_TO_PER_DST = 0x07,
+    }
+    impl I3CDMA_TT_FC {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_TT_FC {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_TT_FC {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_TT_FC {
+            I3CDMA_TT_FC::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_TT_FC> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_TT_FC) -> u8 {
+            I3CDMA_TT_FC::to_bits(val)
+        }
+    }
+    ///Width of an item.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I3CDMA_WIDTH {
+        ///8 bits.
+        BITS8 = 0x0,
+        ///16 bits.
+        BITS16 = 0x01,
+        ///32 bits.
+        BITS32 = 0x02,
+        ///64 bits.
+        BITS64 = 0x03,
+        ///128 bits.
+        BITS128 = 0x04,
+        ///256 bits.
+        BITS256 = 0x05,
+        ///256 bits.
+        BITS256_6 = 0x06,
+        ///256 bits.
+        BITS256_7 = 0x07,
+    }
+    impl I3CDMA_WIDTH {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I3CDMA_WIDTH {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I3CDMA_WIDTH {
+        #[inline(always)]
+        fn from(val: u8) -> I3CDMA_WIDTH {
+            I3CDMA_WIDTH::from_bits(val)
+        }
+    }
+    impl From<I3CDMA_WIDTH> for u8 {
+        #[inline(always)]
+        fn from(val: I3CDMA_WIDTH) -> u8 {
+            I3CDMA_WIDTH::to_bits(val)
         }
     }
 }
