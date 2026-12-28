@@ -137,6 +137,10 @@ const (
 	H2X0Base = 0x120e0000
 	// Bridge to PCIe node 1
 	H2X1Base = 0x120f0000
+	// eSPI controller 0
+	ESPI0Base = 0x14c05000
+	// eSPI controller 1
+	ESPI1Base = 0x14c06000
 )
 
 // Interrupt numbers.
