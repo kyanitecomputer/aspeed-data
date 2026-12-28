@@ -74,10 +74,12 @@ func (p LPC) ReadKCSOdr(n int) LPCKCSOdr {
 func (p LPC) WriteKCSOdr(n int, v LPCKCSOdr) { reg.Write32(p.Base+0x30+uintptr(n)*0x4, uint32(v)) }
 
 // ReadKCSStr reads KCS_STR n, 0 to 2: Status of KCS channel 1, 2 and 3, as the host sees it. Element n is channel n + 1. Reset 0.
-func (p LPC) ReadKCSStr(n int) KCSStr { return KCSStr(reg.Read32(p.Base + 0x3c + uintptr(n)*0x4)) }
+func (p LPC) ReadKCSStr(n int) LPCKCSStr {
+	return LPCKCSStr(reg.Read32(p.Base + 0x3c + uintptr(n)*0x4))
+}
 
 // WriteKCSStr writes KCS_STR n, 0 to 2.
-func (p LPC) WriteKCSStr(n int, v KCSStr) { reg.Write32(p.Base+0x3c+uintptr(n)*0x4, uint32(v)) }
+func (p LPC) WriteKCSStr(n int, v LPCKCSStr) { reg.Write32(p.Base+0x3c+uintptr(n)*0x4, uint32(v)) }
 
 // ReadBTStatus0 reads BT_STATUS0: BT interrupt status, part 0. Write 0 to clear a flag. Reset 0x10000000.
 func (p LPC) ReadBTStatus0() LPCBTStatus0 { return LPCBTStatus0(reg.Read32(p.Base + 0x48)) }
@@ -317,10 +319,10 @@ func (p LPC) ReadKCS4Odr() LPCKCS4Odr { return LPCKCS4Odr(reg.Read32(p.Base + 0x
 func (p LPC) WriteKCS4Odr(v LPCKCS4Odr) { reg.Write32(p.Base+0x118, uint32(v)) }
 
 // ReadKCS4Str reads KCS4_STR: Status of KCS channel 4, as the host sees it. Reset 0xC0.
-func (p LPC) ReadKCS4Str() KCSStr { return KCSStr(reg.Read32(p.Base + 0x11c)) }
+func (p LPC) ReadKCS4Str() LPCKCSStr { return LPCKCSStr(reg.Read32(p.Base + 0x11c)) }
 
 // WriteKCS4Str writes KCS4_STR.
-func (p LPC) WriteKCS4Str(v KCSStr) { reg.Write32(p.Base+0x11c, uint32(v)) }
+func (p LPC) WriteKCS4Str(v LPCKCSStr) { reg.Write32(p.Base+0x11c, uint32(v)) }
 
 // ReadKCS12StatusAddr reads KCS12_STATUS_ADDR: Second I/O addresses of KCS channel 1 and 2, used when SIO_CTRL.EN16_LADR1 and EN16_LADR2 are set. Undefined after reset.
 func (p LPC) ReadKCS12StatusAddr() LPCKCS12StatusAddr {
@@ -489,14 +491,14 @@ func (p LPC) ReadAcpiSciEn() LPCAcpiSciEn { return LPCAcpiSciEn(reg.Read32(p.Bas
 // WriteAcpiSciEn writes ACPI_SCI_EN.
 func (p LPC) WriteAcpiSciEn(v LPCAcpiSciEn) { reg.Write32(p.Base+0x1ac, uint32(v)) }
 
-// KCSStr: Status register of a KCS channel. The BMC can write the user bits and clear OBF, IBF and the command flag are read only.
-type KCSStr uint32
+// LPCKCSStr: Status register of a KCS channel. The BMC can write the user bits and clear OBF, IBF and the command flag are read only.
+type LPCKCSStr uint32
 
 // Obf returns bit [0]: 1 = the output register holds a byte that the host did not read. Write 0 to clear.
-func (v KCSStr) Obf() bool { return v&1 != 0 }
+func (v LPCKCSStr) Obf() bool { return v&1 != 0 }
 
 // WithObf returns v with another Obf.
-func (v KCSStr) WithObf(on bool) KCSStr {
+func (v LPCKCSStr) WithObf(on bool) LPCKCSStr {
 	if on {
 		return v | 1
 	}
@@ -504,10 +506,10 @@ func (v KCSStr) WithObf(on bool) KCSStr {
 }
 
 // Ibf returns bit [1] (read-only): 1 = the input register holds a byte that was not read.
-func (v KCSStr) Ibf() bool { return v&(1<<1) != 0 }
+func (v LPCKCSStr) Ibf() bool { return v&(1<<1) != 0 }
 
 // WithIbf returns v with another Ibf.
-func (v KCSStr) WithIbf(on bool) KCSStr {
+func (v LPCKCSStr) WithIbf(on bool) LPCKCSStr {
 	if on {
 		return v | 1<<1
 	}
@@ -515,10 +517,10 @@ func (v KCSStr) WithIbf(on bool) KCSStr {
 }
 
 // User2 returns bit [2]: Bit defined by the user.
-func (v KCSStr) User2() bool { return v&(1<<2) != 0 }
+func (v LPCKCSStr) User2() bool { return v&(1<<2) != 0 }
 
 // WithUser2 returns v with another User2.
-func (v KCSStr) WithUser2(on bool) KCSStr {
+func (v LPCKCSStr) WithUser2(on bool) LPCKCSStr {
 	if on {
 		return v | 1<<2
 	}
@@ -526,10 +528,10 @@ func (v KCSStr) WithUser2(on bool) KCSStr {
 }
 
 // CmdData returns bit [3] (read-only): Tells whether the last host write went to the command port or the data port.
-func (v KCSStr) CmdData() bool { return v&(1<<3) != 0 }
+func (v LPCKCSStr) CmdData() bool { return v&(1<<3) != 0 }
 
 // WithCmdData returns v with another CmdData.
-func (v KCSStr) WithCmdData(on bool) KCSStr {
+func (v LPCKCSStr) WithCmdData(on bool) LPCKCSStr {
 	if on {
 		return v | 1<<3
 	}
@@ -537,10 +539,10 @@ func (v KCSStr) WithCmdData(on bool) KCSStr {
 }
 
 // User4 returns bit [4]: Bit defined by the user.
-func (v KCSStr) User4() bool { return v&(1<<4) != 0 }
+func (v LPCKCSStr) User4() bool { return v&(1<<4) != 0 }
 
 // WithUser4 returns v with another User4.
-func (v KCSStr) WithUser4(on bool) KCSStr {
+func (v LPCKCSStr) WithUser4(on bool) LPCKCSStr {
 	if on {
 		return v | 1<<4
 	}
@@ -548,10 +550,10 @@ func (v KCSStr) WithUser4(on bool) KCSStr {
 }
 
 // User5 returns bit [5]: Bit defined by the user.
-func (v KCSStr) User5() bool { return v&(1<<5) != 0 }
+func (v LPCKCSStr) User5() bool { return v&(1<<5) != 0 }
 
 // WithUser5 returns v with another User5.
-func (v KCSStr) WithUser5(on bool) KCSStr {
+func (v LPCKCSStr) WithUser5(on bool) LPCKCSStr {
 	if on {
 		return v | 1<<5
 	}
@@ -559,10 +561,10 @@ func (v KCSStr) WithUser5(on bool) KCSStr {
 }
 
 // User6 returns bit [6]: Bit defined by the user.
-func (v KCSStr) User6() bool { return v&(1<<6) != 0 }
+func (v LPCKCSStr) User6() bool { return v&(1<<6) != 0 }
 
 // WithUser6 returns v with another User6.
-func (v KCSStr) WithUser6(on bool) KCSStr {
+func (v LPCKCSStr) WithUser6(on bool) LPCKCSStr {
 	if on {
 		return v | 1<<6
 	}
@@ -570,10 +572,10 @@ func (v KCSStr) WithUser6(on bool) KCSStr {
 }
 
 // User7 returns bit [7]: Bit defined by the user.
-func (v KCSStr) User7() bool { return v&(1<<7) != 0 }
+func (v LPCKCSStr) User7() bool { return v&(1<<7) != 0 }
 
 // WithUser7 returns v with another User7.
-func (v KCSStr) WithUser7(on bool) KCSStr {
+func (v LPCKCSStr) WithUser7(on bool) LPCKCSStr {
 	if on {
 		return v | 1<<7
 	}

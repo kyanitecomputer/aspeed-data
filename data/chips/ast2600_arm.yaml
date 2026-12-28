@@ -489,4 +489,14 @@ peripherals:
     address: 0x1E789200
     description: "Mailbox between BMC and host"
 
+  - name:    XLPC
+    block:   pcie2lpc_ast2600_v1::XLPC
+    address: 0x1E789800
+    description: "KCS channel 4 over PCIe"
+
+  - name:    XMBOX
+    block:   pcie2lpc_ast2600_v1::XMBOX
+    address: 0x1E789A00
+    description: "Mailbox over PCIe"
+
 interrupts: []

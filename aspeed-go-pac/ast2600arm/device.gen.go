@@ -193,4 +193,8 @@ const (
 	LPCBase = 0x1e789000
 	// Mailbox between BMC and host
 	MBOXBase = 0x1e789200
+	// KCS channel 4 over PCIe
+	XLPCBase = 0x1e789800
+	// Mailbox over PCIe
+	XMBOXBase = 0x1e789a00
 )
