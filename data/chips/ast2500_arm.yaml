@@ -132,6 +132,11 @@ peripherals:
     address: 0x1E6B0000
     description: "USB 1.1 host controller"
 
+  - name:    USBHID
+    block:   usbhid_ast2500_v1::USBHID
+    address: 0x1E6E1000
+    description: "USB 1.1 HID device"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

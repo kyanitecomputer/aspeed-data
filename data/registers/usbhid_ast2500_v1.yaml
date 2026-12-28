@@ -1,0 +1,501 @@
+# AST2400 and AST2400 and AST2500 USB 1.1 HID device controller at 0x1E6E1000: low speed only, one control endpoint
+# and two interrupt IN endpoints, each with an 8-byte buffer in the registers.
+# The buffers are 64-bit values, split into a low and a high register.
+# Bring-up: select the HID function, enable the clock, wait 10 ms, release the reset.
+# Set the buffer and IN_COUNT first, then set IN_READY in a second write.
+
+block/USBHID:
+  description: >
+    USB 1.1 low speed HID device controller.
+  items:
+    - name: CTRL
+      description: >
+        Function control: connection, wake-up and test modes. Reset 0.
+      byte_offset: 0x0
+      fieldset: USBHID_CTRL
+
+    - name: CONF
+      description: >
+        Function configuration. Reset 0.
+      byte_offset: 0x4
+      fieldset: USBHID_CONF
+
+    - name: TOGGLE_RESET
+      description: >
+        Write 1 to set the data toggle of an endpoint back to DATA0. Reads 0.
+        Undefined after reset.
+      byte_offset: 0x8
+      access: Write
+      fieldset: USBHID_TOGGLE_RESET
+
+    - name: STATUS
+      description: >
+        Debug: state of the bus. Undefined after reset.
+      byte_offset: 0xc
+      access: Read
+      fieldset: USBHID_STATUS
+
+    - name: IER
+      description: >
+        Interrupt enable. Reset 0.
+      byte_offset: 0x10
+      fieldset: USBHID_IER
+
+    - name: ISR
+      description: >
+        Interrupt status. Set by events whether or not they are enabled. Clear
+        a bit by writing 1. Reset 0.
+      byte_offset: 0x14
+      fieldset: USBHID_ISR
+
+    - name: EP0_CTRL
+      description: >
+        Control endpoint 0. Reset value of the byte counts is undefined.
+        Undefined after reset.
+      byte_offset: 0x18
+      fieldset: USBHID_EP0_CTRL
+
+    - name: EP1_CTRL
+      description: >
+        Interrupt IN endpoint 1. Reset value of the byte count is undefined.
+        Undefined after reset.
+      byte_offset: 0x1c
+      fieldset: USBHID_EP1_CTRL
+
+    - name: EP2_CTRL
+      description: >
+        Interrupt IN endpoint 2. Reset value of the byte count is undefined.
+        Undefined after reset.
+      byte_offset: 0x20
+      fieldset: USBHID_EP2_CTRL
+
+    - name: EP0_OUT_LO
+      description: >
+        Endpoint 0 SETUP and OUT data, bytes 0 to 3. A SETUP overwrites OUT
+        data, so read it when the interrupt comes. Undefined after reset.
+      byte_offset: 0x24
+      access: Read
+      fieldset: USBHID_VALUE32
+
+    - name: EP0_OUT_HI
+      description: >
+        Endpoint 0 SETUP and OUT data, bytes 4 to 7. Undefined after reset.
+      byte_offset: 0x28
+      access: Read
+      fieldset: USBHID_VALUE32
+
+    - name: EP0_IN_LO
+      description: >
+        Endpoint 0 IN data, bytes 0 to 3. Fill the buffer before setting
+        IN_READY. Undefined after reset.
+      byte_offset: 0x2c
+      fieldset: USBHID_VALUE32
+
+    - name: EP0_IN_HI
+      description: >
+        Endpoint 0 IN data, bytes 4 to 7. Undefined after reset.
+      byte_offset: 0x30
+      fieldset: USBHID_VALUE32
+
+    - name: EP1_IN_LO
+      description: >
+        Endpoint 1 IN data, bytes 0 to 3. Fill the buffer before setting
+        IN_READY. Undefined after reset.
+      byte_offset: 0x34
+      fieldset: USBHID_VALUE32
+
+    - name: EP1_IN_HI
+      description: >
+        Endpoint 1 IN data, bytes 4 to 7. Undefined after reset.
+      byte_offset: 0x38
+      fieldset: USBHID_VALUE32
+
+    - name: EP2_IN_LO
+      description: >
+        Endpoint 2 IN data, bytes 0 to 3. Fill the buffer before setting
+        IN_READY. Undefined after reset.
+      byte_offset: 0x3c
+      fieldset: USBHID_VALUE32
+
+    - name: EP2_IN_HI
+      description: >
+        Endpoint 2 IN data, bytes 4 to 7. Undefined after reset.
+      byte_offset: 0x40
+      fieldset: USBHID_VALUE32
+
+fieldset/USBHID_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/USBHID_CTRL:
+  description: >
+    Function control: connection, wake-up and test modes.
+  fields:
+    - name: CONNECT
+      description: >
+        Bit [0]: Connect to the bus: 0 = off, the lines are held at SE0, 1 =
+        on.
+      bit_offset: 0
+      bit_size: 1
+    - name: LOW_SPEED
+      description: >
+        Bit [1]: Speed: only 1 (low speed) is possible.
+      bit_offset: 1
+      bit_size: 1
+    - name: SUSPEND_STOP_CLK
+      description: >
+        Bit [2]: Stop the clock in suspend to save power: 0 = no, 1 = yes.
+      bit_offset: 2
+      bit_size: 1
+    - name: WAKEUP_EN
+      description: >
+        Bit [3]: Send a remote wake-up. Only works in suspend. Cleared by
+        hardware when the signal was sent.
+      bit_offset: 3
+      bit_size: 1
+    - name: WAKEUP_WIDTH
+      description: >
+        Bits [5:4]: Width of the remote wake-up signal.
+      bit_offset: 4
+      bit_size: 2
+      enum: UsbhidWakeWidth
+    - name: TEST_MODE
+      description: >
+        Bits [8:6]: Test mode.
+      bit_offset: 6
+      bit_size: 3
+      enum: UsbhidTestMode
+    - name: LOOPBACK_DONE
+      description: >
+        Bit [9] (read-only): Loop back test: 0 = running or not started, 1 =
+        done. Valid in test mode, cleared when it is switched off.
+      bit_offset: 9
+      bit_size: 1
+    - name: LOOPBACK_PASS
+      description: >
+        Bit [10] (read-only): Loop back test result: 0 = failed, 1 = passed.
+        Cleared when the test mode is switched off.
+      bit_offset: 10
+      bit_size: 1
+
+fieldset/USBHID_CONF:
+  description: >
+    Function configuration.
+  fields:
+    - name: CONFIGURED
+      description: >
+        Bit [0]: Set to 1 once the host has configured the device.
+      bit_offset: 0
+      bit_size: 1
+    - name: ADDR
+      description: >
+        Bits [7:1]: USB address. It takes effect at once, so write it after
+        the status stage of the Set Address request.
+      bit_offset: 1
+      bit_size: 7
+
+fieldset/USBHID_TOGGLE_RESET:
+  description: >
+    Write 1 to set the data toggle of an endpoint back to DATA0. Reads 0.
+  fields:
+    - name: EP1
+      description: >
+        Bit [0] (write-only): Endpoint 1.
+      bit_offset: 0
+      bit_size: 1
+    - name: EP2
+      description: >
+        Bit [1] (write-only): Endpoint 2.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/USBHID_STATUS:
+  description: >
+    Debug: state of the bus.
+  fields:
+    - name: LAST_EP
+      description: >
+        Bits [3:0]: Endpoint number of the last transaction.
+      bit_offset: 0
+      bit_size: 4
+    - name: LAST_ADDR
+      description: >
+        Bits [10:4]: Device address of the last transaction.
+      bit_offset: 4
+      bit_size: 7
+    - name: FRAME
+      description: >
+        Bits [26:16]: Last frame number.
+      bit_offset: 16
+      bit_size: 11
+    - name: LINE_B
+      description: >
+        Bit [28]: Line state: D+ at full speed, D- at low speed.
+      bit_offset: 28
+      bit_size: 1
+    - name: LINE_A
+      description: >
+        Bit [29]: Line state: D- at full speed, D+ at low speed.
+      bit_offset: 29
+      bit_size: 1
+    - name: BUS_RESET
+      description: >
+        Bit [30]: In bus reset.
+      bit_offset: 30
+      bit_size: 1
+    - name: SUSPEND
+      description: >
+        Bit [31]: In suspend.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/USBHID_IER:
+  description: >
+    Interrupt enable.
+  fields:
+    - name: BUS_RESET
+      description: >
+        Bit [0]: Bus reset.
+      bit_offset: 0
+      bit_size: 1
+    - name: SUSPEND
+      description: >
+        Bit [1]: Entering suspend.
+      bit_offset: 1
+      bit_size: 1
+    - name: RESUME
+      description: >
+        Bit [2]: Resume from suspend.
+      bit_offset: 2
+      bit_size: 1
+    - name: EP0_SETUP
+      description: >
+        Bit [3]: SETUP packet received.
+      bit_offset: 3
+      bit_size: 1
+    - name: EP0_OUT_ACK
+      description: >
+        Bit [4]: Endpoint 0 OUT received with ACK.
+      bit_offset: 4
+      bit_size: 1
+    - name: EP0_IN_ACK
+      description: >
+        Bit [5]: Endpoint 0 IN sent with ACK.
+      bit_offset: 5
+      bit_size: 1
+    - name: EP1_IN_ACK
+      description: >
+        Bit [6]: Endpoint 1 IN sent with ACK.
+      bit_offset: 6
+      bit_size: 1
+    - name: EP2_IN_ACK
+      description: >
+        Bit [7]: Endpoint 2 IN sent with ACK.
+      bit_offset: 7
+      bit_size: 1
+    - name: EP0_NAK
+      description: >
+        Bit [8]: Endpoint 0 sent NAK to an IN or OUT. After a SETUP, enable
+        it, then prepare the data when it fires and clear the status.
+        IRQ_STATUS.EP0_OUT tells IN from OUT.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/USBHID_ISR:
+  description: >
+    Interrupt status. Set by events whether or not they are enabled. Clear a
+    bit by writing 1.
+  fields:
+    - name: BUS_RESET
+      description: >
+        Bit [0] (write 1 to clear): A bus reset happened.
+      bit_offset: 0
+      bit_size: 1
+    - name: SUSPEND
+      description: >
+        Bit [1] (write 1 to clear): Entered suspend.
+      bit_offset: 1
+      bit_size: 1
+    - name: RESUME
+      description: >
+        Bit [2] (write 1 to clear): Resumed from suspend.
+      bit_offset: 2
+      bit_size: 1
+    - name: EP0_SETUP
+      description: >
+        Bit [3] (write 1 to clear): SETUP packet received.
+      bit_offset: 3
+      bit_size: 1
+    - name: EP0_OUT_ACK
+      description: >
+        Bit [4] (write 1 to clear): Endpoint 0 OUT received with ACK.
+      bit_offset: 4
+      bit_size: 1
+    - name: EP0_IN_ACK
+      description: >
+        Bit [5] (write 1 to clear): Endpoint 0 IN sent with ACK or STALL.
+      bit_offset: 5
+      bit_size: 1
+    - name: EP1_IN_ACK
+      description: >
+        Bit [6] (write 1 to clear): Endpoint 1 IN sent with ACK.
+      bit_offset: 6
+      bit_size: 1
+    - name: EP2_IN_ACK
+      description: >
+        Bit [7] (write 1 to clear): Endpoint 2 IN sent with ACK.
+      bit_offset: 7
+      bit_size: 1
+    - name: EP0_NAK
+      description: >
+        Bit [8] (write 1 to clear): Endpoint 0 sent NAK to an IN or OUT.
+      bit_offset: 8
+      bit_size: 1
+    - name: EP0_OUT
+      description: >
+        Bit [9] (read-only): Endpoint 0 transaction in progress: 0 = IN, 1 =
+        OUT.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/USBHID_EP0_CTRL:
+  description: >
+    Control endpoint 0. Reset value of the byte counts is undefined.
+  fields:
+    - name: STALL
+      description: >
+        Bit [0]: Answer data and status stages with STALL. Hardware clears it
+        at the next SETUP.
+      bit_offset: 0
+      bit_size: 1
+    - name: IN_READY
+      description: >
+        Bit [1]: Data is ready to send. Set it to answer an IN, hardware
+        clears it after the data went out. Write IN_COUNT first and set this
+        in a second write.
+      bit_offset: 1
+      bit_size: 1
+    - name: OUT_READY
+      description: >
+        Bit [2]: Buffer is ready to receive. Set it to accept an OUT, hardware
+        clears it after the data came in. Do not set it together with
+        IN_READY.
+      bit_offset: 2
+      bit_size: 1
+    - name: IN_COUNT
+      description: >
+        Bits [7:4]: Number of valid bytes in the IN buffer.
+      bit_offset: 4
+      bit_size: 4
+    - name: OUT_COUNT
+      description: >
+        Bits [11:8] (read-only): Number of valid bytes in the SETUP and OUT
+        buffer.
+      bit_offset: 8
+      bit_size: 4
+
+fieldset/USBHID_EP1_CTRL:
+  description: >
+    Interrupt IN endpoint 1. Reset value of the byte count is undefined.
+  fields:
+    - name: STALL
+      description: >
+        Bit [0]: Answer all IN transactions with STALL until cleared.
+      bit_offset: 0
+      bit_size: 1
+    - name: IN_READY
+      description: >
+        Bit [1]: Data is ready to send. Hardware clears it after the data went
+        out. Write IN_COUNT first and set this in a second write.
+      bit_offset: 1
+      bit_size: 1
+    - name: IN_COUNT
+      description: >
+        Bits [7:4]: Number of valid bytes in the IN buffer.
+      bit_offset: 4
+      bit_size: 4
+
+fieldset/USBHID_EP2_CTRL:
+  description: >
+    Interrupt IN endpoint 2. Reset value of the byte count is undefined.
+  fields:
+    - name: STALL
+      description: >
+        Bit [0]: Answer all IN transactions with STALL until cleared.
+      bit_offset: 0
+      bit_size: 1
+    - name: IN_READY
+      description: >
+        Bit [1]: Data is ready to send. Hardware clears it after the data went
+        out. Write IN_COUNT first and set this in a second write.
+      bit_offset: 1
+      bit_size: 1
+    - name: IN_COUNT
+      description: >
+        Bits [7:4]: Number of valid bytes in the IN buffer.
+      bit_offset: 4
+      bit_size: 4
+
+enum/UsbhidTestMode:
+  description: >
+    Test mode.
+  bit_size: 3
+  variants:
+    - name: OFF
+      description: >
+        Normal operation.
+      value: 0
+    - name: TEST_J
+      description: >
+        Constant J state.
+      value: 1
+    - name: TEST_K
+      description: >
+        Constant K state.
+      value: 2
+    - name: TEST_SE0_NAK
+      description: >
+        Both lines low, answers with NAK.
+      value: 3
+    - name: TEST_PACKET
+      description: >
+        Send the test packet.
+      value: 4
+    - name: FORCE_SE0
+      description: >
+        Force both lines low.
+      value: 5
+    - name: FORCE_SE1
+      description: >
+        Force both lines high.
+      value: 6
+    - name: BIST_LOOPBACK
+      description: >
+        PHY self test and loop back, for debugging.
+      value: 7
+
+enum/UsbhidWakeWidth:
+  description: >
+    Width of the remote wake-up signal.
+  bit_size: 2
+  variants:
+    - name: MS4
+      description: >
+        4 ms.
+      value: 0
+    - name: MS8
+      description: >
+        8 ms.
+      value: 1
+    - name: MS12
+      description: >
+        12 ms.
+      value: 2
+    - name: MS15
+      description: >
+        15 ms.
+      value: 3
