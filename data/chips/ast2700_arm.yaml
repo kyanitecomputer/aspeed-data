@@ -924,6 +924,11 @@ peripherals:
     address: 0x14C1F000
     description: "PECI controller"
 
+  - name:    H2B1
+    block:   host2bmc_ast2700_v1::H2B
+    address: 0x1212A000
+    description: "Message queues of PCIe node 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
