@@ -514,6 +514,26 @@ peripherals:
     address: 0x12C0A000
     description: "DisplayPort transmitter"
 
+  - name:    VGA_PACKER_CPU
+    block:   vga_ast2700_v1::VGA_LINK
+    address: 0x12C1D000
+    description: "VGA packer of the CPU die"
+
+  - name:    VGA_RETIMER_CPU
+    block:   vga_ast2700_v1::VGA_LINK
+    address: 0x12C1D100
+    description: "VGA retimer of the CPU die"
+
+  - name:    VGA_PACKER_IO
+    block:   vga_ast2700_v1::VGA_LINK
+    address: 0x14C3A000
+    description: "VGA packer of the I/O die"
+
+  - name:    VGA_RETIMER_IO
+    block:   vga_ast2700_v1::VGA_LINK
+    address: 0x14C3A100
+    description: "VGA retimer of the I/O die"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

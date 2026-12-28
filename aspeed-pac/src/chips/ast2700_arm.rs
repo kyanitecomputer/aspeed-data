@@ -551,6 +551,14 @@ pub const SLI0: sli_ast2700_v1::SLI_CPU = unsafe {
 pub const IPC0: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x12c1_c000usize as _)
 };
+///VGA packer of the CPU die
+pub const VGA_PACKER_CPU: vga_ast2700_v1::VGA_LINK = unsafe {
+    vga_ast2700_v1::VGA_LINK::from_ptr(0x12c1_d000usize as _)
+};
+///VGA retimer of the CPU die
+pub const VGA_RETIMER_CPU: vga_ast2700_v1::VGA_LINK = unsafe {
+    vga_ast2700_v1::VGA_LINK::from_ptr(0x12c1_d100usize as _)
+};
 ///Elliptic curve engine
 pub const ECC: ecc_ast2700_v1::ECC = unsafe {
     ecc_ast2700_v1::ECC::from_ptr(0x12c1_e000usize as _)
@@ -766,6 +774,14 @@ pub const TAFS1: tafs_ast2700_v1::TAFS = unsafe {
 ///Mailbox of the I/O die
 pub const IPC1: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x14c3_9000usize as _)
+};
+///VGA packer of the I/O die
+pub const VGA_PACKER_IO: vga_ast2700_v1::VGA_LINK = unsafe {
+    vga_ast2700_v1::VGA_LINK::from_ptr(0x14c3_a000usize as _)
+};
+///VGA retimer of the I/O die
+pub const VGA_RETIMER_IO: vga_ast2700_v1::VGA_LINK = unsafe {
+    vga_ast2700_v1::VGA_LINK::from_ptr(0x14c3_a100usize as _)
 };
 ///Serial GPIO slave
 pub const SGPIOS: sgpios_ast2700_v1::SGPIOS = unsafe {
@@ -163227,6 +163243,1678 @@ pub mod usb3phy_ast2700_v1 {
     impl defmt::Format for USB3PHY_VALUE32 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "USB3PHY_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+}
+pub mod vga_ast2700_v1 {
+    ///VGA link packer or retimer.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VGA_LINK {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for VGA_LINK {}
+    unsafe impl Sync for VGA_LINK {}
+    impl VGA_LINK {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Version in binary coded decimal: bits 7:4 minor, bits 3:0 revision, upper bits major. 0x110 is version 1.1, 0x120 is 1.2. Reset 0x00000110.
+        #[inline(always)]
+        pub const fn VERSION(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Scratch register for software. Reset 0.
+        #[inline(always)]
+        pub const fn SCRATCH0(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Checksum of the next frame, valid when CTRL1.CHECKSUM_VALID is 1. Reset 0.
+        #[inline(always)]
+        pub const fn CHECKSUM(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Scratch register for software. Reset 0.
+        #[inline(always)]
+        pub const fn SCRATCH1(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Main control. Reset 0x00030E00.
+        #[inline(always)]
+        pub const fn CTRL1(self) -> crate::common::Reg<CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///FIFO thresholds. Reset 0x00001010.
+        #[inline(always)]
+        pub const fn CTRL2(self) -> crate::common::Reg<CTRL2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Status of the encoder part of the link. Reset 0.
+        #[inline(always)]
+        pub const fn ENC_STATUS(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Configuration of the encoder part of the link. Reset 0x0120F001.
+        #[inline(always)]
+        pub const fn ENC_CFG(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Interrupt events. Write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Enables the events to be recorded in INTR_STATUS. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STATUS_EN(
+            self,
+        ) -> crate::common::Reg<INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Enables the events to raise the interrupt. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_SIGNAL_EN(
+            self,
+        ) -> crate::common::Reg<INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Write 1 to force an interrupt event, for software tests. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_FORCE(
+            self,
+        ) -> crate::common::Reg<INTR_FORCE, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Horizontal total and sync end, in pixels. Reset 0x00600320.
+        #[inline(always)]
+        pub const fn H_TIMING0(
+            self,
+        ) -> crate::common::Reg<H_TIMING0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Horizontal back porch end and display end, in pixels. Reset 0x03180090.
+        #[inline(always)]
+        pub const fn H_TIMING1(
+            self,
+        ) -> crate::common::Reg<H_TIMING1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Vertical total and sync end, in lines. Reset 0x0002020D.
+        #[inline(always)]
+        pub const fn V_TIMING0(
+            self,
+        ) -> crate::common::Reg<V_TIMING0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Vertical back porch end and display end, in lines. Reset 0x020B0023.
+        #[inline(always)]
+        pub const fn V_TIMING1(
+            self,
+        ) -> crate::common::Reg<V_TIMING1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Test pattern generator. Reset 0x00000700.
+        #[inline(always)]
+        pub const fn PATGEN(self) -> crate::common::Reg<PATGEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Frames to wait when the PLL or the source changes. Reset 0x00030003.
+        #[inline(always)]
+        pub const fn WAIT_FRAME(
+            self,
+        ) -> crate::common::Reg<WAIT_FRAME, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Pixel clock count at which the colour bar switches, 0 to 16383. Reset 0x00000FFF.
+        #[inline(always)]
+        pub const fn COLORBAR_SWITCH_HPOINT(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Line at which the decoder side starts a frame. Reset 0.
+        #[inline(always)]
+        pub const fn FRAME_START_CFG(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Overrides the source selection of the system control unit. Reset 0.
+        #[inline(always)]
+        pub const fn SRC_OVERWRITE(
+            self,
+        ) -> crate::common::Reg<SRC_OVERWRITE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Scratch register for software. Reset 0.
+        #[inline(always)]
+        pub const fn SCRATCH2(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Status of the decoder part of the link. Reset 0.
+        #[inline(always)]
+        pub const fn DEC_STATUS(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Configuration of the decoder part of the link. Reset 0.
+        #[inline(always)]
+        pub const fn DEC_CFG(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Sync reset pulse. Reset 0.
+        #[inline(always)]
+        pub const fn SYNC_RESET(
+            self,
+        ) -> crate::common::Reg<SYNC_RESET, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Clock gating. Reset 1.
+        #[inline(always)]
+        pub const fn LOW_POWER_CTRL(
+            self,
+        ) -> crate::common::Reg<LOW_POWER_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Video PLL settings. Reset 0x00041101.
+        #[inline(always)]
+        pub const fn VPLL_CFG(self) -> crate::common::Reg<VPLL_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Video PLL bj setting. Reset 1.
+        #[inline(always)]
+        pub const fn VPLL_BJ(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VPLL_BJ, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///Debug value. Reset 0.
+        #[inline(always)]
+        pub const fn DEBUG(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Dummy register without function. Reset 0xBABECAFE.
+        #[inline(always)]
+        pub const fn DUMMY(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Debug monitor. Reset 0.
+        #[inline(always)]
+        pub const fn MONITOR(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Selects what MONITOR shows. Reset 0.
+        #[inline(always)]
+        pub const fn MONITOR_MUX(
+            self,
+        ) -> crate::common::Reg<VGA_LINK_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+    }
+    ///Main control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CTRL1(pub u32);
+    impl CTRL1 {
+        ///Bit \[0\]: 0 = disabled, 1 = enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = disabled, 1 = enabled.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = switch the screen off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCREEN_OFF_ENABLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = switch the screen off.
+        #[inline(always)]
+        pub const fn set_SCREEN_OFF_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = show a colour bar.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COLORBAR_ENABLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = show a colour bar.
+        #[inline(always)]
+        pub const fn set_COLORBAR_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = process with the original polarities, without inversion.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USE_ORIGINAL_POLARITY(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = process with the original polarities, without inversion.
+        #[inline(always)]
+        pub const fn set_USE_ORIGINAL_POLARITY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to calculate the checksum of the next frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CHECKSUM_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to calculate the checksum of the next frame.
+        #[inline(always)]
+        pub const fn set_CHECKSUM_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): 1 = CHECKSUM holds the result. Clear it before starting the next checksum.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CHECKSUM_VALID(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): 1 = CHECKSUM holds the result. Clear it before starting the next checksum.
+        #[inline(always)]
+        pub const fn set_CHECKSUM_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = take the polarities from this register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USE_REGBANK_POLARITY(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = take the polarities from this register.
+        #[inline(always)]
+        pub const fn set_USE_REGBANK_POLARITY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = two pixels per clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUAL_PIXEL_MODE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = two pixels per clock.
+        #[inline(always)]
+        pub const fn set_DUAL_PIXEL_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = interlaced video.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERLACE_MODE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = interlaced video.
+        #[inline(always)]
+        pub const fn set_INTERLACE_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: H-sync polarity.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_POLARITY(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: H-sync polarity.
+        #[inline(always)]
+        pub const fn set_HSYNC_POLARITY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: V-sync polarity.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_POLARITY(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: V-sync polarity.
+        #[inline(always)]
+        pub const fn set_VSYNC_POLARITY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: F-sync polarity.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FSYNC_POLARITY(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: F-sync polarity.
+        #[inline(always)]
+        pub const fn set_FSYNC_POLARITY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Data enable polarity.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DE_POLARITY(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Data enable polarity.
+        #[inline(always)]
+        pub const fn set_DE_POLARITY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = H-sync switched off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_OFF(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = H-sync switched off.
+        #[inline(always)]
+        pub const fn set_HSYNC_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = V-sync and F-sync switched off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_FSYNC_OFF(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = V-sync and F-sync switched off.
+        #[inline(always)]
+        pub const fn set_VSYNC_FSYNC_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = data enable switched off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DE_OFF(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = data enable switched off.
+        #[inline(always)]
+        pub const fn set_DE_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Bypass of the encoder, for the raw (uncompressed) mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYPASS_VGA_ENC(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Bypass of the encoder, for the raw (uncompressed) mode.
+        #[inline(always)]
+        pub const fn set_BYPASS_VGA_ENC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Bypass of the decoder, for the raw (uncompressed) mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYPASS_VGA_DEC(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Bypass of the decoder, for the raw (uncompressed) mode.
+        #[inline(always)]
+        pub const fn set_BYPASS_VGA_DEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = loopback mode, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOOPBACK_MODE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = loopback mode, for tests.
+        #[inline(always)]
+        pub const fn set_LOOPBACK_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 1 = take loopback and bypass from this register instead of the top level register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OVERWRITE_LOOP_BYPASS(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = take loopback and bypass from this register instead of the top level register.
+        #[inline(always)]
+        pub const fn set_OVERWRITE_LOOP_BYPASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: 1 = reverse the order of the R, G and B channels.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RGB_ORDERING(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = reverse the order of the R, G and B channels.
+        #[inline(always)]
+        pub const fn set_RGB_ORDERING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = use the PLL settings of this block on the CPU die.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OVERWRITE_CPU_PLL(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = use the PLL settings of this block on the CPU die.
+        #[inline(always)]
+        pub const fn set_OVERWRITE_CPU_PLL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: 1 = use the PLL settings of this block on the I/O die.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OVERWRITE_IO_PLL(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = use the PLL settings of this block on the I/O die.
+        #[inline(always)]
+        pub const fn set_OVERWRITE_IO_PLL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+    }
+    impl Default for CTRL1 {
+        #[inline(always)]
+        fn default() -> CTRL1 {
+            CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CTRL1")
+                .field("ENABLE", &self.ENABLE())
+                .field("SCREEN_OFF_ENABLE", &self.SCREEN_OFF_ENABLE())
+                .field("COLORBAR_ENABLE", &self.COLORBAR_ENABLE())
+                .field("USE_ORIGINAL_POLARITY", &self.USE_ORIGINAL_POLARITY())
+                .field("CHECKSUM_TRIGGER", &self.CHECKSUM_TRIGGER())
+                .field("CHECKSUM_VALID", &self.CHECKSUM_VALID())
+                .field("USE_REGBANK_POLARITY", &self.USE_REGBANK_POLARITY())
+                .field("DUAL_PIXEL_MODE", &self.DUAL_PIXEL_MODE())
+                .field("INTERLACE_MODE", &self.INTERLACE_MODE())
+                .field("HSYNC_POLARITY", &self.HSYNC_POLARITY())
+                .field("VSYNC_POLARITY", &self.VSYNC_POLARITY())
+                .field("FSYNC_POLARITY", &self.FSYNC_POLARITY())
+                .field("DE_POLARITY", &self.DE_POLARITY())
+                .field("HSYNC_OFF", &self.HSYNC_OFF())
+                .field("VSYNC_FSYNC_OFF", &self.VSYNC_FSYNC_OFF())
+                .field("DE_OFF", &self.DE_OFF())
+                .field("BYPASS_VGA_ENC", &self.BYPASS_VGA_ENC())
+                .field("BYPASS_VGA_DEC", &self.BYPASS_VGA_DEC())
+                .field("LOOPBACK_MODE", &self.LOOPBACK_MODE())
+                .field("OVERWRITE_LOOP_BYPASS", &self.OVERWRITE_LOOP_BYPASS())
+                .field("RGB_ORDERING", &self.RGB_ORDERING())
+                .field("OVERWRITE_CPU_PLL", &self.OVERWRITE_CPU_PLL())
+                .field("OVERWRITE_IO_PLL", &self.OVERWRITE_IO_PLL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CTRL1 {{ ENABLE: {=bool:?}, SCREEN_OFF_ENABLE: {=bool:?}, COLORBAR_ENABLE: {=bool:?}, USE_ORIGINAL_POLARITY: {=bool:?}, CHECKSUM_TRIGGER: {=bool:?}, CHECKSUM_VALID: {=bool:?}, USE_REGBANK_POLARITY: {=bool:?}, DUAL_PIXEL_MODE: {=bool:?}, INTERLACE_MODE: {=bool:?}, HSYNC_POLARITY: {=bool:?}, VSYNC_POLARITY: {=bool:?}, FSYNC_POLARITY: {=bool:?}, DE_POLARITY: {=bool:?}, HSYNC_OFF: {=bool:?}, VSYNC_FSYNC_OFF: {=bool:?}, DE_OFF: {=bool:?}, BYPASS_VGA_ENC: {=bool:?}, BYPASS_VGA_DEC: {=bool:?}, LOOPBACK_MODE: {=bool:?}, OVERWRITE_LOOP_BYPASS: {=bool:?}, RGB_ORDERING: {=bool:?}, OVERWRITE_CPU_PLL: {=bool:?}, OVERWRITE_IO_PLL: {=bool:?} }}",
+                self.ENABLE(), self.SCREEN_OFF_ENABLE(), self.COLORBAR_ENABLE(), self
+                .USE_ORIGINAL_POLARITY(), self.CHECKSUM_TRIGGER(), self.CHECKSUM_VALID(),
+                self.USE_REGBANK_POLARITY(), self.DUAL_PIXEL_MODE(), self
+                .INTERLACE_MODE(), self.HSYNC_POLARITY(), self.VSYNC_POLARITY(), self
+                .FSYNC_POLARITY(), self.DE_POLARITY(), self.HSYNC_OFF(), self
+                .VSYNC_FSYNC_OFF(), self.DE_OFF(), self.BYPASS_VGA_ENC(), self
+                .BYPASS_VGA_DEC(), self.LOOPBACK_MODE(), self.OVERWRITE_LOOP_BYPASS(),
+                self.RGB_ORDERING(), self.OVERWRITE_CPU_PLL(), self.OVERWRITE_IO_PLL()
+            )
+        }
+    }
+    ///FIFO thresholds.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CTRL2(pub u32);
+    impl CTRL2 {
+        ///Bits \[7:0\]: Threshold of the input FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_FIFO_THRESHOLD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Threshold of the input FIFO.
+        #[inline(always)]
+        pub const fn set_IN_FIFO_THRESHOLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Threshold of the output FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_FIFO_THRESHOLD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Threshold of the output FIFO.
+        #[inline(always)]
+        pub const fn set_OUT_FIFO_THRESHOLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for CTRL2 {
+        #[inline(always)]
+        fn default() -> CTRL2 {
+            CTRL2(0)
+        }
+    }
+    impl core::fmt::Debug for CTRL2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CTRL2")
+                .field("IN_FIFO_THRESHOLD", &self.IN_FIFO_THRESHOLD())
+                .field("OUT_FIFO_THRESHOLD", &self.OUT_FIFO_THRESHOLD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CTRL2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "CTRL2 {{ IN_FIFO_THRESHOLD: {=u8:?}, OUT_FIFO_THRESHOLD: {=u8:?} }}",
+                self.IN_FIFO_THRESHOLD(), self.OUT_FIFO_THRESHOLD()
+            )
+        }
+    }
+    ///Horizontal timing, 0 to 16383 pixels.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H_TIMING0(pub u32);
+    impl H_TIMING0 {
+        ///Bits \[13:0\]: Pixels per line.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOTAL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[13:0\]: Pixels per line.
+        #[inline(always)]
+        pub const fn set_TOTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 0usize))
+                | (((val as u32) & 0x3fff) << 0usize);
+        }
+        ///Bits \[29:16\]: Pixel at which the sync ends.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYNC_END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[29:16\]: Pixel at which the sync ends.
+        #[inline(always)]
+        pub const fn set_SYNC_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 16usize))
+                | (((val as u32) & 0x3fff) << 16usize);
+        }
+    }
+    impl Default for H_TIMING0 {
+        #[inline(always)]
+        fn default() -> H_TIMING0 {
+            H_TIMING0(0)
+        }
+    }
+    impl core::fmt::Debug for H_TIMING0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H_TIMING0")
+                .field("TOTAL", &self.TOTAL())
+                .field("SYNC_END", &self.SYNC_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H_TIMING0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H_TIMING0 {{ TOTAL: {=u16:?}, SYNC_END: {=u16:?} }}", self.TOTAL(),
+                self.SYNC_END()
+            )
+        }
+    }
+    ///Horizontal timing, 0 to 16383 pixels.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H_TIMING1(pub u32);
+    impl H_TIMING1 {
+        ///Bits \[13:0\]: Pixel at which the back porch ends.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BACKPORCH_END(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[13:0\]: Pixel at which the back porch ends.
+        #[inline(always)]
+        pub const fn set_BACKPORCH_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 0usize))
+                | (((val as u32) & 0x3fff) << 0usize);
+        }
+        ///Bits \[29:16\]: Pixel at which the active area ends.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISPLAY_END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[29:16\]: Pixel at which the active area ends.
+        #[inline(always)]
+        pub const fn set_DISPLAY_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 16usize))
+                | (((val as u32) & 0x3fff) << 16usize);
+        }
+    }
+    impl Default for H_TIMING1 {
+        #[inline(always)]
+        fn default() -> H_TIMING1 {
+            H_TIMING1(0)
+        }
+    }
+    impl core::fmt::Debug for H_TIMING1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H_TIMING1")
+                .field("BACKPORCH_END", &self.BACKPORCH_END())
+                .field("DISPLAY_END", &self.DISPLAY_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H_TIMING1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H_TIMING1 {{ BACKPORCH_END: {=u16:?}, DISPLAY_END: {=u16:?} }}", self
+                .BACKPORCH_END(), self.DISPLAY_END()
+            )
+        }
+    }
+    ///Interrupt enables, one for each event of INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTR_EN(pub u32);
+    impl INTR_EN {
+        ///Bit \[0\]: Enable for V-sync line count 0 interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_LINE_COUNT0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable for V-sync line count 0 interrupt.
+        #[inline(always)]
+        pub const fn set_VSYNC_LINE_COUNT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable for V-sync line count 1 interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_LINE_COUNT1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable for V-sync line count 1 interrupt.
+        #[inline(always)]
+        pub const fn set_VSYNC_LINE_COUNT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Enable for VGA data underflow.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_UNDERFLOW(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable for VGA data underflow.
+        #[inline(always)]
+        pub const fn set_DATA_UNDERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Enable for VGA data overflow.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Enable for VGA data overflow.
+        #[inline(always)]
+        pub const fn set_DATA_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Enable for an invalid in-band message.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_MSG_INVALID(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable for an invalid in-band message.
+        #[inline(always)]
+        pub const fn set_IBI_MSG_INVALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for INTR_EN {
+        #[inline(always)]
+        fn default() -> INTR_EN {
+            INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTR_EN")
+                .field("VSYNC_LINE_COUNT0", &self.VSYNC_LINE_COUNT0())
+                .field("VSYNC_LINE_COUNT1", &self.VSYNC_LINE_COUNT1())
+                .field("DATA_UNDERFLOW", &self.DATA_UNDERFLOW())
+                .field("DATA_OVERFLOW", &self.DATA_OVERFLOW())
+                .field("IBI_MSG_INVALID", &self.IBI_MSG_INVALID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTR_EN {{ VSYNC_LINE_COUNT0: {=bool:?}, VSYNC_LINE_COUNT1: {=bool:?}, DATA_UNDERFLOW: {=bool:?}, DATA_OVERFLOW: {=bool:?}, IBI_MSG_INVALID: {=bool:?} }}",
+                self.VSYNC_LINE_COUNT0(), self.VSYNC_LINE_COUNT1(), self
+                .DATA_UNDERFLOW(), self.DATA_OVERFLOW(), self.IBI_MSG_INVALID()
+            )
+        }
+    }
+    ///Force events, one for each event of INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTR_FORCE(pub u32);
+    impl INTR_FORCE {
+        ///Bit \[0\] (write-only): Force a V-sync line count 0 interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_LINE_COUNT0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Force a V-sync line count 0 interrupt.
+        #[inline(always)]
+        pub const fn set_VSYNC_LINE_COUNT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Force a V-sync line count 1 interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_LINE_COUNT1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Force a V-sync line count 1 interrupt.
+        #[inline(always)]
+        pub const fn set_VSYNC_LINE_COUNT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Force a VGA data underflow event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_UNDERFLOW(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Force a VGA data underflow event.
+        #[inline(always)]
+        pub const fn set_DATA_UNDERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write-only): Force a VGA data overflow event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Force a VGA data overflow event.
+        #[inline(always)]
+        pub const fn set_DATA_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write-only): Force an invalid in-band message event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_MSG_INVALID(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Force an invalid in-band message event.
+        #[inline(always)]
+        pub const fn set_IBI_MSG_INVALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for INTR_FORCE {
+        #[inline(always)]
+        fn default() -> INTR_FORCE {
+            INTR_FORCE(0)
+        }
+    }
+    impl core::fmt::Debug for INTR_FORCE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTR_FORCE")
+                .field("VSYNC_LINE_COUNT0", &self.VSYNC_LINE_COUNT0())
+                .field("VSYNC_LINE_COUNT1", &self.VSYNC_LINE_COUNT1())
+                .field("DATA_UNDERFLOW", &self.DATA_UNDERFLOW())
+                .field("DATA_OVERFLOW", &self.DATA_OVERFLOW())
+                .field("IBI_MSG_INVALID", &self.IBI_MSG_INVALID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTR_FORCE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTR_FORCE {{ VSYNC_LINE_COUNT0: {=bool:?}, VSYNC_LINE_COUNT1: {=bool:?}, DATA_UNDERFLOW: {=bool:?}, DATA_OVERFLOW: {=bool:?}, IBI_MSG_INVALID: {=bool:?} }}",
+                self.VSYNC_LINE_COUNT0(), self.VSYNC_LINE_COUNT1(), self
+                .DATA_UNDERFLOW(), self.DATA_OVERFLOW(), self.IBI_MSG_INVALID()
+            )
+        }
+    }
+    ///Interrupt events.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTR_STATUS(pub u32);
+    impl INTR_STATUS {
+        ///Bit \[0\] (write 1 to clear): V-sync line count 0 interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_LINE_COUNT0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): V-sync line count 0 interrupt.
+        #[inline(always)]
+        pub const fn set_VSYNC_LINE_COUNT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): V-sync line count 1 interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_LINE_COUNT1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): V-sync line count 1 interrupt.
+        #[inline(always)]
+        pub const fn set_VSYNC_LINE_COUNT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): VGA data underflow.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_UNDERFLOW(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): VGA data underflow.
+        #[inline(always)]
+        pub const fn set_DATA_UNDERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): VGA data overflow.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): VGA data overflow.
+        #[inline(always)]
+        pub const fn set_DATA_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): An in-band message was not valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_MSG_INVALID(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): An in-band message was not valid.
+        #[inline(always)]
+        pub const fn set_IBI_MSG_INVALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for INTR_STATUS {
+        #[inline(always)]
+        fn default() -> INTR_STATUS {
+            INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTR_STATUS")
+                .field("VSYNC_LINE_COUNT0", &self.VSYNC_LINE_COUNT0())
+                .field("VSYNC_LINE_COUNT1", &self.VSYNC_LINE_COUNT1())
+                .field("DATA_UNDERFLOW", &self.DATA_UNDERFLOW())
+                .field("DATA_OVERFLOW", &self.DATA_OVERFLOW())
+                .field("IBI_MSG_INVALID", &self.IBI_MSG_INVALID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTR_STATUS {{ VSYNC_LINE_COUNT0: {=bool:?}, VSYNC_LINE_COUNT1: {=bool:?}, DATA_UNDERFLOW: {=bool:?}, DATA_OVERFLOW: {=bool:?}, IBI_MSG_INVALID: {=bool:?} }}",
+                self.VSYNC_LINE_COUNT0(), self.VSYNC_LINE_COUNT1(), self
+                .DATA_UNDERFLOW(), self.DATA_OVERFLOW(), self.IBI_MSG_INVALID()
+            )
+        }
+    }
+    ///Clock gating.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LOW_POWER_CTRL(pub u32);
+    impl LOW_POWER_CTRL {
+        ///Bit \[0\]: Clear it to stop the clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FORCE_CLK_ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Clear it to stop the clock.
+        #[inline(always)]
+        pub const fn set_FORCE_CLK_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for LOW_POWER_CTRL {
+        #[inline(always)]
+        fn default() -> LOW_POWER_CTRL {
+            LOW_POWER_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LOW_POWER_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LOW_POWER_CTRL")
+                .field("FORCE_CLK_ENABLE", &self.FORCE_CLK_ENABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LOW_POWER_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LOW_POWER_CTRL {{ FORCE_CLK_ENABLE: {=bool:?} }}", self
+                .FORCE_CLK_ENABLE()
+            )
+        }
+    }
+    ///Test pattern generator.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PATGEN(pub u32);
+    impl PATGEN {
+        ///Bits \[1:0\]: Pattern type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SELECT(&self) -> PATGEN_TYPE {
+            let val = (self.0 >> 0usize) & 0x03;
+            PATGEN_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Pattern type.
+        #[inline(always)]
+        pub const fn set_SELECT(&mut self, val: PATGEN_TYPE) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[10:8\]: Which of the R, G and B channels carry the pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEST_CHANNEL(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\]: Which of the R, G and B channels carry the pattern.
+        #[inline(always)]
+        pub const fn set_TEST_CHANNEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bit \[28\]: 1 = generate a test pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = generate a test pattern.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for PATGEN {
+        #[inline(always)]
+        fn default() -> PATGEN {
+            PATGEN(0)
+        }
+    }
+    impl core::fmt::Debug for PATGEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PATGEN")
+                .field("SELECT", &self.SELECT())
+                .field("TEST_CHANNEL", &self.TEST_CHANNEL())
+                .field("ENABLE", &self.ENABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PATGEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PATGEN {{ SELECT: {:?}, TEST_CHANNEL: {=u8:?}, ENABLE: {=bool:?} }}",
+                self.SELECT(), self.TEST_CHANNEL(), self.ENABLE()
+            )
+        }
+    }
+    ///Override of the source selection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SRC_OVERWRITE(pub u32);
+    impl SRC_OVERWRITE {
+        ///Bits \[1:0\]: Source to use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SELECT(&self) -> VGA_SOURCE {
+            let val = (self.0 >> 0usize) & 0x03;
+            VGA_SOURCE::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Source to use.
+        #[inline(always)]
+        pub const fn set_SELECT(&mut self, val: VGA_SOURCE) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[28\]: 1 = use SELECT instead of the system control unit setting.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = use SELECT instead of the system control unit setting.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for SRC_OVERWRITE {
+        #[inline(always)]
+        fn default() -> SRC_OVERWRITE {
+            SRC_OVERWRITE(0)
+        }
+    }
+    impl core::fmt::Debug for SRC_OVERWRITE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SRC_OVERWRITE")
+                .field("SELECT", &self.SELECT())
+                .field("ENABLE", &self.ENABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SRC_OVERWRITE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SRC_OVERWRITE {{ SELECT: {:?}, ENABLE: {=bool:?} }}", self.SELECT(),
+                self.ENABLE()
+            )
+        }
+    }
+    ///Sync reset pulse.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SYNC_RESET(pub u32);
+    impl SYNC_RESET {
+        ///Bit \[0\] (write-only): Write 1 to send a sync reset pulse to the engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to send a sync reset pulse to the engine.
+        #[inline(always)]
+        pub const fn set_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SYNC_RESET {
+        #[inline(always)]
+        fn default() -> SYNC_RESET {
+            SYNC_RESET(0)
+        }
+    }
+    impl core::fmt::Debug for SYNC_RESET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SYNC_RESET").field("RESET", &self.RESET()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SYNC_RESET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SYNC_RESET {{ RESET: {=bool:?} }}", self.RESET())
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VGA_LINK_VALUE32(pub u32);
+    impl VGA_LINK_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for VGA_LINK_VALUE32 {
+        #[inline(always)]
+        fn default() -> VGA_LINK_VALUE32 {
+            VGA_LINK_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for VGA_LINK_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VGA_LINK_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VGA_LINK_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VGA_LINK_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Video PLL bj setting.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VGA_LINK_VPLL_BJ(pub u32);
+    impl VGA_LINK_VPLL_BJ {
+        ///Bits \[11:0\]: Value of the PLL bj input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BJ(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Value of the PLL bj input.
+        #[inline(always)]
+        pub const fn set_BJ(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for VGA_LINK_VPLL_BJ {
+        #[inline(always)]
+        fn default() -> VGA_LINK_VPLL_BJ {
+            VGA_LINK_VPLL_BJ(0)
+        }
+    }
+    impl core::fmt::Debug for VGA_LINK_VPLL_BJ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VGA_LINK_VPLL_BJ").field("BJ", &self.BJ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VGA_LINK_VPLL_BJ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VGA_LINK_VPLL_BJ {{ BJ: {=u16:?} }}", self.BJ())
+        }
+    }
+    ///Video PLL settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VPLL_CFG(pub u32);
+    impl VPLL_CFG {
+        ///Bits \[7:0\]: PLL post divider.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POSTDIV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: PLL post divider.
+        #[inline(always)]
+        pub const fn set_POSTDIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[11:8\]: PLL output divider.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: PLL output divider.
+        #[inline(always)]
+        pub const fn set_OD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[17:12\]: PLL denominator.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DENUM(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[17:12\]: PLL denominator.
+        #[inline(always)]
+        pub const fn set_DENUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 12usize)) | (((val as u32) & 0x3f) << 12usize);
+        }
+        ///Bits \[30:18\]: PLL numerator.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NUM(&self) -> u16 {
+            let val = (self.0 >> 18usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[30:18\]: PLL numerator.
+        #[inline(always)]
+        pub const fn set_NUM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 18usize))
+                | (((val as u32) & 0x1fff) << 18usize);
+        }
+        ///Bit \[31\]: Toggle it to apply a change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOGGLE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Toggle it to apply a change.
+        #[inline(always)]
+        pub const fn set_TOGGLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VPLL_CFG {
+        #[inline(always)]
+        fn default() -> VPLL_CFG {
+            VPLL_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for VPLL_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VPLL_CFG")
+                .field("POSTDIV", &self.POSTDIV())
+                .field("OD", &self.OD())
+                .field("DENUM", &self.DENUM())
+                .field("NUM", &self.NUM())
+                .field("TOGGLE", &self.TOGGLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VPLL_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VPLL_CFG {{ POSTDIV: {=u8:?}, OD: {=u8:?}, DENUM: {=u8:?}, NUM: {=u16:?}, TOGGLE: {=bool:?} }}",
+                self.POSTDIV(), self.OD(), self.DENUM(), self.NUM(), self.TOGGLE()
+            )
+        }
+    }
+    ///Vertical timing, 0 to 16383 lines.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct V_TIMING0(pub u32);
+    impl V_TIMING0 {
+        ///Bits \[13:0\]: Lines per frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOTAL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[13:0\]: Lines per frame.
+        #[inline(always)]
+        pub const fn set_TOTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 0usize))
+                | (((val as u32) & 0x3fff) << 0usize);
+        }
+        ///Bits \[29:16\]: Line at which the sync ends.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYNC_END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[29:16\]: Line at which the sync ends.
+        #[inline(always)]
+        pub const fn set_SYNC_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 16usize))
+                | (((val as u32) & 0x3fff) << 16usize);
+        }
+    }
+    impl Default for V_TIMING0 {
+        #[inline(always)]
+        fn default() -> V_TIMING0 {
+            V_TIMING0(0)
+        }
+    }
+    impl core::fmt::Debug for V_TIMING0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("V_TIMING0")
+                .field("TOTAL", &self.TOTAL())
+                .field("SYNC_END", &self.SYNC_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for V_TIMING0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "V_TIMING0 {{ TOTAL: {=u16:?}, SYNC_END: {=u16:?} }}", self.TOTAL(),
+                self.SYNC_END()
+            )
+        }
+    }
+    ///Vertical timing, 0 to 16383 lines.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct V_TIMING1(pub u32);
+    impl V_TIMING1 {
+        ///Bits \[13:0\]: Line at which the back porch ends.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BACKPORCH_END(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[13:0\]: Line at which the back porch ends.
+        #[inline(always)]
+        pub const fn set_BACKPORCH_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 0usize))
+                | (((val as u32) & 0x3fff) << 0usize);
+        }
+        ///Bits \[29:16\]: Line at which the active area ends.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISPLAY_END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[29:16\]: Line at which the active area ends.
+        #[inline(always)]
+        pub const fn set_DISPLAY_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 16usize))
+                | (((val as u32) & 0x3fff) << 16usize);
+        }
+    }
+    impl Default for V_TIMING1 {
+        #[inline(always)]
+        fn default() -> V_TIMING1 {
+            V_TIMING1(0)
+        }
+    }
+    impl core::fmt::Debug for V_TIMING1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("V_TIMING1")
+                .field("BACKPORCH_END", &self.BACKPORCH_END())
+                .field("DISPLAY_END", &self.DISPLAY_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for V_TIMING1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "V_TIMING1 {{ BACKPORCH_END: {=u16:?}, DISPLAY_END: {=u16:?} }}", self
+                .BACKPORCH_END(), self.DISPLAY_END()
+            )
+        }
+    }
+    ///Frames to wait.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WAIT_FRAME(pub u32);
+    impl WAIT_FRAME {
+        ///Bits \[15:0\]: Frames to wait for the configuration when the PLL or the source changes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONFIG(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Frames to wait for the configuration when the PLL or the source changes.
+        #[inline(always)]
+        pub const fn set_CONFIG(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Frames to hold the output when the PLL or the source changes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOLD(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Frames to hold the output when the PLL or the source changes.
+        #[inline(always)]
+        pub const fn set_HOLD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for WAIT_FRAME {
+        #[inline(always)]
+        fn default() -> WAIT_FRAME {
+            WAIT_FRAME(0)
+        }
+    }
+    impl core::fmt::Debug for WAIT_FRAME {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WAIT_FRAME")
+                .field("CONFIG", &self.CONFIG())
+                .field("HOLD", &self.HOLD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WAIT_FRAME {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "WAIT_FRAME {{ CONFIG: {=u16:?}, HOLD: {=u16:?} }}", self.CONFIG(),
+                self.HOLD()
+            )
+        }
+    }
+    ///Pattern type.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PATGEN_TYPE {
+        ///Colour bar.
+        COLORBAR = 0x0,
+        ///Pseudo random bit sequence.
+        PRBS = 0x01,
+        _RESERVED_2 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl PATGEN_TYPE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PATGEN_TYPE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PATGEN_TYPE {
+        #[inline(always)]
+        fn from(val: u8) -> PATGEN_TYPE {
+            PATGEN_TYPE::from_bits(val)
+        }
+    }
+    impl From<PATGEN_TYPE> for u8 {
+        #[inline(always)]
+        fn from(val: PATGEN_TYPE) -> u8 {
+            PATGEN_TYPE::to_bits(val)
+        }
+    }
+    ///Video source.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VGA_SOURCE {
+        ///VGA core 0.
+        VGA0 = 0x0,
+        ///VGA core 1.
+        VGA1 = 0x01,
+        ///SoC display controller (gfxA).
+        SOC_DISPLAY = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl VGA_SOURCE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VGA_SOURCE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VGA_SOURCE {
+        #[inline(always)]
+        fn from(val: u8) -> VGA_SOURCE {
+            VGA_SOURCE::from_bits(val)
+        }
+    }
+    impl From<VGA_SOURCE> for u8 {
+        #[inline(always)]
+        fn from(val: VGA_SOURCE) -> u8 {
+            VGA_SOURCE::to_bits(val)
         }
     }
 }
