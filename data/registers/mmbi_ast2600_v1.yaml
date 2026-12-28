@@ -1,0 +1,351 @@
+# AST2600 MMBI: memory mapped buffers for data exchange with the host (PCH) through the eSPI peripheral channel memory cycles.
+
+block/MMBI:
+  description: >
+    Up to eight buffer instances in one memory area shared with the host. Each
+    instance has a BMC-to-host half and a host-to-BMC half. The host keeps
+    read/write pointers that the BMC reads here.
+  items:
+    - name: CTRL
+      description: >
+        Control. Reset 0.
+      byte_offset: 0x0
+      fieldset: MMBI_CTRL
+
+    - name: INTR_STATUS
+      description: >
+        Interrupt flags, set when the host updates a pointer. Write 1 to
+        clear. Reset 0.
+      byte_offset: 0x8
+      fieldset: MMBI_INTR_STATUS
+
+    - name: INTR_EN
+      description: >
+        Interrupt enables, same bits as INTR_STATUS. Reset 0.
+      byte_offset: 0xc
+      fieldset: MMBI_INTR_EN
+
+    - name: HOST_RWP
+      description: >
+        Host pointers. Element 2n is the first and element 2n+1 the second
+        pointer word of instance n. The words of an instance together form a
+        64-bit value. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x10
+      access: Read
+      fieldset: MMBI_VALUE32
+
+fieldset/MMBI_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/MMBI_INTR_STATUS:
+  description: >
+    Pointer updated by the host.
+  fields:
+    - name: INST0_RWP0
+      description: >
+        Bit [0] (write 1 to clear): Set when host pointer word 0 of instance 0
+        was updated.
+      bit_offset: 0
+      bit_size: 1
+    - name: INST0_RWP1
+      description: >
+        Bit [1] (write 1 to clear): Set when host pointer word 1 of instance 0
+        was updated.
+      bit_offset: 1
+      bit_size: 1
+    - name: INST1_RWP0
+      description: >
+        Bit [2] (write 1 to clear): Set when host pointer word 0 of instance 1
+        was updated.
+      bit_offset: 2
+      bit_size: 1
+    - name: INST1_RWP1
+      description: >
+        Bit [3] (write 1 to clear): Set when host pointer word 1 of instance 1
+        was updated.
+      bit_offset: 3
+      bit_size: 1
+    - name: INST2_RWP0
+      description: >
+        Bit [4] (write 1 to clear): Set when host pointer word 0 of instance 2
+        was updated.
+      bit_offset: 4
+      bit_size: 1
+    - name: INST2_RWP1
+      description: >
+        Bit [5] (write 1 to clear): Set when host pointer word 1 of instance 2
+        was updated.
+      bit_offset: 5
+      bit_size: 1
+    - name: INST3_RWP0
+      description: >
+        Bit [6] (write 1 to clear): Set when host pointer word 0 of instance 3
+        was updated.
+      bit_offset: 6
+      bit_size: 1
+    - name: INST3_RWP1
+      description: >
+        Bit [7] (write 1 to clear): Set when host pointer word 1 of instance 3
+        was updated.
+      bit_offset: 7
+      bit_size: 1
+    - name: INST4_RWP0
+      description: >
+        Bit [8] (write 1 to clear): Set when host pointer word 0 of instance 4
+        was updated.
+      bit_offset: 8
+      bit_size: 1
+    - name: INST4_RWP1
+      description: >
+        Bit [9] (write 1 to clear): Set when host pointer word 1 of instance 4
+        was updated.
+      bit_offset: 9
+      bit_size: 1
+    - name: INST5_RWP0
+      description: >
+        Bit [10] (write 1 to clear): Set when host pointer word 0 of instance
+        5 was updated.
+      bit_offset: 10
+      bit_size: 1
+    - name: INST5_RWP1
+      description: >
+        Bit [11] (write 1 to clear): Set when host pointer word 1 of instance
+        5 was updated.
+      bit_offset: 11
+      bit_size: 1
+    - name: INST6_RWP0
+      description: >
+        Bit [12] (write 1 to clear): Set when host pointer word 0 of instance
+        6 was updated.
+      bit_offset: 12
+      bit_size: 1
+    - name: INST6_RWP1
+      description: >
+        Bit [13] (write 1 to clear): Set when host pointer word 1 of instance
+        6 was updated.
+      bit_offset: 13
+      bit_size: 1
+    - name: INST7_RWP0
+      description: >
+        Bit [14] (write 1 to clear): Set when host pointer word 0 of instance
+        7 was updated.
+      bit_offset: 14
+      bit_size: 1
+    - name: INST7_RWP1
+      description: >
+        Bit [15] (write 1 to clear): Set when host pointer word 1 of instance
+        7 was updated.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/MMBI_INTR_EN:
+  description: >
+    Interrupt enables.
+  fields:
+    - name: INST0_RWP0
+      description: >
+        Bit [0]: Enable the interrupt when host pointer word 0 of instance 0
+        is updated.
+      bit_offset: 0
+      bit_size: 1
+    - name: INST0_RWP1
+      description: >
+        Bit [1]: Enable the interrupt when host pointer word 1 of instance 0
+        is updated.
+      bit_offset: 1
+      bit_size: 1
+    - name: INST1_RWP0
+      description: >
+        Bit [2]: Enable the interrupt when host pointer word 0 of instance 1
+        is updated.
+      bit_offset: 2
+      bit_size: 1
+    - name: INST1_RWP1
+      description: >
+        Bit [3]: Enable the interrupt when host pointer word 1 of instance 1
+        is updated.
+      bit_offset: 3
+      bit_size: 1
+    - name: INST2_RWP0
+      description: >
+        Bit [4]: Enable the interrupt when host pointer word 0 of instance 2
+        is updated.
+      bit_offset: 4
+      bit_size: 1
+    - name: INST2_RWP1
+      description: >
+        Bit [5]: Enable the interrupt when host pointer word 1 of instance 2
+        is updated.
+      bit_offset: 5
+      bit_size: 1
+    - name: INST3_RWP0
+      description: >
+        Bit [6]: Enable the interrupt when host pointer word 0 of instance 3
+        is updated.
+      bit_offset: 6
+      bit_size: 1
+    - name: INST3_RWP1
+      description: >
+        Bit [7]: Enable the interrupt when host pointer word 1 of instance 3
+        is updated.
+      bit_offset: 7
+      bit_size: 1
+    - name: INST4_RWP0
+      description: >
+        Bit [8]: Enable the interrupt when host pointer word 0 of instance 4
+        is updated.
+      bit_offset: 8
+      bit_size: 1
+    - name: INST4_RWP1
+      description: >
+        Bit [9]: Enable the interrupt when host pointer word 1 of instance 4
+        is updated.
+      bit_offset: 9
+      bit_size: 1
+    - name: INST5_RWP0
+      description: >
+        Bit [10]: Enable the interrupt when host pointer word 0 of instance 5
+        is updated.
+      bit_offset: 10
+      bit_size: 1
+    - name: INST5_RWP1
+      description: >
+        Bit [11]: Enable the interrupt when host pointer word 1 of instance 5
+        is updated.
+      bit_offset: 11
+      bit_size: 1
+    - name: INST6_RWP0
+      description: >
+        Bit [12]: Enable the interrupt when host pointer word 0 of instance 6
+        is updated.
+      bit_offset: 12
+      bit_size: 1
+    - name: INST6_RWP1
+      description: >
+        Bit [13]: Enable the interrupt when host pointer word 1 of instance 6
+        is updated.
+      bit_offset: 13
+      bit_size: 1
+    - name: INST7_RWP0
+      description: >
+        Bit [14]: Enable the interrupt when host pointer word 0 of instance 7
+        is updated.
+      bit_offset: 14
+      bit_size: 1
+    - name: INST7_RWP1
+      description: >
+        Bit [15]: Enable the interrupt when host pointer word 1 of instance 7
+        is updated.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/MMBI_CTRL:
+  description: >
+    Control.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [0]: Enable the MMBI function.
+      bit_offset: 0
+      bit_size: 1
+    - name: LOCK
+      description: >
+        Bit [1]: Write 1 to make ENABLE read-only.
+      bit_offset: 1
+      bit_size: 1
+    - name: TOTAL_SIZE
+      description: >
+        Bits [6:4]: Size of the whole MMBI area.
+      bit_offset: 4
+      bit_size: 3
+      enum: MMBI_TOTAL_SIZE
+    - name: INST_SIZE
+      description: >
+        Bits [10:8]: Size of one instance.
+      bit_offset: 8
+      bit_size: 3
+      enum: MMBI_INST_SIZE
+
+enum/MMBI_INST_SIZE:
+  description: >
+    Size of an instance.
+  bit_size: 3
+  variants:
+    - name: S8KB
+      description: >
+        8 KB.
+      value: 0
+    - name: S16KB
+      description: >
+        16 KB.
+      value: 1
+    - name: S32KB
+      description: >
+        32 KB.
+      value: 2
+    - name: S64KB
+      description: >
+        64 KB.
+      value: 3
+    - name: S128KB
+      description: >
+        128 KB.
+      value: 4
+    - name: S256KB
+      description: >
+        256 KB.
+      value: 5
+    - name: S512KB
+      description: >
+        512 KB.
+      value: 6
+    - name: S1MB
+      description: >
+        1 MB.
+      value: 7
+
+enum/MMBI_TOTAL_SIZE:
+  description: >
+    Size of the MMBI area.
+  bit_size: 3
+  variants:
+    - name: S64KB
+      description: >
+        64 KB.
+      value: 0
+    - name: S128KB
+      description: >
+        128 KB.
+      value: 1
+    - name: S256KB
+      description: >
+        256 KB.
+      value: 2
+    - name: S512KB
+      description: >
+        512 KB.
+      value: 3
+    - name: S1MB
+      description: >
+        1 MB.
+      value: 4
+    - name: S2MB
+      description: >
+        2 MB.
+      value: 5
+    - name: S4MB
+      description: >
+        4 MB.
+      value: 6
+    - name: S8MB
+      description: >
+        8 MB.
+      value: 7

@@ -249,4 +249,9 @@ peripherals:
     address: 0x1E6EE000
     description: "eSPI controller"
 
+  - name:    MMBI
+    block:   mmbi_ast2600_v1::MMBI
+    address: 0x1E6EE800
+    description: "Memory mapped buffers shared with the host"
+
 interrupts: []

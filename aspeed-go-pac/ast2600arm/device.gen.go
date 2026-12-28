@@ -97,4 +97,6 @@ const (
 	H2XBase = 0x1e770000
 	// eSPI controller
 	ESPIBase = 0x1e6ee000
+	// Memory mapped buffers shared with the host
+	MMBIBase = 0x1e6ee800
 )
