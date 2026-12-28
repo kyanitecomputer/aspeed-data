@@ -379,6 +379,10 @@ pub enum Interrupt {
     ///233 - Third output of the INTC1 of a second external AST1700, 1
     AST1700B_INTC1_41 = 233,
 }
+///SDRAM controller
+pub const SDRAMMC: sdrammc_ast2700_v1::SDRAMMC = unsafe {
+    sdrammc_ast2700_v1::SDRAMMC::from_ptr(0x12c0_0000usize as _)
+};
 ///System control unit of the CPU die
 pub const SCU0: scu0_ast2700_v1::SCU0 = unsafe {
     scu0_ast2700_v1::SCU0::from_ptr(0x12c0_2000usize as _)
@@ -26870,6 +26874,6785 @@ pub mod scu0_ast2700_v1 {
         #[inline(always)]
         fn from(val: VCLK_SRC) -> u8 {
             VCLK_SRC::to_bits(val)
+        }
+    }
+}
+pub mod sdrammc_ast2700_v1 {
+    ///SDRAM controller: DRAM type, timing, mode registers, refresh, ECC, encryption, built-in test, per-port quality of service and 16 protected memory regions.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SDRAMMC {}
+    unsafe impl Sync for SDRAMMC {}
+    impl SDRAMMC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Register protection key. Write 0x1688A8A8 to unlock, 0xDEADDEAD to lock until the next reset, any other value to lock until the next unlock. Lock again when the set-up is done. Reads 0 when locked, 1 when unlocked and 0x10 when locked until reset. Reset 0.
+        #[inline(always)]
+        pub const fn PROTECT(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_PROTECT, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt status. A set bit is an event that has not been cleared. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STS(self) -> crate::common::Reg<INTR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Interrupt clear. Write 1 to clear the status bit. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_CLR(self) -> crate::common::Reg<INTR, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt mask. 0 = interrupt on, 1 = masked. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_MASK(self) -> crate::common::Reg<INTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Main configuration (protected). Reset 0x20.
+        #[inline(always)]
+        pub const fn MAIN_CONF(
+            self,
+        ) -> crate::common::Reg<MAIN_CONF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Main control (protected). Reset 0.
+        #[inline(always)]
+        pub const fn MAIN_CTRL(
+            self,
+        ) -> crate::common::Reg<MAIN_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Main status. Reset 0.
+        #[inline(always)]
+        pub const fn MAIN_STS(self) -> crate::common::Reg<MAIN_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Details of the latest errors. Reset 0.
+        #[inline(always)]
+        pub const fn ERR_STS(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_ERR_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///AC timing 1 (protected). Reset 0.
+        #[inline(always)]
+        pub const fn AC_TIMING1(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_AC_TIMING1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///AC timing 2 (protected). Reset 0.
+        #[inline(always)]
+        pub const fn AC_TIMING2(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_AC_TIMING2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///AC timing 3 (protected). Reset 0.
+        #[inline(always)]
+        pub const fn AC_TIMING3(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_AC_TIMING3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///AC timing 4 (protected). Reset 0.
+        #[inline(always)]
+        pub const fn AC_TIMING4(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_AC_TIMING4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///AC timing 5 (protected). Only used when the refresh mode is set up, see REFRESH_CTRL. Reset 0.
+        #[inline(always)]
+        pub const fn AC_TIMING5(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_AC_TIMING5, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///AC timing 6 (protected). Reset 0.
+        #[inline(always)]
+        pub const fn AC_TIMING6(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_AC_TIMING6, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///AC timing 7 (protected). Reset 0.
+        #[inline(always)]
+        pub const fn AC_TIMING7(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_AC_TIMING7, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///DFI timing (protected). Reset 0.
+        #[inline(always)]
+        pub const fn DFI_TIMING(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_DFI_TIMING, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///DFI configuration (protected). Reset 0x1100.
+        #[inline(always)]
+        pub const fn DFI_CONF(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_DFI_CONF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///DFI control message (protected). Reset 0.
+        #[inline(always)]
+        pub const fn DFI_MSG(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_DFI_MSG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Mode register command (protected). Reset 0.
+        #[inline(always)]
+        pub const fn MR_CTRL(self) -> crate::common::Reg<MR_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///DDR5 only: opcodes for MRW and MPC, 8 bits each, for up to 4 commands with consecutive addresses (protected). Reset 0.
+        #[inline(always)]
+        pub const fn MR_WR_OPCODE(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///DDR5 only: opcodes that MRR read, 8 bits each, for up to 4 commands. Reset 0.
+        #[inline(always)]
+        pub const fn MR_RD_OPCODE(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///DDR4 mode registers 0 and 1 (protected). MR0: burst length in bits 1:0, burst type 3, CAS latency in bits 6:4 and 2, test mode 7, DLL reset 8, write recovery 11:9, DLL control for precharge power-down 12. MR1: DLL disable 0, driver impedance 2:1, additive latency 4:3, write levelling 7, Rtt_Nom 10:8, TDQS 11, output buffer off 12. Reset 0.
+        #[inline(always)]
+        pub const fn MR0_1(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_MR0_1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///DDR4 mode registers 2 and 3 (protected). Reset 0.
+        #[inline(always)]
+        pub const fn MR2_3(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_MR2_3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///DDR4 mode registers 4 and 5 (protected). Reset 0.
+        #[inline(always)]
+        pub const fn MR4_5(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_MR4_5, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///DDR4 mode registers 6 and 7 (protected). MR7 is not used by DDR4 yet. Reset 0.
+        #[inline(always)]
+        pub const fn MR6_7(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_MR6_7, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Refresh control (protected). Reset 0x40B48200.
+        #[inline(always)]
+        pub const fn REFRESH_CTRL(
+            self,
+        ) -> crate::common::Reg<REFRESH_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///DDR5 refresh management (protected). Reset 0x200.
+        #[inline(always)]
+        pub const fn REFRESH_MGMT(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_REFRESH_MGMT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Refresh status. Reset 0.
+        #[inline(always)]
+        pub const fn REFRESH_STS(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_REFRESH_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///ZQ calibration (protected). Reset 0x42AA0D00.
+        #[inline(always)]
+        pub const fn ZQ_CTRL(self) -> crate::common::Reg<ZQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///ECC range (protected). Reset 0.
+        #[inline(always)]
+        pub const fn ECC_ADDR(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_ECC_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///ECC error counters. Reset 0.
+        #[inline(always)]
+        pub const fn ECC_FAIL_STS(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_ECC_FAIL_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Address of the latest ECC failure. Reset 0.
+        #[inline(always)]
+        pub const fn ECC_FAIL_ADDR(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_ECC_FAIL_ADDR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///ECC error injection. Reset 0x10000000.
+        #[inline(always)]
+        pub const fn ECC_TEST_CTRL(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_ECC_TEST_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Address of the latest injected error. Reset 0.
+        #[inline(always)]
+        pub const fn ECC_TEST_STS(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_ECC_TEST_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Read and write arbitration. Reset 0.
+        #[inline(always)]
+        pub const fn ARB_CTRL(self) -> crate::common::Reg<ARB_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Encryption control. Reset 0.
+        #[inline(always)]
+        pub const fn ENC_CTRL(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_ENC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Locks of the protected regions. Only the master CPU may write it. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_LOCK(self) -> crate::common::Reg<MPU_LOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Violations in protected regions. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_LOCK_STS(
+            self,
+        ) -> crate::common::Reg<MPU_LOCK_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Unlocks the protected regions again, but only when an external pin from OTP asks for the bypass. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_LOCK_RESET(
+            self,
+        ) -> crate::common::Reg<MPU_LOCK_RESET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Lowest address of the encrypted range. Reset 0.
+        #[inline(always)]
+        pub const fn ENC_MIN_ADDR(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_ENC_MIN_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///Highest address of the encrypted range. Reset 0.
+        #[inline(always)]
+        pub const fn ENC_MAX_ADDR(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_ENC_MAX_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Encryption key, word n. Cannot be read back. Reset 0.
+        #[inline(always)]
+        pub const fn ENC_KEY(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::W> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xa4usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Encryption initial value, word n. Cannot be read back. Reset 0.
+        #[inline(always)]
+        pub const fn ENC_IV(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::W> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xb4usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Built-in test configuration (protected). Reset 0.
+        #[inline(always)]
+        pub const fn BIST_CONF(
+            self,
+        ) -> crate::common::Reg<BIST_CONF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Start address of the built-in test (protected). Reset 0.
+        #[inline(always)]
+        pub const fn BIST_ADDR(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_BIST_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///Size of the built-in test region (protected). Reset 0.
+        #[inline(always)]
+        pub const fn BIST_SIZE(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_BIST_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc8usize) as _)
+            }
+        }
+        ///First pattern word of the built-in test, the rest is generated (protected). Reset 0.
+        #[inline(always)]
+        pub const fn BIST_PATTERN(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xccusize) as _)
+            }
+        }
+        ///Built-in test result. Reset 0.
+        #[inline(always)]
+        pub const fn BIST_RESULT(
+            self,
+        ) -> crate::common::Reg<BIST_RESULT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Address of the first failure, address bits 35:4. Reset 0.
+        #[inline(always)]
+        pub const fn BIST_FAIL_ADDR(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Data that failed, word n. Reset 0.
+        #[inline(always)]
+        pub const fn BIST_FAIL_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xd8usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Debug. Reset 0.
+        #[inline(always)]
+        pub const fn DEBUG_CTRL(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_DEBUG_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+        ///Debug status. Reset 0.
+        #[inline(always)]
+        pub const fn DEBUG_STS(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf4usize) as _)
+            }
+        }
+        ///State of the PHY interface, for debugging. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_IF_STS(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf8usize) as _)
+            }
+        }
+        ///For chip testing, leave at 0. Reset 0.
+        #[inline(always)]
+        pub const fn TEST_CONF(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xfcusize) as _)
+            }
+        }
+        ///Graphics memory. Reset 0xC.
+        #[inline(always)]
+        pub const fn GFX_MEM_CONF(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_GFX_MEM_CONF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _)
+            }
+        }
+        ///Masters that use graphics memory 0. The ones that usually need an offset are the VGA cursor, text and legacy engine masters (port 2 masters 2 and 3, port 3 masters 3 and 4) and the video flag (port 2 master 5). Reset 0.
+        #[inline(always)]
+        pub const fn GFX0_CTRL(
+            self,
+        ) -> crate::common::Reg<GFX_MEM_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///Masters that use graphics memory 1. Reset 0.
+        #[inline(always)]
+        pub const fn GFX1_CTRL(
+            self,
+        ) -> crate::common::Reg<GFX_MEM_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _)
+            }
+        }
+        ///Position of the graphics memories, in 16 MiB units from the base of DRAM. Reset 0.
+        #[inline(always)]
+        pub const fn GFX_BASE(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_GFX_BASE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x010cusize) as _)
+            }
+        }
+        ///Debug only: use the DFI interfaces by hand. Reset 0.
+        #[inline(always)]
+        pub const fn DFI_BYPASS_EN(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_DFI_BYPASS_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0110usize) as _)
+            }
+        }
+        ///Debug only: control of the DFI command interface, in bypass mode. Reset 0.
+        #[inline(always)]
+        pub const fn DFI_BYPASS_CMD_CTRL(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_DFI_BYPASS_CMD_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0114usize) as _)
+            }
+        }
+        ///Debug only: output signals of the DFI command interface, in bypass mode. Reset 0.
+        #[inline(always)]
+        pub const fn DFI_BYPASS_CMD_OUT(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_DFI_BYPASS_CMD_OUT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0118usize) as _)
+            }
+        }
+        ///Debug only: control of the DFI operation interface, in bypass mode. Reset 0.
+        #[inline(always)]
+        pub const fn DFI_BYPASS_OP_CTRL(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_DFI_BYPASS_OP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x011cusize) as _)
+            }
+        }
+        ///Debug only: output signals of the DFI operation interface, in bypass mode. Reset 0.
+        #[inline(always)]
+        pub const fn DFI_BYPASS_OP_OUT(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_DFI_BYPASS_OP_OUT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0120usize) as _)
+            }
+        }
+        ///Debug only: input signals of the DFI operation interface, in bypass mode. Reset 0.
+        #[inline(always)]
+        pub const fn DFI_BYPASS_OP_IN(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0124usize) as _)
+            }
+        }
+        ///Port configuration. Reset 0xFC.
+        #[inline(always)]
+        pub const fn PORT_CFG(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_PORT_CFG, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0200usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///Port timeouts, in units of 16 clocks. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_TIMEOUT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_PORT_TIMEOUT, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0204usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///QoS of reads for masters 0 to 7 of the port, 4 bits each. Port 0 has master 0 only, ports 4 and 5 have masters 0 to 3. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_READ_QOS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0208usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///QoS of writes for masters 0 to 7 of the port, 4 bits each. Port 0 has master 0 only, ports 4 and 5 have masters 0 to 3. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_WRITE_QOS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0210usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///Port bandwidth monitor and limiter. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_MON_CFG(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_PORT_MON_CFG, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0220usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///Most data allowed per limiter period, in units of 256 bytes. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_MON_LIMIT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_PORT_MON_LIMIT, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0224usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///Periods of the monitor and the limiter, counted on the 25 MHz reference clock. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_MON_TIMER(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_PORT_MON_TIMER, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0228usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///Port monitor status. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_MON_STS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_PORT_MON_STS, crate::common::R> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0230usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///Data counted in the monitor period, in units of 1 KiB, up to 64 MiB. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_BW_LOG(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_PORT_BW_LOG, crate::common::R> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0234usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///Interface monitor 0 of the port, for debugging. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_IF_MON0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PORT_IF_MON, crate::common::R> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0240usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///Interface monitor 1 of the port, for debugging. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_IF_MON1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PORT_IF_MON, crate::common::R> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0244usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///Interface monitor 2 of the port, for debugging. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_IF_MON2(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PORT_IF_MON, crate::common::R> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0248usize + n * 128usize) as _,
+                )
+            }
+        }
+        ///QoS of reads for masters 8 to 15 of port 3, 4 bits each. Reset 0.
+        #[inline(always)]
+        pub const fn PORT3_READ_QOS_HI(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x038cusize) as _)
+            }
+        }
+        ///QoS of writes for masters 8 to 15 of port 3, 4 bits each. Reset 0.
+        #[inline(always)]
+        pub const fn PORT3_WRITE_QOS_HI(
+            self,
+        ) -> crate::common::Reg<SDRAMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0394usize) as _)
+            }
+        }
+        ///Region control. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MPU_CTRL, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0600usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Violations of the region. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_ERR_STS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_MPU_ERR_STS, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0604usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Lower bound of the region. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_REGION_START(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_MPU_REGION_START, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0608usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Upper bound of the region. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_REGION_END(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SDRAMMC_MPU_REGION_END, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x060cusize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Masters of ports 1 and 2 that may not write the region: 0 = allowed, 1 = blocked. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_WR_MASTER_0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MPU_MASTERS_LO, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0610usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Masters of ports 3 to 5 that may not write the region: 0 = allowed, 1 = blocked. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_WR_MASTER_1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MPU_MASTERS_HI, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0614usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Masters of ports 1 and 2 that may not read the region: 0 = allowed, 1 = blocked. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_RD_MASTER_0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MPU_MASTERS_LO, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0618usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Masters of ports 3 to 5 that may not read the region: 0 = allowed, 1 = blocked. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_RD_MASTER_1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MPU_MASTERS_HI, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x061cusize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Writes of masters of ports 1 and 2 that are blocked: 0 = all, 1 = non-secure only. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_WR_SECURE_0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MPU_MASTERS_LO, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0620usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Writes of masters of ports 3 to 5 that are blocked: 0 = all, 1 = non-secure only. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_WR_SECURE_1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MPU_MASTERS_HI, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0624usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Reads of masters of ports 1 and 2 that are blocked: 0 = all, 1 = non-secure only. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_RD_SECURE_0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MPU_MASTERS_LO, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0628usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Reads of masters of ports 3 to 5 that are blocked: 0 = all, 1 = non-secure only. Reset 0.
+        #[inline(always)]
+        pub const fn MPU_RD_SECURE_1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MPU_MASTERS_HI, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x062cusize + n * 64usize) as _,
+                )
+            }
+        }
+    }
+    ///Read and write arbitration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ARB_CTRL(pub u32);
+    impl ARB_CTRL {
+        ///Bit \[0\]: Force a switch to reads after WR_LIMIT writes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_LIMIT_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Force a switch to reads after WR_LIMIT writes.
+        #[inline(always)]
+        pub const fn set_WR_LIMIT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[3:1\]: With WR_LIMIT_EN, most writes in a row.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_LIMIT(&self) -> DirLimit {
+            let val = (self.0 >> 1usize) & 0x07;
+            DirLimit::from_bits(val as u8)
+        }
+        ///Bits \[3:1\]: With WR_LIMIT_EN, most writes in a row.
+        #[inline(always)]
+        pub const fn set_WR_LIMIT(&mut self, val: DirLimit) {
+            self.0 = (self.0 & !(0x07 << 1usize))
+                | (((val.to_bits() as u32) & 0x07) << 1usize);
+        }
+        ///Bit \[4\]: Force a switch to writes after RD_LIMIT reads.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_LIMIT_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Force a switch to writes after RD_LIMIT reads.
+        #[inline(always)]
+        pub const fn set_RD_LIMIT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[7:5\]: With RD_LIMIT_EN, most reads in a row.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_LIMIT(&self) -> DirLimit {
+            let val = (self.0 >> 5usize) & 0x07;
+            DirLimit::from_bits(val as u8)
+        }
+        ///Bits \[7:5\]: With RD_LIMIT_EN, most reads in a row.
+        #[inline(always)]
+        pub const fn set_RD_LIMIT(&mut self, val: DirLimit) {
+            self.0 = (self.0 & !(0x07 << 5usize))
+                | (((val.to_bits() as u32) & 0x07) << 5usize);
+        }
+        ///Bit \[11\]: After that many page hits, serve a request to another page, which shortens the wait of page misses.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGE_HIT_LIMIT_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: After that many page hits, serve a request to another page, which shortens the wait of page misses.
+        #[inline(always)]
+        pub const fn set_PAGE_HIT_LIMIT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[13:12\]: With PAGE_HIT_LIMIT_EN, most consecutive page hits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGE_HIT_LIMIT(&self) -> PageHitLimit {
+            let val = (self.0 >> 12usize) & 0x03;
+            PageHitLimit::from_bits(val as u8)
+        }
+        ///Bits \[13:12\]: With PAGE_HIT_LIMIT_EN, most consecutive page hits.
+        #[inline(always)]
+        pub const fn set_PAGE_HIT_LIMIT(&mut self, val: PageHitLimit) {
+            self.0 = (self.0 & !(0x03 << 12usize))
+                | (((val.to_bits() as u32) & 0x03) << 12usize);
+        }
+        ///Bit \[14\]: 1 = never force a switch from writes to reads in the request queue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_TO_RD_FORCE_DIS(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = never force a switch from writes to reads in the request queue.
+        #[inline(always)]
+        pub const fn set_WR_TO_RD_FORCE_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = never force a switch from reads to writes in the request queue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_TO_WR_FORCE_DIS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = never force a switch from reads to writes in the request queue.
+        #[inline(always)]
+        pub const fn set_RD_TO_WR_FORCE_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for ARB_CTRL {
+        #[inline(always)]
+        fn default() -> ARB_CTRL {
+            ARB_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ARB_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ARB_CTRL")
+                .field("WR_LIMIT_EN", &self.WR_LIMIT_EN())
+                .field("WR_LIMIT", &self.WR_LIMIT())
+                .field("RD_LIMIT_EN", &self.RD_LIMIT_EN())
+                .field("RD_LIMIT", &self.RD_LIMIT())
+                .field("PAGE_HIT_LIMIT_EN", &self.PAGE_HIT_LIMIT_EN())
+                .field("PAGE_HIT_LIMIT", &self.PAGE_HIT_LIMIT())
+                .field("WR_TO_RD_FORCE_DIS", &self.WR_TO_RD_FORCE_DIS())
+                .field("RD_TO_WR_FORCE_DIS", &self.RD_TO_WR_FORCE_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ARB_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ARB_CTRL {{ WR_LIMIT_EN: {=bool:?}, WR_LIMIT: {:?}, RD_LIMIT_EN: {=bool:?}, RD_LIMIT: {:?}, PAGE_HIT_LIMIT_EN: {=bool:?}, PAGE_HIT_LIMIT: {:?}, WR_TO_RD_FORCE_DIS: {=bool:?}, RD_TO_WR_FORCE_DIS: {=bool:?} }}",
+                self.WR_LIMIT_EN(), self.WR_LIMIT(), self.RD_LIMIT_EN(), self.RD_LIMIT(),
+                self.PAGE_HIT_LIMIT_EN(), self.PAGE_HIT_LIMIT(), self
+                .WR_TO_RD_FORCE_DIS(), self.RD_TO_WR_FORCE_DIS()
+            )
+        }
+    }
+    ///Built-in test configuration. Set the range in BIST_ADDR and BIST_SIZE first.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct BIST_CONF(pub u32);
+    impl BIST_CONF {
+        ///Bit \[0\] (write-only): Start the test. Completion is INTR_STS.BIST_DONE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Start the test. Completion is INTR_STS.BIST_DONE.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the test.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the test.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Mode of the test.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMODE(&self) -> BistMode {
+            let val = (self.0 >> 2usize) & 0x03;
+            BistMode::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Mode of the test.
+        #[inline(always)]
+        pub const fn set_BMODE(&mut self, val: BistMode) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[6:4\]: Pattern, which starts with BIST_PATTERN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PATTERN_MODE(&self) -> BistPattern {
+            let val = (self.0 >> 4usize) & 0x07;
+            BistPattern::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Pattern, which starts with BIST_PATTERN.
+        #[inline(always)]
+        pub const fn set_PATTERN_MODE(&mut self, val: BistPattern) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bit \[7\]: Write zeros whatever the pattern is, to clear an ECC or encrypted range. Use it with the write-only mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INIT_MODE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write zeros whatever the pattern is, to clear an ECC or encrypted range. Use it with the write-only mode.
+        #[inline(always)]
+        pub const fn set_INIT_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for BIST_CONF {
+        #[inline(always)]
+        fn default() -> BIST_CONF {
+            BIST_CONF(0)
+        }
+    }
+    impl core::fmt::Debug for BIST_CONF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("BIST_CONF")
+                .field("START", &self.START())
+                .field("ENABLE", &self.ENABLE())
+                .field("BMODE", &self.BMODE())
+                .field("PATTERN_MODE", &self.PATTERN_MODE())
+                .field("INIT_MODE", &self.INIT_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for BIST_CONF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "BIST_CONF {{ START: {=bool:?}, ENABLE: {=bool:?}, BMODE: {:?}, PATTERN_MODE: {:?}, INIT_MODE: {=bool:?} }}",
+                self.START(), self.ENABLE(), self.BMODE(), self.PATTERN_MODE(), self
+                .INIT_MODE()
+            )
+        }
+    }
+    ///Built-in test result.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct BIST_RESULT(pub u32);
+    impl BIST_RESULT {
+        ///Bits \[7:0\]: Number of failures, at most 255.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAIL_COUNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Number of failures, at most 255.
+        #[inline(always)]
+        pub const fn set_FAIL_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bit \[8\]: The test is finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: The test is finished.
+        #[inline(always)]
+        pub const fn set_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: The test failed. Valid when DONE is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAIL(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: The test failed. Valid when DONE is 1.
+        #[inline(always)]
+        pub const fn set_FAIL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: The test is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RUNNING(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: The test is running.
+        #[inline(always)]
+        pub const fn set_RUNNING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+    }
+    impl Default for BIST_RESULT {
+        #[inline(always)]
+        fn default() -> BIST_RESULT {
+            BIST_RESULT(0)
+        }
+    }
+    impl core::fmt::Debug for BIST_RESULT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("BIST_RESULT")
+                .field("FAIL_COUNT", &self.FAIL_COUNT())
+                .field("DONE", &self.DONE())
+                .field("FAIL", &self.FAIL())
+                .field("RUNNING", &self.RUNNING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for BIST_RESULT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "BIST_RESULT {{ FAIL_COUNT: {=u8:?}, DONE: {=bool:?}, FAIL: {=bool:?}, RUNNING: {=bool:?} }}",
+                self.FAIL_COUNT(), self.DONE(), self.FAIL(), self.RUNNING()
+            )
+        }
+    }
+    ///Masters whose addresses are moved into a graphics memory. Bit n of a field is master n of the port.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GFX_MEM_CTRL(pub u32);
+    impl GFX_MEM_CTRL {
+        ///Bits \[7:0\]: Masters of port 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Masters of port 1.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Masters of port 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Masters of port 2.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:16\]: Masters of port 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Masters of port 3.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for GFX_MEM_CTRL {
+        #[inline(always)]
+        fn default() -> GFX_MEM_CTRL {
+            GFX_MEM_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for GFX_MEM_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GFX_MEM_CTRL")
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GFX_MEM_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GFX_MEM_CTRL {{ PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u16:?} }}",
+                self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///Interrupt events of the controller, one bit each. The same bits are in the status, clear and mask registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTR(pub u32);
+    impl INTR {
+        ///Bit \[0\]: The DDR PHY initialisation is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDRPHY_INIT_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The DDR PHY initialisation is done.
+        #[inline(always)]
+        pub const fn set_DDRPHY_INIT_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: A mode register command (MRS, MRW or MRR) was sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: A mode register command (MRS, MRW or MRR) was sent.
+        #[inline(always)]
+        pub const fn set_MR_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: An access went beyond the configured DRAM size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OVERSIZE_ERR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: An access went beyond the configured DRAM size.
+        #[inline(always)]
+        pub const fn set_OVERSIZE_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: An access hit a protected memory region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT_ERR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: An access hit a protected memory region.
+        #[inline(always)]
+        pub const fn set_PROT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: An ECC error that could not be corrected was found.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: An ECC error that could not be corrected was found.
+        #[inline(always)]
+        pub const fn set_ECC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: An ECC error was found and recovered.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_RECOV_ERR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: An ECC error was found and recovered.
+        #[inline(always)]
+        pub const fn set_ECC_RECOV_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: A port bandwidth monitor timer ran out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MONITOR_DONE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: A port bandwidth monitor timer ran out.
+        #[inline(always)]
+        pub const fn set_MONITOR_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: A request in a high priority read queue timed out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HRQ_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: A request in a high priority read queue timed out.
+        #[inline(always)]
+        pub const fn set_HRQ_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: The built-in test is finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BIST_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: The built-in test is finished.
+        #[inline(always)]
+        pub const fn set_BIST_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: A manually started ZQ calibration is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ZQ_DONE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: A manually started ZQ calibration is done.
+        #[inline(always)]
+        pub const fn set_ZQ_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Entry into or exit from self refresh is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SELF_REF_DONE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Entry into or exit from self refresh is done.
+        #[inline(always)]
+        pub const fn set_SELF_REF_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Frequency change entry or exit is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FREQ_CHG_DONE(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Frequency change entry or exit is done.
+        #[inline(always)]
+        pub const fn set_FREQ_CHG_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Low-power entry or exit on the command interface is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LP_DONE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Low-power entry or exit on the command interface is done.
+        #[inline(always)]
+        pub const fn set_LP_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: A DFI controller update or message request is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_UPDATE_DONE(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: A DFI controller update or message request is done.
+        #[inline(always)]
+        pub const fn set_CTRL_UPDATE_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: The PHY asked for a master or update handshake.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_MASTER_REQ(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: The PHY asked for a master or update handshake.
+        #[inline(always)]
+        pub const fn set_PHY_MASTER_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: The PHY raised its DFI error signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_ERR(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: The PHY raised its DFI error signal.
+        #[inline(always)]
+        pub const fn set_PHY_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: A power control operation went wrong or timed out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWR_CTRL_ERR(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: A power control operation went wrong or timed out.
+        #[inline(always)]
+        pub const fn set_PWR_CTRL_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for INTR {
+        #[inline(always)]
+        fn default() -> INTR {
+            INTR(0)
+        }
+    }
+    impl core::fmt::Debug for INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTR")
+                .field("DDRPHY_INIT_DONE", &self.DDRPHY_INIT_DONE())
+                .field("MR_DONE", &self.MR_DONE())
+                .field("OVERSIZE_ERR", &self.OVERSIZE_ERR())
+                .field("PROT_ERR", &self.PROT_ERR())
+                .field("ECC_ERR", &self.ECC_ERR())
+                .field("ECC_RECOV_ERR", &self.ECC_RECOV_ERR())
+                .field("MONITOR_DONE", &self.MONITOR_DONE())
+                .field("HRQ_TIMEOUT", &self.HRQ_TIMEOUT())
+                .field("BIST_DONE", &self.BIST_DONE())
+                .field("ZQ_DONE", &self.ZQ_DONE())
+                .field("SELF_REF_DONE", &self.SELF_REF_DONE())
+                .field("FREQ_CHG_DONE", &self.FREQ_CHG_DONE())
+                .field("LP_DONE", &self.LP_DONE())
+                .field("CTRL_UPDATE_DONE", &self.CTRL_UPDATE_DONE())
+                .field("PHY_MASTER_REQ", &self.PHY_MASTER_REQ())
+                .field("PHY_ERR", &self.PHY_ERR())
+                .field("PWR_CTRL_ERR", &self.PWR_CTRL_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTR {{ DDRPHY_INIT_DONE: {=bool:?}, MR_DONE: {=bool:?}, OVERSIZE_ERR: {=bool:?}, PROT_ERR: {=bool:?}, ECC_ERR: {=bool:?}, ECC_RECOV_ERR: {=bool:?}, MONITOR_DONE: {=bool:?}, HRQ_TIMEOUT: {=bool:?}, BIST_DONE: {=bool:?}, ZQ_DONE: {=bool:?}, SELF_REF_DONE: {=bool:?}, FREQ_CHG_DONE: {=bool:?}, LP_DONE: {=bool:?}, CTRL_UPDATE_DONE: {=bool:?}, PHY_MASTER_REQ: {=bool:?}, PHY_ERR: {=bool:?}, PWR_CTRL_ERR: {=bool:?} }}",
+                self.DDRPHY_INIT_DONE(), self.MR_DONE(), self.OVERSIZE_ERR(), self
+                .PROT_ERR(), self.ECC_ERR(), self.ECC_RECOV_ERR(), self.MONITOR_DONE(),
+                self.HRQ_TIMEOUT(), self.BIST_DONE(), self.ZQ_DONE(), self
+                .SELF_REF_DONE(), self.FREQ_CHG_DONE(), self.LP_DONE(), self
+                .CTRL_UPDATE_DONE(), self.PHY_MASTER_REQ(), self.PHY_ERR(), self
+                .PWR_CTRL_ERR()
+            )
+        }
+    }
+    ///Main configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAIN_CONF(pub u32);
+    impl MAIN_CONF {
+        ///Bit \[0\]: DRAM type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_TYPE(&self) -> DdrType {
+            let val = (self.0 >> 0usize) & 0x01;
+            DdrType::from_bits(val as u8)
+        }
+        ///Bit \[0\]: DRAM type.
+        #[inline(always)]
+        pub const fn set_DDR_TYPE(&mut self, val: DdrType) {
+            self.0 = (self.0 & !(0x01 << 0usize))
+                | (((val.to_bits() as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[4:2\]: DRAM size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRAM_SIZE(&self) -> DramSize {
+            let val = (self.0 >> 2usize) & 0x07;
+            DramSize::from_bits(val as u8)
+        }
+        ///Bits \[4:2\]: DRAM size.
+        #[inline(always)]
+        pub const fn set_DRAM_SIZE(&mut self, val: DramSize) {
+            self.0 = (self.0 & !(0x07 << 2usize))
+                | (((val.to_bits() as u32) & 0x07) << 2usize);
+        }
+        ///Bit \[5\]: Let the arbiter prefer requests to the open page, for better bank use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGE_MATCH_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Let the arbiter prefer requests to the open page, for better bank use.
+        #[inline(always)]
+        pub const fn set_PAGE_MATCH_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Enable ECC. Turn PAGE_MATCH_EN off first, because an ECC access can cross a page.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Enable ECC. Turn PAGE_MATCH_EN off first, because an ECC access can cross a page.
+        #[inline(always)]
+        pub const fn set_ECC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 0 = single die package, 1 = dual die package.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUAL_DIE_PKG(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 0 = single die package, 1 = dual die package.
+        #[inline(always)]
+        pub const fn set_DUAL_DIE_PKG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Scramble the data on the DRAM bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_SCRAMBLE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Scramble the data on the DRAM bus.
+        #[inline(always)]
+        pub const fn set_DATA_SCRAMBLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write back corrected data after an ECC error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_AUTOSCRUB(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write back corrected data after an ECC error.
+        #[inline(always)]
+        pub const fn set_ECC_AUTOSCRUB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 0 = use auto precharge, 1 = precharge with explicit commands only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_PRECHARGE_DIS(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 0 = use auto precharge, 1 = precharge with explicit commands only.
+        #[inline(always)]
+        pub const fn set_AUTO_PRECHARGE_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Power the DRAM down by lowering CKE when idle, and wake it for a request or a refresh.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_POWERDOWN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Power the DRAM down by lowering CKE when idle, and wake it for a request or a refresh.
+        #[inline(always)]
+        pub const fn set_AUTO_POWERDOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Let the PHY receivers wait in a low-power state while the DRAM is powered down, they need a wake-up time before data comes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_LP_DATA(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Let the PHY receivers wait in a low-power state while the DRAM is powered down, they need a wake-up time before data comes.
+        #[inline(always)]
+        pub const fn set_AUTO_LP_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[14\]: DDR5 only, DDR4 always uses 1N: 0 = 1N commands, 1 = 2N commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_2N_MODE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: DDR5 only, DDR4 always uses 1N: 0 = 1N commands, 1 = 2N commands.
+        #[inline(always)]
+        pub const fn set_CMD_2N_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Reset the CPU when an ECC error cannot be corrected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECC_UNRECOV_CPU_RST(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Reset the CPU when an ECC error cannot be corrected.
+        #[inline(always)]
+        pub const fn set_ECC_UNRECOV_CPU_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for MAIN_CONF {
+        #[inline(always)]
+        fn default() -> MAIN_CONF {
+            MAIN_CONF(0)
+        }
+    }
+    impl core::fmt::Debug for MAIN_CONF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAIN_CONF")
+                .field("DDR_TYPE", &self.DDR_TYPE())
+                .field("DRAM_SIZE", &self.DRAM_SIZE())
+                .field("PAGE_MATCH_EN", &self.PAGE_MATCH_EN())
+                .field("ECC_EN", &self.ECC_EN())
+                .field("DUAL_DIE_PKG", &self.DUAL_DIE_PKG())
+                .field("DATA_SCRAMBLE", &self.DATA_SCRAMBLE())
+                .field("ECC_AUTOSCRUB", &self.ECC_AUTOSCRUB())
+                .field("AUTO_PRECHARGE_DIS", &self.AUTO_PRECHARGE_DIS())
+                .field("AUTO_POWERDOWN", &self.AUTO_POWERDOWN())
+                .field("AUTO_LP_DATA", &self.AUTO_LP_DATA())
+                .field("CMD_2N_MODE", &self.CMD_2N_MODE())
+                .field("ECC_UNRECOV_CPU_RST", &self.ECC_UNRECOV_CPU_RST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAIN_CONF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAIN_CONF {{ DDR_TYPE: {:?}, DRAM_SIZE: {:?}, PAGE_MATCH_EN: {=bool:?}, ECC_EN: {=bool:?}, DUAL_DIE_PKG: {=bool:?}, DATA_SCRAMBLE: {=bool:?}, ECC_AUTOSCRUB: {=bool:?}, AUTO_PRECHARGE_DIS: {=bool:?}, AUTO_POWERDOWN: {=bool:?}, AUTO_LP_DATA: {=bool:?}, CMD_2N_MODE: {=bool:?}, ECC_UNRECOV_CPU_RST: {=bool:?} }}",
+                self.DDR_TYPE(), self.DRAM_SIZE(), self.PAGE_MATCH_EN(), self.ECC_EN(),
+                self.DUAL_DIE_PKG(), self.DATA_SCRAMBLE(), self.ECC_AUTOSCRUB(), self
+                .AUTO_PRECHARGE_DIS(), self.AUTO_POWERDOWN(), self.AUTO_LP_DATA(), self
+                .CMD_2N_MODE(), self.ECC_UNRECOV_CPU_RST()
+            )
+        }
+    }
+    ///Main control. Trigger bits (marked as such) start an operation when 1 is written.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAIN_CTRL(pub u32);
+    impl MAIN_CTRL {
+        ///Bit \[0\] (write-only): Start the PHY initialisation and training. Completion is INTR_STS.DDRPHY_INIT_DONE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INIT_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Start the PHY initialisation and training. Completion is INTR_STS.DDRPHY_INIT_DONE.
+        #[inline(always)]
+        pub const fn set_INIT_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Enter or leave self refresh. Completion is INTR_STS.SELF_REF_DONE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SELF_REF_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Enter or leave self refresh. Completion is INTR_STS.SELF_REF_DONE.
+        #[inline(always)]
+        pub const fn set_SELF_REF_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Enter or leave the low-power state of the PHY control logic while in self refresh. No effect otherwise.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LP_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Enter or leave the low-power state of the PHY control logic while in self refresh. No effect otherwise.
+        #[inline(always)]
+        pub const fn set_LP_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write-only): Start a frequency change while in self refresh. No effect otherwise.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FREQ_CHG_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Start a frequency change while in self refresh. No effect otherwise.
+        #[inline(always)]
+        pub const fn set_FREQ_CHG_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write-only): Trigger a PHY update on the DFI controller update interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DFI_UPDATE_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Trigger a PHY update on the DFI controller update interface.
+        #[inline(always)]
+        pub const fn set_DFI_UPDATE_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: DDR5 only: self refresh entry is: 0 = plain, 1 = with frequency change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FREQ_CHG_SR_IND(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: DDR5 only: self refresh entry is: 0 = plain, 1 = with frequency change.
+        #[inline(always)]
+        pub const fn set_FREQ_CHG_SR_IND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Controller update goes to: 0 = the DFI message interface, 1 = the DFI control update interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_UPDATE_MODE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Controller update goes to: 0 = the DFI message interface, 1 = the DFI control update interface.
+        #[inline(always)]
+        pub const fn set_CTRL_UPDATE_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Do not acknowledge PHY master requests by itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_MASTER_ACK_DIS(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Do not acknowledge PHY master requests by itself.
+        #[inline(always)]
+        pub const fn set_PHY_MASTER_ACK_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Do not acknowledge PHY update requests by itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_UPDATE_ACK_DIS(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Do not acknowledge PHY update requests by itself.
+        #[inline(always)]
+        pub const fn set_PHY_UPDATE_ACK_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[16\]: Switch the PHY power on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_POWER_ON(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Switch the PHY power on.
+        #[inline(always)]
+        pub const fn set_PHY_POWER_ON(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = hold the PHY in reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_RESET_ASSERT(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = hold the PHY in reset.
+        #[inline(always)]
+        pub const fn set_PHY_RESET_ASSERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Stop the clock to the PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_CLK_DISABLE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Stop the clock to the PHY.
+        #[inline(always)]
+        pub const fn set_PHY_CLK_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[24\] (write-only): Reset the write buffer, for a stuck buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WB_SOFT_RESET(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write-only): Reset the write buffer, for a stuck buffer.
+        #[inline(always)]
+        pub const fn set_WB_SOFT_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for MAIN_CTRL {
+        #[inline(always)]
+        fn default() -> MAIN_CTRL {
+            MAIN_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MAIN_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAIN_CTRL")
+                .field("INIT_TRIGGER", &self.INIT_TRIGGER())
+                .field("SELF_REF_TRIGGER", &self.SELF_REF_TRIGGER())
+                .field("LP_TRIGGER", &self.LP_TRIGGER())
+                .field("FREQ_CHG_TRIGGER", &self.FREQ_CHG_TRIGGER())
+                .field("DFI_UPDATE_TRIGGER", &self.DFI_UPDATE_TRIGGER())
+                .field("FREQ_CHG_SR_IND", &self.FREQ_CHG_SR_IND())
+                .field("CTRL_UPDATE_MODE", &self.CTRL_UPDATE_MODE())
+                .field("PHY_MASTER_ACK_DIS", &self.PHY_MASTER_ACK_DIS())
+                .field("PHY_UPDATE_ACK_DIS", &self.PHY_UPDATE_ACK_DIS())
+                .field("PHY_POWER_ON", &self.PHY_POWER_ON())
+                .field("PHY_RESET_ASSERT", &self.PHY_RESET_ASSERT())
+                .field("PHY_CLK_DISABLE", &self.PHY_CLK_DISABLE())
+                .field("WB_SOFT_RESET", &self.WB_SOFT_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAIN_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAIN_CTRL {{ INIT_TRIGGER: {=bool:?}, SELF_REF_TRIGGER: {=bool:?}, LP_TRIGGER: {=bool:?}, FREQ_CHG_TRIGGER: {=bool:?}, DFI_UPDATE_TRIGGER: {=bool:?}, FREQ_CHG_SR_IND: {=bool:?}, CTRL_UPDATE_MODE: {=bool:?}, PHY_MASTER_ACK_DIS: {=bool:?}, PHY_UPDATE_ACK_DIS: {=bool:?}, PHY_POWER_ON: {=bool:?}, PHY_RESET_ASSERT: {=bool:?}, PHY_CLK_DISABLE: {=bool:?}, WB_SOFT_RESET: {=bool:?} }}",
+                self.INIT_TRIGGER(), self.SELF_REF_TRIGGER(), self.LP_TRIGGER(), self
+                .FREQ_CHG_TRIGGER(), self.DFI_UPDATE_TRIGGER(), self.FREQ_CHG_SR_IND(),
+                self.CTRL_UPDATE_MODE(), self.PHY_MASTER_ACK_DIS(), self
+                .PHY_UPDATE_ACK_DIS(), self.PHY_POWER_ON(), self.PHY_RESET_ASSERT(), self
+                .PHY_CLK_DISABLE(), self.WB_SOFT_RESET()
+            )
+        }
+    }
+    ///Main status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAIN_STS(pub u32);
+    impl MAIN_STS {
+        ///Bit \[0\]: The PHY control is busy with reset, power-up or initialisation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_CTRL_BUSY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The PHY control is busy with reset, power-up or initialisation.
+        #[inline(always)]
+        pub const fn set_PHY_CTRL_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: The controller is idle: 0 = busy, 1 = idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_IDLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: The controller is idle: 0 = busy, 1 = idle.
+        #[inline(always)]
+        pub const fn set_CTRL_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: The DRAM is powered down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_POWER_DOWN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: The DRAM is powered down.
+        #[inline(always)]
+        pub const fn set_IN_POWER_DOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: The DRAM is in self refresh.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_SELF_REF(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: The DRAM is in self refresh.
+        #[inline(always)]
+        pub const fn set_IN_SELF_REF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for MAIN_STS {
+        #[inline(always)]
+        fn default() -> MAIN_STS {
+            MAIN_STS(0)
+        }
+    }
+    impl core::fmt::Debug for MAIN_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAIN_STS")
+                .field("PHY_CTRL_BUSY", &self.PHY_CTRL_BUSY())
+                .field("CTRL_IDLE", &self.CTRL_IDLE())
+                .field("IN_POWER_DOWN", &self.IN_POWER_DOWN())
+                .field("IN_SELF_REF", &self.IN_SELF_REF())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAIN_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAIN_STS {{ PHY_CTRL_BUSY: {=bool:?}, CTRL_IDLE: {=bool:?}, IN_POWER_DOWN: {=bool:?}, IN_SELF_REF: {=bool:?} }}",
+                self.PHY_CTRL_BUSY(), self.CTRL_IDLE(), self.IN_POWER_DOWN(), self
+                .IN_SELF_REF()
+            )
+        }
+    }
+    ///Region control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MPU_CTRL(pub u32);
+    impl MPU_CTRL {
+        ///Bit \[0\]: Enable the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the region.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: Protect the region from CPU writes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_PROT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Protect the region from CPU writes.
+        #[inline(always)]
+        pub const fn set_WR_PROT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Protect the region from CPU reads.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_PROT(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Protect the region from CPU reads.
+        #[inline(always)]
+        pub const fn set_RD_PROT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: CPU writes: 0 = block all, 1 = block non-secure writes only. Counts when WR_PROT is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_SEC_ONLY(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: CPU writes: 0 = block all, 1 = block non-secure writes only. Counts when WR_PROT is 1.
+        #[inline(always)]
+        pub const fn set_WR_SEC_ONLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: CPU reads: 0 = block all, 1 = block non-secure reads only. Counts when RD_PROT is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_SEC_ONLY(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: CPU reads: 0 = block all, 1 = block non-secure reads only. Counts when RD_PROT is 1.
+        #[inline(always)]
+        pub const fn set_RD_SEC_ONLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for MPU_CTRL {
+        #[inline(always)]
+        fn default() -> MPU_CTRL {
+            MPU_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MPU_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MPU_CTRL")
+                .field("ENABLE", &self.ENABLE())
+                .field("WR_PROT", &self.WR_PROT())
+                .field("RD_PROT", &self.RD_PROT())
+                .field("WR_SEC_ONLY", &self.WR_SEC_ONLY())
+                .field("RD_SEC_ONLY", &self.RD_SEC_ONLY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MPU_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MPU_CTRL {{ ENABLE: {=bool:?}, WR_PROT: {=bool:?}, RD_PROT: {=bool:?}, WR_SEC_ONLY: {=bool:?}, RD_SEC_ONLY: {=bool:?} }}",
+                self.ENABLE(), self.WR_PROT(), self.RD_PROT(), self.WR_SEC_ONLY(), self
+                .RD_SEC_ONLY()
+            )
+        }
+    }
+    ///Locks of the protected regions, one bit for each.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MPU_LOCK(pub u32);
+    impl MPU_LOCK {
+        ///Bit \[0\]: Region 0: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Region 0: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Region 1: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Region 1: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Region 2: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Region 2: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Region 3: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Region 3: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Region 4: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Region 4: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Region 5: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Region 5: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Region 6: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Region 6: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Region 7: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Region 7: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Region 8: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Region 8: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Region 9: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Region 9: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Region 10: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Region 10: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Region 11: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Region 11: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Region 12: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Region 12: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Region 13: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Region 13: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Region 14: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Region 14: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Region 15: write 1 to lock its registers until the next reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Region 15: write 1 to lock its registers until the next reset.
+        #[inline(always)]
+        pub const fn set_REGION15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for MPU_LOCK {
+        #[inline(always)]
+        fn default() -> MPU_LOCK {
+            MPU_LOCK(0)
+        }
+    }
+    impl core::fmt::Debug for MPU_LOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MPU_LOCK")
+                .field("REGION0", &self.REGION0())
+                .field("REGION1", &self.REGION1())
+                .field("REGION2", &self.REGION2())
+                .field("REGION3", &self.REGION3())
+                .field("REGION4", &self.REGION4())
+                .field("REGION5", &self.REGION5())
+                .field("REGION6", &self.REGION6())
+                .field("REGION7", &self.REGION7())
+                .field("REGION8", &self.REGION8())
+                .field("REGION9", &self.REGION9())
+                .field("REGION10", &self.REGION10())
+                .field("REGION11", &self.REGION11())
+                .field("REGION12", &self.REGION12())
+                .field("REGION13", &self.REGION13())
+                .field("REGION14", &self.REGION14())
+                .field("REGION15", &self.REGION15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MPU_LOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MPU_LOCK {{ REGION0: {=bool:?}, REGION1: {=bool:?}, REGION2: {=bool:?}, REGION3: {=bool:?}, REGION4: {=bool:?}, REGION5: {=bool:?}, REGION6: {=bool:?}, REGION7: {=bool:?}, REGION8: {=bool:?}, REGION9: {=bool:?}, REGION10: {=bool:?}, REGION11: {=bool:?}, REGION12: {=bool:?}, REGION13: {=bool:?}, REGION14: {=bool:?}, REGION15: {=bool:?} }}",
+                self.REGION0(), self.REGION1(), self.REGION2(), self.REGION3(), self
+                .REGION4(), self.REGION5(), self.REGION6(), self.REGION7(), self
+                .REGION8(), self.REGION9(), self.REGION10(), self.REGION11(), self
+                .REGION12(), self.REGION13(), self.REGION14(), self.REGION15()
+            )
+        }
+    }
+    ///Unlock of the regions.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MPU_LOCK_RESET(pub u32);
+    impl MPU_LOCK_RESET {
+        ///Bit \[0\] (write 1 to clear): Region 0: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Region 0: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Region 1: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Region 1: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Region 2: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Region 2: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Region 3: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Region 3: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Region 4: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Region 4: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Region 5: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Region 5: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Region 6: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Region 6: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Region 7: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Region 7: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Region 8: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Region 8: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Region 9: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Region 9: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Region 10: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Region 10: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Region 11: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Region 11: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): Region 12: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): Region 12: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Region 13: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Region 13: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): Region 14: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): Region 14: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Region 15: clearing the lock works only in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Region 15: clearing the lock works only in the bypass case.
+        #[inline(always)]
+        pub const fn set_REGION15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for MPU_LOCK_RESET {
+        #[inline(always)]
+        fn default() -> MPU_LOCK_RESET {
+            MPU_LOCK_RESET(0)
+        }
+    }
+    impl core::fmt::Debug for MPU_LOCK_RESET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MPU_LOCK_RESET")
+                .field("REGION0", &self.REGION0())
+                .field("REGION1", &self.REGION1())
+                .field("REGION2", &self.REGION2())
+                .field("REGION3", &self.REGION3())
+                .field("REGION4", &self.REGION4())
+                .field("REGION5", &self.REGION5())
+                .field("REGION6", &self.REGION6())
+                .field("REGION7", &self.REGION7())
+                .field("REGION8", &self.REGION8())
+                .field("REGION9", &self.REGION9())
+                .field("REGION10", &self.REGION10())
+                .field("REGION11", &self.REGION11())
+                .field("REGION12", &self.REGION12())
+                .field("REGION13", &self.REGION13())
+                .field("REGION14", &self.REGION14())
+                .field("REGION15", &self.REGION15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MPU_LOCK_RESET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MPU_LOCK_RESET {{ REGION0: {=bool:?}, REGION1: {=bool:?}, REGION2: {=bool:?}, REGION3: {=bool:?}, REGION4: {=bool:?}, REGION5: {=bool:?}, REGION6: {=bool:?}, REGION7: {=bool:?}, REGION8: {=bool:?}, REGION9: {=bool:?}, REGION10: {=bool:?}, REGION11: {=bool:?}, REGION12: {=bool:?}, REGION13: {=bool:?}, REGION14: {=bool:?}, REGION15: {=bool:?} }}",
+                self.REGION0(), self.REGION1(), self.REGION2(), self.REGION3(), self
+                .REGION4(), self.REGION5(), self.REGION6(), self.REGION7(), self
+                .REGION8(), self.REGION9(), self.REGION10(), self.REGION11(), self
+                .REGION12(), self.REGION13(), self.REGION14(), self.REGION15()
+            )
+        }
+    }
+    ///Violations in the regions.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MPU_LOCK_STS(pub u32);
+    impl MPU_LOCK_STS {
+        ///Bit \[0\] (read-only): Region 0 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Region 0 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Region 1 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Region 1 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Region 2 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Region 2 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Region 3 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Region 3 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Region 4 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Region 4 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Region 5 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Region 5 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Region 6 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Region 6 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Region 7 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Region 7 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Region 8 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Region 8 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Region 9 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Region 9 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Region 10 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Region 10 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Region 11 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Region 11 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Region 12 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Region 12 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Region 13 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Region 13 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Region 14 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Region 14 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Region 15 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGION15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Region 15 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+        #[inline(always)]
+        pub const fn set_REGION15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for MPU_LOCK_STS {
+        #[inline(always)]
+        fn default() -> MPU_LOCK_STS {
+            MPU_LOCK_STS(0)
+        }
+    }
+    impl core::fmt::Debug for MPU_LOCK_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MPU_LOCK_STS")
+                .field("REGION0", &self.REGION0())
+                .field("REGION1", &self.REGION1())
+                .field("REGION2", &self.REGION2())
+                .field("REGION3", &self.REGION3())
+                .field("REGION4", &self.REGION4())
+                .field("REGION5", &self.REGION5())
+                .field("REGION6", &self.REGION6())
+                .field("REGION7", &self.REGION7())
+                .field("REGION8", &self.REGION8())
+                .field("REGION9", &self.REGION9())
+                .field("REGION10", &self.REGION10())
+                .field("REGION11", &self.REGION11())
+                .field("REGION12", &self.REGION12())
+                .field("REGION13", &self.REGION13())
+                .field("REGION14", &self.REGION14())
+                .field("REGION15", &self.REGION15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MPU_LOCK_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MPU_LOCK_STS {{ REGION0: {=bool:?}, REGION1: {=bool:?}, REGION2: {=bool:?}, REGION3: {=bool:?}, REGION4: {=bool:?}, REGION5: {=bool:?}, REGION6: {=bool:?}, REGION7: {=bool:?}, REGION8: {=bool:?}, REGION9: {=bool:?}, REGION10: {=bool:?}, REGION11: {=bool:?}, REGION12: {=bool:?}, REGION13: {=bool:?}, REGION14: {=bool:?}, REGION15: {=bool:?} }}",
+                self.REGION0(), self.REGION1(), self.REGION2(), self.REGION3(), self
+                .REGION4(), self.REGION5(), self.REGION6(), self.REGION7(), self
+                .REGION8(), self.REGION9(), self.REGION10(), self.REGION11(), self
+                .REGION12(), self.REGION13(), self.REGION14(), self.REGION15()
+            )
+        }
+    }
+    ///Masters of ports 3 to 5. Bit n of a field is master n of that port.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MPU_MASTERS_HI(pub u32);
+    impl MPU_MASTERS_HI {
+        ///Bits \[15:0\]: Masters of port 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Masters of port 3.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[19:16\]: Masters of port 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT4(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Masters of port 4.
+        #[inline(always)]
+        pub const fn set_PORT4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[27:24\]: Masters of port 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT5(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Masters of port 5.
+        #[inline(always)]
+        pub const fn set_PORT5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+    }
+    impl Default for MPU_MASTERS_HI {
+        #[inline(always)]
+        fn default() -> MPU_MASTERS_HI {
+            MPU_MASTERS_HI(0)
+        }
+    }
+    impl core::fmt::Debug for MPU_MASTERS_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MPU_MASTERS_HI")
+                .field("PORT3", &self.PORT3())
+                .field("PORT4", &self.PORT4())
+                .field("PORT5", &self.PORT5())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MPU_MASTERS_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MPU_MASTERS_HI {{ PORT3: {=u16:?}, PORT4: {=u8:?}, PORT5: {=u8:?} }}",
+                self.PORT3(), self.PORT4(), self.PORT5()
+            )
+        }
+    }
+    ///Masters of ports 1 and 2. Bit n of a field is master n of that port.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MPU_MASTERS_LO(pub u32);
+    impl MPU_MASTERS_LO {
+        ///Bits \[7:0\]: Masters of port 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Masters of port 1.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:16\]: Masters of port 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Masters of port 2.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for MPU_MASTERS_LO {
+        #[inline(always)]
+        fn default() -> MPU_MASTERS_LO {
+            MPU_MASTERS_LO(0)
+        }
+    }
+    impl core::fmt::Debug for MPU_MASTERS_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MPU_MASTERS_LO")
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MPU_MASTERS_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MPU_MASTERS_LO {{ PORT1: {=u8:?}, PORT2: {=u8:?} }}", self.PORT1(),
+                self.PORT2()
+            )
+        }
+    }
+    ///Mode register command. Set it up, then write TRIGGER.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MR_CTRL(pub u32);
+    impl MR_CTRL {
+        ///Bit \[0\] (write-only): Send the command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Send the command.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: With CMD_TYPE = MR: 0 = read (DDR5 MRR, DDR4 MPR read), 1 = write (DDR5 MRW, DDR4 MRS).
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_WR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: With CMD_TYPE = MR: 0 = read (DDR5 MRR, DDR4 MPR read), 1 = write (DDR5 MRW, DDR4 MRS).
+        #[inline(always)]
+        pub const fn set_CMD_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Type of command. DDR4 allows only MR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_TYPE(&self) -> MrCmdType {
+            let val = (self.0 >> 2usize) & 0x03;
+            MrCmdType::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Type of command. DDR4 allows only MR.
+        #[inline(always)]
+        pub const fn set_CMD_TYPE(&mut self, val: MrCmdType) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[5:4\]: DDR5 only: number of commands sent in a row, minus 1. DDR4 uses 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_NUM(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\]: DDR5 only: number of commands sent in a row, minus 1. DDR4 uses 0.
+        #[inline(always)]
+        pub const fn set_CMD_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[6\]: Read the data from: 0 = DQ0 to DQ7, 1 = DQ8 to DQ15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRR_DQ_HIGH(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Read the data from: 0 = DQ0 to DQ7, 1 = DQ8 to DQ15.
+        #[inline(always)]
+        pub const fn set_MRR_DQ_HIGH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Wait for tDLLK after a DLL reset by MR0 (DDR4) or MPC (DDR5).
+        #[must_use]
+        #[inline(always)]
+        pub const fn DLL_RESET(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Wait for tDLLK after a DLL reset by MR0 (DDR4) or MPC (DDR5).
+        #[inline(always)]
+        pub const fn set_DLL_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[15:8\]: Mode register number. DDR5: 0 to 255. DDR4 MRS: 0 to 6. DDR4 MPR read: location 0 to 3 of the page.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR_ADDR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Mode register number. DDR5: 0 to 255. DDR4 MRS: 0 to 6. DDR4 MPR read: location 0 to 3 of the page.
+        #[inline(always)]
+        pub const fn set_MR_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[16\]: DDR5 only: 0 = multi-cycle MPC, VrefCA and VrefCS commands, 1 = single cycle. Use multi-cycle until MR2 in the DRAM allows single cycle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MPC_SINGLE_CYCLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: DDR5 only: 0 = multi-cycle MPC, VrefCA and VrefCS commands, 1 = single cycle. Use multi-cycle until MR2 in the DRAM allows single cycle.
+        #[inline(always)]
+        pub const fn set_MPC_SINGLE_CYCLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: DDR5 only: with multi-cycle MPC, VrefCA and VrefCS commands, CS is held low for: 0 = 4 clocks, 1 = 6 clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MPC_CS_LONG(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: DDR5 only: with multi-cycle MPC, VrefCA and VrefCS commands, CS is held low for: 0 = 4 clocks, 1 = 6 clocks.
+        #[inline(always)]
+        pub const fn set_MPC_CS_LONG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: DDR5 only: latch the DQS oscillator drift that MRR reads from MR46 and MR47 into the PHY, to track the DQ to DQS delay.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DQS_DRIFT_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: DDR5 only: latch the DQS oscillator drift that MRR reads from MR46 and MR47 into the PHY, to track the DQ to DQS delay.
+        #[inline(always)]
+        pub const fn set_DQS_DRIFT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: DDR5 only: with DQS_DRIFT_EN, which register has the oscillator value: 0 = MR46, 1 = MR47.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DQS_DRIFT_CODE(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: DDR5 only: with DQS_DRIFT_EN, which register has the oscillator value: 0 = MR46, 1 = MR47.
+        #[inline(always)]
+        pub const fn set_DQS_DRIFT_CODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bits \[21:20\]: DDR4 only: format of the MPR read data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MPR_FORMAT(&self) -> MprFormat {
+            let val = (self.0 >> 20usize) & 0x03;
+            MprFormat::from_bits(val as u8)
+        }
+        ///Bits \[21:20\]: DDR4 only: format of the MPR read data.
+        #[inline(always)]
+        pub const fn set_MPR_FORMAT(&mut self, val: MprFormat) {
+            self.0 = (self.0 & !(0x03 << 20usize))
+                | (((val.to_bits() as u32) & 0x03) << 20usize);
+        }
+        ///Bits \[29:26\] (read-only): Command in progress: bit 0 = MRS, bit 1 = MRW, bit 2 = MRR, bit 3 = MPC, VrefCA or VrefCS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR_BUSY(&self) -> u8 {
+            let val = (self.0 >> 26usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[29:26\] (read-only): Command in progress: bit 0 = MRS, bit 1 = MRW, bit 2 = MRR, bit 3 = MPC, VrefCA or VrefCS.
+        #[inline(always)]
+        pub const fn set_MR_BUSY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 26usize)) | (((val as u32) & 0x0f) << 26usize);
+        }
+        ///Bit \[30\] (read-only): The MRR data is ready in MR_RD_OPCODE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRR_READY(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): The MRR data is ready in MR_RD_OPCODE.
+        #[inline(always)]
+        pub const fn set_MRR_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): The MRR data came back inverted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRR_DQ_INVERT(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): The MRR data came back inverted.
+        #[inline(always)]
+        pub const fn set_MRR_DQ_INVERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for MR_CTRL {
+        #[inline(always)]
+        fn default() -> MR_CTRL {
+            MR_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MR_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MR_CTRL")
+                .field("TRIGGER", &self.TRIGGER())
+                .field("CMD_WR", &self.CMD_WR())
+                .field("CMD_TYPE", &self.CMD_TYPE())
+                .field("CMD_NUM", &self.CMD_NUM())
+                .field("MRR_DQ_HIGH", &self.MRR_DQ_HIGH())
+                .field("DLL_RESET", &self.DLL_RESET())
+                .field("MR_ADDR", &self.MR_ADDR())
+                .field("MPC_SINGLE_CYCLE", &self.MPC_SINGLE_CYCLE())
+                .field("MPC_CS_LONG", &self.MPC_CS_LONG())
+                .field("DQS_DRIFT_EN", &self.DQS_DRIFT_EN())
+                .field("DQS_DRIFT_CODE", &self.DQS_DRIFT_CODE())
+                .field("MPR_FORMAT", &self.MPR_FORMAT())
+                .field("MR_BUSY", &self.MR_BUSY())
+                .field("MRR_READY", &self.MRR_READY())
+                .field("MRR_DQ_INVERT", &self.MRR_DQ_INVERT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MR_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MR_CTRL {{ TRIGGER: {=bool:?}, CMD_WR: {=bool:?}, CMD_TYPE: {:?}, CMD_NUM: {=u8:?}, MRR_DQ_HIGH: {=bool:?}, DLL_RESET: {=bool:?}, MR_ADDR: {=u8:?}, MPC_SINGLE_CYCLE: {=bool:?}, MPC_CS_LONG: {=bool:?}, DQS_DRIFT_EN: {=bool:?}, DQS_DRIFT_CODE: {=bool:?}, MPR_FORMAT: {:?}, MR_BUSY: {=u8:?}, MRR_READY: {=bool:?}, MRR_DQ_INVERT: {=bool:?} }}",
+                self.TRIGGER(), self.CMD_WR(), self.CMD_TYPE(), self.CMD_NUM(), self
+                .MRR_DQ_HIGH(), self.DLL_RESET(), self.MR_ADDR(), self
+                .MPC_SINGLE_CYCLE(), self.MPC_CS_LONG(), self.DQS_DRIFT_EN(), self
+                .DQS_DRIFT_CODE(), self.MPR_FORMAT(), self.MR_BUSY(), self.MRR_READY(),
+                self.MRR_DQ_INVERT()
+            )
+        }
+    }
+    ///Interface monitor of a port, for debugging.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PORT_IF_MON(pub u32);
+    impl PORT_IF_MON {
+        ///Bits \[11:0\]: Debug value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LO(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Debug value.
+        #[inline(always)]
+        pub const fn set_LO(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\]: Debug value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HI(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Debug value.
+        #[inline(always)]
+        pub const fn set_HI(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for PORT_IF_MON {
+        #[inline(always)]
+        fn default() -> PORT_IF_MON {
+            PORT_IF_MON(0)
+        }
+    }
+    impl core::fmt::Debug for PORT_IF_MON {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PORT_IF_MON")
+                .field("LO", &self.LO())
+                .field("HI", &self.HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PORT_IF_MON {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PORT_IF_MON {{ LO: {=u16:?}, HI: {=u16:?} }}", self.LO(), self.HI()
+            )
+        }
+    }
+    ///Refresh control. FGR_EN, RATE_4X, SAME_BANK, TREFI and AC_TIMING5 take effect only after TRIGGER.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct REFRESH_CTRL(pub u32);
+    impl REFRESH_CTRL {
+        ///Bit \[0\] (write-only): Apply the refresh mode changes. Wait until REFRESH_STS.UPDATE_PENDING is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Apply the refresh mode changes. Wait until REFRESH_STS.UPDATE_PENDING is 0.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 0 = normal refresh (1x), 1 = fine granularity refresh.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FGR_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 0 = normal refresh (1x), 1 = fine granularity refresh.
+        #[inline(always)]
+        pub const fn set_FGR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: DDR4 only: with FGR_EN, 0 = 2x refresh rate, 1 = 4x.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RATE_4X(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: DDR4 only: with FGR_EN, 0 = 2x refresh rate, 1 = 4x.
+        #[inline(always)]
+        pub const fn set_RATE_4X(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: DDR5 only: with FGR_EN, 0 = all-bank refresh, 1 = same-bank refresh.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAME_BANK(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: DDR5 only: with FGR_EN, 0 = all-bank refresh, 1 = same-bank refresh.
+        #[inline(always)]
+        pub const fn set_SAME_BANK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Send the refresh-related mode register commands by itself during a mode change. Write the commands to the MR registers first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_MR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Send the refresh-related mode register commands by itself during a mode change. Write the commands to the MR registers first.
+        #[inline(always)]
+        pub const fn set_AUTO_MR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Postpone refresh commands while the controller is busy, up to FLEX_THRESHOLD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLEX_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Postpone refresh commands while the controller is busy, up to FLEX_THRESHOLD.
+        #[inline(always)]
+        pub const fn set_FLEX_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[9:6\]: Most refresh commands that may be postponed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLEX_THRESHOLD(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[9:6\]: Most refresh commands that may be postponed.
+        #[inline(always)]
+        pub const fn set_FLEX_THRESHOLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 6usize)) | (((val as u32) & 0x0f) << 6usize);
+        }
+        ///Bit \[15\]: 1 = no periodic refresh. Set it before entering self refresh.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REFRESH_DIS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = no periodic refresh. Set it before entering self refresh.
+        #[inline(always)]
+        pub const fn set_REFRESH_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[23:16\]: Time between refresh commands, in cycles of the 24 MHz clock. The reset value is 7.5 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TREFI(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Time between refresh commands, in cycles of the 24 MHz clock. The reset value is 7.5 us.
+        #[inline(always)]
+        pub const fn set_TREFI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Period for postponed refreshes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLEX_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Period for postponed refreshes.
+        #[inline(always)]
+        pub const fn set_FLEX_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for REFRESH_CTRL {
+        #[inline(always)]
+        fn default() -> REFRESH_CTRL {
+            REFRESH_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for REFRESH_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("REFRESH_CTRL")
+                .field("TRIGGER", &self.TRIGGER())
+                .field("FGR_EN", &self.FGR_EN())
+                .field("RATE_4X", &self.RATE_4X())
+                .field("SAME_BANK", &self.SAME_BANK())
+                .field("AUTO_MR", &self.AUTO_MR())
+                .field("FLEX_EN", &self.FLEX_EN())
+                .field("FLEX_THRESHOLD", &self.FLEX_THRESHOLD())
+                .field("REFRESH_DIS", &self.REFRESH_DIS())
+                .field("TREFI", &self.TREFI())
+                .field("FLEX_PERIOD", &self.FLEX_PERIOD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for REFRESH_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "REFRESH_CTRL {{ TRIGGER: {=bool:?}, FGR_EN: {=bool:?}, RATE_4X: {=bool:?}, SAME_BANK: {=bool:?}, AUTO_MR: {=bool:?}, FLEX_EN: {=bool:?}, FLEX_THRESHOLD: {=u8:?}, REFRESH_DIS: {=bool:?}, TREFI: {=u8:?}, FLEX_PERIOD: {=u8:?} }}",
+                self.TRIGGER(), self.FGR_EN(), self.RATE_4X(), self.SAME_BANK(), self
+                .AUTO_MR(), self.FLEX_EN(), self.FLEX_THRESHOLD(), self.REFRESH_DIS(),
+                self.TREFI(), self.FLEX_PERIOD()
+            )
+        }
+    }
+    ///AC timing 1 (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_AC_TIMING1(pub u32);
+    impl SDRAMMC_AC_TIMING1 {
+        ///Bits \[5:0\]: DDR4: mode register update delay (tMOD). DDR5: mode register command delay (tMRD).
+        #[must_use]
+        #[inline(always)]
+        pub const fn TMOD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: DDR4: mode register update delay (tMOD). DDR5: mode register command delay (tMRD).
+        #[inline(always)]
+        pub const fn set_TMOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[13:8\]: Activate to activate in another bank group.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRRD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Activate to activate in another bank group.
+        #[inline(always)]
+        pub const fn set_TRRD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[21:16\]: Activate to activate in the same bank group.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRRD_L(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Activate to activate in the same bank group.
+        #[inline(always)]
+        pub const fn set_TRRD_L(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bits \[29:24\]: CAS to CAS in the same bank group: n clocks. Also sets tCCD_L_WR as 4n and tCCD_L_WR2 as 2n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TCCD_L(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: CAS to CAS in the same bank group: n clocks. Also sets tCCD_L_WR as 4n and tCCD_L_WR2 as 2n.
+        #[inline(always)]
+        pub const fn set_TCCD_L(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+    }
+    impl Default for SDRAMMC_AC_TIMING1 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_AC_TIMING1 {
+            SDRAMMC_AC_TIMING1(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_AC_TIMING1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_AC_TIMING1")
+                .field("TMOD", &self.TMOD())
+                .field("TRRD", &self.TRRD())
+                .field("TRRD_L", &self.TRRD_L())
+                .field("TCCD_L", &self.TCCD_L())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_AC_TIMING1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_AC_TIMING1 {{ TMOD: {=u8:?}, TRRD: {=u8:?}, TRRD_L: {=u8:?}, TCCD_L: {=u8:?} }}",
+                self.TMOD(), self.TRRD(), self.TRRD_L(), self.TCCD_L()
+            )
+        }
+    }
+    ///AC timing 2 (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_AC_TIMING2(pub u32);
+    impl SDRAMMC_AC_TIMING2 {
+        ///Bits \[5:0\]: Activate to read or write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRCD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Activate to read or write.
+        #[inline(always)]
+        pub const fn set_TRCD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[13:8\]: Activate to precharge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRAS(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Activate to precharge.
+        #[inline(always)]
+        pub const fn set_TRAS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[21:16\]: Precharge time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRP(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Precharge time.
+        #[inline(always)]
+        pub const fn set_TRP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bits \[29:24\]: Window for four activates.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TFAW(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: Window for four activates.
+        #[inline(always)]
+        pub const fn set_TFAW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+    }
+    impl Default for SDRAMMC_AC_TIMING2 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_AC_TIMING2 {
+            SDRAMMC_AC_TIMING2(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_AC_TIMING2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_AC_TIMING2")
+                .field("TRCD", &self.TRCD())
+                .field("TRAS", &self.TRAS())
+                .field("TRP", &self.TRP())
+                .field("TFAW", &self.TFAW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_AC_TIMING2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_AC_TIMING2 {{ TRCD: {=u8:?}, TRAS: {=u8:?}, TRP: {=u8:?}, TFAW: {=u8:?} }}",
+                self.TRCD(), self.TRAS(), self.TRP(), self.TFAW()
+            )
+        }
+    }
+    ///AC timing 3 (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_AC_TIMING3(pub u32);
+    impl SDRAMMC_AC_TIMING3 {
+        ///Bits \[5:0\]: Read to precharge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRTP(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Read to precharge.
+        #[inline(always)]
+        pub const fn set_TRTP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[14:8\]: Write to precharge. Value is WL + BL/2 + tWR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_TO_PRE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Write to precharge. Value is WL + BL/2 + tWR.
+        #[inline(always)]
+        pub const fn set_WR_TO_PRE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bits \[21:16\]: Read to write command. Value is the read latency minus the write latency, plus half the read burst length, plus the write preamble and a margin of 1 (DDR4) or 2 clocks and the read postamble less half a clock (DDR5).
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_TO_WR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Read to write command. Value is the read latency minus the write latency, plus half the read burst length, plus the write preamble and a margin of 1 (DDR4) or 2 clocks and the read postamble less half a clock (DDR5).
+        #[inline(always)]
+        pub const fn set_RD_TO_WR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bits \[29:24\]: Write to read command, another bank group. Value is WL + BL/2 + tWTR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_TO_RD(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: Write to read command, another bank group. Value is WL + BL/2 + tWTR.
+        #[inline(always)]
+        pub const fn set_WR_TO_RD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+    }
+    impl Default for SDRAMMC_AC_TIMING3 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_AC_TIMING3 {
+            SDRAMMC_AC_TIMING3(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_AC_TIMING3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_AC_TIMING3")
+                .field("TRTP", &self.TRTP())
+                .field("WR_TO_PRE", &self.WR_TO_PRE())
+                .field("RD_TO_WR", &self.RD_TO_WR())
+                .field("WR_TO_RD", &self.WR_TO_RD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_AC_TIMING3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_AC_TIMING3 {{ TRTP: {=u8:?}, WR_TO_PRE: {=u8:?}, RD_TO_WR: {=u8:?}, WR_TO_RD: {=u8:?} }}",
+                self.TRTP(), self.WR_TO_PRE(), self.RD_TO_WR(), self.WR_TO_RD()
+            )
+        }
+    }
+    ///AC timing 4 (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_AC_TIMING4(pub u32);
+    impl SDRAMMC_AC_TIMING4 {
+        ///Bits \[5:0\]: Write to read command in the same bank group. Value is CWL + BL/2 + tWTR_L.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_TO_RD_SAME_BG(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Write to read command in the same bank group. Value is CWL + BL/2 + tWTR_L.
+        #[inline(always)]
+        pub const fn set_WR_TO_RD_SAME_BG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[14:8\]: DDR5 only: write to read command in the same bank with auto precharge. Value is CWL + BL/2 + tWTRA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_TO_RD_AP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: DDR5 only: write to read command in the same bank with auto precharge. Value is CWL + BL/2 + tWTRA.
+        #[inline(always)]
+        pub const fn set_WR_TO_RD_AP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+    }
+    impl Default for SDRAMMC_AC_TIMING4 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_AC_TIMING4 {
+            SDRAMMC_AC_TIMING4(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_AC_TIMING4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_AC_TIMING4")
+                .field("WR_TO_RD_SAME_BG", &self.WR_TO_RD_SAME_BG())
+                .field("WR_TO_RD_AP", &self.WR_TO_RD_AP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_AC_TIMING4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_AC_TIMING4 {{ WR_TO_RD_SAME_BG: {=u8:?}, WR_TO_RD_AP: {=u8:?} }}",
+                self.WR_TO_RD_SAME_BG(), self.WR_TO_RD_AP()
+            )
+        }
+    }
+    ///AC timing 5 (protected). Only used when the refresh mode is set up, see REFRESH_CTRL.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_AC_TIMING5(pub u32);
+    impl SDRAMMC_AC_TIMING5 {
+        ///Bits \[9:0\]: Refresh cycle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRFC(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Refresh cycle.
+        #[inline(always)]
+        pub const fn set_TRFC(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[19:10\]: Same-bank refresh cycle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRFCSB(&self) -> u16 {
+            let val = (self.0 >> 10usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[19:10\]: Same-bank refresh cycle.
+        #[inline(always)]
+        pub const fn set_TRFCSB(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 10usize))
+                | (((val as u32) & 0x03ff) << 10usize);
+        }
+        ///Bits \[27:20\]: Same-bank refresh to an activate of another bank.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TREFSBRD(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[27:20\]: Same-bank refresh to an activate of another bank.
+        #[inline(always)]
+        pub const fn set_TREFSBRD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 20usize)) | (((val as u32) & 0xff) << 20usize);
+        }
+    }
+    impl Default for SDRAMMC_AC_TIMING5 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_AC_TIMING5 {
+            SDRAMMC_AC_TIMING5(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_AC_TIMING5 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_AC_TIMING5")
+                .field("TRFC", &self.TRFC())
+                .field("TRFCSB", &self.TRFCSB())
+                .field("TREFSBRD", &self.TREFSBRD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_AC_TIMING5 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_AC_TIMING5 {{ TRFC: {=u16:?}, TRFCSB: {=u16:?}, TREFSBRD: {=u8:?} }}",
+                self.TRFC(), self.TRFCSB(), self.TREFSBRD()
+            )
+        }
+    }
+    ///AC timing 6 (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_AC_TIMING6(pub u32);
+    impl SDRAMMC_AC_TIMING6 {
+        ///Bits \[5:0\]: Valid clock needed around self refresh and power-down entry and exit (tCKSRE, tCKSRX). DDR5: also tCKLCS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TCKSR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Valid clock needed around self refresh and power-down entry and exit (tCKSRE, tCKSRX). DDR5: also tCKLCS.
+        #[inline(always)]
+        pub const fn set_TCKSR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[13:8\]: Power-down exit to a valid command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Power-down exit to a valid command.
+        #[inline(always)]
+        pub const fn set_TXP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[21:16\]: Shortest time between power-down entry and exit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPD(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Shortest time between power-down entry and exit.
+        #[inline(always)]
+        pub const fn set_TPD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bits \[29:24\]: DDR5 only: chip select high pulse width at self refresh exit, from 3 clocks up to 30 ns. The low pulse is fixed at 4 clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TCSH_SR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: DDR5 only: chip select high pulse width at self refresh exit, from 3 clocks up to 30 ns. The low pulse is fixed at 4 clocks.
+        #[inline(always)]
+        pub const fn set_TCSH_SR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+    }
+    impl Default for SDRAMMC_AC_TIMING6 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_AC_TIMING6 {
+            SDRAMMC_AC_TIMING6(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_AC_TIMING6 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_AC_TIMING6")
+                .field("TCKSR", &self.TCKSR())
+                .field("TXP", &self.TXP())
+                .field("TPD", &self.TPD())
+                .field("TCSH_SR", &self.TCSH_SR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_AC_TIMING6 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_AC_TIMING6 {{ TCKSR: {=u8:?}, TXP: {=u8:?}, TPD: {=u8:?}, TCSH_SR: {=u8:?} }}",
+                self.TCKSR(), self.TXP(), self.TPD(), self.TCSH_SR()
+            )
+        }
+    }
+    ///AC timing 7 (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_AC_TIMING7(pub u32);
+    impl SDRAMMC_AC_TIMING7 {
+        ///Bits \[9:0\]: DLL lock time, also used for the self refresh exit times tXS and tXSDLL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TDLLK(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: DLL lock time, also used for the self refresh exit times tXS and tXSDLL.
+        #[inline(always)]
+        pub const fn set_TDLLK(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[19:10\]: DDR4: ZQCS time, 10 bits. DDR5: ZQ latch time, 6 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TZQ(&self) -> u16 {
+            let val = (self.0 >> 10usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[19:10\]: DDR4: ZQCS time, 10 bits. DDR5: ZQ latch time, 6 bits.
+        #[inline(always)]
+        pub const fn set_TZQ(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 10usize))
+                | (((val as u32) & 0x03ff) << 10usize);
+        }
+    }
+    impl Default for SDRAMMC_AC_TIMING7 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_AC_TIMING7 {
+            SDRAMMC_AC_TIMING7(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_AC_TIMING7 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_AC_TIMING7")
+                .field("TDLLK", &self.TDLLK())
+                .field("TZQ", &self.TZQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_AC_TIMING7 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_AC_TIMING7 {{ TDLLK: {=u16:?}, TZQ: {=u16:?} }}", self
+                .TDLLK(), self.TZQ()
+            )
+        }
+    }
+    ///Start address of the built-in test (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_BIST_ADDR(pub u32);
+    impl SDRAMMC_BIST_ADDR {
+        ///Bits \[31:8\]: Address bits 35:12, in 4 KiB units.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Address bits 35:12, in 4 KiB units.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for SDRAMMC_BIST_ADDR {
+        #[inline(always)]
+        fn default() -> SDRAMMC_BIST_ADDR {
+            SDRAMMC_BIST_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_BIST_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_BIST_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_BIST_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_BIST_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Size of the built-in test region (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_BIST_SIZE(pub u32);
+    impl SDRAMMC_BIST_SIZE {
+        ///Bits \[31:8\]: Size in 4 KiB units, as address bits 35:12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Size in 4 KiB units, as address bits 35:12.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for SDRAMMC_BIST_SIZE {
+        #[inline(always)]
+        fn default() -> SDRAMMC_BIST_SIZE {
+            SDRAMMC_BIST_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_BIST_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_BIST_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_BIST_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_BIST_SIZE {{ SIZE: {=u32:?} }}", self.SIZE())
+        }
+    }
+    ///Debug.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_DEBUG_CTRL(pub u32);
+    impl SDRAMMC_DEBUG_CTRL {
+        ///Bits \[7:0\]: Selects what DEBUG_STS shows.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Selects what DEBUG_STS shows.
+        #[inline(always)]
+        pub const fn set_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for SDRAMMC_DEBUG_CTRL {
+        #[inline(always)]
+        fn default() -> SDRAMMC_DEBUG_CTRL {
+            SDRAMMC_DEBUG_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_DEBUG_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_DEBUG_CTRL").field("SEL", &self.SEL()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_DEBUG_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_DEBUG_CTRL {{ SEL: {=u8:?} }}", self.SEL())
+        }
+    }
+    ///Debug only: control of the DFI command interface, in bypass mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_DFI_BYPASS_CMD_CTRL(pub u32);
+    impl SDRAMMC_DFI_BYPASS_CMD_CTRL {
+        ///Bits \[11:0\]: Control signals.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Control signals.
+        #[inline(always)]
+        pub const fn set_CTRL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for SDRAMMC_DFI_BYPASS_CMD_CTRL {
+        #[inline(always)]
+        fn default() -> SDRAMMC_DFI_BYPASS_CMD_CTRL {
+            SDRAMMC_DFI_BYPASS_CMD_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_DFI_BYPASS_CMD_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_DFI_BYPASS_CMD_CTRL")
+                .field("CTRL", &self.CTRL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_DFI_BYPASS_CMD_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_DFI_BYPASS_CMD_CTRL {{ CTRL: {=u16:?} }}", self.CTRL()
+            )
+        }
+    }
+    ///Debug only: output signals of the DFI command interface, in bypass mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_DFI_BYPASS_CMD_OUT(pub u32);
+    impl SDRAMMC_DFI_BYPASS_CMD_OUT {
+        ///Bits \[27:0\]: Output signals.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[27:0\]: Output signals.
+        #[inline(always)]
+        pub const fn set_OUT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 0usize))
+                | (((val as u32) & 0x0fff_ffff) << 0usize);
+        }
+    }
+    impl Default for SDRAMMC_DFI_BYPASS_CMD_OUT {
+        #[inline(always)]
+        fn default() -> SDRAMMC_DFI_BYPASS_CMD_OUT {
+            SDRAMMC_DFI_BYPASS_CMD_OUT(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_DFI_BYPASS_CMD_OUT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_DFI_BYPASS_CMD_OUT")
+                .field("OUT", &self.OUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_DFI_BYPASS_CMD_OUT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_DFI_BYPASS_CMD_OUT {{ OUT: {=u32:?} }}", self.OUT()
+            )
+        }
+    }
+    ///Debug only: use the DFI interfaces by hand.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_DFI_BYPASS_EN(pub u32);
+    impl SDRAMMC_DFI_BYPASS_EN {
+        ///Bit \[0\]: Bypass the DFI command interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_IF(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Bypass the DFI command interface.
+        #[inline(always)]
+        pub const fn set_CMD_IF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Bypass the DFI operation interface.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OP_IF(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Bypass the DFI operation interface.
+        #[inline(always)]
+        pub const fn set_OP_IF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for SDRAMMC_DFI_BYPASS_EN {
+        #[inline(always)]
+        fn default() -> SDRAMMC_DFI_BYPASS_EN {
+            SDRAMMC_DFI_BYPASS_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_DFI_BYPASS_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_DFI_BYPASS_EN")
+                .field("CMD_IF", &self.CMD_IF())
+                .field("OP_IF", &self.OP_IF())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_DFI_BYPASS_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_DFI_BYPASS_EN {{ CMD_IF: {=bool:?}, OP_IF: {=bool:?} }}",
+                self.CMD_IF(), self.OP_IF()
+            )
+        }
+    }
+    ///Debug only: control of the DFI operation interface, in bypass mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_DFI_BYPASS_OP_CTRL(pub u32);
+    impl SDRAMMC_DFI_BYPASS_OP_CTRL {
+        ///Bits \[19:0\]: Control signals.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\]: Control signals.
+        #[inline(always)]
+        pub const fn set_CTRL(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+    }
+    impl Default for SDRAMMC_DFI_BYPASS_OP_CTRL {
+        #[inline(always)]
+        fn default() -> SDRAMMC_DFI_BYPASS_OP_CTRL {
+            SDRAMMC_DFI_BYPASS_OP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_DFI_BYPASS_OP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_DFI_BYPASS_OP_CTRL")
+                .field("CTRL", &self.CTRL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_DFI_BYPASS_OP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_DFI_BYPASS_OP_CTRL {{ CTRL: {=u32:?} }}", self.CTRL()
+            )
+        }
+    }
+    ///Debug only: output signals of the DFI operation interface, in bypass mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_DFI_BYPASS_OP_OUT(pub u32);
+    impl SDRAMMC_DFI_BYPASS_OP_OUT {
+        ///Bits \[15:0\]: Output signals.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Output signals.
+        #[inline(always)]
+        pub const fn set_OUT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SDRAMMC_DFI_BYPASS_OP_OUT {
+        #[inline(always)]
+        fn default() -> SDRAMMC_DFI_BYPASS_OP_OUT {
+            SDRAMMC_DFI_BYPASS_OP_OUT(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_DFI_BYPASS_OP_OUT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_DFI_BYPASS_OP_OUT")
+                .field("OUT", &self.OUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_DFI_BYPASS_OP_OUT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_DFI_BYPASS_OP_OUT {{ OUT: {=u16:?} }}", self.OUT())
+        }
+    }
+    ///DFI configuration (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_DFI_CONF(pub u32);
+    impl SDRAMMC_DFI_CONF {
+        ///Bits \[4:0\]: Frequency code sent to the PHY for a frequency change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FREQ_ENC(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Frequency code sent to the PHY for a frequency change.
+        #[inline(always)]
+        pub const fn set_FREQ_ENC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[11:8\]: Wake-up time for the data interface when the PHY leaves low power, as an encoded value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LP_WAKEUP_DATA(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Wake-up time for the data interface when the PHY leaves low power, as an encoded value.
+        #[inline(always)]
+        pub const fn set_LP_WAKEUP_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: Wake-up time for the control interface when the PHY leaves low power, as an encoded value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LP_WAKEUP_CTRL(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Wake-up time for the control interface when the PHY leaves low power, as an encoded value.
+        #[inline(always)]
+        pub const fn set_LP_WAKEUP_CTRL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bit \[16\]: Reset to the DRAM, active high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DFI_RESET(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Reset to the DRAM, active high.
+        #[inline(always)]
+        pub const fn set_DFI_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Level of CKE after the PHY initialisation: 0 = low, the controller stays in self refresh, 1 = high, normal operation. Leave as it is.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CKE_AFTER_INIT(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Level of CKE after the PHY initialisation: 0 = low, the controller stays in self refresh, 1 = high, normal operation. Leave as it is.
+        #[inline(always)]
+        pub const fn set_CKE_AFTER_INIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Polarity of the DFI write data mask. Leave as it is.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DM_ACTIVE_HIGH(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Polarity of the DFI write data mask. Leave as it is.
+        #[inline(always)]
+        pub const fn set_DM_ACTIVE_HIGH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+    }
+    impl Default for SDRAMMC_DFI_CONF {
+        #[inline(always)]
+        fn default() -> SDRAMMC_DFI_CONF {
+            SDRAMMC_DFI_CONF(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_DFI_CONF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_DFI_CONF")
+                .field("FREQ_ENC", &self.FREQ_ENC())
+                .field("LP_WAKEUP_DATA", &self.LP_WAKEUP_DATA())
+                .field("LP_WAKEUP_CTRL", &self.LP_WAKEUP_CTRL())
+                .field("DFI_RESET", &self.DFI_RESET())
+                .field("CKE_AFTER_INIT", &self.CKE_AFTER_INIT())
+                .field("DM_ACTIVE_HIGH", &self.DM_ACTIVE_HIGH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_DFI_CONF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_DFI_CONF {{ FREQ_ENC: {=u8:?}, LP_WAKEUP_DATA: {=u8:?}, LP_WAKEUP_CTRL: {=u8:?}, DFI_RESET: {=bool:?}, CKE_AFTER_INIT: {=bool:?}, DM_ACTIVE_HIGH: {=bool:?} }}",
+                self.FREQ_ENC(), self.LP_WAKEUP_DATA(), self.LP_WAKEUP_CTRL(), self
+                .DFI_RESET(), self.CKE_AFTER_INIT(), self.DM_ACTIVE_HIGH()
+            )
+        }
+    }
+    ///DFI control message (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_DFI_MSG(pub u32);
+    impl SDRAMMC_DFI_MSG {
+        ///Bits \[7:0\]: Message to the PHY. 8 asks for PVT optimisation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Message to the PHY. 8 asks for PVT optimisation.
+        #[inline(always)]
+        pub const fn set_MSG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:8\]: Data for the message to the PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_DATA(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[23:8\]: Data for the message to the PHY.
+        #[inline(always)]
+        pub const fn set_MSG_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 8usize))
+                | (((val as u32) & 0xffff) << 8usize);
+        }
+    }
+    impl Default for SDRAMMC_DFI_MSG {
+        #[inline(always)]
+        fn default() -> SDRAMMC_DFI_MSG {
+            SDRAMMC_DFI_MSG(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_DFI_MSG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_DFI_MSG")
+                .field("MSG", &self.MSG())
+                .field("MSG_DATA", &self.MSG_DATA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_DFI_MSG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_DFI_MSG {{ MSG: {=u8:?}, MSG_DATA: {=u16:?} }}", self.MSG(),
+                self.MSG_DATA()
+            )
+        }
+    }
+    ///DFI timing (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_DFI_TIMING(pub u32);
+    impl SDRAMMC_DFI_TIMING {
+        ///Bits \[5:0\]: Write command to write data enable: n + 4 clocks for DDR4, n + 3 for DDR5. Write latency - 5 (DDR4) or - 13 (DDR5).
+        #[must_use]
+        #[inline(always)]
+        pub const fn T_PHY_WRLAT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Write command to write data enable: n + 4 clocks for DDR4, n + 3 for DDR5. Write latency - 5 (DDR4) or - 13 (DDR5).
+        #[inline(always)]
+        pub const fn set_T_PHY_WRLAT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[8:6\]: Write data enable to write data, n clocks. 2 for DDR4, 6 for DDR5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T_PHY_WRDATA(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[8:6\]: Write data enable to write data, n clocks. 2 for DDR4, 6 for DDR5.
+        #[inline(always)]
+        pub const fn set_T_PHY_WRDATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 6usize)) | (((val as u32) & 0x07) << 6usize);
+        }
+        ///Bits \[15:10\]: Read command to read data enable: n + 4 clocks for DDR4, n + 3 for DDR5. Read latency - 5 (DDR4) or - 13 (DDR5).
+        #[must_use]
+        #[inline(always)]
+        pub const fn T_PHY_RDDATA_EN(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[15:10\]: Read command to read data enable: n + 4 clocks for DDR4, n + 3 for DDR5. Read latency - 5 (DDR4) or - 13 (DDR5).
+        #[inline(always)]
+        pub const fn set_T_PHY_RDDATA_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 10usize)) | (((val as u32) & 0x3f) << 10usize);
+        }
+        ///Bits \[19:16\]: DDR4 only: write command to ODT, n + 4 clocks. 1 for DDR4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T_PHY_ODTLAT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: DDR4 only: write command to ODT, n + 4 clocks. 1 for DDR4.
+        #[inline(always)]
+        pub const fn set_T_PHY_ODTLAT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[21:20\]: DDR4 only: clocks added to the ODT pulse, which is 6 clocks for BL8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODT_EXTEND(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[21:20\]: DDR4 only: clocks added to the ODT pulse, which is 6 clocks for BL8.
+        #[inline(always)]
+        pub const fn set_ODT_EXTEND(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 20usize)) | (((val as u32) & 0x03) << 20usize);
+        }
+        ///Bit \[22\]: DDR4 only: enable ODT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODT_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: DDR4 only: enable ODT.
+        #[inline(always)]
+        pub const fn set_ODT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Only with ODT_EN: 0 = ODT follows the writes, 1 = ODT always on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODT_ALWAYS_ON(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Only with ODT_EN: 0 = ODT follows the writes, 1 = ODT always on.
+        #[inline(always)]
+        pub const fn set_ODT_ALWAYS_ON(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for SDRAMMC_DFI_TIMING {
+        #[inline(always)]
+        fn default() -> SDRAMMC_DFI_TIMING {
+            SDRAMMC_DFI_TIMING(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_DFI_TIMING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_DFI_TIMING")
+                .field("T_PHY_WRLAT", &self.T_PHY_WRLAT())
+                .field("T_PHY_WRDATA", &self.T_PHY_WRDATA())
+                .field("T_PHY_RDDATA_EN", &self.T_PHY_RDDATA_EN())
+                .field("T_PHY_ODTLAT", &self.T_PHY_ODTLAT())
+                .field("ODT_EXTEND", &self.ODT_EXTEND())
+                .field("ODT_EN", &self.ODT_EN())
+                .field("ODT_ALWAYS_ON", &self.ODT_ALWAYS_ON())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_DFI_TIMING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_DFI_TIMING {{ T_PHY_WRLAT: {=u8:?}, T_PHY_WRDATA: {=u8:?}, T_PHY_RDDATA_EN: {=u8:?}, T_PHY_ODTLAT: {=u8:?}, ODT_EXTEND: {=u8:?}, ODT_EN: {=bool:?}, ODT_ALWAYS_ON: {=bool:?} }}",
+                self.T_PHY_WRLAT(), self.T_PHY_WRDATA(), self.T_PHY_RDDATA_EN(), self
+                .T_PHY_ODTLAT(), self.ODT_EXTEND(), self.ODT_EN(), self.ODT_ALWAYS_ON()
+            )
+        }
+    }
+    ///ECC range (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_ECC_ADDR(pub u32);
+    impl SDRAMMC_ECC_ADDR {
+        ///Bits \[31:16\]: Size of the ECC protected range, from address 0, in 1 MiB units minus 1: value n protects up to 1 MiB * (n + 1) - 1. The ECC codes need another 1/8 of the space after it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Size of the ECC protected range, from address 0, in 1 MiB units minus 1: value n protects up to 1 MiB * (n + 1) - 1. The ECC codes need another 1/8 of the space after it.
+        #[inline(always)]
+        pub const fn set_MAX_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_ECC_ADDR {
+        #[inline(always)]
+        fn default() -> SDRAMMC_ECC_ADDR {
+            SDRAMMC_ECC_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_ECC_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_ECC_ADDR")
+                .field("MAX_ADDR", &self.MAX_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_ECC_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_ECC_ADDR {{ MAX_ADDR: {=u16:?} }}", self.MAX_ADDR()
+            )
+        }
+    }
+    ///Address of the latest ECC failure.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_ECC_FAIL_ADDR(pub u32);
+    impl SDRAMMC_ECC_FAIL_ADDR {
+        ///Bits \[31:0\]: Address bits 35:4, in units of 16 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 35:4, in units of 16 bytes.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SDRAMMC_ECC_FAIL_ADDR {
+        #[inline(always)]
+        fn default() -> SDRAMMC_ECC_FAIL_ADDR {
+            SDRAMMC_ECC_FAIL_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_ECC_FAIL_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_ECC_FAIL_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_ECC_FAIL_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_ECC_FAIL_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///ECC error counters.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_ECC_FAIL_STS(pub u32);
+    impl SDRAMMC_ECC_FAIL_STS {
+        ///Bits \[7:0\]: Errors that could not be recovered. Cleared by INTR_CLR.ECC_ERR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_COUNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Errors that could not be recovered. Cleared by INTR_CLR.ECC_ERR.
+        #[inline(always)]
+        pub const fn set_ERR_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Errors that were recovered. Cleared by INTR_CLR.ECC_RECOV_ERR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RECOV_COUNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Errors that were recovered. Cleared by INTR_CLR.ECC_RECOV_ERR.
+        #[inline(always)]
+        pub const fn set_RECOV_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SDRAMMC_ECC_FAIL_STS {
+        #[inline(always)]
+        fn default() -> SDRAMMC_ECC_FAIL_STS {
+            SDRAMMC_ECC_FAIL_STS(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_ECC_FAIL_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_ECC_FAIL_STS")
+                .field("ERR_COUNT", &self.ERR_COUNT())
+                .field("RECOV_COUNT", &self.RECOV_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_ECC_FAIL_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_ECC_FAIL_STS {{ ERR_COUNT: {=u8:?}, RECOV_COUNT: {=u8:?} }}",
+                self.ERR_COUNT(), self.RECOV_COUNT()
+            )
+        }
+    }
+    ///ECC error injection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_ECC_TEST_CTRL(pub u32);
+    impl SDRAMMC_ECC_TEST_CTRL {
+        ///Bit \[0\] (write-only): Flip the selected bits in the data of the next write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INJECT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Flip the selected bits in the data of the next write.
+        #[inline(always)]
+        pub const fn set_INJECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Reset the ECC read cache, for a stuck cache.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CACHE_RESET(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Reset the ECC read cache, for a stuck cache.
+        #[inline(always)]
+        pub const fn set_CACHE_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Enable the test mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEST_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable the test mode.
+        #[inline(always)]
+        pub const fn set_TEST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Flip the first bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INJECT_BIT0_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Flip the first bit.
+        #[inline(always)]
+        pub const fn set_INJECT_BIT0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Flip the second bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INJECT_BIT1_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Flip the second bit.
+        #[inline(always)]
+        pub const fn set_INJECT_BIT1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bits \[15:8\]: Position (0 to 255) of the first bit to flip in a BL16 write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INJECT_BIT0(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Position (0 to 255) of the first bit to flip in a BL16 write.
+        #[inline(always)]
+        pub const fn set_INJECT_BIT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Position (0 to 255) of the second bit to flip in a BL16 write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INJECT_BIT1(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Position (0 to 255) of the second bit to flip in a BL16 write.
+        #[inline(always)]
+        pub const fn set_INJECT_BIT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:28\] (read-only): Test status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\] (read-only): Test status.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for SDRAMMC_ECC_TEST_CTRL {
+        #[inline(always)]
+        fn default() -> SDRAMMC_ECC_TEST_CTRL {
+            SDRAMMC_ECC_TEST_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_ECC_TEST_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_ECC_TEST_CTRL")
+                .field("INJECT", &self.INJECT())
+                .field("CACHE_RESET", &self.CACHE_RESET())
+                .field("TEST_EN", &self.TEST_EN())
+                .field("INJECT_BIT0_EN", &self.INJECT_BIT0_EN())
+                .field("INJECT_BIT1_EN", &self.INJECT_BIT1_EN())
+                .field("INJECT_BIT0", &self.INJECT_BIT0())
+                .field("INJECT_BIT1", &self.INJECT_BIT1())
+                .field("STATUS", &self.STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_ECC_TEST_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_ECC_TEST_CTRL {{ INJECT: {=bool:?}, CACHE_RESET: {=bool:?}, TEST_EN: {=bool:?}, INJECT_BIT0_EN: {=bool:?}, INJECT_BIT1_EN: {=bool:?}, INJECT_BIT0: {=u8:?}, INJECT_BIT1: {=u8:?}, STATUS: {=u8:?} }}",
+                self.INJECT(), self.CACHE_RESET(), self.TEST_EN(), self.INJECT_BIT0_EN(),
+                self.INJECT_BIT1_EN(), self.INJECT_BIT0(), self.INJECT_BIT1(), self
+                .STATUS()
+            )
+        }
+    }
+    ///Address of the latest injected error.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_ECC_TEST_STS(pub u32);
+    impl SDRAMMC_ECC_TEST_STS {
+        ///Bits \[31:0\]: Address bits 35:4, in units of 16 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 35:4, in units of 16 bytes.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SDRAMMC_ECC_TEST_STS {
+        #[inline(always)]
+        fn default() -> SDRAMMC_ECC_TEST_STS {
+            SDRAMMC_ECC_TEST_STS(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_ECC_TEST_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_ECC_TEST_STS").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_ECC_TEST_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_ECC_TEST_STS {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Encryption control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_ENC_CTRL(pub u32);
+    impl SDRAMMC_ENC_CTRL {
+        ///Bit \[0\]: Encrypt the range between ENC_MIN_ADDR and ENC_MAX_ADDR, on the fly, in blocks of 16 bytes. The range must not overlap the space of the ECC codes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Encrypt the range between ENC_MIN_ADDR and ENC_MAX_ADDR, on the fly, in blocks of 16 bytes. The range must not overlap the space of the ECC codes.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[31\]: 1 locks ENC_CTRL, ENC_MIN_ADDR, ENC_MAX_ADDR, ENC_KEY and ENC_IV until a hardware reset. Reads 1 when locked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 locks ENC_CTRL, ENC_MIN_ADDR, ENC_MAX_ADDR, ENC_KEY and ENC_IV until a hardware reset. Reads 1 when locked.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SDRAMMC_ENC_CTRL {
+        #[inline(always)]
+        fn default() -> SDRAMMC_ENC_CTRL {
+            SDRAMMC_ENC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_ENC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_ENC_CTRL")
+                .field("EN", &self.EN())
+                .field("LOCK", &self.LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_ENC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_ENC_CTRL {{ EN: {=bool:?}, LOCK: {=bool:?} }}", self.EN(),
+                self.LOCK()
+            )
+        }
+    }
+    ///Highest address of the encrypted range.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_ENC_MAX_ADDR(pub u32);
+    impl SDRAMMC_ENC_MAX_ADDR {
+        ///Bits \[31:16\]: Address bits 35:20, in 1 MiB units. Value n ends the range at 1 MiB * (n + 1) - 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Address bits 35:20, in 1 MiB units. Value n ends the range at 1 MiB * (n + 1) - 1.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_ENC_MAX_ADDR {
+        #[inline(always)]
+        fn default() -> SDRAMMC_ENC_MAX_ADDR {
+            SDRAMMC_ENC_MAX_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_ENC_MAX_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_ENC_MAX_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_ENC_MAX_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_ENC_MAX_ADDR {{ ADDR: {=u16:?} }}", self.ADDR())
+        }
+    }
+    ///Lowest address of the encrypted range.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_ENC_MIN_ADDR(pub u32);
+    impl SDRAMMC_ENC_MIN_ADDR {
+        ///Bits \[31:16\]: Address bits 35:20, in 1 MiB units.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Address bits 35:20, in 1 MiB units.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_ENC_MIN_ADDR {
+        #[inline(always)]
+        fn default() -> SDRAMMC_ENC_MIN_ADDR {
+            SDRAMMC_ENC_MIN_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_ENC_MIN_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_ENC_MIN_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_ENC_MIN_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_ENC_MIN_ADDR {{ ADDR: {=u16:?} }}", self.ADDR())
+        }
+    }
+    ///Details of the latest errors.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_ERR_STS(pub u32);
+    impl SDRAMMC_ERR_STS {
+        ///Bits \[3:0\]: ID of that access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: ID of that access.
+        #[inline(always)]
+        pub const fn set_ERR_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[6:4\]: Port of the latest access to a protected or oversize region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_PORT(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\]: Port of the latest access to a protected or oversize region.
+        #[inline(always)]
+        pub const fn set_ERR_PORT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[13:8\]: Ports whose high priority read queue timed out, bit n is port n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HRQ_TIMEOUT_PORT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Ports whose high priority read queue timed out, bit n is port n.
+        #[inline(always)]
+        pub const fn set_HRQ_TIMEOUT_PORT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[23:16\]: Cause of a power control error: 0 = wrong frequency change trigger, 1 = wrong low-power trigger, 2 = DFI message request timeout, 3 = DFI update request timeout, 4 = low-power command entry timeout, 5 = low-power command exit timeout, 6 = low-power data entry timeout, 7 = low-power data exit timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWR_ERR_CODE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Cause of a power control error: 0 = wrong frequency change trigger, 1 = wrong low-power trigger, 2 = DFI message request timeout, 3 = DFI update request timeout, 4 = low-power command entry timeout, 5 = low-power command exit timeout, 6 = low-power data entry timeout, 7 = low-power data exit timeout.
+        #[inline(always)]
+        pub const fn set_PWR_ERR_CODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[27:24\]: Cause of a DFI error from the PHY: 0 = update request timeout, 1 = master request timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_ERR_CODE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Cause of a DFI error from the PHY: 0 = update request timeout, 1 = master request timeout.
+        #[inline(always)]
+        pub const fn set_PHY_ERR_CODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+    }
+    impl Default for SDRAMMC_ERR_STS {
+        #[inline(always)]
+        fn default() -> SDRAMMC_ERR_STS {
+            SDRAMMC_ERR_STS(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_ERR_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_ERR_STS")
+                .field("ERR_ID", &self.ERR_ID())
+                .field("ERR_PORT", &self.ERR_PORT())
+                .field("HRQ_TIMEOUT_PORT", &self.HRQ_TIMEOUT_PORT())
+                .field("PWR_ERR_CODE", &self.PWR_ERR_CODE())
+                .field("PHY_ERR_CODE", &self.PHY_ERR_CODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_ERR_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_ERR_STS {{ ERR_ID: {=u8:?}, ERR_PORT: {=u8:?}, HRQ_TIMEOUT_PORT: {=u8:?}, PWR_ERR_CODE: {=u8:?}, PHY_ERR_CODE: {=u8:?} }}",
+                self.ERR_ID(), self.ERR_PORT(), self.HRQ_TIMEOUT_PORT(), self
+                .PWR_ERR_CODE(), self.PHY_ERR_CODE()
+            )
+        }
+    }
+    ///Position of the graphics memories, in 16 MiB units from the base of DRAM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_GFX_BASE(pub u32);
+    impl SDRAMMC_GFX_BASE {
+        ///Bits \[9:1\]: Offset of graphics memory 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GFX0(&self) -> u16 {
+            let val = (self.0 >> 1usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[9:1\]: Offset of graphics memory 0.
+        #[inline(always)]
+        pub const fn set_GFX0(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 1usize))
+                | (((val as u32) & 0x01ff) << 1usize);
+        }
+        ///Bits \[25:17\]: Offset of graphics memory 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GFX1(&self) -> u16 {
+            let val = (self.0 >> 17usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[25:17\]: Offset of graphics memory 1.
+        #[inline(always)]
+        pub const fn set_GFX1(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 17usize))
+                | (((val as u32) & 0x01ff) << 17usize);
+        }
+    }
+    impl Default for SDRAMMC_GFX_BASE {
+        #[inline(always)]
+        fn default() -> SDRAMMC_GFX_BASE {
+            SDRAMMC_GFX_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_GFX_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_GFX_BASE")
+                .field("GFX0", &self.GFX0())
+                .field("GFX1", &self.GFX1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_GFX_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_GFX_BASE {{ GFX0: {=u16:?}, GFX1: {=u16:?} }}", self.GFX0(),
+                self.GFX1()
+            )
+        }
+    }
+    ///Graphics memory.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_GFX_MEM_CONF(pub u32);
+    impl SDRAMMC_GFX_MEM_CONF {
+        ///Bit \[0\]: Size of each graphics memory: 0 = 32 MiB, 1 = 64 MiB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Size of each graphics memory: 0 = 32 MiB, 1 = 64 MiB.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[2\]: Enable graphics memory 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GFX0_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable graphics memory 0.
+        #[inline(always)]
+        pub const fn set_GFX0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Enable graphics memory 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GFX1_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Enable graphics memory 1.
+        #[inline(always)]
+        pub const fn set_GFX1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for SDRAMMC_GFX_MEM_CONF {
+        #[inline(always)]
+        fn default() -> SDRAMMC_GFX_MEM_CONF {
+            SDRAMMC_GFX_MEM_CONF(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_GFX_MEM_CONF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_GFX_MEM_CONF")
+                .field("SIZE", &self.SIZE())
+                .field("GFX0_EN", &self.GFX0_EN())
+                .field("GFX1_EN", &self.GFX1_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_GFX_MEM_CONF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_GFX_MEM_CONF {{ SIZE: {=bool:?}, GFX0_EN: {=bool:?}, GFX1_EN: {=bool:?} }}",
+                self.SIZE(), self.GFX0_EN(), self.GFX1_EN()
+            )
+        }
+    }
+    ///Violations of the region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_MPU_ERR_STS(pub u32);
+    impl SDRAMMC_MPU_ERR_STS {
+        ///Bit \[0\] (read-only): A write violated the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_VIOL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): A write violated the region.
+        #[inline(always)]
+        pub const fn set_WR_VIOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[3:1\] (read-only): Port of the latest write violation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_VIOL_PORT(&self) -> u8 {
+            let val = (self.0 >> 1usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[3:1\] (read-only): Port of the latest write violation.
+        #[inline(always)]
+        pub const fn set_WR_VIOL_PORT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 1usize)) | (((val as u32) & 0x07) << 1usize);
+        }
+        ///Bits \[7:4\] (read-only): Master of the latest write violation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_VIOL_MASTER(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): Master of the latest write violation.
+        #[inline(always)]
+        pub const fn set_WR_VIOL_MASTER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bit \[8\] (read-only): A read violated the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_VIOL(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): A read violated the region.
+        #[inline(always)]
+        pub const fn set_RD_VIOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[11:9\] (read-only): Port of the latest read violation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_VIOL_PORT(&self) -> u8 {
+            let val = (self.0 >> 9usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[11:9\] (read-only): Port of the latest read violation.
+        #[inline(always)]
+        pub const fn set_RD_VIOL_PORT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 9usize)) | (((val as u32) & 0x07) << 9usize);
+        }
+        ///Bits \[15:12\] (read-only): Master of the latest read violation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_VIOL_MASTER(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Master of the latest read violation.
+        #[inline(always)]
+        pub const fn set_RD_VIOL_MASTER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Write 1 to clear the violation status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Write 1 to clear the violation status.
+        #[inline(always)]
+        pub const fn set_CLEAR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_MPU_ERR_STS {
+        #[inline(always)]
+        fn default() -> SDRAMMC_MPU_ERR_STS {
+            SDRAMMC_MPU_ERR_STS(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_MPU_ERR_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_MPU_ERR_STS")
+                .field("WR_VIOL", &self.WR_VIOL())
+                .field("WR_VIOL_PORT", &self.WR_VIOL_PORT())
+                .field("WR_VIOL_MASTER", &self.WR_VIOL_MASTER())
+                .field("RD_VIOL", &self.RD_VIOL())
+                .field("RD_VIOL_PORT", &self.RD_VIOL_PORT())
+                .field("RD_VIOL_MASTER", &self.RD_VIOL_MASTER())
+                .field("CLEAR", &self.CLEAR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_MPU_ERR_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_MPU_ERR_STS {{ WR_VIOL: {=bool:?}, WR_VIOL_PORT: {=u8:?}, WR_VIOL_MASTER: {=u8:?}, RD_VIOL: {=bool:?}, RD_VIOL_PORT: {=u8:?}, RD_VIOL_MASTER: {=u8:?}, CLEAR: {=bool:?} }}",
+                self.WR_VIOL(), self.WR_VIOL_PORT(), self.WR_VIOL_MASTER(), self
+                .RD_VIOL(), self.RD_VIOL_PORT(), self.RD_VIOL_MASTER(), self.CLEAR()
+            )
+        }
+    }
+    ///Upper bound of the region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_MPU_REGION_END(pub u32);
+    impl SDRAMMC_MPU_REGION_END {
+        ///Bits \[31:8\]: Address bits 35:12, in 4 KiB units.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Address bits 35:12, in 4 KiB units.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for SDRAMMC_MPU_REGION_END {
+        #[inline(always)]
+        fn default() -> SDRAMMC_MPU_REGION_END {
+            SDRAMMC_MPU_REGION_END(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_MPU_REGION_END {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_MPU_REGION_END").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_MPU_REGION_END {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_MPU_REGION_END {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Lower bound of the region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_MPU_REGION_START(pub u32);
+    impl SDRAMMC_MPU_REGION_START {
+        ///Bits \[31:8\]: Address bits 35:12, in 4 KiB units.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Address bits 35:12, in 4 KiB units.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for SDRAMMC_MPU_REGION_START {
+        #[inline(always)]
+        fn default() -> SDRAMMC_MPU_REGION_START {
+            SDRAMMC_MPU_REGION_START(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_MPU_REGION_START {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_MPU_REGION_START")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_MPU_REGION_START {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_MPU_REGION_START {{ ADDR: {=u32:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///DDR4 mode registers 0 and 1 (protected). MR0: burst length in bits 1:0, burst type 3, CAS latency in bits 6:4 and 2, test mode 7, DLL reset 8, write recovery 11:9, DLL control for precharge power-down 12. MR1: DLL disable 0, driver impedance 2:1, additive latency 4:3, write levelling 7, Rtt_Nom 10:8, TDQS 11, output buffer off 12.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_MR0_1(pub u32);
+    impl SDRAMMC_MR0_1 {
+        ///Bits \[15:0\]: Value of mode register 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR0(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Value of mode register 0.
+        #[inline(always)]
+        pub const fn set_MR0(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Value of mode register 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR1(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Value of mode register 1.
+        #[inline(always)]
+        pub const fn set_MR1(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_MR0_1 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_MR0_1 {
+            SDRAMMC_MR0_1(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_MR0_1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_MR0_1")
+                .field("MR0", &self.MR0())
+                .field("MR1", &self.MR1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_MR0_1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_MR0_1 {{ MR0: {=u16:?}, MR1: {=u16:?} }}", self.MR0(), self
+                .MR1()
+            )
+        }
+    }
+    ///DDR4 mode registers 2 and 3 (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_MR2_3(pub u32);
+    impl SDRAMMC_MR2_3 {
+        ///Bits \[15:0\]: Value of mode register 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR2(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Value of mode register 2.
+        #[inline(always)]
+        pub const fn set_MR2(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Value of mode register 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR3(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Value of mode register 3.
+        #[inline(always)]
+        pub const fn set_MR3(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_MR2_3 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_MR2_3 {
+            SDRAMMC_MR2_3(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_MR2_3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_MR2_3")
+                .field("MR2", &self.MR2())
+                .field("MR3", &self.MR3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_MR2_3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_MR2_3 {{ MR2: {=u16:?}, MR3: {=u16:?} }}", self.MR2(), self
+                .MR3()
+            )
+        }
+    }
+    ///DDR4 mode registers 4 and 5 (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_MR4_5(pub u32);
+    impl SDRAMMC_MR4_5 {
+        ///Bits \[15:0\]: Value of mode register 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR4(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Value of mode register 4.
+        #[inline(always)]
+        pub const fn set_MR4(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Value of mode register 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR5(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Value of mode register 5.
+        #[inline(always)]
+        pub const fn set_MR5(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_MR4_5 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_MR4_5 {
+            SDRAMMC_MR4_5(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_MR4_5 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_MR4_5")
+                .field("MR4", &self.MR4())
+                .field("MR5", &self.MR5())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_MR4_5 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_MR4_5 {{ MR4: {=u16:?}, MR5: {=u16:?} }}", self.MR4(), self
+                .MR5()
+            )
+        }
+    }
+    ///DDR4 mode registers 6 and 7 (protected). MR7 is not used by DDR4 yet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_MR6_7(pub u32);
+    impl SDRAMMC_MR6_7 {
+        ///Bits \[15:0\]: Value of mode register 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR6(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Value of mode register 6.
+        #[inline(always)]
+        pub const fn set_MR6(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Value of mode register 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR7(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Value of mode register 7.
+        #[inline(always)]
+        pub const fn set_MR7(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_MR6_7 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_MR6_7 {
+            SDRAMMC_MR6_7(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_MR6_7 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_MR6_7")
+                .field("MR6", &self.MR6())
+                .field("MR7", &self.MR7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_MR6_7 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_MR6_7 {{ MR6: {=u16:?}, MR7: {=u16:?} }}", self.MR6(), self
+                .MR7()
+            )
+        }
+    }
+    ///Data counted in the monitor period, in units of 1 KiB, up to 64 MiB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_PORT_BW_LOG(pub u32);
+    impl SDRAMMC_PORT_BW_LOG {
+        ///Bits \[15:0\]: Read data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Read data.
+        #[inline(always)]
+        pub const fn set_RD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Write data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Write data.
+        #[inline(always)]
+        pub const fn set_WR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_PORT_BW_LOG {
+        #[inline(always)]
+        fn default() -> SDRAMMC_PORT_BW_LOG {
+            SDRAMMC_PORT_BW_LOG(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_PORT_BW_LOG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_PORT_BW_LOG")
+                .field("RD", &self.RD())
+                .field("WR", &self.WR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_PORT_BW_LOG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_PORT_BW_LOG {{ RD: {=u16:?}, WR: {=u16:?} }}", self.RD(),
+                self.WR()
+            )
+        }
+    }
+    ///Port configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_PORT_CFG(pub u32);
+    impl SDRAMMC_PORT_CFG {
+        ///Bit \[0\]: Give the port the highest priority when a read times out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAQ_TIMEOUT_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Give the port the highest priority when a read times out.
+        #[inline(always)]
+        pub const fn set_RAQ_TIMEOUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Give the port the highest priority when a write times out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAQ_TIMEOUT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Give the port the highest priority when a write times out.
+        #[inline(always)]
+        pub const fn set_WAQ_TIMEOUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Take the QoS of a read from the PORT_READ_QOS table by master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_QOS_MAP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Take the QoS of a read from the PORT_READ_QOS table by master.
+        #[inline(always)]
+        pub const fn set_RD_QOS_MAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Take the QoS of a write from the PORT_WRITE_QOS table by master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_QOS_MAP(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Take the QoS of a write from the PORT_WRITE_QOS table by master.
+        #[inline(always)]
+        pub const fn set_WR_QOS_MAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[7:4\]: Reads with a QoS value up to this go to the low priority read queue, others to the high priority queue, which is served round robin. 0 to 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_QOS_LEVEL(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Reads with a QoS value up to this go to the low priority read queue, others to the high priority queue, which is served round robin. 0 to 15.
+        #[inline(always)]
+        pub const fn set_RD_QOS_LEVEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bit \[8\]: Block new requests at this port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Block new requests at this port.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Monitor the port interface, for debugging.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IF_MON_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Monitor the port interface, for debugging.
+        #[inline(always)]
+        pub const fn set_IF_MON_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for SDRAMMC_PORT_CFG {
+        #[inline(always)]
+        fn default() -> SDRAMMC_PORT_CFG {
+            SDRAMMC_PORT_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_PORT_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_PORT_CFG")
+                .field("RAQ_TIMEOUT_EN", &self.RAQ_TIMEOUT_EN())
+                .field("WAQ_TIMEOUT_EN", &self.WAQ_TIMEOUT_EN())
+                .field("RD_QOS_MAP", &self.RD_QOS_MAP())
+                .field("WR_QOS_MAP", &self.WR_QOS_MAP())
+                .field("RD_QOS_LEVEL", &self.RD_QOS_LEVEL())
+                .field("LOCK", &self.LOCK())
+                .field("IF_MON_EN", &self.IF_MON_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_PORT_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_PORT_CFG {{ RAQ_TIMEOUT_EN: {=bool:?}, WAQ_TIMEOUT_EN: {=bool:?}, RD_QOS_MAP: {=bool:?}, WR_QOS_MAP: {=bool:?}, RD_QOS_LEVEL: {=u8:?}, LOCK: {=bool:?}, IF_MON_EN: {=bool:?} }}",
+                self.RAQ_TIMEOUT_EN(), self.WAQ_TIMEOUT_EN(), self.RD_QOS_MAP(), self
+                .WR_QOS_MAP(), self.RD_QOS_LEVEL(), self.LOCK(), self.IF_MON_EN()
+            )
+        }
+    }
+    ///Port bandwidth monitor and limiter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_PORT_MON_CFG(pub u32);
+    impl SDRAMMC_PORT_MON_CFG {
+        ///Bit \[0\]: Run the bandwidth monitor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MON_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Run the bandwidth monitor.
+        #[inline(always)]
+        pub const fn set_MON_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Run the bandwidth limiter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LIMIT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Run the bandwidth limiter.
+        #[inline(always)]
+        pub const fn set_LIMIT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Limit read bandwidth.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_LIMIT_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Limit read bandwidth.
+        #[inline(always)]
+        pub const fn set_RD_LIMIT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Limit write bandwidth.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_LIMIT_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Limit write bandwidth.
+        #[inline(always)]
+        pub const fn set_WR_LIMIT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for SDRAMMC_PORT_MON_CFG {
+        #[inline(always)]
+        fn default() -> SDRAMMC_PORT_MON_CFG {
+            SDRAMMC_PORT_MON_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_PORT_MON_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_PORT_MON_CFG")
+                .field("MON_EN", &self.MON_EN())
+                .field("LIMIT_EN", &self.LIMIT_EN())
+                .field("RD_LIMIT_EN", &self.RD_LIMIT_EN())
+                .field("WR_LIMIT_EN", &self.WR_LIMIT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_PORT_MON_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_PORT_MON_CFG {{ MON_EN: {=bool:?}, LIMIT_EN: {=bool:?}, RD_LIMIT_EN: {=bool:?}, WR_LIMIT_EN: {=bool:?} }}",
+                self.MON_EN(), self.LIMIT_EN(), self.RD_LIMIT_EN(), self.WR_LIMIT_EN()
+            )
+        }
+    }
+    ///Most data allowed per limiter period, in units of 256 bytes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_PORT_MON_LIMIT(pub u32);
+    impl SDRAMMC_PORT_MON_LIMIT {
+        ///Bits \[15:0\]: Read limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Read limit.
+        #[inline(always)]
+        pub const fn set_RD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Write limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Write limit.
+        #[inline(always)]
+        pub const fn set_WR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_PORT_MON_LIMIT {
+        #[inline(always)]
+        fn default() -> SDRAMMC_PORT_MON_LIMIT {
+            SDRAMMC_PORT_MON_LIMIT(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_PORT_MON_LIMIT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_PORT_MON_LIMIT")
+                .field("RD", &self.RD())
+                .field("WR", &self.WR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_PORT_MON_LIMIT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_PORT_MON_LIMIT {{ RD: {=u16:?}, WR: {=u16:?} }}", self.RD(),
+                self.WR()
+            )
+        }
+    }
+    ///Port monitor status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_PORT_MON_STS(pub u32);
+    impl SDRAMMC_PORT_MON_STS {
+        ///Bit \[0\]: The monitor period is over.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The monitor period is over.
+        #[inline(always)]
+        pub const fn set_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: The monitor is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RUNNING(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: The monitor is running.
+        #[inline(always)]
+        pub const fn set_RUNNING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Writes are blocked because the limit was exceeded.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_LOCKED(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Writes are blocked because the limit was exceeded.
+        #[inline(always)]
+        pub const fn set_WR_LOCKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Reads are blocked because the limit was exceeded.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_LOCKED(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Reads are blocked because the limit was exceeded.
+        #[inline(always)]
+        pub const fn set_RD_LOCKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[13:4\]: Logger overflow: bit 0 = write bandwidth, bit 1 = read bandwidth.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOGGER_OVF(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[13:4\]: Logger overflow: bit 0 = write bandwidth, bit 1 = read bandwidth.
+        #[inline(always)]
+        pub const fn set_LOGGER_OVF(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 4usize))
+                | (((val as u32) & 0x03ff) << 4usize);
+        }
+        ///Bits \[15:14\]: Timer overflow: bit 0 = limiter timer, bit 1 = monitor timer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER_OVF(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\]: Timer overflow: bit 0 = limiter timer, bit 1 = monitor timer.
+        #[inline(always)]
+        pub const fn set_TIMER_OVF(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+    }
+    impl Default for SDRAMMC_PORT_MON_STS {
+        #[inline(always)]
+        fn default() -> SDRAMMC_PORT_MON_STS {
+            SDRAMMC_PORT_MON_STS(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_PORT_MON_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_PORT_MON_STS")
+                .field("DONE", &self.DONE())
+                .field("RUNNING", &self.RUNNING())
+                .field("WR_LOCKED", &self.WR_LOCKED())
+                .field("RD_LOCKED", &self.RD_LOCKED())
+                .field("LOGGER_OVF", &self.LOGGER_OVF())
+                .field("TIMER_OVF", &self.TIMER_OVF())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_PORT_MON_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_PORT_MON_STS {{ DONE: {=bool:?}, RUNNING: {=bool:?}, WR_LOCKED: {=bool:?}, RD_LOCKED: {=bool:?}, LOGGER_OVF: {=u16:?}, TIMER_OVF: {=u8:?} }}",
+                self.DONE(), self.RUNNING(), self.WR_LOCKED(), self.RD_LOCKED(), self
+                .LOGGER_OVF(), self.TIMER_OVF()
+            )
+        }
+    }
+    ///Periods of the monitor and the limiter, counted on the 25 MHz reference clock.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_PORT_MON_TIMER(pub u32);
+    impl SDRAMMC_PORT_MON_TIMER {
+        ///Bits \[15:0\]: Limiter period in units of 4 clocks, 160 ns, up to 10 ms.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LIMIT_TIME(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Limiter period in units of 4 clocks, 160 ns, up to 10 ms.
+        #[inline(always)]
+        pub const fn set_LIMIT_TIME(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Monitor period in units of 256 clocks, about 10 us, up to 670 ms.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MON_TIME(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Monitor period in units of 256 clocks, about 10 us, up to 670 ms.
+        #[inline(always)]
+        pub const fn set_MON_TIME(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_PORT_MON_TIMER {
+        #[inline(always)]
+        fn default() -> SDRAMMC_PORT_MON_TIMER {
+            SDRAMMC_PORT_MON_TIMER(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_PORT_MON_TIMER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_PORT_MON_TIMER")
+                .field("LIMIT_TIME", &self.LIMIT_TIME())
+                .field("MON_TIME", &self.MON_TIME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_PORT_MON_TIMER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_PORT_MON_TIMER {{ LIMIT_TIME: {=u16:?}, MON_TIME: {=u16:?} }}",
+                self.LIMIT_TIME(), self.MON_TIME()
+            )
+        }
+    }
+    ///Port timeouts, in units of 16 clocks.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_PORT_TIMEOUT(pub u32);
+    impl SDRAMMC_PORT_TIMEOUT {
+        ///Bits \[7:0\]: Read timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAQ(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Read timeout.
+        #[inline(always)]
+        pub const fn set_RAQ(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Write timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAQ(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Write timeout.
+        #[inline(always)]
+        pub const fn set_WAQ(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SDRAMMC_PORT_TIMEOUT {
+        #[inline(always)]
+        fn default() -> SDRAMMC_PORT_TIMEOUT {
+            SDRAMMC_PORT_TIMEOUT(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_PORT_TIMEOUT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_PORT_TIMEOUT")
+                .field("RAQ", &self.RAQ())
+                .field("WAQ", &self.WAQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_PORT_TIMEOUT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDRAMMC_PORT_TIMEOUT {{ RAQ: {=u8:?}, WAQ: {=u8:?} }}", self.RAQ(),
+                self.WAQ()
+            )
+        }
+    }
+    ///Register protection key. Write 0x1688A8A8 to unlock, 0xDEADDEAD to lock until the next reset, any other value to lock until the next unlock. Lock again when the set-up is done. Reads 0 when locked, 1 when unlocked and 0x10 when locked until reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_PROTECT(pub u32);
+    impl SDRAMMC_PROTECT {
+        ///Bits \[31:0\]: Key to write, or the lock state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Key to write, or the lock state.
+        #[inline(always)]
+        pub const fn set_KEY(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SDRAMMC_PROTECT {
+        #[inline(always)]
+        fn default() -> SDRAMMC_PROTECT {
+            SDRAMMC_PROTECT(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_PROTECT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_PROTECT").field("KEY", &self.KEY()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_PROTECT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_PROTECT {{ KEY: {=u32:?} }}", self.KEY())
+        }
+    }
+    ///DDR5 refresh management (protected).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_REFRESH_MGMT(pub u32);
+    impl SDRAMMC_REFRESH_MGMT {
+        ///Bit \[0\]: Enable refresh management, for DRAM that needs it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RFM_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable refresh management, for DRAM that needs it.
+        #[inline(always)]
+        pub const fn set_RFM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = do not decrement the counter at a refresh command. From MR58 OP\[0\].
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAA_DEC_DIS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = do not decrement the counter at a refresh command. From MR58 OP\[0\].
+        #[inline(always)]
+        pub const fn set_RAA_DEC_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Decrement of the rolling accumulated activate counter, from MR58 OP\[7:6\]: 0 = RAAIMT, 1 = RAAIMT / 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAA_DEC_SEL(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Decrement of the rolling accumulated activate counter, from MR58 OP\[7:6\]: 0 = RAAIMT, 1 = RAAIMT / 2.
+        #[inline(always)]
+        pub const fn set_RAA_DEC_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[11:4\]: Initial management threshold, from MR58 OP\[4:1\].
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAAIMT(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[11:4\]: Initial management threshold, from MR58 OP\[4:1\].
+        #[inline(always)]
+        pub const fn set_RAAIMT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 4usize)) | (((val as u32) & 0xff) << 4usize);
+        }
+    }
+    impl Default for SDRAMMC_REFRESH_MGMT {
+        #[inline(always)]
+        fn default() -> SDRAMMC_REFRESH_MGMT {
+            SDRAMMC_REFRESH_MGMT(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_REFRESH_MGMT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_REFRESH_MGMT")
+                .field("RFM_EN", &self.RFM_EN())
+                .field("RAA_DEC_DIS", &self.RAA_DEC_DIS())
+                .field("RAA_DEC_SEL", &self.RAA_DEC_SEL())
+                .field("RAAIMT", &self.RAAIMT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_REFRESH_MGMT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_REFRESH_MGMT {{ RFM_EN: {=bool:?}, RAA_DEC_DIS: {=bool:?}, RAA_DEC_SEL: {=u8:?}, RAAIMT: {=u8:?} }}",
+                self.RFM_EN(), self.RAA_DEC_DIS(), self.RAA_DEC_SEL(), self.RAAIMT()
+            )
+        }
+    }
+    ///Refresh status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_REFRESH_STS(pub u32);
+    impl SDRAMMC_REFRESH_STS {
+        ///Bit \[0\]: A refresh mode change was triggered and has not happened yet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPDATE_PENDING(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: A refresh mode change was triggered and has not happened yet.
+        #[inline(always)]
+        pub const fn set_UPDATE_PENDING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Refresh mode in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FGR_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Refresh mode in use.
+        #[inline(always)]
+        pub const fn set_FGR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Refresh rate in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RATE_4X(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Refresh rate in use.
+        #[inline(always)]
+        pub const fn set_RATE_4X(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Same-bank refresh is active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAME_BANK(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Same-bank refresh is active.
+        #[inline(always)]
+        pub const fn set_SAME_BANK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[5\]: Postponed refresh commands are being sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLEX_BUSY(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Postponed refresh commands are being sent.
+        #[inline(always)]
+        pub const fn set_FLEX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[9:6\]: Refresh commands postponed now.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLEX_COUNT(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[9:6\]: Refresh commands postponed now.
+        #[inline(always)]
+        pub const fn set_FLEX_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 6usize)) | (((val as u32) & 0x0f) << 6usize);
+        }
+        ///Bits \[31:16\]: Refresh commands sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REF_COUNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Refresh commands sent.
+        #[inline(always)]
+        pub const fn set_REF_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDRAMMC_REFRESH_STS {
+        #[inline(always)]
+        fn default() -> SDRAMMC_REFRESH_STS {
+            SDRAMMC_REFRESH_STS(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_REFRESH_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_REFRESH_STS")
+                .field("UPDATE_PENDING", &self.UPDATE_PENDING())
+                .field("FGR_EN", &self.FGR_EN())
+                .field("RATE_4X", &self.RATE_4X())
+                .field("SAME_BANK", &self.SAME_BANK())
+                .field("FLEX_BUSY", &self.FLEX_BUSY())
+                .field("FLEX_COUNT", &self.FLEX_COUNT())
+                .field("REF_COUNT", &self.REF_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_REFRESH_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDRAMMC_REFRESH_STS {{ UPDATE_PENDING: {=bool:?}, FGR_EN: {=bool:?}, RATE_4X: {=bool:?}, SAME_BANK: {=bool:?}, FLEX_BUSY: {=bool:?}, FLEX_COUNT: {=u8:?}, REF_COUNT: {=u16:?} }}",
+                self.UPDATE_PENDING(), self.FGR_EN(), self.RATE_4X(), self.SAME_BANK(),
+                self.FLEX_BUSY(), self.FLEX_COUNT(), self.REF_COUNT()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDRAMMC_VALUE32(pub u32);
+    impl SDRAMMC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SDRAMMC_VALUE32 {
+        #[inline(always)]
+        fn default() -> SDRAMMC_VALUE32 {
+            SDRAMMC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for SDRAMMC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDRAMMC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDRAMMC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDRAMMC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///ZQ calibration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ZQ_CTRL(pub u32);
+    impl ZQ_CTRL {
+        ///Bit \[0\] (write-only): DDR4 only: send one ZQCS or ZQCL command now. Completion is INTR_STS.ZQ_DONE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): DDR4 only: send one ZQCS or ZQCL command now. Completion is INTR_STS.ZQ_DONE.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Send ZQ commands periodically.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_ZQ_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Send ZQ commands periodically.
+        #[inline(always)]
+        pub const fn set_AUTO_ZQ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: DDR4 only: 0 = send ZQCS, 1 = send ZQCL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ZQCL_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: DDR4 only: 0 = send ZQCS, 1 = send ZQCL.
+        #[inline(always)]
+        pub const fn set_ZQCL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: DDR5 only: block accesses while the calibration runs (tZQCAL).
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_ON_CAL(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: DDR5 only: block accesses while the calibration runs (tZQCAL).
+        #[inline(always)]
+        pub const fn set_BLOCK_ON_CAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[7\] (read-only): A ZQ calibration is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): A ZQ calibration is running.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[15:8\]: DDR5: time from the MPC command that starts calibration to the one that latches it, in units of 128 clocks. The reset value is 1 us at DDR5-3200.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LATCH_TIME(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: DDR5: time from the MPC command that starts calibration to the one that latches it, in units of 128 clocks. The reset value is 1 us at DDR5-3200.
+        #[inline(always)]
+        pub const fn set_LATCH_TIME(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:16\]: Time between automatic ZQ commands, in refresh periods. The reset value is 128 ms at a refresh time of 7.5 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIOD(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Time between automatic ZQ commands, in refresh periods. The reset value is 128 ms at a refresh time of 7.5 us.
+        #[inline(always)]
+        pub const fn set_PERIOD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for ZQ_CTRL {
+        #[inline(always)]
+        fn default() -> ZQ_CTRL {
+            ZQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ZQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ZQ_CTRL")
+                .field("TRIGGER", &self.TRIGGER())
+                .field("AUTO_ZQ_EN", &self.AUTO_ZQ_EN())
+                .field("ZQCL_EN", &self.ZQCL_EN())
+                .field("BLOCK_ON_CAL", &self.BLOCK_ON_CAL())
+                .field("BUSY", &self.BUSY())
+                .field("LATCH_TIME", &self.LATCH_TIME())
+                .field("PERIOD", &self.PERIOD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ZQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ZQ_CTRL {{ TRIGGER: {=bool:?}, AUTO_ZQ_EN: {=bool:?}, ZQCL_EN: {=bool:?}, BLOCK_ON_CAL: {=bool:?}, BUSY: {=bool:?}, LATCH_TIME: {=u8:?}, PERIOD: {=u16:?} }}",
+                self.TRIGGER(), self.AUTO_ZQ_EN(), self.ZQCL_EN(), self.BLOCK_ON_CAL(),
+                self.BUSY(), self.LATCH_TIME(), self.PERIOD()
+            )
+        }
+    }
+    ///What the built-in test does.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum BistMode {
+        ///Write the range only.
+        WRITE_ONLY = 0x0,
+        ///Read the range only.
+        READ_ONLY = 0x01,
+        ///Write and read back the range.
+        RW = 0x02,
+        ///Write and read back, switching for each page.
+        RW_SWITCH = 0x03,
+    }
+    impl BistMode {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> BistMode {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for BistMode {
+        #[inline(always)]
+        fn from(val: u8) -> BistMode {
+            BistMode::from_bits(val)
+        }
+    }
+    impl From<BistMode> for u8 {
+        #[inline(always)]
+        fn from(val: BistMode) -> u8 {
+            BistMode::to_bits(val)
+        }
+    }
+    ///Pattern of the built-in test.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum BistPattern {
+        ///Inverted and toggled in 16-bit words.
+        INVERT16 = 0x0,
+        ///Rotated bytes.
+        BYTE_ROTATE = 0x01,
+        ///Bytes counting up.
+        BYTE_INC = 0x02,
+        ///CRC pattern in 16-bit words.
+        CRC16 = 0x03,
+        ///Sequence in 8-bit words.
+        SEQ8 = 0x04,
+        ///Sequence in 4-bit words.
+        SEQ4 = 0x05,
+        ///Sequence in 2-bit words.
+        SEQ2 = 0x06,
+        ///Sequence in single bits.
+        SEQ1 = 0x07,
+    }
+    impl BistPattern {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> BistPattern {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for BistPattern {
+        #[inline(always)]
+        fn from(val: u8) -> BistPattern {
+            BistPattern::from_bits(val)
+        }
+    }
+    impl From<BistPattern> for u8 {
+        #[inline(always)]
+        fn from(val: BistPattern) -> u8 {
+            BistPattern::to_bits(val)
+        }
+    }
+    ///DRAM type.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum DdrType {
+        ///DDR4.
+        DDR4 = 0x0,
+        ///DDR5.
+        DDR5 = 0x01,
+    }
+    impl DdrType {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> DdrType {
+            unsafe { core::mem::transmute(val & 0x01) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for DdrType {
+        #[inline(always)]
+        fn from(val: u8) -> DdrType {
+            DdrType::from_bits(val)
+        }
+    }
+    impl From<DdrType> for u8 {
+        #[inline(always)]
+        fn from(val: DdrType) -> u8 {
+            DdrType::to_bits(val)
+        }
+    }
+    ///Most requests of one direction before the arbiter switches to the other.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum DirLimit {
+        ///4.
+        N4 = 0x0,
+        ///8.
+        N8 = 0x01,
+        ///16.
+        N16 = 0x02,
+        ///32.
+        N32 = 0x03,
+        ///48.
+        N48 = 0x04,
+        ///64.
+        N64 = 0x05,
+        ///96.
+        N96 = 0x06,
+        ///128.
+        N128 = 0x07,
+    }
+    impl DirLimit {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> DirLimit {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for DirLimit {
+        #[inline(always)]
+        fn from(val: u8) -> DirLimit {
+            DirLimit::from_bits(val)
+        }
+    }
+    impl From<DirLimit> for u8 {
+        #[inline(always)]
+        fn from(val: DirLimit) -> u8 {
+            DirLimit::to_bits(val)
+        }
+    }
+    ///DRAM size.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum DramSize {
+        ///256 MiB (2 Gbit).
+        MB256 = 0x0,
+        ///512 MiB (4 Gbit).
+        MB512 = 0x01,
+        ///1 GiB (8 Gbit).
+        GB1 = 0x02,
+        ///2 GiB (16 Gbit).
+        GB2 = 0x03,
+        ///4 GiB (32 Gbit).
+        GB4 = 0x04,
+        ///8 GiB (64 Gbit).
+        GB8 = 0x05,
+        _RESERVED_6 = 0x06,
+        ///3 GiB (24 Gbit).
+        GB3 = 0x07,
+    }
+    impl DramSize {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> DramSize {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for DramSize {
+        #[inline(always)]
+        fn from(val: u8) -> DramSize {
+            DramSize::from_bits(val)
+        }
+    }
+    impl From<DramSize> for u8 {
+        #[inline(always)]
+        fn from(val: DramSize) -> u8 {
+            DramSize::to_bits(val)
+        }
+    }
+    ///Format of the data returned by a DDR4 MPR read.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum MprFormat {
+        ///Serial.
+        SERIAL = 0x0,
+        ///Parallel.
+        PARALLEL = 0x01,
+        ///Staggered.
+        STAGGER = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl MprFormat {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> MprFormat {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for MprFormat {
+        #[inline(always)]
+        fn from(val: u8) -> MprFormat {
+            MprFormat::from_bits(val)
+        }
+    }
+    impl From<MprFormat> for u8 {
+        #[inline(always)]
+        fn from(val: MprFormat) -> u8 {
+            MprFormat::to_bits(val)
+        }
+    }
+    ///What an MR command does.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum MrCmdType {
+        ///Mode register write or read (DDR4: MRS or MPR read, DDR5: MRW or MRR).
+        MR = 0x0,
+        ///Multi-purpose command.
+        MPC = 0x01,
+        ///VrefCS command.
+        VREFCS = 0x02,
+        ///VrefCA command.
+        VREFCA = 0x03,
+    }
+    impl MrCmdType {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> MrCmdType {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for MrCmdType {
+        #[inline(always)]
+        fn from(val: u8) -> MrCmdType {
+            MrCmdType::from_bits(val)
+        }
+    }
+    impl From<MrCmdType> for u8 {
+        #[inline(always)]
+        fn from(val: MrCmdType) -> u8 {
+            MrCmdType::to_bits(val)
+        }
+    }
+    ///Most consecutive page hits before the arbiter takes another request.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PageHitLimit {
+        ///8.
+        N8 = 0x0,
+        ///16.
+        N16 = 0x01,
+        ///32.
+        N32 = 0x02,
+        ///64.
+        N64 = 0x03,
+    }
+    impl PageHitLimit {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PageHitLimit {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PageHitLimit {
+        #[inline(always)]
+        fn from(val: u8) -> PageHitLimit {
+            PageHitLimit::from_bits(val)
+        }
+    }
+    impl From<PageHitLimit> for u8 {
+        #[inline(always)]
+        fn from(val: PageHitLimit) -> u8 {
+            PageHitLimit::to_bits(val)
         }
     }
 }

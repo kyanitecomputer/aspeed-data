@@ -1,1057 +1,2833 @@
-# AST2700 SDRAM Memory Controller (DRAMC).
+# AST2700 SDRAM controller (DRAMC), one instance on the CPU die at 0x12C0_0000.
 #
-# One instance at 0x12C00000 (CPU-die, BootMCU view at same address).
-# PHY base address: 0x13000000 (DWC DDR PHY, 16-bit APB: byte_addr = phy_base + reg_addr * 2).
+# DDR4 and DDR5, x16 devices up to DDR4-3200 and DDR5-3200. The registers of
+# the DDR PHY are not part of this block. The controller starts the PHY
+# training with MAIN_CTRL.INIT_TRIGGER, after DFI_TIMING, DFI_CONF and DFI_MSG
+# are set.
 #
-# Register access is protected.  Write 0x1688A8A8 to PROTECT to unlock.
-# Write 0xDEADDEAD to hard-lock until next reset.
+# Registers marked as protected work only after PROTECT is unlocked. The
+# controller is not compatible with the one of earlier chips.
 #
-# Training sequence:
-#   1. Unlock (PROTECT = 0x1688A8A8)
-#   2. Configure AC timing (DRAMC020–DRAMC03C)
-#   3. Configure DFI (DRAMC03C–DRAMC044)
-#   4. Power on PHY: MAIN_CTRL.PHY_POWER_ON=1, MAIN_CTRL.PHY_RESET_ASSERT=1→0
-#   5. Trigger init: MAIN_CTRL.INIT_TRIGGER=1 (W1T)
-#   6. Poll: INTR_STS.DDRPHY_INIT_DONE == 1
-#   7. Exit self-refresh: MAIN_CTRL.SELF_REF_TRIGGER=1 (W1T)
-#   8. Poll: INTR_STS.SELF_REF_DONE == 1
-#   9. Configure MRS, refresh, ZQ
-#  10. Run BIST to verify DRAM
-#  11. Lock (PROTECT = 0xDEADDEAD)
+# Order of start-up:
+#   1. Clocks on, PHY reset: MAIN_CTRL.PHY_RESET_ASSERT = 1, PHY_POWER_ON = 1,
+#      then PHY_RESET_ASSERT = 0.
+#   2. DFI registers, PHY set-up and training by the PHY firmware, then
+#      MAIN_CTRL.INIT_TRIGGER = 1 and wait for INTR_STS.DDRPHY_INIT_DONE.
+#      The DRAM is then in self refresh.
+#   3. AC_TIMING1 to AC_TIMING7, then MAIN_CTRL.SELF_REF_TRIGGER = 1 and wait
+#      for INTR_STS.SELF_REF_DONE (clear it through INTR_CLR).
+#   4. Mode registers (MR_CTRL and the MR registers), ZQ_CTRL, refresh, and
+#      optionally the BIST.
 #
-# The registers of the DWC DDR PHY are not part of this block. The PHY trains
-# with its own firmware (IMEM/DMEM), started by MAIN_CTRL.INIT_TRIGGER.
+# The six AXI ports of the controller serve groups of masters. Port 0 is the
+# CPU. Port 1: video (high and low priority), USB 2.0 devices A1 and A2, E2M,
+# MCTP, H2M, MHAC. Port 2: USB 2.0 devices B1 and B2, VGA1 cursor/font reads,
+# VGA1 legacy engine, TSP instructions, video flag, MCTP8, UHCI. Port 3: USB 3.0
+# devices A1 and B1, SHA3, VGA2 cursor, VGA2 legacy engine, TSP data, E2M1,
+# graphic controller, RVAS 1 and 2, MHMAC, M2D, M2D2, SSP instructions, SSP
+# data, XDMA8 (master 0 to 15 in this order). Port 4: XDMA, SDIO, (reserved),
+# SLI. Port 5: USB 3.0 host A, USB 3.0 host B, UFS, (reserved).
+# The bit of a master in the per-port masks is its index in this list.
 
 block/SDRAMMC:
   description: >
-    AST2700 SDRAM Memory Controller (DRAMC).
-    Base address: 0x12C00000.
-    PHY base: 0x13000000 (DWC DDR PHY, 16-bit APB).
-    All registers require unlock via PROTECT = 0x1688A8A8 before write.
+    SDRAM controller: DRAM type, timing, mode registers, refresh, ECC,
+    encryption, built-in test, per-port quality of service and 16 protected
+    memory regions.
   items:
     - name: PROTECT
       description: >
-        Register protection key.
-        Write 0x1688A8A8 to unlock all protected registers.
-        Write any other value to soft-lock.
-        Write 0xDEADDEAD to hard-lock until next system reset.
-        Read: 0x1 = unlocked, 0x0 = soft-locked, 0x10 = hard-locked.
-      byte_offset: 0x000
+        Register protection key. Write 0x1688A8A8 to unlock, 0xDEADDEAD to
+        lock until the next reset, any other value to lock until the next
+        unlock. Lock again when the set-up is done. Reads 0 when locked, 1
+        when unlocked and 0x10 when locked until reset. Reset 0.
+      byte_offset: 0x0
+      fieldset: SDRAMMC_PROTECT
 
     - name: INTR_STS
       description: >
-        Interrupt status register. Bits are set by hardware events.
-        Write 1 to INTR_CLR to acknowledge.
-      byte_offset: 0x004
+        Interrupt status. A set bit is an event that has not been cleared.
+        Reset 0.
+      byte_offset: 0x4
       access: Read
       fieldset: INTR
 
     - name: INTR_CLR
       description: >
-        Interrupt clear register. Write 1 to each bit to clear the
-        corresponding INTR_STS bit.
-      byte_offset: 0x008
+        Interrupt clear. Write 1 to clear the status bit. Reset 0.
+      byte_offset: 0x8
+      access: Write
       fieldset: INTR
 
     - name: INTR_MASK
       description: >
-        Interrupt mask register. 0 = interrupt enabled, 1 = masked.
-      byte_offset: 0x00C
+        Interrupt mask. 0 = interrupt on, 1 = masked. Reset 0.
+      byte_offset: 0xc
       fieldset: INTR
 
     - name: MAIN_CONF
       description: >
-        Main configuration register (protected).
-        Must be written before triggering DDRPHY init.
-      byte_offset: 0x010
+        Main configuration (protected). Reset 0x20.
+      byte_offset: 0x10
       fieldset: MAIN_CONF
 
     - name: MAIN_CTRL
       description: >
-        Main control register (protected).
-        Trigger bits (W1T) are self-clearing after the operation starts.
-      byte_offset: 0x014
+        Main control (protected). Reset 0.
+      byte_offset: 0x14
       fieldset: MAIN_CTRL
 
     - name: MAIN_STS
       description: >
-        Main status register (read-only).
-      byte_offset: 0x018
+        Main status. Reset 0.
+      byte_offset: 0x18
       access: Read
       fieldset: MAIN_STS
 
     - name: ERR_STS
       description: >
-        Error status register (read-only).
-        Contains error codes for the most recent error event.
-      byte_offset: 0x01C
+        Details of the latest errors. Reset 0.
+      byte_offset: 0x1c
       access: Read
-
-    # AC timing registers — computed from JEDEC timing parameters.
-    # Values are packed multi-field registers; driver computes from
-    # speed-grade tables (JEDEC JESD79-4/JESD79-5).
+      fieldset: SDRAMMC_ERR_STS
 
     - name: AC_TIMING1
       description: >
-        AC Timing Register 1 (protected).
-        [31:28]=tCCD_L, [27:24]=tRRD_L, [23:20]=tRRD, [15:8]=tMOD/tMRD.
-        Units: DRAM clock cycles.
-      byte_offset: 0x020
+        AC timing 1 (protected). Reset 0.
+      byte_offset: 0x20
+      fieldset: SDRAMMC_AC_TIMING1
 
     - name: AC_TIMING2
       description: >
-        AC Timing Register 2 (protected).
-        [31:24]=tFAW, [23:16]=tRP, [15:8]=tRAS, [7:0]=tRCD.
-        Units: DRAM clock cycles.
-      byte_offset: 0x024
+        AC timing 2 (protected). Reset 0.
+      byte_offset: 0x24
+      fieldset: SDRAMMC_AC_TIMING2
 
     - name: AC_TIMING3
       description: >
-        AC Timing Register 3 (protected).
-        [31:24]=WL+BL/2+tWTR (S), [23:16]=RTW, [15:8]=WL+BL/2+tWR, [7:0]=tRTP.
-        Units: DRAM clock cycles.
-      byte_offset: 0x028
+        AC timing 3 (protected). Reset 0.
+      byte_offset: 0x28
+      fieldset: SDRAMMC_AC_TIMING3
 
     - name: AC_TIMING4
       description: >
-        AC Timing Register 4 (protected).
-        [31:24]=WL+BL/2+tWTRA (DDR5), [23:16]=WL+BL/2+tWTR_L.
-        Units: DRAM clock cycles.
-      byte_offset: 0x02C
+        AC timing 4 (protected). Reset 0.
+      byte_offset: 0x2c
+      fieldset: SDRAMMC_AC_TIMING4
 
     - name: AC_TIMING5
       description: >
-        AC Timing Register 5 (protected).
-        [31:20]=tREFSBRD (DDR5), [19:10]=tRFCsb (DDR5), [9:0]=tRFC.
-        Units: DRAM clock cycles.
-      byte_offset: 0x030
+        AC timing 5 (protected). Only used when the refresh mode is set up,
+        see REFRESH_CTRL. Reset 0.
+      byte_offset: 0x30
+      fieldset: SDRAMMC_AC_TIMING5
 
     - name: AC_TIMING6
       description: >
-        AC Timing Register 6 (protected).
-        [31:24]=tCSH_SRexit, [23:16]=tPD, [15:8]=tXP, [7:0]=tCKSRE/tCKSRX.
-        Units: DRAM clock cycles.
-      byte_offset: 0x034
+        AC timing 6 (protected). Reset 0.
+      byte_offset: 0x34
+      fieldset: SDRAMMC_AC_TIMING6
 
     - name: AC_TIMING7
       description: >
-        AC Timing Register 7 (protected).
-        [31:16]=tZQCS/tZQLat, [15:0]=tDLLK.
-        Units: DRAM clock cycles.
-      byte_offset: 0x038
+        AC timing 7 (protected). Reset 0.
+      byte_offset: 0x38
+      fieldset: SDRAMMC_AC_TIMING7
 
     - name: DFI_TIMING
       description: >
-        DFI Timing Register (protected).
-        [31:28]=ODT latency, [27:24]=t_phy_odtlat,
-        [23:16]=t_phy_rddata_en, [15:8]=t_phy_wrdata, [7:0]=t_phy_wrlat.
-      byte_offset: 0x03C
+        DFI timing (protected). Reset 0.
+      byte_offset: 0x3c
+      fieldset: SDRAMMC_DFI_TIMING
 
     - name: DFI_CONF
       description: >
-        DFI Configuration Register (protected).
-        [7]=DM-polarity, [6:5]=CKE-after-init, [4]=DFI-reset,
-        [3:2]=LP-wakeup, [1:0]=freq-encoding.
-      byte_offset: 0x040
+        DFI configuration (protected). Reset 0x1100.
+      byte_offset: 0x40
+      fieldset: SDRAMMC_DFI_CONF
 
     - name: DFI_MSG
       description: >
-        DFI Message Register (protected).
-        [23:8]=message-data, [7:0]=message (default 0x08 = PVT optimisation).
-      byte_offset: 0x044
+        DFI control message (protected). Reset 0.
+      byte_offset: 0x44
+      fieldset: SDRAMMC_DFI_MSG
 
     - name: MR_CTRL
       description: >
-        Mode Register Control (protected).
-        Write trigger bit (bit 0) to issue an MR read or write command.
-      byte_offset: 0x048
+        Mode register command (protected). Reset 0.
+      byte_offset: 0x48
       fieldset: MR_CTRL
 
     - name: MR_WR_OPCODE
       description: >
-        Mode Register Write Opcode — DDR5 only (protected).
-        [31:24]=MR-address, [15:8]=MR-op, [3:0]=rank-select.
-      byte_offset: 0x04C
+        DDR5 only: opcodes for MRW and MPC, 8 bits each, for up to 4 commands
+        with consecutive addresses (protected). Reset 0.
+      byte_offset: 0x4c
+      fieldset: SDRAMMC_VALUE32
 
     - name: MR_RD_OPCODE
       description: >
-        Mode Register Read Opcode — DDR5 only (read-only).
-        Filled by hardware after MRR; [15:8]=data, [7:0]=address.
-      byte_offset: 0x050
+        DDR5 only: opcodes that MRR read, 8 bits each, for up to 4 commands.
+        Reset 0.
+      byte_offset: 0x50
       access: Read
-
-    # DDR4 mode registers (packed pairs) — DDR4 only.
-    # Values from JEDEC JESD79-4 specification.
+      fieldset: SDRAMMC_VALUE32
 
     - name: MR0_1
       description: >
-        DDR4 Mode Register 0 and 1 (protected).
-        [31:16]=MR1, [15:0]=MR0.
-        MR0: CL, burst-type, burst-length, DLL-reset.
-        MR1: RTT_Nom, output-drive-strength, DLL-enable.
-      byte_offset: 0x054
+        DDR4 mode registers 0 and 1 (protected). MR0: burst length in bits
+        1:0, burst type 3, CAS latency in bits 6:4 and 2, test mode 7, DLL
+        reset 8, write recovery 11:9, DLL control for precharge power-down 12.
+        MR1: DLL disable 0, driver impedance 2:1, additive latency 4:3, write
+        levelling 7, Rtt_Nom 10:8, TDQS 11, output buffer off 12. Reset 0.
+      byte_offset: 0x54
+      fieldset: SDRAMMC_MR0_1
 
     - name: MR2_3
       description: >
-        DDR4 Mode Register 2 and 3 (protected).
-        [31:16]=MR3, [15:0]=MR2.
-        MR2: CWL, RTT_WR, write-levelling.
-        MR3: MPR-read-format, per-DRAM-addressability.
-      byte_offset: 0x058
+        DDR4 mode registers 2 and 3 (protected). Reset 0.
+      byte_offset: 0x58
+      fieldset: SDRAMMC_MR2_3
 
     - name: MR4_5
       description: >
-        DDR4 Mode Register 4 and 5 (protected).
-        [31:16]=MR5, [15:0]=MR4.
-        MR4: CAL, read-DBI, write-DBI, parity-error-status.
-        MR5: RTT_Park, DM-disable, parity-latency.
-      byte_offset: 0x05C
+        DDR4 mode registers 4 and 5 (protected). Reset 0.
+      byte_offset: 0x5c
+      fieldset: SDRAMMC_MR4_5
 
     - name: MR6_7
       description: >
-        DDR4 Mode Register 6 and 7 (protected).
-        [31:16]=MR7 (vendor-specific), [15:0]=MR6.
-        MR6: VrefDQ training range, VrefDQ training enable, tCCD_L.
-      byte_offset: 0x060
+        DDR4 mode registers 6 and 7 (protected). MR7 is not used by DDR4 yet.
+        Reset 0.
+      byte_offset: 0x60
+      fieldset: SDRAMMC_MR6_7
 
     - name: REFRESH_CTRL
       description: >
-        Refresh Control Register (protected).
-        Controls automatic refresh interval and mode.
-      byte_offset: 0x064
+        Refresh control (protected). Reset 0x40B48200.
+      byte_offset: 0x64
       fieldset: REFRESH_CTRL
 
     - name: REFRESH_MGMT
       description: >
-        Refresh Management Register — DDR5 RAA (protected).
-      byte_offset: 0x068
+        DDR5 refresh management (protected). Reset 0x200.
+      byte_offset: 0x68
+      fieldset: SDRAMMC_REFRESH_MGMT
 
     - name: REFRESH_STS
       description: >
-        Refresh Status Register (read-only).
-      byte_offset: 0x06C
+        Refresh status. Reset 0.
+      byte_offset: 0x6c
       access: Read
+      fieldset: SDRAMMC_REFRESH_STS
 
     - name: ZQ_CTRL
       description: >
-        ZQ Calibration Control Register (protected).
-      byte_offset: 0x070
+        ZQ calibration (protected). Reset 0x42AA0D00.
+      byte_offset: 0x70
       fieldset: ZQ_CTRL
 
     - name: ECC_ADDR
       description: >
-        ECC Protected Address Range Register (protected).
-        Defines the address range covered by ECC.
-      byte_offset: 0x074
+        ECC range (protected). Reset 0.
+      byte_offset: 0x74
+      fieldset: SDRAMMC_ECC_ADDR
 
     - name: ECC_FAIL_STS
       description: >
-        ECC Failure Status Register (read-only).
-        [31:0]=failure type and location.
-      byte_offset: 0x078
+        ECC error counters. Reset 0.
+      byte_offset: 0x78
       access: Read
+      fieldset: SDRAMMC_ECC_FAIL_STS
 
     - name: ECC_FAIL_ADDR
       description: >
-        ECC Failure Address Register (read-only).
-        Address of the most recent ECC failure.
-      byte_offset: 0x07C
+        Address of the latest ECC failure. Reset 0.
+      byte_offset: 0x7c
       access: Read
+      fieldset: SDRAMMC_ECC_FAIL_ADDR
+
+    - name: ECC_TEST_CTRL
+      description: >
+        ECC error injection. Reset 0x10000000.
+      byte_offset: 0x80
+      fieldset: SDRAMMC_ECC_TEST_CTRL
+
+    - name: ECC_TEST_STS
+      description: >
+        Address of the latest injected error. Reset 0.
+      byte_offset: 0x84
+      access: Read
+      fieldset: SDRAMMC_ECC_TEST_STS
 
     - name: ARB_CTRL
       description: >
-        Arbitration Control Register (protected).
-        Controls the DRAM bus arbitration policy.
-      byte_offset: 0x088
+        Read and write arbitration. Reset 0.
+      byte_offset: 0x88
       fieldset: ARB_CTRL
+
+    - name: ENC_CTRL
+      description: >
+        Encryption control. Reset 0.
+      byte_offset: 0x8c
+      fieldset: SDRAMMC_ENC_CTRL
 
     - name: MPU_LOCK
       description: >
-        MPU Region Lock Register.
-        Bit n locks region n (prevents further configuration changes).
-        Write 1 to lock; cannot be unlocked until next system reset.
-        16 bits used (one per region).
-      byte_offset: 0x090
+        Locks of the protected regions. Only the master CPU may write it.
+        Reset 0.
+      byte_offset: 0x90
+      fieldset: MPU_LOCK
+
+    - name: MPU_LOCK_STS
+      description: >
+        Violations in protected regions. Reset 0.
+      byte_offset: 0x94
+      access: Read
+      fieldset: MPU_LOCK_STS
+
+    - name: MPU_LOCK_RESET
+      description: >
+        Unlocks the protected regions again, but only when an external pin
+        from OTP asks for the bypass. Reset 0.
+      byte_offset: 0x98
+      fieldset: MPU_LOCK_RESET
+
+    - name: ENC_MIN_ADDR
+      description: >
+        Lowest address of the encrypted range. Reset 0.
+      byte_offset: 0x9c
+      fieldset: SDRAMMC_ENC_MIN_ADDR
+
+    - name: ENC_MAX_ADDR
+      description: >
+        Highest address of the encrypted range. Reset 0.
+      byte_offset: 0xa0
+      fieldset: SDRAMMC_ENC_MAX_ADDR
+
+    - name: ENC_KEY
+      description: >
+        Encryption key, word n. Cannot be read back. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0xa4
+      access: Write
+      fieldset: SDRAMMC_VALUE32
+
+    - name: ENC_IV
+      description: >
+        Encryption initial value, word n. Cannot be read back. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0xb4
+      access: Write
+      fieldset: SDRAMMC_VALUE32
 
     - name: BIST_CONF
       description: >
-        BIST Configuration Register (protected).
-        Configure and start the built-in self-test.
-      byte_offset: 0x0C0
+        Built-in test configuration (protected). Reset 0.
+      byte_offset: 0xc0
       fieldset: BIST_CONF
 
     - name: BIST_ADDR
       description: >
-        BIST Start Address Register (protected).
-        Physical DRAM address at which BIST begins.
-      byte_offset: 0x0C4
+        Start address of the built-in test (protected). Reset 0.
+      byte_offset: 0xc4
+      fieldset: SDRAMMC_BIST_ADDR
 
     - name: BIST_SIZE
       description: >
-        BIST Test Size Register (protected).
-        Number of bytes to test.
-      byte_offset: 0x0C8
+        Size of the built-in test region (protected). Reset 0.
+      byte_offset: 0xc8
+      fieldset: SDRAMMC_BIST_SIZE
 
     - name: BIST_PATTERN
       description: >
-        BIST Data Pattern Register (protected).
-        32-bit pattern used when BIST_CONF.PATTERN_MODE = fixed.
-      byte_offset: 0x0CC
+        First pattern word of the built-in test, the rest is generated
+        (protected). Reset 0.
+      byte_offset: 0xcc
+      fieldset: SDRAMMC_VALUE32
 
     - name: BIST_RESULT
       description: >
-        BIST Result Register (read-only).
-        Poll until DONE=1 after asserting BIST_CONF.START.
-      byte_offset: 0x0D0
+        Built-in test result. Reset 0.
+      byte_offset: 0xd0
       access: Read
       fieldset: BIST_RESULT
 
     - name: BIST_FAIL_ADDR
       description: >
-        BIST Failure Address (read-only).
-        Physical address of the first BIST failure.
-      byte_offset: 0x0D4
+        Address of the first failure, address bits 35:4. Reset 0.
+      byte_offset: 0xd4
       access: Read
+      fieldset: SDRAMMC_VALUE32
+
+    - name: BIST_FAIL_DATA
+      description: >
+        Data that failed, word n. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0xd8
+      access: Read
+      fieldset: SDRAMMC_VALUE32
+
+    - name: DEBUG_CTRL
+      description: >
+        Debug. Reset 0.
+      byte_offset: 0xf0
+      fieldset: SDRAMMC_DEBUG_CTRL
+
+    - name: DEBUG_STS
+      description: >
+        Debug status. Reset 0.
+      byte_offset: 0xf4
+      access: Read
+      fieldset: SDRAMMC_VALUE32
 
     - name: PHY_IF_STS
       description: >
-        PHY Interface Status Register (read-only).
-        DFI channel status and PHY-ready indicators.
-      byte_offset: 0x0F8
+        State of the PHY interface, for debugging. Reset 0.
+      byte_offset: 0xf8
       access: Read
-      fieldset: PHY_IF_STS
+      fieldset: SDRAMMC_VALUE32
 
-    # ── QoS port registers — 5 ports, stride 0x80 ────────────────────────────
-    # Port 0 = CPU (CA35), 1 = display, 2 = video/2D, 3 = DAC, 4 = E2M (PCIe).
-    # Addresses: SDRAMMC_BASE + 0x200 + n * 0x80  (n = 0..4).
+    - name: TEST_CONF
+      description: >
+        For chip testing, leave at 0. Reset 0.
+      byte_offset: 0xfc
+      fieldset: SDRAMMC_VALUE32
+
+    - name: GFX_MEM_CONF
+      description: >
+        Graphics memory. Reset 0xC.
+      byte_offset: 0x100
+      fieldset: SDRAMMC_GFX_MEM_CONF
+
+    - name: GFX0_CTRL
+      description: >
+        Masters that use graphics memory 0. The ones that usually need an
+        offset are the VGA cursor, text and legacy engine masters (port 2
+        masters 2 and 3, port 3 masters 3 and 4) and the video flag (port 2
+        master 5). Reset 0.
+      byte_offset: 0x104
+      fieldset: GFX_MEM_CTRL
+
+    - name: GFX1_CTRL
+      description: >
+        Masters that use graphics memory 1. Reset 0.
+      byte_offset: 0x108
+      fieldset: GFX_MEM_CTRL
+
+    - name: GFX_BASE
+      description: >
+        Position of the graphics memories, in 16 MiB units from the base of
+        DRAM. Reset 0.
+      byte_offset: 0x10c
+      access: Read
+      fieldset: SDRAMMC_GFX_BASE
+
+    - name: DFI_BYPASS_EN
+      description: >
+        Debug only: use the DFI interfaces by hand. Reset 0.
+      byte_offset: 0x110
+      fieldset: SDRAMMC_DFI_BYPASS_EN
+
+    - name: DFI_BYPASS_CMD_CTRL
+      description: >
+        Debug only: control of the DFI command interface, in bypass mode.
+        Reset 0.
+      byte_offset: 0x114
+      fieldset: SDRAMMC_DFI_BYPASS_CMD_CTRL
+
+    - name: DFI_BYPASS_CMD_OUT
+      description: >
+        Debug only: output signals of the DFI command interface, in bypass
+        mode. Reset 0.
+      byte_offset: 0x118
+      fieldset: SDRAMMC_DFI_BYPASS_CMD_OUT
+
+    - name: DFI_BYPASS_OP_CTRL
+      description: >
+        Debug only: control of the DFI operation interface, in bypass mode.
+        Reset 0.
+      byte_offset: 0x11c
+      fieldset: SDRAMMC_DFI_BYPASS_OP_CTRL
+
+    - name: DFI_BYPASS_OP_OUT
+      description: >
+        Debug only: output signals of the DFI operation interface, in bypass
+        mode. Reset 0.
+      byte_offset: 0x120
+      fieldset: SDRAMMC_DFI_BYPASS_OP_OUT
+
+    - name: DFI_BYPASS_OP_IN
+      description: >
+        Debug only: input signals of the DFI operation interface, in bypass
+        mode. Reset 0.
+      byte_offset: 0x124
+      access: Read
+      fieldset: SDRAMMC_VALUE32
 
     - name: PORT_CFG
       description: >
-        QoS port configuration register.
-        [7:4] = urgent count threshold; [3] = urgent mode enable;
-        [2] = QoS enable. The usual setting is 0x8C.
-      byte_offset: 0x200
+        Port configuration. Reset 0xFC.
       array:
-        len: 5
+        len: 6
         stride: 0x80
+      byte_offset: 0x200
+      fieldset: SDRAMMC_PORT_CFG
+
+    - name: PORT_TIMEOUT
+      description: >
+        Port timeouts, in units of 16 clocks. Reset 0.
+      array:
+        len: 6
+        stride: 0x80
+      byte_offset: 0x204
+      fieldset: SDRAMMC_PORT_TIMEOUT
 
     - name: PORT_READ_QOS
       description: >
-        QoS port read priority register.
-        Four 4-bit priority fields packed into 32 bits.
-        Field n (bits [4n+3:4n]) sets the AXI QoS priority for read
-        transaction class n.  Higher value = higher priority.
-      byte_offset: 0x208
+        QoS of reads for masters 0 to 7 of the port, 4 bits each. Port 0 has
+        master 0 only, ports 4 and 5 have masters 0 to 3. Reset 0.
       array:
-        len: 5
+        len: 6
         stride: 0x80
+      byte_offset: 0x208
+      fieldset: SDRAMMC_VALUE32
 
     - name: PORT_WRITE_QOS
       description: >
-        QoS port write priority register.
-        Same encoding as PORT_READ_QOS but for write transactions.
-      byte_offset: 0x210
+        QoS of writes for masters 0 to 7 of the port, 4 bits each. Port 0 has
+        master 0 only, ports 4 and 5 have masters 0 to 3. Reset 0.
       array:
-        len: 5
+        len: 6
         stride: 0x80
+      byte_offset: 0x210
+      fieldset: SDRAMMC_VALUE32
 
-    # ── DRAM MPU region registers — 16 regions, stride 0x40 ──────────────────
-    # Base: SDRAMMC_BASE + 0x600.  Region n starts at 0x600 + n * 0x40.
-    # All MPU registers are unprotected (do not require PROTECT unlock).
-    # Address fields store bits [35:4] of the physical address (>>4, 4KB granularity).
+    - name: PORT_MON_CFG
+      description: >
+        Port bandwidth monitor and limiter. Reset 0.
+      array:
+        len: 6
+        stride: 0x80
+      byte_offset: 0x220
+      fieldset: SDRAMMC_PORT_MON_CFG
+
+    - name: PORT_MON_LIMIT
+      description: >
+        Most data allowed per limiter period, in units of 256 bytes. Reset 0.
+      array:
+        len: 6
+        stride: 0x80
+      byte_offset: 0x224
+      fieldset: SDRAMMC_PORT_MON_LIMIT
+
+    - name: PORT_MON_TIMER
+      description: >
+        Periods of the monitor and the limiter, counted on the 25 MHz
+        reference clock. Reset 0.
+      array:
+        len: 6
+        stride: 0x80
+      byte_offset: 0x228
+      fieldset: SDRAMMC_PORT_MON_TIMER
+
+    - name: PORT_MON_STS
+      description: >
+        Port monitor status. Reset 0.
+      array:
+        len: 6
+        stride: 0x80
+      byte_offset: 0x230
+      access: Read
+      fieldset: SDRAMMC_PORT_MON_STS
+
+    - name: PORT_BW_LOG
+      description: >
+        Data counted in the monitor period, in units of 1 KiB, up to 64 MiB.
+        Reset 0.
+      array:
+        len: 6
+        stride: 0x80
+      byte_offset: 0x234
+      access: Read
+      fieldset: SDRAMMC_PORT_BW_LOG
+
+    - name: PORT_IF_MON0
+      description: >
+        Interface monitor 0 of the port, for debugging. Reset 0.
+      array:
+        len: 6
+        stride: 0x80
+      byte_offset: 0x240
+      access: Read
+      fieldset: PORT_IF_MON
+
+    - name: PORT_IF_MON1
+      description: >
+        Interface monitor 1 of the port, for debugging. Reset 0.
+      array:
+        len: 6
+        stride: 0x80
+      byte_offset: 0x244
+      access: Read
+      fieldset: PORT_IF_MON
+
+    - name: PORT_IF_MON2
+      description: >
+        Interface monitor 2 of the port, for debugging. Reset 0.
+      array:
+        len: 6
+        stride: 0x80
+      byte_offset: 0x248
+      access: Read
+      fieldset: PORT_IF_MON
+
+    - name: PORT3_READ_QOS_HI
+      description: >
+        QoS of reads for masters 8 to 15 of port 3, 4 bits each. Reset 0.
+      byte_offset: 0x38c
+      fieldset: SDRAMMC_VALUE32
+
+    - name: PORT3_WRITE_QOS_HI
+      description: >
+        QoS of writes for masters 8 to 15 of port 3, 4 bits each. Reset 0.
+      byte_offset: 0x394
+      fieldset: SDRAMMC_VALUE32
 
     - name: MPU_CTRL
       description: >
-        MPU region control register.
-        Bit 0 = enable.  Bits [7:4] = access permission matrix for CA35
-        (bit 4 = NS write, bit 5 = NS read, bit 6 = secure write,
-        bit 7 = secure read).  Must write permissions before setting enable.
-        Lock region after configuration via MPU_LOCK.
-      byte_offset: 0x600
+        Region control. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x600
       fieldset: MPU_CTRL
+
+    - name: MPU_ERR_STS
+      description: >
+        Violations of the region. Reset 0.
+      array:
+        len: 16
+        stride: 0x40
+      byte_offset: 0x604
+      fieldset: SDRAMMC_MPU_ERR_STS
 
     - name: MPU_REGION_START
       description: >
-        MPU region start address (physical address >> 4, 4 KB granularity).
-        Inclusive lower bound of the protected region.
-        For DRAM-relative regions: value = (dram_offset) >> 4.
-      byte_offset: 0x608
+        Lower bound of the region. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x608
+      fieldset: SDRAMMC_MPU_REGION_START
 
     - name: MPU_REGION_END
       description: >
-        MPU region end address (physical address >> 4, 4 KB granularity).
-        Inclusive upper bound of the protected region.
-      byte_offset: 0x60C
+        Upper bound of the region. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x60c
+      fieldset: SDRAMMC_MPU_REGION_END
 
     - name: MPU_WR_MASTER_0
       description: >
-        Write master block mask — lower 32 masters.
-        Bit n = 1 blocks write access from master ID n.
-        Write 0xFFFFFFFF to block all lower masters.
-      byte_offset: 0x610
+        Masters of ports 1 and 2 that may not write the region: 0 = allowed, 1
+        = blocked. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x610
+      fieldset: MPU_MASTERS_LO
 
     - name: MPU_WR_MASTER_1
       description: >
-        Write master block mask — upper masters.
-        Bit 19 = SLIM (SLI MBUS); leave 0 to allow BootMCU DRAM access.
-      byte_offset: 0x614
+        Masters of ports 3 to 5 that may not write the region: 0 = allowed, 1
+        = blocked. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x614
+      fieldset: MPU_MASTERS_HI
 
     - name: MPU_RD_MASTER_0
       description: >
-        Read master block mask — lower 32 masters.
-        Bit n = 1 blocks read access from master ID n.
-      byte_offset: 0x618
+        Masters of ports 1 and 2 that may not read the region: 0 = allowed, 1
+        = blocked. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x618
+      fieldset: MPU_MASTERS_LO
 
     - name: MPU_RD_MASTER_1
       description: >
-        Read master block mask — upper masters.
-        Bit 19 = SLIM (SLI MBUS); leave 0 to allow BootMCU DRAM reads.
-      byte_offset: 0x61C
+        Masters of ports 3 to 5 that may not read the region: 0 = allowed, 1 =
+        blocked. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x61c
+      fieldset: MPU_MASTERS_HI
 
     - name: MPU_WR_SECURE_0
       description: >
-        Secure write override mask — lower 32 masters.
-        Bit n = 1 forces secure-write permission for master n
-        (overrides the AXI AxPROT secure bit).
-        Set to 0 to rely on AXI transaction attributes.
-      byte_offset: 0x620
+        Writes of masters of ports 1 and 2 that are blocked: 0 = all, 1 =
+        non-secure only. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x620
+      fieldset: MPU_MASTERS_LO
 
     - name: MPU_WR_SECURE_1
       description: >
-        Secure write override mask — upper masters.
-      byte_offset: 0x624
+        Writes of masters of ports 3 to 5 that are blocked: 0 = all, 1 =
+        non-secure only. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x624
+      fieldset: MPU_MASTERS_HI
 
     - name: MPU_RD_SECURE_0
       description: >
-        Secure read override mask — lower 32 masters.
-      byte_offset: 0x628
+        Reads of masters of ports 1 and 2 that are blocked: 0 = all, 1 =
+        non-secure only. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x628
+      fieldset: MPU_MASTERS_LO
 
     - name: MPU_RD_SECURE_1
       description: >
-        Secure read override mask — upper masters.
-      byte_offset: 0x62C
+        Reads of masters of ports 3 to 5 that are blocked: 0 = all, 1 =
+        non-secure only. Reset 0.
       array:
         len: 16
         stride: 0x40
+      byte_offset: 0x62c
+      fieldset: MPU_MASTERS_HI
 
-# ── Fieldsets ──────────────────────────────────────────────────────────────────
+fieldset/SDRAMMC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
 
 fieldset/INTR:
   description: >
-    Interrupt status / clear / mask bits for SDRAMMC events.
-    Used by INTR_STS (read), INTR_CLR (write-to-clear), INTR_MASK (mask).
+    Interrupt events of the controller, one bit each. The same bits are in the
+    status, clear and mask registers.
   fields:
     - name: DDRPHY_INIT_DONE
       description: >
-        DDR PHY initialization complete.
-        Set when PHY training triggered via MAIN_CTRL.INIT_TRIGGER finishes.
-        Poll this bit after asserting INIT_TRIGGER.
+        Bit [0]: The DDR PHY initialisation is done.
       bit_offset: 0
       bit_size: 1
-
     - name: MR_DONE
-      description: Mode register read/write operation complete.
+      description: >
+        Bit [1]: A mode register command (MRS, MRW or MRR) was sent.
       bit_offset: 1
       bit_size: 1
-
     - name: OVERSIZE_ERR
-      description: Access to address beyond configured DRAM size.
+      description: >
+        Bit [2]: An access went beyond the configured DRAM size.
       bit_offset: 2
       bit_size: 1
-
     - name: PROT_ERR
-      description: Memory protection region violation.
+      description: >
+        Bit [3]: An access hit a protected memory region.
       bit_offset: 3
       bit_size: 1
-
     - name: ECC_ERR
-      description: ECC error detected (correctable or uncorrectable).
+      description: >
+        Bit [4]: An ECC error that could not be corrected was found.
       bit_offset: 4
       bit_size: 1
-
     - name: ECC_RECOV_ERR
-      description: ECC recovered (correctable single-bit) error.
+      description: >
+        Bit [5]: An ECC error was found and recovered.
       bit_offset: 5
       bit_size: 1
-
+    - name: MONITOR_DONE
+      description: >
+        Bit [6]: A port bandwidth monitor timer ran out.
+      bit_offset: 6
+      bit_size: 1
+    - name: HRQ_TIMEOUT
+      description: >
+        Bit [7]: A request in a high priority read queue timed out.
+      bit_offset: 7
+      bit_size: 1
     - name: BIST_DONE
-      description: BIST test completed. Check BIST_RESULT.FAIL for pass/fail.
+      description: >
+        Bit [8]: The built-in test is finished.
       bit_offset: 8
       bit_size: 1
-
     - name: ZQ_DONE
-      description: ZQ calibration operation complete.
+      description: >
+        Bit [9]: A manually started ZQ calibration is done.
       bit_offset: 9
       bit_size: 1
-
     - name: SELF_REF_DONE
       description: >
-        Self-refresh exit complete.
-        Set after MAIN_CTRL.SELF_REF_TRIGGER is asserted and DRAM
-        has exited self-refresh mode and completed initialization.
+        Bit [10]: Entry into or exit from self refresh is done.
       bit_offset: 10
       bit_size: 1
-
     - name: FREQ_CHG_DONE
-      description: Frequency change operation complete.
+      description: >
+        Bit [11]: Frequency change entry or exit is done.
       bit_offset: 11
       bit_size: 1
-
     - name: LP_DONE
-      description: Low-power entry/exit operation complete.
+      description: >
+        Bit [12]: Low-power entry or exit on the command interface is done.
       bit_offset: 12
       bit_size: 1
-
     - name: CTRL_UPDATE_DONE
-      description: DFI controller update handshake complete.
+      description: >
+        Bit [13]: A DFI controller update or message request is done.
       bit_offset: 13
       bit_size: 1
-
     - name: PHY_MASTER_REQ
-      description: PHY master interface request pending.
+      description: >
+        Bit [14]: The PHY asked for a master or update handshake.
       bit_offset: 14
       bit_size: 1
-
     - name: PHY_ERR
-      description: PHY reported a training or interface error.
+      description: >
+        Bit [15]: The PHY raised its DFI error signal.
       bit_offset: 15
       bit_size: 1
-
     - name: PWR_CTRL_ERR
-      description: Power control operation error.
+      description: >
+        Bit [16]: A power control operation went wrong or timed out.
       bit_offset: 16
       bit_size: 1
 
 fieldset/MAIN_CONF:
   description: >
-    SDRAMMC main configuration register (protected).
-    Must be set before triggering PHY initialization.
+    Main configuration.
   fields:
     - name: DDR_TYPE
       description: >
-        DRAM type selection.
-        0 = DDR4, 1 = DDR5.
-        Must match SCU1_HWSTRAP1[10] DDR type strap.
+        Bit [0]: DRAM type.
       bit_offset: 0
       bit_size: 1
-      enumm: DdrType
-
+      enum: DdrType
     - name: DRAM_SIZE
       description: >
-        Total installed DRAM size per rank.
-        000=256 MB (2 Gb), 001=512 MB (4 Gb), 010=1 GB (8 Gb),
-        011=2 GB (16 Gb), 100=4 GB (32 Gb), 101=8 GB (64 Gb),
-        111=3 GB (24 Gb, mixed).
+        Bits [4:2]: DRAM size.
       bit_offset: 2
       bit_size: 3
-      enumm: DramSize
-
+      enum: DramSize
+    - name: PAGE_MATCH_EN
+      description: >
+        Bit [5]: Let the arbiter prefer requests to the open page, for better
+        bank use.
+      bit_offset: 5
+      bit_size: 1
     - name: ECC_EN
       description: >
-        ECC enable.
-        1 = ECC protection enabled for the full DRAM address range.
-        Requires ECC DRAM (x72 data bus width).
+        Bit [6]: Enable ECC. Turn PAGE_MATCH_EN off first, because an ECC
+        access can cross a page.
       bit_offset: 6
       bit_size: 1
-
     - name: DUAL_DIE_PKG
       description: >
-        Dual-die package (DDP) installed.
-        1 = DRAM is a dual-die package; controller uses interleaved access.
+        Bit [7]: 0 = single die package, 1 = dual die package.
       bit_offset: 7
       bit_size: 1
-
     - name: DATA_SCRAMBLE
       description: >
-        Data scrambling enable.
-        1 = DRAM data bus is scrambled to reduce EMI and improve signal integrity.
+        Bit [8]: Scramble the data on the DRAM bus.
       bit_offset: 8
       bit_size: 1
-
     - name: ECC_AUTOSCRUB
       description: >
-        ECC automatic scrubbing enable.
-        1 = controller periodically reads and rewrites DRAM to correct
-        accumulated single-bit errors before they become uncorrectable.
+        Bit [9]: Write back corrected data after an ECC error.
       bit_offset: 9
       bit_size: 1
-
     - name: AUTO_PRECHARGE_DIS
       description: >
-        Disable auto-precharge.
-        1 = controller keeps rows open (open-page policy) for lower
-        latency on consecutive accesses to the same row.
+        Bit [10]: 0 = use auto precharge, 1 = precharge with explicit commands
+        only.
       bit_offset: 10
       bit_size: 1
-
     - name: AUTO_POWERDOWN
       description: >
-        Automatic power-down enable.
-        1 = controller enters power-down mode after tCKE idle cycles.
+        Bit [11]: Power the DRAM down by lowering CKE when idle, and wake it
+        for a request or a refresh.
       bit_offset: 11
       bit_size: 1
-
     - name: AUTO_LP_DATA
       description: >
-        Automatic data low-power enable (DDR5).
+        Bit [12]: Let the PHY receivers wait in a low-power state while the
+        DRAM is powered down, they need a wake-up time before data comes.
       bit_offset: 12
       bit_size: 1
-
     - name: CMD_2N_MODE
       description: >
-        2N command mode (DDR5).
-        1 = two-cycle command timing for improved signal integrity at
-        high speed grades.
+        Bit [14]: DDR5 only, DDR4 always uses 1N: 0 = 1N commands, 1 = 2N
+        commands.
       bit_offset: 14
       bit_size: 1
-
     - name: ECC_UNRECOV_CPU_RST
       description: >
-        CPU reset on uncorrectable ECC error.
-        1 = an uncorrectable ECC error triggers a CPU reset.
+        Bit [15]: Reset the CPU when an ECC error cannot be corrected.
       bit_offset: 15
       bit_size: 1
 
 fieldset/MAIN_CTRL:
   description: >
-    SDRAMMC main control register (protected).
-    Trigger bits (W1T) are self-clearing and initiate asynchronous
-    operations; poll the corresponding INTR_STS bit for completion.
+    Main control. Trigger bits (marked as such) start an operation when 1 is
+    written.
   fields:
     - name: INIT_TRIGGER
       description: >
-        DDR PHY initialization trigger (write-1-to-trigger, self-clearing).
-        Starts the full DDR PHY training sequence.
-        Poll INTR_STS.DDRPHY_INIT_DONE for completion.
+        Bit [0] (write-only): Start the PHY initialisation and training.
+        Completion is INTR_STS.DDRPHY_INIT_DONE.
       bit_offset: 0
       bit_size: 1
-
     - name: SELF_REF_TRIGGER
       description: >
-        Self-refresh exit trigger (write-1-to-trigger, self-clearing).
-        Commands DRAM to exit self-refresh and begin normal operation.
-        Poll INTR_STS.SELF_REF_DONE for completion.
+        Bit [1] (write-only): Enter or leave self refresh. Completion is
+        INTR_STS.SELF_REF_DONE.
       bit_offset: 1
       bit_size: 1
-
     - name: LP_TRIGGER
       description: >
-        Low-power mode entry trigger (W1T).
+        Bit [2] (write-only): Enter or leave the low-power state of the PHY
+        control logic while in self refresh. No effect otherwise.
       bit_offset: 2
       bit_size: 1
-
     - name: FREQ_CHG_TRIGGER
       description: >
-        Frequency change trigger (W1T).
-        Initiates a DFI frequency change handshake.
+        Bit [3] (write-only): Start a frequency change while in self refresh.
+        No effect otherwise.
       bit_offset: 3
       bit_size: 1
-
     - name: DFI_UPDATE_TRIGGER
       description: >
-        DFI controller update trigger (W1T).
-        Forces a DFI PHY update handshake.
+        Bit [4] (write-only): Trigger a PHY update on the DFI controller
+        update interface.
       bit_offset: 4
       bit_size: 1
-
     - name: FREQ_CHG_SR_IND
       description: >
-        Frequency change self-refresh indication (DDR5).
-        1 = indicate self-refresh to PHY during frequency change.
+        Bit [8]: DDR5 only: self refresh entry is: 0 = plain, 1 = with
+        frequency change.
       bit_offset: 8
       bit_size: 1
-
     - name: CTRL_UPDATE_MODE
       description: >
-        DFI controller update mode.
-        0 = PHY-initiated update; 1 = controller-initiated update.
+        Bit [9]: Controller update goes to: 0 = the DFI message interface, 1 =
+        the DFI control update interface.
       bit_offset: 9
       bit_size: 1
-
     - name: PHY_MASTER_ACK_DIS
       description: >
-        Disable PHY master interface acknowledge.
+        Bit [10]: Do not acknowledge PHY master requests by itself.
       bit_offset: 10
       bit_size: 1
-
     - name: PHY_UPDATE_ACK_DIS
       description: >
-        Disable PHY update acknowledge.
+        Bit [11]: Do not acknowledge PHY update requests by itself.
       bit_offset: 11
       bit_size: 1
-
     - name: PHY_POWER_ON
       description: >
-        Enable PHY power supply.
-        1 = PHY power rails are enabled.
-        Must be set before asserting PHY_RESET_ASSERT.
+        Bit [16]: Switch the PHY power on.
       bit_offset: 16
       bit_size: 1
-
     - name: PHY_RESET_ASSERT
       description: >
-        Assert PHY reset (active-high).
-        1 = PHY is held in reset.
-        0 = PHY reset is de-asserted; PHY begins its internal init.
-        Sequence: set PHY_POWER_ON=1, PHY_RESET_ASSERT=1,
-        then clear PHY_RESET_ASSERT=0 to release.
+        Bit [17]: 1 = hold the PHY in reset.
       bit_offset: 17
       bit_size: 1
-
     - name: PHY_CLK_DISABLE
       description: >
-        Disable PHY clock.
-        1 = PHY reference clock gated off.
-        Must be 0 for PHY to function.
+        Bit [18]: Stop the clock to the PHY.
       bit_offset: 18
       bit_size: 1
-
     - name: WB_SOFT_RESET
       description: >
-        Write-buffer soft reset (W1T).
-        Clears the internal write buffer without a full reset.
+        Bit [24] (write-only): Reset the write buffer, for a stuck buffer.
       bit_offset: 24
       bit_size: 1
 
 fieldset/MAIN_STS:
-  description: SDRAMMC main status register (read-only).
+  description: >
+    Main status.
   fields:
     - name: PHY_CTRL_BUSY
       description: >
-        PHY control interface busy.
-        1 = a PHY operation is in progress; do not issue new commands.
+        Bit [0]: The PHY control is busy with reset, power-up or
+        initialisation.
       bit_offset: 0
       bit_size: 1
-
     - name: CTRL_IDLE
       description: >
-        Controller idle.
-        1 = no DRAM transactions are in progress.
+        Bit [1]: The controller is idle: 0 = busy, 1 = idle.
       bit_offset: 1
       bit_size: 1
-
     - name: IN_POWER_DOWN
-      description: 1 = DRAM is in power-down mode.
+      description: >
+        Bit [2]: The DRAM is powered down.
       bit_offset: 2
       bit_size: 1
-
     - name: IN_SELF_REF
-      description: 1 = DRAM is in self-refresh mode.
+      description: >
+        Bit [3]: The DRAM is in self refresh.
       bit_offset: 3
       bit_size: 1
 
 fieldset/MR_CTRL:
   description: >
-    Mode Register Control Register (protected).
-    Write CMD_WR and CMD_TYPE, then assert TRIGGER to issue an MR
-    read or write command.
+    Mode register command. Set it up, then write TRIGGER.
   fields:
     - name: TRIGGER
       description: >
-        Mode register command trigger (write-1-to-trigger, self-clearing).
-        Issues the configured MR read or write command.
-        Poll INTR_STS.MR_DONE for completion.
+        Bit [0] (write-only): Send the command.
       bit_offset: 0
       bit_size: 1
-
     - name: CMD_WR
       description: >
-        Command write/read select.
-        0 = read MR (MRR); 1 = write MR (MRW).
+        Bit [1]: With CMD_TYPE = MR: 0 = read (DDR5 MRR, DDR4 MPR read), 1 =
+        write (DDR5 MRW, DDR4 MRS).
       bit_offset: 1
       bit_size: 1
-
     - name: CMD_TYPE
       description: >
-        Command type (DDR5).
-        00=MRR, 01=MRW, 10=MPC (Multi-Purpose Command).
-        DDR4: 00=write MR, 01=read MR.
+        Bits [3:2]: Type of command. DDR4 allows only MR.
       bit_offset: 2
       bit_size: 2
-
+      enum: MrCmdType
+    - name: CMD_NUM
+      description: >
+        Bits [5:4]: DDR5 only: number of commands sent in a row, minus 1. DDR4
+        uses 0.
+      bit_offset: 4
+      bit_size: 2
+    - name: MRR_DQ_HIGH
+      description: >
+        Bit [6]: Read the data from: 0 = DQ0 to DQ7, 1 = DQ8 to DQ15.
+      bit_offset: 6
+      bit_size: 1
+    - name: DLL_RESET
+      description: >
+        Bit [7]: Wait for tDLLK after a DLL reset by MR0 (DDR4) or MPC (DDR5).
+      bit_offset: 7
+      bit_size: 1
     - name: MR_ADDR
       description: >
-        DDR4 mode register address field. Vendor firmware writes the raw
-        mode-register number here as N << 8 before asserting TRIGGER.
-        Example: MR6 uses MR_ADDR=6.
+        Bits [15:8]: Mode register number. DDR5: 0 to 255. DDR4 MRS: 0 to 6.
+        DDR4 MPR read: location 0 to 3 of the page.
       bit_offset: 8
       bit_size: 8
-
+    - name: MPC_SINGLE_CYCLE
+      description: >
+        Bit [16]: DDR5 only: 0 = multi-cycle MPC, VrefCA and VrefCS commands,
+        1 = single cycle. Use multi-cycle until MR2 in the DRAM allows single
+        cycle.
+      bit_offset: 16
+      bit_size: 1
+    - name: MPC_CS_LONG
+      description: >
+        Bit [17]: DDR5 only: with multi-cycle MPC, VrefCA and VrefCS commands,
+        CS is held low for: 0 = 4 clocks, 1 = 6 clocks.
+      bit_offset: 17
+      bit_size: 1
+    - name: DQS_DRIFT_EN
+      description: >
+        Bit [18]: DDR5 only: latch the DQS oscillator drift that MRR reads
+        from MR46 and MR47 into the PHY, to track the DQ to DQS delay.
+      bit_offset: 18
+      bit_size: 1
+    - name: DQS_DRIFT_CODE
+      description: >
+        Bit [19]: DDR5 only: with DQS_DRIFT_EN, which register has the
+        oscillator value: 0 = MR46, 1 = MR47.
+      bit_offset: 19
+      bit_size: 1
+    - name: MPR_FORMAT
+      description: >
+        Bits [21:20]: DDR4 only: format of the MPR read data.
+      bit_offset: 20
+      bit_size: 2
+      enum: MprFormat
+    - name: MR_BUSY
+      description: >
+        Bits [29:26] (read-only): Command in progress: bit 0 = MRS, bit 1 =
+        MRW, bit 2 = MRR, bit 3 = MPC, VrefCA or VrefCS.
+      bit_offset: 26
+      bit_size: 4
     - name: MRR_READY
       description: >
-        Mode register read data ready (DDR5, read-only).
-        1 = MR_RD_OPCODE contains valid read data from MRR.
+        Bit [30] (read-only): The MRR data is ready in MR_RD_OPCODE.
       bit_offset: 30
+      bit_size: 1
+    - name: MRR_DQ_INVERT
+      description: >
+        Bit [31] (read-only): The MRR data came back inverted.
+      bit_offset: 31
       bit_size: 1
 
 fieldset/REFRESH_CTRL:
   description: >
-    Refresh Control Register (protected).
+    Refresh control. FGR_EN, RATE_4X, SAME_BANK, TREFI and AC_TIMING5 take
+    effect only after TRIGGER.
   fields:
     - name: TRIGGER
       description: >
-        Force immediate refresh (write-1-to-trigger).
-        Issues one refresh command outside the normal interval.
+        Bit [0] (write-only): Apply the refresh mode changes. Wait until
+        REFRESH_STS.UPDATE_PENDING is 0.
       bit_offset: 0
       bit_size: 1
-
-    - name: FGR_MODE
+    - name: FGR_EN
       description: >
-        Fine Granularity Refresh mode (DDR4).
-        00=1× (fixed), 01=2× (fine), 10=4× (very fine).
+        Bit [1]: 0 = normal refresh (1x), 1 = fine granularity refresh.
+      bit_offset: 1
+      bit_size: 1
+    - name: RATE_4X
+      description: >
+        Bit [2]: DDR4 only: with FGR_EN, 0 = 2x refresh rate, 1 = 4x.
       bit_offset: 2
-      bit_size: 2
-
-    - name: FLEX_EN
+      bit_size: 1
+    - name: SAME_BANK
       description: >
-        Flexible refresh enable.
-        1 = controller uses flexible refresh scheduling to minimize
-        latency impact.
+        Bit [3]: DDR5 only: with FGR_EN, 0 = all-bank refresh, 1 = same-bank
+        refresh.
+      bit_offset: 3
+      bit_size: 1
+    - name: AUTO_MR
+      description: >
+        Bit [4]: Send the refresh-related mode register commands by itself
+        during a mode change. Write the commands to the MR registers first.
       bit_offset: 4
       bit_size: 1
-
+    - name: FLEX_EN
+      description: >
+        Bit [5]: Postpone refresh commands while the controller is busy, up to
+        FLEX_THRESHOLD.
+      bit_offset: 5
+      bit_size: 1
+    - name: FLEX_THRESHOLD
+      description: >
+        Bits [9:6]: Most refresh commands that may be postponed.
+      bit_offset: 6
+      bit_size: 4
+    - name: REFRESH_DIS
+      description: >
+        Bit [15]: 1 = no periodic refresh. Set it before entering self
+        refresh.
+      bit_offset: 15
+      bit_size: 1
     - name: TREFI
       description: >
-        Average refresh interval (tREFI) in DRAM clock cycles.
-        From JEDEC: 3.9 µs (normal temp, 1× rate).
-        E.g. at 1600 MHz: 3.9e-6 × 1.6e9 = 6240 cycles.
+        Bits [23:16]: Time between refresh commands, in cycles of the 24 MHz
+        clock. The reset value is 7.5 us.
       bit_offset: 16
-      bit_size: 16
+      bit_size: 8
+    - name: FLEX_PERIOD
+      description: >
+        Bits [31:24]: Period for postponed refreshes.
+      bit_offset: 24
+      bit_size: 8
 
 fieldset/ZQ_CTRL:
   description: >
-    ZQ Calibration Control Register (protected).
+    ZQ calibration.
   fields:
     - name: TRIGGER
       description: >
-        ZQ short calibration trigger (write-1-to-trigger).
-        Poll INTR_STS.ZQ_DONE for completion.
+        Bit [0] (write-only): DDR4 only: send one ZQCS or ZQCL command now.
+        Completion is INTR_STS.ZQ_DONE.
       bit_offset: 0
       bit_size: 1
-
     - name: AUTO_ZQ_EN
       description: >
-        Periodic automatic ZQ calibration enable.
-        1 = controller automatically issues ZQ short commands at the
-        configured interval.
+        Bit [1]: Send ZQ commands periodically.
       bit_offset: 1
+      bit_size: 1
+    - name: ZQCL_EN
+      description: >
+        Bit [2]: DDR4 only: 0 = send ZQCS, 1 = send ZQCL.
+      bit_offset: 2
+      bit_size: 1
+    - name: BLOCK_ON_CAL
+      description: >
+        Bit [3]: DDR5 only: block accesses while the calibration runs
+        (tZQCAL).
+      bit_offset: 3
+      bit_size: 1
+    - name: BUSY
+      description: >
+        Bit [7] (read-only): A ZQ calibration is running.
+      bit_offset: 7
+      bit_size: 1
+    - name: LATCH_TIME
+      description: >
+        Bits [15:8]: DDR5: time from the MPC command that starts calibration
+        to the one that latches it, in units of 128 clocks. The reset value is
+        1 us at DDR5-3200.
+      bit_offset: 8
+      bit_size: 8
+    - name: PERIOD
+      description: >
+        Bits [31:16]: Time between automatic ZQ commands, in refresh periods.
+        The reset value is 128 ms at a refresh time of 7.5 us.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/ARB_CTRL:
+  description: >
+    Read and write arbitration.
+  fields:
+    - name: WR_LIMIT_EN
+      description: >
+        Bit [0]: Force a switch to reads after WR_LIMIT writes.
+      bit_offset: 0
+      bit_size: 1
+    - name: WR_LIMIT
+      description: >
+        Bits [3:1]: With WR_LIMIT_EN, most writes in a row.
+      bit_offset: 1
+      bit_size: 3
+      enum: DirLimit
+    - name: RD_LIMIT_EN
+      description: >
+        Bit [4]: Force a switch to writes after RD_LIMIT reads.
+      bit_offset: 4
+      bit_size: 1
+    - name: RD_LIMIT
+      description: >
+        Bits [7:5]: With RD_LIMIT_EN, most reads in a row.
+      bit_offset: 5
+      bit_size: 3
+      enum: DirLimit
+    - name: PAGE_HIT_LIMIT_EN
+      description: >
+        Bit [11]: After that many page hits, serve a request to another page,
+        which shortens the wait of page misses.
+      bit_offset: 11
+      bit_size: 1
+    - name: PAGE_HIT_LIMIT
+      description: >
+        Bits [13:12]: With PAGE_HIT_LIMIT_EN, most consecutive page hits.
+      bit_offset: 12
+      bit_size: 2
+      enum: PageHitLimit
+    - name: WR_TO_RD_FORCE_DIS
+      description: >
+        Bit [14]: 1 = never force a switch from writes to reads in the request
+        queue.
+      bit_offset: 14
+      bit_size: 1
+    - name: RD_TO_WR_FORCE_DIS
+      description: >
+        Bit [15]: 1 = never force a switch from reads to writes in the request
+        queue.
+      bit_offset: 15
       bit_size: 1
 
 fieldset/BIST_CONF:
   description: >
-    BIST Configuration Register (protected).
-    Configure test parameters, then write START=1 to begin.
-    Poll BIST_RESULT.DONE; check BIST_RESULT.FAIL.
+    Built-in test configuration. Set the range in BIST_ADDR and BIST_SIZE
+    first.
   fields:
     - name: START
       description: >
-        BIST start (write-1-to-start, self-clearing).
-        Must have ENABLE=1 first.
-        Poll BIST_RESULT.DONE for completion.
+        Bit [0] (write-only): Start the test. Completion is
+        INTR_STS.BIST_DONE.
       bit_offset: 0
       bit_size: 1
-
     - name: ENABLE
       description: >
-        BIST enable.
-        1 = BIST engine is ready to accept START.
-        Must be set before writing START.
+        Bit [1]: Enable the test.
       bit_offset: 1
       bit_size: 1
-
     - name: BMODE
       description: >
-        Burst mode.
-        00=sequential, 01=interleaved, 10=random.
+        Bits [3:2]: Mode of the test.
       bit_offset: 2
       bit_size: 2
-
+      enum: BistMode
     - name: PATTERN_MODE
       description: >
-        Test pattern mode.
-        000=all-zeros, 001=all-ones, 010=checkerboard, 011=inverse-checkerboard,
-        100=fixed (BIST_PATTERN value), 101=LFSR pseudo-random.
+        Bits [6:4]: Pattern, which starts with BIST_PATTERN.
       bit_offset: 4
       bit_size: 3
-
+      enum: BistPattern
     - name: INIT_MODE
       description: >
-        Initialise DRAM with pattern before read-back comparison.
-        1 = write phase is included before the read/compare phase.
+        Bit [7]: Write zeros whatever the pattern is, to clear an ECC or
+        encrypted range. Use it with the write-only mode.
       bit_offset: 7
       bit_size: 1
 
 fieldset/BIST_RESULT:
   description: >
-    BIST Result Register (read-only).
-    Poll DONE bit after starting BIST.
+    Built-in test result.
   fields:
+    - name: FAIL_COUNT
+      description: >
+        Bits [7:0]: Number of failures, at most 255.
+      bit_offset: 0
+      bit_size: 8
     - name: DONE
       description: >
-        BIST complete.
-        1 = test has finished; check FAIL to determine pass/fail.
+        Bit [8]: The test is finished.
       bit_offset: 8
       bit_size: 1
-
     - name: FAIL
       description: >
-        BIST failure.
-        1 = at least one data mismatch was found.
-        BIST_FAIL_ADDR contains the first failure address.
+        Bit [9]: The test failed. Valid when DONE is 1.
       bit_offset: 9
       bit_size: 1
-
     - name: RUNNING
-      description: 1 = BIST is currently in progress.
+      description: >
+        Bit [10]: The test is running.
       bit_offset: 10
       bit_size: 1
 
-# ── Enumerations ───────────────────────────────────────────────────────────────
-
-enum/DdrType:
-  description: DRAM type selection (MAIN_CONF.DDR_TYPE).
-  bit_size: 1
-  variants:
-    - name: DDR4
-      description: DDR4 SDRAM (JESD79-4).
-      value: 0
-    - name: DDR5
-      description: DDR5 SDRAM (JESD79-5).
-      value: 1
-
-enum/DramSize:
-  description: Total DRAM size per rank (MAIN_CONF.DRAM_SIZE).
-  bit_size: 3
-  variants:
-    - name: MB256
-      description: 256 MB (2 Gb device).
-      value: 0
-    - name: MB512
-      description: 512 MB (4 Gb device).
-      value: 1
-    - name: GB1
-      description: 1 GB (8 Gb device).
-      value: 2
-    - name: GB2
-      description: 2 GB (16 Gb device).
-      value: 3
-    - name: GB4
-      description: 4 GB (32 Gb device).
-      value: 4
-    - name: GB8
-      description: 8 GB (64 Gb device).
-      value: 5
-    - name: GB3
-      description: 3 GB (24 Gb, dual-die mixed).
-      value: 7
-
-fieldset/ARB_CTRL:
-  description: SDRAMMC arbitration control register.
-  fields:
-    - name: HI_PRI_EN
-      description: >
-        High-priority port enable.
-        1 = the port designated by HI_PRI_PORT is granted elevated priority
-        over other AXI masters.
-      bit_offset: 0
-      bit_size: 1
-
-    - name: HI_PRI_PORT
-      description: >
-        High-priority port selection.
-        Selects which AXI port receives elevated priority when HI_PRI_EN=1.
-      bit_offset: 1
-      bit_size: 3
-
-fieldset/PHY_IF_STS:
+fieldset/GFX_MEM_CTRL:
   description: >
-    PHY Interface Status Register (read-only).
-    Reflects the current state of the DFI interface and PHY training FSM.
+    Masters whose addresses are moved into a graphics memory. Bit n of a field
+    is master n of the port.
   fields:
-    - name: DFI_INIT_COMPLETE
+    - name: PORT1
       description: >
-        DFI initialization complete.
-        1 = the PHY has completed initialization and DFI is operational.
-        Mirrors INTR_STS.DDRPHY_INIT_DONE but without requiring a clear.
+        Bits [7:0]: Masters of port 1.
       bit_offset: 0
-      bit_size: 1
-
-    - name: PHY_READY
+      bit_size: 8
+    - name: PORT2
       description: >
-        PHY ready for normal operation.
-        1 = PHY has locked clocks and completed calibration.
-      bit_offset: 1
-      bit_size: 1
+        Bits [15:8]: Masters of port 2.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:16]: Masters of port 3.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/PORT_IF_MON:
+  description: >
+    Interface monitor of a port, for debugging.
+  fields:
+    - name: LO
+      description: >
+        Bits [11:0]: Debug value.
+      bit_offset: 0
+      bit_size: 12
+    - name: HI
+      description: >
+        Bits [27:16]: Debug value.
+      bit_offset: 16
+      bit_size: 12
 
 fieldset/MPU_CTRL:
   description: >
-    DRAM MPU region control register.
-    Programs access permissions for one 4 KB-granule address range.
-    Write permission bits first, then set ENABLE=1 to activate.
+    Region control.
   fields:
     - name: ENABLE
       description: >
-        MPU region enable.
-        1 = region is active and access checking is enforced.
-        0 = region is inactive; all access is permitted.
-        Set last, after programming all other region fields.
+        Bit [0]: Enable the region.
       bit_offset: 0
       bit_size: 1
-
-    - name: CA35_NS_WRITE
+    - name: WR_PROT
       description: >
-        Allow CA35 non-secure write access to this region.
-        1 = non-secure CA35 write transactions are permitted.
-        0 = non-secure write is blocked (secure CA35 write unaffected).
+        Bit [4]: Protect the region from CPU writes.
       bit_offset: 4
       bit_size: 1
-
-    - name: CA35_NS_READ
+    - name: RD_PROT
       description: >
-        Allow CA35 non-secure read access to this region.
+        Bit [5]: Protect the region from CPU reads.
       bit_offset: 5
       bit_size: 1
-
-    - name: CA35_SEC_WRITE
+    - name: WR_SEC_ONLY
       description: >
-        Allow CA35 secure write access to this region.
-        1 = secure CA35 write transactions are permitted.
+        Bit [6]: CPU writes: 0 = block all, 1 = block non-secure writes only.
+        Counts when WR_PROT is 1.
       bit_offset: 6
       bit_size: 1
-
-    - name: CA35_SEC_READ
+    - name: RD_SEC_ONLY
       description: >
-        Allow CA35 secure read access to this region.
-        Must be set before releasing CA35 from reset if ATF loads to this region.
+        Bit [7]: CPU reads: 0 = block all, 1 = block non-secure reads only.
+        Counts when RD_PROT is 1.
       bit_offset: 7
       bit_size: 1
+
+fieldset/MPU_MASTERS_LO:
+  description: >
+    Masters of ports 1 and 2. Bit n of a field is master n of that port.
+  fields:
+    - name: PORT1
+      description: >
+        Bits [7:0]: Masters of port 1.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Masters of port 2.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/MPU_MASTERS_HI:
+  description: >
+    Masters of ports 3 to 5. Bit n of a field is master n of that port.
+  fields:
+    - name: PORT3
+      description: >
+        Bits [15:0]: Masters of port 3.
+      bit_offset: 0
+      bit_size: 16
+    - name: PORT4
+      description: >
+        Bits [19:16]: Masters of port 4.
+      bit_offset: 16
+      bit_size: 4
+    - name: PORT5
+      description: >
+        Bits [27:24]: Masters of port 5.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/MPU_LOCK:
+  description: >
+    Locks of the protected regions, one bit for each.
+  fields:
+    - name: REGION0
+      description: >
+        Bit [0]: Region 0: write 1 to lock its registers until the next reset.
+      bit_offset: 0
+      bit_size: 1
+    - name: REGION1
+      description: >
+        Bit [1]: Region 1: write 1 to lock its registers until the next reset.
+      bit_offset: 1
+      bit_size: 1
+    - name: REGION2
+      description: >
+        Bit [2]: Region 2: write 1 to lock its registers until the next reset.
+      bit_offset: 2
+      bit_size: 1
+    - name: REGION3
+      description: >
+        Bit [3]: Region 3: write 1 to lock its registers until the next reset.
+      bit_offset: 3
+      bit_size: 1
+    - name: REGION4
+      description: >
+        Bit [4]: Region 4: write 1 to lock its registers until the next reset.
+      bit_offset: 4
+      bit_size: 1
+    - name: REGION5
+      description: >
+        Bit [5]: Region 5: write 1 to lock its registers until the next reset.
+      bit_offset: 5
+      bit_size: 1
+    - name: REGION6
+      description: >
+        Bit [6]: Region 6: write 1 to lock its registers until the next reset.
+      bit_offset: 6
+      bit_size: 1
+    - name: REGION7
+      description: >
+        Bit [7]: Region 7: write 1 to lock its registers until the next reset.
+      bit_offset: 7
+      bit_size: 1
+    - name: REGION8
+      description: >
+        Bit [8]: Region 8: write 1 to lock its registers until the next reset.
+      bit_offset: 8
+      bit_size: 1
+    - name: REGION9
+      description: >
+        Bit [9]: Region 9: write 1 to lock its registers until the next reset.
+      bit_offset: 9
+      bit_size: 1
+    - name: REGION10
+      description: >
+        Bit [10]: Region 10: write 1 to lock its registers until the next
+        reset.
+      bit_offset: 10
+      bit_size: 1
+    - name: REGION11
+      description: >
+        Bit [11]: Region 11: write 1 to lock its registers until the next
+        reset.
+      bit_offset: 11
+      bit_size: 1
+    - name: REGION12
+      description: >
+        Bit [12]: Region 12: write 1 to lock its registers until the next
+        reset.
+      bit_offset: 12
+      bit_size: 1
+    - name: REGION13
+      description: >
+        Bit [13]: Region 13: write 1 to lock its registers until the next
+        reset.
+      bit_offset: 13
+      bit_size: 1
+    - name: REGION14
+      description: >
+        Bit [14]: Region 14: write 1 to lock its registers until the next
+        reset.
+      bit_offset: 14
+      bit_size: 1
+    - name: REGION15
+      description: >
+        Bit [15]: Region 15: write 1 to lock its registers until the next
+        reset.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/MPU_LOCK_STS:
+  description: >
+    Violations in the regions.
+  fields:
+    - name: REGION0
+      description: >
+        Bit [0] (read-only): Region 0 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 0
+      bit_size: 1
+    - name: REGION1
+      description: >
+        Bit [1] (read-only): Region 1 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 1
+      bit_size: 1
+    - name: REGION2
+      description: >
+        Bit [2] (read-only): Region 2 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 2
+      bit_size: 1
+    - name: REGION3
+      description: >
+        Bit [3] (read-only): Region 3 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 3
+      bit_size: 1
+    - name: REGION4
+      description: >
+        Bit [4] (read-only): Region 4 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 4
+      bit_size: 1
+    - name: REGION5
+      description: >
+        Bit [5] (read-only): Region 5 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 5
+      bit_size: 1
+    - name: REGION6
+      description: >
+        Bit [6] (read-only): Region 6 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 6
+      bit_size: 1
+    - name: REGION7
+      description: >
+        Bit [7] (read-only): Region 7 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 7
+      bit_size: 1
+    - name: REGION8
+      description: >
+        Bit [8] (read-only): Region 8 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 8
+      bit_size: 1
+    - name: REGION9
+      description: >
+        Bit [9] (read-only): Region 9 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 9
+      bit_size: 1
+    - name: REGION10
+      description: >
+        Bit [10] (read-only): Region 10 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 10
+      bit_size: 1
+    - name: REGION11
+      description: >
+        Bit [11] (read-only): Region 11 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 11
+      bit_size: 1
+    - name: REGION12
+      description: >
+        Bit [12] (read-only): Region 12 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 12
+      bit_size: 1
+    - name: REGION13
+      description: >
+        Bit [13] (read-only): Region 13 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 13
+      bit_size: 1
+    - name: REGION14
+      description: >
+        Bit [14] (read-only): Region 14 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 14
+      bit_size: 1
+    - name: REGION15
+      description: >
+        Bit [15] (read-only): Region 15 saw a violation. Clear it with
+        MPU_ERR_STS.CLEAR of that region.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/MPU_LOCK_RESET:
+  description: >
+    Unlock of the regions.
+  fields:
+    - name: REGION0
+      description: >
+        Bit [0] (write 1 to clear): Region 0: clearing the lock works only in
+        the bypass case.
+      bit_offset: 0
+      bit_size: 1
+    - name: REGION1
+      description: >
+        Bit [1] (write 1 to clear): Region 1: clearing the lock works only in
+        the bypass case.
+      bit_offset: 1
+      bit_size: 1
+    - name: REGION2
+      description: >
+        Bit [2] (write 1 to clear): Region 2: clearing the lock works only in
+        the bypass case.
+      bit_offset: 2
+      bit_size: 1
+    - name: REGION3
+      description: >
+        Bit [3] (write 1 to clear): Region 3: clearing the lock works only in
+        the bypass case.
+      bit_offset: 3
+      bit_size: 1
+    - name: REGION4
+      description: >
+        Bit [4] (write 1 to clear): Region 4: clearing the lock works only in
+        the bypass case.
+      bit_offset: 4
+      bit_size: 1
+    - name: REGION5
+      description: >
+        Bit [5] (write 1 to clear): Region 5: clearing the lock works only in
+        the bypass case.
+      bit_offset: 5
+      bit_size: 1
+    - name: REGION6
+      description: >
+        Bit [6] (write 1 to clear): Region 6: clearing the lock works only in
+        the bypass case.
+      bit_offset: 6
+      bit_size: 1
+    - name: REGION7
+      description: >
+        Bit [7] (write 1 to clear): Region 7: clearing the lock works only in
+        the bypass case.
+      bit_offset: 7
+      bit_size: 1
+    - name: REGION8
+      description: >
+        Bit [8] (write 1 to clear): Region 8: clearing the lock works only in
+        the bypass case.
+      bit_offset: 8
+      bit_size: 1
+    - name: REGION9
+      description: >
+        Bit [9] (write 1 to clear): Region 9: clearing the lock works only in
+        the bypass case.
+      bit_offset: 9
+      bit_size: 1
+    - name: REGION10
+      description: >
+        Bit [10] (write 1 to clear): Region 10: clearing the lock works only
+        in the bypass case.
+      bit_offset: 10
+      bit_size: 1
+    - name: REGION11
+      description: >
+        Bit [11] (write 1 to clear): Region 11: clearing the lock works only
+        in the bypass case.
+      bit_offset: 11
+      bit_size: 1
+    - name: REGION12
+      description: >
+        Bit [12] (write 1 to clear): Region 12: clearing the lock works only
+        in the bypass case.
+      bit_offset: 12
+      bit_size: 1
+    - name: REGION13
+      description: >
+        Bit [13] (write 1 to clear): Region 13: clearing the lock works only
+        in the bypass case.
+      bit_offset: 13
+      bit_size: 1
+    - name: REGION14
+      description: >
+        Bit [14] (write 1 to clear): Region 14: clearing the lock works only
+        in the bypass case.
+      bit_offset: 14
+      bit_size: 1
+    - name: REGION15
+      description: >
+        Bit [15] (write 1 to clear): Region 15: clearing the lock works only
+        in the bypass case.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/SDRAMMC_PROTECT:
+  description: >
+    Register protection key. Write 0x1688A8A8 to unlock, 0xDEADDEAD to lock
+    until the next reset, any other value to lock until the next unlock. Lock
+    again when the set-up is done. Reads 0 when locked, 1 when unlocked and
+    0x10 when locked until reset.
+  fields:
+    - name: KEY
+      description: >
+        Bits [31:0]: Key to write, or the lock state.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SDRAMMC_ERR_STS:
+  description: >
+    Details of the latest errors.
+  fields:
+    - name: ERR_ID
+      description: >
+        Bits [3:0]: ID of that access.
+      bit_offset: 0
+      bit_size: 4
+    - name: ERR_PORT
+      description: >
+        Bits [6:4]: Port of the latest access to a protected or oversize
+        region.
+      bit_offset: 4
+      bit_size: 3
+    - name: HRQ_TIMEOUT_PORT
+      description: >
+        Bits [13:8]: Ports whose high priority read queue timed out, bit n is
+        port n.
+      bit_offset: 8
+      bit_size: 6
+    - name: PWR_ERR_CODE
+      description: >
+        Bits [23:16]: Cause of a power control error: 0 = wrong frequency
+        change trigger, 1 = wrong low-power trigger, 2 = DFI message request
+        timeout, 3 = DFI update request timeout, 4 = low-power command entry
+        timeout, 5 = low-power command exit timeout, 6 = low-power data entry
+        timeout, 7 = low-power data exit timeout.
+      bit_offset: 16
+      bit_size: 8
+    - name: PHY_ERR_CODE
+      description: >
+        Bits [27:24]: Cause of a DFI error from the PHY: 0 = update request
+        timeout, 1 = master request timeout.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/SDRAMMC_AC_TIMING1:
+  description: >
+    AC timing 1 (protected).
+  fields:
+    - name: TMOD
+      description: >
+        Bits [5:0]: DDR4: mode register update delay (tMOD). DDR5: mode
+        register command delay (tMRD).
+      bit_offset: 0
+      bit_size: 6
+    - name: TRRD
+      description: >
+        Bits [13:8]: Activate to activate in another bank group.
+      bit_offset: 8
+      bit_size: 6
+    - name: TRRD_L
+      description: >
+        Bits [21:16]: Activate to activate in the same bank group.
+      bit_offset: 16
+      bit_size: 6
+    - name: TCCD_L
+      description: >
+        Bits [29:24]: CAS to CAS in the same bank group: n clocks. Also sets
+        tCCD_L_WR as 4n and tCCD_L_WR2 as 2n.
+      bit_offset: 24
+      bit_size: 6
+
+fieldset/SDRAMMC_AC_TIMING2:
+  description: >
+    AC timing 2 (protected).
+  fields:
+    - name: TRCD
+      description: >
+        Bits [5:0]: Activate to read or write.
+      bit_offset: 0
+      bit_size: 6
+    - name: TRAS
+      description: >
+        Bits [13:8]: Activate to precharge.
+      bit_offset: 8
+      bit_size: 6
+    - name: TRP
+      description: >
+        Bits [21:16]: Precharge time.
+      bit_offset: 16
+      bit_size: 6
+    - name: TFAW
+      description: >
+        Bits [29:24]: Window for four activates.
+      bit_offset: 24
+      bit_size: 6
+
+fieldset/SDRAMMC_AC_TIMING3:
+  description: >
+    AC timing 3 (protected).
+  fields:
+    - name: TRTP
+      description: >
+        Bits [5:0]: Read to precharge.
+      bit_offset: 0
+      bit_size: 6
+    - name: WR_TO_PRE
+      description: >
+        Bits [14:8]: Write to precharge. Value is WL + BL/2 + tWR.
+      bit_offset: 8
+      bit_size: 7
+    - name: RD_TO_WR
+      description: >
+        Bits [21:16]: Read to write command. Value is the read latency minus
+        the write latency, plus half the read burst length, plus the write
+        preamble and a margin of 1 (DDR4) or 2 clocks and the read postamble
+        less half a clock (DDR5).
+      bit_offset: 16
+      bit_size: 6
+    - name: WR_TO_RD
+      description: >
+        Bits [29:24]: Write to read command, another bank group. Value is WL +
+        BL/2 + tWTR.
+      bit_offset: 24
+      bit_size: 6
+
+fieldset/SDRAMMC_AC_TIMING4:
+  description: >
+    AC timing 4 (protected).
+  fields:
+    - name: WR_TO_RD_SAME_BG
+      description: >
+        Bits [5:0]: Write to read command in the same bank group. Value is CWL
+        + BL/2 + tWTR_L.
+      bit_offset: 0
+      bit_size: 6
+    - name: WR_TO_RD_AP
+      description: >
+        Bits [14:8]: DDR5 only: write to read command in the same bank with
+        auto precharge. Value is CWL + BL/2 + tWTRA.
+      bit_offset: 8
+      bit_size: 7
+
+fieldset/SDRAMMC_AC_TIMING5:
+  description: >
+    AC timing 5 (protected). Only used when the refresh mode is set up, see
+    REFRESH_CTRL.
+  fields:
+    - name: TRFC
+      description: >
+        Bits [9:0]: Refresh cycle.
+      bit_offset: 0
+      bit_size: 10
+    - name: TRFCSB
+      description: >
+        Bits [19:10]: Same-bank refresh cycle.
+      bit_offset: 10
+      bit_size: 10
+    - name: TREFSBRD
+      description: >
+        Bits [27:20]: Same-bank refresh to an activate of another bank.
+      bit_offset: 20
+      bit_size: 8
+
+fieldset/SDRAMMC_AC_TIMING6:
+  description: >
+    AC timing 6 (protected).
+  fields:
+    - name: TCKSR
+      description: >
+        Bits [5:0]: Valid clock needed around self refresh and power-down
+        entry and exit (tCKSRE, tCKSRX). DDR5: also tCKLCS.
+      bit_offset: 0
+      bit_size: 6
+    - name: TXP
+      description: >
+        Bits [13:8]: Power-down exit to a valid command.
+      bit_offset: 8
+      bit_size: 6
+    - name: TPD
+      description: >
+        Bits [21:16]: Shortest time between power-down entry and exit.
+      bit_offset: 16
+      bit_size: 6
+    - name: TCSH_SR
+      description: >
+        Bits [29:24]: DDR5 only: chip select high pulse width at self refresh
+        exit, from 3 clocks up to 30 ns. The low pulse is fixed at 4 clocks.
+      bit_offset: 24
+      bit_size: 6
+
+fieldset/SDRAMMC_AC_TIMING7:
+  description: >
+    AC timing 7 (protected).
+  fields:
+    - name: TDLLK
+      description: >
+        Bits [9:0]: DLL lock time, also used for the self refresh exit times
+        tXS and tXSDLL.
+      bit_offset: 0
+      bit_size: 10
+    - name: TZQ
+      description: >
+        Bits [19:10]: DDR4: ZQCS time, 10 bits. DDR5: ZQ latch time, 6 bits.
+      bit_offset: 10
+      bit_size: 10
+
+fieldset/SDRAMMC_DFI_TIMING:
+  description: >
+    DFI timing (protected).
+  fields:
+    - name: T_PHY_WRLAT
+      description: >
+        Bits [5:0]: Write command to write data enable: n + 4 clocks for DDR4,
+        n + 3 for DDR5. Write latency - 5 (DDR4) or - 13 (DDR5).
+      bit_offset: 0
+      bit_size: 6
+    - name: T_PHY_WRDATA
+      description: >
+        Bits [8:6]: Write data enable to write data, n clocks. 2 for DDR4, 6
+        for DDR5.
+      bit_offset: 6
+      bit_size: 3
+    - name: T_PHY_RDDATA_EN
+      description: >
+        Bits [15:10]: Read command to read data enable: n + 4 clocks for DDR4,
+        n + 3 for DDR5. Read latency - 5 (DDR4) or - 13 (DDR5).
+      bit_offset: 10
+      bit_size: 6
+    - name: T_PHY_ODTLAT
+      description: >
+        Bits [19:16]: DDR4 only: write command to ODT, n + 4 clocks. 1 for
+        DDR4.
+      bit_offset: 16
+      bit_size: 4
+    - name: ODT_EXTEND
+      description: >
+        Bits [21:20]: DDR4 only: clocks added to the ODT pulse, which is 6
+        clocks for BL8.
+      bit_offset: 20
+      bit_size: 2
+    - name: ODT_EN
+      description: >
+        Bit [22]: DDR4 only: enable ODT.
+      bit_offset: 22
+      bit_size: 1
+    - name: ODT_ALWAYS_ON
+      description: >
+        Bit [23]: Only with ODT_EN: 0 = ODT follows the writes, 1 = ODT always
+        on.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/SDRAMMC_DFI_CONF:
+  description: >
+    DFI configuration (protected).
+  fields:
+    - name: FREQ_ENC
+      description: >
+        Bits [4:0]: Frequency code sent to the PHY for a frequency change.
+      bit_offset: 0
+      bit_size: 5
+    - name: LP_WAKEUP_DATA
+      description: >
+        Bits [11:8]: Wake-up time for the data interface when the PHY leaves
+        low power, as an encoded value.
+      bit_offset: 8
+      bit_size: 4
+    - name: LP_WAKEUP_CTRL
+      description: >
+        Bits [15:12]: Wake-up time for the control interface when the PHY
+        leaves low power, as an encoded value.
+      bit_offset: 12
+      bit_size: 4
+    - name: DFI_RESET
+      description: >
+        Bit [16]: Reset to the DRAM, active high.
+      bit_offset: 16
+      bit_size: 1
+    - name: CKE_AFTER_INIT
+      description: >
+        Bit [17]: Level of CKE after the PHY initialisation: 0 = low, the
+        controller stays in self refresh, 1 = high, normal operation. Leave as
+        it is.
+      bit_offset: 17
+      bit_size: 1
+    - name: DM_ACTIVE_HIGH
+      description: >
+        Bit [18]: Polarity of the DFI write data mask. Leave as it is.
+      bit_offset: 18
+      bit_size: 1
+
+fieldset/SDRAMMC_DFI_MSG:
+  description: >
+    DFI control message (protected).
+  fields:
+    - name: MSG
+      description: >
+        Bits [7:0]: Message to the PHY. 8 asks for PVT optimisation.
+      bit_offset: 0
+      bit_size: 8
+    - name: MSG_DATA
+      description: >
+        Bits [23:8]: Data for the message to the PHY.
+      bit_offset: 8
+      bit_size: 16
+
+fieldset/SDRAMMC_MR0_1:
+  description: >
+    DDR4 mode registers 0 and 1 (protected). MR0: burst length in bits 1:0,
+    burst type 3, CAS latency in bits 6:4 and 2, test mode 7, DLL reset 8,
+    write recovery 11:9, DLL control for precharge power-down 12. MR1: DLL
+    disable 0, driver impedance 2:1, additive latency 4:3, write levelling 7,
+    Rtt_Nom 10:8, TDQS 11, output buffer off 12.
+  fields:
+    - name: MR0
+      description: >
+        Bits [15:0]: Value of mode register 0.
+      bit_offset: 0
+      bit_size: 16
+    - name: MR1
+      description: >
+        Bits [31:16]: Value of mode register 1.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_MR2_3:
+  description: >
+    DDR4 mode registers 2 and 3 (protected).
+  fields:
+    - name: MR2
+      description: >
+        Bits [15:0]: Value of mode register 2.
+      bit_offset: 0
+      bit_size: 16
+    - name: MR3
+      description: >
+        Bits [31:16]: Value of mode register 3.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_MR4_5:
+  description: >
+    DDR4 mode registers 4 and 5 (protected).
+  fields:
+    - name: MR4
+      description: >
+        Bits [15:0]: Value of mode register 4.
+      bit_offset: 0
+      bit_size: 16
+    - name: MR5
+      description: >
+        Bits [31:16]: Value of mode register 5.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_MR6_7:
+  description: >
+    DDR4 mode registers 6 and 7 (protected). MR7 is not used by DDR4 yet.
+  fields:
+    - name: MR6
+      description: >
+        Bits [15:0]: Value of mode register 6.
+      bit_offset: 0
+      bit_size: 16
+    - name: MR7
+      description: >
+        Bits [31:16]: Value of mode register 7.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_REFRESH_MGMT:
+  description: >
+    DDR5 refresh management (protected).
+  fields:
+    - name: RFM_EN
+      description: >
+        Bit [0]: Enable refresh management, for DRAM that needs it.
+      bit_offset: 0
+      bit_size: 1
+    - name: RAA_DEC_DIS
+      description: >
+        Bit [1]: 1 = do not decrement the counter at a refresh command. From
+        MR58 OP[0].
+      bit_offset: 1
+      bit_size: 1
+    - name: RAA_DEC_SEL
+      description: >
+        Bits [3:2]: Decrement of the rolling accumulated activate counter,
+        from MR58 OP[7:6]: 0 = RAAIMT, 1 = RAAIMT / 2.
+      bit_offset: 2
+      bit_size: 2
+    - name: RAAIMT
+      description: >
+        Bits [11:4]: Initial management threshold, from MR58 OP[4:1].
+      bit_offset: 4
+      bit_size: 8
+
+fieldset/SDRAMMC_REFRESH_STS:
+  description: >
+    Refresh status.
+  fields:
+    - name: UPDATE_PENDING
+      description: >
+        Bit [0]: A refresh mode change was triggered and has not happened yet.
+      bit_offset: 0
+      bit_size: 1
+    - name: FGR_EN
+      description: >
+        Bit [1]: Refresh mode in use.
+      bit_offset: 1
+      bit_size: 1
+    - name: RATE_4X
+      description: >
+        Bit [2]: Refresh rate in use.
+      bit_offset: 2
+      bit_size: 1
+    - name: SAME_BANK
+      description: >
+        Bit [3]: Same-bank refresh is active.
+      bit_offset: 3
+      bit_size: 1
+    - name: FLEX_BUSY
+      description: >
+        Bit [5]: Postponed refresh commands are being sent.
+      bit_offset: 5
+      bit_size: 1
+    - name: FLEX_COUNT
+      description: >
+        Bits [9:6]: Refresh commands postponed now.
+      bit_offset: 6
+      bit_size: 4
+    - name: REF_COUNT
+      description: >
+        Bits [31:16]: Refresh commands sent.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_ECC_ADDR:
+  description: >
+    ECC range (protected).
+  fields:
+    - name: MAX_ADDR
+      description: >
+        Bits [31:16]: Size of the ECC protected range, from address 0, in 1
+        MiB units minus 1: value n protects up to 1 MiB * (n + 1) - 1. The ECC
+        codes need another 1/8 of the space after it.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_ECC_FAIL_STS:
+  description: >
+    ECC error counters.
+  fields:
+    - name: ERR_COUNT
+      description: >
+        Bits [7:0]: Errors that could not be recovered. Cleared by
+        INTR_CLR.ECC_ERR.
+      bit_offset: 0
+      bit_size: 8
+    - name: RECOV_COUNT
+      description: >
+        Bits [15:8]: Errors that were recovered. Cleared by
+        INTR_CLR.ECC_RECOV_ERR.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SDRAMMC_ECC_FAIL_ADDR:
+  description: >
+    Address of the latest ECC failure.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:0]: Address bits 35:4, in units of 16 bytes.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SDRAMMC_ECC_TEST_CTRL:
+  description: >
+    ECC error injection.
+  fields:
+    - name: INJECT
+      description: >
+        Bit [0] (write-only): Flip the selected bits in the data of the next
+        write.
+      bit_offset: 0
+      bit_size: 1
+    - name: CACHE_RESET
+      description: >
+        Bit [1] (write-only): Reset the ECC read cache, for a stuck cache.
+      bit_offset: 1
+      bit_size: 1
+    - name: TEST_EN
+      description: >
+        Bit [4]: Enable the test mode.
+      bit_offset: 4
+      bit_size: 1
+    - name: INJECT_BIT0_EN
+      description: >
+        Bit [5]: Flip the first bit.
+      bit_offset: 5
+      bit_size: 1
+    - name: INJECT_BIT1_EN
+      description: >
+        Bit [6]: Flip the second bit.
+      bit_offset: 6
+      bit_size: 1
+    - name: INJECT_BIT0
+      description: >
+        Bits [15:8]: Position (0 to 255) of the first bit to flip in a BL16
+        write.
+      bit_offset: 8
+      bit_size: 8
+    - name: INJECT_BIT1
+      description: >
+        Bits [23:16]: Position (0 to 255) of the second bit to flip in a BL16
+        write.
+      bit_offset: 16
+      bit_size: 8
+    - name: STATUS
+      description: >
+        Bits [31:28] (read-only): Test status.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/SDRAMMC_ECC_TEST_STS:
+  description: >
+    Address of the latest injected error.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:0]: Address bits 35:4, in units of 16 bytes.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SDRAMMC_ENC_CTRL:
+  description: >
+    Encryption control.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Encrypt the range between ENC_MIN_ADDR and ENC_MAX_ADDR, on
+        the fly, in blocks of 16 bytes. The range must not overlap the space
+        of the ECC codes.
+      bit_offset: 0
+      bit_size: 1
+    - name: LOCK
+      description: >
+        Bit [31]: 1 locks ENC_CTRL, ENC_MIN_ADDR, ENC_MAX_ADDR, ENC_KEY and
+        ENC_IV until a hardware reset. Reads 1 when locked.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SDRAMMC_ENC_MIN_ADDR:
+  description: >
+    Lowest address of the encrypted range.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:16]: Address bits 35:20, in 1 MiB units.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_ENC_MAX_ADDR:
+  description: >
+    Highest address of the encrypted range.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:16]: Address bits 35:20, in 1 MiB units. Value n ends the
+        range at 1 MiB * (n + 1) - 1.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_BIST_ADDR:
+  description: >
+    Start address of the built-in test (protected).
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:8]: Address bits 35:12, in 4 KiB units.
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/SDRAMMC_BIST_SIZE:
+  description: >
+    Size of the built-in test region (protected).
+  fields:
+    - name: SIZE
+      description: >
+        Bits [31:8]: Size in 4 KiB units, as address bits 35:12.
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/SDRAMMC_DEBUG_CTRL:
+  description: >
+    Debug.
+  fields:
+    - name: SEL
+      description: >
+        Bits [7:0]: Selects what DEBUG_STS shows.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/SDRAMMC_GFX_MEM_CONF:
+  description: >
+    Graphics memory.
+  fields:
+    - name: SIZE
+      description: >
+        Bit [0]: Size of each graphics memory: 0 = 32 MiB, 1 = 64 MiB.
+      bit_offset: 0
+      bit_size: 1
+    - name: GFX0_EN
+      description: >
+        Bit [2]: Enable graphics memory 0.
+      bit_offset: 2
+      bit_size: 1
+    - name: GFX1_EN
+      description: >
+        Bit [3]: Enable graphics memory 1.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/SDRAMMC_GFX_BASE:
+  description: >
+    Position of the graphics memories, in 16 MiB units from the base of DRAM.
+  fields:
+    - name: GFX0
+      description: >
+        Bits [9:1]: Offset of graphics memory 0.
+      bit_offset: 1
+      bit_size: 9
+    - name: GFX1
+      description: >
+        Bits [25:17]: Offset of graphics memory 1.
+      bit_offset: 17
+      bit_size: 9
+
+fieldset/SDRAMMC_DFI_BYPASS_EN:
+  description: >
+    Debug only: use the DFI interfaces by hand.
+  fields:
+    - name: CMD_IF
+      description: >
+        Bit [0]: Bypass the DFI command interface.
+      bit_offset: 0
+      bit_size: 1
+    - name: OP_IF
+      description: >
+        Bit [1]: Bypass the DFI operation interface.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/SDRAMMC_DFI_BYPASS_CMD_CTRL:
+  description: >
+    Debug only: control of the DFI command interface, in bypass mode.
+  fields:
+    - name: CTRL
+      description: >
+        Bits [11:0]: Control signals.
+      bit_offset: 0
+      bit_size: 12
+
+fieldset/SDRAMMC_DFI_BYPASS_CMD_OUT:
+  description: >
+    Debug only: output signals of the DFI command interface, in bypass mode.
+  fields:
+    - name: OUT
+      description: >
+        Bits [27:0]: Output signals.
+      bit_offset: 0
+      bit_size: 28
+
+fieldset/SDRAMMC_DFI_BYPASS_OP_CTRL:
+  description: >
+    Debug only: control of the DFI operation interface, in bypass mode.
+  fields:
+    - name: CTRL
+      description: >
+        Bits [19:0]: Control signals.
+      bit_offset: 0
+      bit_size: 20
+
+fieldset/SDRAMMC_DFI_BYPASS_OP_OUT:
+  description: >
+    Debug only: output signals of the DFI operation interface, in bypass mode.
+  fields:
+    - name: OUT
+      description: >
+        Bits [15:0]: Output signals.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SDRAMMC_PORT_CFG:
+  description: >
+    Port configuration.
+  fields:
+    - name: RAQ_TIMEOUT_EN
+      description: >
+        Bit [0]: Give the port the highest priority when a read times out.
+      bit_offset: 0
+      bit_size: 1
+    - name: WAQ_TIMEOUT_EN
+      description: >
+        Bit [1]: Give the port the highest priority when a write times out.
+      bit_offset: 1
+      bit_size: 1
+    - name: RD_QOS_MAP
+      description: >
+        Bit [2]: Take the QoS of a read from the PORT_READ_QOS table by
+        master.
+      bit_offset: 2
+      bit_size: 1
+    - name: WR_QOS_MAP
+      description: >
+        Bit [3]: Take the QoS of a write from the PORT_WRITE_QOS table by
+        master.
+      bit_offset: 3
+      bit_size: 1
+    - name: RD_QOS_LEVEL
+      description: >
+        Bits [7:4]: Reads with a QoS value up to this go to the low priority
+        read queue, others to the high priority queue, which is served round
+        robin. 0 to 15.
+      bit_offset: 4
+      bit_size: 4
+    - name: LOCK
+      description: >
+        Bit [8]: Block new requests at this port.
+      bit_offset: 8
+      bit_size: 1
+    - name: IF_MON_EN
+      description: >
+        Bit [9]: Monitor the port interface, for debugging.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/SDRAMMC_PORT_TIMEOUT:
+  description: >
+    Port timeouts, in units of 16 clocks.
+  fields:
+    - name: RAQ
+      description: >
+        Bits [7:0]: Read timeout.
+      bit_offset: 0
+      bit_size: 8
+    - name: WAQ
+      description: >
+        Bits [15:8]: Write timeout.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SDRAMMC_PORT_MON_CFG:
+  description: >
+    Port bandwidth monitor and limiter.
+  fields:
+    - name: MON_EN
+      description: >
+        Bit [0]: Run the bandwidth monitor.
+      bit_offset: 0
+      bit_size: 1
+    - name: LIMIT_EN
+      description: >
+        Bit [1]: Run the bandwidth limiter.
+      bit_offset: 1
+      bit_size: 1
+    - name: RD_LIMIT_EN
+      description: >
+        Bit [2]: Limit read bandwidth.
+      bit_offset: 2
+      bit_size: 1
+    - name: WR_LIMIT_EN
+      description: >
+        Bit [3]: Limit write bandwidth.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/SDRAMMC_PORT_MON_LIMIT:
+  description: >
+    Most data allowed per limiter period, in units of 256 bytes.
+  fields:
+    - name: RD
+      description: >
+        Bits [15:0]: Read limit.
+      bit_offset: 0
+      bit_size: 16
+    - name: WR
+      description: >
+        Bits [31:16]: Write limit.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_PORT_MON_TIMER:
+  description: >
+    Periods of the monitor and the limiter, counted on the 25 MHz reference
+    clock.
+  fields:
+    - name: LIMIT_TIME
+      description: >
+        Bits [15:0]: Limiter period in units of 4 clocks, 160 ns, up to 10 ms.
+      bit_offset: 0
+      bit_size: 16
+    - name: MON_TIME
+      description: >
+        Bits [31:16]: Monitor period in units of 256 clocks, about 10 us, up
+        to 670 ms.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_PORT_MON_STS:
+  description: >
+    Port monitor status.
+  fields:
+    - name: DONE
+      description: >
+        Bit [0]: The monitor period is over.
+      bit_offset: 0
+      bit_size: 1
+    - name: RUNNING
+      description: >
+        Bit [1]: The monitor is running.
+      bit_offset: 1
+      bit_size: 1
+    - name: WR_LOCKED
+      description: >
+        Bit [2]: Writes are blocked because the limit was exceeded.
+      bit_offset: 2
+      bit_size: 1
+    - name: RD_LOCKED
+      description: >
+        Bit [3]: Reads are blocked because the limit was exceeded.
+      bit_offset: 3
+      bit_size: 1
+    - name: LOGGER_OVF
+      description: >
+        Bits [13:4]: Logger overflow: bit 0 = write bandwidth, bit 1 = read
+        bandwidth.
+      bit_offset: 4
+      bit_size: 10
+    - name: TIMER_OVF
+      description: >
+        Bits [15:14]: Timer overflow: bit 0 = limiter timer, bit 1 = monitor
+        timer.
+      bit_offset: 14
+      bit_size: 2
+
+fieldset/SDRAMMC_PORT_BW_LOG:
+  description: >
+    Data counted in the monitor period, in units of 1 KiB, up to 64 MiB.
+  fields:
+    - name: RD
+      description: >
+        Bits [15:0]: Read data.
+      bit_offset: 0
+      bit_size: 16
+    - name: WR
+      description: >
+        Bits [31:16]: Write data.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDRAMMC_MPU_ERR_STS:
+  description: >
+    Violations of the region.
+  fields:
+    - name: WR_VIOL
+      description: >
+        Bit [0] (read-only): A write violated the region.
+      bit_offset: 0
+      bit_size: 1
+    - name: WR_VIOL_PORT
+      description: >
+        Bits [3:1] (read-only): Port of the latest write violation.
+      bit_offset: 1
+      bit_size: 3
+    - name: WR_VIOL_MASTER
+      description: >
+        Bits [7:4] (read-only): Master of the latest write violation.
+      bit_offset: 4
+      bit_size: 4
+    - name: RD_VIOL
+      description: >
+        Bit [8] (read-only): A read violated the region.
+      bit_offset: 8
+      bit_size: 1
+    - name: RD_VIOL_PORT
+      description: >
+        Bits [11:9] (read-only): Port of the latest read violation.
+      bit_offset: 9
+      bit_size: 3
+    - name: RD_VIOL_MASTER
+      description: >
+        Bits [15:12] (read-only): Master of the latest read violation.
+      bit_offset: 12
+      bit_size: 4
+    - name: CLEAR
+      description: >
+        Bit [16] (write 1 to clear): Write 1 to clear the violation status.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/SDRAMMC_MPU_REGION_START:
+  description: >
+    Lower bound of the region.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:8]: Address bits 35:12, in 4 KiB units.
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/SDRAMMC_MPU_REGION_END:
+  description: >
+    Upper bound of the region.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:8]: Address bits 35:12, in 4 KiB units.
+      bit_offset: 8
+      bit_size: 24
+
+enum/DramSize:
+  description: >
+    DRAM size.
+  bit_size: 3
+  variants:
+    - name: MB256
+      description: >
+        256 MiB (2 Gbit).
+      value: 0
+    - name: MB512
+      description: >
+        512 MiB (4 Gbit).
+      value: 1
+    - name: GB1
+      description: >
+        1 GiB (8 Gbit).
+      value: 2
+    - name: GB2
+      description: >
+        2 GiB (16 Gbit).
+      value: 3
+    - name: GB4
+      description: >
+        4 GiB (32 Gbit).
+      value: 4
+    - name: GB8
+      description: >
+        8 GiB (64 Gbit).
+      value: 5
+    - name: GB3
+      description: >
+        3 GiB (24 Gbit).
+      value: 7
+
+enum/DdrType:
+  description: >
+    DRAM type.
+  bit_size: 1
+  variants:
+    - name: DDR4
+      description: >
+        DDR4.
+      value: 0
+    - name: DDR5
+      description: >
+        DDR5.
+      value: 1
+
+enum/MrCmdType:
+  description: >
+    What an MR command does.
+  bit_size: 2
+  variants:
+    - name: MR
+      description: >
+        Mode register write or read (DDR4: MRS or MPR read, DDR5: MRW or MRR).
+      value: 0
+    - name: MPC
+      description: >
+        Multi-purpose command.
+      value: 1
+    - name: VREFCS
+      description: >
+        VrefCS command.
+      value: 2
+    - name: VREFCA
+      description: >
+        VrefCA command.
+      value: 3
+
+enum/MprFormat:
+  description: >
+    Format of the data returned by a DDR4 MPR read.
+  bit_size: 2
+  variants:
+    - name: SERIAL
+      description: >
+        Serial.
+      value: 0
+    - name: PARALLEL
+      description: >
+        Parallel.
+      value: 1
+    - name: STAGGER
+      description: >
+        Staggered.
+      value: 2
+
+enum/PageHitLimit:
+  description: >
+    Most consecutive page hits before the arbiter takes another request.
+  bit_size: 2
+  variants:
+    - name: N8
+      description: >
+        8.
+      value: 0
+    - name: N16
+      description: >
+        16.
+      value: 1
+    - name: N32
+      description: >
+        32.
+      value: 2
+    - name: N64
+      description: >
+        64.
+      value: 3
+
+enum/DirLimit:
+  description: >
+    Most requests of one direction before the arbiter switches to the other.
+  bit_size: 3
+  variants:
+    - name: N4
+      description: >
+        4.
+      value: 0
+    - name: N8
+      description: >
+        8.
+      value: 1
+    - name: N16
+      description: >
+        16.
+      value: 2
+    - name: N32
+      description: >
+        32.
+      value: 3
+    - name: N48
+      description: >
+        48.
+      value: 4
+    - name: N64
+      description: >
+        64.
+      value: 5
+    - name: N96
+      description: >
+        96.
+      value: 6
+    - name: N128
+      description: >
+        128.
+      value: 7
+
+enum/BistPattern:
+  description: >
+    Pattern of the built-in test.
+  bit_size: 3
+  variants:
+    - name: INVERT16
+      description: >
+        Inverted and toggled in 16-bit words.
+      value: 0
+    - name: BYTE_ROTATE
+      description: >
+        Rotated bytes.
+      value: 1
+    - name: BYTE_INC
+      description: >
+        Bytes counting up.
+      value: 2
+    - name: CRC16
+      description: >
+        CRC pattern in 16-bit words.
+      value: 3
+    - name: SEQ8
+      description: >
+        Sequence in 8-bit words.
+      value: 4
+    - name: SEQ4
+      description: >
+        Sequence in 4-bit words.
+      value: 5
+    - name: SEQ2
+      description: >
+        Sequence in 2-bit words.
+      value: 6
+    - name: SEQ1
+      description: >
+        Sequence in single bits.
+      value: 7
+
+enum/BistMode:
+  description: >
+    What the built-in test does.
+  bit_size: 2
+  variants:
+    - name: WRITE_ONLY
+      description: >
+        Write the range only.
+      value: 0
+    - name: READ_ONLY
+      description: >
+        Read the range only.
+      value: 1
+    - name: RW
+      description: >
+        Write and read back the range.
+      value: 2
+    - name: RW_SWITCH
+      description: >
+        Write and read back, switching for each page.
+      value: 3

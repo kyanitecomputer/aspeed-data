@@ -7,6 +7,8 @@ package ast2700arm
 const (
 	// System control unit of the CPU die
 	SCU0Base = 0x12c02000
+	// SDRAM controller
+	SdrammcBase = 0x12c00000
 )
 
 // Interrupt numbers.

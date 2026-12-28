@@ -4,246 +4,488 @@ package ast2700bootmcu
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// Sdrammc: AST2700 SDRAM Memory Controller (DRAMC). Base address: 0x12C00000. PHY base: 0x13000000 (DWC DDR PHY, 16-bit APB). All registers require unlock via PROTECT = 0x1688A8A8 before write.
+// Sdrammc: SDRAM controller: DRAM type, timing, mode registers, refresh, ECC, encryption, built-in test, per-port quality of service and 16 protected memory regions.
 type Sdrammc struct {
 	Base uintptr
 }
 
-// ReadProtect reads PROTECT: Register protection key. Write 0x1688A8A8 to unlock all protected registers. Write any other value to soft-lock. Write 0xDEADDEAD to hard-lock until next system reset. Read: 0x1 = unlocked, 0x0 = soft-locked, 0x10 = hard-locked.
-func (p Sdrammc) ReadProtect() uint32 { return reg.Read32(p.Base) }
+// ReadProtect reads PROTECT: Register protection key. Write 0x1688A8A8 to unlock, 0xDEADDEAD to lock until the next reset, any other value to lock until the next unlock. Lock again when the set-up is done. Reads 0 when locked, 1 when unlocked and 0x10 when locked until reset. Reset 0.
+func (p Sdrammc) ReadProtect() SdrammcProtect { return SdrammcProtect(reg.Read32(p.Base)) }
 
 // WriteProtect writes PROTECT.
-func (p Sdrammc) WriteProtect(v uint32) { reg.Write32(p.Base, v) }
+func (p Sdrammc) WriteProtect(v SdrammcProtect) { reg.Write32(p.Base, uint32(v)) }
 
-// ReadIntrSts reads INTR_STS: Interrupt status register. Bits are set by hardware events. Write 1 to INTR_CLR to acknowledge.
+// ReadIntrSts reads INTR_STS: Interrupt status. A set bit is an event that has not been cleared. Reset 0.
 func (p Sdrammc) ReadIntrSts() SdrammcIntr { return SdrammcIntr(reg.Read32(p.Base + 0x4)) }
 
-// ReadIntrClr reads INTR_CLR: Interrupt clear register. Write 1 to each bit to clear the corresponding INTR_STS bit.
-func (p Sdrammc) ReadIntrClr() SdrammcIntr { return SdrammcIntr(reg.Read32(p.Base + 0x8)) }
-
-// WriteIntrClr writes INTR_CLR.
+// WriteIntrClr writes INTR_CLR: Interrupt clear. Write 1 to clear the status bit. Reset 0.
 func (p Sdrammc) WriteIntrClr(v SdrammcIntr) { reg.Write32(p.Base+0x8, uint32(v)) }
 
-// ReadIntrMask reads INTR_MASK: Interrupt mask register. 0 = interrupt enabled, 1 = masked.
+// ReadIntrMask reads INTR_MASK: Interrupt mask. 0 = interrupt on, 1 = masked. Reset 0.
 func (p Sdrammc) ReadIntrMask() SdrammcIntr { return SdrammcIntr(reg.Read32(p.Base + 0xc)) }
 
 // WriteIntrMask writes INTR_MASK.
 func (p Sdrammc) WriteIntrMask(v SdrammcIntr) { reg.Write32(p.Base+0xc, uint32(v)) }
 
-// ReadMainConf reads MAIN_CONF: Main configuration register (protected). Must be written before triggering DDRPHY init.
+// ReadMainConf reads MAIN_CONF: Main configuration (protected). Reset 0x20.
 func (p Sdrammc) ReadMainConf() MainConf { return MainConf(reg.Read32(p.Base + 0x10)) }
 
 // WriteMainConf writes MAIN_CONF.
 func (p Sdrammc) WriteMainConf(v MainConf) { reg.Write32(p.Base+0x10, uint32(v)) }
 
-// ReadMainCtrl reads MAIN_CTRL: Main control register (protected). Trigger bits (W1T) are self-clearing after the operation starts.
+// ReadMainCtrl reads MAIN_CTRL: Main control (protected). Reset 0.
 func (p Sdrammc) ReadMainCtrl() MainCtrl { return MainCtrl(reg.Read32(p.Base + 0x14)) }
 
 // WriteMainCtrl writes MAIN_CTRL.
 func (p Sdrammc) WriteMainCtrl(v MainCtrl) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadMainSts reads MAIN_STS: Main status register (read-only).
+// ReadMainSts reads MAIN_STS: Main status. Reset 0.
 func (p Sdrammc) ReadMainSts() MainSts { return MainSts(reg.Read32(p.Base + 0x18)) }
 
-// ReadErrSts reads ERR_STS: Error status register (read-only). Contains error codes for the most recent error event.
-func (p Sdrammc) ReadErrSts() uint32 { return reg.Read32(p.Base + 0x1c) }
+// ReadErrSts reads ERR_STS: Details of the latest errors. Reset 0.
+func (p Sdrammc) ReadErrSts() SdrammcErrSts { return SdrammcErrSts(reg.Read32(p.Base + 0x1c)) }
 
-// ReadAcTiming1 reads AC_TIMING1: AC Timing Register 1 (protected). [31:28]=tCCD_L, [27:24]=tRRD_L, [23:20]=tRRD, [15:8]=tMOD/tMRD. Units: DRAM clock cycles.
-func (p Sdrammc) ReadAcTiming1() uint32 { return reg.Read32(p.Base + 0x20) }
+// ReadAcTiming1 reads AC_TIMING1: AC timing 1 (protected). Reset 0.
+func (p Sdrammc) ReadAcTiming1() SdrammcAcTiming1 { return SdrammcAcTiming1(reg.Read32(p.Base + 0x20)) }
 
 // WriteAcTiming1 writes AC_TIMING1.
-func (p Sdrammc) WriteAcTiming1(v uint32) { reg.Write32(p.Base+0x20, v) }
+func (p Sdrammc) WriteAcTiming1(v SdrammcAcTiming1) { reg.Write32(p.Base+0x20, uint32(v)) }
 
-// ReadAcTiming2 reads AC_TIMING2: AC Timing Register 2 (protected). [31:24]=tFAW, [23:16]=tRP, [15:8]=tRAS, [7:0]=tRCD. Units: DRAM clock cycles.
-func (p Sdrammc) ReadAcTiming2() uint32 { return reg.Read32(p.Base + 0x24) }
+// ReadAcTiming2 reads AC_TIMING2: AC timing 2 (protected). Reset 0.
+func (p Sdrammc) ReadAcTiming2() SdrammcAcTiming2 { return SdrammcAcTiming2(reg.Read32(p.Base + 0x24)) }
 
 // WriteAcTiming2 writes AC_TIMING2.
-func (p Sdrammc) WriteAcTiming2(v uint32) { reg.Write32(p.Base+0x24, v) }
+func (p Sdrammc) WriteAcTiming2(v SdrammcAcTiming2) { reg.Write32(p.Base+0x24, uint32(v)) }
 
-// ReadAcTiming3 reads AC_TIMING3: AC Timing Register 3 (protected). [31:24]=WL+BL/2+tWTR (S), [23:16]=RTW, [15:8]=WL+BL/2+tWR, [7:0]=tRTP. Units: DRAM clock cycles.
-func (p Sdrammc) ReadAcTiming3() uint32 { return reg.Read32(p.Base + 0x28) }
+// ReadAcTiming3 reads AC_TIMING3: AC timing 3 (protected). Reset 0.
+func (p Sdrammc) ReadAcTiming3() SdrammcAcTiming3 { return SdrammcAcTiming3(reg.Read32(p.Base + 0x28)) }
 
 // WriteAcTiming3 writes AC_TIMING3.
-func (p Sdrammc) WriteAcTiming3(v uint32) { reg.Write32(p.Base+0x28, v) }
+func (p Sdrammc) WriteAcTiming3(v SdrammcAcTiming3) { reg.Write32(p.Base+0x28, uint32(v)) }
 
-// ReadAcTiming4 reads AC_TIMING4: AC Timing Register 4 (protected). [31:24]=WL+BL/2+tWTRA (DDR5), [23:16]=WL+BL/2+tWTR_L. Units: DRAM clock cycles.
-func (p Sdrammc) ReadAcTiming4() uint32 { return reg.Read32(p.Base + 0x2c) }
+// ReadAcTiming4 reads AC_TIMING4: AC timing 4 (protected). Reset 0.
+func (p Sdrammc) ReadAcTiming4() SdrammcAcTiming4 { return SdrammcAcTiming4(reg.Read32(p.Base + 0x2c)) }
 
 // WriteAcTiming4 writes AC_TIMING4.
-func (p Sdrammc) WriteAcTiming4(v uint32) { reg.Write32(p.Base+0x2c, v) }
+func (p Sdrammc) WriteAcTiming4(v SdrammcAcTiming4) { reg.Write32(p.Base+0x2c, uint32(v)) }
 
-// ReadAcTiming5 reads AC_TIMING5: AC Timing Register 5 (protected). [31:20]=tREFSBRD (DDR5), [19:10]=tRFCsb (DDR5), [9:0]=tRFC. Units: DRAM clock cycles.
-func (p Sdrammc) ReadAcTiming5() uint32 { return reg.Read32(p.Base + 0x30) }
+// ReadAcTiming5 reads AC_TIMING5: AC timing 5 (protected). Only used when the refresh mode is set up, see REFRESH_CTRL. Reset 0.
+func (p Sdrammc) ReadAcTiming5() SdrammcAcTiming5 { return SdrammcAcTiming5(reg.Read32(p.Base + 0x30)) }
 
 // WriteAcTiming5 writes AC_TIMING5.
-func (p Sdrammc) WriteAcTiming5(v uint32) { reg.Write32(p.Base+0x30, v) }
+func (p Sdrammc) WriteAcTiming5(v SdrammcAcTiming5) { reg.Write32(p.Base+0x30, uint32(v)) }
 
-// ReadAcTiming6 reads AC_TIMING6: AC Timing Register 6 (protected). [31:24]=tCSH_SRexit, [23:16]=tPD, [15:8]=tXP, [7:0]=tCKSRE/tCKSRX. Units: DRAM clock cycles.
-func (p Sdrammc) ReadAcTiming6() uint32 { return reg.Read32(p.Base + 0x34) }
+// ReadAcTiming6 reads AC_TIMING6: AC timing 6 (protected). Reset 0.
+func (p Sdrammc) ReadAcTiming6() SdrammcAcTiming6 { return SdrammcAcTiming6(reg.Read32(p.Base + 0x34)) }
 
 // WriteAcTiming6 writes AC_TIMING6.
-func (p Sdrammc) WriteAcTiming6(v uint32) { reg.Write32(p.Base+0x34, v) }
+func (p Sdrammc) WriteAcTiming6(v SdrammcAcTiming6) { reg.Write32(p.Base+0x34, uint32(v)) }
 
-// ReadAcTiming7 reads AC_TIMING7: AC Timing Register 7 (protected). [31:16]=tZQCS/tZQLat, [15:0]=tDLLK. Units: DRAM clock cycles.
-func (p Sdrammc) ReadAcTiming7() uint32 { return reg.Read32(p.Base + 0x38) }
+// ReadAcTiming7 reads AC_TIMING7: AC timing 7 (protected). Reset 0.
+func (p Sdrammc) ReadAcTiming7() SdrammcAcTiming7 { return SdrammcAcTiming7(reg.Read32(p.Base + 0x38)) }
 
 // WriteAcTiming7 writes AC_TIMING7.
-func (p Sdrammc) WriteAcTiming7(v uint32) { reg.Write32(p.Base+0x38, v) }
+func (p Sdrammc) WriteAcTiming7(v SdrammcAcTiming7) { reg.Write32(p.Base+0x38, uint32(v)) }
 
-// ReadDfiTiming reads DFI_TIMING: DFI Timing Register (protected). [31:28]=ODT latency, [27:24]=t_phy_odtlat, [23:16]=t_phy_rddata_en, [15:8]=t_phy_wrdata, [7:0]=t_phy_wrlat.
-func (p Sdrammc) ReadDfiTiming() uint32 { return reg.Read32(p.Base + 0x3c) }
+// ReadDfiTiming reads DFI_TIMING: DFI timing (protected). Reset 0.
+func (p Sdrammc) ReadDfiTiming() SdrammcDfiTiming { return SdrammcDfiTiming(reg.Read32(p.Base + 0x3c)) }
 
 // WriteDfiTiming writes DFI_TIMING.
-func (p Sdrammc) WriteDfiTiming(v uint32) { reg.Write32(p.Base+0x3c, v) }
+func (p Sdrammc) WriteDfiTiming(v SdrammcDfiTiming) { reg.Write32(p.Base+0x3c, uint32(v)) }
 
-// ReadDfiConf reads DFI_CONF: DFI Configuration Register (protected). [7]=DM-polarity, [6:5]=CKE-after-init, [4]=DFI-reset, [3:2]=LP-wakeup, [1:0]=freq-encoding.
-func (p Sdrammc) ReadDfiConf() uint32 { return reg.Read32(p.Base + 0x40) }
+// ReadDfiConf reads DFI_CONF: DFI configuration (protected). Reset 0x1100.
+func (p Sdrammc) ReadDfiConf() SdrammcDfiConf { return SdrammcDfiConf(reg.Read32(p.Base + 0x40)) }
 
 // WriteDfiConf writes DFI_CONF.
-func (p Sdrammc) WriteDfiConf(v uint32) { reg.Write32(p.Base+0x40, v) }
+func (p Sdrammc) WriteDfiConf(v SdrammcDfiConf) { reg.Write32(p.Base+0x40, uint32(v)) }
 
-// ReadDfiMsg reads DFI_MSG: DFI Message Register (protected). [23:8]=message-data, [7:0]=message (default 0x08 = PVT optimisation).
-func (p Sdrammc) ReadDfiMsg() uint32 { return reg.Read32(p.Base + 0x44) }
+// ReadDfiMsg reads DFI_MSG: DFI control message (protected). Reset 0.
+func (p Sdrammc) ReadDfiMsg() SdrammcDfiMsg { return SdrammcDfiMsg(reg.Read32(p.Base + 0x44)) }
 
 // WriteDfiMsg writes DFI_MSG.
-func (p Sdrammc) WriteDfiMsg(v uint32) { reg.Write32(p.Base+0x44, v) }
+func (p Sdrammc) WriteDfiMsg(v SdrammcDfiMsg) { reg.Write32(p.Base+0x44, uint32(v)) }
 
-// ReadMrCtrl reads MR_CTRL: Mode Register Control (protected). Write trigger bit (bit 0) to issue an MR read or write command.
+// ReadMrCtrl reads MR_CTRL: Mode register command (protected). Reset 0.
 func (p Sdrammc) ReadMrCtrl() MrCtrl { return MrCtrl(reg.Read32(p.Base + 0x48)) }
 
 // WriteMrCtrl writes MR_CTRL.
 func (p Sdrammc) WriteMrCtrl(v MrCtrl) { reg.Write32(p.Base+0x48, uint32(v)) }
 
-// ReadMrWrOpcode reads MR_WR_OPCODE: Mode Register Write Opcode — DDR5 only (protected). [31:24]=MR-address, [15:8]=MR-op, [3:0]=rank-select.
-func (p Sdrammc) ReadMrWrOpcode() uint32 { return reg.Read32(p.Base + 0x4c) }
+// ReadMrWrOpcode reads MR_WR_OPCODE: DDR5 only: opcodes for MRW and MPC, 8 bits each, for up to 4 commands with consecutive addresses (protected). Reset 0.
+func (p Sdrammc) ReadMrWrOpcode() SdrammcValue32 { return SdrammcValue32(reg.Read32(p.Base + 0x4c)) }
 
 // WriteMrWrOpcode writes MR_WR_OPCODE.
-func (p Sdrammc) WriteMrWrOpcode(v uint32) { reg.Write32(p.Base+0x4c, v) }
+func (p Sdrammc) WriteMrWrOpcode(v SdrammcValue32) { reg.Write32(p.Base+0x4c, uint32(v)) }
 
-// ReadMrRdOpcode reads MR_RD_OPCODE: Mode Register Read Opcode — DDR5 only (read-only). Filled by hardware after MRR; [15:8]=data, [7:0]=address.
-func (p Sdrammc) ReadMrRdOpcode() uint32 { return reg.Read32(p.Base + 0x50) }
+// ReadMrRdOpcode reads MR_RD_OPCODE: DDR5 only: opcodes that MRR read, 8 bits each, for up to 4 commands. Reset 0.
+func (p Sdrammc) ReadMrRdOpcode() SdrammcValue32 { return SdrammcValue32(reg.Read32(p.Base + 0x50)) }
 
-// ReadMr0_1 reads MR0_1: DDR4 Mode Register 0 and 1 (protected). [31:16]=MR1, [15:0]=MR0. MR0: CL, burst-type, burst-length, DLL-reset. MR1: RTT_Nom, output-drive-strength, DLL-enable.
-func (p Sdrammc) ReadMr0_1() uint32 { return reg.Read32(p.Base + 0x54) }
+// ReadMr0_1 reads MR0_1: DDR4 mode registers 0 and 1 (protected). MR0: burst length in bits 1:0, burst type 3, CAS latency in bits 6:4 and 2, test mode 7, DLL reset 8, write recovery 11:9, DLL control for precharge power-down 12. MR1: DLL disable 0, driver impedance 2:1, additive latency 4:3, write levelling 7, Rtt_Nom 10:8, TDQS 11, output buffer off 12. Reset 0.
+func (p Sdrammc) ReadMr0_1() SdrammcMr0_1 { return SdrammcMr0_1(reg.Read32(p.Base + 0x54)) }
 
 // WriteMr0_1 writes MR0_1.
-func (p Sdrammc) WriteMr0_1(v uint32) { reg.Write32(p.Base+0x54, v) }
+func (p Sdrammc) WriteMr0_1(v SdrammcMr0_1) { reg.Write32(p.Base+0x54, uint32(v)) }
 
-// ReadMr2_3 reads MR2_3: DDR4 Mode Register 2 and 3 (protected). [31:16]=MR3, [15:0]=MR2. MR2: CWL, RTT_WR, write-levelling. MR3: MPR-read-format, per-DRAM-addressability.
-func (p Sdrammc) ReadMr2_3() uint32 { return reg.Read32(p.Base + 0x58) }
+// ReadMr2_3 reads MR2_3: DDR4 mode registers 2 and 3 (protected). Reset 0.
+func (p Sdrammc) ReadMr2_3() SdrammcMr2_3 { return SdrammcMr2_3(reg.Read32(p.Base + 0x58)) }
 
 // WriteMr2_3 writes MR2_3.
-func (p Sdrammc) WriteMr2_3(v uint32) { reg.Write32(p.Base+0x58, v) }
+func (p Sdrammc) WriteMr2_3(v SdrammcMr2_3) { reg.Write32(p.Base+0x58, uint32(v)) }
 
-// ReadMr4_5 reads MR4_5: DDR4 Mode Register 4 and 5 (protected). [31:16]=MR5, [15:0]=MR4. MR4: CAL, read-DBI, write-DBI, parity-error-status. MR5: RTT_Park, DM-disable, parity-latency.
-func (p Sdrammc) ReadMr4_5() uint32 { return reg.Read32(p.Base + 0x5c) }
+// ReadMr4_5 reads MR4_5: DDR4 mode registers 4 and 5 (protected). Reset 0.
+func (p Sdrammc) ReadMr4_5() SdrammcMr4_5 { return SdrammcMr4_5(reg.Read32(p.Base + 0x5c)) }
 
 // WriteMr4_5 writes MR4_5.
-func (p Sdrammc) WriteMr4_5(v uint32) { reg.Write32(p.Base+0x5c, v) }
+func (p Sdrammc) WriteMr4_5(v SdrammcMr4_5) { reg.Write32(p.Base+0x5c, uint32(v)) }
 
-// ReadMr6_7 reads MR6_7: DDR4 Mode Register 6 and 7 (protected). [31:16]=MR7 (vendor-specific), [15:0]=MR6. MR6: VrefDQ training range, VrefDQ training enable, tCCD_L.
-func (p Sdrammc) ReadMr6_7() uint32 { return reg.Read32(p.Base + 0x60) }
+// ReadMr6_7 reads MR6_7: DDR4 mode registers 6 and 7 (protected). MR7 is not used by DDR4 yet. Reset 0.
+func (p Sdrammc) ReadMr6_7() SdrammcMr6_7 { return SdrammcMr6_7(reg.Read32(p.Base + 0x60)) }
 
 // WriteMr6_7 writes MR6_7.
-func (p Sdrammc) WriteMr6_7(v uint32) { reg.Write32(p.Base+0x60, v) }
+func (p Sdrammc) WriteMr6_7(v SdrammcMr6_7) { reg.Write32(p.Base+0x60, uint32(v)) }
 
-// ReadRefreshCtrl reads REFRESH_CTRL: Refresh Control Register (protected). Controls automatic refresh interval and mode.
+// ReadRefreshCtrl reads REFRESH_CTRL: Refresh control (protected). Reset 0x40B48200.
 func (p Sdrammc) ReadRefreshCtrl() RefreshCtrl { return RefreshCtrl(reg.Read32(p.Base + 0x64)) }
 
 // WriteRefreshCtrl writes REFRESH_CTRL.
 func (p Sdrammc) WriteRefreshCtrl(v RefreshCtrl) { reg.Write32(p.Base+0x64, uint32(v)) }
 
-// ReadRefreshMgmt reads REFRESH_MGMT: Refresh Management Register — DDR5 RAA (protected).
-func (p Sdrammc) ReadRefreshMgmt() uint32 { return reg.Read32(p.Base + 0x68) }
+// ReadRefreshMgmt reads REFRESH_MGMT: DDR5 refresh management (protected). Reset 0x200.
+func (p Sdrammc) ReadRefreshMgmt() SdrammcRefreshMgmt {
+	return SdrammcRefreshMgmt(reg.Read32(p.Base + 0x68))
+}
 
 // WriteRefreshMgmt writes REFRESH_MGMT.
-func (p Sdrammc) WriteRefreshMgmt(v uint32) { reg.Write32(p.Base+0x68, v) }
+func (p Sdrammc) WriteRefreshMgmt(v SdrammcRefreshMgmt) { reg.Write32(p.Base+0x68, uint32(v)) }
 
-// ReadRefreshSts reads REFRESH_STS: Refresh Status Register (read-only).
-func (p Sdrammc) ReadRefreshSts() uint32 { return reg.Read32(p.Base + 0x6c) }
+// ReadRefreshSts reads REFRESH_STS: Refresh status. Reset 0.
+func (p Sdrammc) ReadRefreshSts() SdrammcRefreshSts {
+	return SdrammcRefreshSts(reg.Read32(p.Base + 0x6c))
+}
 
-// ReadZqCtrl reads ZQ_CTRL: ZQ Calibration Control Register (protected).
+// ReadZqCtrl reads ZQ_CTRL: ZQ calibration (protected). Reset 0x42AA0D00.
 func (p Sdrammc) ReadZqCtrl() ZqCtrl { return ZqCtrl(reg.Read32(p.Base + 0x70)) }
 
 // WriteZqCtrl writes ZQ_CTRL.
 func (p Sdrammc) WriteZqCtrl(v ZqCtrl) { reg.Write32(p.Base+0x70, uint32(v)) }
 
-// ReadECCAddr reads ECC_ADDR: ECC Protected Address Range Register (protected). Defines the address range covered by ECC.
-func (p Sdrammc) ReadECCAddr() uint32 { return reg.Read32(p.Base + 0x74) }
+// ReadECCAddr reads ECC_ADDR: ECC range (protected). Reset 0.
+func (p Sdrammc) ReadECCAddr() SdrammcECCAddr { return SdrammcECCAddr(reg.Read32(p.Base + 0x74)) }
 
 // WriteECCAddr writes ECC_ADDR.
-func (p Sdrammc) WriteECCAddr(v uint32) { reg.Write32(p.Base+0x74, v) }
+func (p Sdrammc) WriteECCAddr(v SdrammcECCAddr) { reg.Write32(p.Base+0x74, uint32(v)) }
 
-// ReadECCFailSts reads ECC_FAIL_STS: ECC Failure Status Register (read-only). [31:0]=failure type and location.
-func (p Sdrammc) ReadECCFailSts() uint32 { return reg.Read32(p.Base + 0x78) }
+// ReadECCFailSts reads ECC_FAIL_STS: ECC error counters. Reset 0.
+func (p Sdrammc) ReadECCFailSts() SdrammcECCFailSts {
+	return SdrammcECCFailSts(reg.Read32(p.Base + 0x78))
+}
 
-// ReadECCFailAddr reads ECC_FAIL_ADDR: ECC Failure Address Register (read-only). Address of the most recent ECC failure.
-func (p Sdrammc) ReadECCFailAddr() uint32 { return reg.Read32(p.Base + 0x7c) }
+// ReadECCFailAddr reads ECC_FAIL_ADDR: Address of the latest ECC failure. Reset 0.
+func (p Sdrammc) ReadECCFailAddr() SdrammcECCFailAddr {
+	return SdrammcECCFailAddr(reg.Read32(p.Base + 0x7c))
+}
 
-// ReadArbCtrl reads ARB_CTRL: Arbitration Control Register (protected). Controls the DRAM bus arbitration policy.
+// ReadECCTestCtrl reads ECC_TEST_CTRL: ECC error injection. Reset 0x10000000.
+func (p Sdrammc) ReadECCTestCtrl() SdrammcECCTestCtrl {
+	return SdrammcECCTestCtrl(reg.Read32(p.Base + 0x80))
+}
+
+// WriteECCTestCtrl writes ECC_TEST_CTRL.
+func (p Sdrammc) WriteECCTestCtrl(v SdrammcECCTestCtrl) { reg.Write32(p.Base+0x80, uint32(v)) }
+
+// ReadECCTestSts reads ECC_TEST_STS: Address of the latest injected error. Reset 0.
+func (p Sdrammc) ReadECCTestSts() SdrammcECCTestSts {
+	return SdrammcECCTestSts(reg.Read32(p.Base + 0x84))
+}
+
+// ReadArbCtrl reads ARB_CTRL: Read and write arbitration. Reset 0.
 func (p Sdrammc) ReadArbCtrl() ArbCtrl { return ArbCtrl(reg.Read32(p.Base + 0x88)) }
 
 // WriteArbCtrl writes ARB_CTRL.
 func (p Sdrammc) WriteArbCtrl(v ArbCtrl) { reg.Write32(p.Base+0x88, uint32(v)) }
 
-// ReadMpuLock reads MPU_LOCK: MPU Region Lock Register. Bit n locks region n (prevents further configuration changes). Write 1 to lock; cannot be unlocked until next system reset. 16 bits used (one per region).
-func (p Sdrammc) ReadMpuLock() uint32 { return reg.Read32(p.Base + 0x90) }
+// ReadEncCtrl reads ENC_CTRL: Encryption control. Reset 0.
+func (p Sdrammc) ReadEncCtrl() SdrammcEncCtrl { return SdrammcEncCtrl(reg.Read32(p.Base + 0x8c)) }
+
+// WriteEncCtrl writes ENC_CTRL.
+func (p Sdrammc) WriteEncCtrl(v SdrammcEncCtrl) { reg.Write32(p.Base+0x8c, uint32(v)) }
+
+// ReadMpuLock reads MPU_LOCK: Locks of the protected regions. Only the master CPU may write it. Reset 0.
+func (p Sdrammc) ReadMpuLock() MpuLock { return MpuLock(reg.Read32(p.Base + 0x90)) }
 
 // WriteMpuLock writes MPU_LOCK.
-func (p Sdrammc) WriteMpuLock(v uint32) { reg.Write32(p.Base+0x90, v) }
+func (p Sdrammc) WriteMpuLock(v MpuLock) { reg.Write32(p.Base+0x90, uint32(v)) }
 
-// ReadBISTConf reads BIST_CONF: BIST Configuration Register (protected). Configure and start the built-in self-test.
+// ReadMpuLockSts reads MPU_LOCK_STS: Violations in protected regions. Reset 0.
+func (p Sdrammc) ReadMpuLockSts() MpuLockSts { return MpuLockSts(reg.Read32(p.Base + 0x94)) }
+
+// ReadMpuLockReset reads MPU_LOCK_RESET: Unlocks the protected regions again, but only when an external pin from OTP asks for the bypass. Reset 0.
+func (p Sdrammc) ReadMpuLockReset() MpuLockReset { return MpuLockReset(reg.Read32(p.Base + 0x98)) }
+
+// WriteMpuLockReset writes MPU_LOCK_RESET.
+func (p Sdrammc) WriteMpuLockReset(v MpuLockReset) { reg.Write32(p.Base+0x98, uint32(v)) }
+
+// ReadEncMinAddr reads ENC_MIN_ADDR: Lowest address of the encrypted range. Reset 0.
+func (p Sdrammc) ReadEncMinAddr() SdrammcEncMinAddr {
+	return SdrammcEncMinAddr(reg.Read32(p.Base + 0x9c))
+}
+
+// WriteEncMinAddr writes ENC_MIN_ADDR.
+func (p Sdrammc) WriteEncMinAddr(v SdrammcEncMinAddr) { reg.Write32(p.Base+0x9c, uint32(v)) }
+
+// ReadEncMaxAddr reads ENC_MAX_ADDR: Highest address of the encrypted range. Reset 0.
+func (p Sdrammc) ReadEncMaxAddr() SdrammcEncMaxAddr {
+	return SdrammcEncMaxAddr(reg.Read32(p.Base + 0xa0))
+}
+
+// WriteEncMaxAddr writes ENC_MAX_ADDR.
+func (p Sdrammc) WriteEncMaxAddr(v SdrammcEncMaxAddr) { reg.Write32(p.Base+0xa0, uint32(v)) }
+
+// WriteEncKey writes ENC_KEY n, 0 to 3: Encryption key, word n. Cannot be read back. Reset 0.
+func (p Sdrammc) WriteEncKey(n int, v SdrammcValue32) {
+	reg.Write32(p.Base+0xa4+index(n, 4)*0x4, uint32(v))
+}
+
+// WriteEncIv writes ENC_IV n, 0 to 2: Encryption initial value, word n. Cannot be read back. Reset 0.
+func (p Sdrammc) WriteEncIv(n int, v SdrammcValue32) {
+	reg.Write32(p.Base+0xb4+index(n, 3)*0x4, uint32(v))
+}
+
+// ReadBISTConf reads BIST_CONF: Built-in test configuration (protected). Reset 0.
 func (p Sdrammc) ReadBISTConf() BISTConf { return BISTConf(reg.Read32(p.Base + 0xc0)) }
 
 // WriteBISTConf writes BIST_CONF.
 func (p Sdrammc) WriteBISTConf(v BISTConf) { reg.Write32(p.Base+0xc0, uint32(v)) }
 
-// ReadBISTAddr reads BIST_ADDR: BIST Start Address Register (protected). Physical DRAM address at which BIST begins.
-func (p Sdrammc) ReadBISTAddr() uint32 { return reg.Read32(p.Base + 0xc4) }
+// ReadBISTAddr reads BIST_ADDR: Start address of the built-in test (protected). Reset 0.
+func (p Sdrammc) ReadBISTAddr() SdrammcBISTAddr { return SdrammcBISTAddr(reg.Read32(p.Base + 0xc4)) }
 
 // WriteBISTAddr writes BIST_ADDR.
-func (p Sdrammc) WriteBISTAddr(v uint32) { reg.Write32(p.Base+0xc4, v) }
+func (p Sdrammc) WriteBISTAddr(v SdrammcBISTAddr) { reg.Write32(p.Base+0xc4, uint32(v)) }
 
-// ReadBISTSize reads BIST_SIZE: BIST Test Size Register (protected). Number of bytes to test.
-func (p Sdrammc) ReadBISTSize() uint32 { return reg.Read32(p.Base + 0xc8) }
+// ReadBISTSize reads BIST_SIZE: Size of the built-in test region (protected). Reset 0.
+func (p Sdrammc) ReadBISTSize() SdrammcBISTSize { return SdrammcBISTSize(reg.Read32(p.Base + 0xc8)) }
 
 // WriteBISTSize writes BIST_SIZE.
-func (p Sdrammc) WriteBISTSize(v uint32) { reg.Write32(p.Base+0xc8, v) }
+func (p Sdrammc) WriteBISTSize(v SdrammcBISTSize) { reg.Write32(p.Base+0xc8, uint32(v)) }
 
-// ReadBISTPattern reads BIST_PATTERN: BIST Data Pattern Register (protected). 32-bit pattern used when BIST_CONF.PATTERN_MODE = fixed.
-func (p Sdrammc) ReadBISTPattern() uint32 { return reg.Read32(p.Base + 0xcc) }
+// ReadBISTPattern reads BIST_PATTERN: First pattern word of the built-in test, the rest is generated (protected). Reset 0.
+func (p Sdrammc) ReadBISTPattern() SdrammcValue32 { return SdrammcValue32(reg.Read32(p.Base + 0xcc)) }
 
 // WriteBISTPattern writes BIST_PATTERN.
-func (p Sdrammc) WriteBISTPattern(v uint32) { reg.Write32(p.Base+0xcc, v) }
+func (p Sdrammc) WriteBISTPattern(v SdrammcValue32) { reg.Write32(p.Base+0xcc, uint32(v)) }
 
-// ReadBISTResult reads BIST_RESULT: BIST Result Register (read-only). Poll until DONE=1 after asserting BIST_CONF.START.
+// ReadBISTResult reads BIST_RESULT: Built-in test result. Reset 0.
 func (p Sdrammc) ReadBISTResult() BISTResult { return BISTResult(reg.Read32(p.Base + 0xd0)) }
 
-// ReadBISTFailAddr reads BIST_FAIL_ADDR: BIST Failure Address (read-only). Physical address of the first BIST failure.
-func (p Sdrammc) ReadBISTFailAddr() uint32 { return reg.Read32(p.Base + 0xd4) }
+// ReadBISTFailAddr reads BIST_FAIL_ADDR: Address of the first failure, address bits 35:4. Reset 0.
+func (p Sdrammc) ReadBISTFailAddr() SdrammcValue32 { return SdrammcValue32(reg.Read32(p.Base + 0xd4)) }
 
-// ReadPHYIfSts reads PHY_IF_STS: PHY Interface Status Register (read-only). DFI channel status and PHY-ready indicators.
-func (p Sdrammc) ReadPHYIfSts() PHYIfSts { return PHYIfSts(reg.Read32(p.Base + 0xf8)) }
+// ReadBISTFailData reads BIST_FAIL_DATA n, 0 to 3: Data that failed, word n. Reset 0.
+func (p Sdrammc) ReadBISTFailData(n int) SdrammcValue32 {
+	return SdrammcValue32(reg.Read32(p.Base + 0xd8 + index(n, 4)*0x4))
+}
 
-// ReadPortCfg reads PORT_CFG n, 0 to 4: QoS port configuration register. [7:4] = urgent count threshold; [3] = urgent mode enable; [2] = QoS enable. The usual setting is 0x8C.
-func (p Sdrammc) ReadPortCfg(n int) uint32 { return reg.Read32(p.Base + 0x200 + index(n, 5)*0x80) }
+// ReadDebugCtrl reads DEBUG_CTRL: Debug. Reset 0.
+func (p Sdrammc) ReadDebugCtrl() SdrammcDebugCtrl { return SdrammcDebugCtrl(reg.Read32(p.Base + 0xf0)) }
 
-// WritePortCfg writes PORT_CFG n, 0 to 4.
-func (p Sdrammc) WritePortCfg(n int, v uint32) { reg.Write32(p.Base+0x200+index(n, 5)*0x80, v) }
+// WriteDebugCtrl writes DEBUG_CTRL.
+func (p Sdrammc) WriteDebugCtrl(v SdrammcDebugCtrl) { reg.Write32(p.Base+0xf0, uint32(v)) }
 
-// ReadPortReadQos reads PORT_READ_QOS n, 0 to 4: QoS port read priority register. Four 4-bit priority fields packed into 32 bits. Field n (bits [4n+3:4n]) sets the AXI QoS priority for read transaction class n.  Higher value = higher priority.
-func (p Sdrammc) ReadPortReadQos(n int) uint32 { return reg.Read32(p.Base + 0x208 + index(n, 5)*0x80) }
+// ReadDebugSts reads DEBUG_STS: Debug status. Reset 0.
+func (p Sdrammc) ReadDebugSts() SdrammcValue32 { return SdrammcValue32(reg.Read32(p.Base + 0xf4)) }
 
-// WritePortReadQos writes PORT_READ_QOS n, 0 to 4.
-func (p Sdrammc) WritePortReadQos(n int, v uint32) { reg.Write32(p.Base+0x208+index(n, 5)*0x80, v) }
+// ReadPHYIfSts reads PHY_IF_STS: State of the PHY interface, for debugging. Reset 0.
+func (p Sdrammc) ReadPHYIfSts() SdrammcValue32 { return SdrammcValue32(reg.Read32(p.Base + 0xf8)) }
 
-// ReadPortWriteQos reads PORT_WRITE_QOS n, 0 to 4: QoS port write priority register. Same encoding as PORT_READ_QOS but for write transactions.
-func (p Sdrammc) ReadPortWriteQos(n int) uint32 { return reg.Read32(p.Base + 0x210 + index(n, 5)*0x80) }
+// ReadTestConf reads TEST_CONF: For chip testing, leave at 0. Reset 0.
+func (p Sdrammc) ReadTestConf() SdrammcValue32 { return SdrammcValue32(reg.Read32(p.Base + 0xfc)) }
 
-// WritePortWriteQos writes PORT_WRITE_QOS n, 0 to 4.
-func (p Sdrammc) WritePortWriteQos(n int, v uint32) { reg.Write32(p.Base+0x210+index(n, 5)*0x80, v) }
+// WriteTestConf writes TEST_CONF.
+func (p Sdrammc) WriteTestConf(v SdrammcValue32) { reg.Write32(p.Base+0xfc, uint32(v)) }
 
-// ReadMpuCtrl reads MPU_CTRL n, 0 to 15: MPU region control register. Bit 0 = enable.  Bits [7:4] = access permission matrix for CA35 (bit 4 = NS write, bit 5 = NS read, bit 6 = secure write, bit 7 = secure read).  Must write permissions before setting enable. Lock region after configuration via MPU_LOCK.
+// ReadGFXMemConf reads GFX_MEM_CONF: Graphics memory. Reset 0xC.
+func (p Sdrammc) ReadGFXMemConf() SdrammcGFXMemConf {
+	return SdrammcGFXMemConf(reg.Read32(p.Base + 0x100))
+}
+
+// WriteGFXMemConf writes GFX_MEM_CONF.
+func (p Sdrammc) WriteGFXMemConf(v SdrammcGFXMemConf) { reg.Write32(p.Base+0x100, uint32(v)) }
+
+// ReadGFX0Ctrl reads GFX0_CTRL: Masters that use graphics memory 0. The ones that usually need an offset are the VGA cursor, text and legacy engine masters (port 2 masters 2 and 3, port 3 masters 3 and 4) and the video flag (port 2 master 5). Reset 0.
+func (p Sdrammc) ReadGFX0Ctrl() GFXMemCtrl { return GFXMemCtrl(reg.Read32(p.Base + 0x104)) }
+
+// WriteGFX0Ctrl writes GFX0_CTRL.
+func (p Sdrammc) WriteGFX0Ctrl(v GFXMemCtrl) { reg.Write32(p.Base+0x104, uint32(v)) }
+
+// ReadGFX1Ctrl reads GFX1_CTRL: Masters that use graphics memory 1. Reset 0.
+func (p Sdrammc) ReadGFX1Ctrl() GFXMemCtrl { return GFXMemCtrl(reg.Read32(p.Base + 0x108)) }
+
+// WriteGFX1Ctrl writes GFX1_CTRL.
+func (p Sdrammc) WriteGFX1Ctrl(v GFXMemCtrl) { reg.Write32(p.Base+0x108, uint32(v)) }
+
+// ReadGFXBase reads GFX_BASE: Position of the graphics memories, in 16 MiB units from the base of DRAM. Reset 0.
+func (p Sdrammc) ReadGFXBase() SdrammcGFXBase { return SdrammcGFXBase(reg.Read32(p.Base + 0x10c)) }
+
+// ReadDfiBypassEn reads DFI_BYPASS_EN: Debug only: use the DFI interfaces by hand. Reset 0.
+func (p Sdrammc) ReadDfiBypassEn() SdrammcDfiBypassEn {
+	return SdrammcDfiBypassEn(reg.Read32(p.Base + 0x110))
+}
+
+// WriteDfiBypassEn writes DFI_BYPASS_EN.
+func (p Sdrammc) WriteDfiBypassEn(v SdrammcDfiBypassEn) { reg.Write32(p.Base+0x110, uint32(v)) }
+
+// ReadDfiBypassCmdCtrl reads DFI_BYPASS_CMD_CTRL: Debug only: control of the DFI command interface, in bypass mode. Reset 0.
+func (p Sdrammc) ReadDfiBypassCmdCtrl() SdrammcDfiBypassCmdCtrl {
+	return SdrammcDfiBypassCmdCtrl(reg.Read32(p.Base + 0x114))
+}
+
+// WriteDfiBypassCmdCtrl writes DFI_BYPASS_CMD_CTRL.
+func (p Sdrammc) WriteDfiBypassCmdCtrl(v SdrammcDfiBypassCmdCtrl) {
+	reg.Write32(p.Base+0x114, uint32(v))
+}
+
+// ReadDfiBypassCmdOut reads DFI_BYPASS_CMD_OUT: Debug only: output signals of the DFI command interface, in bypass mode. Reset 0.
+func (p Sdrammc) ReadDfiBypassCmdOut() SdrammcDfiBypassCmdOut {
+	return SdrammcDfiBypassCmdOut(reg.Read32(p.Base + 0x118))
+}
+
+// WriteDfiBypassCmdOut writes DFI_BYPASS_CMD_OUT.
+func (p Sdrammc) WriteDfiBypassCmdOut(v SdrammcDfiBypassCmdOut) { reg.Write32(p.Base+0x118, uint32(v)) }
+
+// ReadDfiBypassOpCtrl reads DFI_BYPASS_OP_CTRL: Debug only: control of the DFI operation interface, in bypass mode. Reset 0.
+func (p Sdrammc) ReadDfiBypassOpCtrl() SdrammcDfiBypassOpCtrl {
+	return SdrammcDfiBypassOpCtrl(reg.Read32(p.Base + 0x11c))
+}
+
+// WriteDfiBypassOpCtrl writes DFI_BYPASS_OP_CTRL.
+func (p Sdrammc) WriteDfiBypassOpCtrl(v SdrammcDfiBypassOpCtrl) { reg.Write32(p.Base+0x11c, uint32(v)) }
+
+// ReadDfiBypassOpOut reads DFI_BYPASS_OP_OUT: Debug only: output signals of the DFI operation interface, in bypass mode. Reset 0.
+func (p Sdrammc) ReadDfiBypassOpOut() SdrammcDfiBypassOpOut {
+	return SdrammcDfiBypassOpOut(reg.Read32(p.Base + 0x120))
+}
+
+// WriteDfiBypassOpOut writes DFI_BYPASS_OP_OUT.
+func (p Sdrammc) WriteDfiBypassOpOut(v SdrammcDfiBypassOpOut) { reg.Write32(p.Base+0x120, uint32(v)) }
+
+// ReadDfiBypassOpIn reads DFI_BYPASS_OP_IN: Debug only: input signals of the DFI operation interface, in bypass mode. Reset 0.
+func (p Sdrammc) ReadDfiBypassOpIn() SdrammcValue32 {
+	return SdrammcValue32(reg.Read32(p.Base + 0x124))
+}
+
+// ReadPortCfg reads PORT_CFG n, 0 to 5: Port configuration. Reset 0xFC.
+func (p Sdrammc) ReadPortCfg(n int) SdrammcPortCfg {
+	return SdrammcPortCfg(reg.Read32(p.Base + 0x200 + index(n, 6)*0x80))
+}
+
+// WritePortCfg writes PORT_CFG n, 0 to 5.
+func (p Sdrammc) WritePortCfg(n int, v SdrammcPortCfg) {
+	reg.Write32(p.Base+0x200+index(n, 6)*0x80, uint32(v))
+}
+
+// ReadPortTimeout reads PORT_TIMEOUT n, 0 to 5: Port timeouts, in units of 16 clocks. Reset 0.
+func (p Sdrammc) ReadPortTimeout(n int) SdrammcPortTimeout {
+	return SdrammcPortTimeout(reg.Read32(p.Base + 0x204 + index(n, 6)*0x80))
+}
+
+// WritePortTimeout writes PORT_TIMEOUT n, 0 to 5.
+func (p Sdrammc) WritePortTimeout(n int, v SdrammcPortTimeout) {
+	reg.Write32(p.Base+0x204+index(n, 6)*0x80, uint32(v))
+}
+
+// ReadPortReadQos reads PORT_READ_QOS n, 0 to 5: QoS of reads for masters 0 to 7 of the port, 4 bits each. Port 0 has master 0 only, ports 4 and 5 have masters 0 to 3. Reset 0.
+func (p Sdrammc) ReadPortReadQos(n int) SdrammcValue32 {
+	return SdrammcValue32(reg.Read32(p.Base + 0x208 + index(n, 6)*0x80))
+}
+
+// WritePortReadQos writes PORT_READ_QOS n, 0 to 5.
+func (p Sdrammc) WritePortReadQos(n int, v SdrammcValue32) {
+	reg.Write32(p.Base+0x208+index(n, 6)*0x80, uint32(v))
+}
+
+// ReadPortWriteQos reads PORT_WRITE_QOS n, 0 to 5: QoS of writes for masters 0 to 7 of the port, 4 bits each. Port 0 has master 0 only, ports 4 and 5 have masters 0 to 3. Reset 0.
+func (p Sdrammc) ReadPortWriteQos(n int) SdrammcValue32 {
+	return SdrammcValue32(reg.Read32(p.Base + 0x210 + index(n, 6)*0x80))
+}
+
+// WritePortWriteQos writes PORT_WRITE_QOS n, 0 to 5.
+func (p Sdrammc) WritePortWriteQos(n int, v SdrammcValue32) {
+	reg.Write32(p.Base+0x210+index(n, 6)*0x80, uint32(v))
+}
+
+// ReadPortMonCfg reads PORT_MON_CFG n, 0 to 5: Port bandwidth monitor and limiter. Reset 0.
+func (p Sdrammc) ReadPortMonCfg(n int) SdrammcPortMonCfg {
+	return SdrammcPortMonCfg(reg.Read32(p.Base + 0x220 + index(n, 6)*0x80))
+}
+
+// WritePortMonCfg writes PORT_MON_CFG n, 0 to 5.
+func (p Sdrammc) WritePortMonCfg(n int, v SdrammcPortMonCfg) {
+	reg.Write32(p.Base+0x220+index(n, 6)*0x80, uint32(v))
+}
+
+// ReadPortMonLimit reads PORT_MON_LIMIT n, 0 to 5: Most data allowed per limiter period, in units of 256 bytes. Reset 0.
+func (p Sdrammc) ReadPortMonLimit(n int) SdrammcPortMonLimit {
+	return SdrammcPortMonLimit(reg.Read32(p.Base + 0x224 + index(n, 6)*0x80))
+}
+
+// WritePortMonLimit writes PORT_MON_LIMIT n, 0 to 5.
+func (p Sdrammc) WritePortMonLimit(n int, v SdrammcPortMonLimit) {
+	reg.Write32(p.Base+0x224+index(n, 6)*0x80, uint32(v))
+}
+
+// ReadPortMonTimer reads PORT_MON_TIMER n, 0 to 5: Periods of the monitor and the limiter, counted on the 25 MHz reference clock. Reset 0.
+func (p Sdrammc) ReadPortMonTimer(n int) SdrammcPortMonTimer {
+	return SdrammcPortMonTimer(reg.Read32(p.Base + 0x228 + index(n, 6)*0x80))
+}
+
+// WritePortMonTimer writes PORT_MON_TIMER n, 0 to 5.
+func (p Sdrammc) WritePortMonTimer(n int, v SdrammcPortMonTimer) {
+	reg.Write32(p.Base+0x228+index(n, 6)*0x80, uint32(v))
+}
+
+// ReadPortMonSts reads PORT_MON_STS n, 0 to 5: Port monitor status. Reset 0.
+func (p Sdrammc) ReadPortMonSts(n int) SdrammcPortMonSts {
+	return SdrammcPortMonSts(reg.Read32(p.Base + 0x230 + index(n, 6)*0x80))
+}
+
+// ReadPortBwLog reads PORT_BW_LOG n, 0 to 5: Data counted in the monitor period, in units of 1 KiB, up to 64 MiB. Reset 0.
+func (p Sdrammc) ReadPortBwLog(n int) SdrammcPortBwLog {
+	return SdrammcPortBwLog(reg.Read32(p.Base + 0x234 + index(n, 6)*0x80))
+}
+
+// ReadPortIfMon0 reads PORT_IF_MON0 n, 0 to 5: Interface monitor 0 of the port, for debugging. Reset 0.
+func (p Sdrammc) ReadPortIfMon0(n int) PortIfMon {
+	return PortIfMon(reg.Read32(p.Base + 0x240 + index(n, 6)*0x80))
+}
+
+// ReadPortIfMon1 reads PORT_IF_MON1 n, 0 to 5: Interface monitor 1 of the port, for debugging. Reset 0.
+func (p Sdrammc) ReadPortIfMon1(n int) PortIfMon {
+	return PortIfMon(reg.Read32(p.Base + 0x244 + index(n, 6)*0x80))
+}
+
+// ReadPortIfMon2 reads PORT_IF_MON2 n, 0 to 5: Interface monitor 2 of the port, for debugging. Reset 0.
+func (p Sdrammc) ReadPortIfMon2(n int) PortIfMon {
+	return PortIfMon(reg.Read32(p.Base + 0x248 + index(n, 6)*0x80))
+}
+
+// ReadPort3ReadQosHi reads PORT3_READ_QOS_HI: QoS of reads for masters 8 to 15 of port 3, 4 bits each. Reset 0.
+func (p Sdrammc) ReadPort3ReadQosHi() SdrammcValue32 {
+	return SdrammcValue32(reg.Read32(p.Base + 0x38c))
+}
+
+// WritePort3ReadQosHi writes PORT3_READ_QOS_HI.
+func (p Sdrammc) WritePort3ReadQosHi(v SdrammcValue32) { reg.Write32(p.Base+0x38c, uint32(v)) }
+
+// ReadPort3WriteQosHi reads PORT3_WRITE_QOS_HI: QoS of writes for masters 8 to 15 of port 3, 4 bits each. Reset 0.
+func (p Sdrammc) ReadPort3WriteQosHi() SdrammcValue32 {
+	return SdrammcValue32(reg.Read32(p.Base + 0x394))
+}
+
+// WritePort3WriteQosHi writes PORT3_WRITE_QOS_HI.
+func (p Sdrammc) WritePort3WriteQosHi(v SdrammcValue32) { reg.Write32(p.Base+0x394, uint32(v)) }
+
+// ReadMpuCtrl reads MPU_CTRL n, 0 to 15: Region control. Reset 0.
 func (p Sdrammc) ReadMpuCtrl(n int) MpuCtrl {
 	return MpuCtrl(reg.Read32(p.Base + 0x600 + index(n, 16)*0x40))
 }
@@ -253,110 +495,198 @@ func (p Sdrammc) WriteMpuCtrl(n int, v MpuCtrl) {
 	reg.Write32(p.Base+0x600+index(n, 16)*0x40, uint32(v))
 }
 
-// ReadMpuRegionStart reads MPU_REGION_START n, 0 to 15: MPU region start address (physical address >> 4, 4 KB granularity). Inclusive lower bound of the protected region. For DRAM-relative regions: value = (dram_offset) >> 4.
-func (p Sdrammc) ReadMpuRegionStart(n int) uint32 {
-	return reg.Read32(p.Base + 0x608 + index(n, 16)*0x40)
+// ReadMpuErrSts reads MPU_ERR_STS n, 0 to 15: Violations of the region. Reset 0.
+func (p Sdrammc) ReadMpuErrSts(n int) SdrammcMpuErrSts {
+	return SdrammcMpuErrSts(reg.Read32(p.Base + 0x604 + index(n, 16)*0x40))
+}
+
+// WriteMpuErrSts writes MPU_ERR_STS n, 0 to 15.
+func (p Sdrammc) WriteMpuErrSts(n int, v SdrammcMpuErrSts) {
+	reg.Write32(p.Base+0x604+index(n, 16)*0x40, uint32(v))
+}
+
+// ReadMpuRegionStart reads MPU_REGION_START n, 0 to 15: Lower bound of the region. Reset 0.
+func (p Sdrammc) ReadMpuRegionStart(n int) SdrammcMpuRegionStart {
+	return SdrammcMpuRegionStart(reg.Read32(p.Base + 0x608 + index(n, 16)*0x40))
 }
 
 // WriteMpuRegionStart writes MPU_REGION_START n, 0 to 15.
-func (p Sdrammc) WriteMpuRegionStart(n int, v uint32) { reg.Write32(p.Base+0x608+index(n, 16)*0x40, v) }
+func (p Sdrammc) WriteMpuRegionStart(n int, v SdrammcMpuRegionStart) {
+	reg.Write32(p.Base+0x608+index(n, 16)*0x40, uint32(v))
+}
 
-// ReadMpuRegionEnd reads MPU_REGION_END n, 0 to 15: MPU region end address (physical address >> 4, 4 KB granularity). Inclusive upper bound of the protected region.
-func (p Sdrammc) ReadMpuRegionEnd(n int) uint32 {
-	return reg.Read32(p.Base + 0x60c + index(n, 16)*0x40)
+// ReadMpuRegionEnd reads MPU_REGION_END n, 0 to 15: Upper bound of the region. Reset 0.
+func (p Sdrammc) ReadMpuRegionEnd(n int) SdrammcMpuRegionEnd {
+	return SdrammcMpuRegionEnd(reg.Read32(p.Base + 0x60c + index(n, 16)*0x40))
 }
 
 // WriteMpuRegionEnd writes MPU_REGION_END n, 0 to 15.
-func (p Sdrammc) WriteMpuRegionEnd(n int, v uint32) { reg.Write32(p.Base+0x60c+index(n, 16)*0x40, v) }
+func (p Sdrammc) WriteMpuRegionEnd(n int, v SdrammcMpuRegionEnd) {
+	reg.Write32(p.Base+0x60c+index(n, 16)*0x40, uint32(v))
+}
 
-// ReadMpuWrMaster0 reads MPU_WR_MASTER_0 n, 0 to 15: Write master block mask — lower 32 masters. Bit n = 1 blocks write access from master ID n. Write 0xFFFFFFFF to block all lower masters.
-func (p Sdrammc) ReadMpuWrMaster0(n int) uint32 {
-	return reg.Read32(p.Base + 0x610 + index(n, 16)*0x40)
+// ReadMpuWrMaster0 reads MPU_WR_MASTER_0 n, 0 to 15: Masters of ports 1 and 2 that may not write the region: 0 = allowed, 1 = blocked. Reset 0.
+func (p Sdrammc) ReadMpuWrMaster0(n int) MpuMastersLo {
+	return MpuMastersLo(reg.Read32(p.Base + 0x610 + index(n, 16)*0x40))
 }
 
 // WriteMpuWrMaster0 writes MPU_WR_MASTER_0 n, 0 to 15.
-func (p Sdrammc) WriteMpuWrMaster0(n int, v uint32) { reg.Write32(p.Base+0x610+index(n, 16)*0x40, v) }
+func (p Sdrammc) WriteMpuWrMaster0(n int, v MpuMastersLo) {
+	reg.Write32(p.Base+0x610+index(n, 16)*0x40, uint32(v))
+}
 
-// ReadMpuWrMaster1 reads MPU_WR_MASTER_1 n, 0 to 15: Write master block mask — upper masters. Bit 19 = SLIM (SLI MBUS); leave 0 to allow BootMCU DRAM access.
-func (p Sdrammc) ReadMpuWrMaster1(n int) uint32 {
-	return reg.Read32(p.Base + 0x614 + index(n, 16)*0x40)
+// ReadMpuWrMaster1 reads MPU_WR_MASTER_1 n, 0 to 15: Masters of ports 3 to 5 that may not write the region: 0 = allowed, 1 = blocked. Reset 0.
+func (p Sdrammc) ReadMpuWrMaster1(n int) MpuMastersHi {
+	return MpuMastersHi(reg.Read32(p.Base + 0x614 + index(n, 16)*0x40))
 }
 
 // WriteMpuWrMaster1 writes MPU_WR_MASTER_1 n, 0 to 15.
-func (p Sdrammc) WriteMpuWrMaster1(n int, v uint32) { reg.Write32(p.Base+0x614+index(n, 16)*0x40, v) }
+func (p Sdrammc) WriteMpuWrMaster1(n int, v MpuMastersHi) {
+	reg.Write32(p.Base+0x614+index(n, 16)*0x40, uint32(v))
+}
 
-// ReadMpuRdMaster0 reads MPU_RD_MASTER_0 n, 0 to 15: Read master block mask — lower 32 masters. Bit n = 1 blocks read access from master ID n.
-func (p Sdrammc) ReadMpuRdMaster0(n int) uint32 {
-	return reg.Read32(p.Base + 0x618 + index(n, 16)*0x40)
+// ReadMpuRdMaster0 reads MPU_RD_MASTER_0 n, 0 to 15: Masters of ports 1 and 2 that may not read the region: 0 = allowed, 1 = blocked. Reset 0.
+func (p Sdrammc) ReadMpuRdMaster0(n int) MpuMastersLo {
+	return MpuMastersLo(reg.Read32(p.Base + 0x618 + index(n, 16)*0x40))
 }
 
 // WriteMpuRdMaster0 writes MPU_RD_MASTER_0 n, 0 to 15.
-func (p Sdrammc) WriteMpuRdMaster0(n int, v uint32) { reg.Write32(p.Base+0x618+index(n, 16)*0x40, v) }
+func (p Sdrammc) WriteMpuRdMaster0(n int, v MpuMastersLo) {
+	reg.Write32(p.Base+0x618+index(n, 16)*0x40, uint32(v))
+}
 
-// ReadMpuRdMaster1 reads MPU_RD_MASTER_1 n, 0 to 15: Read master block mask — upper masters. Bit 19 = SLIM (SLI MBUS); leave 0 to allow BootMCU DRAM reads.
-func (p Sdrammc) ReadMpuRdMaster1(n int) uint32 {
-	return reg.Read32(p.Base + 0x61c + index(n, 16)*0x40)
+// ReadMpuRdMaster1 reads MPU_RD_MASTER_1 n, 0 to 15: Masters of ports 3 to 5 that may not read the region: 0 = allowed, 1 = blocked. Reset 0.
+func (p Sdrammc) ReadMpuRdMaster1(n int) MpuMastersHi {
+	return MpuMastersHi(reg.Read32(p.Base + 0x61c + index(n, 16)*0x40))
 }
 
 // WriteMpuRdMaster1 writes MPU_RD_MASTER_1 n, 0 to 15.
-func (p Sdrammc) WriteMpuRdMaster1(n int, v uint32) { reg.Write32(p.Base+0x61c+index(n, 16)*0x40, v) }
+func (p Sdrammc) WriteMpuRdMaster1(n int, v MpuMastersHi) {
+	reg.Write32(p.Base+0x61c+index(n, 16)*0x40, uint32(v))
+}
 
-// ReadMpuWrSecure0 reads MPU_WR_SECURE_0 n, 0 to 15: Secure write override mask — lower 32 masters. Bit n = 1 forces secure-write permission for master n (overrides the AXI AxPROT secure bit). Set to 0 to rely on AXI transaction attributes.
-func (p Sdrammc) ReadMpuWrSecure0(n int) uint32 {
-	return reg.Read32(p.Base + 0x620 + index(n, 16)*0x40)
+// ReadMpuWrSecure0 reads MPU_WR_SECURE_0 n, 0 to 15: Writes of masters of ports 1 and 2 that are blocked: 0 = all, 1 = non-secure only. Reset 0.
+func (p Sdrammc) ReadMpuWrSecure0(n int) MpuMastersLo {
+	return MpuMastersLo(reg.Read32(p.Base + 0x620 + index(n, 16)*0x40))
 }
 
 // WriteMpuWrSecure0 writes MPU_WR_SECURE_0 n, 0 to 15.
-func (p Sdrammc) WriteMpuWrSecure0(n int, v uint32) { reg.Write32(p.Base+0x620+index(n, 16)*0x40, v) }
+func (p Sdrammc) WriteMpuWrSecure0(n int, v MpuMastersLo) {
+	reg.Write32(p.Base+0x620+index(n, 16)*0x40, uint32(v))
+}
 
-// ReadMpuWrSecure1 reads MPU_WR_SECURE_1 n, 0 to 15: Secure write override mask — upper masters.
-func (p Sdrammc) ReadMpuWrSecure1(n int) uint32 {
-	return reg.Read32(p.Base + 0x624 + index(n, 16)*0x40)
+// ReadMpuWrSecure1 reads MPU_WR_SECURE_1 n, 0 to 15: Writes of masters of ports 3 to 5 that are blocked: 0 = all, 1 = non-secure only. Reset 0.
+func (p Sdrammc) ReadMpuWrSecure1(n int) MpuMastersHi {
+	return MpuMastersHi(reg.Read32(p.Base + 0x624 + index(n, 16)*0x40))
 }
 
 // WriteMpuWrSecure1 writes MPU_WR_SECURE_1 n, 0 to 15.
-func (p Sdrammc) WriteMpuWrSecure1(n int, v uint32) { reg.Write32(p.Base+0x624+index(n, 16)*0x40, v) }
+func (p Sdrammc) WriteMpuWrSecure1(n int, v MpuMastersHi) {
+	reg.Write32(p.Base+0x624+index(n, 16)*0x40, uint32(v))
+}
 
-// ReadMpuRdSecure0 reads MPU_RD_SECURE_0 n, 0 to 15: Secure read override mask — lower 32 masters.
-func (p Sdrammc) ReadMpuRdSecure0(n int) uint32 {
-	return reg.Read32(p.Base + 0x628 + index(n, 16)*0x40)
+// ReadMpuRdSecure0 reads MPU_RD_SECURE_0 n, 0 to 15: Reads of masters of ports 1 and 2 that are blocked: 0 = all, 1 = non-secure only. Reset 0.
+func (p Sdrammc) ReadMpuRdSecure0(n int) MpuMastersLo {
+	return MpuMastersLo(reg.Read32(p.Base + 0x628 + index(n, 16)*0x40))
 }
 
 // WriteMpuRdSecure0 writes MPU_RD_SECURE_0 n, 0 to 15.
-func (p Sdrammc) WriteMpuRdSecure0(n int, v uint32) { reg.Write32(p.Base+0x628+index(n, 16)*0x40, v) }
+func (p Sdrammc) WriteMpuRdSecure0(n int, v MpuMastersLo) {
+	reg.Write32(p.Base+0x628+index(n, 16)*0x40, uint32(v))
+}
 
-// ReadMpuRdSecure1 reads MPU_RD_SECURE_1 n, 0 to 15: Secure read override mask — upper masters.
-func (p Sdrammc) ReadMpuRdSecure1(n int) uint32 {
-	return reg.Read32(p.Base + 0x62c + index(n, 16)*0x40)
+// ReadMpuRdSecure1 reads MPU_RD_SECURE_1 n, 0 to 15: Reads of masters of ports 3 to 5 that are blocked: 0 = all, 1 = non-secure only. Reset 0.
+func (p Sdrammc) ReadMpuRdSecure1(n int) MpuMastersHi {
+	return MpuMastersHi(reg.Read32(p.Base + 0x62c + index(n, 16)*0x40))
 }
 
 // WriteMpuRdSecure1 writes MPU_RD_SECURE_1 n, 0 to 15.
-func (p Sdrammc) WriteMpuRdSecure1(n int, v uint32) { reg.Write32(p.Base+0x62c+index(n, 16)*0x40, v) }
+func (p Sdrammc) WriteMpuRdSecure1(n int, v MpuMastersHi) {
+	reg.Write32(p.Base+0x62c+index(n, 16)*0x40, uint32(v))
+}
 
-// ArbCtrl: SDRAMMC arbitration control register.
+// ArbCtrl: Read and write arbitration.
 type ArbCtrl uint32
 
-// HiPriEn returns HI_PRI_EN: High-priority port enable. 1 = the port designated by HI_PRI_PORT is granted elevated priority over other AXI masters.
-func (v ArbCtrl) HiPriEn() bool { return v&1 != 0 }
+// WrLimitEn returns bit [0]: Force a switch to reads after WR_LIMIT writes.
+func (v ArbCtrl) WrLimitEn() bool { return v&1 != 0 }
 
-// WithHiPriEn returns v with another HiPriEn.
-func (v ArbCtrl) WithHiPriEn(on bool) ArbCtrl {
+// WithWrLimitEn returns v with another WrLimitEn.
+func (v ArbCtrl) WithWrLimitEn(on bool) ArbCtrl {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// HiPriPort returns HI_PRI_PORT: High-priority port selection. Selects which AXI port receives elevated priority when HI_PRI_EN=1.
-func (v ArbCtrl) HiPriPort() uint8 { return uint8(v >> 1 & 0x7) }
+// WrLimit returns bits [3:1]: With WR_LIMIT_EN, most writes in a row.
+func (v ArbCtrl) WrLimit() SdrammcDirLimit { return SdrammcDirLimit(v >> 1 & 0x7) }
 
-// WithHiPriPort returns v with another HiPriPort.
-func (v ArbCtrl) WithHiPriPort(x uint8) ArbCtrl { return v&^(0x7<<1) | ArbCtrl(x)&0x7<<1 }
+// WithWrLimit returns v with another WrLimit.
+func (v ArbCtrl) WithWrLimit(x SdrammcDirLimit) ArbCtrl { return v&^(0x7<<1) | ArbCtrl(x)&0x7<<1 }
 
-// BISTConf: BIST Configuration Register (protected). Configure test parameters, then write START=1 to begin. Poll BIST_RESULT.DONE; check BIST_RESULT.FAIL.
+// RdLimitEn returns bit [4]: Force a switch to writes after RD_LIMIT reads.
+func (v ArbCtrl) RdLimitEn() bool { return v&(1<<4) != 0 }
+
+// WithRdLimitEn returns v with another RdLimitEn.
+func (v ArbCtrl) WithRdLimitEn(on bool) ArbCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RdLimit returns bits [7:5]: With RD_LIMIT_EN, most reads in a row.
+func (v ArbCtrl) RdLimit() SdrammcDirLimit { return SdrammcDirLimit(v >> 5 & 0x7) }
+
+// WithRdLimit returns v with another RdLimit.
+func (v ArbCtrl) WithRdLimit(x SdrammcDirLimit) ArbCtrl { return v&^(0x7<<5) | ArbCtrl(x)&0x7<<5 }
+
+// PageHitLimitEn returns bit [11]: After that many page hits, serve a request to another page, which shortens the wait of page misses.
+func (v ArbCtrl) PageHitLimitEn() bool { return v&(1<<11) != 0 }
+
+// WithPageHitLimitEn returns v with another PageHitLimitEn.
+func (v ArbCtrl) WithPageHitLimitEn(on bool) ArbCtrl {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// PageHitLimit returns bits [13:12]: With PAGE_HIT_LIMIT_EN, most consecutive page hits.
+func (v ArbCtrl) PageHitLimit() SdrammcPageHitLimit { return SdrammcPageHitLimit(v >> 12 & 0x3) }
+
+// WithPageHitLimit returns v with another PageHitLimit.
+func (v ArbCtrl) WithPageHitLimit(x SdrammcPageHitLimit) ArbCtrl {
+	return v&^(0x3<<12) | ArbCtrl(x)&0x3<<12
+}
+
+// WrToRdForceDis returns bit [14]: 1 = never force a switch from writes to reads in the request queue.
+func (v ArbCtrl) WrToRdForceDis() bool { return v&(1<<14) != 0 }
+
+// WithWrToRdForceDis returns v with another WrToRdForceDis.
+func (v ArbCtrl) WithWrToRdForceDis(on bool) ArbCtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RdToWrForceDis returns bit [15]: 1 = never force a switch from reads to writes in the request queue.
+func (v ArbCtrl) RdToWrForceDis() bool { return v&(1<<15) != 0 }
+
+// WithRdToWrForceDis returns v with another RdToWrForceDis.
+func (v ArbCtrl) WithRdToWrForceDis(on bool) ArbCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// BISTConf: Built-in test configuration. Set the range in BIST_ADDR and BIST_SIZE first.
 type BISTConf uint32
 
-// Start returns START: BIST start (write-1-to-start, self-clearing). Must have ENABLE=1 first. Poll BIST_RESULT.DONE for completion.
+// Start returns bit [0] (write-only): Start the test. Completion is INTR_STS.BIST_DONE.
 func (v BISTConf) Start() bool { return v&1 != 0 }
 
 // WithStart returns v with another Start.
@@ -367,7 +697,7 @@ func (v BISTConf) WithStart(on bool) BISTConf {
 	return v &^ 1
 }
 
-// Enable returns ENABLE: BIST enable. 1 = BIST engine is ready to accept START. Must be set before writing START.
+// Enable returns bit [1]: Enable the test.
 func (v BISTConf) Enable() bool { return v&(1<<1) != 0 }
 
 // WithEnable returns v with another Enable.
@@ -378,19 +708,21 @@ func (v BISTConf) WithEnable(on bool) BISTConf {
 	return v &^ (1 << 1)
 }
 
-// Bmode returns BMODE: Burst mode. 00=sequential, 01=interleaved, 10=random.
-func (v BISTConf) Bmode() uint8 { return uint8(v >> 2 & 0x3) }
+// Bmode returns bits [3:2]: Mode of the test.
+func (v BISTConf) Bmode() SdrammcBistMode { return SdrammcBistMode(v >> 2 & 0x3) }
 
 // WithBmode returns v with another Bmode.
-func (v BISTConf) WithBmode(x uint8) BISTConf { return v&^(0x3<<2) | BISTConf(x)&0x3<<2 }
+func (v BISTConf) WithBmode(x SdrammcBistMode) BISTConf { return v&^(0x3<<2) | BISTConf(x)&0x3<<2 }
 
-// PatternMode returns PATTERN_MODE: Test pattern mode. 000=all-zeros, 001=all-ones, 010=checkerboard, 011=inverse-checkerboard, 100=fixed (BIST_PATTERN value), 101=LFSR pseudo-random.
-func (v BISTConf) PatternMode() uint8 { return uint8(v >> 4 & 0x7) }
+// PatternMode returns bits [6:4]: Pattern, which starts with BIST_PATTERN.
+func (v BISTConf) PatternMode() SdrammcBistPattern { return SdrammcBistPattern(v >> 4 & 0x7) }
 
 // WithPatternMode returns v with another PatternMode.
-func (v BISTConf) WithPatternMode(x uint8) BISTConf { return v&^(0x7<<4) | BISTConf(x)&0x7<<4 }
+func (v BISTConf) WithPatternMode(x SdrammcBistPattern) BISTConf {
+	return v&^(0x7<<4) | BISTConf(x)&0x7<<4
+}
 
-// InitMode returns INIT_MODE: Initialise DRAM with pattern before read-back comparison. 1 = write phase is included before the read/compare phase.
+// InitMode returns bit [7]: Write zeros whatever the pattern is, to clear an ECC or encrypted range. Use it with the write-only mode.
 func (v BISTConf) InitMode() bool { return v&(1<<7) != 0 }
 
 // WithInitMode returns v with another InitMode.
@@ -401,10 +733,16 @@ func (v BISTConf) WithInitMode(on bool) BISTConf {
 	return v &^ (1 << 7)
 }
 
-// BISTResult: BIST Result Register (read-only). Poll DONE bit after starting BIST.
+// BISTResult: Built-in test result.
 type BISTResult uint32
 
-// Done returns DONE: BIST complete. 1 = test has finished; check FAIL to determine pass/fail.
+// FailCount returns bits [7:0]: Number of failures, at most 255.
+func (v BISTResult) FailCount() uint8 { return uint8(v & 0xff) }
+
+// WithFailCount returns v with another FailCount.
+func (v BISTResult) WithFailCount(x uint8) BISTResult { return v&^0xff | BISTResult(x)&0xff }
+
+// Done returns bit [8]: The test is finished.
 func (v BISTResult) Done() bool { return v&(1<<8) != 0 }
 
 // WithDone returns v with another Done.
@@ -415,7 +753,7 @@ func (v BISTResult) WithDone(on bool) BISTResult {
 	return v &^ (1 << 8)
 }
 
-// Fail returns FAIL: BIST failure. 1 = at least one data mismatch was found. BIST_FAIL_ADDR contains the first failure address.
+// Fail returns bit [9]: The test failed. Valid when DONE is 1.
 func (v BISTResult) Fail() bool { return v&(1<<9) != 0 }
 
 // WithFail returns v with another Fail.
@@ -426,7 +764,7 @@ func (v BISTResult) WithFail(on bool) BISTResult {
 	return v &^ (1 << 9)
 }
 
-// Running returns RUNNING: 1 = BIST is currently in progress.
+// Running returns bit [10]: The test is running.
 func (v BISTResult) Running() bool { return v&(1<<10) != 0 }
 
 // WithRunning returns v with another Running.
@@ -437,10 +775,31 @@ func (v BISTResult) WithRunning(on bool) BISTResult {
 	return v &^ (1 << 10)
 }
 
-// SdrammcIntr: Interrupt status / clear / mask bits for SDRAMMC events. Used by INTR_STS (read), INTR_CLR (write-to-clear), INTR_MASK (mask).
+// GFXMemCtrl: Masters whose addresses are moved into a graphics memory. Bit n of a field is master n of the port.
+type GFXMemCtrl uint32
+
+// Port1 returns bits [7:0]: Masters of port 1.
+func (v GFXMemCtrl) Port1() uint8 { return uint8(v & 0xff) }
+
+// WithPort1 returns v with another Port1.
+func (v GFXMemCtrl) WithPort1(x uint8) GFXMemCtrl { return v&^0xff | GFXMemCtrl(x)&0xff }
+
+// Port2 returns bits [15:8]: Masters of port 2.
+func (v GFXMemCtrl) Port2() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithPort2 returns v with another Port2.
+func (v GFXMemCtrl) WithPort2(x uint8) GFXMemCtrl { return v&^(0xff<<8) | GFXMemCtrl(x)&0xff<<8 }
+
+// Port3 returns bits [31:16]: Masters of port 3.
+func (v GFXMemCtrl) Port3() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithPort3 returns v with another Port3.
+func (v GFXMemCtrl) WithPort3(x uint16) GFXMemCtrl { return v&^(0xffff<<16) | GFXMemCtrl(x)&0xffff<<16 }
+
+// SdrammcIntr: Interrupt events of the controller, one bit each. The same bits are in the status, clear and mask registers.
 type SdrammcIntr uint32
 
-// DdrphyInitDone returns DDRPHY_INIT_DONE: DDR PHY initialization complete. Set when PHY training triggered via MAIN_CTRL.INIT_TRIGGER finishes. Poll this bit after asserting INIT_TRIGGER.
+// DdrphyInitDone returns bit [0]: The DDR PHY initialisation is done.
 func (v SdrammcIntr) DdrphyInitDone() bool { return v&1 != 0 }
 
 // WithDdrphyInitDone returns v with another DdrphyInitDone.
@@ -451,7 +810,7 @@ func (v SdrammcIntr) WithDdrphyInitDone(on bool) SdrammcIntr {
 	return v &^ 1
 }
 
-// MrDone returns MR_DONE: Mode register read/write operation complete.
+// MrDone returns bit [1]: A mode register command (MRS, MRW or MRR) was sent.
 func (v SdrammcIntr) MrDone() bool { return v&(1<<1) != 0 }
 
 // WithMrDone returns v with another MrDone.
@@ -462,7 +821,7 @@ func (v SdrammcIntr) WithMrDone(on bool) SdrammcIntr {
 	return v &^ (1 << 1)
 }
 
-// OversizeErr returns OVERSIZE_ERR: Access to address beyond configured DRAM size.
+// OversizeErr returns bit [2]: An access went beyond the configured DRAM size.
 func (v SdrammcIntr) OversizeErr() bool { return v&(1<<2) != 0 }
 
 // WithOversizeErr returns v with another OversizeErr.
@@ -473,7 +832,7 @@ func (v SdrammcIntr) WithOversizeErr(on bool) SdrammcIntr {
 	return v &^ (1 << 2)
 }
 
-// ProtErr returns PROT_ERR: Memory protection region violation.
+// ProtErr returns bit [3]: An access hit a protected memory region.
 func (v SdrammcIntr) ProtErr() bool { return v&(1<<3) != 0 }
 
 // WithProtErr returns v with another ProtErr.
@@ -484,7 +843,7 @@ func (v SdrammcIntr) WithProtErr(on bool) SdrammcIntr {
 	return v &^ (1 << 3)
 }
 
-// ECCErr returns ECC_ERR: ECC error detected (correctable or uncorrectable).
+// ECCErr returns bit [4]: An ECC error that could not be corrected was found.
 func (v SdrammcIntr) ECCErr() bool { return v&(1<<4) != 0 }
 
 // WithECCErr returns v with another ECCErr.
@@ -495,7 +854,7 @@ func (v SdrammcIntr) WithECCErr(on bool) SdrammcIntr {
 	return v &^ (1 << 4)
 }
 
-// ECCRecovErr returns ECC_RECOV_ERR: ECC recovered (correctable single-bit) error.
+// ECCRecovErr returns bit [5]: An ECC error was found and recovered.
 func (v SdrammcIntr) ECCRecovErr() bool { return v&(1<<5) != 0 }
 
 // WithECCRecovErr returns v with another ECCRecovErr.
@@ -506,7 +865,29 @@ func (v SdrammcIntr) WithECCRecovErr(on bool) SdrammcIntr {
 	return v &^ (1 << 5)
 }
 
-// BISTDone returns BIST_DONE: BIST test completed. Check BIST_RESULT.FAIL for pass/fail.
+// MonitorDone returns bit [6]: A port bandwidth monitor timer ran out.
+func (v SdrammcIntr) MonitorDone() bool { return v&(1<<6) != 0 }
+
+// WithMonitorDone returns v with another MonitorDone.
+func (v SdrammcIntr) WithMonitorDone(on bool) SdrammcIntr {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// HrqTimeout returns bit [7]: A request in a high priority read queue timed out.
+func (v SdrammcIntr) HrqTimeout() bool { return v&(1<<7) != 0 }
+
+// WithHrqTimeout returns v with another HrqTimeout.
+func (v SdrammcIntr) WithHrqTimeout(on bool) SdrammcIntr {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// BISTDone returns bit [8]: The built-in test is finished.
 func (v SdrammcIntr) BISTDone() bool { return v&(1<<8) != 0 }
 
 // WithBISTDone returns v with another BISTDone.
@@ -517,7 +898,7 @@ func (v SdrammcIntr) WithBISTDone(on bool) SdrammcIntr {
 	return v &^ (1 << 8)
 }
 
-// ZqDone returns ZQ_DONE: ZQ calibration operation complete.
+// ZqDone returns bit [9]: A manually started ZQ calibration is done.
 func (v SdrammcIntr) ZqDone() bool { return v&(1<<9) != 0 }
 
 // WithZqDone returns v with another ZqDone.
@@ -528,7 +909,7 @@ func (v SdrammcIntr) WithZqDone(on bool) SdrammcIntr {
 	return v &^ (1 << 9)
 }
 
-// SelfRefDone returns SELF_REF_DONE: Self-refresh exit complete. Set after MAIN_CTRL.SELF_REF_TRIGGER is asserted and DRAM has exited self-refresh mode and completed initialization.
+// SelfRefDone returns bit [10]: Entry into or exit from self refresh is done.
 func (v SdrammcIntr) SelfRefDone() bool { return v&(1<<10) != 0 }
 
 // WithSelfRefDone returns v with another SelfRefDone.
@@ -539,7 +920,7 @@ func (v SdrammcIntr) WithSelfRefDone(on bool) SdrammcIntr {
 	return v &^ (1 << 10)
 }
 
-// FreqChgDone returns FREQ_CHG_DONE: Frequency change operation complete.
+// FreqChgDone returns bit [11]: Frequency change entry or exit is done.
 func (v SdrammcIntr) FreqChgDone() bool { return v&(1<<11) != 0 }
 
 // WithFreqChgDone returns v with another FreqChgDone.
@@ -550,7 +931,7 @@ func (v SdrammcIntr) WithFreqChgDone(on bool) SdrammcIntr {
 	return v &^ (1 << 11)
 }
 
-// LpDone returns LP_DONE: Low-power entry/exit operation complete.
+// LpDone returns bit [12]: Low-power entry or exit on the command interface is done.
 func (v SdrammcIntr) LpDone() bool { return v&(1<<12) != 0 }
 
 // WithLpDone returns v with another LpDone.
@@ -561,7 +942,7 @@ func (v SdrammcIntr) WithLpDone(on bool) SdrammcIntr {
 	return v &^ (1 << 12)
 }
 
-// CtrlUpdateDone returns CTRL_UPDATE_DONE: DFI controller update handshake complete.
+// CtrlUpdateDone returns bit [13]: A DFI controller update or message request is done.
 func (v SdrammcIntr) CtrlUpdateDone() bool { return v&(1<<13) != 0 }
 
 // WithCtrlUpdateDone returns v with another CtrlUpdateDone.
@@ -572,7 +953,7 @@ func (v SdrammcIntr) WithCtrlUpdateDone(on bool) SdrammcIntr {
 	return v &^ (1 << 13)
 }
 
-// PHYMasterReq returns PHY_MASTER_REQ: PHY master interface request pending.
+// PHYMasterReq returns bit [14]: The PHY asked for a master or update handshake.
 func (v SdrammcIntr) PHYMasterReq() bool { return v&(1<<14) != 0 }
 
 // WithPHYMasterReq returns v with another PHYMasterReq.
@@ -583,7 +964,7 @@ func (v SdrammcIntr) WithPHYMasterReq(on bool) SdrammcIntr {
 	return v &^ (1 << 14)
 }
 
-// PHYErr returns PHY_ERR: PHY reported a training or interface error.
+// PHYErr returns bit [15]: The PHY raised its DFI error signal.
 func (v SdrammcIntr) PHYErr() bool { return v&(1<<15) != 0 }
 
 // WithPHYErr returns v with another PHYErr.
@@ -594,7 +975,7 @@ func (v SdrammcIntr) WithPHYErr(on bool) SdrammcIntr {
 	return v &^ (1 << 15)
 }
 
-// PwrCtrlErr returns PWR_CTRL_ERR: Power control operation error.
+// PwrCtrlErr returns bit [16]: A power control operation went wrong or timed out.
 func (v SdrammcIntr) PwrCtrlErr() bool { return v&(1<<16) != 0 }
 
 // WithPwrCtrlErr returns v with another PwrCtrlErr.
@@ -605,27 +986,33 @@ func (v SdrammcIntr) WithPwrCtrlErr(on bool) SdrammcIntr {
 	return v &^ (1 << 16)
 }
 
-// MainConf: SDRAMMC main configuration register (protected). Must be set before triggering PHY initialization.
+// MainConf: Main configuration.
 type MainConf uint32
 
-// DDRType returns DDR_TYPE: DRAM type selection. 0 = DDR4, 1 = DDR5. Must match SCU1_HWSTRAP1[10] DDR type strap.
-func (v MainConf) DDRType() bool { return v&1 != 0 }
+// DDRType returns bit [0]: DRAM type.
+func (v MainConf) DDRType() SdrammcDdrType { return SdrammcDdrType(v & 0x1) }
 
 // WithDDRType returns v with another DDRType.
-func (v MainConf) WithDDRType(on bool) MainConf {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
+func (v MainConf) WithDDRType(x SdrammcDdrType) MainConf { return v&^0x1 | MainConf(x)&0x1 }
 
-// DRAMSize returns DRAM_SIZE: Total installed DRAM size per rank. 000=256 MB (2 Gb), 001=512 MB (4 Gb), 010=1 GB (8 Gb), 011=2 GB (16 Gb), 100=4 GB (32 Gb), 101=8 GB (64 Gb), 111=3 GB (24 Gb, mixed).
-func (v MainConf) DRAMSize() uint8 { return uint8(v >> 2 & 0x7) }
+// DRAMSize returns bits [4:2]: DRAM size.
+func (v MainConf) DRAMSize() SdrammcDramSize { return SdrammcDramSize(v >> 2 & 0x7) }
 
 // WithDRAMSize returns v with another DRAMSize.
-func (v MainConf) WithDRAMSize(x uint8) MainConf { return v&^(0x7<<2) | MainConf(x)&0x7<<2 }
+func (v MainConf) WithDRAMSize(x SdrammcDramSize) MainConf { return v&^(0x7<<2) | MainConf(x)&0x7<<2 }
 
-// ECCEn returns ECC_EN: ECC enable. 1 = ECC protection enabled for the full DRAM address range. Requires ECC DRAM (x72 data bus width).
+// PageMatchEn returns bit [5]: Let the arbiter prefer requests to the open page, for better bank use.
+func (v MainConf) PageMatchEn() bool { return v&(1<<5) != 0 }
+
+// WithPageMatchEn returns v with another PageMatchEn.
+func (v MainConf) WithPageMatchEn(on bool) MainConf {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// ECCEn returns bit [6]: Enable ECC. Turn PAGE_MATCH_EN off first, because an ECC access can cross a page.
 func (v MainConf) ECCEn() bool { return v&(1<<6) != 0 }
 
 // WithECCEn returns v with another ECCEn.
@@ -636,7 +1023,7 @@ func (v MainConf) WithECCEn(on bool) MainConf {
 	return v &^ (1 << 6)
 }
 
-// DualDiePkg returns DUAL_DIE_PKG: Dual-die package (DDP) installed. 1 = DRAM is a dual-die package; controller uses interleaved access.
+// DualDiePkg returns bit [7]: 0 = single die package, 1 = dual die package.
 func (v MainConf) DualDiePkg() bool { return v&(1<<7) != 0 }
 
 // WithDualDiePkg returns v with another DualDiePkg.
@@ -647,7 +1034,7 @@ func (v MainConf) WithDualDiePkg(on bool) MainConf {
 	return v &^ (1 << 7)
 }
 
-// DataScramble returns DATA_SCRAMBLE: Data scrambling enable. 1 = DRAM data bus is scrambled to reduce EMI and improve signal integrity.
+// DataScramble returns bit [8]: Scramble the data on the DRAM bus.
 func (v MainConf) DataScramble() bool { return v&(1<<8) != 0 }
 
 // WithDataScramble returns v with another DataScramble.
@@ -658,7 +1045,7 @@ func (v MainConf) WithDataScramble(on bool) MainConf {
 	return v &^ (1 << 8)
 }
 
-// ECCAutoscrub returns ECC_AUTOSCRUB: ECC automatic scrubbing enable. 1 = controller periodically reads and rewrites DRAM to correct accumulated single-bit errors before they become uncorrectable.
+// ECCAutoscrub returns bit [9]: Write back corrected data after an ECC error.
 func (v MainConf) ECCAutoscrub() bool { return v&(1<<9) != 0 }
 
 // WithECCAutoscrub returns v with another ECCAutoscrub.
@@ -669,7 +1056,7 @@ func (v MainConf) WithECCAutoscrub(on bool) MainConf {
 	return v &^ (1 << 9)
 }
 
-// AutoPrechargeDis returns AUTO_PRECHARGE_DIS: Disable auto-precharge. 1 = controller keeps rows open (open-page policy) for lower latency on consecutive accesses to the same row.
+// AutoPrechargeDis returns bit [10]: 0 = use auto precharge, 1 = precharge with explicit commands only.
 func (v MainConf) AutoPrechargeDis() bool { return v&(1<<10) != 0 }
 
 // WithAutoPrechargeDis returns v with another AutoPrechargeDis.
@@ -680,7 +1067,7 @@ func (v MainConf) WithAutoPrechargeDis(on bool) MainConf {
 	return v &^ (1 << 10)
 }
 
-// AutoPowerdown returns AUTO_POWERDOWN: Automatic power-down enable. 1 = controller enters power-down mode after tCKE idle cycles.
+// AutoPowerdown returns bit [11]: Power the DRAM down by lowering CKE when idle, and wake it for a request or a refresh.
 func (v MainConf) AutoPowerdown() bool { return v&(1<<11) != 0 }
 
 // WithAutoPowerdown returns v with another AutoPowerdown.
@@ -691,7 +1078,7 @@ func (v MainConf) WithAutoPowerdown(on bool) MainConf {
 	return v &^ (1 << 11)
 }
 
-// AutoLpData returns AUTO_LP_DATA: Automatic data low-power enable (DDR5).
+// AutoLpData returns bit [12]: Let the PHY receivers wait in a low-power state while the DRAM is powered down, they need a wake-up time before data comes.
 func (v MainConf) AutoLpData() bool { return v&(1<<12) != 0 }
 
 // WithAutoLpData returns v with another AutoLpData.
@@ -702,7 +1089,7 @@ func (v MainConf) WithAutoLpData(on bool) MainConf {
 	return v &^ (1 << 12)
 }
 
-// Cmd2nMode returns CMD_2N_MODE: 2N command mode (DDR5). 1 = two-cycle command timing for improved signal integrity at high speed grades.
+// Cmd2nMode returns bit [14]: DDR5 only, DDR4 always uses 1N: 0 = 1N commands, 1 = 2N commands.
 func (v MainConf) Cmd2nMode() bool { return v&(1<<14) != 0 }
 
 // WithCmd2nMode returns v with another Cmd2nMode.
@@ -713,7 +1100,7 @@ func (v MainConf) WithCmd2nMode(on bool) MainConf {
 	return v &^ (1 << 14)
 }
 
-// ECCUnrecovCPURst returns ECC_UNRECOV_CPU_RST: CPU reset on uncorrectable ECC error. 1 = an uncorrectable ECC error triggers a CPU reset.
+// ECCUnrecovCPURst returns bit [15]: Reset the CPU when an ECC error cannot be corrected.
 func (v MainConf) ECCUnrecovCPURst() bool { return v&(1<<15) != 0 }
 
 // WithECCUnrecovCPURst returns v with another ECCUnrecovCPURst.
@@ -724,10 +1111,10 @@ func (v MainConf) WithECCUnrecovCPURst(on bool) MainConf {
 	return v &^ (1 << 15)
 }
 
-// MainCtrl: SDRAMMC main control register (protected). Trigger bits (W1T) are self-clearing and initiate asynchronous operations; poll the corresponding INTR_STS bit for completion.
+// MainCtrl: Main control. Trigger bits (marked as such) start an operation when 1 is written.
 type MainCtrl uint32
 
-// InitTrigger returns INIT_TRIGGER: DDR PHY initialization trigger (write-1-to-trigger, self-clearing). Starts the full DDR PHY training sequence. Poll INTR_STS.DDRPHY_INIT_DONE for completion.
+// InitTrigger returns bit [0] (write-only): Start the PHY initialisation and training. Completion is INTR_STS.DDRPHY_INIT_DONE.
 func (v MainCtrl) InitTrigger() bool { return v&1 != 0 }
 
 // WithInitTrigger returns v with another InitTrigger.
@@ -738,7 +1125,7 @@ func (v MainCtrl) WithInitTrigger(on bool) MainCtrl {
 	return v &^ 1
 }
 
-// SelfRefTrigger returns SELF_REF_TRIGGER: Self-refresh exit trigger (write-1-to-trigger, self-clearing). Commands DRAM to exit self-refresh and begin normal operation. Poll INTR_STS.SELF_REF_DONE for completion.
+// SelfRefTrigger returns bit [1] (write-only): Enter or leave self refresh. Completion is INTR_STS.SELF_REF_DONE.
 func (v MainCtrl) SelfRefTrigger() bool { return v&(1<<1) != 0 }
 
 // WithSelfRefTrigger returns v with another SelfRefTrigger.
@@ -749,7 +1136,7 @@ func (v MainCtrl) WithSelfRefTrigger(on bool) MainCtrl {
 	return v &^ (1 << 1)
 }
 
-// LpTrigger returns LP_TRIGGER: Low-power mode entry trigger (W1T).
+// LpTrigger returns bit [2] (write-only): Enter or leave the low-power state of the PHY control logic while in self refresh. No effect otherwise.
 func (v MainCtrl) LpTrigger() bool { return v&(1<<2) != 0 }
 
 // WithLpTrigger returns v with another LpTrigger.
@@ -760,7 +1147,7 @@ func (v MainCtrl) WithLpTrigger(on bool) MainCtrl {
 	return v &^ (1 << 2)
 }
 
-// FreqChgTrigger returns FREQ_CHG_TRIGGER: Frequency change trigger (W1T). Initiates a DFI frequency change handshake.
+// FreqChgTrigger returns bit [3] (write-only): Start a frequency change while in self refresh. No effect otherwise.
 func (v MainCtrl) FreqChgTrigger() bool { return v&(1<<3) != 0 }
 
 // WithFreqChgTrigger returns v with another FreqChgTrigger.
@@ -771,7 +1158,7 @@ func (v MainCtrl) WithFreqChgTrigger(on bool) MainCtrl {
 	return v &^ (1 << 3)
 }
 
-// DfiUpdateTrigger returns DFI_UPDATE_TRIGGER: DFI controller update trigger (W1T). Forces a DFI PHY update handshake.
+// DfiUpdateTrigger returns bit [4] (write-only): Trigger a PHY update on the DFI controller update interface.
 func (v MainCtrl) DfiUpdateTrigger() bool { return v&(1<<4) != 0 }
 
 // WithDfiUpdateTrigger returns v with another DfiUpdateTrigger.
@@ -782,7 +1169,7 @@ func (v MainCtrl) WithDfiUpdateTrigger(on bool) MainCtrl {
 	return v &^ (1 << 4)
 }
 
-// FreqChgSrInd returns FREQ_CHG_SR_IND: Frequency change self-refresh indication (DDR5). 1 = indicate self-refresh to PHY during frequency change.
+// FreqChgSrInd returns bit [8]: DDR5 only: self refresh entry is: 0 = plain, 1 = with frequency change.
 func (v MainCtrl) FreqChgSrInd() bool { return v&(1<<8) != 0 }
 
 // WithFreqChgSrInd returns v with another FreqChgSrInd.
@@ -793,7 +1180,7 @@ func (v MainCtrl) WithFreqChgSrInd(on bool) MainCtrl {
 	return v &^ (1 << 8)
 }
 
-// CtrlUpdateMode returns CTRL_UPDATE_MODE: DFI controller update mode. 0 = PHY-initiated update; 1 = controller-initiated update.
+// CtrlUpdateMode returns bit [9]: Controller update goes to: 0 = the DFI message interface, 1 = the DFI control update interface.
 func (v MainCtrl) CtrlUpdateMode() bool { return v&(1<<9) != 0 }
 
 // WithCtrlUpdateMode returns v with another CtrlUpdateMode.
@@ -804,7 +1191,7 @@ func (v MainCtrl) WithCtrlUpdateMode(on bool) MainCtrl {
 	return v &^ (1 << 9)
 }
 
-// PHYMasterAckDis returns PHY_MASTER_ACK_DIS: Disable PHY master interface acknowledge.
+// PHYMasterAckDis returns bit [10]: Do not acknowledge PHY master requests by itself.
 func (v MainCtrl) PHYMasterAckDis() bool { return v&(1<<10) != 0 }
 
 // WithPHYMasterAckDis returns v with another PHYMasterAckDis.
@@ -815,7 +1202,7 @@ func (v MainCtrl) WithPHYMasterAckDis(on bool) MainCtrl {
 	return v &^ (1 << 10)
 }
 
-// PHYUpdateAckDis returns PHY_UPDATE_ACK_DIS: Disable PHY update acknowledge.
+// PHYUpdateAckDis returns bit [11]: Do not acknowledge PHY update requests by itself.
 func (v MainCtrl) PHYUpdateAckDis() bool { return v&(1<<11) != 0 }
 
 // WithPHYUpdateAckDis returns v with another PHYUpdateAckDis.
@@ -826,7 +1213,7 @@ func (v MainCtrl) WithPHYUpdateAckDis(on bool) MainCtrl {
 	return v &^ (1 << 11)
 }
 
-// PHYPowerOn returns PHY_POWER_ON: Enable PHY power supply. 1 = PHY power rails are enabled. Must be set before asserting PHY_RESET_ASSERT.
+// PHYPowerOn returns bit [16]: Switch the PHY power on.
 func (v MainCtrl) PHYPowerOn() bool { return v&(1<<16) != 0 }
 
 // WithPHYPowerOn returns v with another PHYPowerOn.
@@ -837,7 +1224,7 @@ func (v MainCtrl) WithPHYPowerOn(on bool) MainCtrl {
 	return v &^ (1 << 16)
 }
 
-// PHYResetAssert returns PHY_RESET_ASSERT: Assert PHY reset (active-high). 1 = PHY is held in reset. 0 = PHY reset is de-asserted; PHY begins its internal init. Sequence: set PHY_POWER_ON=1, PHY_RESET_ASSERT=1, then clear PHY_RESET_ASSERT=0 to release.
+// PHYResetAssert returns bit [17]: 1 = hold the PHY in reset.
 func (v MainCtrl) PHYResetAssert() bool { return v&(1<<17) != 0 }
 
 // WithPHYResetAssert returns v with another PHYResetAssert.
@@ -848,7 +1235,7 @@ func (v MainCtrl) WithPHYResetAssert(on bool) MainCtrl {
 	return v &^ (1 << 17)
 }
 
-// PHYClkDisable returns PHY_CLK_DISABLE: Disable PHY clock. 1 = PHY reference clock gated off. Must be 0 for PHY to function.
+// PHYClkDisable returns bit [18]: Stop the clock to the PHY.
 func (v MainCtrl) PHYClkDisable() bool { return v&(1<<18) != 0 }
 
 // WithPHYClkDisable returns v with another PHYClkDisable.
@@ -859,7 +1246,7 @@ func (v MainCtrl) WithPHYClkDisable(on bool) MainCtrl {
 	return v &^ (1 << 18)
 }
 
-// WbSoftReset returns WB_SOFT_RESET: Write-buffer soft reset (W1T). Clears the internal write buffer without a full reset.
+// WbSoftReset returns bit [24] (write-only): Reset the write buffer, for a stuck buffer.
 func (v MainCtrl) WbSoftReset() bool { return v&(1<<24) != 0 }
 
 // WithWbSoftReset returns v with another WbSoftReset.
@@ -870,10 +1257,10 @@ func (v MainCtrl) WithWbSoftReset(on bool) MainCtrl {
 	return v &^ (1 << 24)
 }
 
-// MainSts: SDRAMMC main status register (read-only).
+// MainSts: Main status.
 type MainSts uint32
 
-// PHYCtrlBusy returns PHY_CTRL_BUSY: PHY control interface busy. 1 = a PHY operation is in progress; do not issue new commands.
+// PHYCtrlBusy returns bit [0]: The PHY control is busy with reset, power-up or initialisation.
 func (v MainSts) PHYCtrlBusy() bool { return v&1 != 0 }
 
 // WithPHYCtrlBusy returns v with another PHYCtrlBusy.
@@ -884,7 +1271,7 @@ func (v MainSts) WithPHYCtrlBusy(on bool) MainSts {
 	return v &^ 1
 }
 
-// CtrlIdle returns CTRL_IDLE: Controller idle. 1 = no DRAM transactions are in progress.
+// CtrlIdle returns bit [1]: The controller is idle: 0 = busy, 1 = idle.
 func (v MainSts) CtrlIdle() bool { return v&(1<<1) != 0 }
 
 // WithCtrlIdle returns v with another CtrlIdle.
@@ -895,7 +1282,7 @@ func (v MainSts) WithCtrlIdle(on bool) MainSts {
 	return v &^ (1 << 1)
 }
 
-// InPowerDown returns IN_POWER_DOWN: 1 = DRAM is in power-down mode.
+// InPowerDown returns bit [2]: The DRAM is powered down.
 func (v MainSts) InPowerDown() bool { return v&(1<<2) != 0 }
 
 // WithInPowerDown returns v with another InPowerDown.
@@ -906,7 +1293,7 @@ func (v MainSts) WithInPowerDown(on bool) MainSts {
 	return v &^ (1 << 2)
 }
 
-// InSelfRef returns IN_SELF_REF: 1 = DRAM is in self-refresh mode.
+// InSelfRef returns bit [3]: The DRAM is in self refresh.
 func (v MainSts) InSelfRef() bool { return v&(1<<3) != 0 }
 
 // WithInSelfRef returns v with another InSelfRef.
@@ -917,10 +1304,10 @@ func (v MainSts) WithInSelfRef(on bool) MainSts {
 	return v &^ (1 << 3)
 }
 
-// MpuCtrl: DRAM MPU region control register. Programs access permissions for one 4 KB-granule address range. Write permission bits first, then set ENABLE=1 to activate.
+// MpuCtrl: Region control.
 type MpuCtrl uint32
 
-// Enable returns ENABLE: MPU region enable. 1 = region is active and access checking is enforced. 0 = region is inactive; all access is permitted. Set last, after programming all other region fields.
+// Enable returns bit [0]: Enable the region.
 func (v MpuCtrl) Enable() bool { return v&1 != 0 }
 
 // WithEnable returns v with another Enable.
@@ -931,54 +1318,629 @@ func (v MpuCtrl) WithEnable(on bool) MpuCtrl {
 	return v &^ 1
 }
 
-// Ca35NsWrite returns CA35_NS_WRITE: Allow CA35 non-secure write access to this region. 1 = non-secure CA35 write transactions are permitted. 0 = non-secure write is blocked (secure CA35 write unaffected).
-func (v MpuCtrl) Ca35NsWrite() bool { return v&(1<<4) != 0 }
+// WrProt returns bit [4]: Protect the region from CPU writes.
+func (v MpuCtrl) WrProt() bool { return v&(1<<4) != 0 }
 
-// WithCa35NsWrite returns v with another Ca35NsWrite.
-func (v MpuCtrl) WithCa35NsWrite(on bool) MpuCtrl {
+// WithWrProt returns v with another WrProt.
+func (v MpuCtrl) WithWrProt(on bool) MpuCtrl {
 	if on {
 		return v | 1<<4
 	}
 	return v &^ (1 << 4)
 }
 
-// Ca35NsRead returns CA35_NS_READ: Allow CA35 non-secure read access to this region.
-func (v MpuCtrl) Ca35NsRead() bool { return v&(1<<5) != 0 }
+// RdProt returns bit [5]: Protect the region from CPU reads.
+func (v MpuCtrl) RdProt() bool { return v&(1<<5) != 0 }
 
-// WithCa35NsRead returns v with another Ca35NsRead.
-func (v MpuCtrl) WithCa35NsRead(on bool) MpuCtrl {
+// WithRdProt returns v with another RdProt.
+func (v MpuCtrl) WithRdProt(on bool) MpuCtrl {
 	if on {
 		return v | 1<<5
 	}
 	return v &^ (1 << 5)
 }
 
-// Ca35SECWrite returns CA35_SEC_WRITE: Allow CA35 secure write access to this region. 1 = secure CA35 write transactions are permitted.
-func (v MpuCtrl) Ca35SECWrite() bool { return v&(1<<6) != 0 }
+// WrSECOnly returns bit [6]: CPU writes: 0 = block all, 1 = block non-secure writes only. Counts when WR_PROT is 1.
+func (v MpuCtrl) WrSECOnly() bool { return v&(1<<6) != 0 }
 
-// WithCa35SECWrite returns v with another Ca35SECWrite.
-func (v MpuCtrl) WithCa35SECWrite(on bool) MpuCtrl {
+// WithWrSECOnly returns v with another WrSECOnly.
+func (v MpuCtrl) WithWrSECOnly(on bool) MpuCtrl {
 	if on {
 		return v | 1<<6
 	}
 	return v &^ (1 << 6)
 }
 
-// Ca35SECRead returns CA35_SEC_READ: Allow CA35 secure read access to this region. Must be set before releasing CA35 from reset if ATF loads to this region.
-func (v MpuCtrl) Ca35SECRead() bool { return v&(1<<7) != 0 }
+// RdSECOnly returns bit [7]: CPU reads: 0 = block all, 1 = block non-secure reads only. Counts when RD_PROT is 1.
+func (v MpuCtrl) RdSECOnly() bool { return v&(1<<7) != 0 }
 
-// WithCa35SECRead returns v with another Ca35SECRead.
-func (v MpuCtrl) WithCa35SECRead(on bool) MpuCtrl {
+// WithRdSECOnly returns v with another RdSECOnly.
+func (v MpuCtrl) WithRdSECOnly(on bool) MpuCtrl {
 	if on {
 		return v | 1<<7
 	}
 	return v &^ (1 << 7)
 }
 
-// MrCtrl: Mode Register Control Register (protected). Write CMD_WR and CMD_TYPE, then assert TRIGGER to issue an MR read or write command.
+// MpuLock: Locks of the protected regions, one bit for each.
+type MpuLock uint32
+
+// Region0 returns bit [0]: Region 0: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region0() bool { return v&1 != 0 }
+
+// WithRegion0 returns v with another Region0.
+func (v MpuLock) WithRegion0(on bool) MpuLock {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Region1 returns bit [1]: Region 1: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region1() bool { return v&(1<<1) != 0 }
+
+// WithRegion1 returns v with another Region1.
+func (v MpuLock) WithRegion1(on bool) MpuLock {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Region2 returns bit [2]: Region 2: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region2() bool { return v&(1<<2) != 0 }
+
+// WithRegion2 returns v with another Region2.
+func (v MpuLock) WithRegion2(on bool) MpuLock {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Region3 returns bit [3]: Region 3: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region3() bool { return v&(1<<3) != 0 }
+
+// WithRegion3 returns v with another Region3.
+func (v MpuLock) WithRegion3(on bool) MpuLock {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Region4 returns bit [4]: Region 4: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region4() bool { return v&(1<<4) != 0 }
+
+// WithRegion4 returns v with another Region4.
+func (v MpuLock) WithRegion4(on bool) MpuLock {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Region5 returns bit [5]: Region 5: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region5() bool { return v&(1<<5) != 0 }
+
+// WithRegion5 returns v with another Region5.
+func (v MpuLock) WithRegion5(on bool) MpuLock {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Region6 returns bit [6]: Region 6: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region6() bool { return v&(1<<6) != 0 }
+
+// WithRegion6 returns v with another Region6.
+func (v MpuLock) WithRegion6(on bool) MpuLock {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Region7 returns bit [7]: Region 7: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region7() bool { return v&(1<<7) != 0 }
+
+// WithRegion7 returns v with another Region7.
+func (v MpuLock) WithRegion7(on bool) MpuLock {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Region8 returns bit [8]: Region 8: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region8() bool { return v&(1<<8) != 0 }
+
+// WithRegion8 returns v with another Region8.
+func (v MpuLock) WithRegion8(on bool) MpuLock {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Region9 returns bit [9]: Region 9: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region9() bool { return v&(1<<9) != 0 }
+
+// WithRegion9 returns v with another Region9.
+func (v MpuLock) WithRegion9(on bool) MpuLock {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Region10 returns bit [10]: Region 10: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region10() bool { return v&(1<<10) != 0 }
+
+// WithRegion10 returns v with another Region10.
+func (v MpuLock) WithRegion10(on bool) MpuLock {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Region11 returns bit [11]: Region 11: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region11() bool { return v&(1<<11) != 0 }
+
+// WithRegion11 returns v with another Region11.
+func (v MpuLock) WithRegion11(on bool) MpuLock {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Region12 returns bit [12]: Region 12: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region12() bool { return v&(1<<12) != 0 }
+
+// WithRegion12 returns v with another Region12.
+func (v MpuLock) WithRegion12(on bool) MpuLock {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Region13 returns bit [13]: Region 13: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region13() bool { return v&(1<<13) != 0 }
+
+// WithRegion13 returns v with another Region13.
+func (v MpuLock) WithRegion13(on bool) MpuLock {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Region14 returns bit [14]: Region 14: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region14() bool { return v&(1<<14) != 0 }
+
+// WithRegion14 returns v with another Region14.
+func (v MpuLock) WithRegion14(on bool) MpuLock {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Region15 returns bit [15]: Region 15: write 1 to lock its registers until the next reset.
+func (v MpuLock) Region15() bool { return v&(1<<15) != 0 }
+
+// WithRegion15 returns v with another Region15.
+func (v MpuLock) WithRegion15(on bool) MpuLock {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// MpuLockReset: Unlock of the regions.
+type MpuLockReset uint32
+
+// Region0 returns bit [0] (write 1 to clear): Region 0: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region0() bool { return v&1 != 0 }
+
+// WithRegion0 returns v with another Region0.
+func (v MpuLockReset) WithRegion0(on bool) MpuLockReset {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Region1 returns bit [1] (write 1 to clear): Region 1: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region1() bool { return v&(1<<1) != 0 }
+
+// WithRegion1 returns v with another Region1.
+func (v MpuLockReset) WithRegion1(on bool) MpuLockReset {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Region2 returns bit [2] (write 1 to clear): Region 2: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region2() bool { return v&(1<<2) != 0 }
+
+// WithRegion2 returns v with another Region2.
+func (v MpuLockReset) WithRegion2(on bool) MpuLockReset {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Region3 returns bit [3] (write 1 to clear): Region 3: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region3() bool { return v&(1<<3) != 0 }
+
+// WithRegion3 returns v with another Region3.
+func (v MpuLockReset) WithRegion3(on bool) MpuLockReset {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Region4 returns bit [4] (write 1 to clear): Region 4: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region4() bool { return v&(1<<4) != 0 }
+
+// WithRegion4 returns v with another Region4.
+func (v MpuLockReset) WithRegion4(on bool) MpuLockReset {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Region5 returns bit [5] (write 1 to clear): Region 5: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region5() bool { return v&(1<<5) != 0 }
+
+// WithRegion5 returns v with another Region5.
+func (v MpuLockReset) WithRegion5(on bool) MpuLockReset {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Region6 returns bit [6] (write 1 to clear): Region 6: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region6() bool { return v&(1<<6) != 0 }
+
+// WithRegion6 returns v with another Region6.
+func (v MpuLockReset) WithRegion6(on bool) MpuLockReset {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Region7 returns bit [7] (write 1 to clear): Region 7: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region7() bool { return v&(1<<7) != 0 }
+
+// WithRegion7 returns v with another Region7.
+func (v MpuLockReset) WithRegion7(on bool) MpuLockReset {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Region8 returns bit [8] (write 1 to clear): Region 8: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region8() bool { return v&(1<<8) != 0 }
+
+// WithRegion8 returns v with another Region8.
+func (v MpuLockReset) WithRegion8(on bool) MpuLockReset {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Region9 returns bit [9] (write 1 to clear): Region 9: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region9() bool { return v&(1<<9) != 0 }
+
+// WithRegion9 returns v with another Region9.
+func (v MpuLockReset) WithRegion9(on bool) MpuLockReset {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Region10 returns bit [10] (write 1 to clear): Region 10: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region10() bool { return v&(1<<10) != 0 }
+
+// WithRegion10 returns v with another Region10.
+func (v MpuLockReset) WithRegion10(on bool) MpuLockReset {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Region11 returns bit [11] (write 1 to clear): Region 11: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region11() bool { return v&(1<<11) != 0 }
+
+// WithRegion11 returns v with another Region11.
+func (v MpuLockReset) WithRegion11(on bool) MpuLockReset {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Region12 returns bit [12] (write 1 to clear): Region 12: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region12() bool { return v&(1<<12) != 0 }
+
+// WithRegion12 returns v with another Region12.
+func (v MpuLockReset) WithRegion12(on bool) MpuLockReset {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Region13 returns bit [13] (write 1 to clear): Region 13: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region13() bool { return v&(1<<13) != 0 }
+
+// WithRegion13 returns v with another Region13.
+func (v MpuLockReset) WithRegion13(on bool) MpuLockReset {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Region14 returns bit [14] (write 1 to clear): Region 14: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region14() bool { return v&(1<<14) != 0 }
+
+// WithRegion14 returns v with another Region14.
+func (v MpuLockReset) WithRegion14(on bool) MpuLockReset {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Region15 returns bit [15] (write 1 to clear): Region 15: clearing the lock works only in the bypass case.
+func (v MpuLockReset) Region15() bool { return v&(1<<15) != 0 }
+
+// WithRegion15 returns v with another Region15.
+func (v MpuLockReset) WithRegion15(on bool) MpuLockReset {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// MpuLockSts: Violations in the regions.
+type MpuLockSts uint32
+
+// Region0 returns bit [0] (read-only): Region 0 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region0() bool { return v&1 != 0 }
+
+// WithRegion0 returns v with another Region0.
+func (v MpuLockSts) WithRegion0(on bool) MpuLockSts {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Region1 returns bit [1] (read-only): Region 1 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region1() bool { return v&(1<<1) != 0 }
+
+// WithRegion1 returns v with another Region1.
+func (v MpuLockSts) WithRegion1(on bool) MpuLockSts {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Region2 returns bit [2] (read-only): Region 2 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region2() bool { return v&(1<<2) != 0 }
+
+// WithRegion2 returns v with another Region2.
+func (v MpuLockSts) WithRegion2(on bool) MpuLockSts {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Region3 returns bit [3] (read-only): Region 3 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region3() bool { return v&(1<<3) != 0 }
+
+// WithRegion3 returns v with another Region3.
+func (v MpuLockSts) WithRegion3(on bool) MpuLockSts {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Region4 returns bit [4] (read-only): Region 4 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region4() bool { return v&(1<<4) != 0 }
+
+// WithRegion4 returns v with another Region4.
+func (v MpuLockSts) WithRegion4(on bool) MpuLockSts {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Region5 returns bit [5] (read-only): Region 5 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region5() bool { return v&(1<<5) != 0 }
+
+// WithRegion5 returns v with another Region5.
+func (v MpuLockSts) WithRegion5(on bool) MpuLockSts {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Region6 returns bit [6] (read-only): Region 6 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region6() bool { return v&(1<<6) != 0 }
+
+// WithRegion6 returns v with another Region6.
+func (v MpuLockSts) WithRegion6(on bool) MpuLockSts {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Region7 returns bit [7] (read-only): Region 7 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region7() bool { return v&(1<<7) != 0 }
+
+// WithRegion7 returns v with another Region7.
+func (v MpuLockSts) WithRegion7(on bool) MpuLockSts {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Region8 returns bit [8] (read-only): Region 8 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region8() bool { return v&(1<<8) != 0 }
+
+// WithRegion8 returns v with another Region8.
+func (v MpuLockSts) WithRegion8(on bool) MpuLockSts {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Region9 returns bit [9] (read-only): Region 9 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region9() bool { return v&(1<<9) != 0 }
+
+// WithRegion9 returns v with another Region9.
+func (v MpuLockSts) WithRegion9(on bool) MpuLockSts {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Region10 returns bit [10] (read-only): Region 10 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region10() bool { return v&(1<<10) != 0 }
+
+// WithRegion10 returns v with another Region10.
+func (v MpuLockSts) WithRegion10(on bool) MpuLockSts {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Region11 returns bit [11] (read-only): Region 11 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region11() bool { return v&(1<<11) != 0 }
+
+// WithRegion11 returns v with another Region11.
+func (v MpuLockSts) WithRegion11(on bool) MpuLockSts {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Region12 returns bit [12] (read-only): Region 12 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region12() bool { return v&(1<<12) != 0 }
+
+// WithRegion12 returns v with another Region12.
+func (v MpuLockSts) WithRegion12(on bool) MpuLockSts {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Region13 returns bit [13] (read-only): Region 13 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region13() bool { return v&(1<<13) != 0 }
+
+// WithRegion13 returns v with another Region13.
+func (v MpuLockSts) WithRegion13(on bool) MpuLockSts {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Region14 returns bit [14] (read-only): Region 14 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region14() bool { return v&(1<<14) != 0 }
+
+// WithRegion14 returns v with another Region14.
+func (v MpuLockSts) WithRegion14(on bool) MpuLockSts {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Region15 returns bit [15] (read-only): Region 15 saw a violation. Clear it with MPU_ERR_STS.CLEAR of that region.
+func (v MpuLockSts) Region15() bool { return v&(1<<15) != 0 }
+
+// WithRegion15 returns v with another Region15.
+func (v MpuLockSts) WithRegion15(on bool) MpuLockSts {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// MpuMastersHi: Masters of ports 3 to 5. Bit n of a field is master n of that port.
+type MpuMastersHi uint32
+
+// Port3 returns bits [15:0]: Masters of port 3.
+func (v MpuMastersHi) Port3() uint16 { return uint16(v & 0xffff) }
+
+// WithPort3 returns v with another Port3.
+func (v MpuMastersHi) WithPort3(x uint16) MpuMastersHi { return v&^0xffff | MpuMastersHi(x)&0xffff }
+
+// Port4 returns bits [19:16]: Masters of port 4.
+func (v MpuMastersHi) Port4() uint8 { return uint8(v >> 16 & 0xf) }
+
+// WithPort4 returns v with another Port4.
+func (v MpuMastersHi) WithPort4(x uint8) MpuMastersHi { return v&^(0xf<<16) | MpuMastersHi(x)&0xf<<16 }
+
+// Port5 returns bits [27:24]: Masters of port 5.
+func (v MpuMastersHi) Port5() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithPort5 returns v with another Port5.
+func (v MpuMastersHi) WithPort5(x uint8) MpuMastersHi { return v&^(0xf<<24) | MpuMastersHi(x)&0xf<<24 }
+
+// MpuMastersLo: Masters of ports 1 and 2. Bit n of a field is master n of that port.
+type MpuMastersLo uint32
+
+// Port1 returns bits [7:0]: Masters of port 1.
+func (v MpuMastersLo) Port1() uint8 { return uint8(v & 0xff) }
+
+// WithPort1 returns v with another Port1.
+func (v MpuMastersLo) WithPort1(x uint8) MpuMastersLo { return v&^0xff | MpuMastersLo(x)&0xff }
+
+// Port2 returns bits [23:16]: Masters of port 2.
+func (v MpuMastersLo) Port2() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithPort2 returns v with another Port2.
+func (v MpuMastersLo) WithPort2(x uint8) MpuMastersLo {
+	return v&^(0xff<<16) | MpuMastersLo(x)&0xff<<16
+}
+
+// MrCtrl: Mode register command. Set it up, then write TRIGGER.
 type MrCtrl uint32
 
-// Trigger returns TRIGGER: Mode register command trigger (write-1-to-trigger, self-clearing). Issues the configured MR read or write command. Poll INTR_STS.MR_DONE for completion.
+// Trigger returns bit [0] (write-only): Send the command.
 func (v MrCtrl) Trigger() bool { return v&1 != 0 }
 
 // WithTrigger returns v with another Trigger.
@@ -989,7 +1951,7 @@ func (v MrCtrl) WithTrigger(on bool) MrCtrl {
 	return v &^ 1
 }
 
-// CmdWr returns CMD_WR: Command write/read select. 0 = read MR (MRR); 1 = write MR (MRW).
+// CmdWr returns bit [1]: With CMD_TYPE = MR: 0 = read (DDR5 MRR, DDR4 MPR read), 1 = write (DDR5 MRW, DDR4 MRS).
 func (v MrCtrl) CmdWr() bool { return v&(1<<1) != 0 }
 
 // WithCmdWr returns v with another CmdWr.
@@ -1000,19 +1962,103 @@ func (v MrCtrl) WithCmdWr(on bool) MrCtrl {
 	return v &^ (1 << 1)
 }
 
-// CmdType returns CMD_TYPE: Command type (DDR5). 00=MRR, 01=MRW, 10=MPC (Multi-Purpose Command). DDR4: 00=write MR, 01=read MR.
-func (v MrCtrl) CmdType() uint8 { return uint8(v >> 2 & 0x3) }
+// CmdType returns bits [3:2]: Type of command. DDR4 allows only MR.
+func (v MrCtrl) CmdType() SdrammcMrCmdType { return SdrammcMrCmdType(v >> 2 & 0x3) }
 
 // WithCmdType returns v with another CmdType.
-func (v MrCtrl) WithCmdType(x uint8) MrCtrl { return v&^(0x3<<2) | MrCtrl(x)&0x3<<2 }
+func (v MrCtrl) WithCmdType(x SdrammcMrCmdType) MrCtrl { return v&^(0x3<<2) | MrCtrl(x)&0x3<<2 }
 
-// MrAddr returns MR_ADDR: DDR4 mode register address field. Vendor firmware writes the raw mode-register number here as N << 8 before asserting TRIGGER. Example: MR6 uses MR_ADDR=6.
+// CmdNum returns bits [5:4]: DDR5 only: number of commands sent in a row, minus 1. DDR4 uses 0.
+func (v MrCtrl) CmdNum() uint8 { return uint8(v >> 4 & 0x3) }
+
+// WithCmdNum returns v with another CmdNum.
+func (v MrCtrl) WithCmdNum(x uint8) MrCtrl { return v&^(0x3<<4) | MrCtrl(x)&0x3<<4 }
+
+// MrrDqHigh returns bit [6]: Read the data from: 0 = DQ0 to DQ7, 1 = DQ8 to DQ15.
+func (v MrCtrl) MrrDqHigh() bool { return v&(1<<6) != 0 }
+
+// WithMrrDqHigh returns v with another MrrDqHigh.
+func (v MrCtrl) WithMrrDqHigh(on bool) MrCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// DllReset returns bit [7]: Wait for tDLLK after a DLL reset by MR0 (DDR4) or MPC (DDR5).
+func (v MrCtrl) DllReset() bool { return v&(1<<7) != 0 }
+
+// WithDllReset returns v with another DllReset.
+func (v MrCtrl) WithDllReset(on bool) MrCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// MrAddr returns bits [15:8]: Mode register number. DDR5: 0 to 255. DDR4 MRS: 0 to 6. DDR4 MPR read: location 0 to 3 of the page.
 func (v MrCtrl) MrAddr() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithMrAddr returns v with another MrAddr.
 func (v MrCtrl) WithMrAddr(x uint8) MrCtrl { return v&^(0xff<<8) | MrCtrl(x)&0xff<<8 }
 
-// MrrReady returns MRR_READY: Mode register read data ready (DDR5, read-only). 1 = MR_RD_OPCODE contains valid read data from MRR.
+// MpcSingleCycle returns bit [16]: DDR5 only: 0 = multi-cycle MPC, VrefCA and VrefCS commands, 1 = single cycle. Use multi-cycle until MR2 in the DRAM allows single cycle.
+func (v MrCtrl) MpcSingleCycle() bool { return v&(1<<16) != 0 }
+
+// WithMpcSingleCycle returns v with another MpcSingleCycle.
+func (v MrCtrl) WithMpcSingleCycle(on bool) MrCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// MpcCsLong returns bit [17]: DDR5 only: with multi-cycle MPC, VrefCA and VrefCS commands, CS is held low for: 0 = 4 clocks, 1 = 6 clocks.
+func (v MrCtrl) MpcCsLong() bool { return v&(1<<17) != 0 }
+
+// WithMpcCsLong returns v with another MpcCsLong.
+func (v MrCtrl) WithMpcCsLong(on bool) MrCtrl {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// DQSDriftEn returns bit [18]: DDR5 only: latch the DQS oscillator drift that MRR reads from MR46 and MR47 into the PHY, to track the DQ to DQS delay.
+func (v MrCtrl) DQSDriftEn() bool { return v&(1<<18) != 0 }
+
+// WithDQSDriftEn returns v with another DQSDriftEn.
+func (v MrCtrl) WithDQSDriftEn(on bool) MrCtrl {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// DQSDriftCode returns bit [19]: DDR5 only: with DQS_DRIFT_EN, which register has the oscillator value: 0 = MR46, 1 = MR47.
+func (v MrCtrl) DQSDriftCode() bool { return v&(1<<19) != 0 }
+
+// WithDQSDriftCode returns v with another DQSDriftCode.
+func (v MrCtrl) WithDQSDriftCode(on bool) MrCtrl {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// MprFormat returns bits [21:20]: DDR4 only: format of the MPR read data.
+func (v MrCtrl) MprFormat() SdrammcMprFormat { return SdrammcMprFormat(v >> 20 & 0x3) }
+
+// WithMprFormat returns v with another MprFormat.
+func (v MrCtrl) WithMprFormat(x SdrammcMprFormat) MrCtrl { return v&^(0x3<<20) | MrCtrl(x)&0x3<<20 }
+
+// MrBusy returns bits [29:26] (read-only): Command in progress: bit 0 = MRS, bit 1 = MRW, bit 2 = MRR, bit 3 = MPC, VrefCA or VrefCS.
+func (v MrCtrl) MrBusy() uint8 { return uint8(v >> 26 & 0xf) }
+
+// WithMrBusy returns v with another MrBusy.
+func (v MrCtrl) WithMrBusy(x uint8) MrCtrl { return v&^(0xf<<26) | MrCtrl(x)&0xf<<26 }
+
+// MrrReady returns bit [30] (read-only): The MRR data is ready in MR_RD_OPCODE.
 func (v MrCtrl) MrrReady() bool { return v&(1<<30) != 0 }
 
 // WithMrrReady returns v with another MrrReady.
@@ -1023,35 +2069,36 @@ func (v MrCtrl) WithMrrReady(on bool) MrCtrl {
 	return v &^ (1 << 30)
 }
 
-// PHYIfSts: PHY Interface Status Register (read-only). Reflects the current state of the DFI interface and PHY training FSM.
-type PHYIfSts uint32
+// MrrDqInvert returns bit [31] (read-only): The MRR data came back inverted.
+func (v MrCtrl) MrrDqInvert() bool { return v&(1<<31) != 0 }
 
-// DfiInitComplete returns DFI_INIT_COMPLETE: DFI initialization complete. 1 = the PHY has completed initialization and DFI is operational. Mirrors INTR_STS.DDRPHY_INIT_DONE but without requiring a clear.
-func (v PHYIfSts) DfiInitComplete() bool { return v&1 != 0 }
-
-// WithDfiInitComplete returns v with another DfiInitComplete.
-func (v PHYIfSts) WithDfiInitComplete(on bool) PHYIfSts {
+// WithMrrDqInvert returns v with another MrrDqInvert.
+func (v MrCtrl) WithMrrDqInvert(on bool) MrCtrl {
 	if on {
-		return v | 1
+		return v | 1<<31
 	}
-	return v &^ 1
+	return v &^ (1 << 31)
 }
 
-// PHYReady returns PHY_READY: PHY ready for normal operation. 1 = PHY has locked clocks and completed calibration.
-func (v PHYIfSts) PHYReady() bool { return v&(1<<1) != 0 }
+// PortIfMon: Interface monitor of a port, for debugging.
+type PortIfMon uint32
 
-// WithPHYReady returns v with another PHYReady.
-func (v PHYIfSts) WithPHYReady(on bool) PHYIfSts {
-	if on {
-		return v | 1<<1
-	}
-	return v &^ (1 << 1)
-}
+// Lo returns bits [11:0]: Debug value.
+func (v PortIfMon) Lo() uint16 { return uint16(v & 0xfff) }
 
-// RefreshCtrl: Refresh Control Register (protected).
+// WithLo returns v with another Lo.
+func (v PortIfMon) WithLo(x uint16) PortIfMon { return v&^0xfff | PortIfMon(x)&0xfff }
+
+// Hi returns bits [27:16]: Debug value.
+func (v PortIfMon) Hi() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithHi returns v with another Hi.
+func (v PortIfMon) WithHi(x uint16) PortIfMon { return v&^(0xfff<<16) | PortIfMon(x)&0xfff<<16 }
+
+// RefreshCtrl: Refresh control. FGR_EN, RATE_4X, SAME_BANK, TREFI and AC_TIMING5 take effect only after TRIGGER.
 type RefreshCtrl uint32
 
-// Trigger returns TRIGGER: Force immediate refresh (write-1-to-trigger). Issues one refresh command outside the normal interval.
+// Trigger returns bit [0] (write-only): Apply the refresh mode changes. Wait until REFRESH_STS.UPDATE_PENDING is 0.
 func (v RefreshCtrl) Trigger() bool { return v&1 != 0 }
 
 // WithTrigger returns v with another Trigger.
@@ -1062,35 +2109,1372 @@ func (v RefreshCtrl) WithTrigger(on bool) RefreshCtrl {
 	return v &^ 1
 }
 
-// FgrMode returns FGR_MODE: Fine Granularity Refresh mode (DDR4). 00=1× (fixed), 01=2× (fine), 10=4× (very fine).
-func (v RefreshCtrl) FgrMode() uint8 { return uint8(v >> 2 & 0x3) }
+// FgrEn returns bit [1]: 0 = normal refresh (1x), 1 = fine granularity refresh.
+func (v RefreshCtrl) FgrEn() bool { return v&(1<<1) != 0 }
 
-// WithFgrMode returns v with another FgrMode.
-func (v RefreshCtrl) WithFgrMode(x uint8) RefreshCtrl { return v&^(0x3<<2) | RefreshCtrl(x)&0x3<<2 }
+// WithFgrEn returns v with another FgrEn.
+func (v RefreshCtrl) WithFgrEn(on bool) RefreshCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
 
-// FlexEn returns FLEX_EN: Flexible refresh enable. 1 = controller uses flexible refresh scheduling to minimize latency impact.
-func (v RefreshCtrl) FlexEn() bool { return v&(1<<4) != 0 }
+// Rate4x returns bit [2]: DDR4 only: with FGR_EN, 0 = 2x refresh rate, 1 = 4x.
+func (v RefreshCtrl) Rate4x() bool { return v&(1<<2) != 0 }
 
-// WithFlexEn returns v with another FlexEn.
-func (v RefreshCtrl) WithFlexEn(on bool) RefreshCtrl {
+// WithRate4x returns v with another Rate4x.
+func (v RefreshCtrl) WithRate4x(on bool) RefreshCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// SameBank returns bit [3]: DDR5 only: with FGR_EN, 0 = all-bank refresh, 1 = same-bank refresh.
+func (v RefreshCtrl) SameBank() bool { return v&(1<<3) != 0 }
+
+// WithSameBank returns v with another SameBank.
+func (v RefreshCtrl) WithSameBank(on bool) RefreshCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// AutoMr returns bit [4]: Send the refresh-related mode register commands by itself during a mode change. Write the commands to the MR registers first.
+func (v RefreshCtrl) AutoMr() bool { return v&(1<<4) != 0 }
+
+// WithAutoMr returns v with another AutoMr.
+func (v RefreshCtrl) WithAutoMr(on bool) RefreshCtrl {
 	if on {
 		return v | 1<<4
 	}
 	return v &^ (1 << 4)
 }
 
-// Trefi returns TREFI: Average refresh interval (tREFI) in DRAM clock cycles. From JEDEC: 3.9 µs (normal temp, 1× rate). E.g. at 1600 MHz: 3.9e-6 × 1.6e9 = 6240 cycles.
-func (v RefreshCtrl) Trefi() uint16 { return uint16(v >> 16 & 0xffff) }
+// FlexEn returns bit [5]: Postpone refresh commands while the controller is busy, up to FLEX_THRESHOLD.
+func (v RefreshCtrl) FlexEn() bool { return v&(1<<5) != 0 }
 
-// WithTrefi returns v with another Trefi.
-func (v RefreshCtrl) WithTrefi(x uint16) RefreshCtrl {
-	return v&^(0xffff<<16) | RefreshCtrl(x)&0xffff<<16
+// WithFlexEn returns v with another FlexEn.
+func (v RefreshCtrl) WithFlexEn(on bool) RefreshCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
 }
 
-// ZqCtrl: ZQ Calibration Control Register (protected).
+// FlexThreshold returns bits [9:6]: Most refresh commands that may be postponed.
+func (v RefreshCtrl) FlexThreshold() uint8 { return uint8(v >> 6 & 0xf) }
+
+// WithFlexThreshold returns v with another FlexThreshold.
+func (v RefreshCtrl) WithFlexThreshold(x uint8) RefreshCtrl {
+	return v&^(0xf<<6) | RefreshCtrl(x)&0xf<<6
+}
+
+// RefreshDis returns bit [15]: 1 = no periodic refresh. Set it before entering self refresh.
+func (v RefreshCtrl) RefreshDis() bool { return v&(1<<15) != 0 }
+
+// WithRefreshDis returns v with another RefreshDis.
+func (v RefreshCtrl) WithRefreshDis(on bool) RefreshCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Trefi returns bits [23:16]: Time between refresh commands, in cycles of the 24 MHz clock. The reset value is 7.5 us.
+func (v RefreshCtrl) Trefi() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithTrefi returns v with another Trefi.
+func (v RefreshCtrl) WithTrefi(x uint8) RefreshCtrl { return v&^(0xff<<16) | RefreshCtrl(x)&0xff<<16 }
+
+// FlexPeriod returns bits [31:24]: Period for postponed refreshes.
+func (v RefreshCtrl) FlexPeriod() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithFlexPeriod returns v with another FlexPeriod.
+func (v RefreshCtrl) WithFlexPeriod(x uint8) RefreshCtrl {
+	return v&^(0xff<<24) | RefreshCtrl(x)&0xff<<24
+}
+
+// SdrammcAcTiming1: AC timing 1 (protected).
+type SdrammcAcTiming1 uint32
+
+// Tmod returns bits [5:0]: DDR4: mode register update delay (tMOD). DDR5: mode register command delay (tMRD).
+func (v SdrammcAcTiming1) Tmod() uint8 { return uint8(v & 0x3f) }
+
+// WithTmod returns v with another Tmod.
+func (v SdrammcAcTiming1) WithTmod(x uint8) SdrammcAcTiming1 {
+	return v&^0x3f | SdrammcAcTiming1(x)&0x3f
+}
+
+// Trrd returns bits [13:8]: Activate to activate in another bank group.
+func (v SdrammcAcTiming1) Trrd() uint8 { return uint8(v >> 8 & 0x3f) }
+
+// WithTrrd returns v with another Trrd.
+func (v SdrammcAcTiming1) WithTrrd(x uint8) SdrammcAcTiming1 {
+	return v&^(0x3f<<8) | SdrammcAcTiming1(x)&0x3f<<8
+}
+
+// TrrdL returns bits [21:16]: Activate to activate in the same bank group.
+func (v SdrammcAcTiming1) TrrdL() uint8 { return uint8(v >> 16 & 0x3f) }
+
+// WithTrrdL returns v with another TrrdL.
+func (v SdrammcAcTiming1) WithTrrdL(x uint8) SdrammcAcTiming1 {
+	return v&^(0x3f<<16) | SdrammcAcTiming1(x)&0x3f<<16
+}
+
+// TccdL returns bits [29:24]: CAS to CAS in the same bank group: n clocks. Also sets tCCD_L_WR as 4n and tCCD_L_WR2 as 2n.
+func (v SdrammcAcTiming1) TccdL() uint8 { return uint8(v >> 24 & 0x3f) }
+
+// WithTccdL returns v with another TccdL.
+func (v SdrammcAcTiming1) WithTccdL(x uint8) SdrammcAcTiming1 {
+	return v&^(0x3f<<24) | SdrammcAcTiming1(x)&0x3f<<24
+}
+
+// SdrammcAcTiming2: AC timing 2 (protected).
+type SdrammcAcTiming2 uint32
+
+// Trcd returns bits [5:0]: Activate to read or write.
+func (v SdrammcAcTiming2) Trcd() uint8 { return uint8(v & 0x3f) }
+
+// WithTrcd returns v with another Trcd.
+func (v SdrammcAcTiming2) WithTrcd(x uint8) SdrammcAcTiming2 {
+	return v&^0x3f | SdrammcAcTiming2(x)&0x3f
+}
+
+// Tras returns bits [13:8]: Activate to precharge.
+func (v SdrammcAcTiming2) Tras() uint8 { return uint8(v >> 8 & 0x3f) }
+
+// WithTras returns v with another Tras.
+func (v SdrammcAcTiming2) WithTras(x uint8) SdrammcAcTiming2 {
+	return v&^(0x3f<<8) | SdrammcAcTiming2(x)&0x3f<<8
+}
+
+// Trp returns bits [21:16]: Precharge time.
+func (v SdrammcAcTiming2) Trp() uint8 { return uint8(v >> 16 & 0x3f) }
+
+// WithTrp returns v with another Trp.
+func (v SdrammcAcTiming2) WithTrp(x uint8) SdrammcAcTiming2 {
+	return v&^(0x3f<<16) | SdrammcAcTiming2(x)&0x3f<<16
+}
+
+// Tfaw returns bits [29:24]: Window for four activates.
+func (v SdrammcAcTiming2) Tfaw() uint8 { return uint8(v >> 24 & 0x3f) }
+
+// WithTfaw returns v with another Tfaw.
+func (v SdrammcAcTiming2) WithTfaw(x uint8) SdrammcAcTiming2 {
+	return v&^(0x3f<<24) | SdrammcAcTiming2(x)&0x3f<<24
+}
+
+// SdrammcAcTiming3: AC timing 3 (protected).
+type SdrammcAcTiming3 uint32
+
+// Trtp returns bits [5:0]: Read to precharge.
+func (v SdrammcAcTiming3) Trtp() uint8 { return uint8(v & 0x3f) }
+
+// WithTrtp returns v with another Trtp.
+func (v SdrammcAcTiming3) WithTrtp(x uint8) SdrammcAcTiming3 {
+	return v&^0x3f | SdrammcAcTiming3(x)&0x3f
+}
+
+// WrToPre returns bits [14:8]: Write to precharge. Value is WL + BL/2 + tWR.
+func (v SdrammcAcTiming3) WrToPre() uint8 { return uint8(v >> 8 & 0x7f) }
+
+// WithWrToPre returns v with another WrToPre.
+func (v SdrammcAcTiming3) WithWrToPre(x uint8) SdrammcAcTiming3 {
+	return v&^(0x7f<<8) | SdrammcAcTiming3(x)&0x7f<<8
+}
+
+// RdToWr returns bits [21:16]: Read to write command. Value is the read latency minus the write latency, plus half the read burst length, plus the write preamble and a margin of 1 (DDR4) or 2 clocks and the read postamble less half a clock (DDR5).
+func (v SdrammcAcTiming3) RdToWr() uint8 { return uint8(v >> 16 & 0x3f) }
+
+// WithRdToWr returns v with another RdToWr.
+func (v SdrammcAcTiming3) WithRdToWr(x uint8) SdrammcAcTiming3 {
+	return v&^(0x3f<<16) | SdrammcAcTiming3(x)&0x3f<<16
+}
+
+// WrToRd returns bits [29:24]: Write to read command, another bank group. Value is WL + BL/2 + tWTR.
+func (v SdrammcAcTiming3) WrToRd() uint8 { return uint8(v >> 24 & 0x3f) }
+
+// WithWrToRd returns v with another WrToRd.
+func (v SdrammcAcTiming3) WithWrToRd(x uint8) SdrammcAcTiming3 {
+	return v&^(0x3f<<24) | SdrammcAcTiming3(x)&0x3f<<24
+}
+
+// SdrammcAcTiming4: AC timing 4 (protected).
+type SdrammcAcTiming4 uint32
+
+// WrToRdSameBg returns bits [5:0]: Write to read command in the same bank group. Value is CWL + BL/2 + tWTR_L.
+func (v SdrammcAcTiming4) WrToRdSameBg() uint8 { return uint8(v & 0x3f) }
+
+// WithWrToRdSameBg returns v with another WrToRdSameBg.
+func (v SdrammcAcTiming4) WithWrToRdSameBg(x uint8) SdrammcAcTiming4 {
+	return v&^0x3f | SdrammcAcTiming4(x)&0x3f
+}
+
+// WrToRdAp returns bits [14:8]: DDR5 only: write to read command in the same bank with auto precharge. Value is CWL + BL/2 + tWTRA.
+func (v SdrammcAcTiming4) WrToRdAp() uint8 { return uint8(v >> 8 & 0x7f) }
+
+// WithWrToRdAp returns v with another WrToRdAp.
+func (v SdrammcAcTiming4) WithWrToRdAp(x uint8) SdrammcAcTiming4 {
+	return v&^(0x7f<<8) | SdrammcAcTiming4(x)&0x7f<<8
+}
+
+// SdrammcAcTiming5: AC timing 5 (protected). Only used when the refresh mode is set up, see REFRESH_CTRL.
+type SdrammcAcTiming5 uint32
+
+// Trfc returns bits [9:0]: Refresh cycle.
+func (v SdrammcAcTiming5) Trfc() uint16 { return uint16(v & 0x3ff) }
+
+// WithTrfc returns v with another Trfc.
+func (v SdrammcAcTiming5) WithTrfc(x uint16) SdrammcAcTiming5 {
+	return v&^0x3ff | SdrammcAcTiming5(x)&0x3ff
+}
+
+// Trfcsb returns bits [19:10]: Same-bank refresh cycle.
+func (v SdrammcAcTiming5) Trfcsb() uint16 { return uint16(v >> 10 & 0x3ff) }
+
+// WithTrfcsb returns v with another Trfcsb.
+func (v SdrammcAcTiming5) WithTrfcsb(x uint16) SdrammcAcTiming5 {
+	return v&^(0x3ff<<10) | SdrammcAcTiming5(x)&0x3ff<<10
+}
+
+// Trefsbrd returns bits [27:20]: Same-bank refresh to an activate of another bank.
+func (v SdrammcAcTiming5) Trefsbrd() uint8 { return uint8(v >> 20 & 0xff) }
+
+// WithTrefsbrd returns v with another Trefsbrd.
+func (v SdrammcAcTiming5) WithTrefsbrd(x uint8) SdrammcAcTiming5 {
+	return v&^(0xff<<20) | SdrammcAcTiming5(x)&0xff<<20
+}
+
+// SdrammcAcTiming6: AC timing 6 (protected).
+type SdrammcAcTiming6 uint32
+
+// Tcksr returns bits [5:0]: Valid clock needed around self refresh and power-down entry and exit (tCKSRE, tCKSRX). DDR5: also tCKLCS.
+func (v SdrammcAcTiming6) Tcksr() uint8 { return uint8(v & 0x3f) }
+
+// WithTcksr returns v with another Tcksr.
+func (v SdrammcAcTiming6) WithTcksr(x uint8) SdrammcAcTiming6 {
+	return v&^0x3f | SdrammcAcTiming6(x)&0x3f
+}
+
+// Txp returns bits [13:8]: Power-down exit to a valid command.
+func (v SdrammcAcTiming6) Txp() uint8 { return uint8(v >> 8 & 0x3f) }
+
+// WithTxp returns v with another Txp.
+func (v SdrammcAcTiming6) WithTxp(x uint8) SdrammcAcTiming6 {
+	return v&^(0x3f<<8) | SdrammcAcTiming6(x)&0x3f<<8
+}
+
+// Tpd returns bits [21:16]: Shortest time between power-down entry and exit.
+func (v SdrammcAcTiming6) Tpd() uint8 { return uint8(v >> 16 & 0x3f) }
+
+// WithTpd returns v with another Tpd.
+func (v SdrammcAcTiming6) WithTpd(x uint8) SdrammcAcTiming6 {
+	return v&^(0x3f<<16) | SdrammcAcTiming6(x)&0x3f<<16
+}
+
+// TcshSr returns bits [29:24]: DDR5 only: chip select high pulse width at self refresh exit, from 3 clocks up to 30 ns. The low pulse is fixed at 4 clocks.
+func (v SdrammcAcTiming6) TcshSr() uint8 { return uint8(v >> 24 & 0x3f) }
+
+// WithTcshSr returns v with another TcshSr.
+func (v SdrammcAcTiming6) WithTcshSr(x uint8) SdrammcAcTiming6 {
+	return v&^(0x3f<<24) | SdrammcAcTiming6(x)&0x3f<<24
+}
+
+// SdrammcAcTiming7: AC timing 7 (protected).
+type SdrammcAcTiming7 uint32
+
+// Tdllk returns bits [9:0]: DLL lock time, also used for the self refresh exit times tXS and tXSDLL.
+func (v SdrammcAcTiming7) Tdllk() uint16 { return uint16(v & 0x3ff) }
+
+// WithTdllk returns v with another Tdllk.
+func (v SdrammcAcTiming7) WithTdllk(x uint16) SdrammcAcTiming7 {
+	return v&^0x3ff | SdrammcAcTiming7(x)&0x3ff
+}
+
+// Tzq returns bits [19:10]: DDR4: ZQCS time, 10 bits. DDR5: ZQ latch time, 6 bits.
+func (v SdrammcAcTiming7) Tzq() uint16 { return uint16(v >> 10 & 0x3ff) }
+
+// WithTzq returns v with another Tzq.
+func (v SdrammcAcTiming7) WithTzq(x uint16) SdrammcAcTiming7 {
+	return v&^(0x3ff<<10) | SdrammcAcTiming7(x)&0x3ff<<10
+}
+
+// SdrammcBISTAddr: Start address of the built-in test (protected).
+type SdrammcBISTAddr uint32
+
+// Addr returns bits [31:8]: Address bits 35:12, in 4 KiB units.
+func (v SdrammcBISTAddr) Addr() uint32 { return uint32(v >> 8 & 0xffffff) }
+
+// WithAddr returns v with another Addr.
+func (v SdrammcBISTAddr) WithAddr(x uint32) SdrammcBISTAddr {
+	return v&^(0xffffff<<8) | SdrammcBISTAddr(x)&0xffffff<<8
+}
+
+// SdrammcBISTSize: Size of the built-in test region (protected).
+type SdrammcBISTSize uint32
+
+// Size returns bits [31:8]: Size in 4 KiB units, as address bits 35:12.
+func (v SdrammcBISTSize) Size() uint32 { return uint32(v >> 8 & 0xffffff) }
+
+// WithSize returns v with another Size.
+func (v SdrammcBISTSize) WithSize(x uint32) SdrammcBISTSize {
+	return v&^(0xffffff<<8) | SdrammcBISTSize(x)&0xffffff<<8
+}
+
+// SdrammcDebugCtrl: Debug.
+type SdrammcDebugCtrl uint32
+
+// Sel returns bits [7:0]: Selects what DEBUG_STS shows.
+func (v SdrammcDebugCtrl) Sel() uint8 { return uint8(v & 0xff) }
+
+// WithSel returns v with another Sel.
+func (v SdrammcDebugCtrl) WithSel(x uint8) SdrammcDebugCtrl {
+	return v&^0xff | SdrammcDebugCtrl(x)&0xff
+}
+
+// SdrammcDfiBypassCmdCtrl: Debug only: control of the DFI command interface, in bypass mode.
+type SdrammcDfiBypassCmdCtrl uint32
+
+// Ctrl returns bits [11:0]: Control signals.
+func (v SdrammcDfiBypassCmdCtrl) Ctrl() uint16 { return uint16(v & 0xfff) }
+
+// WithCtrl returns v with another Ctrl.
+func (v SdrammcDfiBypassCmdCtrl) WithCtrl(x uint16) SdrammcDfiBypassCmdCtrl {
+	return v&^0xfff | SdrammcDfiBypassCmdCtrl(x)&0xfff
+}
+
+// SdrammcDfiBypassCmdOut: Debug only: output signals of the DFI command interface, in bypass mode.
+type SdrammcDfiBypassCmdOut uint32
+
+// Out returns bits [27:0]: Output signals.
+func (v SdrammcDfiBypassCmdOut) Out() uint32 { return uint32(v & 0xfffffff) }
+
+// WithOut returns v with another Out.
+func (v SdrammcDfiBypassCmdOut) WithOut(x uint32) SdrammcDfiBypassCmdOut {
+	return v&^0xfffffff | SdrammcDfiBypassCmdOut(x)&0xfffffff
+}
+
+// SdrammcDfiBypassEn: Debug only: use the DFI interfaces by hand.
+type SdrammcDfiBypassEn uint32
+
+// CmdIf returns bit [0]: Bypass the DFI command interface.
+func (v SdrammcDfiBypassEn) CmdIf() bool { return v&1 != 0 }
+
+// WithCmdIf returns v with another CmdIf.
+func (v SdrammcDfiBypassEn) WithCmdIf(on bool) SdrammcDfiBypassEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// OpIf returns bit [1]: Bypass the DFI operation interface.
+func (v SdrammcDfiBypassEn) OpIf() bool { return v&(1<<1) != 0 }
+
+// WithOpIf returns v with another OpIf.
+func (v SdrammcDfiBypassEn) WithOpIf(on bool) SdrammcDfiBypassEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SdrammcDfiBypassOpCtrl: Debug only: control of the DFI operation interface, in bypass mode.
+type SdrammcDfiBypassOpCtrl uint32
+
+// Ctrl returns bits [19:0]: Control signals.
+func (v SdrammcDfiBypassOpCtrl) Ctrl() uint32 { return uint32(v & 0xfffff) }
+
+// WithCtrl returns v with another Ctrl.
+func (v SdrammcDfiBypassOpCtrl) WithCtrl(x uint32) SdrammcDfiBypassOpCtrl {
+	return v&^0xfffff | SdrammcDfiBypassOpCtrl(x)&0xfffff
+}
+
+// SdrammcDfiBypassOpOut: Debug only: output signals of the DFI operation interface, in bypass mode.
+type SdrammcDfiBypassOpOut uint32
+
+// Out returns bits [15:0]: Output signals.
+func (v SdrammcDfiBypassOpOut) Out() uint16 { return uint16(v & 0xffff) }
+
+// WithOut returns v with another Out.
+func (v SdrammcDfiBypassOpOut) WithOut(x uint16) SdrammcDfiBypassOpOut {
+	return v&^0xffff | SdrammcDfiBypassOpOut(x)&0xffff
+}
+
+// SdrammcDfiConf: DFI configuration (protected).
+type SdrammcDfiConf uint32
+
+// FreqEnc returns bits [4:0]: Frequency code sent to the PHY for a frequency change.
+func (v SdrammcDfiConf) FreqEnc() uint8 { return uint8(v & 0x1f) }
+
+// WithFreqEnc returns v with another FreqEnc.
+func (v SdrammcDfiConf) WithFreqEnc(x uint8) SdrammcDfiConf { return v&^0x1f | SdrammcDfiConf(x)&0x1f }
+
+// LpWakeupData returns bits [11:8]: Wake-up time for the data interface when the PHY leaves low power, as an encoded value.
+func (v SdrammcDfiConf) LpWakeupData() uint8 { return uint8(v >> 8 & 0xf) }
+
+// WithLpWakeupData returns v with another LpWakeupData.
+func (v SdrammcDfiConf) WithLpWakeupData(x uint8) SdrammcDfiConf {
+	return v&^(0xf<<8) | SdrammcDfiConf(x)&0xf<<8
+}
+
+// LpWakeupCtrl returns bits [15:12]: Wake-up time for the control interface when the PHY leaves low power, as an encoded value.
+func (v SdrammcDfiConf) LpWakeupCtrl() uint8 { return uint8(v >> 12 & 0xf) }
+
+// WithLpWakeupCtrl returns v with another LpWakeupCtrl.
+func (v SdrammcDfiConf) WithLpWakeupCtrl(x uint8) SdrammcDfiConf {
+	return v&^(0xf<<12) | SdrammcDfiConf(x)&0xf<<12
+}
+
+// DfiReset returns bit [16]: Reset to the DRAM, active high.
+func (v SdrammcDfiConf) DfiReset() bool { return v&(1<<16) != 0 }
+
+// WithDfiReset returns v with another DfiReset.
+func (v SdrammcDfiConf) WithDfiReset(on bool) SdrammcDfiConf {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// CkeAfterInit returns bit [17]: Level of CKE after the PHY initialisation: 0 = low, the controller stays in self refresh, 1 = high, normal operation. Leave as it is.
+func (v SdrammcDfiConf) CkeAfterInit() bool { return v&(1<<17) != 0 }
+
+// WithCkeAfterInit returns v with another CkeAfterInit.
+func (v SdrammcDfiConf) WithCkeAfterInit(on bool) SdrammcDfiConf {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// DmActiveHigh returns bit [18]: Polarity of the DFI write data mask. Leave as it is.
+func (v SdrammcDfiConf) DmActiveHigh() bool { return v&(1<<18) != 0 }
+
+// WithDmActiveHigh returns v with another DmActiveHigh.
+func (v SdrammcDfiConf) WithDmActiveHigh(on bool) SdrammcDfiConf {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// SdrammcDfiMsg: DFI control message (protected).
+type SdrammcDfiMsg uint32
+
+// Msg returns bits [7:0]: Message to the PHY. 8 asks for PVT optimisation.
+func (v SdrammcDfiMsg) Msg() uint8 { return uint8(v & 0xff) }
+
+// WithMsg returns v with another Msg.
+func (v SdrammcDfiMsg) WithMsg(x uint8) SdrammcDfiMsg { return v&^0xff | SdrammcDfiMsg(x)&0xff }
+
+// MsgData returns bits [23:8]: Data for the message to the PHY.
+func (v SdrammcDfiMsg) MsgData() uint16 { return uint16(v >> 8 & 0xffff) }
+
+// WithMsgData returns v with another MsgData.
+func (v SdrammcDfiMsg) WithMsgData(x uint16) SdrammcDfiMsg {
+	return v&^(0xffff<<8) | SdrammcDfiMsg(x)&0xffff<<8
+}
+
+// SdrammcDfiTiming: DFI timing (protected).
+type SdrammcDfiTiming uint32
+
+// TPHYWrlat returns bits [5:0]: Write command to write data enable: n + 4 clocks for DDR4, n + 3 for DDR5. Write latency - 5 (DDR4) or - 13 (DDR5).
+func (v SdrammcDfiTiming) TPHYWrlat() uint8 { return uint8(v & 0x3f) }
+
+// WithTPHYWrlat returns v with another TPHYWrlat.
+func (v SdrammcDfiTiming) WithTPHYWrlat(x uint8) SdrammcDfiTiming {
+	return v&^0x3f | SdrammcDfiTiming(x)&0x3f
+}
+
+// TPHYWrdata returns bits [8:6]: Write data enable to write data, n clocks. 2 for DDR4, 6 for DDR5.
+func (v SdrammcDfiTiming) TPHYWrdata() uint8 { return uint8(v >> 6 & 0x7) }
+
+// WithTPHYWrdata returns v with another TPHYWrdata.
+func (v SdrammcDfiTiming) WithTPHYWrdata(x uint8) SdrammcDfiTiming {
+	return v&^(0x7<<6) | SdrammcDfiTiming(x)&0x7<<6
+}
+
+// TPHYRddataEn returns bits [15:10]: Read command to read data enable: n + 4 clocks for DDR4, n + 3 for DDR5. Read latency - 5 (DDR4) or - 13 (DDR5).
+func (v SdrammcDfiTiming) TPHYRddataEn() uint8 { return uint8(v >> 10 & 0x3f) }
+
+// WithTPHYRddataEn returns v with another TPHYRddataEn.
+func (v SdrammcDfiTiming) WithTPHYRddataEn(x uint8) SdrammcDfiTiming {
+	return v&^(0x3f<<10) | SdrammcDfiTiming(x)&0x3f<<10
+}
+
+// TPHYOdtlat returns bits [19:16]: DDR4 only: write command to ODT, n + 4 clocks. 1 for DDR4.
+func (v SdrammcDfiTiming) TPHYOdtlat() uint8 { return uint8(v >> 16 & 0xf) }
+
+// WithTPHYOdtlat returns v with another TPHYOdtlat.
+func (v SdrammcDfiTiming) WithTPHYOdtlat(x uint8) SdrammcDfiTiming {
+	return v&^(0xf<<16) | SdrammcDfiTiming(x)&0xf<<16
+}
+
+// OdtExtend returns bits [21:20]: DDR4 only: clocks added to the ODT pulse, which is 6 clocks for BL8.
+func (v SdrammcDfiTiming) OdtExtend() uint8 { return uint8(v >> 20 & 0x3) }
+
+// WithOdtExtend returns v with another OdtExtend.
+func (v SdrammcDfiTiming) WithOdtExtend(x uint8) SdrammcDfiTiming {
+	return v&^(0x3<<20) | SdrammcDfiTiming(x)&0x3<<20
+}
+
+// OdtEn returns bit [22]: DDR4 only: enable ODT.
+func (v SdrammcDfiTiming) OdtEn() bool { return v&(1<<22) != 0 }
+
+// WithOdtEn returns v with another OdtEn.
+func (v SdrammcDfiTiming) WithOdtEn(on bool) SdrammcDfiTiming {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// OdtAlwaysOn returns bit [23]: Only with ODT_EN: 0 = ODT follows the writes, 1 = ODT always on.
+func (v SdrammcDfiTiming) OdtAlwaysOn() bool { return v&(1<<23) != 0 }
+
+// WithOdtAlwaysOn returns v with another OdtAlwaysOn.
+func (v SdrammcDfiTiming) WithOdtAlwaysOn(on bool) SdrammcDfiTiming {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// SdrammcECCAddr: ECC range (protected).
+type SdrammcECCAddr uint32
+
+// MaxAddr returns bits [31:16]: Size of the ECC protected range, from address 0, in 1 MiB units minus 1: value n protects up to 1 MiB * (n + 1) - 1. The ECC codes need another 1/8 of the space after it.
+func (v SdrammcECCAddr) MaxAddr() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithMaxAddr returns v with another MaxAddr.
+func (v SdrammcECCAddr) WithMaxAddr(x uint16) SdrammcECCAddr {
+	return v&^(0xffff<<16) | SdrammcECCAddr(x)&0xffff<<16
+}
+
+// SdrammcECCFailAddr: Address of the latest ECC failure.
+type SdrammcECCFailAddr uint32
+
+// Addr returns bits [31:0]: Address bits 35:4, in units of 16 bytes.
+func (v SdrammcECCFailAddr) Addr() uint32 { return uint32(v) }
+
+// WithAddr returns v with another Addr.
+func (v SdrammcECCFailAddr) WithAddr(x uint32) SdrammcECCFailAddr { return SdrammcECCFailAddr(x) }
+
+// SdrammcECCFailSts: ECC error counters.
+type SdrammcECCFailSts uint32
+
+// ErrCount returns bits [7:0]: Errors that could not be recovered. Cleared by INTR_CLR.ECC_ERR.
+func (v SdrammcECCFailSts) ErrCount() uint8 { return uint8(v & 0xff) }
+
+// WithErrCount returns v with another ErrCount.
+func (v SdrammcECCFailSts) WithErrCount(x uint8) SdrammcECCFailSts {
+	return v&^0xff | SdrammcECCFailSts(x)&0xff
+}
+
+// RecovCount returns bits [15:8]: Errors that were recovered. Cleared by INTR_CLR.ECC_RECOV_ERR.
+func (v SdrammcECCFailSts) RecovCount() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithRecovCount returns v with another RecovCount.
+func (v SdrammcECCFailSts) WithRecovCount(x uint8) SdrammcECCFailSts {
+	return v&^(0xff<<8) | SdrammcECCFailSts(x)&0xff<<8
+}
+
+// SdrammcECCTestCtrl: ECC error injection.
+type SdrammcECCTestCtrl uint32
+
+// Inject returns bit [0] (write-only): Flip the selected bits in the data of the next write.
+func (v SdrammcECCTestCtrl) Inject() bool { return v&1 != 0 }
+
+// WithInject returns v with another Inject.
+func (v SdrammcECCTestCtrl) WithInject(on bool) SdrammcECCTestCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// CacheReset returns bit [1] (write-only): Reset the ECC read cache, for a stuck cache.
+func (v SdrammcECCTestCtrl) CacheReset() bool { return v&(1<<1) != 0 }
+
+// WithCacheReset returns v with another CacheReset.
+func (v SdrammcECCTestCtrl) WithCacheReset(on bool) SdrammcECCTestCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TestEn returns bit [4]: Enable the test mode.
+func (v SdrammcECCTestCtrl) TestEn() bool { return v&(1<<4) != 0 }
+
+// WithTestEn returns v with another TestEn.
+func (v SdrammcECCTestCtrl) WithTestEn(on bool) SdrammcECCTestCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// InjectBit0En returns bit [5]: Flip the first bit.
+func (v SdrammcECCTestCtrl) InjectBit0En() bool { return v&(1<<5) != 0 }
+
+// WithInjectBit0En returns v with another InjectBit0En.
+func (v SdrammcECCTestCtrl) WithInjectBit0En(on bool) SdrammcECCTestCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// InjectBit1En returns bit [6]: Flip the second bit.
+func (v SdrammcECCTestCtrl) InjectBit1En() bool { return v&(1<<6) != 0 }
+
+// WithInjectBit1En returns v with another InjectBit1En.
+func (v SdrammcECCTestCtrl) WithInjectBit1En(on bool) SdrammcECCTestCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// InjectBit0 returns bits [15:8]: Position (0 to 255) of the first bit to flip in a BL16 write.
+func (v SdrammcECCTestCtrl) InjectBit0() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithInjectBit0 returns v with another InjectBit0.
+func (v SdrammcECCTestCtrl) WithInjectBit0(x uint8) SdrammcECCTestCtrl {
+	return v&^(0xff<<8) | SdrammcECCTestCtrl(x)&0xff<<8
+}
+
+// InjectBit1 returns bits [23:16]: Position (0 to 255) of the second bit to flip in a BL16 write.
+func (v SdrammcECCTestCtrl) InjectBit1() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithInjectBit1 returns v with another InjectBit1.
+func (v SdrammcECCTestCtrl) WithInjectBit1(x uint8) SdrammcECCTestCtrl {
+	return v&^(0xff<<16) | SdrammcECCTestCtrl(x)&0xff<<16
+}
+
+// Status returns bits [31:28] (read-only): Test status.
+func (v SdrammcECCTestCtrl) Status() uint8 { return uint8(v >> 28 & 0xf) }
+
+// WithStatus returns v with another Status.
+func (v SdrammcECCTestCtrl) WithStatus(x uint8) SdrammcECCTestCtrl {
+	return v&^(0xf<<28) | SdrammcECCTestCtrl(x)&0xf<<28
+}
+
+// SdrammcECCTestSts: Address of the latest injected error.
+type SdrammcECCTestSts uint32
+
+// Addr returns bits [31:0]: Address bits 35:4, in units of 16 bytes.
+func (v SdrammcECCTestSts) Addr() uint32 { return uint32(v) }
+
+// WithAddr returns v with another Addr.
+func (v SdrammcECCTestSts) WithAddr(x uint32) SdrammcECCTestSts { return SdrammcECCTestSts(x) }
+
+// SdrammcEncCtrl: Encryption control.
+type SdrammcEncCtrl uint32
+
+// En returns bit [0]: Encrypt the range between ENC_MIN_ADDR and ENC_MAX_ADDR, on the fly, in blocks of 16 bytes. The range must not overlap the space of the ECC codes.
+func (v SdrammcEncCtrl) En() bool { return v&1 != 0 }
+
+// WithEn returns v with another En.
+func (v SdrammcEncCtrl) WithEn(on bool) SdrammcEncCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Lock returns bit [31]: 1 locks ENC_CTRL, ENC_MIN_ADDR, ENC_MAX_ADDR, ENC_KEY and ENC_IV until a hardware reset. Reads 1 when locked.
+func (v SdrammcEncCtrl) Lock() bool { return v&(1<<31) != 0 }
+
+// WithLock returns v with another Lock.
+func (v SdrammcEncCtrl) WithLock(on bool) SdrammcEncCtrl {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SdrammcEncMaxAddr: Highest address of the encrypted range.
+type SdrammcEncMaxAddr uint32
+
+// Addr returns bits [31:16]: Address bits 35:20, in 1 MiB units. Value n ends the range at 1 MiB * (n + 1) - 1.
+func (v SdrammcEncMaxAddr) Addr() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithAddr returns v with another Addr.
+func (v SdrammcEncMaxAddr) WithAddr(x uint16) SdrammcEncMaxAddr {
+	return v&^(0xffff<<16) | SdrammcEncMaxAddr(x)&0xffff<<16
+}
+
+// SdrammcEncMinAddr: Lowest address of the encrypted range.
+type SdrammcEncMinAddr uint32
+
+// Addr returns bits [31:16]: Address bits 35:20, in 1 MiB units.
+func (v SdrammcEncMinAddr) Addr() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithAddr returns v with another Addr.
+func (v SdrammcEncMinAddr) WithAddr(x uint16) SdrammcEncMinAddr {
+	return v&^(0xffff<<16) | SdrammcEncMinAddr(x)&0xffff<<16
+}
+
+// SdrammcErrSts: Details of the latest errors.
+type SdrammcErrSts uint32
+
+// ErrID returns bits [3:0]: ID of that access.
+func (v SdrammcErrSts) ErrID() uint8 { return uint8(v & 0xf) }
+
+// WithErrID returns v with another ErrID.
+func (v SdrammcErrSts) WithErrID(x uint8) SdrammcErrSts { return v&^0xf | SdrammcErrSts(x)&0xf }
+
+// ErrPort returns bits [6:4]: Port of the latest access to a protected or oversize region.
+func (v SdrammcErrSts) ErrPort() uint8 { return uint8(v >> 4 & 0x7) }
+
+// WithErrPort returns v with another ErrPort.
+func (v SdrammcErrSts) WithErrPort(x uint8) SdrammcErrSts {
+	return v&^(0x7<<4) | SdrammcErrSts(x)&0x7<<4
+}
+
+// HrqTimeoutPort returns bits [13:8]: Ports whose high priority read queue timed out, bit n is port n.
+func (v SdrammcErrSts) HrqTimeoutPort() uint8 { return uint8(v >> 8 & 0x3f) }
+
+// WithHrqTimeoutPort returns v with another HrqTimeoutPort.
+func (v SdrammcErrSts) WithHrqTimeoutPort(x uint8) SdrammcErrSts {
+	return v&^(0x3f<<8) | SdrammcErrSts(x)&0x3f<<8
+}
+
+// PwrErrCode returns bits [23:16]: Cause of a power control error: 0 = wrong frequency change trigger, 1 = wrong low-power trigger, 2 = DFI message request timeout, 3 = DFI update request timeout, 4 = low-power command entry timeout, 5 = low-power command exit timeout, 6 = low-power data entry timeout, 7 = low-power data exit timeout.
+func (v SdrammcErrSts) PwrErrCode() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithPwrErrCode returns v with another PwrErrCode.
+func (v SdrammcErrSts) WithPwrErrCode(x uint8) SdrammcErrSts {
+	return v&^(0xff<<16) | SdrammcErrSts(x)&0xff<<16
+}
+
+// PHYErrCode returns bits [27:24]: Cause of a DFI error from the PHY: 0 = update request timeout, 1 = master request timeout.
+func (v SdrammcErrSts) PHYErrCode() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithPHYErrCode returns v with another PHYErrCode.
+func (v SdrammcErrSts) WithPHYErrCode(x uint8) SdrammcErrSts {
+	return v&^(0xf<<24) | SdrammcErrSts(x)&0xf<<24
+}
+
+// SdrammcGFXBase: Position of the graphics memories, in 16 MiB units from the base of DRAM.
+type SdrammcGFXBase uint32
+
+// GFX0 returns bits [9:1]: Offset of graphics memory 0.
+func (v SdrammcGFXBase) GFX0() uint16 { return uint16(v >> 1 & 0x1ff) }
+
+// WithGFX0 returns v with another GFX0.
+func (v SdrammcGFXBase) WithGFX0(x uint16) SdrammcGFXBase {
+	return v&^(0x1ff<<1) | SdrammcGFXBase(x)&0x1ff<<1
+}
+
+// GFX1 returns bits [25:17]: Offset of graphics memory 1.
+func (v SdrammcGFXBase) GFX1() uint16 { return uint16(v >> 17 & 0x1ff) }
+
+// WithGFX1 returns v with another GFX1.
+func (v SdrammcGFXBase) WithGFX1(x uint16) SdrammcGFXBase {
+	return v&^(0x1ff<<17) | SdrammcGFXBase(x)&0x1ff<<17
+}
+
+// SdrammcGFXMemConf: Graphics memory.
+type SdrammcGFXMemConf uint32
+
+// Size returns bit [0]: Size of each graphics memory: 0 = 32 MiB, 1 = 64 MiB.
+func (v SdrammcGFXMemConf) Size() bool { return v&1 != 0 }
+
+// WithSize returns v with another Size.
+func (v SdrammcGFXMemConf) WithSize(on bool) SdrammcGFXMemConf {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// GFX0En returns bit [2]: Enable graphics memory 0.
+func (v SdrammcGFXMemConf) GFX0En() bool { return v&(1<<2) != 0 }
+
+// WithGFX0En returns v with another GFX0En.
+func (v SdrammcGFXMemConf) WithGFX0En(on bool) SdrammcGFXMemConf {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// GFX1En returns bit [3]: Enable graphics memory 1.
+func (v SdrammcGFXMemConf) GFX1En() bool { return v&(1<<3) != 0 }
+
+// WithGFX1En returns v with another GFX1En.
+func (v SdrammcGFXMemConf) WithGFX1En(on bool) SdrammcGFXMemConf {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SdrammcMpuErrSts: Violations of the region.
+type SdrammcMpuErrSts uint32
+
+// WrViol returns bit [0] (read-only): A write violated the region.
+func (v SdrammcMpuErrSts) WrViol() bool { return v&1 != 0 }
+
+// WithWrViol returns v with another WrViol.
+func (v SdrammcMpuErrSts) WithWrViol(on bool) SdrammcMpuErrSts {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WrViolPort returns bits [3:1] (read-only): Port of the latest write violation.
+func (v SdrammcMpuErrSts) WrViolPort() uint8 { return uint8(v >> 1 & 0x7) }
+
+// WithWrViolPort returns v with another WrViolPort.
+func (v SdrammcMpuErrSts) WithWrViolPort(x uint8) SdrammcMpuErrSts {
+	return v&^(0x7<<1) | SdrammcMpuErrSts(x)&0x7<<1
+}
+
+// WrViolMaster returns bits [7:4] (read-only): Master of the latest write violation.
+func (v SdrammcMpuErrSts) WrViolMaster() uint8 { return uint8(v >> 4 & 0xf) }
+
+// WithWrViolMaster returns v with another WrViolMaster.
+func (v SdrammcMpuErrSts) WithWrViolMaster(x uint8) SdrammcMpuErrSts {
+	return v&^(0xf<<4) | SdrammcMpuErrSts(x)&0xf<<4
+}
+
+// RdViol returns bit [8] (read-only): A read violated the region.
+func (v SdrammcMpuErrSts) RdViol() bool { return v&(1<<8) != 0 }
+
+// WithRdViol returns v with another RdViol.
+func (v SdrammcMpuErrSts) WithRdViol(on bool) SdrammcMpuErrSts {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RdViolPort returns bits [11:9] (read-only): Port of the latest read violation.
+func (v SdrammcMpuErrSts) RdViolPort() uint8 { return uint8(v >> 9 & 0x7) }
+
+// WithRdViolPort returns v with another RdViolPort.
+func (v SdrammcMpuErrSts) WithRdViolPort(x uint8) SdrammcMpuErrSts {
+	return v&^(0x7<<9) | SdrammcMpuErrSts(x)&0x7<<9
+}
+
+// RdViolMaster returns bits [15:12] (read-only): Master of the latest read violation.
+func (v SdrammcMpuErrSts) RdViolMaster() uint8 { return uint8(v >> 12 & 0xf) }
+
+// WithRdViolMaster returns v with another RdViolMaster.
+func (v SdrammcMpuErrSts) WithRdViolMaster(x uint8) SdrammcMpuErrSts {
+	return v&^(0xf<<12) | SdrammcMpuErrSts(x)&0xf<<12
+}
+
+// Clear returns bit [16] (write 1 to clear): Write 1 to clear the violation status.
+func (v SdrammcMpuErrSts) Clear() bool { return v&(1<<16) != 0 }
+
+// WithClear returns v with another Clear.
+func (v SdrammcMpuErrSts) WithClear(on bool) SdrammcMpuErrSts {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// SdrammcMpuRegionEnd: Upper bound of the region.
+type SdrammcMpuRegionEnd uint32
+
+// Addr returns bits [31:8]: Address bits 35:12, in 4 KiB units.
+func (v SdrammcMpuRegionEnd) Addr() uint32 { return uint32(v >> 8 & 0xffffff) }
+
+// WithAddr returns v with another Addr.
+func (v SdrammcMpuRegionEnd) WithAddr(x uint32) SdrammcMpuRegionEnd {
+	return v&^(0xffffff<<8) | SdrammcMpuRegionEnd(x)&0xffffff<<8
+}
+
+// SdrammcMpuRegionStart: Lower bound of the region.
+type SdrammcMpuRegionStart uint32
+
+// Addr returns bits [31:8]: Address bits 35:12, in 4 KiB units.
+func (v SdrammcMpuRegionStart) Addr() uint32 { return uint32(v >> 8 & 0xffffff) }
+
+// WithAddr returns v with another Addr.
+func (v SdrammcMpuRegionStart) WithAddr(x uint32) SdrammcMpuRegionStart {
+	return v&^(0xffffff<<8) | SdrammcMpuRegionStart(x)&0xffffff<<8
+}
+
+// SdrammcMr0_1: DDR4 mode registers 0 and 1 (protected). MR0: burst length in bits 1:0, burst type 3, CAS latency in bits 6:4 and 2, test mode 7, DLL reset 8, write recovery 11:9, DLL control for precharge power-down 12. MR1: DLL disable 0, driver impedance 2:1, additive latency 4:3, write levelling 7, Rtt_Nom 10:8, TDQS 11, output buffer off 12.
+type SdrammcMr0_1 uint32
+
+// Mr0 returns bits [15:0]: Value of mode register 0.
+func (v SdrammcMr0_1) Mr0() uint16 { return uint16(v & 0xffff) }
+
+// WithMr0 returns v with another Mr0.
+func (v SdrammcMr0_1) WithMr0(x uint16) SdrammcMr0_1 { return v&^0xffff | SdrammcMr0_1(x)&0xffff }
+
+// Mr1 returns bits [31:16]: Value of mode register 1.
+func (v SdrammcMr0_1) Mr1() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithMr1 returns v with another Mr1.
+func (v SdrammcMr0_1) WithMr1(x uint16) SdrammcMr0_1 {
+	return v&^(0xffff<<16) | SdrammcMr0_1(x)&0xffff<<16
+}
+
+// SdrammcMr2_3: DDR4 mode registers 2 and 3 (protected).
+type SdrammcMr2_3 uint32
+
+// Mr2 returns bits [15:0]: Value of mode register 2.
+func (v SdrammcMr2_3) Mr2() uint16 { return uint16(v & 0xffff) }
+
+// WithMr2 returns v with another Mr2.
+func (v SdrammcMr2_3) WithMr2(x uint16) SdrammcMr2_3 { return v&^0xffff | SdrammcMr2_3(x)&0xffff }
+
+// Mr3 returns bits [31:16]: Value of mode register 3.
+func (v SdrammcMr2_3) Mr3() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithMr3 returns v with another Mr3.
+func (v SdrammcMr2_3) WithMr3(x uint16) SdrammcMr2_3 {
+	return v&^(0xffff<<16) | SdrammcMr2_3(x)&0xffff<<16
+}
+
+// SdrammcMr4_5: DDR4 mode registers 4 and 5 (protected).
+type SdrammcMr4_5 uint32
+
+// Mr4 returns bits [15:0]: Value of mode register 4.
+func (v SdrammcMr4_5) Mr4() uint16 { return uint16(v & 0xffff) }
+
+// WithMr4 returns v with another Mr4.
+func (v SdrammcMr4_5) WithMr4(x uint16) SdrammcMr4_5 { return v&^0xffff | SdrammcMr4_5(x)&0xffff }
+
+// Mr5 returns bits [31:16]: Value of mode register 5.
+func (v SdrammcMr4_5) Mr5() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithMr5 returns v with another Mr5.
+func (v SdrammcMr4_5) WithMr5(x uint16) SdrammcMr4_5 {
+	return v&^(0xffff<<16) | SdrammcMr4_5(x)&0xffff<<16
+}
+
+// SdrammcMr6_7: DDR4 mode registers 6 and 7 (protected). MR7 is not used by DDR4 yet.
+type SdrammcMr6_7 uint32
+
+// Mr6 returns bits [15:0]: Value of mode register 6.
+func (v SdrammcMr6_7) Mr6() uint16 { return uint16(v & 0xffff) }
+
+// WithMr6 returns v with another Mr6.
+func (v SdrammcMr6_7) WithMr6(x uint16) SdrammcMr6_7 { return v&^0xffff | SdrammcMr6_7(x)&0xffff }
+
+// Mr7 returns bits [31:16]: Value of mode register 7.
+func (v SdrammcMr6_7) Mr7() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithMr7 returns v with another Mr7.
+func (v SdrammcMr6_7) WithMr7(x uint16) SdrammcMr6_7 {
+	return v&^(0xffff<<16) | SdrammcMr6_7(x)&0xffff<<16
+}
+
+// SdrammcPortBwLog: Data counted in the monitor period, in units of 1 KiB, up to 64 MiB.
+type SdrammcPortBwLog uint32
+
+// Rd returns bits [15:0]: Read data.
+func (v SdrammcPortBwLog) Rd() uint16 { return uint16(v & 0xffff) }
+
+// WithRd returns v with another Rd.
+func (v SdrammcPortBwLog) WithRd(x uint16) SdrammcPortBwLog {
+	return v&^0xffff | SdrammcPortBwLog(x)&0xffff
+}
+
+// Wr returns bits [31:16]: Write data.
+func (v SdrammcPortBwLog) Wr() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithWr returns v with another Wr.
+func (v SdrammcPortBwLog) WithWr(x uint16) SdrammcPortBwLog {
+	return v&^(0xffff<<16) | SdrammcPortBwLog(x)&0xffff<<16
+}
+
+// SdrammcPortCfg: Port configuration.
+type SdrammcPortCfg uint32
+
+// RaqTimeoutEn returns bit [0]: Give the port the highest priority when a read times out.
+func (v SdrammcPortCfg) RaqTimeoutEn() bool { return v&1 != 0 }
+
+// WithRaqTimeoutEn returns v with another RaqTimeoutEn.
+func (v SdrammcPortCfg) WithRaqTimeoutEn(on bool) SdrammcPortCfg {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WaqTimeoutEn returns bit [1]: Give the port the highest priority when a write times out.
+func (v SdrammcPortCfg) WaqTimeoutEn() bool { return v&(1<<1) != 0 }
+
+// WithWaqTimeoutEn returns v with another WaqTimeoutEn.
+func (v SdrammcPortCfg) WithWaqTimeoutEn(on bool) SdrammcPortCfg {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// RdQosMap returns bit [2]: Take the QoS of a read from the PORT_READ_QOS table by master.
+func (v SdrammcPortCfg) RdQosMap() bool { return v&(1<<2) != 0 }
+
+// WithRdQosMap returns v with another RdQosMap.
+func (v SdrammcPortCfg) WithRdQosMap(on bool) SdrammcPortCfg {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WrQosMap returns bit [3]: Take the QoS of a write from the PORT_WRITE_QOS table by master.
+func (v SdrammcPortCfg) WrQosMap() bool { return v&(1<<3) != 0 }
+
+// WithWrQosMap returns v with another WrQosMap.
+func (v SdrammcPortCfg) WithWrQosMap(on bool) SdrammcPortCfg {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// RdQosLevel returns bits [7:4]: Reads with a QoS value up to this go to the low priority read queue, others to the high priority queue, which is served round robin. 0 to 15.
+func (v SdrammcPortCfg) RdQosLevel() uint8 { return uint8(v >> 4 & 0xf) }
+
+// WithRdQosLevel returns v with another RdQosLevel.
+func (v SdrammcPortCfg) WithRdQosLevel(x uint8) SdrammcPortCfg {
+	return v&^(0xf<<4) | SdrammcPortCfg(x)&0xf<<4
+}
+
+// Lock returns bit [8]: Block new requests at this port.
+func (v SdrammcPortCfg) Lock() bool { return v&(1<<8) != 0 }
+
+// WithLock returns v with another Lock.
+func (v SdrammcPortCfg) WithLock(on bool) SdrammcPortCfg {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// IfMonEn returns bit [9]: Monitor the port interface, for debugging.
+func (v SdrammcPortCfg) IfMonEn() bool { return v&(1<<9) != 0 }
+
+// WithIfMonEn returns v with another IfMonEn.
+func (v SdrammcPortCfg) WithIfMonEn(on bool) SdrammcPortCfg {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// SdrammcPortMonCfg: Port bandwidth monitor and limiter.
+type SdrammcPortMonCfg uint32
+
+// MonEn returns bit [0]: Run the bandwidth monitor.
+func (v SdrammcPortMonCfg) MonEn() bool { return v&1 != 0 }
+
+// WithMonEn returns v with another MonEn.
+func (v SdrammcPortMonCfg) WithMonEn(on bool) SdrammcPortMonCfg {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// LimitEn returns bit [1]: Run the bandwidth limiter.
+func (v SdrammcPortMonCfg) LimitEn() bool { return v&(1<<1) != 0 }
+
+// WithLimitEn returns v with another LimitEn.
+func (v SdrammcPortMonCfg) WithLimitEn(on bool) SdrammcPortMonCfg {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// RdLimitEn returns bit [2]: Limit read bandwidth.
+func (v SdrammcPortMonCfg) RdLimitEn() bool { return v&(1<<2) != 0 }
+
+// WithRdLimitEn returns v with another RdLimitEn.
+func (v SdrammcPortMonCfg) WithRdLimitEn(on bool) SdrammcPortMonCfg {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WrLimitEn returns bit [3]: Limit write bandwidth.
+func (v SdrammcPortMonCfg) WrLimitEn() bool { return v&(1<<3) != 0 }
+
+// WithWrLimitEn returns v with another WrLimitEn.
+func (v SdrammcPortMonCfg) WithWrLimitEn(on bool) SdrammcPortMonCfg {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SdrammcPortMonLimit: Most data allowed per limiter period, in units of 256 bytes.
+type SdrammcPortMonLimit uint32
+
+// Rd returns bits [15:0]: Read limit.
+func (v SdrammcPortMonLimit) Rd() uint16 { return uint16(v & 0xffff) }
+
+// WithRd returns v with another Rd.
+func (v SdrammcPortMonLimit) WithRd(x uint16) SdrammcPortMonLimit {
+	return v&^0xffff | SdrammcPortMonLimit(x)&0xffff
+}
+
+// Wr returns bits [31:16]: Write limit.
+func (v SdrammcPortMonLimit) Wr() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithWr returns v with another Wr.
+func (v SdrammcPortMonLimit) WithWr(x uint16) SdrammcPortMonLimit {
+	return v&^(0xffff<<16) | SdrammcPortMonLimit(x)&0xffff<<16
+}
+
+// SdrammcPortMonSts: Port monitor status.
+type SdrammcPortMonSts uint32
+
+// Done returns bit [0]: The monitor period is over.
+func (v SdrammcPortMonSts) Done() bool { return v&1 != 0 }
+
+// WithDone returns v with another Done.
+func (v SdrammcPortMonSts) WithDone(on bool) SdrammcPortMonSts {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Running returns bit [1]: The monitor is running.
+func (v SdrammcPortMonSts) Running() bool { return v&(1<<1) != 0 }
+
+// WithRunning returns v with another Running.
+func (v SdrammcPortMonSts) WithRunning(on bool) SdrammcPortMonSts {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// WrLocked returns bit [2]: Writes are blocked because the limit was exceeded.
+func (v SdrammcPortMonSts) WrLocked() bool { return v&(1<<2) != 0 }
+
+// WithWrLocked returns v with another WrLocked.
+func (v SdrammcPortMonSts) WithWrLocked(on bool) SdrammcPortMonSts {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// RdLocked returns bit [3]: Reads are blocked because the limit was exceeded.
+func (v SdrammcPortMonSts) RdLocked() bool { return v&(1<<3) != 0 }
+
+// WithRdLocked returns v with another RdLocked.
+func (v SdrammcPortMonSts) WithRdLocked(on bool) SdrammcPortMonSts {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// LoggerOvf returns bits [13:4]: Logger overflow: bit 0 = write bandwidth, bit 1 = read bandwidth.
+func (v SdrammcPortMonSts) LoggerOvf() uint16 { return uint16(v >> 4 & 0x3ff) }
+
+// WithLoggerOvf returns v with another LoggerOvf.
+func (v SdrammcPortMonSts) WithLoggerOvf(x uint16) SdrammcPortMonSts {
+	return v&^(0x3ff<<4) | SdrammcPortMonSts(x)&0x3ff<<4
+}
+
+// TimerOvf returns bits [15:14]: Timer overflow: bit 0 = limiter timer, bit 1 = monitor timer.
+func (v SdrammcPortMonSts) TimerOvf() uint8 { return uint8(v >> 14 & 0x3) }
+
+// WithTimerOvf returns v with another TimerOvf.
+func (v SdrammcPortMonSts) WithTimerOvf(x uint8) SdrammcPortMonSts {
+	return v&^(0x3<<14) | SdrammcPortMonSts(x)&0x3<<14
+}
+
+// SdrammcPortMonTimer: Periods of the monitor and the limiter, counted on the 25 MHz reference clock.
+type SdrammcPortMonTimer uint32
+
+// LimitTime returns bits [15:0]: Limiter period in units of 4 clocks, 160 ns, up to 10 ms.
+func (v SdrammcPortMonTimer) LimitTime() uint16 { return uint16(v & 0xffff) }
+
+// WithLimitTime returns v with another LimitTime.
+func (v SdrammcPortMonTimer) WithLimitTime(x uint16) SdrammcPortMonTimer {
+	return v&^0xffff | SdrammcPortMonTimer(x)&0xffff
+}
+
+// MonTime returns bits [31:16]: Monitor period in units of 256 clocks, about 10 us, up to 670 ms.
+func (v SdrammcPortMonTimer) MonTime() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithMonTime returns v with another MonTime.
+func (v SdrammcPortMonTimer) WithMonTime(x uint16) SdrammcPortMonTimer {
+	return v&^(0xffff<<16) | SdrammcPortMonTimer(x)&0xffff<<16
+}
+
+// SdrammcPortTimeout: Port timeouts, in units of 16 clocks.
+type SdrammcPortTimeout uint32
+
+// Raq returns bits [7:0]: Read timeout.
+func (v SdrammcPortTimeout) Raq() uint8 { return uint8(v & 0xff) }
+
+// WithRaq returns v with another Raq.
+func (v SdrammcPortTimeout) WithRaq(x uint8) SdrammcPortTimeout {
+	return v&^0xff | SdrammcPortTimeout(x)&0xff
+}
+
+// Waq returns bits [15:8]: Write timeout.
+func (v SdrammcPortTimeout) Waq() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithWaq returns v with another Waq.
+func (v SdrammcPortTimeout) WithWaq(x uint8) SdrammcPortTimeout {
+	return v&^(0xff<<8) | SdrammcPortTimeout(x)&0xff<<8
+}
+
+// SdrammcProtect: Register protection key. Write 0x1688A8A8 to unlock, 0xDEADDEAD to lock until the next reset, any other value to lock until the next unlock. Lock again when the set-up is done. Reads 0 when locked, 1 when unlocked and 0x10 when locked until reset.
+type SdrammcProtect uint32
+
+// Key returns bits [31:0]: Key to write, or the lock state.
+func (v SdrammcProtect) Key() uint32 { return uint32(v) }
+
+// WithKey returns v with another Key.
+func (v SdrammcProtect) WithKey(x uint32) SdrammcProtect { return SdrammcProtect(x) }
+
+// SdrammcRefreshMgmt: DDR5 refresh management (protected).
+type SdrammcRefreshMgmt uint32
+
+// RfmEn returns bit [0]: Enable refresh management, for DRAM that needs it.
+func (v SdrammcRefreshMgmt) RfmEn() bool { return v&1 != 0 }
+
+// WithRfmEn returns v with another RfmEn.
+func (v SdrammcRefreshMgmt) WithRfmEn(on bool) SdrammcRefreshMgmt {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RaaDecDis returns bit [1]: 1 = do not decrement the counter at a refresh command. From MR58 OP[0].
+func (v SdrammcRefreshMgmt) RaaDecDis() bool { return v&(1<<1) != 0 }
+
+// WithRaaDecDis returns v with another RaaDecDis.
+func (v SdrammcRefreshMgmt) WithRaaDecDis(on bool) SdrammcRefreshMgmt {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// RaaDecSel returns bits [3:2]: Decrement of the rolling accumulated activate counter, from MR58 OP[7:6]: 0 = RAAIMT, 1 = RAAIMT / 2.
+func (v SdrammcRefreshMgmt) RaaDecSel() uint8 { return uint8(v >> 2 & 0x3) }
+
+// WithRaaDecSel returns v with another RaaDecSel.
+func (v SdrammcRefreshMgmt) WithRaaDecSel(x uint8) SdrammcRefreshMgmt {
+	return v&^(0x3<<2) | SdrammcRefreshMgmt(x)&0x3<<2
+}
+
+// Raaimt returns bits [11:4]: Initial management threshold, from MR58 OP[4:1].
+func (v SdrammcRefreshMgmt) Raaimt() uint8 { return uint8(v >> 4 & 0xff) }
+
+// WithRaaimt returns v with another Raaimt.
+func (v SdrammcRefreshMgmt) WithRaaimt(x uint8) SdrammcRefreshMgmt {
+	return v&^(0xff<<4) | SdrammcRefreshMgmt(x)&0xff<<4
+}
+
+// SdrammcRefreshSts: Refresh status.
+type SdrammcRefreshSts uint32
+
+// UpdatePending returns bit [0]: A refresh mode change was triggered and has not happened yet.
+func (v SdrammcRefreshSts) UpdatePending() bool { return v&1 != 0 }
+
+// WithUpdatePending returns v with another UpdatePending.
+func (v SdrammcRefreshSts) WithUpdatePending(on bool) SdrammcRefreshSts {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// FgrEn returns bit [1]: Refresh mode in use.
+func (v SdrammcRefreshSts) FgrEn() bool { return v&(1<<1) != 0 }
+
+// WithFgrEn returns v with another FgrEn.
+func (v SdrammcRefreshSts) WithFgrEn(on bool) SdrammcRefreshSts {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Rate4x returns bit [2]: Refresh rate in use.
+func (v SdrammcRefreshSts) Rate4x() bool { return v&(1<<2) != 0 }
+
+// WithRate4x returns v with another Rate4x.
+func (v SdrammcRefreshSts) WithRate4x(on bool) SdrammcRefreshSts {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// SameBank returns bit [3]: Same-bank refresh is active.
+func (v SdrammcRefreshSts) SameBank() bool { return v&(1<<3) != 0 }
+
+// WithSameBank returns v with another SameBank.
+func (v SdrammcRefreshSts) WithSameBank(on bool) SdrammcRefreshSts {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// FlexBusy returns bit [5]: Postponed refresh commands are being sent.
+func (v SdrammcRefreshSts) FlexBusy() bool { return v&(1<<5) != 0 }
+
+// WithFlexBusy returns v with another FlexBusy.
+func (v SdrammcRefreshSts) WithFlexBusy(on bool) SdrammcRefreshSts {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// FlexCount returns bits [9:6]: Refresh commands postponed now.
+func (v SdrammcRefreshSts) FlexCount() uint8 { return uint8(v >> 6 & 0xf) }
+
+// WithFlexCount returns v with another FlexCount.
+func (v SdrammcRefreshSts) WithFlexCount(x uint8) SdrammcRefreshSts {
+	return v&^(0xf<<6) | SdrammcRefreshSts(x)&0xf<<6
+}
+
+// RefCount returns bits [31:16]: Refresh commands sent.
+func (v SdrammcRefreshSts) RefCount() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithRefCount returns v with another RefCount.
+func (v SdrammcRefreshSts) WithRefCount(x uint16) SdrammcRefreshSts {
+	return v&^(0xffff<<16) | SdrammcRefreshSts(x)&0xffff<<16
+}
+
+// SdrammcValue32: A plain 32-bit value.
+type SdrammcValue32 uint32
+
+// Value returns VALUE: The register value.
+func (v SdrammcValue32) Value() uint32 { return uint32(v) }
+
+// WithValue returns v with another Value.
+func (v SdrammcValue32) WithValue(x uint32) SdrammcValue32 { return SdrammcValue32(x) }
+
+// ZqCtrl: ZQ calibration.
 type ZqCtrl uint32
 
-// Trigger returns TRIGGER: ZQ short calibration trigger (write-1-to-trigger). Poll INTR_STS.ZQ_DONE for completion.
+// Trigger returns bit [0] (write-only): DDR4 only: send one ZQCS or ZQCL command now. Completion is INTR_STS.ZQ_DONE.
 func (v ZqCtrl) Trigger() bool { return v&1 != 0 }
 
 // WithTrigger returns v with another Trigger.
@@ -1101,7 +3485,7 @@ func (v ZqCtrl) WithTrigger(on bool) ZqCtrl {
 	return v &^ 1
 }
 
-// AutoZqEn returns AUTO_ZQ_EN: Periodic automatic ZQ calibration enable. 1 = controller automatically issues ZQ short commands at the configured interval.
+// AutoZqEn returns bit [1]: Send ZQ commands periodically.
 func (v ZqCtrl) AutoZqEn() bool { return v&(1<<1) != 0 }
 
 // WithAutoZqEn returns v with another AutoZqEn.
@@ -1111,3 +3495,176 @@ func (v ZqCtrl) WithAutoZqEn(on bool) ZqCtrl {
 	}
 	return v &^ (1 << 1)
 }
+
+// ZqclEn returns bit [2]: DDR4 only: 0 = send ZQCS, 1 = send ZQCL.
+func (v ZqCtrl) ZqclEn() bool { return v&(1<<2) != 0 }
+
+// WithZqclEn returns v with another ZqclEn.
+func (v ZqCtrl) WithZqclEn(on bool) ZqCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// BlockOnCal returns bit [3]: DDR5 only: block accesses while the calibration runs (tZQCAL).
+func (v ZqCtrl) BlockOnCal() bool { return v&(1<<3) != 0 }
+
+// WithBlockOnCal returns v with another BlockOnCal.
+func (v ZqCtrl) WithBlockOnCal(on bool) ZqCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Busy returns bit [7] (read-only): A ZQ calibration is running.
+func (v ZqCtrl) Busy() bool { return v&(1<<7) != 0 }
+
+// WithBusy returns v with another Busy.
+func (v ZqCtrl) WithBusy(on bool) ZqCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// LatchTime returns bits [15:8]: DDR5: time from the MPC command that starts calibration to the one that latches it, in units of 128 clocks. The reset value is 1 us at DDR5-3200.
+func (v ZqCtrl) LatchTime() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithLatchTime returns v with another LatchTime.
+func (v ZqCtrl) WithLatchTime(x uint8) ZqCtrl { return v&^(0xff<<8) | ZqCtrl(x)&0xff<<8 }
+
+// Period returns bits [31:16]: Time between automatic ZQ commands, in refresh periods. The reset value is 128 ms at a refresh time of 7.5 us.
+func (v ZqCtrl) Period() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithPeriod returns v with another Period.
+func (v ZqCtrl) WithPeriod(x uint16) ZqCtrl { return v&^(0xffff<<16) | ZqCtrl(x)&0xffff<<16 }
+
+// SdrammcBistMode: What the built-in test does.
+type SdrammcBistMode uint8
+
+const (
+	// Write the range only.
+	SdrammcBistModeWriteOnly SdrammcBistMode = 0
+	// Read the range only.
+	SdrammcBistModeReadOnly SdrammcBistMode = 1
+	// Write and read back the range.
+	SdrammcBistModeRw SdrammcBistMode = 2
+	// Write and read back, switching for each page.
+	SdrammcBistModeRwSwitch SdrammcBistMode = 3
+)
+
+// SdrammcBistPattern: Pattern of the built-in test.
+type SdrammcBistPattern uint8
+
+const (
+	// Inverted and toggled in 16-bit words.
+	SdrammcBistPatternInvert16 SdrammcBistPattern = 0
+	// Rotated bytes.
+	SdrammcBistPatternByteRotate SdrammcBistPattern = 1
+	// Bytes counting up.
+	SdrammcBistPatternByteInc SdrammcBistPattern = 2
+	// CRC pattern in 16-bit words.
+	SdrammcBistPatternCRC16 SdrammcBistPattern = 3
+	// Sequence in 8-bit words.
+	SdrammcBistPatternSeq8 SdrammcBistPattern = 4
+	// Sequence in 4-bit words.
+	SdrammcBistPatternSeq4 SdrammcBistPattern = 5
+	// Sequence in 2-bit words.
+	SdrammcBistPatternSeq2 SdrammcBistPattern = 6
+	// Sequence in single bits.
+	SdrammcBistPatternSeq1 SdrammcBistPattern = 7
+)
+
+// SdrammcDdrType: DRAM type.
+type SdrammcDdrType uint8
+
+const (
+	// DDR4.
+	SdrammcDdrTypeDDR4 SdrammcDdrType = 0
+	// DDR5.
+	SdrammcDdrTypeDDR5 SdrammcDdrType = 1
+)
+
+// SdrammcDirLimit: Most requests of one direction before the arbiter switches to the other.
+type SdrammcDirLimit uint8
+
+const (
+	// 4.
+	SdrammcDirLimitN4 SdrammcDirLimit = 0
+	// 8.
+	SdrammcDirLimitN8 SdrammcDirLimit = 1
+	// 16.
+	SdrammcDirLimitN16 SdrammcDirLimit = 2
+	// 32.
+	SdrammcDirLimitN32 SdrammcDirLimit = 3
+	// 48.
+	SdrammcDirLimitN48 SdrammcDirLimit = 4
+	// 64.
+	SdrammcDirLimitN64 SdrammcDirLimit = 5
+	// 96.
+	SdrammcDirLimitN96 SdrammcDirLimit = 6
+	// 128.
+	SdrammcDirLimitN128 SdrammcDirLimit = 7
+)
+
+// SdrammcDramSize: DRAM size.
+type SdrammcDramSize uint8
+
+const (
+	// 256 MiB (2 Gbit).
+	SdrammcDramSizeMb256 SdrammcDramSize = 0
+	// 512 MiB (4 Gbit).
+	SdrammcDramSizeMb512 SdrammcDramSize = 1
+	// 1 GiB (8 Gbit).
+	SdrammcDramSizeGb1 SdrammcDramSize = 2
+	// 2 GiB (16 Gbit).
+	SdrammcDramSizeGb2 SdrammcDramSize = 3
+	// 4 GiB (32 Gbit).
+	SdrammcDramSizeGb4 SdrammcDramSize = 4
+	// 8 GiB (64 Gbit).
+	SdrammcDramSizeGb8 SdrammcDramSize = 5
+	// 3 GiB (24 Gbit).
+	SdrammcDramSizeGb3 SdrammcDramSize = 7
+)
+
+// SdrammcMprFormat: Format of the data returned by a DDR4 MPR read.
+type SdrammcMprFormat uint8
+
+const (
+	// Serial.
+	SdrammcMprFormatSerial SdrammcMprFormat = 0
+	// Parallel.
+	SdrammcMprFormatParallel SdrammcMprFormat = 1
+	// Staggered.
+	SdrammcMprFormatStagger SdrammcMprFormat = 2
+)
+
+// SdrammcMrCmdType: What an MR command does.
+type SdrammcMrCmdType uint8
+
+const (
+	// Mode register write or read (DDR4: MRS or MPR read, DDR5: MRW or MRR).
+	SdrammcMrCmdTypeMr SdrammcMrCmdType = 0
+	// Multi-purpose command.
+	SdrammcMrCmdTypeMpc SdrammcMrCmdType = 1
+	// VrefCS command.
+	SdrammcMrCmdTypeVrefcs SdrammcMrCmdType = 2
+	// VrefCA command.
+	SdrammcMrCmdTypeVrefca SdrammcMrCmdType = 3
+)
+
+// SdrammcPageHitLimit: Most consecutive page hits before the arbiter takes another request.
+type SdrammcPageHitLimit uint8
+
+const (
+	// 8.
+	SdrammcPageHitLimitN8 SdrammcPageHitLimit = 0
+	// 16.
+	SdrammcPageHitLimitN16 SdrammcPageHitLimit = 1
+	// 32.
+	SdrammcPageHitLimitN32 SdrammcPageHitLimit = 2
+	// 64.
+	SdrammcPageHitLimitN64 SdrammcPageHitLimit = 3
+)
