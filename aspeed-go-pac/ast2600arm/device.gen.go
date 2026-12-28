@@ -89,4 +89,8 @@ const (
 	MCTPBase = 0x1e6e8000
 	// MCTP over PCIe, root complex
 	MCTPRcBase = 0x1e6f9000
+	// ADC channels 0 to 7
+	ADC0Base = 0x1e6e9000
+	// ADC channels 8 to 15
+	ADC1Base = 0x1e6e9100
 )

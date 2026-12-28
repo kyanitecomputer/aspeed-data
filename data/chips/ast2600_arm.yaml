@@ -229,4 +229,14 @@ peripherals:
     address: 0x1E6F9000
     description: "MCTP over PCIe, root complex"
 
+  - name:    ADC0
+    block:   adc_ast2600_v1::ADC
+    address: 0x1E6E9000
+    description: "ADC channels 0 to 7"
+
+  - name:    ADC1
+    block:   adc_ast2600_v1::ADC
+    address: 0x1E6E9100
+    description: "ADC channels 8 to 15"
+
 interrupts: []
