@@ -599,6 +599,11 @@ peripherals:
     address: 0x12050000
     description: "USB 3.2 host controller of port B"
 
+  - name:    H2B0
+    block:   host2bmc_ast2700_v1::H2B
+    address: 0x1211A000
+    description: "Message queues of PCIe node 0"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

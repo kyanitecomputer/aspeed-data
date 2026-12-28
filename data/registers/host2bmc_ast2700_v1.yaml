@@ -1,0 +1,203 @@
+# AST2700 message queues between the BMC and a PCIe host (Host to BMC controller), seen from the BMC side.
+# Two instances, one per controller. Only these registers sit in the controller window; the PCI identity and BAR registers of the function live in the system control unit.
+# Four queues of one 32-bit word each (every queue entry is a word): two filled by the host and read here, two filled here and read by the host.
+# Reading an empty queue returns all ones. Writing a full queue corrupts the queue state.
+
+block/H2B:
+  description: >
+    Message queues between the BMC and the host. Base 0x1211A000 for
+    controller #0, controller #1 has the same layout in its own window.
+  items:
+    - name: H2BQ1_DATA
+      description: >
+        Host to BMC queue 1, next word written by the host. Reading removes
+        it. Reset 0xFFFFFFFF.
+      byte_offset: 0x0
+      access: Read
+      fieldset: H2B_H2BQ1_DATA
+
+    - name: H2BQ2_DATA
+      description: >
+        Host to BMC queue 2, next word written by the host. Reading removes
+        it. Reset 0xFFFFFFFF.
+      byte_offset: 0x10
+      access: Read
+      fieldset: H2B_H2BQ2_DATA
+
+    - name: B2HQ1_DATA
+      description: >
+        BMC to host queue 1, a write adds a word for the host. Reset 0.
+      byte_offset: 0x20
+      access: Write
+      fieldset: H2B_B2HQ1_DATA
+
+    - name: B2HQ2_DATA
+      description: >
+        BMC to host queue 2, a write adds a word for the host. Reset 0.
+      byte_offset: 0x30
+      access: Write
+      fieldset: H2B_B2HQ2_DATA
+
+    - name: B2H_STATUS
+      description: >
+        BMC to host queue status and doorbell. Reset 0x05000000.
+      byte_offset: 0x40
+      fieldset: H2B_B2H_STATUS
+
+    - name: H2B_STATUS
+      description: >
+        Host to BMC queue status and doorbell. Reset 0x05000000.
+      byte_offset: 0x44
+      fieldset: H2B_H2B_STATUS
+
+fieldset/H2B_H2BQ1_DATA:
+  description: >
+    Host to BMC queue 1, next word written by the host. Reading removes it.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0] (read-only): Queue word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2B_H2BQ2_DATA:
+  description: >
+    Host to BMC queue 2, next word written by the host. Reading removes it.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0] (read-only): Queue word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2B_B2HQ1_DATA:
+  description: >
+    BMC to host queue 1, a write adds a word for the host.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0] (write-only): Queue word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2B_B2HQ2_DATA:
+  description: >
+    BMC to host queue 2, a write adds a word for the host.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0] (write-only): Queue word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2B_B2H_STATUS:
+  description: >
+    BMC to host queue status and doorbell.
+  fields:
+    - name: Q2_EMPTY_EN
+      description: >
+        Bit [20]: Raise the doorbell when queue 2 becomes empty.
+      bit_offset: 20
+      bit_size: 1
+    - name: Q2_FULL_EN
+      description: >
+        Bit [21]: Raise the doorbell when queue 2 becomes full.
+      bit_offset: 21
+      bit_size: 1
+    - name: Q1_EMPTY_EN
+      description: >
+        Bit [22]: Raise the doorbell when queue 1 becomes empty.
+      bit_offset: 22
+      bit_size: 1
+    - name: Q1_FULL_EN
+      description: >
+        Bit [23]: Raise the doorbell when queue 1 becomes full.
+      bit_offset: 23
+      bit_size: 1
+    - name: Q2_EMPTY
+      description: >
+        Bit [24] (read-only): Queue 2 is empty.
+      bit_offset: 24
+      bit_size: 1
+    - name: Q2_FULL
+      description: >
+        Bit [25] (read-only): Queue 2 is full.
+      bit_offset: 25
+      bit_size: 1
+    - name: Q1_EMPTY
+      description: >
+        Bit [26] (read-only): Queue 1 is empty.
+      bit_offset: 26
+      bit_size: 1
+    - name: Q1_FULL
+      description: >
+        Bit [27] (read-only): Queue 1 is full.
+      bit_offset: 27
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [30]: Let the doorbell interrupt the host over the PCIe link.
+      bit_offset: 30
+      bit_size: 1
+    - name: DOORBELL
+      description: >
+        Bit [31]: Raised by hardware from the unmasked status bits, software
+        here can also set it to call the host. The host clears it.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/H2B_H2B_STATUS:
+  description: >
+    Host to BMC queue status and doorbell.
+  fields:
+    - name: Q2_EMPTY_EN
+      description: >
+        Bit [20]: Raise the doorbell when queue 2 becomes empty.
+      bit_offset: 20
+      bit_size: 1
+    - name: Q2_FULL_EN
+      description: >
+        Bit [21]: Raise the doorbell when queue 2 becomes full.
+      bit_offset: 21
+      bit_size: 1
+    - name: Q1_EMPTY_EN
+      description: >
+        Bit [22]: Raise the doorbell when queue 1 becomes empty.
+      bit_offset: 22
+      bit_size: 1
+    - name: Q1_FULL_EN
+      description: >
+        Bit [23]: Raise the doorbell when queue 1 becomes full.
+      bit_offset: 23
+      bit_size: 1
+    - name: Q2_EMPTY
+      description: >
+        Bit [24] (read-only): Queue 2 is empty.
+      bit_offset: 24
+      bit_size: 1
+    - name: Q2_FULL
+      description: >
+        Bit [25] (read-only): Queue 2 is full.
+      bit_offset: 25
+      bit_size: 1
+    - name: Q1_EMPTY
+      description: >
+        Bit [26] (read-only): Queue 1 is empty.
+      bit_offset: 26
+      bit_size: 1
+    - name: Q1_FULL
+      description: >
+        Bit [27] (read-only): Queue 1 is full.
+      bit_offset: 27
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [30]: Let the doorbell interrupt the BMC.
+      bit_offset: 30
+      bit_size: 1
+    - name: DOORBELL
+      description: >
+        Bit [31]: Raised by hardware from the unmasked status bits, the host
+        can also set it to call this side. Software here clears it.
+      bit_offset: 31
+      bit_size: 1
