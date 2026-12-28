@@ -79,6 +79,8 @@ const (
 	SGPIOSlave1Base = 0x1e780300
 	// Serial GPIO monitor 2
 	SGPIOSlave2Base = 0x1e780380
+	// eSPI controller
+	ESPIBase = 0x1e6ee000
 )
 
 // Interrupt numbers.

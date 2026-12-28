@@ -212,6 +212,11 @@ peripherals:
     address: 0x1E780380
     description: "Serial GPIO monitor 2"
 
+  - name:    ESPI
+    block:   espi_ast2500_v1::ESPI
+    address: 0x1E6EE000
+    description: "eSPI controller"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
