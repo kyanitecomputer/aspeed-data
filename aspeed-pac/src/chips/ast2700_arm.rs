@@ -739,6 +739,10 @@ pub const TAFS1: tafs_ast2700_v1::TAFS = unsafe {
 pub const IPC1: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x14c3_9000usize as _)
 };
+///Serial GPIO slave
+pub const SGPIOS: sgpios_ast2700_v1::SGPIOS = unsafe {
+    sgpios_ast2700_v1::SGPIOS::from_ptr(0x14c3_c000usize as _)
+};
 ///CAN FD controller
 pub const CAN: can_ast2700_v1::CAN = unsafe {
     can_ast2700_v1::CAN::from_ptr(0x14c3_e000usize as _)
@@ -140292,6 +140296,661 @@ pub mod sgpio_ast2700_v1 {
             defmt::write!(
                 f,
                 "SGPIO_WRITE_PROT {{ PROT0: {=bool:?}, PROT8: {=bool:?}, PROT_RESET_WP: {=bool:?}, PROT0_RESET: {=bool:?}, PROT1_RESET: {=bool:?}, PROT2_RESET: {=bool:?}, PROT3_RESET: {=bool:?}, PROT4_RESET: {=bool:?}, PROT5_RESET: {=bool:?}, PROT6_RESET: {=bool:?}, PROT7_RESET: {=bool:?}, PROT8_RESET: {=bool:?} }}",
+                self.PROT0(), self.PROT8(), self.PROT_RESET_WP(), self.PROT0_RESET(),
+                self.PROT1_RESET(), self.PROT2_RESET(), self.PROT3_RESET(), self
+                .PROT4_RESET(), self.PROT5_RESET(), self.PROT6_RESET(), self
+                .PROT7_RESET(), self.PROT8_RESET()
+            )
+        }
+    }
+    ///Source of an output.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SgpioOutSel {
+        ///The output value bit of the pin register.
+        CSR = 0x0,
+        ///The parallel input.
+        PARALLEL_IN = 0x01,
+        ///The serial input.
+        SERIAL_IN = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl SgpioOutSel {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SgpioOutSel {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SgpioOutSel {
+        #[inline(always)]
+        fn from(val: u8) -> SgpioOutSel {
+            SgpioOutSel::from_bits(val)
+        }
+    }
+    impl From<SgpioOutSel> for u8 {
+        #[inline(always)]
+        fn from(val: SgpioOutSel) -> u8 {
+            SgpioOutSel::to_bits(val)
+        }
+    }
+}
+pub mod sgpios_ast2700_v1 {
+    ///Serial GPIO slave controller: clock setup, pin registers and interrupt summary for up to 128 pins.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIOS {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SGPIOS {}
+    unsafe impl Sync for SGPIOS {}
+    impl SGPIOS {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Serial clock and number of pins. Reset 0.
+        #[inline(always)]
+        pub const fn CONFIG(
+            self,
+        ) -> crate::common::Reg<SGPIOS_CONFIG, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Serial input values of pins 0 to 127, for debugging. Bit b of element k is pin 32 * k + b. Reset 0.
+        #[inline(always)]
+        pub const fn SERIAL_IN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SGPIOS_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x04usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Serial output values of pins 0 to 127, for debugging. Bit b of element k is pin 32 * k + b. Reset 0.
+        #[inline(always)]
+        pub const fn SERIAL_OUT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SGPIOS_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x24usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Write protection of registers and reset source of the protection bits. Reset 0.
+        #[inline(always)]
+        pub const fn WRITE_PROT(
+            self,
+        ) -> crate::common::Reg<SGPIOS_WRITE_PROT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Interrupt pending of the pins. Bit b of element k is pin 32 * k + b. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SGPIOS_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x40usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Control of one pin: element n is pin n. Reset 0x00090000.
+        #[inline(always)]
+        pub const fn PIN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SGPIOS_PIN, crate::common::RW> {
+            assert!(n < 128usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Serial clock and number of pins.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIOS_CONFIG(pub u32);
+    impl SGPIOS_CONFIG {
+        ///Bit \[0\]: 0 = off, 1 = run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = off, 1 = run.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Invert the clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_INV(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Invert the clock.
+        #[inline(always)]
+        pub const fn set_CLK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Invert the load signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOAD_INV(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Invert the load signal.
+        #[inline(always)]
+        pub const fn set_LOAD_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[11:6\] (read-only): Number of pins in bytes, 1 to 10. Other values must not be used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN_BYTES(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[11:6\] (read-only): Number of pins in bytes, 1 to 10. Other values must not be used.
+        #[inline(always)]
+        pub const fn set_PIN_BYTES(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 6usize)) | (((val as u32) & 0x3f) << 6usize);
+        }
+        ///Bit \[12\]: Stop updating the serial output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SER_OUT_STOP(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Stop updating the serial output.
+        #[inline(always)]
+        pub const fn set_SER_OUT_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Stop updating the serial input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SER_IN_STOP(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Stop updating the serial input.
+        #[inline(always)]
+        pub const fn set_SER_IN_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Keep the parallel output at its CSR value until the serial input is valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAR_OUT_PROTECT(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Keep the parallel output at its CSR value until the serial input is valid.
+        #[inline(always)]
+        pub const fn set_PAR_OUT_PROTECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bits \[31:16\]: Serial clock period is PCLK period times 2 times (CLK_DIV + 1).
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Serial clock period is PCLK period times 2 times (CLK_DIV + 1).
+        #[inline(always)]
+        pub const fn set_CLK_DIV(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SGPIOS_CONFIG {
+        #[inline(always)]
+        fn default() -> SGPIOS_CONFIG {
+            SGPIOS_CONFIG(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIOS_CONFIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIOS_CONFIG")
+                .field("ENABLE", &self.ENABLE())
+                .field("CLK_INV", &self.CLK_INV())
+                .field("LOAD_INV", &self.LOAD_INV())
+                .field("PIN_BYTES", &self.PIN_BYTES())
+                .field("SER_OUT_STOP", &self.SER_OUT_STOP())
+                .field("SER_IN_STOP", &self.SER_IN_STOP())
+                .field("PAR_OUT_PROTECT", &self.PAR_OUT_PROTECT())
+                .field("CLK_DIV", &self.CLK_DIV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIOS_CONFIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIOS_CONFIG {{ ENABLE: {=bool:?}, CLK_INV: {=bool:?}, LOAD_INV: {=bool:?}, PIN_BYTES: {=u8:?}, SER_OUT_STOP: {=bool:?}, SER_IN_STOP: {=bool:?}, PAR_OUT_PROTECT: {=bool:?}, CLK_DIV: {=u16:?} }}",
+                self.ENABLE(), self.CLK_INV(), self.LOAD_INV(), self.PIN_BYTES(), self
+                .SER_OUT_STOP(), self.SER_IN_STOP(), self.PAR_OUT_PROTECT(), self
+                .CLK_DIV()
+            )
+        }
+    }
+    ///Control of one pin.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIOS_PIN(pub u32);
+    impl SGPIOS_PIN {
+        ///Bit \[0\]: Serial output value, used when SER_OUT_SEL is CSR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SER_OUT_CSR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Serial output value, used when SER_OUT_SEL is CSR.
+        #[inline(always)]
+        pub const fn set_SER_OUT_CSR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Parallel output value, used when PAR_OUT_SEL is CSR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAR_OUT_CSR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Parallel output value, used when PAR_OUT_SEL is CSR.
+        #[inline(always)]
+        pub const fn set_PAR_OUT_CSR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[5:2\]: Interrupt control of the pin, four bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_CTRL(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[5:2\]: Interrupt control of the pin, four bits.
+        #[inline(always)]
+        pub const fn set_INT_CTRL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 2usize)) | (((val as u32) & 0x0f) << 2usize);
+        }
+        ///Bit \[6\]: Polarity of the reset of the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_POL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Polarity of the reset of the pin.
+        #[inline(always)]
+        pub const fn set_RESET_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[9\]: Hold the input values: 1 = they do not follow the pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INPUT_MASK(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Hold the input values: 1 = they do not follow the pins.
+        #[inline(always)]
+        pub const fn set_INPUT_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[12\]: Interrupt of the pin is pending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_STATUS(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Interrupt of the pin is pending.
+        #[inline(always)]
+        pub const fn set_INT_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Value of the serial input pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SER_IN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Value of the serial input pin.
+        #[inline(always)]
+        pub const fn set_SER_IN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Value of the parallel input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAR_IN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Value of the parallel input.
+        #[inline(always)]
+        pub const fn set_PAR_IN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bits \[17:16\]: Source of the serial output of the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SER_OUT_SEL(&self) -> SgpioOutSel {
+            let val = (self.0 >> 16usize) & 0x03;
+            SgpioOutSel::from_bits(val as u8)
+        }
+        ///Bits \[17:16\]: Source of the serial output of the pin.
+        #[inline(always)]
+        pub const fn set_SER_OUT_SEL(&mut self, val: SgpioOutSel) {
+            self.0 = (self.0 & !(0x03 << 16usize))
+                | (((val.to_bits() as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[19:18\]: Source of the parallel output of the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAR_OUT_SEL(&self) -> SgpioOutSel {
+            let val = (self.0 >> 18usize) & 0x03;
+            SgpioOutSel::from_bits(val as u8)
+        }
+        ///Bits \[19:18\]: Source of the parallel output of the pin.
+        #[inline(always)]
+        pub const fn set_PAR_OUT_SEL(&mut self, val: SgpioOutSel) {
+            self.0 = (self.0 & !(0x03 << 18usize))
+                | (((val.to_bits() as u32) & 0x03) << 18usize);
+        }
+        ///Bit \[31\]: Write 1 to lock this pin register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WP(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to lock this pin register.
+        #[inline(always)]
+        pub const fn set_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SGPIOS_PIN {
+        #[inline(always)]
+        fn default() -> SGPIOS_PIN {
+            SGPIOS_PIN(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIOS_PIN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIOS_PIN")
+                .field("SER_OUT_CSR", &self.SER_OUT_CSR())
+                .field("PAR_OUT_CSR", &self.PAR_OUT_CSR())
+                .field("INT_CTRL", &self.INT_CTRL())
+                .field("RESET_POL", &self.RESET_POL())
+                .field("INPUT_MASK", &self.INPUT_MASK())
+                .field("INT_STATUS", &self.INT_STATUS())
+                .field("SER_IN", &self.SER_IN())
+                .field("PAR_IN", &self.PAR_IN())
+                .field("SER_OUT_SEL", &self.SER_OUT_SEL())
+                .field("PAR_OUT_SEL", &self.PAR_OUT_SEL())
+                .field("WP", &self.WP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIOS_PIN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIOS_PIN {{ SER_OUT_CSR: {=bool:?}, PAR_OUT_CSR: {=bool:?}, INT_CTRL: {=u8:?}, RESET_POL: {=bool:?}, INPUT_MASK: {=bool:?}, INT_STATUS: {=bool:?}, SER_IN: {=bool:?}, PAR_IN: {=bool:?}, SER_OUT_SEL: {:?}, PAR_OUT_SEL: {:?}, WP: {=bool:?} }}",
+                self.SER_OUT_CSR(), self.PAR_OUT_CSR(), self.INT_CTRL(), self
+                .RESET_POL(), self.INPUT_MASK(), self.INT_STATUS(), self.SER_IN(), self
+                .PAR_IN(), self.SER_OUT_SEL(), self.PAR_OUT_SEL(), self.WP()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIOS_VALUE32(pub u32);
+    impl SGPIOS_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SGPIOS_VALUE32 {
+        #[inline(always)]
+        fn default() -> SGPIOS_VALUE32 {
+            SGPIOS_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIOS_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIOS_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIOS_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SGPIOS_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Write protection of registers and reset source of the protection bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIOS_WRITE_PROT(pub u32);
+    impl SGPIOS_WRITE_PROT {
+        ///Bit \[0\]: Write 1 to lock CONFIG. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to lock CONFIG. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[8\]: Write 1 to lock the register at 0x020. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to lock the register at 0x020. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[15\]: Write 1 to lock the PROTn_RESET bits in this register. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT_RESET_WP(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to lock the PROTn_RESET bits in this register. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT_RESET_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Reset tolerance of PROT0, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT0_RESET(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Reset tolerance of PROT0, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT0_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Reset tolerance of PROT1, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT1_RESET(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Reset tolerance of PROT1, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT1_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Reset tolerance of PROT2, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT2_RESET(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Reset tolerance of PROT2, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT2_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Reset tolerance of PROT3, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT3_RESET(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Reset tolerance of PROT3, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT3_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Reset tolerance of PROT4, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT4_RESET(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Reset tolerance of PROT4, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT4_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Reset tolerance of PROT5, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT5_RESET(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Reset tolerance of PROT5, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT5_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Reset tolerance of PROT6, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT6_RESET(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Reset tolerance of PROT6, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT6_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Reset tolerance of PROT7, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT7_RESET(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Reset tolerance of PROT7, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT7_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Reset tolerance of PROT8, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT8_RESET(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Reset tolerance of PROT8, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT8_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for SGPIOS_WRITE_PROT {
+        #[inline(always)]
+        fn default() -> SGPIOS_WRITE_PROT {
+            SGPIOS_WRITE_PROT(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIOS_WRITE_PROT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIOS_WRITE_PROT")
+                .field("PROT0", &self.PROT0())
+                .field("PROT8", &self.PROT8())
+                .field("PROT_RESET_WP", &self.PROT_RESET_WP())
+                .field("PROT0_RESET", &self.PROT0_RESET())
+                .field("PROT1_RESET", &self.PROT1_RESET())
+                .field("PROT2_RESET", &self.PROT2_RESET())
+                .field("PROT3_RESET", &self.PROT3_RESET())
+                .field("PROT4_RESET", &self.PROT4_RESET())
+                .field("PROT5_RESET", &self.PROT5_RESET())
+                .field("PROT6_RESET", &self.PROT6_RESET())
+                .field("PROT7_RESET", &self.PROT7_RESET())
+                .field("PROT8_RESET", &self.PROT8_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIOS_WRITE_PROT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIOS_WRITE_PROT {{ PROT0: {=bool:?}, PROT8: {=bool:?}, PROT_RESET_WP: {=bool:?}, PROT0_RESET: {=bool:?}, PROT1_RESET: {=bool:?}, PROT2_RESET: {=bool:?}, PROT3_RESET: {=bool:?}, PROT4_RESET: {=bool:?}, PROT5_RESET: {=bool:?}, PROT6_RESET: {=bool:?}, PROT7_RESET: {=bool:?}, PROT8_RESET: {=bool:?} }}",
                 self.PROT0(), self.PROT8(), self.PROT_RESET_WP(), self.PROT0_RESET(),
                 self.PROT1_RESET(), self.PROT2_RESET(), self.PROT3_RESET(), self
                 .PROT4_RESET(), self.PROT5_RESET(), self.PROT6_RESET(), self

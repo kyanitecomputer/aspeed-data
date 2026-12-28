@@ -1,0 +1,275 @@
+# AST2700 serial GPIO slave controller (I/O die). Like the serial GPIO master, with 128 pins.
+# The debug registers show the first 128 pins. Each pin has one register at 0x080 + 4 * n.
+# Registers with one bit per pin hold 32 pins each: bit b of element k is pin 32 * k + b.
+
+block/SGPIOS:
+  description: >
+    Serial GPIO slave controller: clock setup, pin registers and interrupt
+    summary for up to 128 pins.
+  items:
+    - name: CONFIG
+      description: >
+        Serial clock and number of pins. Reset 0.
+      byte_offset: 0x0
+      fieldset: SGPIOS_CONFIG
+
+    - name: SERIAL_IN
+      description: >
+        Serial input values of pins 0 to 127, for debugging. Bit b of element
+        k is pin 32 * k + b. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x4
+      access: Read
+      fieldset: SGPIOS_VALUE32
+
+    - name: SERIAL_OUT
+      description: >
+        Serial output values of pins 0 to 127, for debugging. Bit b of element
+        k is pin 32 * k + b. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x24
+      access: Read
+      fieldset: SGPIOS_VALUE32
+
+    - name: WRITE_PROT
+      description: >
+        Write protection of registers and reset source of the protection bits.
+        Reset 0.
+      byte_offset: 0x3c
+      fieldset: SGPIOS_WRITE_PROT
+
+    - name: INT_STATUS
+      description: >
+        Interrupt pending of the pins. Bit b of element k is pin 32 * k + b.
+        Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x40
+      access: Read
+      fieldset: SGPIOS_VALUE32
+
+    - name: PIN
+      description: >
+        Control of one pin: element n is pin n. Reset 0x00090000.
+      array:
+        len: 128
+        stride: 0x4
+      byte_offset: 0x80
+      fieldset: SGPIOS_PIN
+
+fieldset/SGPIOS_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SGPIOS_PIN:
+  description: >
+    Control of one pin.
+  fields:
+    - name: SER_OUT_CSR
+      description: >
+        Bit [0]: Serial output value, used when SER_OUT_SEL is CSR.
+      bit_offset: 0
+      bit_size: 1
+    - name: PAR_OUT_CSR
+      description: >
+        Bit [1]: Parallel output value, used when PAR_OUT_SEL is CSR.
+      bit_offset: 1
+      bit_size: 1
+    - name: INT_CTRL
+      description: >
+        Bits [5:2]: Interrupt control of the pin, four bits.
+      bit_offset: 2
+      bit_size: 4
+    - name: RESET_POL
+      description: >
+        Bit [6]: Polarity of the reset of the pin.
+      bit_offset: 6
+      bit_size: 1
+    - name: INPUT_MASK
+      description: >
+        Bit [9]: Hold the input values: 1 = they do not follow the pins.
+      bit_offset: 9
+      bit_size: 1
+    - name: INT_STATUS
+      description: >
+        Bit [12]: Interrupt of the pin is pending.
+      bit_offset: 12
+      bit_size: 1
+    - name: SER_IN
+      description: >
+        Bit [13]: Value of the serial input pin.
+      bit_offset: 13
+      bit_size: 1
+    - name: PAR_IN
+      description: >
+        Bit [14]: Value of the parallel input.
+      bit_offset: 14
+      bit_size: 1
+    - name: SER_OUT_SEL
+      description: >
+        Bits [17:16]: Source of the serial output of the pin.
+      bit_offset: 16
+      bit_size: 2
+      enum: SgpioOutSel
+    - name: PAR_OUT_SEL
+      description: >
+        Bits [19:18]: Source of the parallel output of the pin.
+      bit_offset: 18
+      bit_size: 2
+      enum: SgpioOutSel
+    - name: WP
+      description: >
+        Bit [31]: Write 1 to lock this pin register.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SGPIOS_CONFIG:
+  description: >
+    Serial clock and number of pins.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [0]: 0 = off, 1 = run.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLK_INV
+      description: >
+        Bit [1]: Invert the clock.
+      bit_offset: 1
+      bit_size: 1
+    - name: LOAD_INV
+      description: >
+        Bit [2]: Invert the load signal.
+      bit_offset: 2
+      bit_size: 1
+    - name: PIN_BYTES
+      description: >
+        Bits [11:6] (read-only): Number of pins in bytes, 1 to 10. Other
+        values must not be used.
+      bit_offset: 6
+      bit_size: 6
+    - name: SER_OUT_STOP
+      description: >
+        Bit [12]: Stop updating the serial output.
+      bit_offset: 12
+      bit_size: 1
+    - name: SER_IN_STOP
+      description: >
+        Bit [13]: Stop updating the serial input.
+      bit_offset: 13
+      bit_size: 1
+    - name: PAR_OUT_PROTECT
+      description: >
+        Bit [14]: Keep the parallel output at its CSR value until the serial
+        input is valid.
+      bit_offset: 14
+      bit_size: 1
+    - name: CLK_DIV
+      description: >
+        Bits [31:16]: Serial clock period is PCLK period times 2 times
+        (CLK_DIV + 1).
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SGPIOS_WRITE_PROT:
+  description: >
+    Write protection of registers and reset source of the protection bits.
+  fields:
+    - name: PROT0
+      description: >
+        Bit [0]: Write 1 to lock CONFIG. Software cannot clear it.
+      bit_offset: 0
+      bit_size: 1
+    - name: PROT8
+      description: >
+        Bit [8]: Write 1 to lock the register at 0x020. Software cannot clear
+        it.
+      bit_offset: 8
+      bit_size: 1
+    - name: PROT_RESET_WP
+      description: >
+        Bit [15]: Write 1 to lock the PROTn_RESET bits in this register.
+        Software cannot clear it.
+      bit_offset: 15
+      bit_size: 1
+    - name: PROT0_RESET
+      description: >
+        Bit [16]: Reset tolerance of PROT0, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 16
+      bit_size: 1
+    - name: PROT1_RESET
+      description: >
+        Bit [17]: Reset tolerance of PROT1, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 17
+      bit_size: 1
+    - name: PROT2_RESET
+      description: >
+        Bit [18]: Reset tolerance of PROT2, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 18
+      bit_size: 1
+    - name: PROT3_RESET
+      description: >
+        Bit [19]: Reset tolerance of PROT3, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 19
+      bit_size: 1
+    - name: PROT4_RESET
+      description: >
+        Bit [20]: Reset tolerance of PROT4, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 20
+      bit_size: 1
+    - name: PROT5_RESET
+      description: >
+        Bit [21]: Reset tolerance of PROT5, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 21
+      bit_size: 1
+    - name: PROT6_RESET
+      description: >
+        Bit [22]: Reset tolerance of PROT6, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 22
+      bit_size: 1
+    - name: PROT7_RESET
+      description: >
+        Bit [23]: Reset tolerance of PROT7, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 23
+      bit_size: 1
+    - name: PROT8_RESET
+      description: >
+        Bit [24]: Reset tolerance of PROT8, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 24
+      bit_size: 1
+
+enum/SgpioOutSel:
+  description: >
+    Source of an output.
+  bit_size: 2
+  variants:
+    - name: CSR
+      description: >
+        The output value bit of the pin register.
+      value: 0
+    - name: PARALLEL_IN
+      description: >
+        The parallel input.
+      value: 1
+    - name: SERIAL_IN
+      description: >
+        The serial input.
+      value: 2
