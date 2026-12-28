@@ -32,3 +32,107 @@ const (
 	// UART4 (LPC UART4, 16550, 4-byte stride)
 	UART4Base = 0x1e78f000
 )
+
+// Interrupt numbers.
+const (
+	// SDRAM controller
+	SdramIRQ = 0
+	// Memory integrity check
+	MicIRQ = 1
+	// Ethernet MAC 1
+	MAC1IRQ = 2
+	// Ethernet MAC 2
+	MAC2IRQ = 3
+	// Hash and crypto engine
+	HACEIRQ = 4
+	// USB 2.0 virtual hub and host controller 1
+	USB2IRQ = 5
+	// X-DMA
+	XDMAIRQ = 6
+	// Video engine
+	VideoIRQ = 7
+	// LPC controller
+	LPCIRQ = 8
+	// UART 1
+	UART1IRQ = 9
+	// UART 5
+	UART5IRQ = 10
+	// I2C controllers
+	I2CIRQ = 12
+	// USB 1.1 HID device and USB 2.0 host controller 2
+	USB1HidIRQ = 13
+	// USB 1.1 host controller
+	UHCIIRQ = 14
+	// PECI controller
+	PECIIRQ = 15
+	// Timer 1, edge triggered
+	Timer1IRQ = 16
+	// Timer 2, edge triggered
+	Timer2IRQ = 17
+	// Timer 3, edge triggered
+	Timer3IRQ = 18
+	// Boot flash controller
+	FMCIRQ = 19
+	// Parallel GPIO
+	GPIOIRQ = 20
+	// System control unit
+	SCUIRQ = 21
+	// Alarm of the real time clock
+	RTCIRQ = 22
+	// eSPI controller
+	ESPIIRQ = 23
+	// SoC display controller
+	GFXIRQ = 25
+	// SD/SDIO controller
+	SDHCIIRQ = 26
+	// Watchdogs
+	WDTIRQ = 27
+	// PWM and fan tachometer
+	PWMIRQ = 28
+	// 2D engine
+	GFX2DIRQ = 29
+	// System wake-up control
+	SwcIRQ = 30
+	// Analog to digital converter
+	ADCIRQ = 31
+	// UART 2
+	UART2IRQ = 32
+	// UART 3
+	UART3IRQ = 33
+	// UART 4
+	UART4IRQ = 34
+	// Timer 4, edge triggered
+	Timer4IRQ = 35
+	// Timer 5, edge triggered
+	Timer5IRQ = 36
+	// Timer 6, edge triggered
+	Timer6IRQ = 37
+	// Timer 7, edge triggered
+	Timer7IRQ = 38
+	// Timer 8, edge triggered
+	Timer8IRQ = 39
+	// Serial GPIO master
+	SGPIOIRQ = 40
+	// Serial GPIO slave monitor
+	SGPIOSlaveIRQ = 41
+	// MCTP controller
+	MCTPIRQ = 42
+	// JTAG master
+	JTAGIRQ = 43
+	// Software interrupt of the host
+	HostIRQ = 44
+	// Software interrupt of the coprocessor
+	CoprocIRQ = 45
+	// Mailbox
+	MBOXIRQ = 46
+	// AHB bus controller
+	AHBCIRQ = 47
+	// Pin GPIOL1
+	Gpiol1IRQ = 48
+	// Pin GPIOL3
+	Gpiol3IRQ = 49
+	// UART DMA
+	UDMAIRQ = 50
+	// SPI flash controllers
+	SPIIRQ = 59
+)

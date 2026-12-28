@@ -13,18 +13,15 @@
 # CPU: ARM926EJ-S (ARMv5TEJ), built as armv5te-none-eabi.
 # Memory: 32 KB SRAM at 0x1E72_0000, DDR2/DDR3 at 0x4000_0000 (up to
 #      512 MB), flash decode window at 0x2000_0000.
-# Interrupts: VIC, driven by the firmware itself (arch: bare).  Not
-#      modelled yet.
-#
-# UARTs reuse uart_v1 (16550, 4-byte stride).  The UART clock is 24 MHz, or
-# 24 MHz / 13 with SCU2C[12].
+# Interrupts: VIC, driven by the firmware itself (arch: bare).
+# The UART clock is 24 MHz, or 24 MHz / 13 with SCU2C[12] (UART_DIV13).
 
 name:   AST2400_ARM
 family: ast24xx
 core:   arm926ej-s
 target: armv5te-none-eabi
 arch:   bare
-num_irqs: 32
+num_irqs: 51
 
 # ── Peripheral instances ──────────────────────────────────────────────────────
 
@@ -56,12 +53,12 @@ peripherals:
     description: "Timer controller (TMC), 8 timers"
 
   - name:    UART1
-    block:   uart_v1::UART
+    block:   uart_ast2500_v1::UART
     address: 0x1E783000
     description: "UART1 (LPC UART1, 16550, 4-byte stride)"
 
   - name:    UART5
-    block:   uart_v1::UART
+    block:   uart_ast2500_v1::UART
     address: 0x1E784000
     description: "UART5 (BMC debug UART, 16550, 4-byte stride)"
 
@@ -77,20 +74,66 @@ peripherals:
     description: "Watchdog timer 2 (alternate boot watchdog)"
 
   - name:    UART2
-    block:   uart_v1::UART
+    block:   uart_ast2500_v1::UART
     address: 0x1E78D000
     description: "UART2 (LPC UART2, 16550, 4-byte stride)"
 
   - name:    UART3
-    block:   uart_v1::UART
+    block:   uart_ast2500_v1::UART
     address: 0x1E78E000
     description: "UART3 (16550, 4-byte stride; not on the AST1250)"
 
   - name:    UART4
-    block:   uart_v1::UART
+    block:   uart_ast2500_v1::UART
     address: 0x1E78F000
     description: "UART4 (16550, 4-byte stride; not on the AST1250)"
 
-# ── Interrupt table ───────────────────────────────────────────────────────────
-# The VIC is not modelled yet; the generated Interrupt enum is empty.
-interrupts: []
+# Inputs of the VIC.
+interrupts:
+  - { name: SDRAM, number: 0, description: "SDRAM controller" }
+  - { name: MIC, number: 1, description: "Memory integrity check" }
+  - { name: MAC1, number: 2, description: "Ethernet MAC 1" }
+  - { name: MAC2, number: 3, description: "Ethernet MAC 2" }
+  - { name: HACE, number: 4, description: "Hash and crypto engine" }
+  - { name: USB2, number: 5, description: "USB 2.0 virtual hub and host controller 1" }
+  - { name: XDMA, number: 6, description: "X-DMA" }
+  - { name: VIDEO, number: 7, description: "Video engine" }
+  - { name: LPC, number: 8, description: "LPC controller" }
+  - { name: UART1, number: 9, description: "UART 1" }
+  - { name: UART5, number: 10, description: "UART 5" }
+  - { name: I2C, number: 12, description: "I2C controllers" }
+  - { name: USB1_HID, number: 13, description: "USB 1.1 HID device" }
+  - { name: UHCI, number: 14, description: "USB 1.1 host controller" }
+  - { name: PECI, number: 15, description: "PECI controller" }
+  - { name: TIMER1, number: 16, description: "Timer 1, edge triggered" }
+  - { name: TIMER2, number: 17, description: "Timer 2, edge triggered" }
+  - { name: TIMER3, number: 18, description: "Timer 3, edge triggered" }
+  - { name: FMC, number: 19, description: "Boot flash controller" }
+  - { name: GPIO, number: 20, description: "Parallel GPIO" }
+  - { name: SCU, number: 21, description: "System control unit" }
+  - { name: RTC, number: 22, description: "Alarm of the real time clock" }
+  - { name: GFX, number: 25, description: "SoC display controller" }
+  - { name: SDHCI, number: 26, description: "SD/SDIO controller" }
+  - { name: WDT, number: 27, description: "Watchdogs" }
+  - { name: PWM, number: 28, description: "PWM and fan tachometer" }
+  - { name: GFX2D, number: 29, description: "2D engine" }
+  - { name: SWC, number: 30, description: "System wake-up control" }
+  - { name: ADC, number: 31, description: "Analog to digital converter" }
+  - { name: UART2, number: 32, description: "UART 2" }
+  - { name: UART3, number: 33, description: "UART 3" }
+  - { name: UART4, number: 34, description: "UART 4" }
+  - { name: TIMER4, number: 35, description: "Timer 4, edge triggered" }
+  - { name: TIMER5, number: 36, description: "Timer 5, edge triggered" }
+  - { name: TIMER6, number: 37, description: "Timer 6, edge triggered" }
+  - { name: TIMER7, number: 38, description: "Timer 7, edge triggered" }
+  - { name: TIMER8, number: 39, description: "Timer 8, edge triggered" }
+  - { name: SGPIO, number: 40, description: "Serial GPIO master" }
+  - { name: SGPIO_SLAVE, number: 41, description: "Serial GPIO slave monitor" }
+  - { name: MCTP, number: 42, description: "MCTP controller" }
+  - { name: JTAG, number: 43, description: "JTAG master" }
+  - { name: COPROC, number: 45, description: "Software interrupt of the coprocessor" }
+  - { name: MBOX, number: 46, description: "Mailbox" }
+  - { name: GPIOL1, number: 47, description: "Pin GPIOL1" }
+  - { name: GPIOL3, number: 48, description: "Pin GPIOL3" }
+  - { name: GPIOM1, number: 49, description: "Pin GPIOM1" }
+  - { name: GPIOM3, number: 50, description: "Pin GPIOM3" }
