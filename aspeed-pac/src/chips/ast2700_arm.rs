@@ -70857,6 +70857,15 @@ pub mod sec_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
             }
         }
+        ///DMA destination address, upper bits. Undefined after reset.
+        #[inline(always)]
+        pub const fn DMA_DST_HI(
+            self,
+        ) -> crate::common::Reg<SEC_DMA_DST_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
         ///DMA source address, low part. Undefined after reset.
         #[inline(always)]
         pub const fn DMA_SRC(
@@ -71105,6 +71114,15 @@ pub mod sec_ast2700_v1 {
         ) -> crate::common::Reg<SEC_HMAC_KEY_PROT, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0304usize) as _)
+            }
+        }
+        ///Address of the last HMAC check error, 16-byte aligned. Which bits hold it is not certain, so it has no fields. Reset 0.
+        #[inline(always)]
+        pub const fn ERR_ADDR(
+            self,
+        ) -> crate::common::Reg<SEC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0308usize) as _)
             }
         }
         ///Mapping and size of region 0 to 3. The region maps the matching address window to DRAM; 1.5 times the DRAM size must be reserved for the HMAC values. Undefined after reset.
@@ -71638,6 +71656,41 @@ pub mod sec_ast2700_v1 {
     impl defmt::Format for SEC_DMA_DST {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "SEC_DMA_DST {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///DMA destination address, upper bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEC_DMA_DST_HI(pub u32);
+    impl SEC_DMA_DST_HI {
+        ///Bits \[2:0\]: Address bits 34:32, assumed at the same place as in DMA_SRC_HI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Address bits 34:32, assumed at the same place as in DMA_SRC_HI.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+    }
+    impl Default for SEC_DMA_DST_HI {
+        #[inline(always)]
+        fn default() -> SEC_DMA_DST_HI {
+            SEC_DMA_DST_HI(0)
+        }
+    }
+    impl core::fmt::Debug for SEC_DMA_DST_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEC_DMA_DST_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEC_DMA_DST_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SEC_DMA_DST_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
         }
     }
     ///Secure extension DMA start.

@@ -59,6 +59,12 @@ func (p SEC) ReadDMASrcHi() SECDMASrcHi { return SECDMASrcHi(reg.Read32(p.Base +
 // WriteDMASrcHi writes DMA_SRC_HI.
 func (p SEC) WriteDMASrcHi(v SECDMASrcHi) { reg.Write32(p.Base+0x30, uint32(v)) }
 
+// ReadDMADstHi reads DMA_DST_HI: DMA destination address, upper bits. Undefined after reset.
+func (p SEC) ReadDMADstHi() SECDMADstHi { return SECDMADstHi(reg.Read32(p.Base + 0x34)) }
+
+// WriteDMADstHi writes DMA_DST_HI.
+func (p SEC) WriteDMADstHi(v SECDMADstHi) { reg.Write32(p.Base+0x34, uint32(v)) }
+
 // ReadDMASrc reads DMA_SRC: DMA source address, low part. Undefined after reset.
 func (p SEC) ReadDMASrc() SECDMASrc { return SECDMASrc(reg.Read32(p.Base + 0x40)) }
 
@@ -178,6 +184,12 @@ func (p SECHMAC) ReadKeyProt() SECHMACKeyProt { return SECHMACKeyProt(reg.Read32
 
 // WriteKeyProt writes KEY_PROT.
 func (p SECHMAC) WriteKeyProt(v SECHMACKeyProt) { reg.Write32(p.Base+0x304, uint32(v)) }
+
+// ReadErrAddr reads ERR_ADDR: Address of the last HMAC check error, 16-byte aligned. Which bits hold it is not certain, so it has no fields. Reset 0.
+func (p SECHMAC) ReadErrAddr() SECValue32 { return SECValue32(reg.Read32(p.Base + 0x308)) }
+
+// WriteErrAddr writes ERR_ADDR.
+func (p SECHMAC) WriteErrAddr(v SECValue32) { reg.Write32(p.Base+0x308, uint32(v)) }
 
 // ReadRegionMap reads REGION_MAP n, 0 to 3: Mapping and size of region 0 to 3. The region maps the matching address window to DRAM; 1.5 times the DRAM size must be reserved for the HMAC values. Undefined after reset.
 func (p SECHMAC) ReadRegionMap(n int) SECHMACMap {
@@ -452,6 +464,15 @@ func (v SECDMADst) Addr() uint32 { return uint32(v >> 2 & 0x3fffffff) }
 func (v SECDMADst) WithAddr(x uint32) SECDMADst {
 	return v&^(0x3fffffff<<2) | SECDMADst(x)&0x3fffffff<<2
 }
+
+// SECDMADstHi: DMA destination address, upper bits.
+type SECDMADstHi uint32
+
+// AddrHi returns bits [2:0]: Address bits 34:32, assumed at the same place as in DMA_SRC_HI.
+func (v SECDMADstHi) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v SECDMADstHi) WithAddrHi(x uint8) SECDMADstHi { return v&^0x7 | SECDMADstHi(x)&0x7 }
 
 // SECDMAEn: Secure extension DMA start.
 type SECDMAEn uint32
