@@ -123,6 +123,8 @@ const (
 	ADC0Base = 0x14c00000
 	// ADC channels 8 to 15
 	ADC1Base = 0x14c00100
+	// System control unit of the I/O die
+	SCU1Base = 0x14c02000
 )
 
 // Interrupt numbers.

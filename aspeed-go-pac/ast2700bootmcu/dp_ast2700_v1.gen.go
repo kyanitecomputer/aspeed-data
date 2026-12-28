@@ -391,10 +391,10 @@ func (p DPMCUReg) ReadIntSourceStatus() uint32 { return reg.Read32(p.Base + 0x9c
 func (p DPMCUReg) ReadVersion() uint32 { return reg.Read32(p.Base + 0xd0) }
 
 // ReadCtrl reads CTRL: DisplayPort MCU memory
-func (p DPMCUReg) ReadCtrl() DPMCUCtrl { return DPMCUCtrl(reg.Read32(p.Base + 0xe0)) }
+func (p DPMCUReg) ReadCtrl() MCUCtrl { return MCUCtrl(reg.Read32(p.Base + 0xe0)) }
 
 // WriteCtrl writes CTRL.
-func (p DPMCUReg) WriteCtrl(v DPMCUCtrl) { reg.Write32(p.Base+0xe0, uint32(v)) }
+func (p DPMCUReg) WriteCtrl(v MCUCtrl) { reg.Write32(p.Base+0xe0, uint32(v)) }
 
 // ReadIntrCtrl reads INTR_CTRL: DisplayPort MCU interrupt clear
 func (p DPMCUReg) ReadIntrCtrl() MCUIntrCtrl { return MCUIntrCtrl(reg.Read32(p.Base + 0xe8)) }
@@ -1514,14 +1514,14 @@ func (v LinkStatus) WithTrainingFail2ndEq(on bool) LinkStatus {
 	return v &^ (1 << 31)
 }
 
-// DPMCUCtrl: DisplayPort MCU control register.
-type DPMCUCtrl uint32
+// MCUCtrl: DisplayPort MCU control register.
+type MCUCtrl uint32
 
 // AhbsImemEn returns AHBS_IMEM_EN: Enable external AHB access to instruction memory.
-func (v DPMCUCtrl) AhbsImemEn() bool { return v&1 != 0 }
+func (v MCUCtrl) AhbsImemEn() bool { return v&1 != 0 }
 
 // WithAhbsImemEn returns v with another AhbsImemEn.
-func (v DPMCUCtrl) WithAhbsImemEn(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithAhbsImemEn(on bool) MCUCtrl {
 	if on {
 		return v | 1
 	}
@@ -1529,10 +1529,10 @@ func (v DPMCUCtrl) WithAhbsImemEn(on bool) DPMCUCtrl {
 }
 
 // AhbsSwRst returns AHBS_SW_RST: AHB slave software reset control.
-func (v DPMCUCtrl) AhbsSwRst() bool { return v&(1<<4) != 0 }
+func (v MCUCtrl) AhbsSwRst() bool { return v&(1<<4) != 0 }
 
 // WithAhbsSwRst returns v with another AhbsSwRst.
-func (v DPMCUCtrl) WithAhbsSwRst(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithAhbsSwRst(on bool) MCUCtrl {
 	if on {
 		return v | 1<<4
 	}
@@ -1540,10 +1540,10 @@ func (v DPMCUCtrl) WithAhbsSwRst(on bool) DPMCUCtrl {
 }
 
 // AhbmSwRst returns AHBM_SW_RST: AHB master software reset control.
-func (v DPMCUCtrl) AhbmSwRst() bool { return v&(1<<8) != 0 }
+func (v MCUCtrl) AhbmSwRst() bool { return v&(1<<8) != 0 }
 
 // WithAhbmSwRst returns v with another AhbmSwRst.
-func (v DPMCUCtrl) WithAhbmSwRst(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithAhbmSwRst(on bool) MCUCtrl {
 	if on {
 		return v | 1<<8
 	}
@@ -1551,10 +1551,10 @@ func (v DPMCUCtrl) WithAhbmSwRst(on bool) DPMCUCtrl {
 }
 
 // CoreSwRst returns CORE_SW_RST: MCU core software reset control.
-func (v DPMCUCtrl) CoreSwRst() bool { return v&(1<<12) != 0 }
+func (v MCUCtrl) CoreSwRst() bool { return v&(1<<12) != 0 }
 
 // WithCoreSwRst returns v with another CoreSwRst.
-func (v DPMCUCtrl) WithCoreSwRst(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithCoreSwRst(on bool) MCUCtrl {
 	if on {
 		return v | 1<<12
 	}
@@ -1562,10 +1562,10 @@ func (v DPMCUCtrl) WithCoreSwRst(on bool) DPMCUCtrl {
 }
 
 // DmemShutDown returns DMEM_SHUT_DOWN: Data memory shutdown control.
-func (v DPMCUCtrl) DmemShutDown() bool { return v&(1<<16) != 0 }
+func (v MCUCtrl) DmemShutDown() bool { return v&(1<<16) != 0 }
 
 // WithDmemShutDown returns v with another DmemShutDown.
-func (v DPMCUCtrl) WithDmemShutDown(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithDmemShutDown(on bool) MCUCtrl {
 	if on {
 		return v | 1<<16
 	}
@@ -1573,10 +1573,10 @@ func (v DPMCUCtrl) WithDmemShutDown(on bool) DPMCUCtrl {
 }
 
 // DmemSleep returns DMEM_SLEEP: Data memory sleep control.
-func (v DPMCUCtrl) DmemSleep() bool { return v&(1<<17) != 0 }
+func (v MCUCtrl) DmemSleep() bool { return v&(1<<17) != 0 }
 
 // WithDmemSleep returns v with another DmemSleep.
-func (v DPMCUCtrl) WithDmemSleep(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithDmemSleep(on bool) MCUCtrl {
 	if on {
 		return v | 1<<17
 	}
@@ -1584,10 +1584,10 @@ func (v DPMCUCtrl) WithDmemSleep(on bool) DPMCUCtrl {
 }
 
 // DmemClkOff returns DMEM_CLK_OFF: Data memory clock-off control.
-func (v DPMCUCtrl) DmemClkOff() bool { return v&(1<<18) != 0 }
+func (v MCUCtrl) DmemClkOff() bool { return v&(1<<18) != 0 }
 
 // WithDmemClkOff returns v with another DmemClkOff.
-func (v DPMCUCtrl) WithDmemClkOff(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithDmemClkOff(on bool) MCUCtrl {
 	if on {
 		return v | 1<<18
 	}
@@ -1595,10 +1595,10 @@ func (v DPMCUCtrl) WithDmemClkOff(on bool) DPMCUCtrl {
 }
 
 // ImemShutDown returns IMEM_SHUT_DOWN: Instruction memory shutdown control.
-func (v DPMCUCtrl) ImemShutDown() bool { return v&(1<<20) != 0 }
+func (v MCUCtrl) ImemShutDown() bool { return v&(1<<20) != 0 }
 
 // WithImemShutDown returns v with another ImemShutDown.
-func (v DPMCUCtrl) WithImemShutDown(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithImemShutDown(on bool) MCUCtrl {
 	if on {
 		return v | 1<<20
 	}
@@ -1606,10 +1606,10 @@ func (v DPMCUCtrl) WithImemShutDown(on bool) DPMCUCtrl {
 }
 
 // ImemSleep returns IMEM_SLEEP: Instruction memory sleep control.
-func (v DPMCUCtrl) ImemSleep() bool { return v&(1<<21) != 0 }
+func (v MCUCtrl) ImemSleep() bool { return v&(1<<21) != 0 }
 
 // WithImemSleep returns v with another ImemSleep.
-func (v DPMCUCtrl) WithImemSleep(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithImemSleep(on bool) MCUCtrl {
 	if on {
 		return v | 1<<21
 	}
@@ -1617,10 +1617,10 @@ func (v DPMCUCtrl) WithImemSleep(on bool) DPMCUCtrl {
 }
 
 // ImemClkOff returns IMEM_CLK_OFF: Instruction memory clock-off control.
-func (v DPMCUCtrl) ImemClkOff() bool { return v&(1<<22) != 0 }
+func (v MCUCtrl) ImemClkOff() bool { return v&(1<<22) != 0 }
 
 // WithImemClkOff returns v with another ImemClkOff.
-func (v DPMCUCtrl) WithImemClkOff(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithImemClkOff(on bool) MCUCtrl {
 	if on {
 		return v | 1<<22
 	}
@@ -1628,10 +1628,10 @@ func (v DPMCUCtrl) WithImemClkOff(on bool) DPMCUCtrl {
 }
 
 // ImemSel returns IMEM_SEL: Instruction memory selection control.
-func (v DPMCUCtrl) ImemSel() bool { return v&(1<<24) != 0 }
+func (v MCUCtrl) ImemSel() bool { return v&(1<<24) != 0 }
 
 // WithImemSel returns v with another ImemSel.
-func (v DPMCUCtrl) WithImemSel(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithImemSel(on bool) MCUCtrl {
 	if on {
 		return v | 1<<24
 	}
@@ -1639,10 +1639,10 @@ func (v DPMCUCtrl) WithImemSel(on bool) DPMCUCtrl {
 }
 
 // Config returns CONFIG: MCU configuration mode control.
-func (v DPMCUCtrl) Config() bool { return v&(1<<28) != 0 }
+func (v MCUCtrl) Config() bool { return v&(1<<28) != 0 }
 
 // WithConfig returns v with another Config.
-func (v DPMCUCtrl) WithConfig(on bool) DPMCUCtrl {
+func (v MCUCtrl) WithConfig(on bool) MCUCtrl {
 	if on {
 		return v | 1<<28
 	}
