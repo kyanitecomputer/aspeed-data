@@ -208,3 +208,329 @@ const (
 	// Security extension of the PCIe device
 	PciesecBase = 0x1e7f2000
 )
+
+// Interrupt numbers.
+const (
+	// SDRAM controller
+	SdramIRQ = 0
+	// Ethernet MAC 1
+	MAC1IRQ = 2
+	// Ethernet MAC 2
+	MAC2IRQ = 3
+	// Hash and crypto engine
+	HACEIRQ = 4
+	// USB 2.0 virtual hub and host controller 1
+	USB2PortAIRQ = 5
+	// X-DMA
+	XDMAIRQ = 6
+	// Video engine
+	VideoIRQ = 7
+	// UART 5
+	UART5IRQ = 8
+	// USB 1.1 HID, USB 2.0 host controller 2 and USB 2.0 device
+	USBPortBIRQ = 9
+	// USB 1.1 host controller
+	UHCIIRQ = 10
+	// GPIO of the 1.8 V pins
+	GPIO18IRQ = 11
+	// System control unit
+	SCUIRQ = 12
+	// Alarm of the real time clock
+	RTCIRQ = 13
+	// SoC display controller
+	GFXIRQ = 14
+	// eMMC controller
+	EMMCIRQ = 15
+	// Timer 1
+	Timer1IRQ = 16
+	// Timer 2
+	Timer2IRQ = 17
+	// Timer 3
+	Timer3IRQ = 18
+	// Timer 4
+	Timer4IRQ = 19
+	// Timer 5
+	Timer5IRQ = 20
+	// Timer 6
+	Timer6IRQ = 21
+	// Timer 7
+	Timer7IRQ = 22
+	// Timer 8
+	Timer8IRQ = 23
+	// Watchdogs
+	WDTIRQ = 24
+	// 2D engine
+	GFX2DIRQ = 25
+	// MCTP controller
+	MCTPIRQ = 26
+	// JTAG master 1
+	JTAG1IRQ = 27
+	// AHB bus controller
+	AHBCIRQ = 28
+	// AHB to PCIe bridge, common
+	H2XTIRQ = 29
+	// DisplayPort transmitter
+	DPTXIRQ = 30
+	// Ethernet MAC 3
+	MAC3IRQ = 32
+	// Ethernet MAC 4
+	MAC4IRQ = 33
+	// LPC controller
+	LPCIRQ = 35
+	// PECI controller
+	PECIIRQ = 38
+	// Firmware SPI controller
+	FMCIRQ = 39
+	// GPIO of the 3.3 V pins
+	GPIOIRQ = 40
+	// System control unit, second interrupt
+	SCU2IRQ = 41
+	// eSPI controller
+	ESPIIRQ = 42
+	// SD and SDIO host controller
+	SDHCIIRQ = 43
+	// PWM and fan tachometer
+	PWMIRQ = 44
+	// System wakeup control
+	SwcIRQ = 45
+	// ADC
+	ADCIRQ = 46
+	// UART 1
+	UART1IRQ = 47
+	// UART 2
+	UART2IRQ = 48
+	// UART 3
+	UART3IRQ = 49
+	// UART 4
+	UART4IRQ = 50
+	// Serial GPIO master 1
+	SGPIO1IRQ = 51
+	// Serial GPIO monitor 1
+	SGPIOSlave1IRQ = 52
+	// JTAG master 2
+	JTAG2IRQ = 53
+	// Mailbox
+	MBOXIRQ = 54
+	// AHB bus controller, second interrupt
+	AHBC2IRQ = 55
+	// DMA controller of the UARTs
+	UDMAIRQ = 56
+	// UART 6
+	UART6IRQ = 57
+	// UART 7
+	UART7IRQ = 58
+	// UART 8
+	UART8IRQ = 59
+	// UART 9
+	UART9IRQ = 60
+	// UART 10
+	UART10IRQ = 61
+	// UART 11
+	UART11IRQ = 62
+	// UART 12
+	UART12IRQ = 63
+	// UART 13
+	UART13IRQ = 64
+	// DMA of the SPI controllers
+	SPIDMAIRQ = 65
+	// eSPI virtual wires
+	ESPIVwIRQ = 67
+	// eSPI out of band messages
+	ESPIOobIRQ = 68
+	// eSPI flash channel
+	ESPIFlashIRQ = 69
+	// Serial GPIO master 2
+	SGPIO2IRQ = 70
+	// Serial GPIO monitor 2
+	SGPIOSlave2IRQ = 71
+	// GPIO, the part of the SSP
+	GPIOSSPIRQ = 72
+	// GPIO, the part of the LPC host
+	GPIOLPCIRQ = 73
+	// ADC, the part of the SSP
+	ADCSSPIRQ = 74
+	// Secure I2C, interrupt 0
+	I2CS0IRQ = 75
+	// Secure I2C, interrupt 1
+	I2CS1IRQ = 76
+	// Secure I2C, interrupt 2
+	I2CS2IRQ = 77
+	// Secure I2C, interrupt 3
+	I2CS3IRQ = 78
+	// FGB, fast interrupt
+	FgbFirqIRQ = 97
+	// FGB, normal interrupt
+	FgbIntrIRQ = 98
+	// Host to BMC
+	Host2bmcIRQ = 99
+	// FSI master 1
+	FSI1IRQ = 100
+	// FSI master 2
+	FSI2IRQ = 101
+	// I3C controller 1
+	I3C1IRQ = 102
+	// I3C controller 2
+	I3C2IRQ = 103
+	// I3C controller 3
+	I3C3IRQ = 104
+	// I3C controller 4
+	I3C4IRQ = 105
+	// I3C controller 5
+	I3C5IRQ = 106
+	// I3C controller 6
+	I3C6IRQ = 107
+	// Memory mapped buffers over eSPI
+	ESPIMMBIIRQ = 108
+	// I2C controller 1
+	I2C1IRQ = 110
+	// I2C controller 2
+	I2C2IRQ = 111
+	// I2C controller 3
+	I2C3IRQ = 112
+	// I2C controller 4
+	I2C4IRQ = 113
+	// I2C controller 5
+	I2C5IRQ = 114
+	// I2C controller 6
+	I2C6IRQ = 115
+	// I2C controller 7
+	I2C7IRQ = 116
+	// I2C controller 8
+	I2C8IRQ = 117
+	// I2C controller 9
+	I2C9IRQ = 118
+	// I2C controller 10
+	I2C10IRQ = 119
+	// I2C controller 11
+	I2C11IRQ = 120
+	// I2C controller 12
+	I2C12IRQ = 121
+	// I2C controller 13
+	I2C13IRQ = 122
+	// I2C controller 14
+	I2C14IRQ = 123
+	// I2C controller 15
+	I2C15IRQ = 124
+	// I2C controller 16
+	I2C16IRQ = 125
+	// Link change of the PHY at MAC 1
+	PHYLink1IRQ = 126
+	// Link change of the PHY at MAC 2
+	PHYLink2IRQ = 127
+	// Link change of the PHY at MAC 3
+	PHYLink3IRQ = 128
+	// Link change of the PHY at MAC 4
+	PHYLink4IRQ = 129
+	// GPIO direct interrupt 0
+	GPIODirect0IRQ = 130
+	// GPIO direct interrupt 1
+	GPIODirect1IRQ = 131
+	// GPIO direct interrupt 2
+	GPIODirect2IRQ = 132
+	// GPIO direct interrupt 3
+	GPIODirect3IRQ = 133
+	// GPIO direct interrupt 4
+	GPIODirect4IRQ = 134
+	// GPIO direct interrupt 5
+	GPIODirect5IRQ = 135
+	// GPIO direct interrupt 6
+	GPIODirect6IRQ = 136
+	// GPIO direct interrupt 7
+	GPIODirect7IRQ = 137
+	// KCS channel 1
+	KCS1IRQ = 138
+	// KCS channel 2
+	KCS2IRQ = 139
+	// KCS channel 3
+	KCS3IRQ = 140
+	// KCS channel 4
+	KCS4IRQ = 141
+	// KCS channel 5
+	KCS5IRQ = 142
+	// BT interface of the LPC
+	IBTIRQ = 143
+	// Snooping of the LPC POST codes 1 and 2
+	SnoopIRQ = 144
+	// POST code FIFO and DMA
+	PCCIRQ = 145
+	// Software interrupt of the SuperIO
+	SioSwIRQ = 146
+	// Virtual UART 1
+	VUART1IRQ = 147
+	// Virtual UART 2
+	VUART2IRQ = 148
+	// Chassis intrusion, pin CHASI#
+	IntrusionIRQ = 149
+	// Pin FWSPIWP#, inverted
+	FwspiWpIRQ = 159
+	// ECC and RSA engine
+	ACRYIRQ = 160
+	// eMMC boot controller
+	EMMCBootIRQ = 161
+	// Link between the dies
+	SLIIRQ = 162
+	// Remote video of the VGA
+	RvasVGAIRQ = 163
+	// LPC over PCIe
+	XLPCIRQ = 164
+	// Mailbox over PCIe
+	XMBOXIRQ = 165
+	// System wakeup control over PCIe
+	XswcIRQ = 166
+	// AHB to PCIe bridge, root port L
+	H2XLIRQ = 167
+	// AHB to PCIe bridge, root port H
+	H2XHIRQ = 168
+	// Snooping of the POST codes over PCIe
+	XsnoopIRQ = 171
+	// BT interface over PCIe
+	XibtIRQ = 172
+	// POST code FIFO and DMA over PCIe
+	XpccIRQ = 173
+	// KCS channel 1 over PCIe
+	Xkcs1IRQ = 174
+	// KCS channel 2 over PCIe
+	Xkcs2IRQ = 175
+	// KCS channel 3 over PCIe
+	Xkcs3IRQ = 176
+	// KCS channel 4 over PCIe
+	Xkcs4IRQ = 177
+	// KCS channel 5 over PCIe
+	Xkcs5IRQ = 178
+	// Software interrupt of the SuperIO over PCIe
+	XsioSwIRQ = 179
+	// Virtual UART 1 over PCIe
+	XVUART1IRQ = 180
+	// Virtual UART 2 over PCIe
+	XVUART2IRQ = 181
+	// Software interrupt 0
+	SWVIC0IRQ = 182
+	// Software interrupt 1
+	SWVIC1IRQ = 183
+	// Software interrupt 2
+	SWVIC2IRQ = 184
+	// Software interrupt 3
+	SWVIC3IRQ = 185
+	// Software interrupt 4
+	SWVIC4IRQ = 186
+	// Software interrupt 5
+	SWVIC5IRQ = 187
+	// Software interrupt 6
+	SWVIC6IRQ = 188
+	// Software interrupt 7
+	SWVIC7IRQ = 189
+	// Software interrupt 8
+	SWVIC8IRQ = 190
+	// Software interrupt 9
+	SWVIC9IRQ = 191
+	// Software interrupt 10
+	SWVIC10IRQ = 192
+	// Software interrupt 11
+	SWVIC11IRQ = 193
+	// Software interrupt 12
+	SWVIC12IRQ = 194
+	// Software interrupt 13
+	SWVIC13IRQ = 195
+	// Software interrupt 14
+	SWVIC14IRQ = 196
+)
