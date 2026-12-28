@@ -45397,7 +45397,7 @@ pub mod sdhci_ast2400_v1 {
     }
 }
 pub mod sdmc_ast2400_v1 {
-    ///AST2400 SDRAM Memory Controller (SDMC). Base address: 0x1E6E_0000. DDR2/DDR3 controller with ECC, data scrambling, DLL based delay calibration and a built-in memory test engine.
+    ///SDRAM memory controller.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC {
         ptr: *mut u8,
@@ -45413,21 +45413,21 @@ pub mod sdmc_ast2400_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///Protection Key Register (MCR00). Write 0xFC60_0309 to unlock MCR04-MCR7C, any other value to lock. Reads 1 when unlocked, 0 when locked.
+        ///Lock for the controller registers. Reset 0.
         #[inline(always)]
         pub const fn PROTECT(
             self,
         ) -> crate::common::Reg<SDMC_PROTECT, crate::common::RW> {
             unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
         }
-        ///Configuration Register (MCR04). Init = 0x40.
+        ///Memory size, banks, burst length, ECC and scrambling. Reset 0x40.
         #[inline(always)]
         pub const fn CONFIG(self) -> crate::common::Reg<SDMC_CONFIG, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
             }
         }
-        ///Graphics Memory Protection Register (MCR08). Init = 0. Bit n = 1 re-maps all accesses of REQn to the graphics memory at the top of DRAM.
+        ///Requests whose accesses move to the top of memory (graphics memory protection). Bit n is request n. Reset 0.
         #[inline(always)]
         pub const fn GFX_PROTECT(
             self,
@@ -45436,7 +45436,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
             }
         }
-        ///Refresh Timing Register (MCR0C). Init = 0. Read data is only valid while refresh is enabled (CYCLES != 0).
+        ///Refresh and ZQ calibration timing. Reset 0.
         #[inline(always)]
         pub const fn REFRESH(
             self,
@@ -45445,7 +45445,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
             }
         }
-        ///AC Timing Register
+        ///Timing 1. Each field is n, the delay in clocks is given with the field. Reset 0.
         #[inline(always)]
         pub const fn AC_TIMING1(
             self,
@@ -45454,7 +45454,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
             }
         }
-        ///AC Timing Register
+        ///Timing 2. Reset 0.
         #[inline(always)]
         pub const fn AC_TIMING2(
             self,
@@ -45463,7 +45463,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }
         }
-        ///CK/DQS Delay Control Register (MCR18). Init = 0. DQS input to MCLK2X latch phase, DQ input delay, MCLK to MCLK2X phase calibration, CK duty counting and the DQS input mask window.
+        ///Delay and phase calibration of clock, DQS and DQ lines. Reset 0.
         #[inline(always)]
         pub const fn DELAY_CTRL(
             self,
@@ -45472,7 +45472,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
             }
         }
-        ///MCLK to MCLK2X Calibration (CBR) Status Register (MCR1C). Read-only.
+        ///Calibration status of the clock and its double. Undefined after reset.
         #[inline(always)]
         pub const fn CBR_STATUS(
             self,
@@ -45481,25 +45481,25 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
             }
         }
-        ///DQS Input Phase Calibration Control and Status (MCR20). Init = 0. Bits \[9:0\] hold the target lock ring value; the rest is status.
+        ///DQS input phase calibration. Reset 0.
         #[inline(always)]
         pub const fn DQSI_PHASE(
             self,
-        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_DQSI_PHASE, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
             }
         }
-        ///DQS Input DLL Delay Calibration Control and Status (MCR24). Init = 0. DLL2 auto calibration; firmware calibration leaves it 0.
+        ///Delay of the DQS input lines (DLL2) and its fine tuning. Reset 0.
         #[inline(always)]
         pub const fn DQS_DLL(
             self,
-        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_DQS_DLL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
             }
         }
-        ///Mode Setting Control Register (MCR28). Init = 0.
+        ///Sends a value to a mode register of the DRAM. Reset 0.
         #[inline(always)]
         pub const fn MRS_CTRL(
             self,
@@ -45508,7 +45508,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
             }
         }
-        ///MRS/EMRS2 Mode Setting Register (MCR2C). \[12:0\] = MRS (MR0), \[28:16\] = EMRS2 (MR2), as the DRAM type defines them.
+        ///Values for the mode register MRS (low half) and extended mode register EMRS2 (high half). Write them out with MRS_CTRL. Undefined after reset.
         #[inline(always)]
         pub const fn MR_EMRS2(
             self,
@@ -45517,7 +45517,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
             }
         }
-        ///EMRS/EMRS3 Mode Setting Register (MCR30). \[12:0\] = EMRS (MR1), \[28:16\] = EMRS3 (MR3).
+        ///Values for the extended mode register EMRS (low half) and extended mode register EMRS3 (high half). Write them out with MRS_CTRL. Undefined after reset.
         #[inline(always)]
         pub const fn EMRS_EMRS3(
             self,
@@ -45526,7 +45526,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
             }
         }
-        ///Power Control Register (MCR34). Init = 0.
+        ///Clock enable, power down, self refresh and termination. Reset 0.
         #[inline(always)]
         pub const fn POWER_CTRL(
             self,
@@ -45535,7 +45535,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
             }
         }
-        ///Page Miss Latency Mask Register (MCR38). Init = 0. Bits \[31:3\]: bit n + 3 masks REQn once the page miss counter passes the threshold in bits \[2:0\].
+        ///Requests that are held back when there are many page misses. Reset 0.
         #[inline(always)]
         pub const fn PAGE_MISS_MASK(
             self,
@@ -45544,12 +45544,12 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
             }
         }
-        ///Maximum Grant Length Registers #1-#4 (MCR40/MCR44/MCR48/MCR4C). Init = 0. Element n holds the 4-bit grant lengths of REQ(8n)-REQ(8n+7); there are 23 requests (REQ0-REQ22).
+        ///Longest burst allowed per request, 4 bits each. Register n covers requests 8n to 8n+7. Values 2k and 2k+1 both mean 2(k+1) transfers of 64 bits, so 0 and 1 are 2, 14 and 15 are 16. Reset 0.
         #[inline(always)]
         pub const fn MAX_GRANT(
             self,
             n: usize,
-        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_MAX_GRANT, crate::common::RW> {
             assert!(n < 4usize);
             unsafe {
                 crate::common::Reg::from_ptr(
@@ -45557,7 +45557,7 @@ pub mod sdmc_ast2400_v1 {
                 )
             }
         }
-        ///Interrupt Control/Status Register (MCR50). Init = 0.
+        ///Interrupts for ECC errors, writes beyond the memory and calibration limits. Reset 0.
         #[inline(always)]
         pub const fn INT_CTRL(
             self,
@@ -45566,16 +45566,16 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
             }
         }
-        ///ECC Protection Address Range Register (MCR54). Init = 0. \[28:20\]: the highest protected address, in MiB; the MiB it names is protected too, so a range of n MiB from the start of DRAM is n - 1. Firmware reserves another 1/8 of the range for the ECC data.
+        ///Memory range of ECC protection. Reset 0.
         #[inline(always)]
         pub const fn ECC_RANGE(
             self,
-        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_ECC_RANGE, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
             }
         }
-        ///IO Buffer Mode Register (MCR60). Init = 0.
+        ///Drive strength and termination of the DRAM pins. Reset 0.
         #[inline(always)]
         pub const fn IO_MODE(
             self,
@@ -45584,7 +45584,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
             }
         }
-        ///DLL Control Register
+        ///Settings of the two DLLs. DLL1 delays CK and DQS outputs, DLL2 delays the DQS inputs. Reset 0.
         #[inline(always)]
         pub const fn DLL_CTRL1(
             self,
@@ -45593,7 +45593,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
             }
         }
-        ///DLL Control Register #2 (MCR68). Init = 0. DLL slave adjustments. A delay is ((SADJ + 18) / MADJ * T) + 0.17 ns, with T the MCLK2X period.
+        ///Slave adjustments of the DLLs. Reset 0.
         #[inline(always)]
         pub const fn DLL_CTRL2(
             self,
@@ -45602,16 +45602,16 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
             }
         }
-        ///DDR IO Driving Fine-tune Setting (MCR6C). Init = 0. \[3:0\] control signals P-MOS, \[7:4\] control signals N-MOS, \[11:8\] DQ/DM/DQS P-MOS, \[15:12\] DQ/DM/DQS N-MOS. Bits \[15:8\] only take effect with CONFIG.AST2300_INCOMPAT.
+        ///Fine tuning of the drive strength of the DRAM pins. Reset 0.
         #[inline(always)]
         pub const fn IO_DRIVE(
             self,
-        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_IO_DRIVE, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
             }
         }
-        ///ECC and Testing Control/Status Register (MCR70). Init = 0.
+        ///Memory self test and ECC initialisation. Reset 0.
         #[inline(always)]
         pub const fn TEST_CTRL(
             self,
@@ -45620,25 +45620,25 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
             }
         }
-        ///Testing Start Address and Length Register (MCR74). Init = 0. \[28:23\]: base, in 8 MiB units from the start of DRAM; \[22:3\]: the last tested offset (8-byte units). Up to 8 MiB per run.
+        ///Memory range of the test. Reset 0.
         #[inline(always)]
         pub const fn TEST_ADDR(
             self,
-        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_TEST_ADDR, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
             }
         }
-        ///Testing Fail DQ Bit Register (MCR78). Read-only. Bit n (n < 16): DQn failed on the rising edge; bit 16 + n: on the falling edge.
+        ///Data lines that failed. Reset 0.
         #[inline(always)]
         pub const fn TEST_FAIL_DQ(
             self,
-        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::R> {
+        ) -> crate::common::Reg<SDMC_TEST_FAIL_DQ, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
             }
         }
-        ///Test Initial Value Register (MCR7C). Init = 0. Seed of the test data generator; its meaning depends on TEST_CTRL.TEST_GEN_MODE.
+        ///Start value of the test data. In modes with bytes (toggle, rotate, increment) bits 7:0 are the start value on the rising edge and bits 15:8 on the falling edge. In sequence modes, the pattern repeats over the register, rising edge values in the low parts and falling edge values in the high parts. Reset 0.
         #[inline(always)]
         pub const fn TEST_INIT_VAL(
             self,
@@ -45647,7 +45647,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
             }
         }
-        ///DQ Input Delay Calibration Control #1 (MCR80). Init = 0. \[23:0\]: DQ0-DQ7 input delay fine tune, 3 bits each (DQn at \[3n+2:3n\]); 0..3 = +0..+3, 4..7 = -4..-1. Bit 31 (read-only): the CK duty counter finished.
+        ///Delay calibration of DQ inputs, part 1. Reset 0.
         #[inline(always)]
         pub const fn DQ_DELAY_LO(
             self,
@@ -45656,7 +45656,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
             }
         }
-        ///DQ Input Delay Calibration Control #2 (MCR84). Init = 0. \[23:0\]: DQ8-DQ15 input delay fine tune, as DQ_DELAY_LO.
+        ///Delay calibration of DQ inputs, part 2. Reset 0.
         #[inline(always)]
         pub const fn DQ_DELAY_HI(
             self,
@@ -45665,16 +45665,16 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
             }
         }
-        ///DQ Input Delay Calibration Control #3 (MCR88). Init = 0. \[9:0\]: target lock ring value (delay = 166.67 ns / (value + 1)); \[25:16\] (read-only): ring count.
+        ///Ring counter of the DQ input delay calibration. Reset 0.
         #[inline(always)]
         pub const fn DQ_DELAY_RING(
             self,
-        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_DQ_DELAY_RING, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
             }
         }
-        ///CK Duty Counter Value (MCR8C). Read-only. \[15:0\]: CK high pulse count; \[31:16\]: CK low pulse count.
+        ///Clock duty counters. Undefined after reset.
         #[inline(always)]
         pub const fn CK_DUTY(
             self,
@@ -45683,113 +45683,131 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
             }
         }
-        ///AST2000 Backward Compatible SCU M-PLL Parameter (MCR120). Init = 0. \[4:0\] denumerator, \[13:5\] numerator, \[15:14\] post divider, as an AST2000 driver reads the memory clock.
+        ///Compatibility copy of the SCU key of the oldest chip. Always 0xA8. Reset 0xA8.
+        #[inline(always)]
+        pub const fn COMPAT_SCU_KEY(
+            self,
+        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _)
+            }
+        }
+        ///Compatibility copy of the PLL setting of the oldest chip. Reset 0.
         #[inline(always)]
         pub const fn COMPAT_MPLL(
             self,
-        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_COMPAT_MPLL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0120usize) as _)
             }
         }
+        ///Compatibility copy of the strap register of the oldest chip. Always 0. Reset 0.
+        #[inline(always)]
+        pub const fn COMPAT_SCU_HWSTRAP(
+            self,
+        ) -> crate::common::Reg<SDMC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0170usize) as _)
+            }
+        }
     }
-    ///AC Timing Register #1 (MCR10). Each field is a 4-bit code; see the field for its base and step (2T per code unless stated).
+    ///Timing 1. Each field is n, the delay in clocks is given with the field.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_AC_TIMING1(pub u32);
     impl SDMC_AC_TIMING1 {
-        ///MCR10\[3:0\]: t-WTR (write to read), min 3T + 2T per code.
+        ///Bits \[3:0\]: Write to read: 2n + 3 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TWTR(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x0f;
             val as u8
         }
-        ///MCR10\[3:0\]: t-WTR (write to read), min 3T + 2T per code.
+        ///Bits \[3:0\]: Write to read: 2n + 3 clocks.
         #[inline(always)]
         pub const fn set_TWTR(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
         }
-        ///MCR10\[7:4\]: t-RTW (read to write), min 3T + 2T per code.
+        ///Bits \[7:4\]: Read to write: 2n + 3 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TRTW(&self) -> u8 {
             let val = (self.0 >> 4usize) & 0x0f;
             val as u8
         }
-        ///MCR10\[7:4\]: t-RTW (read to write), min 3T + 2T per code.
+        ///Bits \[7:4\]: Read to write: 2n + 3 clocks.
         #[inline(always)]
         pub const fn set_TRTW(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
         }
-        ///MCR10\[11:8\]: t-WTP (write to pre-charge), min 1T + 2T per code.
+        ///Bits \[11:8\]: Write to precharge, same bank: 2n + 1 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TWTP(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x0f;
             val as u8
         }
-        ///MCR10\[11:8\]: t-WTP (write to pre-charge), min 1T + 2T per code.
+        ///Bits \[11:8\]: Write to precharge, same bank: 2n + 1 clocks.
         #[inline(always)]
         pub const fn set_TWTP(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
         }
-        ///MCR10\[15:12\]: t-RTP (read to pre-charge), min 1T + 2T per code.
+        ///Bits \[15:12\]: Read to precharge, same bank: 2n + 1 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TRTP(&self) -> u8 {
             let val = (self.0 >> 12usize) & 0x0f;
             val as u8
         }
-        ///MCR10\[15:12\]: t-RTP (read to pre-charge), min 1T + 2T per code.
+        ///Bits \[15:12\]: Read to precharge, same bank: 2n + 1 clocks.
         #[inline(always)]
         pub const fn set_TRTP(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
         }
-        ///MCR10\[19:16\]: t-APD, min 1T + 2T per code.
+        ///Bits \[19:16\]: Delay from activate or precharge to a read or write in another bank: 2n + 1 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TAPD(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0x0f;
             val as u8
         }
-        ///MCR10\[19:16\]: t-APD, min 1T + 2T per code.
+        ///Bits \[19:16\]: Delay from activate or precharge to a read or write in another bank: 2n + 1 clocks.
         #[inline(always)]
         pub const fn set_TAPD(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
         }
-        ///MCR10\[23:20\]: t-RCD (active to read/write), min 3T + 2T per code.
+        ///Bits \[23:20\]: Activate to read or write: 2n + 3 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TRCD(&self) -> u8 {
             let val = (self.0 >> 20usize) & 0x0f;
             val as u8
         }
-        ///MCR10\[23:20\]: t-RCD (active to read/write), min 3T + 2T per code.
+        ///Bits \[23:20\]: Activate to read or write: 2n + 3 clocks.
         #[inline(always)]
         pub const fn set_TRCD(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
         }
-        ///MCR10\[27:24\]: t-RRD (active to active), min 1T + 2T per code.
+        ///Bits \[27:24\]: Activate to activate: 2n + 1 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TRRD(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0x0f;
             val as u8
         }
-        ///MCR10\[27:24\]: t-RRD (active to active), min 1T + 2T per code.
+        ///Bits \[27:24\]: Activate to activate: 2n + 1 clocks.
         #[inline(always)]
         pub const fn set_TRRD(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
         }
-        ///MCR10\[31:28\]: t-RP, min 3T + 2T per code.
+        ///Bits \[31:28\]: Row precharge time: 2n + 3 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TRP(&self) -> u8 {
             let val = (self.0 >> 28usize) & 0x0f;
             val as u8
         }
-        ///MCR10\[31:28\]: t-RP, min 3T + 2T per code.
+        ///Bits \[31:28\]: Row precharge time: 2n + 3 clocks.
         #[inline(always)]
         pub const fn set_TRP(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
@@ -45826,91 +45844,91 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///AC Timing Register
+    ///Timing 2.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_AC_TIMING2(pub u32);
     impl SDMC_AC_TIMING2 {
-        ///MCR14\[5:0\]: t-RFC, 4T + 2T per code.
+        ///Bits \[5:0\]: Refresh cycle time: 2n + 4 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TRFC(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x3f;
             val as u8
         }
-        ///MCR14\[5:0\]: t-RFC, 4T + 2T per code.
+        ///Bits \[5:0\]: Refresh cycle time: 2n + 4 clocks.
         #[inline(always)]
         pub const fn set_TRFC(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
         }
-        ///MCR14\[10:8\]: tMRD/tMOD, 4T + 2T per code.
+        ///Bits \[10:8\]: Mode register set delay, the larger of tMRD and tMOD: 2n + 4 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TMRD(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x07;
             val as u8
         }
-        ///MCR14\[10:8\]: tMRD/tMOD, 4T + 2T per code.
+        ///Bits \[10:8\]: Mode register set delay, the larger of tMRD and tMOD: 2n + 4 clocks.
         #[inline(always)]
         pub const fn set_TMRD(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
         }
-        ///MCR14\[15:12\]: t-RAS, min 1T + 2T per code.
+        ///Bits \[15:12\]: Activate to precharge: 2n + 1 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TRAS(&self) -> u8 {
             let val = (self.0 >> 12usize) & 0x0f;
             val as u8
         }
-        ///MCR14\[15:12\]: t-RAS, min 1T + 2T per code.
+        ///Bits \[15:12\]: Activate to precharge: 2n + 1 clocks.
         #[inline(always)]
         pub const fn set_TRAS(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
         }
-        ///MCR14\[18:16\]: CAS read latency, 3T + 1T per code.
+        ///Bits \[18:16\]: Read latency: n + 3 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn CL(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0x07;
             val as u8
         }
-        ///MCR14\[18:16\]: CAS read latency, 3T + 1T per code.
+        ///Bits \[18:16\]: Read latency: n + 3 clocks.
         #[inline(always)]
         pub const fn set_CL(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 16usize)) | (((val as u32) & 0x07) << 16usize);
         }
-        ///MCR14\[22:20\]: CAS write latency, 2T + 1T per code (DDR2: CL - 1).
+        ///Bits \[22:20\]: Write latency: n + 2 clocks. For DDR2 it equals the read latency minus 1.
         #[must_use]
         #[inline(always)]
         pub const fn CWL(&self) -> u8 {
             let val = (self.0 >> 20usize) & 0x07;
             val as u8
         }
-        ///MCR14\[22:20\]: CAS write latency, 2T + 1T per code (DDR2: CL - 1).
+        ///Bits \[22:20\]: Write latency: n + 2 clocks. For DDR2 it equals the read latency minus 1.
         #[inline(always)]
         pub const fn set_CWL(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
         }
-        ///MCR14\[27:24\]: t-XSNR. 0 = off; else 8T + 8T per code.
+        ///Bits \[27:24\]: Exit from self refresh: 0 = off, else 8n + 8 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TXSNR(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0x0f;
             val as u8
         }
-        ///MCR14\[27:24\]: t-XSNR. 0 = off; else 8T + 8T per code.
+        ///Bits \[27:24\]: Exit from self refresh: 0 = off, else 8n + 8 clocks.
         #[inline(always)]
         pub const fn set_TXSNR(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
         }
-        ///MCR14\[31:28\]: tFAW, 2T + 2T per code.
+        ///Bits \[31:28\]: Window for four bank activations: 2n + 2 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn TFAW(&self) -> u8 {
             let val = (self.0 >> 28usize) & 0x0f;
             val as u8
         }
-        ///MCR14\[31:28\]: tFAW, 2T + 2T per code.
+        ///Bits \[31:28\]: Window for four bank activations: 2n + 2 clocks.
         #[inline(always)]
         pub const fn set_TFAW(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
@@ -45946,67 +45964,67 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///MCLK to MCLK2X Calibration (CBR) Status Register (MCR1C).
+    ///Calibration status of the clock and its double.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_CBR_STATUS(pub u32);
     impl SDMC_CBR_STATUS {
-        ///MCR1C\[7:0\]: Calibrated DLL1 SADJ0.
+        ///Bits \[7:0\]: Result for slave adjustment 0 of DLL1.
         #[must_use]
         #[inline(always)]
         pub const fn SADJ0(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
-        ///MCR1C\[7:0\]: Calibrated DLL1 SADJ0.
+        ///Bits \[7:0\]: Result for slave adjustment 0 of DLL1.
         #[inline(always)]
         pub const fn set_SADJ0(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
         }
-        ///MCR1C\[15:8\]: Calibrated DLL1 SADJ1.
+        ///Bits \[15:8\]: Result for slave adjustment 1 of DLL1.
         #[must_use]
         #[inline(always)]
         pub const fn SADJ1(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
-        ///MCR1C\[15:8\]: Calibrated DLL1 SADJ1.
+        ///Bits \[15:8\]: Result for slave adjustment 1 of DLL1.
         #[inline(always)]
         pub const fn set_SADJ1(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
         }
-        ///MCR1C\[23:16\]: MCLK to MCLK2X phase detection vector. \[19:16\]: MCLK2X samples MCLK; \[23:20\]: MCLK2X samples delayed MCLK. In each nibble bit 0 = rise 0/fall 0, bit 1 = rise 0/fall 1, bit 2 = rise 1/fall 0, bit 3 = rise 1/fall 1.
+        ///Bits \[23:16\]: Phase detection vector: bits 23:20 are the sample of the fast clock against the delayed slow clock, bits 19:16 against the slow clock. Each 2-bit pair is the rising and falling edge sample.
         #[must_use]
         #[inline(always)]
         pub const fn PHASE(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0xff;
             val as u8
         }
-        ///MCR1C\[23:16\]: MCLK to MCLK2X phase detection vector. \[19:16\]: MCLK2X samples MCLK; \[23:20\]: MCLK2X samples delayed MCLK. In each nibble bit 0 = rise 0/fall 0, bit 1 = rise 0/fall 1, bit 2 = rise 1/fall 0, bit 3 = rise 1/fall 1.
+        ///Bits \[23:16\]: Phase detection vector: bits 23:20 are the sample of the fast clock against the delayed slow clock, bits 19:16 against the slow clock. Each 2-bit pair is the rising and falling edge sample.
         #[inline(always)]
         pub const fn set_PHASE(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
         }
-        ///MCR1C\[26:24\]: Calibrated over tune output.
+        ///Bits \[26:24\]: Overtune steps in use.
         #[must_use]
         #[inline(always)]
         pub const fn OVERTUNE(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0x07;
             val as u8
         }
-        ///MCR1C\[26:24\]: Calibrated over tune output.
+        ///Bits \[26:24\]: Overtune steps in use.
         #[inline(always)]
         pub const fn set_OVERTUNE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 24usize)) | (((val as u32) & 0x07) << 24usize);
         }
-        ///MCR1C\[27\]: MCLK to MCLK2X auto calibration locked.
+        ///Bit \[27\]: 1 = auto calibration has locked.
         #[must_use]
         #[inline(always)]
         pub const fn LOCKED(&self) -> bool {
             let val = (self.0 >> 27usize) & 0x01;
             val != 0
         }
-        ///MCR1C\[27\]: MCLK to MCLK2X auto calibration locked.
+        ///Bit \[27\]: 1 = auto calibration has locked.
         #[inline(always)]
         pub const fn set_LOCKED(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
@@ -46039,32 +46057,32 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///CK Duty Counter Value (MCR8C).
+    ///Clock duty counters.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_CK_DUTY(pub u32);
     impl SDMC_CK_DUTY {
-        ///MCR8C\[15:0\]: CK high pulse count.
+        ///Bits \[15:0\]: Counted high pulses of the clock.
         #[must_use]
         #[inline(always)]
         pub const fn HIGH(&self) -> u16 {
             let val = (self.0 >> 0usize) & 0xffff;
             val as u16
         }
-        ///MCR8C\[15:0\]: CK high pulse count.
+        ///Bits \[15:0\]: Counted high pulses of the clock.
         #[inline(always)]
         pub const fn set_HIGH(&mut self, val: u16) {
             self.0 = (self.0 & !(0xffff << 0usize))
                 | (((val as u32) & 0xffff) << 0usize);
         }
-        ///MCR8C\[31:16\]: CK low pulse count.
+        ///Bits \[31:16\]: Counted low pulses of the clock.
         #[must_use]
         #[inline(always)]
         pub const fn LOW(&self) -> u16 {
             let val = (self.0 >> 16usize) & 0xffff;
             val as u16
         }
-        ///MCR8C\[31:16\]: CK low pulse count.
+        ///Bits \[31:16\]: Counted low pulses of the clock.
         #[inline(always)]
         pub const fn set_LOW(&mut self, val: u16) {
             self.0 = (self.0 & !(0xffff << 16usize))
@@ -46094,103 +46112,183 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///Configuration Register (MCR04). Bits \[31:11\] reserved.
+    ///Compatibility copy of the PLL setting of the oldest chip.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_COMPAT_MPLL(pub u32);
+    impl SDMC_COMPAT_MPLL {
+        ///Bits \[4:0\]: Denominator.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DENUM(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Denominator.
+        #[inline(always)]
+        pub const fn set_DENUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[13:5\]: Numerator.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NUM(&self) -> u16 {
+            let val = (self.0 >> 5usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[13:5\]: Numerator.
+        #[inline(always)]
+        pub const fn set_NUM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 5usize))
+                | (((val as u32) & 0x01ff) << 5usize);
+        }
+        ///Bits \[15:14\]: Post divider.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POST_DIV(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\]: Post divider.
+        #[inline(always)]
+        pub const fn set_POST_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+    }
+    impl Default for SDMC_COMPAT_MPLL {
+        #[inline(always)]
+        fn default() -> SDMC_COMPAT_MPLL {
+            SDMC_COMPAT_MPLL(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_COMPAT_MPLL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_COMPAT_MPLL")
+                .field("DENUM", &self.DENUM())
+                .field("NUM", &self.NUM())
+                .field("POST_DIV", &self.POST_DIV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_COMPAT_MPLL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDMC_COMPAT_MPLL {{ DENUM: {=u8:?}, NUM: {=u16:?}, POST_DIV: {=u8:?} }}",
+                self.DENUM(), self.NUM(), self.POST_DIV()
+            )
+        }
+    }
+    ///Memory size, banks, burst length, ECC and scrambling.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_CONFIG(pub u32);
     impl SDMC_CONFIG {
-        ///MCR04\[1:0\]: Total memory capacity, for oversized write protection. 00 = 64 MB or less; 01 = 128 MB; 10 = 256 MB; 11 = 512 MB.
+        ///Bits \[1:0\]: Memory size for the protection of writes: 0 = 64 MB or less, 1 = 128 MB, 2 = 256 MB, 3 = 512 MB. Writes past it are dropped, reads wrap around.
         #[must_use]
         #[inline(always)]
         pub const fn CAPACITY(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x03;
             val as u8
         }
-        ///MCR04\[1:0\]: Total memory capacity, for oversized write protection. 00 = 64 MB or less; 01 = 128 MB; 10 = 256 MB; 11 = 512 MB.
+        ///Bits \[1:0\]: Memory size for the protection of writes: 0 = 64 MB or less, 1 = 128 MB, 2 = 256 MB, 3 = 512 MB. Writes past it are dropped, reads wrap around.
         #[inline(always)]
         pub const fn set_CAPACITY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
         }
-        ///MCR04\[3:2\] (read-only): Graphics memory size from strap SCU70\[3:2\]. 00 = 8 MB; 01 = 16 MB; 10 = 32 MB; 11 = 64 MB. It is the top of DRAM.
+        ///Bits \[3:2\] (read-only): Size of the graphics memory window: 0 = 8 MB, 1 = 16 MB, 2 = 32 MB, 3 = 64 MB. Set by the strap. It sits at the top of memory.
         #[must_use]
         #[inline(always)]
         pub const fn VGA_APERTURE(&self) -> u8 {
             let val = (self.0 >> 2usize) & 0x03;
             val as u8
         }
-        ///MCR04\[3:2\] (read-only): Graphics memory size from strap SCU70\[3:2\]. 00 = 8 MB; 01 = 16 MB; 10 = 32 MB; 11 = 64 MB. It is the top of DRAM.
+        ///Bits \[3:2\] (read-only): Size of the graphics memory window: 0 = 8 MB, 1 = 16 MB, 2 = 32 MB, 3 = 64 MB. Set by the strap. It sits at the top of memory.
         #[inline(always)]
         pub const fn set_VGA_APERTURE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
         }
-        ///MCR04\[4\]: DRAM burst length. 0 = 4; 1 = 8.
+        ///Bit \[4\]: 0 = burst length 4, 1 = burst length 8.
         #[must_use]
         #[inline(always)]
         pub const fn BURST_8(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///MCR04\[4\]: DRAM burst length. 0 = 4; 1 = 8.
+        ///Bit \[4\]: 0 = burst length 4, 1 = burst length 8.
         #[inline(always)]
         pub const fn set_BURST_8(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///MCR04\[5\]: DRAM bank addressing. 0 = 4 banks; 1 = 8 banks.
+        ///Bit \[5\]: 0 = 4 banks, 1 = 8 banks. Must match the DRAM exactly.
         #[must_use]
         #[inline(always)]
         pub const fn BANKS_8(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///MCR04\[5\]: DRAM bank addressing. 0 = 4 banks; 1 = 8 banks.
+        ///Bit \[5\]: 0 = 4 banks, 1 = 8 banks. Must match the DRAM exactly.
         #[inline(always)]
         pub const fn set_BANKS_8(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///MCR04\[7\]: Enable ECC; the ECC data takes 1/8 of the memory.
+        ///Bit \[6\] (read-only): 1 = 16-bit mode, kept for old VGA drivers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_16BIT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): 1 = 16-bit mode, kept for old VGA drivers.
+        #[inline(always)]
+        pub const fn set_VGA_16BIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = ECC on.
         #[must_use]
         #[inline(always)]
         pub const fn ECC_EN(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///MCR04\[7\]: Enable ECC; the ECC data takes 1/8 of the memory.
+        ///Bit \[7\]: 1 = ECC on.
         #[inline(always)]
         pub const fn set_ECC_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///MCR04\[8\]: Enable data scrambling.
+        ///Bit \[8\]: 1 = scramble the data to lower the peak switching current.
         #[must_use]
         #[inline(always)]
         pub const fn SCRAMBLE_EN(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
-        ///MCR04\[8\]: Enable data scrambling.
+        ///Bit \[8\]: 1 = scramble the data to lower the peak switching current.
         #[inline(always)]
         pub const fn set_SCRAMBLE_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///MCR04\[9\]: Data scramble pattern. 0 = pattern 1; 1 = pattern 2.
+        ///Bit \[9\]: Scramble pattern: 0 = pattern 1, as on the older chip, 1 = pattern 2.
         #[must_use]
         #[inline(always)]
         pub const fn SCRAMBLE_PATTERN2(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
-        ///MCR04\[9\]: Data scramble pattern. 0 = pattern 1; 1 = pattern 2.
+        ///Bit \[9\]: Scramble pattern: 0 = pattern 1, as on the older chip, 1 = pattern 2.
         #[inline(always)]
         pub const fn set_SCRAMBLE_PATTERN2(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///MCR04\[10\]: 0 = compatible to AST2300 mode (MCR08 25 requests, MCR6C\[7:0\] only); 1 = not compatible.
+        ///Bit \[10\]: 0 = behave like the older chip, 1 = not. The older chip has 25 requests in GFX_PROTECT, otherwise there are 23. Bits 15:8 of IO_DRIVE only work with 1.
         #[must_use]
         #[inline(always)]
         pub const fn AST2300_INCOMPAT(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///MCR04\[10\]: 0 = compatible to AST2300 mode (MCR08 25 requests, MCR6C\[7:0\] only); 1 = not compatible.
+        ///Bit \[10\]: 0 = behave like the older chip, 1 = not. The older chip has 25 requests in GFX_PROTECT, otherwise there are 23. Bits 15:8 of IO_DRIVE only work with 1.
         #[inline(always)]
         pub const fn set_AST2300_INCOMPAT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
@@ -46209,6 +46307,7 @@ pub mod sdmc_ast2400_v1 {
                 .field("VGA_APERTURE", &self.VGA_APERTURE())
                 .field("BURST_8", &self.BURST_8())
                 .field("BANKS_8", &self.BANKS_8())
+                .field("VGA_16BIT", &self.VGA_16BIT())
                 .field("ECC_EN", &self.ECC_EN())
                 .field("SCRAMBLE_EN", &self.SCRAMBLE_EN())
                 .field("SCRAMBLE_PATTERN2", &self.SCRAMBLE_PATTERN2())
@@ -46221,254 +46320,254 @@ pub mod sdmc_ast2400_v1 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "SDMC_CONFIG {{ CAPACITY: {=u8:?}, VGA_APERTURE: {=u8:?}, BURST_8: {=bool:?}, BANKS_8: {=bool:?}, ECC_EN: {=bool:?}, SCRAMBLE_EN: {=bool:?}, SCRAMBLE_PATTERN2: {=bool:?}, AST2300_INCOMPAT: {=bool:?} }}",
+                "SDMC_CONFIG {{ CAPACITY: {=u8:?}, VGA_APERTURE: {=u8:?}, BURST_8: {=bool:?}, BANKS_8: {=bool:?}, VGA_16BIT: {=bool:?}, ECC_EN: {=bool:?}, SCRAMBLE_EN: {=bool:?}, SCRAMBLE_PATTERN2: {=bool:?}, AST2300_INCOMPAT: {=bool:?} }}",
                 self.CAPACITY(), self.VGA_APERTURE(), self.BURST_8(), self.BANKS_8(),
-                self.ECC_EN(), self.SCRAMBLE_EN(), self.SCRAMBLE_PATTERN2(), self
-                .AST2300_INCOMPAT()
+                self.VGA_16BIT(), self.ECC_EN(), self.SCRAMBLE_EN(), self
+                .SCRAMBLE_PATTERN2(), self.AST2300_INCOMPAT()
             )
         }
     }
-    ///CK/DQS Delay Control Register (MCR18).
+    ///Delay and phase calibration of clock, DQS and DQ lines.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_DELAY_CTRL(pub u32);
     impl SDMC_DELAY_CTRL {
-        ///MCR18\[3:0\]: DQS input mask window delay, about 0.4 ns + 0.2 ns per step.
+        ///Bits \[3:0\]: Delay of the DQS input mask window: about 0.4 ns + 0.2 ns per step.
         #[must_use]
         #[inline(always)]
         pub const fn DQS_MASK_DELAY(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x0f;
             val as u8
         }
-        ///MCR18\[3:0\]: DQS input mask window delay, about 0.4 ns + 0.2 ns per step.
+        ///Bits \[3:0\]: Delay of the DQS input mask window: about 0.4 ns + 0.2 ns per step.
         #[inline(always)]
         pub const fn set_DQS_MASK_DELAY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
         }
-        ///MCR18\[4\]: DQS input mask window mode. 1 = delay 0.5T.
+        ///Bit \[4\]: 1 = delay the DQS input mask window by half a clock.
         #[must_use]
         #[inline(always)]
         pub const fn DQS_MASK_HALF_T(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///MCR18\[4\]: DQS input mask window mode. 1 = delay 0.5T.
+        ///Bit \[4\]: 1 = delay the DQS input mask window by half a clock.
         #[inline(always)]
         pub const fn set_DQS_MASK_HALF_T(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///MCR18\[5\]: DQS input mask window size. 0 = 2T (BL4) / 4T (BL8); 1 = 3T / 5T.
+        ///Bit \[5\]: DQS input mask window: 0 = normal (2 clocks with burst 4, 4 with burst 8), 1 = big (3 clocks with burst 4, 5 with burst 8).
         #[must_use]
         #[inline(always)]
         pub const fn DQS_MASK_BIG(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///MCR18\[5\]: DQS input mask window size. 0 = 2T (BL4) / 4T (BL8); 1 = 3T / 5T.
+        ///Bit \[5\]: DQS input mask window: 0 = normal (2 clocks with burst 4, 4 with burst 8), 1 = big (3 clocks with burst 4, 5 with burst 8).
         #[inline(always)]
         pub const fn set_DQS_MASK_BIG(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///MCR18\[6\]: DQS output write preamble. 0 = 0.5tCK (DDR2); 1 = 1tCK (DDR3).
+        ///Bit \[6\]: Length of the DQS write preamble: 0 = half a clock (DDR2), 1 = one clock (DDR3).
         #[must_use]
         #[inline(always)]
         pub const fn DQS_WPRE_1T(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///MCR18\[6\]: DQS output write preamble. 0 = 0.5tCK (DDR2); 1 = 1tCK (DDR3).
+        ///Bit \[6\]: Length of the DQS write preamble: 0 = half a clock (DDR2), 1 = one clock (DDR3).
         #[inline(always)]
         pub const fn set_DQS_WPRE_1T(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///MCR18\[7\]: CK/CK# output phase. 0 = command and clock center aligned; 1 = edge aligned.
+        ///Bit \[7\]: 0 = command and clock are centre aligned, 1 = edge aligned.
         #[must_use]
         #[inline(always)]
         pub const fn CK_EDGE_ALIGNED(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///MCR18\[7\]: CK/CK# output phase. 0 = command and clock center aligned; 1 = edge aligned.
+        ///Bit \[7\]: 0 = command and clock are centre aligned, 1 = edge aligned.
         #[inline(always)]
         pub const fn set_CK_EDGE_ALIGNED(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///MCR18\[8\]: DLL1 clock input phase. 1 = inverted.
+        ///Bit \[8\]: 1 = invert the input clock of DLL1.
         #[must_use]
         #[inline(always)]
         pub const fn DLL1_CLK_INVERT(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
-        ///MCR18\[8\]: DLL1 clock input phase. 1 = inverted.
+        ///Bit \[8\]: 1 = invert the input clock of DLL1.
         #[inline(always)]
         pub const fn set_DLL1_CLK_INVERT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///MCR18\[9\]: MCLK to MCLK2X phase auto calibration enable.
+        ///Bit \[9\]: 1 = calibrate the phase of the clock and its double automatically.
         #[must_use]
         #[inline(always)]
         pub const fn MCLK2X_AUTO_CAL(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
-        ///MCR18\[9\]: MCLK to MCLK2X phase auto calibration enable.
+        ///Bit \[9\]: 1 = calibrate the phase of the clock and its double automatically.
         #[inline(always)]
         pub const fn set_MCLK2X_AUTO_CAL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///MCR18\[10\]: MCLK2X auto calibration stops at the low boundary.
+        ///Bit \[10\]: 1 = auto calibration stops at the low limit and raises an interrupt, 0 = it passes the limit.
         #[must_use]
         #[inline(always)]
         pub const fn MCLK2X_LOW_LIMIT(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///MCR18\[10\]: MCLK2X auto calibration stops at the low boundary.
+        ///Bit \[10\]: 1 = auto calibration stops at the low limit and raises an interrupt, 0 = it passes the limit.
         #[inline(always)]
         pub const fn set_MCLK2X_LOW_LIMIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
         }
-        ///MCR18\[11\]: MCLK2X auto calibration stops at the high boundary.
+        ///Bit \[11\]: 1 = auto calibration stops at the high limit and raises an interrupt, 0 = it passes the limit.
         #[must_use]
         #[inline(always)]
         pub const fn MCLK2X_HIGH_LIMIT(&self) -> bool {
             let val = (self.0 >> 11usize) & 0x01;
             val != 0
         }
-        ///MCR18\[11\]: MCLK2X auto calibration stops at the high boundary.
+        ///Bit \[11\]: 1 = auto calibration stops at the high limit and raises an interrupt, 0 = it passes the limit.
         #[inline(always)]
         pub const fn set_MCLK2X_HIGH_LIMIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
         }
-        ///MCR18\[14:12\]: MCLK2X auto calibration over tune steps.
+        ///Bits \[14:12\]: Steps by which auto calibration goes past the threshold. 0 = none.
         #[must_use]
         #[inline(always)]
         pub const fn MCLK2X_OVERTUNE(&self) -> u8 {
             let val = (self.0 >> 12usize) & 0x07;
             val as u8
         }
-        ///MCR18\[14:12\]: MCLK2X auto calibration over tune steps.
+        ///Bits \[14:12\]: Steps by which auto calibration goes past the threshold. 0 = none.
         #[inline(always)]
         pub const fn set_MCLK2X_OVERTUNE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 12usize)) | (((val as u32) & 0x07) << 12usize);
         }
-        ///MCR18\[15\]: 1 = reset the MCLK to MCLK2X phase detection record.
+        ///Bit \[15\]: 1 = clear the record of the phase detection of the clock and its double, 0 = record.
         #[must_use]
         #[inline(always)]
         pub const fn MCLK2X_CLEAR(&self) -> bool {
             let val = (self.0 >> 15usize) & 0x01;
             val != 0
         }
-        ///MCR18\[15\]: 1 = reset the MCLK to MCLK2X phase detection record.
+        ///Bit \[15\]: 1 = clear the record of the phase detection of the clock and its double, 0 = record.
         #[inline(always)]
         pub const fn set_MCLK2X_CLEAR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
         }
-        ///MCR18\[20:16\]: DQ input path delay without auto calibration, or its starting value.
+        ///Bits \[20:16\]: Delay of the DQ inputs without auto calibration, or the start value of it.
         #[must_use]
         #[inline(always)]
         pub const fn DQ_INPUT_DELAY(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0x1f;
             val as u8
         }
-        ///MCR18\[20:16\]: DQ input path delay without auto calibration, or its starting value.
+        ///Bits \[20:16\]: Delay of the DQ inputs without auto calibration, or the start value of it.
         #[inline(always)]
         pub const fn set_DQ_INPUT_DELAY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x1f << 16usize)) | (((val as u32) & 0x1f) << 16usize);
         }
-        ///MCR18\[21\]: CK duty counter clock enable (also the DQ input ring count clock).
+        ///Bit \[21\]: 1 = enable the ring counter clock of the DQ input delay, which the clock duty measurement uses too. Must be 0 when unused or when auto calibration runs.
         #[must_use]
         #[inline(always)]
         pub const fn CK_DUTY_CLK_EN(&self) -> bool {
             let val = (self.0 >> 21usize) & 0x01;
             val != 0
         }
-        ///MCR18\[21\]: CK duty counter clock enable (also the DQ input ring count clock).
+        ///Bit \[21\]: 1 = enable the ring counter clock of the DQ input delay, which the clock duty measurement uses too. Must be 0 when unused or when auto calibration runs.
         #[inline(always)]
         pub const fn set_CK_DUTY_CLK_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
         }
-        ///MCR18\[22\]: DQ input delay auto calibration enable.
+        ///Bit \[22\]: 1 = calibrate the delay of the DQ inputs automatically.
         #[must_use]
         #[inline(always)]
         pub const fn DQ_DELAY_AUTO_CAL(&self) -> bool {
             let val = (self.0 >> 22usize) & 0x01;
             val != 0
         }
-        ///MCR18\[22\]: DQ input delay auto calibration enable.
+        ///Bit \[22\]: 1 = calibrate the delay of the DQ inputs automatically.
         #[inline(always)]
         pub const fn set_DQ_DELAY_AUTO_CAL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
         }
-        ///MCR18\[23\]: DQS input to MCLK2X latch phase. 0 = positive edge of MCLK2X first; 1 = negative edge first.
+        ///Bit \[23\]: Edge to use first when auto calibration is off: 0 = rising, 1 = falling.
         #[must_use]
         #[inline(always)]
         pub const fn DQSI_NEG_EDGE_FIRST(&self) -> bool {
             let val = (self.0 >> 23usize) & 0x01;
             val != 0
         }
-        ///MCR18\[23\]: DQS input to MCLK2X latch phase. 0 = positive edge of MCLK2X first; 1 = negative edge first.
+        ///Bit \[23\]: Edge to use first when auto calibration is off: 0 = rising, 1 = falling.
         #[inline(always)]
         pub const fn set_DQSI_NEG_EDGE_FIRST(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
         }
-        ///MCR18\[27:24\]: DQS input to MCLK2X latch phase delay, replaced by the auto calibration. Bit 28 doubles as the CK duty count enable.
+        ///Bits \[27:24\]: Start delay for the DQS input phase detection. Auto calibration overwrites it.
         #[must_use]
         #[inline(always)]
         pub const fn DQSI_PHASE_DELAY(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0x0f;
             val as u8
         }
-        ///MCR18\[27:24\]: DQS input to MCLK2X latch phase delay, replaced by the auto calibration. Bit 28 doubles as the CK duty count enable.
+        ///Bits \[27:24\]: Start delay for the DQS input phase detection. Auto calibration overwrites it.
         #[inline(always)]
         pub const fn set_DQSI_PHASE_DELAY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
         }
-        ///MCR18\[28\]: CK duty count enable (also the DQS input phase ring count enable; keep 0 otherwise).
+        ///Bit \[28\]: 1 = enable the clock duty counters. Also the ring counter switch of the DQS input phase calibration, which must be 0 when unused or when auto calibration runs.
         #[must_use]
         #[inline(always)]
         pub const fn CK_DUTY_COUNT_EN(&self) -> bool {
             let val = (self.0 >> 28usize) & 0x01;
             val != 0
         }
-        ///MCR18\[28\]: CK duty count enable (also the DQS input phase ring count enable; keep 0 otherwise).
+        ///Bit \[28\]: 1 = enable the clock duty counters. Also the ring counter switch of the DQS input phase calibration, which must be 0 when unused or when auto calibration runs.
         #[inline(always)]
         pub const fn set_CK_DUTY_COUNT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
         }
-        ///MCR18\[29\]: DQS input to MCLK2X latch phase auto calibration.
+        ///Bit \[29\]: 1 = calibrate the DQS input phase automatically.
         #[must_use]
         #[inline(always)]
         pub const fn DQSI_AUTO_CAL(&self) -> bool {
             let val = (self.0 >> 29usize) & 0x01;
             val != 0
         }
-        ///MCR18\[29\]: DQS input to MCLK2X latch phase auto calibration.
+        ///Bit \[29\]: 1 = calibrate the DQS input phase automatically.
         #[inline(always)]
         pub const fn set_DQSI_AUTO_CAL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
         }
-        ///MCR18\[30\]: 1 = reset the DQS input phase detection record.
+        ///Bit \[30\]: 1 = clear the record of the DQS input phase detection, 0 = record.
         #[must_use]
         #[inline(always)]
         pub const fn DQSI_CLEAR(&self) -> bool {
             let val = (self.0 >> 30usize) & 0x01;
             val != 0
         }
-        ///MCR18\[30\]: 1 = reset the DQS input phase detection record.
+        ///Bit \[30\]: 1 = clear the record of the DQS input phase detection, 0 = record.
         #[inline(always)]
         pub const fn set_DQSI_CLEAR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
         }
-        ///MCR18\[31\] (read-only): DQS input phase calibration result. 0 = positive edge first; 1 = negative edge first.
+        ///Bit \[31\] (read-only): Result of the DQS input phase calibration: 0 = rising edge of the fast clock first, 1 = falling edge first.
         #[must_use]
         #[inline(always)]
         pub const fn DQSI_RESULT_NEG(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
-        ///MCR18\[31\] (read-only): DQS input phase calibration result. 0 = positive edge first; 1 = negative edge first.
+        ///Bit \[31\] (read-only): Result of the DQS input phase calibration: 0 = rising edge of the fast clock first, 1 = falling edge first.
         #[inline(always)]
         pub const fn set_DQSI_RESULT_NEG(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
@@ -46522,91 +46621,91 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///DLL Control Register
+    ///Settings of the two DLLs. DLL1 delays CK and DQS outputs, DLL2 delays the DQS inputs.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_DLL_CTRL1(pub u32);
     impl SDMC_DLL_CTRL1 {
-        ///MCR64\[7:0\]: DLL1 master adjustment (MADJ), at least 40. The DLL covers 105 to 546 MHz scaled by 76 / MADJ.
+        ///Bits \[7:0\]: Master adjustment of DLL1. At least 40.
         #[must_use]
         #[inline(always)]
         pub const fn DLL1_MADJ(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
-        ///MCR64\[7:0\]: DLL1 master adjustment (MADJ), at least 40. The DLL covers 105 to 546 MHz scaled by 76 / MADJ.
+        ///Bits \[7:0\]: Master adjustment of DLL1. At least 40.
         #[inline(always)]
         pub const fn set_DLL1_MADJ(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
         }
-        ///MCR64\[15:8\]: DLL2 master adjustment.
+        ///Bits \[15:8\]: Master adjustment of DLL2. At least 40. It sets the working frequency range, and the delay is (SADJ + 18) / MADJ times the period of the double clock, plus 0.17 ns.
         #[must_use]
         #[inline(always)]
         pub const fn DLL2_MADJ(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
-        ///MCR64\[15:8\]: DLL2 master adjustment.
+        ///Bits \[15:8\]: Master adjustment of DLL2. At least 40. It sets the working frequency range, and the delay is (SADJ + 18) / MADJ times the period of the double clock, plus 0.17 ns.
         #[inline(always)]
         pub const fn set_DLL2_MADJ(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
         }
-        ///MCR64\[16\]: DLL1 (CK/CK# and DQS output phase) powered up.
+        ///Bit \[16\]: 0 = DLL1 powered down, 1 = powered.
         #[must_use]
         #[inline(always)]
         pub const fn DLL1_ON(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
-        ///MCR64\[16\]: DLL1 (CK/CK# and DQS output phase) powered up.
+        ///Bit \[16\]: 0 = DLL1 powered down, 1 = powered.
         #[inline(always)]
         pub const fn set_DLL1_ON(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
-        ///MCR64\[17\]: DLL2 (DQS input phase) powered up.
+        ///Bit \[17\]: 0 = DLL2 powered down, 1 = powered.
         #[must_use]
         #[inline(always)]
         pub const fn DLL2_ON(&self) -> bool {
             let val = (self.0 >> 17usize) & 0x01;
             val != 0
         }
-        ///MCR64\[17\]: DLL2 (DQS input phase) powered up.
+        ///Bit \[17\]: 0 = DLL2 powered down, 1 = powered.
         #[inline(always)]
         pub const fn set_DLL2_ON(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
         }
-        ///MCR64\[18\]: DLL1 out of reset.
+        ///Bit \[18\]: 0 = DLL1 in reset, 1 = running.
         #[must_use]
         #[inline(always)]
         pub const fn DLL1_RUN(&self) -> bool {
             let val = (self.0 >> 18usize) & 0x01;
             val != 0
         }
-        ///MCR64\[18\]: DLL1 out of reset.
+        ///Bit \[18\]: 0 = DLL1 in reset, 1 = running.
         #[inline(always)]
         pub const fn set_DLL1_RUN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
         }
-        ///MCR64\[19\]: DLL2 out of reset.
+        ///Bit \[19\]: 0 = DLL2 in reset, 1 = running.
         #[must_use]
         #[inline(always)]
         pub const fn DLL2_RUN(&self) -> bool {
             let val = (self.0 >> 19usize) & 0x01;
             val != 0
         }
-        ///MCR64\[19\]: DLL2 out of reset.
+        ///Bit \[19\]: 0 = DLL2 in reset, 1 = running.
         #[inline(always)]
         pub const fn set_DLL2_RUN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
         }
-        ///MCR64\[20\]: DLL reference clock is M-PLL / 2 (above 546 MHz).
+        ///Bit \[20\]: 1 = reference clock is the MPLL divided by 2. Use above 546 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn REFCLK_DIV2(&self) -> bool {
             let val = (self.0 >> 20usize) & 0x01;
             val != 0
         }
-        ///MCR64\[20\]: DLL reference clock is M-PLL / 2 (above 546 MHz).
+        ///Bit \[20\]: 1 = reference clock is the MPLL divided by 2. Use above 546 MHz.
         #[inline(always)]
         pub const fn set_REFCLK_DIV2(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
@@ -46642,55 +46741,55 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///DLL Control Register
+    ///Slave adjustments of the DLLs.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_DLL_CTRL2(pub u32);
     impl SDMC_DLL_CTRL2 {
-        ///MCR68\[7:0\]: DLL1 slave adjustment 0 (MCLK2X output).
+        ///Bits \[7:0\]: Slave adjustment of DLL1 for the double clock output.
         #[must_use]
         #[inline(always)]
         pub const fn DLL1_SADJ0(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
-        ///MCR68\[7:0\]: DLL1 slave adjustment 0 (MCLK2X output).
+        ///Bits \[7:0\]: Slave adjustment of DLL1 for the double clock output.
         #[inline(always)]
         pub const fn set_DLL1_SADJ0(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
         }
-        ///MCR68\[15:8\]: DLL1 slave adjustment 1 (CK/DQS output).
+        ///Bits \[15:8\]: Slave adjustment of DLL1 for CK and DQS output.
         #[must_use]
         #[inline(always)]
         pub const fn DLL1_SADJ1(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
-        ///MCR68\[15:8\]: DLL1 slave adjustment 1 (CK/DQS output).
+        ///Bits \[15:8\]: Slave adjustment of DLL1 for CK and DQS output.
         #[inline(always)]
         pub const fn set_DLL1_SADJ1(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
         }
-        ///MCR68\[23:16\]: DLL2 slave adjustment 0 (DQS0 input).
+        ///Bits \[23:16\]: Slave adjustment of DLL2 for DQS0 input.
         #[must_use]
         #[inline(always)]
         pub const fn DLL2_SADJ0(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0xff;
             val as u8
         }
-        ///MCR68\[23:16\]: DLL2 slave adjustment 0 (DQS0 input).
+        ///Bits \[23:16\]: Slave adjustment of DLL2 for DQS0 input.
         #[inline(always)]
         pub const fn set_DLL2_SADJ0(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
         }
-        ///MCR68\[31:24\]: DLL2 slave adjustment 1 (DQS1 input).
+        ///Bits \[31:24\]: Slave adjustment of DLL2 for DQS1 input.
         #[must_use]
         #[inline(always)]
         pub const fn DLL2_SADJ1(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0xff;
             val as u8
         }
-        ///MCR68\[31:24\]: DLL2 slave adjustment 1 (DQS1 input).
+        ///Bits \[31:24\]: Slave adjustment of DLL2 for DQS1 input.
         #[inline(always)]
         pub const fn set_DLL2_SADJ1(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
@@ -46723,19 +46822,235 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///DQ Input Delay Calibration Control #2 (MCR84). Bits \[31:24\] reserved.
+    ///DQS input phase calibration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_DQSI_PHASE(pub u32);
+    impl SDMC_DQSI_PHASE {
+        ///Bits \[9:0\]: Ring value to lock on. The delay is 167 ns divided by (value + 1). Allowed 90 to 619.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_RING(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Ring value to lock on. The delay is 167 ns divided by (value + 1). Allowed 90 to 619.
+        #[inline(always)]
+        pub const fn set_TARGET_RING(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bit \[10\] (read-only): 1 = the ring counter has finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_DONE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): 1 = the ring counter has finished.
+        #[inline(always)]
+        pub const fn set_RING_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): 1 = auto calibration has locked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCKED(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): 1 = auto calibration has locked.
+        #[inline(always)]
+        pub const fn set_LOCKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[15:12\] (read-only): Delay value in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DELAY(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Delay value in use.
+        #[inline(always)]
+        pub const fn set_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[25:16\] (read-only): Ring counter value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_COUNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Ring counter value.
+        #[inline(always)]
+        pub const fn set_RING_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+        ///Bits \[31:26\] (read-only): Phase detection result of the DQS input against the fast clock. The lowest set bit tells which of six phase positions was found.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DETECT_VECTOR(&self) -> u8 {
+            let val = (self.0 >> 26usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[31:26\] (read-only): Phase detection result of the DQS input against the fast clock. The lowest set bit tells which of six phase positions was found.
+        #[inline(always)]
+        pub const fn set_DETECT_VECTOR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 26usize)) | (((val as u32) & 0x3f) << 26usize);
+        }
+    }
+    impl Default for SDMC_DQSI_PHASE {
+        #[inline(always)]
+        fn default() -> SDMC_DQSI_PHASE {
+            SDMC_DQSI_PHASE(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_DQSI_PHASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_DQSI_PHASE")
+                .field("TARGET_RING", &self.TARGET_RING())
+                .field("RING_DONE", &self.RING_DONE())
+                .field("LOCKED", &self.LOCKED())
+                .field("DELAY", &self.DELAY())
+                .field("RING_COUNT", &self.RING_COUNT())
+                .field("DETECT_VECTOR", &self.DETECT_VECTOR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_DQSI_PHASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDMC_DQSI_PHASE {{ TARGET_RING: {=u16:?}, RING_DONE: {=bool:?}, LOCKED: {=bool:?}, DELAY: {=u8:?}, RING_COUNT: {=u16:?}, DETECT_VECTOR: {=u8:?} }}",
+                self.TARGET_RING(), self.RING_DONE(), self.LOCKED(), self.DELAY(), self
+                .RING_COUNT(), self.DETECT_VECTOR()
+            )
+        }
+    }
+    ///Delay of the DQS input lines (DLL2) and its fine tuning.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_DQS_DLL(pub u32);
+    impl SDMC_DQS_DLL {
+        ///Bit \[0\]: 1 = calibrate the DLL2 delay automatically.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_CAL_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = calibrate the DLL2 delay automatically.
+        #[inline(always)]
+        pub const fn set_AUTO_CAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[5:1\]: Stage of the reference ring counter to use, 0 to 31.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STAGE_SEL(&self) -> u8 {
+            let val = (self.0 >> 1usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[5:1\]: Stage of the reference ring counter to use, 0 to 31.
+        #[inline(always)]
+        pub const fn set_STAGE_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 1usize)) | (((val as u32) & 0x1f) << 1usize);
+        }
+        ///Bits \[14:8\]: Change of the reference ring counter that moves the DLL delay by one step.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STEP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Change of the reference ring counter that moves the DLL delay by one step.
+        #[inline(always)]
+        pub const fn set_STEP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bit \[15\]: Direction of the fine tuning. 0 = the DLL delay follows the ring counter, 1 = it moves the opposite way.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FINE_DIR(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Direction of the fine tuning. 0 = the DLL delay follows the ring counter, 1 = it moves the opposite way.
+        #[inline(always)]
+        pub const fn set_FINE_DIR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[23:16\] (read-only): Slave adjustment result of DLL2 for DQS0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DQS0_SADJ0(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Slave adjustment result of DLL2 for DQS0.
+        #[inline(always)]
+        pub const fn set_DQS0_SADJ0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Slave adjustment result of DLL2 for DQS1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DQS1_SADJ1(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Slave adjustment result of DLL2 for DQS1.
+        #[inline(always)]
+        pub const fn set_DQS1_SADJ1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SDMC_DQS_DLL {
+        #[inline(always)]
+        fn default() -> SDMC_DQS_DLL {
+            SDMC_DQS_DLL(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_DQS_DLL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_DQS_DLL")
+                .field("AUTO_CAL_EN", &self.AUTO_CAL_EN())
+                .field("STAGE_SEL", &self.STAGE_SEL())
+                .field("STEP", &self.STEP())
+                .field("FINE_DIR", &self.FINE_DIR())
+                .field("DQS0_SADJ0", &self.DQS0_SADJ0())
+                .field("DQS1_SADJ1", &self.DQS1_SADJ1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_DQS_DLL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDMC_DQS_DLL {{ AUTO_CAL_EN: {=bool:?}, STAGE_SEL: {=u8:?}, STEP: {=u8:?}, FINE_DIR: {=bool:?}, DQS0_SADJ0: {=u8:?}, DQS1_SADJ1: {=u8:?} }}",
+                self.AUTO_CAL_EN(), self.STAGE_SEL(), self.STEP(), self.FINE_DIR(), self
+                .DQS0_SADJ0(), self.DQS1_SADJ1()
+            )
+        }
+    }
+    ///Delay calibration of DQ inputs, part 2.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_DQ_DELAY_HI(pub u32);
     impl SDMC_DQ_DELAY_HI {
-        ///23:0\]: Eight 3-bit DQ input delay fine tunes, DQ8 at \[2:0\]. 0..3 = +0..+3; 4..7 = -4..-1.
+        ///Bits \[23:0\]: Fine tuning of DQ8 to DQ15 inputs, same format as in DQ_DELAY_LO.
         #[must_use]
         #[inline(always)]
         pub const fn FINE_TUNE(&self) -> u32 {
             let val = (self.0 >> 0usize) & 0x00ff_ffff;
             val as u32
         }
-        ///23:0\]: Eight 3-bit DQ input delay fine tunes, DQ8 at \[2:0\]. 0..3 = +0..+3; 4..7 = -4..-1.
+        ///Bits \[23:0\]: Fine tuning of DQ8 to DQ15 inputs, same format as in DQ_DELAY_LO.
         #[inline(always)]
         pub const fn set_FINE_TUNE(&mut self, val: u32) {
             self.0 = (self.0 & !(0x00ff_ffff << 0usize))
@@ -46763,68 +47078,68 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///DQ Input Delay Calibration Control
+    ///Delay calibration of DQ inputs, part 1.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_DQ_DELAY_LO(pub u32);
     impl SDMC_DQ_DELAY_LO {
-        ///23:0\]: Eight 3-bit DQ input delay fine tunes, the lowest DQ at \[2:0\]. 0..3 = +0..+3; 4..7 = -4..-1.
+        ///Bits \[23:0\]: Fine tuning of DQ0 to DQ7 inputs, 3 bits each, DQ0 in the lowest bits. 0 to 3 = +0 to +3 steps, 4 to 7 = -4 to -1 steps.
         #[must_use]
         #[inline(always)]
         pub const fn FINE_TUNE(&self) -> u32 {
             let val = (self.0 >> 0usize) & 0x00ff_ffff;
             val as u32
         }
-        ///23:0\]: Eight 3-bit DQ input delay fine tunes, the lowest DQ at \[2:0\]. 0..3 = +0..+3; 4..7 = -4..-1.
+        ///Bits \[23:0\]: Fine tuning of DQ0 to DQ7 inputs, 3 bits each, DQ0 in the lowest bits. 0 to 3 = +0 to +3 steps, 4 to 7 = -4 to -1 steps.
         #[inline(always)]
         pub const fn set_FINE_TUNE(&mut self, val: u32) {
             self.0 = (self.0 & !(0x00ff_ffff << 0usize))
                 | (((val as u32) & 0x00ff_ffff) << 0usize);
         }
-        ///28:24\] (read-only): Current delay value.
+        ///Bits \[28:24\] (read-only): Delay value in use.
         #[must_use]
         #[inline(always)]
         pub const fn DELAY(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0x1f;
             val as u8
         }
-        ///28:24\] (read-only): Current delay value.
+        ///Bits \[28:24\] (read-only): Delay value in use.
         #[inline(always)]
         pub const fn set_DELAY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
         }
-        ///29\] (read-only): Ring count done.
+        ///Bit \[29\] (read-only): 1 = the ring counter has finished.
         #[must_use]
         #[inline(always)]
         pub const fn RING_DONE(&self) -> bool {
             let val = (self.0 >> 29usize) & 0x01;
             val != 0
         }
-        ///29\] (read-only): Ring count done.
+        ///Bit \[29\] (read-only): 1 = the ring counter has finished.
         #[inline(always)]
         pub const fn set_RING_DONE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
         }
-        ///30\] (read-only): Auto calibration locked.
+        ///Bit \[30\] (read-only): 1 = auto calibration has locked.
         #[must_use]
         #[inline(always)]
         pub const fn LOCKED(&self) -> bool {
             let val = (self.0 >> 30usize) & 0x01;
             val != 0
         }
-        ///30\] (read-only): Auto calibration locked.
+        ///Bit \[30\] (read-only): 1 = auto calibration has locked.
         #[inline(always)]
         pub const fn set_LOCKED(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
         }
-        ///31\] (read-only): CK duty count done.
+        ///Bit \[31\] (read-only): 1 = the clock duty counters have finished.
         #[must_use]
         #[inline(always)]
         pub const fn CK_DUTY_DONE(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
-        ///31\] (read-only): CK duty count done.
+        ///Bit \[31\] (read-only): 1 = the clock duty counters have finished.
         #[inline(always)]
         pub const fn set_CK_DUTY_DONE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
@@ -46858,163 +47173,255 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///Interrupt Control/Status Register (MCR50).
+    ///Ring counter of the DQ input delay calibration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_DQ_DELAY_RING(pub u32);
+    impl SDMC_DQ_DELAY_RING {
+        ///Bits \[9:0\]: Ring value to lock on. The delay is 166.67 ns divided by (value + 1). Allowed 47 to 450.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_RING(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Ring value to lock on. The delay is 166.67 ns divided by (value + 1). Allowed 47 to 450.
+        #[inline(always)]
+        pub const fn set_TARGET_RING(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Ring counter value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_COUNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Ring counter value.
+        #[inline(always)]
+        pub const fn set_RING_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for SDMC_DQ_DELAY_RING {
+        #[inline(always)]
+        fn default() -> SDMC_DQ_DELAY_RING {
+            SDMC_DQ_DELAY_RING(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_DQ_DELAY_RING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_DQ_DELAY_RING")
+                .field("TARGET_RING", &self.TARGET_RING())
+                .field("RING_COUNT", &self.RING_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_DQ_DELAY_RING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDMC_DQ_DELAY_RING {{ TARGET_RING: {=u16:?}, RING_COUNT: {=u16:?} }}",
+                self.TARGET_RING(), self.RING_COUNT()
+            )
+        }
+    }
+    ///Memory range of ECC protection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_ECC_RANGE(pub u32);
+    impl SDMC_ECC_RANGE {
+        ///Bits \[28:20\]: Highest protected address, in steps of 1 MB. Keep an extra eighth of memory above it free for ECC codes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX(&self) -> u16 {
+            let val = (self.0 >> 20usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[28:20\]: Highest protected address, in steps of 1 MB. Keep an extra eighth of memory above it free for ECC codes.
+        #[inline(always)]
+        pub const fn set_MAX(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 20usize))
+                | (((val as u32) & 0x01ff) << 20usize);
+        }
+    }
+    impl Default for SDMC_ECC_RANGE {
+        #[inline(always)]
+        fn default() -> SDMC_ECC_RANGE {
+            SDMC_ECC_RANGE(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_ECC_RANGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_ECC_RANGE").field("MAX", &self.MAX()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_ECC_RANGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SDMC_ECC_RANGE {{ MAX: {=u16:?} }}", self.MAX())
+        }
+    }
+    ///Interrupts for ECC errors, writes beyond the memory and calibration limits.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_INT_CTRL(pub u32);
     impl SDMC_INT_CTRL {
-        ///MCR50\[0\]: ECC un-recoverable error interrupt enable.
+        ///Bit \[0\]: 1 = interrupt on an uncorrectable ECC error.
         #[must_use]
         #[inline(always)]
         pub const fn ECC_UNRECOVERABLE_IRQ_EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///MCR50\[0\]: ECC un-recoverable error interrupt enable.
+        ///Bit \[0\]: 1 = interrupt on an uncorrectable ECC error.
         #[inline(always)]
         pub const fn set_ECC_UNRECOVERABLE_IRQ_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///MCR50\[1\]: ECC recoverable error interrupt enable.
+        ///Bit \[1\]: 1 = interrupt on a corrected ECC error.
         #[must_use]
         #[inline(always)]
         pub const fn ECC_RECOVERABLE_IRQ_EN(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///MCR50\[1\]: ECC recoverable error interrupt enable.
+        ///Bit \[1\]: 1 = interrupt on a corrected ECC error.
         #[inline(always)]
         pub const fn set_ECC_RECOVERABLE_IRQ_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///MCR50\[2\]: Over sized access interrupt enable.
+        ///Bit \[2\]: 1 = interrupt on a write beyond the memory.
         #[must_use]
         #[inline(always)]
         pub const fn OVERSIZE_IRQ_EN(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///MCR50\[2\]: Over sized access interrupt enable.
+        ///Bit \[2\]: 1 = interrupt on a write beyond the memory.
         #[inline(always)]
         pub const fn set_OVERSIZE_IRQ_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///MCR50\[3\]: DLL1 CBR warning interrupt enable.
+        ///Bit \[3\]: 1 = interrupt when the DLL1 auto calibration touches a limit.
         #[must_use]
         #[inline(always)]
         pub const fn CBR_WARNING_IRQ_EN(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///MCR50\[3\]: DLL1 CBR warning interrupt enable.
+        ///Bit \[3\]: 1 = interrupt when the DLL1 auto calibration touches a limit.
         #[inline(always)]
         pub const fn set_CBR_WARNING_IRQ_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
-        ///MCR50\[4\] (read-only): ECC un-recoverable error pending.
+        ///Bit \[4\] (read-only): Pending: an uncorrectable ECC error happened.
         #[must_use]
         #[inline(always)]
         pub const fn ECC_UNRECOVERABLE(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///MCR50\[4\] (read-only): ECC un-recoverable error pending.
+        ///Bit \[4\] (read-only): Pending: an uncorrectable ECC error happened.
         #[inline(always)]
         pub const fn set_ECC_UNRECOVERABLE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///MCR50\[5\] (read-only): ECC recoverable error pending.
+        ///Bit \[5\] (read-only): Pending: a corrected ECC error happened.
         #[must_use]
         #[inline(always)]
         pub const fn ECC_RECOVERABLE(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///MCR50\[5\] (read-only): ECC recoverable error pending.
+        ///Bit \[5\] (read-only): Pending: a corrected ECC error happened.
         #[inline(always)]
         pub const fn set_ECC_RECOVERABLE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///MCR50\[6\] (read-only): Over sized write pending.
+        ///Bit \[6\] (read-only): Pending: a write beyond the memory happened.
         #[must_use]
         #[inline(always)]
         pub const fn OVERSIZE_WRITE(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///MCR50\[6\] (read-only): Over sized write pending.
+        ///Bit \[6\] (read-only): Pending: a write beyond the memory happened.
         #[inline(always)]
         pub const fn set_OVERSIZE_WRITE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///MCR50\[7\] (read-only): DLL1 CBR touched the low limit.
+        ///Bit \[7\] (read-only): Pending: auto calibration of DLL1 touched its low limit.
         #[must_use]
         #[inline(always)]
         pub const fn CBR_LOW_LIMIT(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///MCR50\[7\] (read-only): DLL1 CBR touched the low limit.
+        ///Bit \[7\] (read-only): Pending: auto calibration of DLL1 touched its low limit.
         #[inline(always)]
         pub const fn set_CBR_LOW_LIMIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///MCR50\[8\] (read-only): DLL1 CBR touched the high limit.
+        ///Bit \[8\] (read-only): Pending: auto calibration of DLL1 touched its high limit.
         #[must_use]
         #[inline(always)]
         pub const fn CBR_HIGH_LIMIT(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
-        ///MCR50\[8\] (read-only): DLL1 CBR touched the high limit.
+        ///Bit \[8\] (read-only): Pending: auto calibration of DLL1 touched its high limit.
         #[inline(always)]
         pub const fn set_CBR_HIGH_LIMIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///MCR50\[15:12\] (read-only): Saturating ECC un-recoverable error count.
+        ///Bits \[15:12\] (read-only): Uncorrectable ECC errors, stops at 15.
         #[must_use]
         #[inline(always)]
         pub const fn ECC_UNRECOVERABLE_COUNT(&self) -> u8 {
             let val = (self.0 >> 12usize) & 0x0f;
             val as u8
         }
-        ///MCR50\[15:12\] (read-only): Saturating ECC un-recoverable error count.
+        ///Bits \[15:12\] (read-only): Uncorrectable ECC errors, stops at 15.
         #[inline(always)]
         pub const fn set_ECC_UNRECOVERABLE_COUNT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
         }
-        ///MCR50\[23:16\] (read-only): Saturating ECC recoverable error count.
+        ///Bits \[23:16\] (read-only): Corrected ECC errors, stops at 255.
         #[must_use]
         #[inline(always)]
         pub const fn ECC_RECOVERABLE_COUNT(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0xff;
             val as u8
         }
-        ///MCR50\[23:16\] (read-only): Saturating ECC recoverable error count.
+        ///Bits \[23:16\] (read-only): Corrected ECC errors, stops at 255.
         #[inline(always)]
         pub const fn set_ECC_RECOVERABLE_COUNT(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
         }
-        ///MCR50\[28:24\] (read-only): Request ID of the last oversized access.
+        ///Bits \[28:24\] (read-only): Request number of the last access beyond the memory.
         #[must_use]
         #[inline(always)]
         pub const fn OVERSIZE_REQ(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0x1f;
             val as u8
         }
-        ///MCR50\[28:24\] (read-only): Request ID of the last oversized access.
+        ///Bits \[28:24\] (read-only): Request number of the last access beyond the memory.
         #[inline(always)]
         pub const fn set_OVERSIZE_REQ(&mut self, val: u8) {
             self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
         }
-        ///MCR50\[31\]: 1 = clear the interrupt flags and ECC error counters; write 0 again afterwards.
+        ///Bit \[31\]: 1 = clear all flags and ECC counters. Write 0 again afterwards.
         #[must_use]
         #[inline(always)]
         pub const fn CLEAR(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
-        ///MCR50\[31\]: 1 = clear the interrupt flags and ECC error counters; write 0 again afterwards.
+        ///Bit \[31\]: 1 = clear all flags and ECC counters. Write 0 again afterwards.
         #[inline(always)]
         pub const fn set_CLEAR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
@@ -47059,91 +47466,171 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///IO Buffer Mode Register (MCR60). Bits \[31:14\] reserved.
+    ///Fine tuning of the drive strength of the DRAM pins.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_IO_DRIVE(pub u32);
+    impl SDMC_IO_DRIVE {
+        ///Bits \[3:0\]: Pull-up strength of the control signals.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_PMOS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Pull-up strength of the control signals.
+        #[inline(always)]
+        pub const fn set_CTRL_PMOS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Pull-down strength of the control signals.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_NMOS(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Pull-down strength of the control signals.
+        #[inline(always)]
+        pub const fn set_CTRL_NMOS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\]: Pull-up strength of DQ, DM and DQS. Only valid when CONFIG.AST2300_INCOMPAT is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DQ_PMOS(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Pull-up strength of DQ, DM and DQS. Only valid when CONFIG.AST2300_INCOMPAT is 1.
+        #[inline(always)]
+        pub const fn set_DQ_PMOS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: Pull-down strength of DQ, DM and DQS. Only valid when CONFIG.AST2300_INCOMPAT is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DQ_NMOS(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Pull-down strength of DQ, DM and DQS. Only valid when CONFIG.AST2300_INCOMPAT is 1.
+        #[inline(always)]
+        pub const fn set_DQ_NMOS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+    }
+    impl Default for SDMC_IO_DRIVE {
+        #[inline(always)]
+        fn default() -> SDMC_IO_DRIVE {
+            SDMC_IO_DRIVE(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_IO_DRIVE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_IO_DRIVE")
+                .field("CTRL_PMOS", &self.CTRL_PMOS())
+                .field("CTRL_NMOS", &self.CTRL_NMOS())
+                .field("DQ_PMOS", &self.DQ_PMOS())
+                .field("DQ_NMOS", &self.DQ_NMOS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_IO_DRIVE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDMC_IO_DRIVE {{ CTRL_PMOS: {=u8:?}, CTRL_NMOS: {=u8:?}, DQ_PMOS: {=u8:?}, DQ_NMOS: {=u8:?} }}",
+                self.CTRL_PMOS(), self.CTRL_NMOS(), self.DQ_PMOS(), self.DQ_NMOS()
+            )
+        }
+    }
+    ///Drive strength and termination of the DRAM pins.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_IO_MODE(pub u32);
     impl SDMC_IO_MODE {
-        ///MCR60\[1:0\]: ODT of the DQ pins. 0 = off; 1 = 75 ohm; 2 = 150 ohm.
+        ///Bits \[1:0\]: Termination of DQ pins: 0 = off, 1 = 75 ohm, 2 = 150 ohm, 3 = invalid.
         #[must_use]
         #[inline(always)]
         pub const fn DQ_ODT(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x03;
             val as u8
         }
-        ///MCR60\[1:0\]: ODT of the DQ pins. 0 = off; 1 = 75 ohm; 2 = 150 ohm.
+        ///Bits \[1:0\]: Termination of DQ pins: 0 = off, 1 = 75 ohm, 2 = 150 ohm, 3 = invalid.
         #[inline(always)]
         pub const fn set_DQ_ODT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
         }
-        ///MCR60\[3:2\]: ODT of the DQS/DQS# pins, as DQ_ODT.
+        ///Bits \[3:2\]: Termination of DQS pins: 0 = off, 1 = 75 ohm, 2 = 150 ohm, 3 = invalid.
         #[must_use]
         #[inline(always)]
         pub const fn DQS_ODT(&self) -> u8 {
             let val = (self.0 >> 2usize) & 0x03;
             val as u8
         }
-        ///MCR60\[3:2\]: ODT of the DQS/DQS# pins, as DQ_ODT.
+        ///Bits \[3:2\]: Termination of DQS pins: 0 = off, 1 = 75 ohm, 2 = 150 ohm, 3 = invalid.
         #[inline(always)]
         pub const fn set_DQS_ODT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
         }
-        ///MCR60\[4\]: High drive for DQ and DM.
+        ///Bit \[4\]: Drive of DQ and DM pins: 0 = low, 1 = high.
         #[must_use]
         #[inline(always)]
         pub const fn DQ_HIGH_DRIVE(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///MCR60\[4\]: High drive for DQ and DM.
+        ///Bit \[4\]: Drive of DQ and DM pins: 0 = low, 1 = high.
         #[inline(always)]
         pub const fn set_DQ_HIGH_DRIVE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///MCR60\[5\]: High drive for DQS/DQS#.
+        ///Bit \[5\]: Drive of DQS and DQSN pins: 0 = low, 1 = high.
         #[must_use]
         #[inline(always)]
         pub const fn DQS_HIGH_DRIVE(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///MCR60\[5\]: High drive for DQS/DQS#.
+        ///Bit \[5\]: Drive of DQS and DQSN pins: 0 = low, 1 = high.
         #[inline(always)]
         pub const fn set_DQS_HIGH_DRIVE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///MCR60\[6\]: High drive for CK/CK#.
+        ///Bit \[6\]: Drive of CK and CKN pins: 0 = low, 1 = high.
         #[must_use]
         #[inline(always)]
         pub const fn CK_HIGH_DRIVE(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///MCR60\[6\]: High drive for CK/CK#.
+        ///Bit \[6\]: Drive of CK and CKN pins: 0 = low, 1 = high.
         #[inline(always)]
         pub const fn set_CK_HIGH_DRIVE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///MCR60\[7\]: High drive for CS#, RAS#, CAS#, WE#, CKE, MA, BA and ODT.
+        ///Bit \[7\]: Drive of CS, RAS, CAS, WE, CKE, address, bank and ODT pins: 0 = low, 1 = high.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_HIGH_DRIVE(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///MCR60\[7\]: High drive for CS#, RAS#, CAS#, WE#, CKE, MA, BA and ODT.
+        ///Bit \[7\]: Drive of CS, RAS, CAS, WE, CKE, address, bank and ODT pins: 0 = low, 1 = high.
         #[inline(always)]
         pub const fn set_CMD_HIGH_DRIVE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///MCR60\[13:8\]: Clock output duty control.
+        ///Bits \[13:8\]: Duty of the clock output.
         #[must_use]
         #[inline(always)]
         pub const fn CK_DUTY(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x3f;
             val as u8
         }
-        ///MCR60\[13:8\]: Clock output duty control.
+        ///Bits \[13:8\]: Duty of the clock output.
         #[inline(always)]
         pub const fn set_CK_DUTY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
@@ -47180,32 +47667,165 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///Two DRAM mode register values (MCR2C, MCR30).
+    ///Longest burst allowed per request, 4 bits each. Register n covers requests 8n to 8n+7. Values 2k and 2k+1 both mean 2(k+1) transfers of 64 bits, so 0 and 1 are 2, 14 and 15 are 16.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_MAX_GRANT(pub u32);
+    impl SDMC_MAX_GRANT {
+        ///Bits \[3:0\]: Burst limit of request 8n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Burst limit of request 8n.
+        #[inline(always)]
+        pub const fn set_REQ0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Burst limit of request 8n+1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ1(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Burst limit of request 8n+1.
+        #[inline(always)]
+        pub const fn set_REQ1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\]: Burst limit of request 8n+2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ2(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Burst limit of request 8n+2.
+        #[inline(always)]
+        pub const fn set_REQ2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: Burst limit of request 8n+3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ3(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Burst limit of request 8n+3.
+        #[inline(always)]
+        pub const fn set_REQ3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\]: Burst limit of request 8n+4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ4(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Burst limit of request 8n+4.
+        #[inline(always)]
+        pub const fn set_REQ4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Burst limit of request 8n+5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ5(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Burst limit of request 8n+5.
+        #[inline(always)]
+        pub const fn set_REQ5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[27:24\]: Burst limit of request 8n+6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ6(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Burst limit of request 8n+6.
+        #[inline(always)]
+        pub const fn set_REQ6(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[31:28\]: Burst limit of request 8n+7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ7(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\]: Burst limit of request 8n+7.
+        #[inline(always)]
+        pub const fn set_REQ7(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for SDMC_MAX_GRANT {
+        #[inline(always)]
+        fn default() -> SDMC_MAX_GRANT {
+            SDMC_MAX_GRANT(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_MAX_GRANT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_MAX_GRANT")
+                .field("REQ0", &self.REQ0())
+                .field("REQ1", &self.REQ1())
+                .field("REQ2", &self.REQ2())
+                .field("REQ3", &self.REQ3())
+                .field("REQ4", &self.REQ4())
+                .field("REQ5", &self.REQ5())
+                .field("REQ6", &self.REQ6())
+                .field("REQ7", &self.REQ7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_MAX_GRANT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SDMC_MAX_GRANT {{ REQ0: {=u8:?}, REQ1: {=u8:?}, REQ2: {=u8:?}, REQ3: {=u8:?}, REQ4: {=u8:?}, REQ5: {=u8:?}, REQ6: {=u8:?}, REQ7: {=u8:?} }}",
+                self.REQ0(), self.REQ1(), self.REQ2(), self.REQ3(), self.REQ4(), self
+                .REQ5(), self.REQ6(), self.REQ7()
+            )
+        }
+    }
+    ///Two mode register values.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_MODE_PAIR(pub u32);
     impl SDMC_MODE_PAIR {
-        ///12:0\]: MRS in MCR2C, EMRS in MCR30.
+        ///Bits \[12:0\]: Lower mode register: MRS or EMRS. Burst length, CAS latency, write recovery, DLL, termination and output drive, as the DRAM defines them.
         #[must_use]
         #[inline(always)]
         pub const fn LOW(&self) -> u16 {
             let val = (self.0 >> 0usize) & 0x1fff;
             val as u16
         }
-        ///12:0\]: MRS in MCR2C, EMRS in MCR30.
+        ///Bits \[12:0\]: Lower mode register: MRS or EMRS. Burst length, CAS latency, write recovery, DLL, termination and output drive, as the DRAM defines them.
         #[inline(always)]
         pub const fn set_LOW(&mut self, val: u16) {
             self.0 = (self.0 & !(0x1fff << 0usize))
                 | (((val as u32) & 0x1fff) << 0usize);
         }
-        ///28:16\]: EMRS2 in MCR2C, EMRS3 in MCR30.
+        ///Bits \[28:16\]: Upper mode register: EMRS2 or EMRS3. DDR2: all 0. DDR3: EMRS2 holds CAS write latency, termination and self refresh settings, as the DRAM defines them.
         #[must_use]
         #[inline(always)]
         pub const fn HIGH(&self) -> u16 {
             let val = (self.0 >> 16usize) & 0x1fff;
             val as u16
         }
-        ///28:16\]: EMRS2 in MCR2C, EMRS3 in MCR30.
+        ///Bits \[28:16\]: Upper mode register: EMRS2 or EMRS3. DDR2: all 0. DDR3: EMRS2 holds CAS write latency, termination and self refresh settings, as the DRAM defines them.
         #[inline(always)]
         pub const fn set_HIGH(&mut self, val: u16) {
             self.0 = (self.0 & !(0x1fff << 16usize))
@@ -47235,31 +47855,31 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///Mode Setting Control Register (MCR28). Bits \[31:3\] reserved.
+    ///Sends a value to a mode register of the DRAM.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_MRS_CTRL(pub u32);
     impl SDMC_MRS_CTRL {
-        ///MCR28\[0\]: Write 1 to issue the mode register command; the controller clears it when done and holds the AHB bus meanwhile.
+        ///Bit \[0\]: Write 1 to send. It clears when done. The bus waits meanwhile, so commands can follow without delay.
         #[must_use]
         #[inline(always)]
         pub const fn FIRE(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///MCR28\[0\]: Write 1 to issue the mode register command; the controller clears it when done and holds the AHB bus meanwhile.
+        ///Bit \[0\]: Write 1 to send. It clears when done. The bus waits meanwhile, so commands can follow without delay.
         #[inline(always)]
         pub const fn set_FIRE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///MCR28\[2:1\]: Mode register. 0 = MRS (MR0); 1 = EMRS (MR1); 2 = EMRS2 (MR2); 3 = EMRS3 (MR3).
+        ///Bits \[2:1\]: Mode register to write: 0 = MRS, 1 = EMRS, 2 = EMRS2, 3 = EMRS3.
         #[must_use]
         #[inline(always)]
         pub const fn REG(&self) -> u8 {
             let val = (self.0 >> 1usize) & 0x03;
             val as u8
         }
-        ///MCR28\[2:1\]: Mode register. 0 = MRS (MR0); 1 = EMRS (MR1); 2 = EMRS2 (MR2); 3 = EMRS3 (MR3).
+        ///Bits \[2:1\]: Mode register to write: 0 = MRS, 1 = EMRS, 2 = EMRS2, 3 = EMRS3.
         #[inline(always)]
         pub const fn set_REG(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 1usize)) | (((val as u32) & 0x03) << 1usize);
@@ -47288,31 +47908,31 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///Page Miss Latency Mask Register (MCR38).
+    ///Requests that are held back when there are many page misses.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_PAGE_MISS_MASK(pub u32);
     impl SDMC_PAGE_MISS_MASK {
-        ///MCR38\[2:0\]: Page miss latency threshold.
+        ///Bits \[2:0\]: Page miss limit for the request queue.
         #[must_use]
         #[inline(always)]
         pub const fn THRESHOLD(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x07;
             val as u8
         }
-        ///MCR38\[2:0\]: Page miss latency threshold.
+        ///Bits \[2:0\]: Page miss limit for the request queue.
         #[inline(always)]
         pub const fn set_THRESHOLD(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
         }
-        ///MCR38\[31:3\]: Bit n masks REQn once the page miss counter passes THRESHOLD.
+        ///Bits \[31:3\]: Bit 3+n set = request n is held back when the page miss count passes THRESHOLD. Leave the urgent requests clear.
         #[must_use]
         #[inline(always)]
         pub const fn MASK(&self) -> u32 {
             let val = (self.0 >> 3usize) & 0x1fff_ffff;
             val as u32
         }
-        ///MCR38\[31:3\]: Bit n masks REQn once the page miss counter passes THRESHOLD.
+        ///Bits \[31:3\]: Bit 3+n set = request n is held back when the page miss count passes THRESHOLD. Leave the urgent requests clear.
         #[inline(always)]
         pub const fn set_MASK(&mut self, val: u32) {
             self.0 = (self.0 & !(0x1fff_ffff << 3usize))
@@ -47342,211 +47962,211 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///Power Control Register (MCR34). Bits \[27:17\] reserved.
+    ///Clock enable, power down, self refresh and termination.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_POWER_CTRL(pub u32);
     impl SDMC_POWER_CTRL {
-        ///MCR34\[0\]: SDRAM CKE enable.
+        ///Bit \[0\]: 1 = CKE runs, 0 = CKE stays low.
         #[must_use]
         #[inline(always)]
         pub const fn CKE_EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///MCR34\[0\]: SDRAM CKE enable.
+        ///Bit \[0\]: 1 = CKE runs, 0 = CKE stays low.
         #[inline(always)]
         pub const fn set_CKE_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///MCR34\[1\]: Auto power down while there are no requests.
+        ///Bit \[1\]: 1 = switch the DRAM to power down by CKE when there are no requests.
         #[must_use]
         #[inline(always)]
         pub const fn AUTO_POWER_DOWN(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///MCR34\[1\]: Auto power down while there are no requests.
+        ///Bit \[1\]: 1 = switch the DRAM to power down by CKE when there are no requests.
         #[inline(always)]
         pub const fn set_AUTO_POWER_DOWN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///MCR34\[2\]: Force the SDRAM into self refresh.
+        ///Bit \[2\]: 1 = go into self refresh. 0 = leave it.
         #[must_use]
         #[inline(always)]
         pub const fn FORCE_SELF_REFRESH(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///MCR34\[2\]: Force the SDRAM into self refresh.
+        ///Bit \[2\]: 1 = go into self refresh. 0 = leave it.
         #[inline(always)]
         pub const fn set_FORCE_SELF_REFRESH(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///MCR34\[3\]: Turn CK/CK# off in self refresh.
+        ///Bit \[3\]: 1 = the clock outputs are off in self refresh, 0 = always on.
         #[must_use]
         #[inline(always)]
         pub const fn SR_CK_OFF(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///MCR34\[3\]: Turn CK/CK# off in self refresh.
+        ///Bit \[3\]: 1 = the clock outputs are off in self refresh, 0 = always on.
         #[inline(always)]
         pub const fn set_SR_CK_OFF(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
-        ///MCR34\[4\]: Turn the control outputs off in self refresh.
+        ///Bit \[4\]: 1 = the control signal outputs are off in self refresh, 0 = always on.
         #[must_use]
         #[inline(always)]
         pub const fn SR_CTRL_OFF(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///MCR34\[4\]: Turn the control outputs off in self refresh.
+        ///Bit \[4\]: 1 = the control signal outputs are off in self refresh, 0 = always on.
         #[inline(always)]
         pub const fn set_SR_CTRL_OFF(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///MCR34\[5\]: Keep the DDR IO read buffers always on.
+        ///Bit \[5\]: 0 = the I/O read buffers are off between reads, 1 = always on.
         #[must_use]
         #[inline(always)]
         pub const fn READ_BUFFERS_ON(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///MCR34\[5\]: Keep the DDR IO read buffers always on.
+        ///Bit \[5\]: 0 = the I/O read buffers are off between reads, 1 = always on.
         #[inline(always)]
         pub const fn set_READ_BUFFERS_ON(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///MCR34\[7:6\]: CKE delay from power down to an active command. 4T + 2T per code.
+        ///Bits \[7:6\]: Delay from power down to the first command: 0 = 4 clocks, 1 = 6, 2 = 8, 3 = 10.
         #[must_use]
         #[inline(always)]
         pub const fn CKE_DELAY(&self) -> u8 {
             let val = (self.0 >> 6usize) & 0x03;
             val as u8
         }
-        ///MCR34\[7:6\]: CKE delay from power down to an active command. 4T + 2T per code.
+        ///Bits \[7:6\]: Delay from power down to the first command: 0 = 4 clocks, 1 = 6, 2 = 8, 3 = 10.
         #[inline(always)]
         pub const fn set_CKE_DELAY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
         }
-        ///MCR34\[8\]: Enable the SDRAM ODT.
+        ///Bit \[8\]: 1 = ODT of the DRAM on.
         #[must_use]
         #[inline(always)]
         pub const fn ODT_EN(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
-        ///MCR34\[8\]: Enable the SDRAM ODT.
+        ///Bit \[8\]: 1 = ODT of the DRAM on.
         #[inline(always)]
         pub const fn set_ODT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///MCR34\[9\]: SDRAM ODT mode. 0 = DDR2; 1 = DDR3.
+        ///Bit \[9\]: ODT mode: 0 = DDR2, 1 = DDR3.
         #[must_use]
         #[inline(always)]
         pub const fn ODT_DDR3(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
-        ///MCR34\[9\]: SDRAM ODT mode. 0 = DDR2; 1 = DDR3.
+        ///Bit \[9\]: ODT mode: 0 = DDR2, 1 = DDR3.
         #[inline(always)]
         pub const fn set_ODT_DDR3(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///MCR34\[10\]: Switch the SDRAM ODT for write cycles automatically.
+        ///Bit \[10\]: 1 = switch the ODT of the DRAM on during writes only. ODT_EN must be set.
         #[must_use]
         #[inline(always)]
         pub const fn ODT_AUTO(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///MCR34\[10\]: Switch the SDRAM ODT for write cycles automatically.
+        ///Bit \[10\]: 1 = switch the ODT of the DRAM on during writes only. ODT_EN must be set.
         #[inline(always)]
         pub const fn set_ODT_AUTO(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
         }
-        ///MCR34\[11\]: Extend the SDRAM ODT cycle (DDR3 with an even write latency code).
+        ///Bit \[11\]: 1 = extend the ODT cycle of the DRAM. DDR3 needs it when the lowest bit of the write latency is 0.
         #[must_use]
         #[inline(always)]
         pub const fn ODT_EXTEND(&self) -> bool {
             let val = (self.0 >> 11usize) & 0x01;
             val != 0
         }
-        ///MCR34\[11\]: Extend the SDRAM ODT cycle (DDR3 with an even write latency code).
+        ///Bit \[11\]: 1 = extend the ODT cycle of the DRAM. DDR3 needs it when the lowest bit of the write latency is 0.
         #[inline(always)]
         pub const fn set_ODT_EXTEND(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
         }
-        ///MCR34\[12\]: Switch the internal ODT for read cycles automatically.
+        ///Bit \[12\]: 1 = switch the internal ODT on during reads only. ODT_EN must be set.
         #[must_use]
         #[inline(always)]
         pub const fn INTERNAL_ODT_AUTO(&self) -> bool {
             let val = (self.0 >> 12usize) & 0x01;
             val != 0
         }
-        ///MCR34\[12\]: Switch the internal ODT for read cycles automatically.
+        ///Bit \[12\]: 1 = switch the internal ODT on during reads only. ODT_EN must be set.
         #[inline(always)]
         pub const fn set_INTERNAL_ODT_AUTO(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
         }
-        ///MCR34\[13\]: Extend the internal ODT cycle.
+        ///Bit \[13\]: 1 = extend the internal ODT cycle. DDR3 needs it when the lowest bit of the write latency is 0.
         #[must_use]
         #[inline(always)]
         pub const fn INTERNAL_ODT_EXTEND(&self) -> bool {
             let val = (self.0 >> 13usize) & 0x01;
             val != 0
         }
-        ///MCR34\[13\]: Extend the internal ODT cycle.
+        ///Bit \[13\]: 1 = extend the internal ODT cycle. DDR3 needs it when the lowest bit of the write latency is 0.
         #[inline(always)]
         pub const fn set_INTERNAL_ODT_EXTEND(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
         }
-        ///MCR34\[15:14\]: Read ODT latency (CLodt). 0 = 3/4T; 1 = 5/6T; 2 = 7/8T; 3 = 9/10T. Matches AC_TIMING2.CL\[2:1\].
+        ///Bits \[15:14\]: Read ODT latency: 0 = 3 or 4 clocks, 1 = 5 or 6, 2 = 7 or 8, 3 = 9 or 10. Same as the CL setting in AC_TIMING2.
         #[must_use]
         #[inline(always)]
         pub const fn READ_ODT_LATENCY(&self) -> u8 {
             let val = (self.0 >> 14usize) & 0x03;
             val as u8
         }
-        ///MCR34\[15:14\]: Read ODT latency (CLodt). 0 = 3/4T; 1 = 5/6T; 2 = 7/8T; 3 = 9/10T. Matches AC_TIMING2.CL\[2:1\].
+        ///Bits \[15:14\]: Read ODT latency: 0 = 3 or 4 clocks, 1 = 5 or 6, 2 = 7 or 8, 3 = 9 or 10. Same as the CL setting in AC_TIMING2.
         #[inline(always)]
         pub const fn set_READ_ODT_LATENCY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
         }
-        ///MCR34\[16\]: Keep the RAS#/CAS#/WE# inputs on (no dynamic power saving).
+        ///Bit \[16\]: 0 = the RAS, CAS and WE inputs are only on during reads, to save power, 1 = always on.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_INPUT_ALWAYS_ON(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
-        ///MCR34\[16\]: Keep the RAS#/CAS#/WE# inputs on (no dynamic power saving).
+        ///Bit \[16\]: 0 = the RAS, CAS and WE inputs are only on during reads, to save power, 1 = always on.
         #[inline(always)]
         pub const fn set_CMD_INPUT_ALWAYS_ON(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
-        ///MCR34\[30:28\] (read-only): Self refresh state machine, 0 = idle.
+        ///Bits \[30:28\] (read-only): Self refresh state, for debugging: 0 = idle, 1 = waiting for the controller to go idle, 2 = entering self refresh, 3 = waiting for tXSNR, 4 = waiting for the DLL reset command, 5 = waiting 512 clocks for the DLL.
         #[must_use]
         #[inline(always)]
         pub const fn SR_STATE(&self) -> u8 {
             let val = (self.0 >> 28usize) & 0x07;
             val as u8
         }
-        ///MCR34\[30:28\] (read-only): Self refresh state machine, 0 = idle.
+        ///Bits \[30:28\] (read-only): Self refresh state, for debugging: 0 = idle, 1 = waiting for the controller to go idle, 2 = entering self refresh, 3 = waiting for tXSNR, 4 = waiting for the DLL reset command, 5 = waiting 512 clocks for the DLL.
         #[inline(always)]
         pub const fn set_SR_STATE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 28usize)) | (((val as u32) & 0x07) << 28usize);
         }
-        ///MCR34\[31\] (read-only): Current CKE output.
+        ///Bit \[31\] (read-only): Level on the CKE pin, for debugging.
         #[must_use]
         #[inline(always)]
         pub const fn CKE(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
-        ///MCR34\[31\] (read-only): Current CKE output.
+        ///Bit \[31\] (read-only): Level on the CKE pin, for debugging.
         #[inline(always)]
         pub const fn set_CKE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
@@ -47596,19 +48216,19 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///Protection Key Register (MCR00).
+    ///Lock for the controller registers.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_PROTECT(pub u32);
     impl SDMC_PROTECT {
-        ///Protection key (0xFC60_0309 unlocks).
+        ///Bits \[31:0\]: Write 0xFC600309 to unlock, any other value to lock. Reads 1 when unlocked and 0 when locked. The controller is locked after reset.
         #[must_use]
         #[inline(always)]
         pub const fn KEY(&self) -> u32 {
             let val = (self.0 >> 0usize) & 0xffff_ffff;
             val as u32
         }
-        ///Protection key (0xFC60_0309 unlocks).
+        ///Bits \[31:0\]: Write 0xFC600309 to unlock, any other value to lock. Reads 1 when unlocked and 0 when locked. The controller is locked after reset.
         #[inline(always)]
         pub const fn set_KEY(&mut self, val: u32) {
             self.0 = (self.0 & !(0xffff_ffff << 0usize))
@@ -47632,104 +48252,104 @@ pub mod sdmc_ast2400_v1 {
             defmt::write!(f, "SDMC_PROTECT {{ KEY: {=u32:?} }}", self.KEY())
         }
     }
-    ///Refresh Timing Register (MCR0C).
+    ///Refresh and ZQ calibration timing.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_REFRESH(pub u32);
     impl SDMC_REFRESH {
-        ///MCR0C\[3:0\]: Refresh cycles per refresh period. 0 = refresh off; 1-7 = that many; 8-15 = 8.
+        ///Bits \[3:0\]: Refresh cycles per period. 0 = no refresh (reads return random data), 1 to 8 = that many cycles.
         #[must_use]
         #[inline(always)]
         pub const fn CYCLES(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x0f;
             val as u8
         }
-        ///MCR0C\[3:0\]: Refresh cycles per refresh period. 0 = refresh off; 1-7 = that many; 8-15 = 8.
+        ///Bits \[3:0\]: Refresh cycles per period. 0 = no refresh (reads return random data), 1 to 8 = that many cycles.
         #[inline(always)]
         pub const fn set_CYCLES(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
         }
-        ///MCR0C\[4\]: Pre-charge all banks before refresh cycles.
+        ///Bit \[4\]: 1 = precharge all banks before a refresh, not only the open ones.
         #[must_use]
         #[inline(always)]
         pub const fn PRECHARGE_ALL(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///MCR0C\[4\]: Pre-charge all banks before refresh cycles.
+        ///Bit \[4\]: 1 = precharge all banks before a refresh, not only the open ones.
         #[inline(always)]
         pub const fn set_PRECHARGE_ALL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///MCR0C\[5\]: Also issue low-priority refresh cycles once half the period has passed.
+        ///Bit \[5\]: 1 = also refresh at lowest priority when the controller is idle, from half of the period on, up to 8 cycles at a time.
         #[must_use]
         #[inline(always)]
         pub const fn LOW_PRIORITY_EN(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///MCR0C\[5\]: Also issue low-priority refresh cycles once half the period has passed.
+        ///Bit \[5\]: 1 = also refresh at lowest priority when the controller is idle, from half of the period on, up to 8 cycles at a time.
         #[inline(always)]
         pub const fn set_LOW_PRIORITY_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///MCR0C\[6\]: Issue ZQCL automatically after the DLL reset MRS command.
+        ///Bit \[6\]: 1 = send a ZQCL command after each DLL reset command.
         #[must_use]
         #[inline(always)]
         pub const fn ZQCL_ON_DLL_RESET(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///MCR0C\[6\]: Issue ZQCL automatically after the DLL reset MRS command.
+        ///Bit \[6\]: 1 = send a ZQCL command after each DLL reset command.
         #[inline(always)]
         pub const fn set_ZQCL_ON_DLL_RESET(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///MCR0C\[7\]: Issue DDR3 ZQCS commands every ZQCS_PERIOD.
+        ///Bit \[7\]: 1 = send ZQCS commands every ZQCS_PERIOD.
         #[must_use]
         #[inline(always)]
         pub const fn ZQCS_EN(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///MCR0C\[7\]: Issue DDR3 ZQCS commands every ZQCS_PERIOD.
+        ///Bit \[7\]: 1 = send ZQCS commands every ZQCS_PERIOD.
         #[inline(always)]
         pub const fn set_ZQCS_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///MCR0C\[15:8\]: Period of the high-priority refresh cycle, in 12 MHz clocks.
+        ///Bits \[15:8\]: Length of the refresh period in cycles of a 12 MHz clock.
         #[must_use]
         #[inline(always)]
         pub const fn PERIOD(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
-        ///MCR0C\[15:8\]: Period of the high-priority refresh cycle, in 12 MHz clocks.
+        ///Bits \[15:8\]: Length of the refresh period in cycles of a 12 MHz clock.
         #[inline(always)]
         pub const fn set_PERIOD(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
         }
-        ///MCR0C\[30:16\]: DDR3 ZQCS period, in refresh periods.
+        ///Bits \[30:16\]: Time between ZQCS commands (DDR3), in refresh periods. 0x42AA is 128 ms with a 7.5 us period.
         #[must_use]
         #[inline(always)]
         pub const fn ZQCS_PERIOD(&self) -> u16 {
             let val = (self.0 >> 16usize) & 0x7fff;
             val as u16
         }
-        ///MCR0C\[30:16\]: DDR3 ZQCS period, in refresh periods.
+        ///Bits \[30:16\]: Time between ZQCS commands (DDR3), in refresh periods. 0x42AA is 128 ms with a 7.5 us period.
         #[inline(always)]
         pub const fn set_ZQCS_PERIOD(&mut self, val: u16) {
             self.0 = (self.0 & !(0x7fff << 16usize))
                 | (((val as u32) & 0x7fff) << 16usize);
         }
-        ///MCR0C\[31\]: ZQCS exit delay. 0 = 64 nCK; 1 = 128 nCK.
+        ///Bit \[31\]: Wait after a ZQCS command: 0 = 64 clocks, 1 = 128 clocks.
         #[must_use]
         #[inline(always)]
         pub const fn ZQCS_EXIT_128(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
-        ///MCR0C\[31\]: ZQCS exit delay. 0 = 64 nCK; 1 = 128 nCK.
+        ///Bit \[31\]: Wait after a ZQCS command: 0 = 64 clocks, 1 = 128 clocks.
         #[inline(always)]
         pub const fn set_ZQCS_EXIT_128(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
@@ -47767,19 +48387,19 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///One bit per DRAM request (MCR08).
+    ///One bit per request source.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_REQ_MASK(pub u32);
     impl SDMC_REQ_MASK {
-        ///Bit n stands for REQn.
+        ///Bits \[31:0\]: Bit n = request n.
         #[must_use]
         #[inline(always)]
         pub const fn MASK(&self) -> u32 {
             let val = (self.0 >> 0usize) & 0xffff_ffff;
             val as u32
         }
-        ///Bit n stands for REQn.
+        ///Bits \[31:0\]: Bit n = request n.
         #[inline(always)]
         pub const fn set_MASK(&mut self, val: u32) {
             self.0 = (self.0 & !(0xffff_ffff << 0usize))
@@ -47803,139 +48423,193 @@ pub mod sdmc_ast2400_v1 {
             defmt::write!(f, "SDMC_REQ_MASK {{ MASK: {=u32:?} }}", self.MASK())
         }
     }
-    ///ECC and Testing Control/Status Register (MCR70). Bits 11 and \[15:14\] reserved. ECC memory initialisation: set CONFIG.ECC_EN and ECC_RANGE, write TEST_INIT_VAL = 0 and TEST_ADDR = 0, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, then pulse INT_CTRL.CLEAR.
+    ///Memory range of the test.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_TEST_ADDR(pub u32);
+    impl SDMC_TEST_ADDR {
+        ///Bits \[22:3\]: End address within the segment, in steps of 8 bytes, up to 8 MB. The test starts at the segment start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LENGTH(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[22:3\]: End address within the segment, in steps of 8 bytes, up to 8 MB. The test starts at the segment start.
+        #[inline(always)]
+        pub const fn set_LENGTH(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 3usize))
+                | (((val as u32) & 0x000f_ffff) << 3usize);
+        }
+        ///Bits \[28:23\]: Start segment, in steps of 8 MB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u8 {
+            let val = (self.0 >> 23usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[28:23\]: Start segment, in steps of 8 MB.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 23usize)) | (((val as u32) & 0x3f) << 23usize);
+        }
+    }
+    impl Default for SDMC_TEST_ADDR {
+        #[inline(always)]
+        fn default() -> SDMC_TEST_ADDR {
+            SDMC_TEST_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_TEST_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_TEST_ADDR")
+                .field("LENGTH", &self.LENGTH())
+                .field("BASE", &self.BASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_TEST_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDMC_TEST_ADDR {{ LENGTH: {=u32:?}, BASE: {=u8:?} }}", self.LENGTH(),
+                self.BASE()
+            )
+        }
+    }
+    ///Memory self test and ECC initialisation.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_TEST_CTRL(pub u32);
     impl SDMC_TEST_CTRL {
-        ///MCR70\[0\]: Enable testing. 0 = disable and reset the test function and its status.
+        ///Bit \[0\]: 1 = run the test. 0 = off, the test function and its status reset. Not recommended after a watchdog reset, since the test disturbs the display.
         #[must_use]
         #[inline(always)]
         pub const fn TEST_EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///MCR70\[0\]: Enable testing. 0 = disable and reset the test function and its status.
+        ///Bit \[0\]: 1 = run the test. 0 = off, the test function and its status reset. Not recommended after a watchdog reset, since the test disturbs the display.
         #[inline(always)]
         pub const fn set_TEST_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///MCR70\[2:1\]: Testing mode. 0 = write only; 1 = read back and compare; 2 = write each location then read it back; 3 = loop back.
+        ///Bits \[2:1\]: 0 = write only (the fail flag stays 0), 1 = read back and compare, 2 = write one location, read it back and compare, then the next, 3 = loopback test.
         #[must_use]
         #[inline(always)]
         pub const fn TEST_MODE(&self) -> u8 {
             let val = (self.0 >> 1usize) & 0x03;
             val as u8
         }
-        ///MCR70\[2:1\]: Testing mode. 0 = write only; 1 = read back and compare; 2 = write each location then read it back; 3 = loop back.
+        ///Bits \[2:1\]: 0 = write only (the fail flag stays 0), 1 = read back and compare, 2 = write one location, read it back and compare, then the next, 3 = loopback test.
         #[inline(always)]
         pub const fn set_TEST_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 1usize)) | (((val as u32) & 0x03) << 1usize);
         }
-        ///MCR70\[5:3\]: Data generation from TEST_INIT_VAL. 0 = byte toggle; 1 = byte rotate left; 2 = byte rotate right; 3 = byte increment; 4 = byte sequence; 5 = 4-bit sequence; 6 = 2-bit sequence; 7 = 1-bit sequence.
+        ///Bits \[5:3\]: How the test data is made, starting from TEST_INIT_VAL: 0 = bytes toggle, 1 = bytes rotate left, 2 = bytes rotate right, 3 = bytes count up, 4 = byte sequence, 5 = 4-bit sequence, 6 = 2-bit sequence, 7 = 1-bit sequence.
         #[must_use]
         #[inline(always)]
         pub const fn TEST_GEN_MODE(&self) -> u8 {
             let val = (self.0 >> 3usize) & 0x07;
             val as u8
         }
-        ///MCR70\[5:3\]: Data generation from TEST_INIT_VAL. 0 = byte toggle; 1 = byte rotate left; 2 = byte rotate right; 3 = byte increment; 4 = byte sequence; 5 = 4-bit sequence; 6 = 2-bit sequence; 7 = 1-bit sequence.
+        ///Bits \[5:3\]: How the test data is made, starting from TEST_INIT_VAL: 0 = bytes toggle, 1 = bytes rotate left, 2 = bytes rotate right, 3 = bytes count up, 4 = byte sequence, 5 = 4-bit sequence, 6 = 2-bit sequence, 7 = 1-bit sequence.
         #[inline(always)]
         pub const fn set_TEST_GEN_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 3usize)) | (((val as u32) & 0x07) << 3usize);
         }
-        ///MCR70\[6\]: Run test mode 1 after test mode 0.
+        ///Bit \[6\]: 1 = run read-compare mode after the first mode.
         #[must_use]
         #[inline(always)]
         pub const fn TWO_MODES(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///MCR70\[6\]: Run test mode 1 after test mode 0.
+        ///Bit \[6\]: 1 = run read-compare mode after the first mode.
         #[inline(always)]
         pub const fn set_TWO_MODES(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///MCR70\[7\]: Stop the test at the first read error.
+        ///Bit \[7\]: 1 = stop after a read error.
         #[must_use]
         #[inline(always)]
         pub const fn ERRSTOP(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///MCR70\[7\]: Stop the test at the first read error.
+        ///Bit \[7\]: 1 = stop after a read error.
         #[inline(always)]
         pub const fn set_ERRSTOP(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///MCR70\[8\]: Bypass I/O buffer loopback mode.
+        ///Bit \[8\]: 1 = bypass the I/O buffers (loopback).
         #[must_use]
         #[inline(always)]
         pub const fn LOOPBACK(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
-        ///MCR70\[8\]: Bypass I/O buffer loopback mode.
+        ///Bit \[8\]: 1 = bypass the I/O buffers (loopback).
         #[inline(always)]
         pub const fn set_LOOPBACK(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///MCR70\[9\]: ECC memory initialisation instead of a test.
+        ///Bit \[9\]: 1 = ECC initialisation mode, 0 = normal test mode. Sequence: set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL = 0x80000000, then 0.
         #[must_use]
         #[inline(always)]
         pub const fn ECC_INIT(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
-        ///MCR70\[9\]: ECC memory initialisation instead of a test.
+        ///Bit \[9\]: 1 = ECC initialisation mode, 0 = normal test mode. Sequence: set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL = 0x80000000, then 0.
         #[inline(always)]
         pub const fn set_ECC_INIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///MCR70\[10\]: Scrub memory after a recoverable ECC error.
+        ///Bit \[10\]: 1 = rewrite memory after a corrected ECC error.
         #[must_use]
         #[inline(always)]
         pub const fn ECC_SCRUB_EN(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///MCR70\[10\]: Scrub memory after a recoverable ECC error.
+        ///Bit \[10\]: 1 = rewrite memory after a corrected ECC error.
         #[inline(always)]
         pub const fn set_ECC_SCRUB_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
         }
-        ///MCR70\[12\] (read-only): Testing finished. Cleared with TEST_EN.
+        ///Bit \[12\] (read-only): 0 = busy, 1 = finished. Clears when the test is switched off.
         #[must_use]
         #[inline(always)]
         pub const fn DONE(&self) -> bool {
             let val = (self.0 >> 12usize) & 0x01;
             val != 0
         }
-        ///MCR70\[12\] (read-only): Testing finished. Cleared with TEST_EN.
+        ///Bit \[12\] (read-only): 0 = busy, 1 = finished. Clears when the test is switched off.
         #[inline(always)]
         pub const fn set_DONE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
         }
-        ///MCR70\[13\] (read-only): Testing failed. Cleared with TEST_EN.
+        ///Bit \[13\] (read-only): 0 = test passed, 1 = failed. Clears when the test is switched off.
         #[must_use]
         #[inline(always)]
         pub const fn FAIL(&self) -> bool {
             let val = (self.0 >> 13usize) & 0x01;
             val != 0
         }
-        ///MCR70\[13\] (read-only): Testing failed. Cleared with TEST_EN.
+        ///Bit \[13\] (read-only): 0 = test passed, 1 = failed. Clears when the test is switched off.
         #[inline(always)]
         pub const fn set_FAIL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
         }
-        ///MCR70\[31:16\] (read-only): Failing 64-bit units, saturating.
+        ///Bits \[31:16\] (read-only): Failed 64-bit units so far. Stops at the maximum.
         #[must_use]
         #[inline(always)]
         pub const fn FAIL_COUNT(&self) -> u16 {
             let val = (self.0 >> 16usize) & 0xffff;
             val as u16
         }
-        ///MCR70\[31:16\] (read-only): Failing 64-bit units, saturating.
+        ///Bits \[31:16\] (read-only): Failed 64-bit units so far. Stops at the maximum.
         #[inline(always)]
         pub const fn set_FAIL_COUNT(&mut self, val: u16) {
             self.0 = (self.0 & !(0xffff << 16usize))
@@ -47974,6 +48648,61 @@ pub mod sdmc_ast2400_v1 {
                 self.TEST_EN(), self.TEST_MODE(), self.TEST_GEN_MODE(), self.TWO_MODES(),
                 self.ERRSTOP(), self.LOOPBACK(), self.ECC_INIT(), self.ECC_SCRUB_EN(),
                 self.DONE(), self.FAIL(), self.FAIL_COUNT()
+            )
+        }
+    }
+    ///Data lines that failed.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_TEST_FAIL_DQ(pub u32);
+    impl SDMC_TEST_FAIL_DQ {
+        ///Bits \[15:0\]: Bit n = DQn failed on the rising edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RISE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n = DQn failed on the rising edge.
+        #[inline(always)]
+        pub const fn set_RISE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Bit n = DQ(n-16) failed on the falling edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FALL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Bit n = DQ(n-16) failed on the falling edge.
+        #[inline(always)]
+        pub const fn set_FALL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SDMC_TEST_FAIL_DQ {
+        #[inline(always)]
+        fn default() -> SDMC_TEST_FAIL_DQ {
+            SDMC_TEST_FAIL_DQ(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_TEST_FAIL_DQ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_TEST_FAIL_DQ")
+                .field("RISE", &self.RISE())
+                .field("FALL", &self.FALL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_TEST_FAIL_DQ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDMC_TEST_FAIL_DQ {{ RISE: {=u16:?}, FALL: {=u16:?} }}", self.RISE(),
+                self.FALL()
             )
         }
     }

@@ -4,102 +4,102 @@ package ast2500arm
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// SDMC: AST2500 SDRAM Memory Controller (SDMC). Base address: 0x1E6E_0000.  DDR3/DDR4 controller with ECC, data scrambling, a built-in memory test engine and DDR PHY training interface.
+// SDMC: SDRAM memory controller.
 type SDMC struct {
 	Base uintptr
 }
 
-// ReadProtect reads PROTECT: Protection Key Register (MCR00). Init = 0 (locked). Write 0xFC60_0309 to unlock MCR04-MCR7C; write any other value to lock.  Reads back 0x0000_0001 when unlocked and 0x0000_0000 when locked.
+// ReadProtect reads PROTECT: Lock for the controller registers. Reset 0.
 func (p SDMC) ReadProtect() SDMCProtect { return SDMCProtect(reg.Read32(p.Base)) }
 
 // WriteProtect writes PROTECT.
 func (p SDMC) WriteProtect(v SDMCProtect) { reg.Write32(p.Base, uint32(v)) }
 
-// ReadConfig reads CONFIG: Configuration Register (MCR04). Init = 0x1000_000C. DRAM type, size, rank and ECC/cache/scramble configuration.
+// ReadConfig reads CONFIG: Memory type, size, ECC, scrambling and cache. Reset 0x1000000C.
 func (p SDMC) ReadConfig() SDMCConfig { return SDMCConfig(reg.Read32(p.Base + 0x4)) }
 
 // WriteConfig writes CONFIG.
 func (p SDMC) WriteConfig(v SDMCConfig) { reg.Write32(p.Base+0x4, uint32(v)) }
 
-// ReadGFXProtect reads GFX_PROTECT: Graphics Memory Protection Register (MCR08). Init = 0. Bit n = 1 re-maps all accesses of REQn to the highest memory space (the graphics memory aperture), whose location is given by MCR04[1:0] (DRAM size) and MCR04[3:2] (VGA aperture size).
+// ReadGFXProtect reads GFX_PROTECT: Requests whose accesses move to the top of memory (graphics memory protection). Bit n is request n. Reset 0.
 func (p SDMC) ReadGFXProtect() SDMCReqMask { return SDMCReqMask(reg.Read32(p.Base + 0x8)) }
 
 // WriteGFXProtect writes GFX_PROTECT.
 func (p SDMC) WriteGFXProtect(v SDMCReqMask) { reg.Write32(p.Base+0x8, uint32(v)) }
 
-// ReadRefresh reads REFRESH: Refresh Timing Register (MCR0C). Init = 0. Read data is only valid while refresh is enabled (CYCLES != 0).
+// ReadRefresh reads REFRESH: Refresh and ZQ calibration timing. Reset 0.
 func (p SDMC) ReadRefresh() SDMCRefresh { return SDMCRefresh(reg.Read32(p.Base + 0xc)) }
 
 // WriteRefresh writes REFRESH.
 func (p SDMC) WriteRefresh(v SDMCRefresh) { reg.Write32(p.Base+0xc, uint32(v)) }
 
-// ReadAcTiming1 reads AC_TIMING1: AC Timing Register #1 (MCR10). Init = 0. Bits [3:0] of the 5-bit t-RP/t-RRD/t-RCD/t-APD/t-RTP/t-WTP/t-RTW/ t-WTR settings; bit 4 of each is in AC_TIMING3.
+// ReadAcTiming1 reads AC_TIMING1: Timing 1. Each field is n, the delay in clocks is given with the field. Bit 4 of each value is in AC_TIMING3. Reset 0.
 func (p SDMC) ReadAcTiming1() SDMCAcTiming1 { return SDMCAcTiming1(reg.Read32(p.Base + 0x10)) }
 
 // WriteAcTiming1 writes AC_TIMING1.
 func (p SDMC) WriteAcTiming1(v SDMCAcTiming1) { reg.Write32(p.Base+0x10, uint32(v)) }
 
-// ReadAcTiming2 reads AC_TIMING2: AC Timing Register #2 (MCR14). Init = 0.
+// ReadAcTiming2 reads AC_TIMING2: Timing 2. Reset 0.
 func (p SDMC) ReadAcTiming2() SDMCAcTiming2 { return SDMCAcTiming2(reg.Read32(p.Base + 0x14)) }
 
 // WriteAcTiming2 writes AC_TIMING2.
 func (p SDMC) WriteAcTiming2(v SDMCAcTiming2) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadAcTiming3 reads AC_TIMING3: AC Timing Register #3 (MCR18). Init = 0. Bit 4 of the AC_TIMING1/AC_TIMING2 settings plus DDR4-only timings.
+// ReadAcTiming3 reads AC_TIMING3: Timing 3. The _B4 bits are bit 4 of the values in AC_TIMING1 and AC_TIMING2. Reset 0.
 func (p SDMC) ReadAcTiming3() SDMCAcTiming3 { return SDMCAcTiming3(reg.Read32(p.Base + 0x18)) }
 
 // WriteAcTiming3 writes AC_TIMING3.
 func (p SDMC) WriteAcTiming3(v SDMCAcTiming3) { reg.Write32(p.Base+0x18, uint32(v)) }
 
-// ReadMisc reads MISC: Misc Control Register (MCR1C). Init = 0.
+// ReadMisc reads MISC: Request queue limit. Reset 0.
 func (p SDMC) ReadMisc() SDMCMisc { return SDMCMisc(reg.Read32(p.Base + 0x1c)) }
 
 // WriteMisc writes MISC.
 func (p SDMC) WriteMisc(v SDMCMisc) { reg.Write32(p.Base+0x1c, uint32(v)) }
 
-// ReadMr46 reads MR46: MR4/MR6 Mode Setting Register (MCR20). Init = X. DRAM mode register values issued by MRS_CTRL.  DDR3 uses 0.
+// ReadMr46 reads MR46: Values for mode registers 4 and 6 of the DRAM. Write them out with MRS_CTRL. Undefined after reset.
 func (p SDMC) ReadMr46() SDMCMr46 { return SDMCMr46(reg.Read32(p.Base + 0x20)) }
 
 // WriteMr46 writes MR46.
 func (p SDMC) WriteMr46(v SDMCMr46) { reg.Write32(p.Base+0x20, uint32(v)) }
 
-// ReadMr5 reads MR5: MR5 Mode Setting Register (MCR24). Init = X. DRAM mode register value issued by MRS_CTRL.  DDR3 uses 0.
+// ReadMr5 reads MR5: Value for mode register 5 of the DRAM. Write it out with MRS_CTRL. Undefined after reset.
 func (p SDMC) ReadMr5() SDMCMr5 { return SDMCMr5(reg.Read32(p.Base + 0x24)) }
 
 // WriteMr5 writes MR5.
 func (p SDMC) WriteMr5(v SDMCMr5) { reg.Write32(p.Base+0x24, uint32(v)) }
 
-// ReadMrsCtrl reads MRS_CTRL: Mode Setting Control Register (MCR28). Init = 0. Issues one mode register set command from MR02/MR13/MR46/MR5.
+// ReadMrsCtrl reads MRS_CTRL: Sends a value to a mode register of the DRAM. Reset 0.
 func (p SDMC) ReadMrsCtrl() SDMCMrsCtrl { return SDMCMrsCtrl(reg.Read32(p.Base + 0x28)) }
 
 // WriteMrsCtrl writes MRS_CTRL.
 func (p SDMC) WriteMrsCtrl(v SDMCMrsCtrl) { reg.Write32(p.Base+0x28, uint32(v)) }
 
-// ReadMr02 reads MR02: MR0/MR2 Mode Setting Register (MCR2C). Init = X.
+// ReadMr02 reads MR02: Values for mode registers 0 and 2 of the DRAM. Write them out with MRS_CTRL. Undefined after reset.
 func (p SDMC) ReadMr02() SDMCMr02 { return SDMCMr02(reg.Read32(p.Base + 0x2c)) }
 
 // WriteMr02 writes MR02.
 func (p SDMC) WriteMr02(v SDMCMr02) { reg.Write32(p.Base+0x2c, uint32(v)) }
 
-// ReadMr13 reads MR13: MR1/MR3 Mode Setting Register (MCR30). Init = X.
+// ReadMr13 reads MR13: Values for mode registers 1 and 3 of the DRAM. Write them out with MRS_CTRL. Undefined after reset.
 func (p SDMC) ReadMr13() SDMCMr13 { return SDMCMr13(reg.Read32(p.Base + 0x30)) }
 
 // WriteMr13 writes MR13.
 func (p SDMC) WriteMr13(v SDMCMr13) { reg.Write32(p.Base+0x30, uint32(v)) }
 
-// ReadPowerCtrl reads POWER_CTRL: Power Control Register (MCR34). Init = 0. CKE, SDRAM reset, ODT and self refresh control.
+// ReadPowerCtrl reads POWER_CTRL: Clock enable, power down, self refresh and termination. Reset 0.
 func (p SDMC) ReadPowerCtrl() SDMCPowerCtrl { return SDMCPowerCtrl(reg.Read32(p.Base + 0x34)) }
 
 // WritePowerCtrl writes POWER_CTRL.
 func (p SDMC) WritePowerCtrl(v SDMCPowerCtrl) { reg.Write32(p.Base+0x34, uint32(v)) }
 
-// ReadReqLimitMask reads REQ_LIMIT_MASK: Request Queued Limitation Mask Register (MCR38). Init = 0. Bit n = 1 masks REQn while the number of queued requests exceeds MISC.REQ_THRESHOLD; 0 never masks it.  High priority requests (e.g. CRT display) are usually left unmasked.
+// ReadReqLimitMask reads REQ_LIMIT_MASK: Requests that are held back when the queue is longer than REQ_THRESHOLD. Bit n is request n. Reset 0.
 func (p SDMC) ReadReqLimitMask() SDMCReqMask { return SDMCReqMask(reg.Read32(p.Base + 0x38)) }
 
 // WriteReqLimitMask writes REQ_LIMIT_MASK.
 func (p SDMC) WriteReqLimitMask(v SDMCReqMask) { reg.Write32(p.Base+0x38, uint32(v)) }
 
-// ReadPriorityGroup reads PRIORITY_GROUP: Priority Group Setting Register (MCR3C). Init = 0.
+// ReadPriorityGroup reads PRIORITY_GROUP: Equal priority for neighbours. Reset 0.
 func (p SDMC) ReadPriorityGroup() SDMCPriorityGroup {
 	return SDMCPriorityGroup(reg.Read32(p.Base + 0x3c))
 }
@@ -107,7 +107,7 @@ func (p SDMC) ReadPriorityGroup() SDMCPriorityGroup {
 // WritePriorityGroup writes PRIORITY_GROUP.
 func (p SDMC) WritePriorityGroup(v SDMCPriorityGroup) { reg.Write32(p.Base+0x3c, uint32(v)) }
 
-// ReadMaxGrant reads MAX_GRANT n, 0 to 3: Maximum Grant Length Registers #1-#4 (MCR40/MCR44/MCR48/MCR4C). Init = 0.  Element n holds the 4-bit grant lengths of REQ(8n)-REQ(8n+7); REQ31 (MCR4C[31:28]) does not exist.
+// ReadMaxGrant reads MAX_GRANT n, 0 to 3: Longest burst allowed per request, 4 bits each. Register n covers requests 8n to 8n+7. Values 2k and 2k+1 both mean 2(k+1) transfers of 128 bits, so 0 and 1 are 2, 14 and 15 are 16. Reset 0.
 func (p SDMC) ReadMaxGrant(n int) SDMCMaxGrant {
 	return SDMCMaxGrant(reg.Read32(p.Base + 0x40 + index(n, 4)*0x4))
 }
@@ -117,129 +117,129 @@ func (p SDMC) WriteMaxGrant(n int, v SDMCMaxGrant) {
 	reg.Write32(p.Base+0x40+index(n, 4)*0x4, uint32(v))
 }
 
-// ReadIntCtrl reads INT_CTRL: Interrupt Control/Status Register (MCR50). Init = 0. ECC and oversize-write interrupt enables, flags and error counters.
+// ReadIntCtrl reads INT_CTRL: Interrupts for ECC errors and writes beyond the memory. Reset 0.
 func (p SDMC) ReadIntCtrl() SDMCIntCtrl { return SDMCIntCtrl(reg.Read32(p.Base + 0x50)) }
 
 // WriteIntCtrl writes INT_CTRL.
 func (p SDMC) WriteIntCtrl(v SDMCIntCtrl) { reg.Write32(p.Base+0x50, uint32(v)) }
 
-// ReadECCRange reads ECC_RANGE: ECC/Cache Address Range Control Register (MCR54). Init = 0.
+// ReadECCRange reads ECC_RANGE: Memory range of ECC and cache. Reset 0.
 func (p SDMC) ReadECCRange() SDMCECCRange { return SDMCECCRange(reg.Read32(p.Base + 0x54)) }
 
 // WriteECCRange writes ECC_RANGE.
 func (p SDMC) WriteECCRange(v SDMCECCRange) { reg.Write32(p.Base+0x54, uint32(v)) }
 
-// ReadECCFirstUnrecovAddr reads ECC_FIRST_UNRECOV_ADDR: Address of First Un-Recoverable ECC Error (MCR58). Init = 0. Re-armed when the error counters are reset (INT_CTRL.CLEAR).
+// ReadECCFirstUnrecovAddr reads ECC_FIRST_UNRECOV_ADDR: Address of the first uncorrectable ECC error. It is recorded again after the counters are cleared. Reset 0.
 func (p SDMC) ReadECCFirstUnrecovAddr() SDMCECCErrAddr {
 	return SDMCECCErrAddr(reg.Read32(p.Base + 0x58))
 }
 
-// ReadECCLastRecovAddr reads ECC_LAST_RECOV_ADDR: Address of Last Recoverable ECC Error (MCR5C). Init = 0. Re-armed when the error counters are reset (INT_CTRL.CLEAR).
+// ReadECCLastRecovAddr reads ECC_LAST_RECOV_ADDR: Address of the latest corrected ECC error. It is recorded again after the counters are cleared. Reset 0.
 func (p SDMC) ReadECCLastRecovAddr() SDMCECCErrAddr { return SDMCECCErrAddr(reg.Read32(p.Base + 0x5c)) }
 
-// ReadPHYCtrl1 reads PHY_CTRL1: DDR PHY Control/Status Register #1 (MCR60). Init = 0. PHY reset, init and auto-update control plus training interface capability/response.  Not an array with MCR64-MCR6C because each register has a different layout.
+// ReadPHYCtrl1 reads PHY_CTRL1: Memory PHY control and training status. Reset 0.
 func (p SDMC) ReadPHYCtrl1() SDMCPHYCtrl1 { return SDMCPHYCtrl1(reg.Read32(p.Base + 0x60)) }
 
 // WritePHYCtrl1 writes PHY_CTRL1.
 func (p SDMC) WritePHYCtrl1(v SDMCPHYCtrl1) { reg.Write32(p.Base+0x60, uint32(v)) }
 
-// ReadPHYCtrl2 reads PHY_CTRL2: DDR PHY Control/Status Register #2 (MCR64). Init = 0. Training interface logic enables.
+// ReadPHYCtrl2 reads PHY_CTRL2: Training switches. Reset 0.
 func (p SDMC) ReadPHYCtrl2() SDMCPHYCtrl2 { return SDMCPHYCtrl2(reg.Read32(p.Base + 0x64)) }
 
 // WritePHYCtrl2 writes PHY_CTRL2.
 func (p SDMC) WritePHYCtrl2(v SDMCPHYCtrl2) { reg.Write32(p.Base+0x64, uint32(v)) }
 
-// ReadPHYCtrl3 reads PHY_CTRL3: DDR PHY Control/Status Register #3 (MCR68). Init = 0. Training interface gate training delay value.
+// ReadPHYCtrl3 reads PHY_CTRL3: Delay value of gate training. Reset 0.
 func (p SDMC) ReadPHYCtrl3() SDMCValue32 { return SDMCValue32(reg.Read32(p.Base + 0x68)) }
 
 // WritePHYCtrl3 writes PHY_CTRL3.
 func (p SDMC) WritePHYCtrl3(v SDMCValue32) { reg.Write32(p.Base+0x68, uint32(v)) }
 
-// ReadPHYCtrl4 reads PHY_CTRL4: DDR PHY Control/Status Register #4 (MCR6C). Init = 0. Training interface data eye training delay values.
+// ReadPHYCtrl4 reads PHY_CTRL4: Delay values of data eye training. Reset 0.
 func (p SDMC) ReadPHYCtrl4() SDMCPHYCtrl4 { return SDMCPHYCtrl4(reg.Read32(p.Base + 0x6c)) }
 
 // WritePHYCtrl4 writes PHY_CTRL4.
 func (p SDMC) WritePHYCtrl4(v SDMCPHYCtrl4) { reg.Write32(p.Base+0x6c, uint32(v)) }
 
-// ReadTestCtrl reads TEST_CTRL: ECC and Testing Control/Status Register (MCR70). Init = 0. Built-in memory test engine and ECC memory initialisation. The tested range is set by TEST_ADDR and the data seed by TEST_INIT_VAL.  Not recommended after a watchdog reset because testing disturbs the graphics display.
+// ReadTestCtrl reads TEST_CTRL: Memory self test and ECC initialisation. Reset 0.
 func (p SDMC) ReadTestCtrl() SDMCTestCtrl { return SDMCTestCtrl(reg.Read32(p.Base + 0x70)) }
 
 // WriteTestCtrl writes TEST_CTRL.
 func (p SDMC) WriteTestCtrl(v SDMCTestCtrl) { reg.Write32(p.Base+0x70, uint32(v)) }
 
-// ReadTestAddr reads TEST_ADDR: Testing Start Address and Length Register (MCR74). Init = 0.
+// ReadTestAddr reads TEST_ADDR: Memory range of the test. Reset 0.
 func (p SDMC) ReadTestAddr() SDMCTestAddr { return SDMCTestAddr(reg.Read32(p.Base + 0x74)) }
 
 // WriteTestAddr writes TEST_ADDR.
 func (p SDMC) WriteTestAddr(v SDMCTestAddr) { reg.Write32(p.Base+0x74, uint32(v)) }
 
-// ReadTestFailDq reads TEST_FAIL_DQ: Testing Fail DQ Bit Register (MCR78). Init = 0.
+// ReadTestFailDq reads TEST_FAIL_DQ: Data lines that failed. Reset 0.
 func (p SDMC) ReadTestFailDq() SDMCTestFailDq { return SDMCTestFailDq(reg.Read32(p.Base + 0x78)) }
 
-// ReadTestInitVal reads TEST_INIT_VAL: Test Initial Value Register (MCR7C). Init = 0. Seed for the test data generator (TEST_CTRL.TEST_GEN_MODE). Modes 000-011: [7:0] rising-edge DQ value, [15:8] falling-edge DQ value, same for all DQS groups.  Mode 100: bytes [7:0]/[23:16] rising and [15:8]/[31:24] falling, used in sequence.  Mode 101: 4-bit, mode 110: 2-bit and mode 111: 1-bit groups alternating rising/falling, used in sequence.  Must be 0 for ECC initialisation.
+// ReadTestInitVal reads TEST_INIT_VAL: Start value of the test data. In modes with bytes (toggle, rotate, increment) bits 7:0 are the start value on the rising edge and bits 15:8 on the falling edge. In sequence modes, the pattern repeats over the register, rising edge values in the low parts and falling edge values in the high parts. Reset 0.
 func (p SDMC) ReadTestInitVal() SDMCValue32 { return SDMCValue32(reg.Read32(p.Base + 0x7c)) }
 
 // WriteTestInitVal writes TEST_INIT_VAL.
 func (p SDMC) WriteTestInitVal(v SDMCValue32) { reg.Write32(p.Base+0x7c, uint32(v)) }
 
-// ReadPHYDbgCtrl reads PHY_DBG_CTRL: DDR PHY Debug Interface Control (MCR80). Init = 0.
+// ReadPHYDbgCtrl reads PHY_DBG_CTRL: Access to PHY debug registers. Reset 0.
 func (p SDMC) ReadPHYDbgCtrl() SDMCPHYDbgCtrl { return SDMCPHYDbgCtrl(reg.Read32(p.Base + 0x80)) }
 
 // WritePHYDbgCtrl writes PHY_DBG_CTRL.
 func (p SDMC) WritePHYDbgCtrl(v SDMCPHYDbgCtrl) { reg.Write32(p.Base+0x80, uint32(v)) }
 
-// ReadPHYDbgData reads PHY_DBG_DATA: DDR PHY Debug Interface Data (MCR84). Init = 0.
+// ReadPHYDbgData reads PHY_DBG_DATA: Debug access address and data. Reset 0.
 func (p SDMC) ReadPHYDbgData() SDMCPHYDbgData { return SDMCPHYDbgData(reg.Read32(p.Base + 0x84)) }
 
 // WritePHYDbgData writes PHY_DBG_DATA.
 func (p SDMC) WritePHYDbgData(v SDMCPHYDbgData) { reg.Write32(p.Base+0x84, uint32(v)) }
 
-// ReadScratch0 reads SCRATCH0: Reserved Register (MCR88). Init = 0. 32-bit RW register with no hardware function; usable as software scratch storage.
+// ReadScratch0 reads SCRATCH0: Reserved register, holds 32 bits. Reset 0.
 func (p SDMC) ReadScratch0() SDMCValue32 { return SDMCValue32(reg.Read32(p.Base + 0x88)) }
 
 // WriteScratch0 writes SCRATCH0.
 func (p SDMC) WriteScratch0(v SDMCValue32) { reg.Write32(p.Base+0x88, uint32(v)) }
 
-// ReadScratch1 reads SCRATCH1: Reserved Register (MCR8C). Init = 0. 32-bit RW register with no hardware function; usable as software scratch storage.
+// ReadScratch1 reads SCRATCH1: Reserved register, holds 32 bits. Reset 0.
 func (p SDMC) ReadScratch1() SDMCValue32 { return SDMCValue32(reg.Read32(p.Base + 0x8c)) }
 
 // WriteScratch1 writes SCRATCH1.
 func (p SDMC) WriteScratch1(v SDMCValue32) { reg.Write32(p.Base+0x8c, uint32(v)) }
 
-// ReadCompatSCUKey reads COMPAT_SCU_KEY: AST2000 Backward Compatible SCU Password (MCR100). Init = 0x0000_00A8.  Read-only.
+// ReadCompatSCUKey reads COMPAT_SCU_KEY: Compatibility copy of the SCU key of the earlier chip. Always 0xA8. Reset 0xA8.
 func (p SDMC) ReadCompatSCUKey() SDMCValue32 { return SDMCValue32(reg.Read32(p.Base + 0x100)) }
 
-// ReadCompatMpll reads COMPAT_MPLL: AST2000 Backward Compatible SCU MPLL Parameter (MCR120). Init = 0. Read/write; holds the M-PLL parameter reported in VGA compatible mode.
+// ReadCompatMpll reads COMPAT_MPLL: Compatibility copy of the PLL setting of the earlier chip. Reset 0.
 func (p SDMC) ReadCompatMpll() SDMCCompatMpll { return SDMCCompatMpll(reg.Read32(p.Base + 0x120)) }
 
 // WriteCompatMpll writes COMPAT_MPLL.
 func (p SDMC) WriteCompatMpll(v SDMCCompatMpll) { reg.Write32(p.Base+0x120, uint32(v)) }
 
-// ReadCompatSCUHwstrap reads COMPAT_SCU_HWSTRAP: AST2000 Backward Compatible SCU Hardware Strapping Value (MCR170). Init = 0.  Read-only, always 0.
+// ReadCompatSCUHwstrap reads COMPAT_SCU_HWSTRAP: Compatibility copy of the strap register of the earlier chip. Always 0. Reset 0.
 func (p SDMC) ReadCompatSCUHwstrap() SDMCValue32 { return SDMCValue32(reg.Read32(p.Base + 0x170)) }
 
-// SDMCAcTiming1: AC Timing Register #1 (MCR10).  Each field is bits [3:0] of a 5-bit value n; bit 4 is in AC_TIMING3.
+// SDMCAcTiming1: Timing 1. Each field is n, the delay in clocks is given with the field. Bit 4 of each value is in AC_TIMING3.
 type SDMCAcTiming1 uint32
 
-// Twtr returns TWTR: MCR10[3:0]: t-WTR (write to read). Timing = 2n + 3 CK.
+// Twtr returns bits [3:0]: Write to read: 2n + 3 clocks.
 func (v SDMCAcTiming1) Twtr() uint8 { return uint8(v & 0xf) }
 
 // WithTwtr returns v with another Twtr.
 func (v SDMCAcTiming1) WithTwtr(x uint8) SDMCAcTiming1 { return v&^0xf | SDMCAcTiming1(x)&0xf }
 
-// Trtw returns TRTW: MCR10[7:4]: t-RTW (read to write). Timing = 2n + 3 CK.
+// Trtw returns bits [7:4]: Read to write: 2n + 3 clocks.
 func (v SDMCAcTiming1) Trtw() uint8 { return uint8(v >> 4 & 0xf) }
 
 // WithTrtw returns v with another Trtw.
 func (v SDMCAcTiming1) WithTrtw(x uint8) SDMCAcTiming1 { return v&^(0xf<<4) | SDMCAcTiming1(x)&0xf<<4 }
 
-// Twtp returns TWTP: MCR10[11:8]: t-WTP (write to pre-charge, same bank). Timing = 2n CK.
+// Twtp returns bits [11:8]: Write to precharge, same bank: 2n clocks.
 func (v SDMCAcTiming1) Twtp() uint8 { return uint8(v >> 8 & 0xf) }
 
 // WithTwtp returns v with another Twtp.
 func (v SDMCAcTiming1) WithTwtp(x uint8) SDMCAcTiming1 { return v&^(0xf<<8) | SDMCAcTiming1(x)&0xf<<8 }
 
-// Trtp returns TRTP: MCR10[15:12]: t-RTP (read to pre-charge, same bank). Timing = 2n + 1 CK.
+// Trtp returns bits [15:12]: Read to precharge, same bank: 2n + 1 clocks.
 func (v SDMCAcTiming1) Trtp() uint8 { return uint8(v >> 12 & 0xf) }
 
 // WithTrtp returns v with another Trtp.
@@ -247,7 +247,7 @@ func (v SDMCAcTiming1) WithTrtp(x uint8) SDMCAcTiming1 {
 	return v&^(0xf<<12) | SDMCAcTiming1(x)&0xf<<12
 }
 
-// Tapd returns TAPD: MCR10[19:16]: t-APD (ACT/PRE to read/write, different banks). Timing = 2n + 1 CK.
+// Tapd returns bits [19:16]: Delay from activate or precharge to a read or write in another bank: 2n + 1 clocks.
 func (v SDMCAcTiming1) Tapd() uint8 { return uint8(v >> 16 & 0xf) }
 
 // WithTapd returns v with another Tapd.
@@ -255,7 +255,7 @@ func (v SDMCAcTiming1) WithTapd(x uint8) SDMCAcTiming1 {
 	return v&^(0xf<<16) | SDMCAcTiming1(x)&0xf<<16
 }
 
-// Trcd returns TRCD: MCR10[23:20]: t-RCD (active to read/write). Timing = 2n + 3 CK.
+// Trcd returns bits [23:20]: Activate to read or write: 2n + 3 clocks.
 func (v SDMCAcTiming1) Trcd() uint8 { return uint8(v >> 20 & 0xf) }
 
 // WithTrcd returns v with another Trcd.
@@ -263,7 +263,7 @@ func (v SDMCAcTiming1) WithTrcd(x uint8) SDMCAcTiming1 {
 	return v&^(0xf<<20) | SDMCAcTiming1(x)&0xf<<20
 }
 
-// Trrd returns TRRD: MCR10[27:24]: t-RRD (active to active). Timing = 2n + 1 CK.
+// Trrd returns bits [27:24]: Activate to activate: 2n + 1 clocks.
 func (v SDMCAcTiming1) Trrd() uint8 { return uint8(v >> 24 & 0xf) }
 
 // WithTrrd returns v with another Trrd.
@@ -271,28 +271,28 @@ func (v SDMCAcTiming1) WithTrrd(x uint8) SDMCAcTiming1 {
 	return v&^(0xf<<24) | SDMCAcTiming1(x)&0xf<<24
 }
 
-// Trp returns TRP: MCR10[31:28]: t-RP. Timing = 2n + 3 CK.
+// Trp returns bits [31:28]: Row precharge time: 2n + 3 clocks.
 func (v SDMCAcTiming1) Trp() uint8 { return uint8(v >> 28 & 0xf) }
 
 // WithTrp returns v with another Trp.
 func (v SDMCAcTiming1) WithTrp(x uint8) SDMCAcTiming1 { return v&^(0xf<<28) | SDMCAcTiming1(x)&0xf<<28 }
 
-// SDMCAcTiming2: AC Timing Register
+// SDMCAcTiming2: Timing 2.
 type SDMCAcTiming2 uint32
 
-// Trfc returns TRFC: MCR14[7:0]: t-RFC refresh interval. Timing = 2n + 4 CK.
+// Trfc returns bits [7:0]: Refresh cycle time: 2n + 4 clocks.
 func (v SDMCAcTiming2) Trfc() uint8 { return uint8(v & 0xff) }
 
 // WithTrfc returns v with another Trfc.
 func (v SDMCAcTiming2) WithTrfc(x uint8) SDMCAcTiming2 { return v&^0xff | SDMCAcTiming2(x)&0xff }
 
-// Tmrd returns TMRD: MCR14[11:8]: t-MRD / t-MOD mode set interval (the larger of the two). Timing = 4n + 2 CK.
+// Tmrd returns bits [11:8]: Mode register set delay, the larger of tMRD and tMOD: 4n + 2 clocks.
 func (v SDMCAcTiming2) Tmrd() uint8 { return uint8(v >> 8 & 0xf) }
 
 // WithTmrd returns v with another Tmrd.
 func (v SDMCAcTiming2) WithTmrd(x uint8) SDMCAcTiming2 { return v&^(0xf<<8) | SDMCAcTiming2(x)&0xf<<8 }
 
-// Tras returns TRAS: MCR14[15:12]: t-RAS bits [3:0] (active to minimum precharge). Timing = 2n + 1 CK.  Bit 4 is AC_TIMING3.TRAS_B4.
+// Tras returns bits [15:12]: Activate to precharge: 2n + 1 clocks.
 func (v SDMCAcTiming2) Tras() uint8 { return uint8(v >> 12 & 0xf) }
 
 // WithTras returns v with another Tras.
@@ -300,19 +300,19 @@ func (v SDMCAcTiming2) WithTras(x uint8) SDMCAcTiming2 {
 	return v&^(0xf<<12) | SDMCAcTiming2(x)&0xf<<12
 }
 
-// Cl returns CL: MCR14[19:16]: DRAM read latency. 0 = not supported. DDR3: value = CL - 2; DDR4: value = CL - 1.
+// Cl returns bits [19:16]: Read latency: CL - 2 clocks for DDR3, CL - 1 for DDR4. 0 is not supported.
 func (v SDMCAcTiming2) Cl() uint8 { return uint8(v >> 16 & 0xf) }
 
 // WithCl returns v with another Cl.
 func (v SDMCAcTiming2) WithCl(x uint8) SDMCAcTiming2 { return v&^(0xf<<16) | SDMCAcTiming2(x)&0xf<<16 }
 
-// Cwl returns CWL: MCR14[23:20]: DRAM write latency. 0 = not supported. Value = CWL - 2.
+// Cwl returns bits [23:20]: Write latency: CWL - 2 clocks. 0 is not supported.
 func (v SDMCAcTiming2) Cwl() uint8 { return uint8(v >> 20 & 0xf) }
 
 // WithCwl returns v with another Cwl.
 func (v SDMCAcTiming2) WithCwl(x uint8) SDMCAcTiming2 { return v&^(0xf<<20) | SDMCAcTiming2(x)&0xf<<20 }
 
-// Txsnr returns TXSNR: MCR14[27:24]: t-XSNR. Timing = 32n + 32 CK.
+// Txsnr returns bits [27:24]: Exit from self refresh: 32n + 32 clocks.
 func (v SDMCAcTiming2) Txsnr() uint8 { return uint8(v >> 24 & 0xf) }
 
 // WithTxsnr returns v with another Txsnr.
@@ -320,7 +320,7 @@ func (v SDMCAcTiming2) WithTxsnr(x uint8) SDMCAcTiming2 {
 	return v&^(0xf<<24) | SDMCAcTiming2(x)&0xf<<24
 }
 
-// Tfaw returns TFAW: MCR14[31:28]: t-FAW (four bank active window) bits [3:0]. Timing = 2n + 1 CK.  Bit 4 is AC_TIMING3.TFAW_B4.
+// Tfaw returns bits [31:28]: Window for four bank activations: 2n + 1 clocks.
 func (v SDMCAcTiming2) Tfaw() uint8 { return uint8(v >> 28 & 0xf) }
 
 // WithTfaw returns v with another Tfaw.
@@ -328,10 +328,10 @@ func (v SDMCAcTiming2) WithTfaw(x uint8) SDMCAcTiming2 {
 	return v&^(0xf<<28) | SDMCAcTiming2(x)&0xf<<28
 }
 
-// SDMCAcTiming3: AC Timing Register
+// SDMCAcTiming3: Timing 3. The _B4 bits are bit 4 of the values in AC_TIMING1 and AC_TIMING2.
 type SDMCAcTiming3 uint32
 
-// TwtrB4 returns TWTR_B4: MCR18[0]: t-WTR setting bit 4.
+// TwtrB4 returns bit [0]: Bit 4 of TWTR.
 func (v SDMCAcTiming3) TwtrB4() bool { return v&1 != 0 }
 
 // WithTwtrB4 returns v with another TwtrB4.
@@ -342,7 +342,7 @@ func (v SDMCAcTiming3) WithTwtrB4(on bool) SDMCAcTiming3 {
 	return v &^ 1
 }
 
-// TrtwB4 returns TRTW_B4: MCR18[1]: t-RTW setting bit 4.
+// TrtwB4 returns bit [1]: Bit 4 of TRTW.
 func (v SDMCAcTiming3) TrtwB4() bool { return v&(1<<1) != 0 }
 
 // WithTrtwB4 returns v with another TrtwB4.
@@ -353,7 +353,7 @@ func (v SDMCAcTiming3) WithTrtwB4(on bool) SDMCAcTiming3 {
 	return v &^ (1 << 1)
 }
 
-// TwtpB4 returns TWTP_B4: MCR18[2]: t-WTP setting bit 4.
+// TwtpB4 returns bit [2]: Bit 4 of TWTP.
 func (v SDMCAcTiming3) TwtpB4() bool { return v&(1<<2) != 0 }
 
 // WithTwtpB4 returns v with another TwtpB4.
@@ -364,7 +364,7 @@ func (v SDMCAcTiming3) WithTwtpB4(on bool) SDMCAcTiming3 {
 	return v &^ (1 << 2)
 }
 
-// TrtpB4 returns TRTP_B4: MCR18[3]: t-RTP setting bit 4.
+// TrtpB4 returns bit [3]: Bit 4 of TRTP.
 func (v SDMCAcTiming3) TrtpB4() bool { return v&(1<<3) != 0 }
 
 // WithTrtpB4 returns v with another TrtpB4.
@@ -375,7 +375,7 @@ func (v SDMCAcTiming3) WithTrtpB4(on bool) SDMCAcTiming3 {
 	return v &^ (1 << 3)
 }
 
-// TapdB4 returns TAPD_B4: MCR18[4]: t-APD setting bit 4.
+// TapdB4 returns bit [4]: Bit 4 of TAPD.
 func (v SDMCAcTiming3) TapdB4() bool { return v&(1<<4) != 0 }
 
 // WithTapdB4 returns v with another TapdB4.
@@ -386,7 +386,7 @@ func (v SDMCAcTiming3) WithTapdB4(on bool) SDMCAcTiming3 {
 	return v &^ (1 << 4)
 }
 
-// TrcdB4 returns TRCD_B4: MCR18[5]: t-RCD setting bit 4.
+// TrcdB4 returns bit [5]: Bit 4 of TRCD.
 func (v SDMCAcTiming3) TrcdB4() bool { return v&(1<<5) != 0 }
 
 // WithTrcdB4 returns v with another TrcdB4.
@@ -397,7 +397,7 @@ func (v SDMCAcTiming3) WithTrcdB4(on bool) SDMCAcTiming3 {
 	return v &^ (1 << 5)
 }
 
-// TrrdB4 returns TRRD_B4: MCR18[6]: t-RRD setting bit 4.
+// TrrdB4 returns bit [6]: Bit 4 of TRRD.
 func (v SDMCAcTiming3) TrrdB4() bool { return v&(1<<6) != 0 }
 
 // WithTrrdB4 returns v with another TrrdB4.
@@ -408,7 +408,7 @@ func (v SDMCAcTiming3) WithTrrdB4(on bool) SDMCAcTiming3 {
 	return v &^ (1 << 6)
 }
 
-// TrpB4 returns TRP_B4: MCR18[7]: t-RP setting bit 4.
+// TrpB4 returns bit [7]: Bit 4 of TRP.
 func (v SDMCAcTiming3) TrpB4() bool { return v&(1<<7) != 0 }
 
 // WithTrpB4 returns v with another TrpB4.
@@ -419,7 +419,7 @@ func (v SDMCAcTiming3) WithTrpB4(on bool) SDMCAcTiming3 {
 	return v &^ (1 << 7)
 }
 
-// TrasB4 returns TRAS_B4: MCR18[8]: t-RAS setting bit 4.
+// TrasB4 returns bit [8]: Bit 4 of TRAS.
 func (v SDMCAcTiming3) TrasB4() bool { return v&(1<<8) != 0 }
 
 // WithTrasB4 returns v with another TrasB4.
@@ -430,7 +430,7 @@ func (v SDMCAcTiming3) WithTrasB4(on bool) SDMCAcTiming3 {
 	return v &^ (1 << 8)
 }
 
-// TfawB4 returns TFAW_B4: MCR18[9]: t-FAW setting bit 4.
+// TfawB4 returns bit [9]: Bit 4 of TFAW.
 func (v SDMCAcTiming3) TfawB4() bool { return v&(1<<9) != 0 }
 
 // WithTfawB4 returns v with another TfawB4.
@@ -441,7 +441,7 @@ func (v SDMCAcTiming3) WithTfawB4(on bool) SDMCAcTiming3 {
 	return v &^ (1 << 9)
 }
 
-// RankReadGap returns RANK_READ_GAP: MCR18[11:10]: Read command gap between different ranks, avoids overlapping data and preamble/postamble. Timing = 2n + 2 CK.
+// RankReadGap returns bits [11:10]: Gap between reads of different ranks, so that data bursts do not overlap: 2n + 2 clocks.
 func (v SDMCAcTiming3) RankReadGap() uint8 { return uint8(v >> 10 & 0x3) }
 
 // WithRankReadGap returns v with another RankReadGap.
@@ -449,7 +449,7 @@ func (v SDMCAcTiming3) WithRankReadGap(x uint8) SDMCAcTiming3 {
 	return v&^(0x3<<10) | SDMCAcTiming3(x)&0x3<<10
 }
 
-// TccdL returns TCCD_L: MCR18[13:12]: t-CCD_L (DDR4 only). Timing = 2n + 4 CK.
+// TccdL returns bits [13:12]: Column to column delay within a bank group (DDR4 only): 2n + 4 clocks.
 func (v SDMCAcTiming3) TccdL() uint8 { return uint8(v >> 12 & 0x3) }
 
 // WithTccdL returns v with another TccdL.
@@ -457,7 +457,7 @@ func (v SDMCAcTiming3) WithTccdL(x uint8) SDMCAcTiming3 {
 	return v&^(0x3<<12) | SDMCAcTiming3(x)&0x3<<12
 }
 
-// TwtrL returns TWTR_L: MCR18[15:14]: t-WTR_L minus t-WTR_S (DDR4 only). Timing = 2n CK.
+// TwtrL returns bits [15:14]: Extra write to read delay within a bank group (DDR4 only): 2n clocks.
 func (v SDMCAcTiming3) TwtrL() uint8 { return uint8(v >> 14 & 0x3) }
 
 // WithTwtrL returns v with another TwtrL.
@@ -465,7 +465,7 @@ func (v SDMCAcTiming3) WithTwtrL(x uint8) SDMCAcTiming3 {
 	return v&^(0x3<<14) | SDMCAcTiming3(x)&0x3<<14
 }
 
-// CwlOdd returns CWL_ODD: MCR18[16]: Write data delay phase selection; in normal operation indicates whether CWL is even (0) or odd (1).
+// CwlOdd returns bit [16]: Write data phase: 0 = CWL is even, 1 = CWL is odd.
 func (v SDMCAcTiming3) CwlOdd() bool { return v&(1<<16) != 0 }
 
 // WithCwlOdd returns v with another CwlOdd.
@@ -476,16 +476,16 @@ func (v SDMCAcTiming3) WithCwlOdd(on bool) SDMCAcTiming3 {
 	return v &^ (1 << 16)
 }
 
-// SDMCCompatMpll: AST2000 Backward Compatible SCU MPLL Parameter (MCR120). Bits [31:16] reserved.
+// SDMCCompatMpll: Compatibility copy of the PLL setting of the earlier chip.
 type SDMCCompatMpll uint32
 
-// Denum returns DENUM: MCR120[4:0]: Denumerator.
+// Denum returns bits [4:0]: Denominator.
 func (v SDMCCompatMpll) Denum() uint8 { return uint8(v & 0x1f) }
 
 // WithDenum returns v with another Denum.
 func (v SDMCCompatMpll) WithDenum(x uint8) SDMCCompatMpll { return v&^0x1f | SDMCCompatMpll(x)&0x1f }
 
-// Num returns NUM: MCR120[13:5]: Numerator.
+// Num returns bits [13:5]: Numerator.
 func (v SDMCCompatMpll) Num() uint16 { return uint16(v >> 5 & 0x1ff) }
 
 // WithNum returns v with another Num.
@@ -493,7 +493,7 @@ func (v SDMCCompatMpll) WithNum(x uint16) SDMCCompatMpll {
 	return v&^(0x1ff<<5) | SDMCCompatMpll(x)&0x1ff<<5
 }
 
-// PostDiv returns POST_DIV: MCR120[15:14]: Post divider.
+// PostDiv returns bits [15:14]: Post divider.
 func (v SDMCCompatMpll) PostDiv() uint8 { return uint8(v >> 14 & 0x3) }
 
 // WithPostDiv returns v with another PostDiv.
@@ -501,16 +501,16 @@ func (v SDMCCompatMpll) WithPostDiv(x uint8) SDMCCompatMpll {
 	return v&^(0x3<<14) | SDMCCompatMpll(x)&0x3<<14
 }
 
-// SDMCConfig: Configuration Register (MCR04). Bits [18:14] reserved.
+// SDMCConfig: Memory type, size, ECC, scrambling and cache.
 type SDMCConfig uint32
 
-// DRAMSize returns DRAM_SIZE: MCR04[1:0]: Total memory capacity for oversized write protection. Writes beyond the size are dropped; reads wrap around.
+// DRAMSize returns bits [1:0]: Memory size for the protection of writes. Writes past it are dropped, reads wrap around.
 func (v SDMCConfig) DRAMSize() SDMCDramSize { return SDMCDramSize(v & 0x3) }
 
 // WithDRAMSize returns v with another DRAMSize.
 func (v SDMCConfig) WithDRAMSize(x SDMCDramSize) SDMCConfig { return v&^0x3 | SDMCConfig(x)&0x3 }
 
-// VGAAperture returns VGA_APERTURE: MCR04[3:2] (read-only): Graphics memory aperture size, set from hardware strap SCU70[3:2].
+// VGAAperture returns bits [3:2] (read-only): Size of the graphics memory window, set by the strap.
 func (v SDMCConfig) VGAAperture() SDMCVgaAperture { return SDMCVgaAperture(v >> 2 & 0x3) }
 
 // WithVGAAperture returns v with another VGAAperture.
@@ -518,7 +518,7 @@ func (v SDMCConfig) WithVGAAperture(x SDMCVgaAperture) SDMCConfig {
 	return v&^(0x3<<2) | SDMCConfig(x)&0x3<<2
 }
 
-// DDR4 returns DDR4: MCR04[4]: DRAM type. 0 = DDR3; 1 = DDR4.
+// DDR4 returns bit [4]: 0 = DDR3, 1 = DDR4.
 func (v SDMCConfig) DDR4() bool { return v&(1<<4) != 0 }
 
 // WithDDR4 returns v with another DDR4.
@@ -529,7 +529,7 @@ func (v SDMCConfig) WithDDR4(on bool) SDMCConfig {
 	return v &^ (1 << 4)
 }
 
-// DualRank returns DUAL_RANK: MCR04[5]: DRAM rank configuration for stacked DRAM. 0 = one rank; 1 = two ranks, MA15 functions as CS1. Only for stacked 8 Gbit parts.
+// DualRank returns bit [5]: 0 = one rank, 1 = two ranks, with address pin MA15 as second chip select. Only for stacked 8 Gbit parts.
 func (v SDMCConfig) DualRank() bool { return v&(1<<5) != 0 }
 
 // WithDualRank returns v with another DualRank.
@@ -540,7 +540,7 @@ func (v SDMCConfig) WithDualRank(on bool) SDMCConfig {
 	return v &^ (1 << 5)
 }
 
-// VGA16bit returns VGA_16BIT: MCR04[6] (read-only): Reserved for VGA driver backward compatibility; reads 1 (16-bit).
+// VGA16bit returns bit [6] (read-only): 1 = 16-bit mode, kept for old VGA drivers.
 func (v SDMCConfig) VGA16bit() bool { return v&(1<<6) != 0 }
 
 // WithVGA16bit returns v with another VGA16bit.
@@ -551,7 +551,7 @@ func (v SDMCConfig) WithVGA16bit(on bool) SDMCConfig {
 	return v &^ (1 << 6)
 }
 
-// ECCEn returns ECC_EN: MCR04[7]: Enable ECC. Costs an extra 1/8 of the protected memory size.  CACHE_EN must also be set when ECC is enabled.
+// ECCEn returns bit [7]: 1 = ECC on.
 func (v SDMCConfig) ECCEn() bool { return v&(1<<7) != 0 }
 
 // WithECCEn returns v with another ECCEn.
@@ -562,7 +562,7 @@ func (v SDMCConfig) WithECCEn(on bool) SDMCConfig {
 	return v &^ (1 << 7)
 }
 
-// ScrambleEn returns SCRAMBLE_EN: MCR04[8]: Enable data scrambling to reduce maximum SSO current.
+// ScrambleEn returns bit [8]: 1 = scramble the data to lower the peak switching current.
 func (v SDMCConfig) ScrambleEn() bool { return v&(1<<8) != 0 }
 
 // WithScrambleEn returns v with another ScrambleEn.
@@ -573,7 +573,7 @@ func (v SDMCConfig) WithScrambleEn(on bool) SDMCConfig {
 	return v &^ (1 << 8)
 }
 
-// ScramblePat2 returns SCRAMBLE_PAT2: MCR04[9]: Data scramble pattern selection. 0 = pattern 1; 1 = pattern 2.
+// ScramblePat2 returns bit [9]: Scramble pattern: 0 = pattern 1, 1 = pattern 2.
 func (v SDMCConfig) ScramblePat2() bool { return v&(1<<9) != 0 }
 
 // WithScramblePat2 returns v with another ScramblePat2.
@@ -584,7 +584,7 @@ func (v SDMCConfig) WithScramblePat2(on bool) SDMCConfig {
 	return v &^ (1 << 9)
 }
 
-// CacheEn returns CACHE_EN: MCR04[10]: Enable the DRAM controller cache.
+// CacheEn returns bit [10]: 1 = cache on. It must be on when ECC is on.
 func (v SDMCConfig) CacheEn() bool { return v&(1<<10) != 0 }
 
 // WithCacheEn returns v with another CacheEn.
@@ -595,7 +595,7 @@ func (v SDMCConfig) WithCacheEn(on bool) SDMCConfig {
 	return v &^ (1 << 10)
 }
 
-// CacheRangeEn returns CACHE_RANGE_EN: MCR04[11]: Cache operates only within the address range set in ECC_RANGE (MCR54). 0 = cache covers all addresses.
+// CacheRangeEn returns bit [11]: 0 = cache covers all memory, 1 = only memory up to the limit in ECC_RANGE.
 func (v SDMCConfig) CacheRangeEn() bool { return v&(1<<11) != 0 }
 
 // WithCacheRangeEn returns v with another CacheRangeEn.
@@ -606,7 +606,7 @@ func (v SDMCConfig) WithCacheRangeEn(on bool) SDMCConfig {
 	return v &^ (1 << 11)
 }
 
-// CacheInitEn returns CACHE_INIT_EN: MCR04[12]: Start the cache initial sequence.  Only allowed while CACHE_EN = 0; poll CACHE_INIT_DONE afterwards.
+// CacheInitEn returns bit [12]: 1 = run the cache initialisation. Only allowed while the cache is off.
 func (v SDMCConfig) CacheInitEn() bool { return v&(1<<12) != 0 }
 
 // WithCacheInitEn returns v with another CacheInitEn.
@@ -617,7 +617,7 @@ func (v SDMCConfig) WithCacheInitEn(on bool) SDMCConfig {
 	return v &^ (1 << 12)
 }
 
-// DualX8 returns DUAL_X8: MCR04[13]: DDR4 DRAM configuration. 0 = single x16 DRAM; 1 = dual x8 DRAM.
+// DualX8 returns bit [13]: 0 = one x16 DRAM, 1 = two x8 DRAMs. DDR4 only, with 512 Mbit x8 parts.
 func (v SDMCConfig) DualX8() bool { return v&(1<<13) != 0 }
 
 // WithDualX8 returns v with another DualX8.
@@ -628,7 +628,7 @@ func (v SDMCConfig) WithDualX8(on bool) SDMCConfig {
 	return v &^ (1 << 13)
 }
 
-// CacheInitDone returns CACHE_INIT_DONE: MCR04[19] (read-only): Cache initial done. 0 = not active or busy; 1 = done.
+// CacheInitDone returns bit [19] (read-only): 1 = the cache initialisation has finished.
 func (v SDMCConfig) CacheInitDone() bool { return v&(1<<19) != 0 }
 
 // WithCacheInitDone returns v with another CacheInitDone.
@@ -639,22 +639,22 @@ func (v SDMCConfig) WithCacheInitDone(on bool) SDMCConfig {
 	return v &^ (1 << 19)
 }
 
-// SwVersion returns SW_VERSION: MCR04[27:20]: DRAM controller software version. 0 = earlier chip revision; other values are software defined (e.g. the DRAM init code version).
+// SwVersion returns bits [27:20]: Free to use by software: 0 means an earlier chip.
 func (v SDMCConfig) SwVersion() uint8 { return uint8(v >> 20 & 0xff) }
 
 // WithSwVersion returns v with another SwVersion.
 func (v SDMCConfig) WithSwVersion(x uint8) SDMCConfig { return v&^(0xff<<20) | SDMCConfig(x)&0xff<<20 }
 
-// HwVersion returns HW_VERSION: MCR04[31:28] (read-only): DRAM controller hardware version. 0 = earlier chip revision; 1 = AST2500.
+// HwVersion returns bits [31:28] (read-only): Controller hardware version: 1 for this chip, 0 for earlier ones.
 func (v SDMCConfig) HwVersion() uint8 { return uint8(v >> 28 & 0xf) }
 
 // WithHwVersion returns v with another HwVersion.
 func (v SDMCConfig) WithHwVersion(x uint8) SDMCConfig { return v&^(0xf<<28) | SDMCConfig(x)&0xf<<28 }
 
-// SDMCECCErrAddr: ECC error address (MCR58 / MCR5C). Bits [3:0] and [31:30] reserved.
+// SDMCECCErrAddr: Address of an ECC error.
 type SDMCECCErrAddr uint32
 
-// Addr returns ADDR: [29:4]: DRAM address bits [29:4] of the recorded ECC error (16-byte granularity).
+// Addr returns bits [29:4]: Address, in steps of 16 bytes.
 func (v SDMCECCErrAddr) Addr() uint32 { return uint32(v >> 4 & 0x3ffffff) }
 
 // WithAddr returns v with another Addr.
@@ -662,10 +662,10 @@ func (v SDMCECCErrAddr) WithAddr(x uint32) SDMCECCErrAddr {
 	return v&^(0x3ffffff<<4) | SDMCECCErrAddr(x)&0x3ffffff<<4
 }
 
-// SDMCECCRange: ECC/Cache Address Range Control Register (MCR54). Bits [19:0] and [31:30] reserved.
+// SDMCECCRange: Memory range of ECC and cache.
 type SDMCECCRange uint32
 
-// Max returns MAX: MCR54[29:20]: Maximum ECC/cache work address in 1 MB units (work area = address <= MAX).  With ECC enabled firmware must reserve an extra 1/8 of the space for ECC data.  Also limits the cache when CONFIG.CACHE_RANGE_EN is set.
+// Max returns bits [29:20]: Highest address that ECC and cache cover, in steps of 1 MB. Keep an extra eighth of memory above it free for ECC codes.
 func (v SDMCECCRange) Max() uint16 { return uint16(v >> 20 & 0x3ff) }
 
 // WithMax returns v with another Max.
@@ -673,10 +673,10 @@ func (v SDMCECCRange) WithMax(x uint16) SDMCECCRange {
 	return v&^(0x3ff<<20) | SDMCECCRange(x)&0x3ff<<20
 }
 
-// SDMCIntCtrl: Interrupt Control/Status Register (MCR50). Bits 3, [11:7] and 30 reserved.
+// SDMCIntCtrl: Interrupts for ECC errors and writes beyond the memory.
 type SDMCIntCtrl uint32
 
-// ECCUnrecovIntEn returns ECC_UNRECOV_INT_EN: MCR50[0]: Enable ECC un-recoverable error interrupt.
+// ECCUnrecovIntEn returns bit [0]: 1 = interrupt on an uncorrectable ECC error.
 func (v SDMCIntCtrl) ECCUnrecovIntEn() bool { return v&1 != 0 }
 
 // WithECCUnrecovIntEn returns v with another ECCUnrecovIntEn.
@@ -687,7 +687,7 @@ func (v SDMCIntCtrl) WithECCUnrecovIntEn(on bool) SDMCIntCtrl {
 	return v &^ 1
 }
 
-// ECCRecovIntEn returns ECC_RECOV_INT_EN: MCR50[1]: Enable ECC recoverable error interrupt.
+// ECCRecovIntEn returns bit [1]: 1 = interrupt on a corrected ECC error.
 func (v SDMCIntCtrl) ECCRecovIntEn() bool { return v&(1<<1) != 0 }
 
 // WithECCRecovIntEn returns v with another ECCRecovIntEn.
@@ -698,7 +698,7 @@ func (v SDMCIntCtrl) WithECCRecovIntEn(on bool) SDMCIntCtrl {
 	return v &^ (1 << 1)
 }
 
-// OversizeIntEn returns OVERSIZE_INT_EN: MCR50[2]: Enable oversized access interrupt.
+// OversizeIntEn returns bit [2]: 1 = interrupt on a write beyond the memory.
 func (v SDMCIntCtrl) OversizeIntEn() bool { return v&(1<<2) != 0 }
 
 // WithOversizeIntEn returns v with another OversizeIntEn.
@@ -709,7 +709,7 @@ func (v SDMCIntCtrl) WithOversizeIntEn(on bool) SDMCIntCtrl {
 	return v &^ (1 << 2)
 }
 
-// ECCUnrecovInt returns ECC_UNRECOV_INT: MCR50[4] (read-only): ECC un-recoverable error interrupt pending. Cleared by CLEAR (MCR50[31]).
+// ECCUnrecovInt returns bit [4] (read-only): Pending: an uncorrectable ECC error happened.
 func (v SDMCIntCtrl) ECCUnrecovInt() bool { return v&(1<<4) != 0 }
 
 // WithECCUnrecovInt returns v with another ECCUnrecovInt.
@@ -720,7 +720,7 @@ func (v SDMCIntCtrl) WithECCUnrecovInt(on bool) SDMCIntCtrl {
 	return v &^ (1 << 4)
 }
 
-// ECCRecovInt returns ECC_RECOV_INT: MCR50[5] (read-only): ECC recoverable error interrupt pending. Cleared by CLEAR.
+// ECCRecovInt returns bit [5] (read-only): Pending: a corrected ECC error happened.
 func (v SDMCIntCtrl) ECCRecovInt() bool { return v&(1<<5) != 0 }
 
 // WithECCRecovInt returns v with another ECCRecovInt.
@@ -731,7 +731,7 @@ func (v SDMCIntCtrl) WithECCRecovInt(on bool) SDMCIntCtrl {
 	return v &^ (1 << 5)
 }
 
-// OversizeInt returns OVERSIZE_INT: MCR50[6] (read-only): Oversized write error interrupt pending. Cleared by CLEAR.
+// OversizeInt returns bit [6] (read-only): Pending: a write beyond the memory happened.
 func (v SDMCIntCtrl) OversizeInt() bool { return v&(1<<6) != 0 }
 
 // WithOversizeInt returns v with another OversizeInt.
@@ -742,7 +742,7 @@ func (v SDMCIntCtrl) WithOversizeInt(on bool) SDMCIntCtrl {
 	return v &^ (1 << 6)
 }
 
-// ECCUnrecovCount returns ECC_UNRECOV_COUNT: MCR50[15:12] (read-only): ECC un-recoverable error counter, saturates at 15.
+// ECCUnrecovCount returns bits [15:12] (read-only): Uncorrectable ECC errors, stops at 15.
 func (v SDMCIntCtrl) ECCUnrecovCount() uint8 { return uint8(v >> 12 & 0xf) }
 
 // WithECCUnrecovCount returns v with another ECCUnrecovCount.
@@ -750,7 +750,7 @@ func (v SDMCIntCtrl) WithECCUnrecovCount(x uint8) SDMCIntCtrl {
 	return v&^(0xf<<12) | SDMCIntCtrl(x)&0xf<<12
 }
 
-// ECCRecovCount returns ECC_RECOV_COUNT: MCR50[23:16] (read-only): ECC recoverable error counter, saturates at 255.
+// ECCRecovCount returns bits [23:16] (read-only): Corrected ECC errors, stops at 255.
 func (v SDMCIntCtrl) ECCRecovCount() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithECCRecovCount returns v with another ECCRecovCount.
@@ -758,7 +758,7 @@ func (v SDMCIntCtrl) WithECCRecovCount(x uint8) SDMCIntCtrl {
 	return v&^(0xff<<16) | SDMCIntCtrl(x)&0xff<<16
 }
 
-// OversizeReqID returns OVERSIZE_REQ_ID: MCR50[28:24] (read-only): Request ID of the last oversize access.
+// OversizeReqID returns bits [28:24] (read-only): Request number of the last access beyond the memory.
 func (v SDMCIntCtrl) OversizeReqID() uint8 { return uint8(v >> 24 & 0x1f) }
 
 // WithOversizeReqID returns v with another OversizeReqID.
@@ -766,7 +766,7 @@ func (v SDMCIntCtrl) WithOversizeReqID(x uint8) SDMCIntCtrl {
 	return v&^(0x1f<<24) | SDMCIntCtrl(x)&0x1f<<24
 }
 
-// OversizeWrite returns OVERSIZE_WRITE: MCR50[29] (read-only): Direction of the last oversize access. 0 = read; 1 = write.
+// OversizeWrite returns bit [29] (read-only): Last access beyond the memory: 0 = read, 1 = write.
 func (v SDMCIntCtrl) OversizeWrite() bool { return v&(1<<29) != 0 }
 
 // WithOversizeWrite returns v with another OversizeWrite.
@@ -777,7 +777,7 @@ func (v SDMCIntCtrl) WithOversizeWrite(on bool) SDMCIntCtrl {
 	return v &^ (1 << 29)
 }
 
-// Clear returns CLEAR: MCR50[31]: Write 1 to reset all interrupt flags and ECC error counters; software must write it back to 0 afterwards.
+// Clear returns bit [31]: 1 = clear all flags and ECC counters. Write 0 again afterwards.
 func (v SDMCIntCtrl) Clear() bool { return v&(1<<31) != 0 }
 
 // WithClear returns v with another Clear.
@@ -788,124 +788,124 @@ func (v SDMCIntCtrl) WithClear(on bool) SDMCIntCtrl {
 	return v &^ (1 << 31)
 }
 
-// SDMCMaxGrant: Maximum Grant Length Register (MCR40-MCR4C).  Field k of array element n is the grant length of REQ(8n+k), in units of 2 x 128 bits: value 0/1 = 2 x 128 bits, 2/3 = 4 x 128 bits, ... 14/15 = 16 x 128 bits.
+// SDMCMaxGrant: Longest burst allowed per request, 4 bits each. Register n covers requests 8n to 8n+7. Values 2k and 2k+1 both mean 2(k+1) transfers of 128 bits, so 0 and 1 are 2, 14 and 15 are 16.
 type SDMCMaxGrant uint32
 
-// Req0 returns REQ0: [3:0]: Grant length of REQ(8n+0).
+// Req0 returns bits [3:0]: Burst limit of request 8n.
 func (v SDMCMaxGrant) Req0() uint8 { return uint8(v & 0xf) }
 
 // WithReq0 returns v with another Req0.
 func (v SDMCMaxGrant) WithReq0(x uint8) SDMCMaxGrant { return v&^0xf | SDMCMaxGrant(x)&0xf }
 
-// Req1 returns REQ1: [7:4]: Grant length of REQ(8n+1).
+// Req1 returns bits [7:4]: Burst limit of request 8n+1.
 func (v SDMCMaxGrant) Req1() uint8 { return uint8(v >> 4 & 0xf) }
 
 // WithReq1 returns v with another Req1.
 func (v SDMCMaxGrant) WithReq1(x uint8) SDMCMaxGrant { return v&^(0xf<<4) | SDMCMaxGrant(x)&0xf<<4 }
 
-// Req2 returns REQ2: [11:8]: Grant length of REQ(8n+2).
+// Req2 returns bits [11:8]: Burst limit of request 8n+2.
 func (v SDMCMaxGrant) Req2() uint8 { return uint8(v >> 8 & 0xf) }
 
 // WithReq2 returns v with another Req2.
 func (v SDMCMaxGrant) WithReq2(x uint8) SDMCMaxGrant { return v&^(0xf<<8) | SDMCMaxGrant(x)&0xf<<8 }
 
-// Req3 returns REQ3: [15:12]: Grant length of REQ(8n+3).
+// Req3 returns bits [15:12]: Burst limit of request 8n+3.
 func (v SDMCMaxGrant) Req3() uint8 { return uint8(v >> 12 & 0xf) }
 
 // WithReq3 returns v with another Req3.
 func (v SDMCMaxGrant) WithReq3(x uint8) SDMCMaxGrant { return v&^(0xf<<12) | SDMCMaxGrant(x)&0xf<<12 }
 
-// Req4 returns REQ4: [19:16]: Grant length of REQ(8n+4).
+// Req4 returns bits [19:16]: Burst limit of request 8n+4.
 func (v SDMCMaxGrant) Req4() uint8 { return uint8(v >> 16 & 0xf) }
 
 // WithReq4 returns v with another Req4.
 func (v SDMCMaxGrant) WithReq4(x uint8) SDMCMaxGrant { return v&^(0xf<<16) | SDMCMaxGrant(x)&0xf<<16 }
 
-// Req5 returns REQ5: [23:20]: Grant length of REQ(8n+5).
+// Req5 returns bits [23:20]: Burst limit of request 8n+5.
 func (v SDMCMaxGrant) Req5() uint8 { return uint8(v >> 20 & 0xf) }
 
 // WithReq5 returns v with another Req5.
 func (v SDMCMaxGrant) WithReq5(x uint8) SDMCMaxGrant { return v&^(0xf<<20) | SDMCMaxGrant(x)&0xf<<20 }
 
-// Req6 returns REQ6: [27:24]: Grant length of REQ(8n+6).
+// Req6 returns bits [27:24]: Burst limit of request 8n+6.
 func (v SDMCMaxGrant) Req6() uint8 { return uint8(v >> 24 & 0xf) }
 
 // WithReq6 returns v with another Req6.
 func (v SDMCMaxGrant) WithReq6(x uint8) SDMCMaxGrant { return v&^(0xf<<24) | SDMCMaxGrant(x)&0xf<<24 }
 
-// Req7 returns REQ7: [31:28]: Grant length of REQ(8n+7).  Reserved in MCR4C (REQ31 does not exist).
+// Req7 returns bits [31:28]: Burst limit of request 8n+7.
 func (v SDMCMaxGrant) Req7() uint8 { return uint8(v >> 28 & 0xf) }
 
 // WithReq7 returns v with another Req7.
 func (v SDMCMaxGrant) WithReq7(x uint8) SDMCMaxGrant { return v&^(0xf<<28) | SDMCMaxGrant(x)&0xf<<28 }
 
-// SDMCMisc: Misc Control Register (MCR1C). Bits [31:5] reserved.
+// SDMCMisc: Request queue limit.
 type SDMCMisc uint32
 
-// ReqThreshold returns REQ_THRESHOLD: MCR1C[4:0]: Request queued number threshold; requests masked in REQ_LIMIT_MASK (MCR38) are held while more requests are queued.
+// ReqThreshold returns bits [4:0]: When more requests than this wait in the queue, the requests set in REQ_LIMIT_MASK are held back.
 func (v SDMCMisc) ReqThreshold() uint8 { return uint8(v & 0x1f) }
 
 // WithReqThreshold returns v with another ReqThreshold.
 func (v SDMCMisc) WithReqThreshold(x uint8) SDMCMisc { return v&^0x1f | SDMCMisc(x)&0x1f }
 
-// SDMCMr02: MR0/MR2 Mode Setting Register (MCR2C).
+// SDMCMr02: Values for mode registers 0 and 2 of the DRAM. Write them out with MRS_CTRL.
 type SDMCMr02 uint32
 
-// Mr0 returns MR0: MCR2C[12:0]: Mode register 0 value (write recovery, DLL reset at bit 8, CAS latency, burst type/length).
+// Mr0 returns bits [12:0]: Mode register 0: burst length, CAS latency, write recovery and DLL reset, as the DRAM defines them.
 func (v SDMCMr02) Mr0() uint16 { return uint16(v & 0x1fff) }
 
 // WithMr0 returns v with another Mr0.
 func (v SDMCMr02) WithMr0(x uint16) SDMCMr02 { return v&^0x1fff | SDMCMr02(x)&0x1fff }
 
-// Mr2 returns MR2: MCR2C[28:16]: Mode register 2 value (write CRC, RTT_WR, LP ASR, CWL).
+// Mr2 returns bits [28:16]: Mode register 2: CAS write latency, termination and self refresh settings, as the DRAM defines them.
 func (v SDMCMr02) Mr2() uint16 { return uint16(v >> 16 & 0x1fff) }
 
 // WithMr2 returns v with another Mr2.
 func (v SDMCMr02) WithMr2(x uint16) SDMCMr02 { return v&^(0x1fff<<16) | SDMCMr02(x)&0x1fff<<16 }
 
-// SDMCMr13: MR1/MR3 Mode Setting Register (MCR30).
+// SDMCMr13: Values for mode registers 1 and 3 of the DRAM. Write them out with MRS_CTRL.
 type SDMCMr13 uint32
 
-// Mr1 returns MR1: MCR30[12:0]: Mode register 1 value (Qoff, TDQS, RTT_NOM, write leveling, AL, output driver impedance, DLL enable).
+// Mr1 returns bits [12:0]: Mode register 1: DLL, output drive, termination and additive latency, as the DRAM defines them.
 func (v SDMCMr13) Mr1() uint16 { return uint16(v & 0x1fff) }
 
 // WithMr1 returns v with another Mr1.
 func (v SDMCMr13) WithMr1(x uint16) SDMCMr13 { return v&^0x1fff | SDMCMr13(x)&0x1fff }
 
-// Mr3 returns MR3: MCR30[28:16]: Mode register 3 value (MPR read format, write CMD latency, fine granularity refresh, geardown, MPR operation/page).
+// Mr3 returns bits [28:16]: Mode register 3. DDR3: all 0. DDR4: MPR and refresh mode settings, as the DRAM defines them.
 func (v SDMCMr13) Mr3() uint16 { return uint16(v >> 16 & 0x1fff) }
 
 // WithMr3 returns v with another Mr3.
 func (v SDMCMr13) WithMr3(x uint16) SDMCMr13 { return v&^(0x1fff<<16) | SDMCMr13(x)&0x1fff<<16 }
 
-// SDMCMr46: MR4/MR6 Mode Setting Register (MCR20).  Raw DRAM mode register values; see the JEDEC DDR4 standard for bit definitions.
+// SDMCMr46: Values for mode registers 4 and 6 of the DRAM. Write them out with MRS_CTRL.
 type SDMCMr46 uint32
 
-// Mr4 returns MR4: MCR20[12:0]: Mode register 4 value (DDR4: write/read preamble, self refresh abort, CAL, internal Vref monitor, TCR, max power down).
+// Mr4 returns bits [12:0]: Mode register 4. DDR3: all 0. DDR4: preamble, refresh and power-down settings, as the DRAM defines them.
 func (v SDMCMr46) Mr4() uint16 { return uint16(v & 0x1fff) }
 
 // WithMr4 returns v with another Mr4.
 func (v SDMCMr46) WithMr4(x uint16) SDMCMr46 { return v&^0x1fff | SDMCMr46(x)&0x1fff }
 
-// Mr6 returns MR6: MCR20[28:16]: Mode register 6 value (DDR4: tCCD_L, VrefDQ training enable/range/value).
+// Mr6 returns bits [28:16]: Mode register 6. DDR3: all 0. DDR4: tCCD_L and VrefDQ training settings, as the DRAM defines them.
 func (v SDMCMr46) Mr6() uint16 { return uint16(v >> 16 & 0x1fff) }
 
 // WithMr6 returns v with another Mr6.
 func (v SDMCMr46) WithMr6(x uint16) SDMCMr46 { return v&^(0x1fff<<16) | SDMCMr46(x)&0x1fff<<16 }
 
-// SDMCMr5: MR5 Mode Setting Register (MCR24).
+// SDMCMr5: Value for mode register 5 of the DRAM. Write it out with MRS_CTRL.
 type SDMCMr5 uint32
 
-// Mr5 returns MR5: MCR24[12:0]: Mode register 5 value (DDR4: read/write DBI, data mask, CA parity, RTT_PARK, ODT input buffer in power down).
+// Mr5 returns bits [12:0]: Mode register 5. DDR3: all 0. DDR4: DBI, data mask, RTT_PARK and parity settings, as the DRAM defines them.
 func (v SDMCMr5) Mr5() uint16 { return uint16(v & 0x1fff) }
 
 // WithMr5 returns v with another Mr5.
 func (v SDMCMr5) WithMr5(x uint16) SDMCMr5 { return v&^0x1fff | SDMCMr5(x)&0x1fff }
 
-// SDMCMrsCtrl: Mode Setting Control Register (MCR28). Bits [31:6] reserved.
+// SDMCMrsCtrl: Sends a value to a mode register of the DRAM.
 type SDMCMrsCtrl uint32
 
-// Fire returns FIRE: MCR28[0]: Write 1 to issue the selected mode register set command. Hardware clears it when done and holds off further AHB accesses to the controller meanwhile, so commands can be issued back to back.
+// Fire returns bit [0]: Write 1 to send. It clears when done. The bus waits meanwhile, so commands can follow without delay.
 func (v SDMCMrsCtrl) Fire() bool { return v&1 != 0 }
 
 // WithFire returns v with another Fire.
@@ -916,13 +916,13 @@ func (v SDMCMrsCtrl) WithFire(on bool) SDMCMrsCtrl {
 	return v &^ 1
 }
 
-// MrSel returns MR_SEL: MCR28[3:1]: Mode register selection.
+// MrSel returns bits [3:1]: Mode register to write.
 func (v SDMCMrsCtrl) MrSel() SDMCModeReg { return SDMCModeReg(v >> 1 & 0x7) }
 
 // WithMrSel returns v with another MrSel.
 func (v SDMCMrsCtrl) WithMrSel(x SDMCModeReg) SDMCMrsCtrl { return v&^(0x7<<1) | SDMCMrsCtrl(x)&0x7<<1 }
 
-// DllResetDelay returns DLL_RESET_DELAY: MCR28[4]: Enable the reset DLL delay timer, which blocks command execution after the command.
+// DllResetDelay returns bit [4]: 1 = block commands for a while after a DLL reset.
 func (v SDMCMrsCtrl) DllResetDelay() bool { return v&(1<<4) != 0 }
 
 // WithDllResetDelay returns v with another DllResetDelay.
@@ -933,7 +933,7 @@ func (v SDMCMrsCtrl) WithDllResetDelay(on bool) SDMCMrsCtrl {
 	return v &^ (1 << 4)
 }
 
-// Rank1 returns RANK1: MCR28[5]: Rank select. 0 = rank 0; 1 = rank 1.
+// Rank1 returns bit [5]: 0 = rank 0, 1 = rank 1.
 func (v SDMCMrsCtrl) Rank1() bool { return v&(1<<5) != 0 }
 
 // WithRank1 returns v with another Rank1.
@@ -944,10 +944,10 @@ func (v SDMCMrsCtrl) WithRank1(on bool) SDMCMrsCtrl {
 	return v &^ (1 << 5)
 }
 
-// SDMCPHYCtrl1: DDR PHY Control/Status Register #1 (MCR60). Bits [7:3] and [15:14] reserved.
+// SDMCPHYCtrl1: Memory PHY control and training status.
 type SDMCPHYCtrl1 uint32
 
-// Init returns INIT: MCR60[0]: DDR PHY init control/status.  Write 1 to start the PHY init cycle; reads 1 while busy and 0 when idle.
+// Init returns bit [0]: 1 = start the PHY initialisation. It stays 1 while busy, 0 = idle.
 func (v SDMCPHYCtrl1) Init() bool { return v&1 != 0 }
 
 // WithInit returns v with another Init.
@@ -958,7 +958,7 @@ func (v SDMCPHYCtrl1) WithInit(on bool) SDMCPHYCtrl1 {
 	return v &^ 1
 }
 
-// AutoUpdate returns AUTO_UPDATE: MCR60[1]: Enable DDR PHY auto-update.
+// AutoUpdate returns bit [1]: 1 = update the PHY automatically.
 func (v SDMCPHYCtrl1) AutoUpdate() bool { return v&(1<<1) != 0 }
 
 // WithAutoUpdate returns v with another AutoUpdate.
@@ -969,7 +969,7 @@ func (v SDMCPHYCtrl1) WithAutoUpdate(on bool) SDMCPHYCtrl1 {
 	return v &^ (1 << 1)
 }
 
-// ResetDis returns RESET_DIS: MCR60[2]: DDR PHY reset control. 0 = PHY held in reset; 1 = reset released.
+// ResetDis returns bit [2]: PHY reset: 0 = held in reset, 1 = released.
 func (v SDMCPHYCtrl1) ResetDis() bool { return v&(1<<2) != 0 }
 
 // WithResetDis returns v with another ResetDis.
@@ -980,7 +980,7 @@ func (v SDMCPHYCtrl1) WithResetDis(on bool) SDMCPHYCtrl1 {
 	return v &^ (1 << 2)
 }
 
-// GateTrainSupport returns GATE_TRAIN_SUPPORT: MCR60[9:8] (read-only): Training interface gate training support. 01 = MC evaluation mode supported by the PHY.
+// GateTrainSupport returns bits [9:8] (read-only): Gate training in the PHY: 1 = evaluation by the controller is supported.
 func (v SDMCPHYCtrl1) GateTrainSupport() uint8 { return uint8(v >> 8 & 0x3) }
 
 // WithGateTrainSupport returns v with another GateTrainSupport.
@@ -988,7 +988,7 @@ func (v SDMCPHYCtrl1) WithGateTrainSupport(x uint8) SDMCPHYCtrl1 {
 	return v&^(0x3<<8) | SDMCPHYCtrl1(x)&0x3<<8
 }
 
-// EyeTrainSupport returns EYE_TRAIN_SUPPORT: MCR60[11:10] (read-only): Training interface data eye training support. 01 = MC evaluation mode supported by the PHY.
+// EyeTrainSupport returns bits [11:10] (read-only): Data eye training in the PHY: 1 = evaluation by the controller is supported.
 func (v SDMCPHYCtrl1) EyeTrainSupport() uint8 { return uint8(v >> 10 & 0x3) }
 
 // WithEyeTrainSupport returns v with another EyeTrainSupport.
@@ -996,7 +996,7 @@ func (v SDMCPHYCtrl1) WithEyeTrainSupport(x uint8) SDMCPHYCtrl1 {
 	return v&^(0x3<<10) | SDMCPHYCtrl1(x)&0x3<<10
 }
 
-// WrlvlSupport returns WRLVL_SUPPORT: MCR60[13:12] (read-only): Training interface write leveling support. 00 = not supported by the PHY.
+// WrlvlSupport returns bits [13:12] (read-only): Write leveling in the PHY: 0 = not supported.
 func (v SDMCPHYCtrl1) WrlvlSupport() uint8 { return uint8(v >> 12 & 0x3) }
 
 // WithWrlvlSupport returns v with another WrlvlSupport.
@@ -1004,7 +1004,7 @@ func (v SDMCPHYCtrl1) WithWrlvlSupport(x uint8) SDMCPHYCtrl1 {
 	return v&^(0x3<<12) | SDMCPHYCtrl1(x)&0x3<<12
 }
 
-// RdlvlResponse returns RDLVL_RESPONSE: MCR60[31:16] (read-only): Training interface read leveling response.  Gate training: bit 0 = DQ[7:0], bit 8 = DQ[15:8]. Data eye training: bits [7:0] = DQ[7:0], bits [15:8] = DQ[15:8].
+// RdlvlResponse returns bits [31:16] (read-only): Result of read training. Gate training: bit 0 for DQ[7:0], bit 8 for DQ[15:8]. Eye training: bits 7:0 for DQ[7:0], bits 15:8 for DQ[15:8].
 func (v SDMCPHYCtrl1) RdlvlResponse() uint16 { return uint16(v >> 16 & 0xffff) }
 
 // WithRdlvlResponse returns v with another RdlvlResponse.
@@ -1012,16 +1012,16 @@ func (v SDMCPHYCtrl1) WithRdlvlResponse(x uint16) SDMCPHYCtrl1 {
 	return v&^(0xffff<<16) | SDMCPHYCtrl1(x)&0xffff<<16
 }
 
-// SDMCPHYCtrl2: DDR PHY Control/Status Register #2 (MCR64). Bits [31:8] reserved.
+// SDMCPHYCtrl2: Training switches.
 type SDMCPHYCtrl2 uint32
 
-// GateTrainEn returns GATE_TRAIN_EN: MCR64[1:0]: Training interface gate training logic enable.
+// GateTrainEn returns bits [1:0]: Gate training logic on.
 func (v SDMCPHYCtrl2) GateTrainEn() uint8 { return uint8(v & 0x3) }
 
 // WithGateTrainEn returns v with another GateTrainEn.
 func (v SDMCPHYCtrl2) WithGateTrainEn(x uint8) SDMCPHYCtrl2 { return v&^0x3 | SDMCPHYCtrl2(x)&0x3 }
 
-// EyeTrainEn returns EYE_TRAIN_EN: MCR64[3:2]: Training interface PHY data eye training logic enable.
+// EyeTrainEn returns bits [3:2]: Data eye training logic on.
 func (v SDMCPHYCtrl2) EyeTrainEn() uint8 { return uint8(v >> 2 & 0x3) }
 
 // WithEyeTrainEn returns v with another EyeTrainEn.
@@ -1029,7 +1029,7 @@ func (v SDMCPHYCtrl2) WithEyeTrainEn(x uint8) SDMCPHYCtrl2 {
 	return v&^(0x3<<2) | SDMCPHYCtrl2(x)&0x3<<2
 }
 
-// RdlvlLoad returns RDLVL_LOAD: MCR64[5:4]: Training interface read leveling load.
+// RdlvlLoad returns bits [5:4]: Read leveling load.
 func (v SDMCPHYCtrl2) RdlvlLoad() uint8 { return uint8(v >> 4 & 0x3) }
 
 // WithRdlvlLoad returns v with another RdlvlLoad.
@@ -1037,7 +1037,7 @@ func (v SDMCPHYCtrl2) WithRdlvlLoad(x uint8) SDMCPHYCtrl2 {
 	return v&^(0x3<<4) | SDMCPHYCtrl2(x)&0x3<<4
 }
 
-// RdlvlDQSNeg returns RDLVL_DQS_NEG: MCR64[7:6]: Training interface read leveling read DQS edge. 0 = positive edge; 1 = negative edge.
+// RdlvlDQSNeg returns bits [7:6]: Read leveling edge of DQS: 0 = rising, 1 = falling.
 func (v SDMCPHYCtrl2) RdlvlDQSNeg() uint8 { return uint8(v >> 6 & 0x3) }
 
 // WithRdlvlDQSNeg returns v with another RdlvlDQSNeg.
@@ -1045,16 +1045,16 @@ func (v SDMCPHYCtrl2) WithRdlvlDQSNeg(x uint8) SDMCPHYCtrl2 {
 	return v&^(0x3<<6) | SDMCPHYCtrl2(x)&0x3<<6
 }
 
-// SDMCPHYCtrl4: DDR PHY Control/Status Register
+// SDMCPHYCtrl4: Delay values of data eye training.
 type SDMCPHYCtrl4 uint32
 
-// DQSDelay returns DQS_DELAY: MCR6C[15:0]: Training interface data eye training delay value for DQS.
+// DQSDelay returns bits [15:0]: Delay of DQS.
 func (v SDMCPHYCtrl4) DQSDelay() uint16 { return uint16(v & 0xffff) }
 
 // WithDQSDelay returns v with another DQSDelay.
 func (v SDMCPHYCtrl4) WithDQSDelay(x uint16) SDMCPHYCtrl4 { return v&^0xffff | SDMCPHYCtrl4(x)&0xffff }
 
-// DqsnDelay returns DQSN_DELAY: MCR6C[31:16]: Training interface data eye training delay value for DQS#.
+// DqsnDelay returns bits [31:16]: Delay of DQS#.
 func (v SDMCPHYCtrl4) DqsnDelay() uint16 { return uint16(v >> 16 & 0xffff) }
 
 // WithDqsnDelay returns v with another DqsnDelay.
@@ -1062,10 +1062,10 @@ func (v SDMCPHYCtrl4) WithDqsnDelay(x uint16) SDMCPHYCtrl4 {
 	return v&^(0xffff<<16) | SDMCPHYCtrl4(x)&0xffff<<16
 }
 
-// SDMCPHYDbgCtrl: DDR PHY Debug Interface Control (MCR80). Bits [31:1] reserved.
+// SDMCPHYDbgCtrl: Access to PHY debug registers.
 type SDMCPHYDbgCtrl uint32
 
-// Write returns WRITE: MCR80[0]: Command mode. 0 = read; 1 = write.
+// Write returns bit [0]: 0 = read, 1 = write.
 func (v SDMCPHYDbgCtrl) Write() bool { return v&1 != 0 }
 
 // WithWrite returns v with another Write.
@@ -1076,16 +1076,16 @@ func (v SDMCPHYDbgCtrl) WithWrite(on bool) SDMCPHYDbgCtrl {
 	return v &^ 1
 }
 
-// SDMCPHYDbgData: DDR PHY Debug Interface Data (MCR84). Bits [31:24] reserved.
+// SDMCPHYDbgData: Debug access address and data.
 type SDMCPHYDbgData uint32
 
-// Addr returns ADDR: MCR84[7:0]: Command address.
+// Addr returns bits [7:0]: Debug register address.
 func (v SDMCPHYDbgData) Addr() uint8 { return uint8(v & 0xff) }
 
 // WithAddr returns v with another Addr.
 func (v SDMCPHYDbgData) WithAddr(x uint8) SDMCPHYDbgData { return v&^0xff | SDMCPHYDbgData(x)&0xff }
 
-// Wdata returns WDATA: MCR84[15:8]: Write data.
+// Wdata returns bits [15:8]: Value to write.
 func (v SDMCPHYDbgData) Wdata() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithWdata returns v with another Wdata.
@@ -1093,7 +1093,7 @@ func (v SDMCPHYDbgData) WithWdata(x uint8) SDMCPHYDbgData {
 	return v&^(0xff<<8) | SDMCPHYDbgData(x)&0xff<<8
 }
 
-// Rdata returns RDATA: MCR84[23:16] (read-only): Read data.
+// Rdata returns bits [23:16] (read-only): Value read.
 func (v SDMCPHYDbgData) Rdata() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithRdata returns v with another Rdata.
@@ -1101,10 +1101,10 @@ func (v SDMCPHYDbgData) WithRdata(x uint8) SDMCPHYDbgData {
 	return v&^(0xff<<16) | SDMCPHYDbgData(x)&0xff<<16
 }
 
-// SDMCPowerCtrl: Power Control Register (MCR34).  Bits 9 and 16 are RW reserved, bits [27:18] reserved.
+// SDMCPowerCtrl: Clock enable, power down, self refresh and termination.
 type SDMCPowerCtrl uint32
 
-// CkeEn returns CKE_EN: MCR34[0]: Enable CKE. 0 = CKE forced low (state after power-on reset); 1 = CKE enabled.
+// CkeEn returns bit [0]: 1 = CKE runs, 0 = CKE stays low.
 func (v SDMCPowerCtrl) CkeEn() bool { return v&1 != 0 }
 
 // WithCkeEn returns v with another CkeEn.
@@ -1115,7 +1115,7 @@ func (v SDMCPowerCtrl) WithCkeEn(on bool) SDMCPowerCtrl {
 	return v &^ 1
 }
 
-// AutoPwrdnEn returns AUTO_PWRDN_EN: MCR34[1]: Enable auto power down (CKE driven dynamically when no request is pending).
+// AutoPwrdnEn returns bit [1]: 1 = switch the DRAM to power down by CKE when there are no requests.
 func (v SDMCPowerCtrl) AutoPwrdnEn() bool { return v&(1<<1) != 0 }
 
 // WithAutoPwrdnEn returns v with another AutoPwrdnEn.
@@ -1126,7 +1126,7 @@ func (v SDMCPowerCtrl) WithAutoPwrdnEn(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 1)
 }
 
-// SelfRefresh returns SELF_REFRESH: MCR34[2]: Force SDRAM into self refresh. 0 = normal mode / exit self refresh.
+// SelfRefresh returns bit [2]: 1 = go into self refresh. 0 = leave it.
 func (v SDMCPowerCtrl) SelfRefresh() bool { return v&(1<<2) != 0 }
 
 // WithSelfRefresh returns v with another SelfRefresh.
@@ -1137,7 +1137,7 @@ func (v SDMCPowerCtrl) WithSelfRefresh(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 2)
 }
 
-// CkOffInSr returns CK_OFF_IN_SR: MCR34[3]: Disable the CK/CK# output buffers while in self refresh.
+// CkOffInSr returns bit [3]: 1 = the clock outputs are off while in self refresh, 0 = always on.
 func (v SDMCPowerCtrl) CkOffInSr() bool { return v&(1<<3) != 0 }
 
 // WithCkOffInSr returns v with another CkOffInSr.
@@ -1148,7 +1148,7 @@ func (v SDMCPowerCtrl) WithCkOffInSr(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 3)
 }
 
-// CkeExitDelay returns CKE_EXIT_DELAY: MCR34[6:4]: CKE exit delay from power down to any command. Timing = 2n + 4 CK.
+// CkeExitDelay returns bits [6:4]: Delay from power down to a command: 2n + 4 clocks.
 func (v SDMCPowerCtrl) CkeExitDelay() uint8 { return uint8(v >> 4 & 0x7) }
 
 // WithCkeExitDelay returns v with another CkeExitDelay.
@@ -1156,7 +1156,7 @@ func (v SDMCPowerCtrl) WithCkeExitDelay(x uint8) SDMCPowerCtrl {
 	return v&^(0x7<<4) | SDMCPowerCtrl(x)&0x7<<4
 }
 
-// ResetDis returns RESET_DIS: MCR34[7]: SDRAM RESET_N output. 0 = reset asserted (output low); 1 = reset released (output high).
+// ResetDis returns bit [7]: 0 = DRAM reset pin driven low, 1 = pin high, DRAM running.
 func (v SDMCPowerCtrl) ResetDis() bool { return v&(1<<7) != 0 }
 
 // WithResetDis returns v with another ResetDis.
@@ -1167,7 +1167,7 @@ func (v SDMCPowerCtrl) WithResetDis(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 7)
 }
 
-// OdtEn returns ODT_EN: MCR34[8]: Enable DDR3/DDR4 SDRAM ODT.
+// OdtEn returns bit [8]: 1 = ODT on.
 func (v SDMCPowerCtrl) OdtEn() bool { return v&(1<<8) != 0 }
 
 // WithOdtEn returns v with another OdtEn.
@@ -1178,7 +1178,7 @@ func (v SDMCPowerCtrl) WithOdtEn(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 8)
 }
 
-// OdtAutoOn returns ODT_AUTO_ON: MCR34[10]: Automatically turn SDRAM ODT on/off for write cycles (ODT_EN must be set first).
+// OdtAutoOn returns bit [10]: 1 = switch ODT on during writes only. ODT_EN must be set.
 func (v SDMCPowerCtrl) OdtAutoOn() bool { return v&(1<<10) != 0 }
 
 // WithOdtAutoOn returns v with another OdtAutoOn.
@@ -1189,7 +1189,7 @@ func (v SDMCPowerCtrl) WithOdtAutoOn(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 10)
 }
 
-// OdtExtend returns ODT_EXTEND: MCR34[11]: Extend the SDRAM ODT cycle.  Must be set for DDR3 when the tWL setting bit 0 is 0.
+// OdtExtend returns bit [11]: 1 = extend the ODT cycle. DDR3 needs it when the lowest bit of the write latency is 0.
 func (v SDMCPowerCtrl) OdtExtend() bool { return v&(1<<11) != 0 }
 
 // WithOdtExtend returns v with another OdtExtend.
@@ -1200,7 +1200,7 @@ func (v SDMCPowerCtrl) WithOdtExtend(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 11)
 }
 
-// TckePw returns TCKE_PW: MCR34[14:12]: t-CKE, CKE minimum high/low pulse width. Timing = 2n + 2 CK.
+// TckePw returns bits [14:12]: Shortest CKE high or low pulse: 2n + 2 clocks.
 func (v SDMCPowerCtrl) TckePw() uint8 { return uint8(v >> 12 & 0x7) }
 
 // WithTckePw returns v with another TckePw.
@@ -1208,7 +1208,7 @@ func (v SDMCPowerCtrl) WithTckePw(x uint8) SDMCPowerCtrl {
 	return v&^(0x7<<12) | SDMCPowerCtrl(x)&0x7<<12
 }
 
-// ReadGapEn returns READ_GAP_EN: MCR34[15]: Enable read gap control for the PHY read output.
+// ReadGapEn returns bit [15]: 1 = put gaps into the read data of the PHY.
 func (v SDMCPowerCtrl) ReadGapEn() bool { return v&(1<<15) != 0 }
 
 // WithReadGapEn returns v with another ReadGapEn.
@@ -1219,7 +1219,7 @@ func (v SDMCPowerCtrl) WithReadGapEn(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 15)
 }
 
-// ReqInDis returns REQ_IN_DIS: MCR34[17]: Disable memory request input (set during DDR init).
+// ReqInDis returns bit [17]: 1 = ignore memory requests. Use it while the DRAM is initialised.
 func (v SDMCPowerCtrl) ReqInDis() bool { return v&(1<<17) != 0 }
 
 // WithReqInDis returns v with another ReqInDis.
@@ -1230,7 +1230,7 @@ func (v SDMCPowerCtrl) WithReqInDis(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 17)
 }
 
-// SrState returns SR_STATE: MCR34[30:28] (read-only, debug): Self refresh control state. 0 = idle; 1 = wait for idle; 2 = entering self refresh; 3 = wait tXSNR; 4 = wait MRS DLL reset; 5 = wait 512 CK for DLL recovery.  Poll for 0 (idle) after a DLL reset.
+// SrState returns bits [30:28] (read-only): Self refresh state, for debugging: 0 = idle, 1 = waiting for the controller to go idle, 2 = entering self refresh, 3 = waiting for tXSNR, 4 = waiting for the DLL reset command, 5 = waiting 512 clocks for the DLL.
 func (v SDMCPowerCtrl) SrState() uint8 { return uint8(v >> 28 & 0x7) }
 
 // WithSrState returns v with another SrState.
@@ -1238,7 +1238,7 @@ func (v SDMCPowerCtrl) WithSrState(x uint8) SDMCPowerCtrl {
 	return v&^(0x7<<28) | SDMCPowerCtrl(x)&0x7<<28
 }
 
-// CkeOut returns CKE_OUT: MCR34[31] (read-only, debug): Current CKE pin output.
+// CkeOut returns bit [31] (read-only): Level on the CKE pin, for debugging.
 func (v SDMCPowerCtrl) CkeOut() bool { return v&(1<<31) != 0 }
 
 // WithCkeOut returns v with another CkeOut.
@@ -1249,34 +1249,34 @@ func (v SDMCPowerCtrl) WithCkeOut(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 31)
 }
 
-// SDMCPriorityGroup: Priority Group Setting Register (MCR3C).
+// SDMCPriorityGroup: Equal priority for neighbours.
 type SDMCPriorityGroup uint32
 
-// Equal returns EQUAL: MCR3C bit n: 0 = REQn has higher priority than REQ(n+1); 1 = REQn and REQ(n+1) have equal priority.
+// Equal returns bits [31:0]: Bit n set = request n and n + 1 have the same priority. Clear = request n comes first.
 func (v SDMCPriorityGroup) Equal() uint32 { return uint32(v) }
 
 // WithEqual returns v with another Equal.
 func (v SDMCPriorityGroup) WithEqual(x uint32) SDMCPriorityGroup { return SDMCPriorityGroup(x) }
 
-// SDMCProtect: Protection Key Register (MCR00).
+// SDMCProtect: Lock for the controller registers.
 type SDMCProtect uint32
 
-// Key returns KEY: MCR00[31:0]: Protection key.  Write 0xFC60_0309 to unlock, any other value to lock.  Reads 1 when unlocked, 0 when locked.
+// Key returns bits [31:0]: Write 0xFC600309 to unlock, any other value to lock. Reads 1 when unlocked and 0 when locked. The controller is locked after reset.
 func (v SDMCProtect) Key() uint32 { return uint32(v) }
 
 // WithKey returns v with another Key.
 func (v SDMCProtect) WithKey(x uint32) SDMCProtect { return SDMCProtect(x) }
 
-// SDMCRefresh: Refresh Timing Register (MCR0C).
+// SDMCRefresh: Refresh and ZQ calibration timing.
 type SDMCRefresh uint32
 
-// Cycles returns CYCLES: MCR0C[3:0]: Refresh cycles per refresh period. 0 = refresh disabled; 1-7 = n cycles; 1xxx = 8 cycles.
+// Cycles returns bits [3:0]: Refresh cycles per period. 0 = no refresh (reads return random data), 1 to 8 = that many cycles.
 func (v SDMCRefresh) Cycles() uint8 { return uint8(v & 0xf) }
 
 // WithCycles returns v with another Cycles.
 func (v SDMCRefresh) WithCycles(x uint8) SDMCRefresh { return v&^0xf | SDMCRefresh(x)&0xf }
 
-// PrechargeAll returns PRECHARGE_ALL: MCR0C[4]: Force all banks to be pre-charged before refresh cycles (insurance only).
+// PrechargeAll returns bit [4]: 1 = precharge all banks before a refresh, not only the open ones.
 func (v SDMCRefresh) PrechargeAll() bool { return v&(1<<4) != 0 }
 
 // WithPrechargeAll returns v with another PrechargeAll.
@@ -1287,7 +1287,7 @@ func (v SDMCRefresh) WithPrechargeAll(on bool) SDMCRefresh {
 	return v &^ (1 << 4)
 }
 
-// LowPrioEn returns LOW_PRIO_EN: MCR0C[5]: Enable low-priority refresh requests once the refresh counter passes 1/4 of PERIOD (up to 8 cycles per request).
+// LowPrioEn returns bit [5]: 1 = also refresh at lowest priority when the controller is idle, from a quarter of the period on, up to 8 cycles at a time.
 func (v SDMCRefresh) LowPrioEn() bool { return v&(1<<5) != 0 }
 
 // WithLowPrioEn returns v with another LowPrioEn.
@@ -1298,7 +1298,7 @@ func (v SDMCRefresh) WithLowPrioEn(on bool) SDMCRefresh {
 	return v &^ (1 << 5)
 }
 
-// ZqclEn returns ZQCL_EN: MCR0C[6]: Issue ZQCL automatically after the DLL reset MRS command.
+// ZqclEn returns bit [6]: 1 = send a ZQCL command after each DLL reset command.
 func (v SDMCRefresh) ZqclEn() bool { return v&(1<<6) != 0 }
 
 // WithZqclEn returns v with another ZqclEn.
@@ -1309,7 +1309,7 @@ func (v SDMCRefresh) WithZqclEn(on bool) SDMCRefresh {
 	return v &^ (1 << 6)
 }
 
-// ZqcsEn returns ZQCS_EN: MCR0C[7]: Issue ZQCS commands periodically (every ZQCS_PERIOD refresh cycles).
+// ZqcsEn returns bit [7]: 1 = send ZQCS commands every ZQCS_PERIOD.
 func (v SDMCRefresh) ZqcsEn() bool { return v&(1<<7) != 0 }
 
 // WithZqcsEn returns v with another ZqcsEn.
@@ -1320,13 +1320,13 @@ func (v SDMCRefresh) WithZqcsEn(on bool) SDMCRefresh {
 	return v &^ (1 << 7)
 }
 
-// Period returns PERIOD: MCR0C[15:8]: Period of high-priority refresh cycles in 12 MHz reference clocks (refresh frequency = 12 MHz / PERIOD).
+// Period returns bits [15:8]: Length of the refresh period in cycles of a 12 MHz clock.
 func (v SDMCRefresh) Period() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithPeriod returns v with another Period.
 func (v SDMCRefresh) WithPeriod(x uint8) SDMCRefresh { return v&^(0xff<<8) | SDMCRefresh(x)&0xff<<8 }
 
-// ZqcsPeriod returns ZQCS_PERIOD: MCR0C[30:16]: Period of ZQCS commands in refresh cycles (e.g. 128 ms = 7.5 us * 0x42AA).  Applies to DDR3 and DDR4.
+// ZqcsPeriod returns bits [30:16]: Time between ZQCS commands, in refresh periods. 0x42AA is 128 ms with a 7.5 us period.
 func (v SDMCRefresh) ZqcsPeriod() uint16 { return uint16(v >> 16 & 0x7fff) }
 
 // WithZqcsPeriod returns v with another ZqcsPeriod.
@@ -1334,7 +1334,7 @@ func (v SDMCRefresh) WithZqcsPeriod(x uint16) SDMCRefresh {
 	return v&^(0x7fff<<16) | SDMCRefresh(x)&0x7fff<<16
 }
 
-// ZqcsExit128 returns ZQCS_EXIT_128: MCR0C[31]: ZQCS exit delay. 0 = 64 nCK; 1 = 128 nCK.
+// ZqcsExit128 returns bit [31]: Wait after a ZQCS command: 0 = 64 clocks, 1 = 128 clocks.
 func (v SDMCRefresh) ZqcsExit128() bool { return v&(1<<31) != 0 }
 
 // WithZqcsExit128 returns v with another ZqcsExit128.
@@ -1345,10 +1345,10 @@ func (v SDMCRefresh) WithZqcsExit128(on bool) SDMCRefresh {
 	return v &^ (1 << 31)
 }
 
-// SDMCReqMask: DRAM request mask (MCR08 / MCR38).  Bit n corresponds to REQn of the fixed priority request list.  REQ15, REQ19, REQ20 and REQ22-REQ27 are reserved and not named.
+// SDMCReqMask: One bit per request source.
 type SDMCReqMask uint32
 
-// VGAHwCursor returns VGA_HW_CURSOR: REQ0: VGA hardware cursor read.
+// VGAHwCursor returns bit [0]: VGA hardware cursor read.
 func (v SDMCReqMask) VGAHwCursor() bool { return v&1 != 0 }
 
 // WithVGAHwCursor returns v with another VGAHwCursor.
@@ -1359,7 +1359,7 @@ func (v SDMCReqMask) WithVGAHwCursor(on bool) SDMCReqMask {
 	return v &^ 1
 }
 
-// VGATextFont returns VGA_TEXT_FONT: REQ1: VGA text mode CG font read.
+// VGATextFont returns bit [1]: VGA text mode font read.
 func (v SDMCReqMask) VGATextFont() bool { return v&(1<<1) != 0 }
 
 // WithVGATextFont returns v with another VGATextFont.
@@ -1370,7 +1370,7 @@ func (v SDMCReqMask) WithVGATextFont(on bool) SDMCReqMask {
 	return v &^ (1 << 1)
 }
 
-// VGATextASCII returns VGA_TEXT_ASCII: REQ2: VGA text mode ASCII code read.
+// VGATextASCII returns bit [2]: VGA text mode character read.
 func (v SDMCReqMask) VGATextASCII() bool { return v&(1<<2) != 0 }
 
 // WithVGATextASCII returns v with another VGATextASCII.
@@ -1381,7 +1381,7 @@ func (v SDMCReqMask) WithVGATextASCII(on bool) SDMCReqMask {
 	return v &^ (1 << 2)
 }
 
-// VGACrt returns VGA_CRT: REQ3: VGA CRT read.
+// VGACrt returns bit [3]: VGA CRT read.
 func (v SDMCReqMask) VGACrt() bool { return v&(1<<3) != 0 }
 
 // WithVGACrt returns v with another VGACrt.
@@ -1392,7 +1392,7 @@ func (v SDMCReqMask) WithVGACrt(on bool) SDMCReqMask {
 	return v &^ (1 << 3)
 }
 
-// SOCDcCursor returns SOC_DC_CURSOR: REQ4: SOC display controller cursor read.
+// SOCDcCursor returns bit [4]: Display controller cursor read.
 func (v SDMCReqMask) SOCDcCursor() bool { return v&(1<<4) != 0 }
 
 // WithSOCDcCursor returns v with another SOCDcCursor.
@@ -1403,7 +1403,7 @@ func (v SDMCReqMask) WithSOCDcCursor(on bool) SDMCReqMask {
 	return v &^ (1 << 4)
 }
 
-// SOCDcOsd returns SOC_DC_OSD: REQ5: SOC display controller OSD read.
+// SOCDcOsd returns bit [5]: Display controller OSD read.
 func (v SDMCReqMask) SOCDcOsd() bool { return v&(1<<5) != 0 }
 
 // WithSOCDcOsd returns v with another SOCDcOsd.
@@ -1414,7 +1414,7 @@ func (v SDMCReqMask) WithSOCDcOsd(on bool) SDMCReqMask {
 	return v &^ (1 << 5)
 }
 
-// SOCDcCrt returns SOC_DC_CRT: REQ6: SOC display controller CRT read.
+// SOCDcCrt returns bit [6]: Display controller CRT read.
 func (v SDMCReqMask) SOCDcCrt() bool { return v&(1<<6) != 0 }
 
 // WithSOCDcCrt returns v with another SOCDcCrt.
@@ -1425,7 +1425,7 @@ func (v SDMCReqMask) WithSOCDcCrt(on bool) SDMCReqMask {
 	return v &^ (1 << 6)
 }
 
-// VideoHipriWrite returns VIDEO_HIPRI_WRITE: REQ7: Video high priority write.
+// VideoHipriWrite returns bit [7]: Video engine write, high priority.
 func (v SDMCReqMask) VideoHipriWrite() bool { return v&(1<<7) != 0 }
 
 // WithVideoHipriWrite returns v with another VideoHipriWrite.
@@ -1436,7 +1436,7 @@ func (v SDMCReqMask) WithVideoHipriWrite(on bool) SDMCReqMask {
 	return v &^ (1 << 7)
 }
 
-// USB20EHCI1 returns USB20_EHCI1: REQ8: USB2.0 hub / EHCI1 DMA read/write.
+// USB20EHCI1 returns bit [8]: USB 2.0 hub and EHCI1 DMA.
 func (v SDMCReqMask) USB20EHCI1() bool { return v&(1<<8) != 0 }
 
 // WithUSB20EHCI1 returns v with another USB20EHCI1.
@@ -1447,7 +1447,7 @@ func (v SDMCReqMask) WithUSB20EHCI1(on bool) SDMCReqMask {
 	return v &^ (1 << 8)
 }
 
-// USB20EHCI2 returns USB20_EHCI2: REQ9: USB2.0 device / EHCI2 DMA read/write.
+// USB20EHCI2 returns bit [9]: USB 2.0 device and EHCI2 DMA.
 func (v SDMCReqMask) USB20EHCI2() bool { return v&(1<<9) != 0 }
 
 // WithUSB20EHCI2 returns v with another USB20EHCI2.
@@ -1458,7 +1458,7 @@ func (v SDMCReqMask) WithUSB20EHCI2(on bool) SDMCReqMask {
 	return v &^ (1 << 9)
 }
 
-// CPU returns CPU: REQ10: CPU data read/write.
+// CPU returns bit [10]: CPU data accesses.
 func (v SDMCReqMask) CPU() bool { return v&(1<<10) != 0 }
 
 // WithCPU returns v with another CPU.
@@ -1469,7 +1469,7 @@ func (v SDMCReqMask) WithCPU(on bool) SDMCReqMask {
 	return v &^ (1 << 10)
 }
 
-// AHB2 returns AHB2: REQ11: AHB2 bus read/write.
+// AHB2 returns bit [11]: AHB2 bus accesses.
 func (v SDMCReqMask) AHB2() bool { return v&(1<<11) != 0 }
 
 // WithAHB2 returns v with another AHB2.
@@ -1480,7 +1480,7 @@ func (v SDMCReqMask) WithAHB2(on bool) SDMCReqMask {
 	return v &^ (1 << 11)
 }
 
-// AHB returns AHB: REQ12: AHB bus read/write.
+// AHB returns bit [12]: AHB bus accesses.
 func (v SDMCReqMask) AHB() bool { return v&(1<<12) != 0 }
 
 // WithAHB returns v with another AHB.
@@ -1491,7 +1491,7 @@ func (v SDMCReqMask) WithAHB(on bool) SDMCReqMask {
 	return v &^ (1 << 12)
 }
 
-// MAC0 returns MAC0: REQ13: MAC0 DMA read/write.
+// MAC0 returns bit [13]: Ethernet MAC0 DMA.
 func (v SDMCReqMask) MAC0() bool { return v&(1<<13) != 0 }
 
 // WithMAC0 returns v with another MAC0.
@@ -1502,7 +1502,7 @@ func (v SDMCReqMask) WithMAC0(on bool) SDMCReqMask {
 	return v &^ (1 << 13)
 }
 
-// MAC1 returns MAC1: REQ14: MAC1 DMA read/write.
+// MAC1 returns bit [14]: Ethernet MAC1 DMA.
 func (v SDMCReqMask) MAC1() bool { return v&(1<<14) != 0 }
 
 // WithMAC1 returns v with another MAC1.
@@ -1513,7 +1513,7 @@ func (v SDMCReqMask) WithMAC1(on bool) SDMCReqMask {
 	return v &^ (1 << 14)
 }
 
-// PCIE returns PCIE: REQ16: PCI-E bus read/write.
+// PCIE returns bit [16]: PCIe bus accesses.
 func (v SDMCReqMask) PCIE() bool { return v&(1<<16) != 0 }
 
 // WithPCIE returns v with another PCIE.
@@ -1524,7 +1524,7 @@ func (v SDMCReqMask) WithPCIE(on bool) SDMCReqMask {
 	return v &^ (1 << 16)
 }
 
-// XDMA returns XDMA: REQ17: X-DMA message read/write.
+// XDMA returns bit [17]: X-DMA message accesses.
 func (v SDMCReqMask) XDMA() bool { return v&(1<<17) != 0 }
 
 // WithXDMA returns v with another XDMA.
@@ -1535,7 +1535,7 @@ func (v SDMCReqMask) WithXDMA(on bool) SDMCReqMask {
 	return v &^ (1 << 17)
 }
 
-// Crypto returns CRYPTO: REQ18: Encryption engine read/write.
+// Crypto returns bit [18]: Crypto engine accesses.
 func (v SDMCReqMask) Crypto() bool { return v&(1<<18) != 0 }
 
 // WithCrypto returns v with another Crypto.
@@ -1546,7 +1546,7 @@ func (v SDMCReqMask) WithCrypto(on bool) SDMCReqMask {
 	return v &^ (1 << 18)
 }
 
-// VideoFlag returns VIDEO_FLAG: REQ21: Video flag read/write.
+// VideoFlag returns bit [21]: Video flag accesses.
 func (v SDMCReqMask) VideoFlag() bool { return v&(1<<21) != 0 }
 
 // WithVideoFlag returns v with another VideoFlag.
@@ -1557,7 +1557,7 @@ func (v SDMCReqMask) WithVideoFlag(on bool) SDMCReqMask {
 	return v &^ (1 << 21)
 }
 
-// VideoLopriWrite returns VIDEO_LOPRI_WRITE: REQ28: Video low priority write.
+// VideoLopriWrite returns bit [28]: Video engine write, low priority.
 func (v SDMCReqMask) VideoLopriWrite() bool { return v&(1<<28) != 0 }
 
 // WithVideoLopriWrite returns v with another VideoLopriWrite.
@@ -1568,7 +1568,7 @@ func (v SDMCReqMask) WithVideoLopriWrite(on bool) SDMCReqMask {
 	return v &^ (1 << 28)
 }
 
-// GFX2d returns GFX_2D: REQ29: 2D engine data read/write.
+// GFX2d returns bit [29]: 2D engine data accesses.
 func (v SDMCReqMask) GFX2d() bool { return v&(1<<29) != 0 }
 
 // WithGFX2d returns v with another GFX2d.
@@ -1579,7 +1579,7 @@ func (v SDMCReqMask) WithGFX2d(on bool) SDMCReqMask {
 	return v &^ (1 << 29)
 }
 
-// MemCheck returns MEM_CHECK: REQ30: Memory integrity check engine read.
+// MemCheck returns bit [30]: Memory check engine read.
 func (v SDMCReqMask) MemCheck() bool { return v&(1<<30) != 0 }
 
 // WithMemCheck returns v with another MemCheck.
@@ -1590,10 +1590,10 @@ func (v SDMCReqMask) WithMemCheck(on bool) SDMCReqMask {
 	return v &^ (1 << 30)
 }
 
-// SDMCTestAddr: Testing Start Address and Length Register (MCR74). Bits [3:0] and [31:30] reserved.
+// SDMCTestAddr: Memory range of the test.
 type SDMCTestAddr uint32
 
-// Length returns LENGTH: MCR74[23:4]: Final test address within the 16 MB segment, in 16-byte units (testing runs from offset 0 to this address).
+// Length returns bits [23:4]: End address within the segment, in steps of 16 bytes, up to 16 MB. The test starts at the segment start.
 func (v SDMCTestAddr) Length() uint32 { return uint32(v >> 4 & 0xfffff) }
 
 // WithLength returns v with another Length.
@@ -1601,16 +1601,16 @@ func (v SDMCTestAddr) WithLength(x uint32) SDMCTestAddr {
 	return v&^(0xfffff<<4) | SDMCTestAddr(x)&0xfffff<<4
 }
 
-// Base returns BASE: MCR74[29:24]: Test base address segment in 16 MB units.
+// Base returns bits [29:24]: Start segment, in steps of 16 MB.
 func (v SDMCTestAddr) Base() uint8 { return uint8(v >> 24 & 0x3f) }
 
 // WithBase returns v with another Base.
 func (v SDMCTestAddr) WithBase(x uint8) SDMCTestAddr { return v&^(0x3f<<24) | SDMCTestAddr(x)&0x3f<<24 }
 
-// SDMCTestCtrl: ECC and Testing Control/Status Register (MCR70). Bits 11 and [15:14] reserved. ECC needs the cache: with the cache off, set CONFIG.CACHE_INIT_EN, wait for CONFIG.CACHE_INIT_DONE, then set CONFIG.CACHE_EN. ECC memory initialisation sequence: set CONFIG.ECC_EN, set ECC_RANGE, write TEST_INIT_VAL = 0, write TEST_CTRL = 0x221 (TEST_EN, TEST_GEN_MODE = 100, ECC_INIT), wait for DONE, write TEST_CTRL = 0, then pulse INT_CTRL.CLEAR (set it, then clear it, keeping the interrupt enables).
+// SDMCTestCtrl: Memory self test and ECC initialisation.
 type SDMCTestCtrl uint32
 
-// TestEn returns TEST_EN: MCR70[0]: Enable testing. 0 = disable and reset the test function and its status; 1 = start.
+// TestEn returns bit [0]: 1 = run the test. 0 = off, the test function and its status reset. Not recommended after a watchdog reset, since the test disturbs the display.
 func (v SDMCTestCtrl) TestEn() bool { return v&1 != 0 }
 
 // WithTestEn returns v with another TestEn.
@@ -1621,7 +1621,7 @@ func (v SDMCTestCtrl) WithTestEn(on bool) SDMCTestCtrl {
 	return v &^ 1
 }
 
-// TestMode returns TEST_MODE: MCR70[2:1]: Testing mode.
+// TestMode returns bits [2:1]: Test mode. The fail flag stays 0 in write only mode.
 func (v SDMCTestCtrl) TestMode() SDMCTestMode { return SDMCTestMode(v >> 1 & 0x3) }
 
 // WithTestMode returns v with another TestMode.
@@ -1629,7 +1629,7 @@ func (v SDMCTestCtrl) WithTestMode(x SDMCTestMode) SDMCTestCtrl {
 	return v&^(0x3<<1) | SDMCTestCtrl(x)&0x3<<1
 }
 
-// TestGenMode returns TEST_GEN_MODE: MCR70[5:3]: Testing data generation mode, seeded from TEST_INIT_VAL.
+// TestGenMode returns bits [5:3]: How the test data is made, starting from TEST_INIT_VAL.
 func (v SDMCTestCtrl) TestGenMode() SDMCTestGenMode { return SDMCTestGenMode(v >> 3 & 0x7) }
 
 // WithTestGenMode returns v with another TestGenMode.
@@ -1637,7 +1637,7 @@ func (v SDMCTestCtrl) WithTestGenMode(x SDMCTestGenMode) SDMCTestCtrl {
 	return v&^(0x7<<3) | SDMCTestCtrl(x)&0x7<<3
 }
 
-// TwoModes returns TWO_MODES: MCR70[6]: Testing auxiliary control bit 0: run test mode 1 after test mode 0.
+// TwoModes returns bit [6]: 1 = run read-compare mode after the first mode.
 func (v SDMCTestCtrl) TwoModes() bool { return v&(1<<6) != 0 }
 
 // WithTwoModes returns v with another TwoModes.
@@ -1648,7 +1648,7 @@ func (v SDMCTestCtrl) WithTwoModes(on bool) SDMCTestCtrl {
 	return v &^ (1 << 6)
 }
 
-// Errstop returns ERRSTOP: MCR70[7]: Testing auxiliary control bit 1: terminate testing after a read error.
+// Errstop returns bit [7]: 1 = stop after a read error.
 func (v SDMCTestCtrl) Errstop() bool { return v&(1<<7) != 0 }
 
 // WithErrstop returns v with another Errstop.
@@ -1659,7 +1659,7 @@ func (v SDMCTestCtrl) WithErrstop(on bool) SDMCTestCtrl {
 	return v &^ (1 << 7)
 }
 
-// Loopback returns LOOPBACK: MCR70[8]: Testing auxiliary control bit 2: bypass I/O buffer loopback mode.
+// Loopback returns bit [8]: 1 = bypass the I/O buffers (loopback).
 func (v SDMCTestCtrl) Loopback() bool { return v&(1<<8) != 0 }
 
 // WithLoopback returns v with another Loopback.
@@ -1670,7 +1670,7 @@ func (v SDMCTestCtrl) WithLoopback(on bool) SDMCTestCtrl {
 	return v &^ (1 << 8)
 }
 
-// ECCInit returns ECC_INIT: MCR70[9]: ECC memory segment initialisation mode. 0 = normal test mode; 1 = ECC memory initialisation.
+// ECCInit returns bit [9]: 1 = ECC initialisation mode, 0 = normal test mode. Sequence: set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL = 0x80000000, then 0.
 func (v SDMCTestCtrl) ECCInit() bool { return v&(1<<9) != 0 }
 
 // WithECCInit returns v with another ECCInit.
@@ -1681,7 +1681,7 @@ func (v SDMCTestCtrl) WithECCInit(on bool) SDMCTestCtrl {
 	return v &^ (1 << 9)
 }
 
-// ECCScrubEn returns ECC_SCRUB_EN: MCR70[10]: Automatically scrub memory after a recoverable ECC error.
+// ECCScrubEn returns bit [10]: 1 = rewrite memory after a corrected ECC error.
 func (v SDMCTestCtrl) ECCScrubEn() bool { return v&(1<<10) != 0 }
 
 // WithECCScrubEn returns v with another ECCScrubEn.
@@ -1692,7 +1692,7 @@ func (v SDMCTestCtrl) WithECCScrubEn(on bool) SDMCTestCtrl {
 	return v &^ (1 << 10)
 }
 
-// Done returns DONE: MCR70[12] (read-only): Testing finished. 0 = busy; 1 = finished. Cleared when TEST_EN is cleared.
+// Done returns bit [12] (read-only): 0 = busy, 1 = finished. Clears when the test is switched off.
 func (v SDMCTestCtrl) Done() bool { return v&(1<<12) != 0 }
 
 // WithDone returns v with another Done.
@@ -1703,7 +1703,7 @@ func (v SDMCTestCtrl) WithDone(on bool) SDMCTestCtrl {
 	return v &^ (1 << 12)
 }
 
-// Fail returns FAIL: MCR70[13] (read-only): Testing result. 0 = pass; 1 = fail. Cleared when TEST_EN is cleared.
+// Fail returns bit [13] (read-only): 0 = test passed, 1 = failed. Clears when the test is switched off.
 func (v SDMCTestCtrl) Fail() bool { return v&(1<<13) != 0 }
 
 // WithFail returns v with another Fail.
@@ -1714,7 +1714,7 @@ func (v SDMCTestCtrl) WithFail(on bool) SDMCTestCtrl {
 	return v &^ (1 << 13)
 }
 
-// FailCount returns FAIL_COUNT: MCR70[31:16] (read-only): Accumulated fail count, one per failing 64-bit unit; saturates.
+// FailCount returns bits [31:16] (read-only): Failed 64-bit units so far. Stops at the maximum.
 func (v SDMCTestCtrl) FailCount() uint16 { return uint16(v >> 16 & 0xffff) }
 
 // WithFailCount returns v with another FailCount.
@@ -1722,10 +1722,10 @@ func (v SDMCTestCtrl) WithFailCount(x uint16) SDMCTestCtrl {
 	return v&^(0xffff<<16) | SDMCTestCtrl(x)&0xffff<<16
 }
 
-// SDMCTestFailDq: Testing Fail DQ Bit Register (MCR78).
+// SDMCTestFailDq: Data lines that failed.
 type SDMCTestFailDq uint32
 
-// Rise returns RISE: MCR78[15:0]: Failing DQ0-DQ15 on the rising edge.
+// Rise returns bits [15:0]: Bit n = DQn failed on the rising edge.
 func (v SDMCTestFailDq) Rise() uint16 { return uint16(v & 0xffff) }
 
 // WithRise returns v with another Rise.
@@ -1733,7 +1733,7 @@ func (v SDMCTestFailDq) WithRise(x uint16) SDMCTestFailDq {
 	return v&^0xffff | SDMCTestFailDq(x)&0xffff
 }
 
-// Fall returns FALL: MCR78[31:16]: Failing DQ0-DQ15 on the falling edge.
+// Fall returns bits [31:16]: Bit n = DQ(n-16) failed on the falling edge.
 func (v SDMCTestFailDq) Fall() uint16 { return uint16(v >> 16 & 0xffff) }
 
 // WithFall returns v with another Fall.
@@ -1741,20 +1741,20 @@ func (v SDMCTestFailDq) WithFall(x uint16) SDMCTestFailDq {
 	return v&^(0xffff<<16) | SDMCTestFailDq(x)&0xffff<<16
 }
 
-// SDMCValue32: Plain 32-bit value.
+// SDMCValue32: A plain 32-bit value.
 type SDMCValue32 uint32
 
-// Value returns VALUE: 32-bit register value.
+// Value returns VALUE: The register value.
 func (v SDMCValue32) Value() uint32 { return uint32(v) }
 
 // WithValue returns v with another Value.
 func (v SDMCValue32) WithValue(x uint32) SDMCValue32 { return SDMCValue32(x) }
 
-// SDMCDramSize: Total DRAM capacity (CONFIG.DRAM_SIZE).
+// SDMCDramSize: Memory size.
 type SDMCDramSize uint8
 
 const (
-	// 128 MB or smaller.
+	// 128 MB or less.
 	SDMCDramSizeMb128 SDMCDramSize = 0
 	// 256 MB.
 	SDMCDramSizeMb256 SDMCDramSize = 1
@@ -1764,54 +1764,61 @@ const (
 	SDMCDramSizeGb1 SDMCDramSize = 3
 )
 
-// SDMCModeReg: Mode register selection (MRS_CTRL.MR_SEL).
+// SDMCModeReg: DRAM mode register.
 type SDMCModeReg uint8
 
 const (
+	// Mode register 0.
 	SDMCModeRegMr0 SDMCModeReg = 0
+	// Mode register 1.
 	SDMCModeRegMr1 SDMCModeReg = 1
+	// Mode register 2.
 	SDMCModeRegMr2 SDMCModeReg = 2
+	// Mode register 3.
 	SDMCModeRegMr3 SDMCModeReg = 3
+	// Mode register 4.
 	SDMCModeRegMr4 SDMCModeReg = 4
+	// Mode register 5.
 	SDMCModeRegMr5 SDMCModeReg = 5
+	// Mode register 6.
 	SDMCModeRegMr6 SDMCModeReg = 6
 )
 
-// SDMCTestGenMode: Memory test data generation mode (TEST_CTRL.TEST_GEN_MODE).
+// SDMCTestGenMode: Test data pattern.
 type SDMCTestGenMode uint8
 
 const (
-	// Byte toggled data, 0 -> 1 -> 0 -> 1.
+	// Each byte toggles between 0 and 1.
 	SDMCTestGenModeByteToggle SDMCTestGenMode = 0
-	// Byte rotate left, LSB -> MSB.
+	// Each byte rotates left.
 	SDMCTestGenModeByteRotateLeft SDMCTestGenMode = 1
-	// Byte rotate right, MSB -> LSB.
+	// Each byte rotates right.
 	SDMCTestGenModeByteRotateRight SDMCTestGenMode = 2
-	// Byte increment at each 8-bit unit.
+	// Each byte counts up.
 	SDMCTestGenModeByteIncrement SDMCTestGenMode = 3
-	// Byte sequence data.
+	// Sequence of bytes.
 	SDMCTestGenModeByteSequence SDMCTestGenMode = 4
-	// 4-bit sequence data.
+	// Sequence of 4-bit values.
 	SDMCTestGenModeNibbleSequence SDMCTestGenMode = 5
-	// 2-bit sequence data.
+	// Sequence of 2-bit values.
 	SDMCTestGenModeBit2Sequence SDMCTestGenMode = 6
-	// 1-bit sequence data.
+	// Sequence of single bits.
 	SDMCTestGenModeBit1Sequence SDMCTestGenMode = 7
 )
 
-// SDMCTestMode: Memory test mode (TEST_CTRL.TEST_MODE).
+// SDMCTestMode: Kind of memory test.
 type SDMCTestMode uint8
 
 const (
-	// Write memory only (FAIL always 0).
+	// Write only.
 	SDMCTestModeWriteOnly SDMCTestMode = 0
-	// Read back and compare each location.
+	// Read back and compare.
 	SDMCTestModeReadCompare SDMCTestMode = 1
-	// Write one location, then read it back and compare with the expected value.
+	// Write one location, read it back and compare, then the next.
 	SDMCTestModeWriteReadCompare SDMCTestMode = 2
 )
 
-// SDMCVgaAperture: Graphics memory aperture size (CONFIG.VGA_APERTURE).
+// SDMCVgaAperture: Size of the graphics memory window.
 type SDMCVgaAperture uint8
 
 const (
