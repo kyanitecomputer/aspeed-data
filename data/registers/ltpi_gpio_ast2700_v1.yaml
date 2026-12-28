@@ -1,0 +1,164 @@
+# AST2700 LTPI GPIO: 112 pins that travel over an LTPI link, one control register per pin, and four interrupt summary registers.
+# The pins are the normal-latency GPIOs of the link. Pin n is at offset 4n. Pins 24 to 31 have a loopback bit.
+
+block/LTPI_GPIO:
+  description: >
+    LTPI GPIO controller: 112 pins with data, direction, interrupt and
+    reset-tolerance control.
+  items:
+    - name: PIN
+      description: >
+        Control of pins 0 to 23. Reset 0.
+      array:
+        len: 24
+        stride: 0x4
+      byte_offset: 0x0
+      fieldset: LTPI_GPIO_PIN
+
+    - name: PIN_LB
+      description: >
+        Control of pins 24 to 31, with loopback. Reset 0.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x60
+      fieldset: LTPI_GPIO_PIN_LB
+
+    - name: PIN_HI
+      description: >
+        Control of pins 32 to 111. Reset 0.
+      array:
+        len: 80
+        stride: 0x4
+      byte_offset: 0x80
+      fieldset: LTPI_GPIO_PIN
+
+    - name: INT_STATUS
+      description: >
+        Interrupt status of 32 pins per register: bit n of register k is pin
+        32k + n. Mirror only; clear a pin in its PIN register. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x200
+      access: Read
+      fieldset: LTPI_GPIO_VALUE32
+
+fieldset/LTPI_GPIO_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/LTPI_GPIO_PIN:
+  description: >
+    Control of one pin.
+  fields:
+    - name: DATA
+      description: >
+        Bit [0]: Output value, used when DIR is 1. Reads back the last value
+        written.
+      bit_offset: 0
+      bit_size: 1
+    - name: DIR
+      description: >
+        Bit [1]: Direction: 0 = input, 1 = output.
+      bit_offset: 1
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [2]: Interrupt enable.
+      bit_offset: 2
+      bit_size: 1
+    - name: INT_TYPE0
+      description: >
+        Bit [3]: Interrupt mode bit 0: 0 = falling edge or low level, 1 =
+        rising edge or high level.
+      bit_offset: 3
+      bit_size: 1
+    - name: INT_TYPE1
+      description: >
+        Bit [4]: Interrupt mode bit 1: 0 = edge, 1 = level.
+      bit_offset: 4
+      bit_size: 1
+    - name: INT_TYPE2
+      description: >
+        Bit [5]: Interrupt mode bit 2: 1 = both edges, 0 = see INT_TYPE1.
+      bit_offset: 5
+      bit_size: 1
+    - name: RESET_TOL
+      description: >
+        Bit [6]: Reset tolerance: 0 = the DATA and DIR bits are reset by a SoC
+        watchdog or external reset, 1 = they keep their value.
+      bit_offset: 6
+      bit_size: 1
+    - name: INT_STATUS
+      description: >
+        Bit [12] (write 1 to clear): 1 = interrupt pending. Write 1 to clear.
+      bit_offset: 12
+      bit_size: 1
+    - name: PIN_STATE
+      description: >
+        Bit [13] (read-only): Level on the pin.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/LTPI_GPIO_PIN_LB:
+  description: >
+    Control of one pin with loopback.
+  fields:
+    - name: DATA
+      description: >
+        Bit [0]: Output value, used when DIR is 1. Reads back the last value
+        written.
+      bit_offset: 0
+      bit_size: 1
+    - name: DIR
+      description: >
+        Bit [1]: Direction: 0 = input, 1 = output.
+      bit_offset: 1
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [2]: Interrupt enable.
+      bit_offset: 2
+      bit_size: 1
+    - name: INT_TYPE0
+      description: >
+        Bit [3]: Interrupt mode bit 0: 0 = falling edge or low level, 1 =
+        rising edge or high level.
+      bit_offset: 3
+      bit_size: 1
+    - name: INT_TYPE1
+      description: >
+        Bit [4]: Interrupt mode bit 1: 0 = edge, 1 = level.
+      bit_offset: 4
+      bit_size: 1
+    - name: INT_TYPE2
+      description: >
+        Bit [5]: Interrupt mode bit 2: 1 = both edges, 0 = see INT_TYPE1.
+      bit_offset: 5
+      bit_size: 1
+    - name: RESET_TOL
+      description: >
+        Bit [6]: Reset tolerance: 0 = the DATA and DIR bits are reset by a SoC
+        watchdog or external reset, 1 = they keep their value.
+      bit_offset: 6
+      bit_size: 1
+    - name: INT_STATUS
+      description: >
+        Bit [12] (write 1 to clear): 1 = interrupt pending. Write 1 to clear.
+      bit_offset: 12
+      bit_size: 1
+    - name: PIN_STATE
+      description: >
+        Bit [13] (read-only): Level on the pin.
+      bit_offset: 13
+      bit_size: 1
+    - name: LOOPBACK
+      description: >
+        Bit [29]: Enable loopback.
+      bit_offset: 29
+      bit_size: 1

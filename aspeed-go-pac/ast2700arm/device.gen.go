@@ -41,6 +41,10 @@ const (
 	Ltpi0Base = 0x14c34000
 	// LTPI link 1
 	Ltpi1Base = 0x14c35000
+	// GPIO over LTPI link 0
+	LtpiGPIO0Base = 0x14c34c00
+	// GPIO over LTPI link 1
+	LtpiGPIO1Base = 0x14c35c00
 )
 
 // Interrupt numbers.
