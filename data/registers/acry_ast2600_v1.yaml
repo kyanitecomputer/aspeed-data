@@ -1,0 +1,313 @@
+# AST2600 ECC and RSA engine at 0x1E6FA000. ECC: NIST P-192, P-224, P-256 and P-384 for ECDSA. RSA: moduli of 256 to 4096 bits.
+
+block/ACRY:
+  description: >
+    ECC and RSA engine.
+  items:
+    - name: CTRL
+      description: >
+        Start and DMA control. Reset 0.
+      byte_offset: 0x0
+      fieldset: ACRY_CTRL
+
+    - name: ECC_PROG_IDX
+      description: >
+        Indexes of ECC program steps, two to a register. Register n holds
+        steps 2n (low half) and 2n+1 (high half). Reset 0.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x4
+      fieldset: ACRY_PAIR
+
+    - name: ECC_PARAM
+      description: >
+        ECC parameters, two to a register. Register n holds parameters 2n (low
+        half) and 2n+1 (high half). Reset 0.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x24
+      fieldset: ACRY_PAIR
+
+    - name: ECC_CTRL
+      description: >
+        ECC settings. Reset 0.
+      byte_offset: 0x44
+      fieldset: ACRY_ECC_CTRL
+
+    - name: ENGINE_CTRL
+      description: >
+        Engine selection, memory access and power. Reset 0.
+      byte_offset: 0x48
+      fieldset: ACRY_ENGINE_CTRL
+
+    - name: DMA_DRAM_BASE
+      description: >
+        DRAM address of the DMA transfer. Reset 0.
+      byte_offset: 0x4c
+      fieldset: ACRY_VALUE32
+
+    - name: DMA_DEST_LEN
+      description: >
+        Destination and length of the DMA transfer. Reset 0.
+      byte_offset: 0x50
+      fieldset: ACRY_DMA_DEST_LEN
+
+    - name: DMA_BURST
+      description: >
+        DMA read burst. Reset 0.
+      byte_offset: 0x54
+      fieldset: ACRY_DMA_BURST
+
+    - name: RSA_BITS
+      description: >
+        Sizes of the RSA operands in bits. Reset 0.
+      byte_offset: 0x58
+      fieldset: ACRY_RSA_BITS
+
+    - name: INT_EN
+      description: >
+        Interrupt enables of the RSA engine. Reset 0.
+      byte_offset: 0x3f8
+      fieldset: ACRY_INT_EN
+
+    - name: INT_STATUS
+      description: >
+        Interrupt state of the RSA engine. The way to clear a flag is unknown,
+        so the bits are plain read-write. Reset 0.
+      byte_offset: 0x3fc
+      fieldset: ACRY_INT_STATUS
+
+fieldset/ACRY_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/ACRY_PAIR:
+  description: >
+    Two 16-bit entries.
+  fields:
+    - name: LOW
+      description: >
+        Bits [15:0]: Entry of the even number.
+      bit_offset: 0
+      bit_size: 16
+    - name: HIGH
+      description: >
+        Bits [31:16]: Entry of the odd number.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/ACRY_CTRL:
+  description: >
+    Start and DMA control.
+  fields:
+    - name: RSA_START
+      description: >
+        Bit [0]: Start the RSA engine.
+      bit_offset: 0
+      bit_size: 1
+    - name: RSA_DMA_DATA
+      description: >
+        Bit [1]: Move RSA data by DMA.
+      bit_offset: 1
+      bit_size: 1
+    - name: ECC_START
+      description: >
+        Bit [4]: Start the ECC engine.
+      bit_offset: 4
+      bit_size: 1
+    - name: ECC_DMA_PROG
+      description: >
+        Bit [5]: Move the ECC program by DMA.
+      bit_offset: 5
+      bit_size: 1
+    - name: ECC_DMA_DATA
+      description: >
+        Bit [6]: Move ECC data by DMA.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/ACRY_ECC_CTRL:
+  description: >
+    ECC settings.
+  fields:
+    - name: PROG_IDX
+      description: >
+        Bits [3:0]: Index of the ECC program entry to run.
+      bit_offset: 0
+      bit_size: 4
+    - name: CURVE
+      description: >
+        Bits [5:4]: Prime field of the curve.
+      bit_offset: 4
+      bit_size: 2
+      enum: ACRY_CURVE
+    - name: MUL_PARALLEL
+      description: >
+        Bit [8]: ECC parallel multiplier.
+      bit_offset: 8
+      bit_size: 1
+    - name: FLAG_F
+      description: >
+        Bit [12]: Value of the FLAG field of F.
+      bit_offset: 12
+      bit_size: 1
+    - name: MUL_LONG
+      description: >
+        Bit [16]: ECC long multiplier.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/ACRY_ENGINE_CTRL:
+  description: >
+    Engine selection, memory access and power.
+  fields:
+    - name: RSA_DISABLE
+      description: >
+        Bit [0]: 1 = RSA engine is off.
+      bit_offset: 0
+      bit_size: 1
+    - name: ECC_DISABLE
+      description: >
+        Bit [1]: 1 = ECC engine is off.
+      bit_offset: 1
+      bit_size: 1
+    - name: MODE
+      description: >
+        Bits [5:4]: Engine mode.
+      bit_offset: 4
+      bit_size: 2
+      enum: ACRY_MODE
+    - name: ECC_DMEM_AHB
+      description: >
+        Bit [8]: 1 = the ECC data memory can be read and written from the AHB
+        bus.
+      bit_offset: 8
+      bit_size: 1
+    - name: ECC_PMEM_PD
+      description: >
+        Bit [16]: Power down the ECC program memory.
+      bit_offset: 16
+      bit_size: 1
+    - name: ECC_DMEM_PD
+      description: >
+        Bit [17]: Power down the ECC data memory.
+      bit_offset: 17
+      bit_size: 1
+    - name: RSA_DMEM_PD
+      description: >
+        Bit [18]: Power down the RSA data memory.
+      bit_offset: 18
+      bit_size: 1
+
+fieldset/ACRY_DMA_DEST_LEN:
+  description: >
+    Destination and length of the DMA transfer.
+  fields:
+    - name: LEN
+      description: >
+        Bits [15:0]: Length of the data.
+      bit_offset: 0
+      bit_size: 16
+    - name: DEST
+      description: >
+        Bits [31:16]: Destination address of the DMA transfer.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/ACRY_DMA_BURST:
+  description: >
+    DMA read burst.
+  fields:
+    - name: BURST
+      description: >
+        Bits [3:0]: Length of a DRAM read burst of the DMA.
+      bit_offset: 0
+      bit_size: 4
+
+fieldset/ACRY_RSA_BITS:
+  description: >
+    Sizes of the RSA operands in bits.
+  fields:
+    - name: M_BITS
+      description: >
+        Bits [15:0]: Bits of the modulus.
+      bit_offset: 0
+      bit_size: 16
+    - name: E_BITS
+      description: >
+        Bits [31:16]: Bits of the exponent.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/ACRY_INT_EN:
+  description: >
+    Interrupt enables of the RSA engine.
+  fields:
+    - name: ENG_EN
+      description: >
+        Bit [1]: Interrupt when the RSA calculation is done.
+      bit_offset: 1
+      bit_size: 1
+    - name: DMA_EN
+      description: >
+        Bit [2]: Interrupt when the RSA data is loaded.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/ACRY_INT_STATUS:
+  description: >
+    Interrupt state of the RSA engine. The way to clear a flag is unknown, so
+    the bits are plain read-write.
+  fields:
+    - name: ENG_DONE
+      description: >
+        Bit [1]: The RSA calculation is done.
+      bit_offset: 1
+      bit_size: 1
+    - name: DMA_DONE
+      description: >
+        Bit [2]: The RSA data is loaded.
+      bit_offset: 2
+      bit_size: 1
+
+enum/ACRY_CURVE:
+  description: >
+    Curve.
+  bit_size: 2
+  variants:
+    - name: P192
+      description: >
+        NIST P-192.
+      value: 0
+    - name: P224
+      description: >
+        NIST P-224.
+      value: 1
+    - name: P256
+      description: >
+        NIST P-256.
+      value: 2
+    - name: P384
+      description: >
+        NIST P-384.
+      value: 3
+
+enum/ACRY_MODE:
+  description: >
+    Engine mode.
+  bit_size: 2
+  variants:
+    - name: ECC
+      description: >
+        ECC, the default of the hardware.
+      value: 2
+    - name: RSA
+      description: >
+        RSA.
+      value: 3

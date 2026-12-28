@@ -134,4 +134,9 @@ peripherals:
     address: 0x1E6D0000
     description: "Hash and crypto engine"
 
+  - name:    ACRY
+    block:   acry_ast2600_v1::ACRY
+    address: 0x1E6FA000
+    description: "ECC and RSA engine"
+
 interrupts: []

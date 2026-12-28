@@ -51,4 +51,6 @@ const (
 	SWVICBase = 0x1e6c0000
 	// Hash and crypto engine
 	HACEBase = 0x1e6d0000
+	// ECC and RSA engine
+	ACRYBase = 0x1e6fa000
 )
