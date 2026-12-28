@@ -4,676 +4,683 @@ package ast2700bootmcu
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// SPI: AST2700 system SPI flash controller register block.
+// SPI: SPI flash controller: 4 chip selects, command modes, DMA, read timing calibration and register write locks.
 type SPI struct {
 	Base uintptr
 }
 
-// ReadFlashConfig reads FLASH_CONFIG: SPI flash configuration register (SPI000).
-func (p SPI) ReadFlashConfig() Ast2700SPIFlashConfig {
-	return Ast2700SPIFlashConfig(reg.Read32(p.Base))
-}
+// ReadFlashConfig reads FLASH_CONFIG: Write permission and type of the chip selects. Reset 0x000000AA.
+func (p SPI) ReadFlashConfig() SPIFlashConfig { return SPIFlashConfig(reg.Read32(p.Base)) }
 
 // WriteFlashConfig writes FLASH_CONFIG.
-func (p SPI) WriteFlashConfig(v Ast2700SPIFlashConfig) { reg.Write32(p.Base, uint32(v)) }
+func (p SPI) WriteFlashConfig(v SPIFlashConfig) { reg.Write32(p.Base, uint32(v)) }
 
-// ReadCeCtrl reads CE_CTRL: CE control register (SPI004).
-func (p SPI) ReadCeCtrl() Ast2700SPICeCtrl { return Ast2700SPICeCtrl(reg.Read32(p.Base + 0x4)) }
+// ReadCeCtrl reads CE_CTRL: Address mode and idle times of the chip selects. Reset 0x0000AA00.
+func (p SPI) ReadCeCtrl() SPICeCtrl { return SPICeCtrl(reg.Read32(p.Base + 0x4)) }
 
 // WriteCeCtrl writes CE_CTRL.
-func (p SPI) WriteCeCtrl(v Ast2700SPICeCtrl) { reg.Write32(p.Base+0x4, uint32(v)) }
+func (p SPI) WriteCeCtrl(v SPICeCtrl) { reg.Write32(p.Base+0x4, uint32(v)) }
 
-// ReadIRQCtrl reads IRQ_CTRL: Interrupt control and status register (SPI008).
-func (p SPI) ReadIRQCtrl() Ast2700SPIIRQCtrl { return Ast2700SPIIRQCtrl(reg.Read32(p.Base + 0x8)) }
+// ReadIRQCtrl reads IRQ_CTRL: Interrupt enable and status. Reset 0.
+func (p SPI) ReadIRQCtrl() SPIIRQCtrl { return SPIIRQCtrl(reg.Read32(p.Base + 0x8)) }
 
 // WriteIRQCtrl writes IRQ_CTRL.
-func (p SPI) WriteIRQCtrl(v Ast2700SPIIRQCtrl) { reg.Write32(p.Base+0x8, uint32(v)) }
+func (p SPI) WriteIRQCtrl(v SPIIRQCtrl) { reg.Write32(p.Base+0x8, uint32(v)) }
 
-// ReadCmdCtrl reads CMD_CTRL: Command control register (SPI00C).
-func (p SPI) ReadCmdCtrl() Ast2700SPICmdCtrl { return Ast2700SPICmdCtrl(reg.Read32(p.Base + 0xc)) }
+// ReadCmdCtrl reads CMD_CTRL: Address and data bytes to leave out. Reset 0.
+func (p SPI) ReadCmdCtrl() SPICmdCtrl { return SPICmdCtrl(reg.Read32(p.Base + 0xc)) }
 
 // WriteCmdCtrl writes CMD_CTRL.
-func (p SPI) WriteCmdCtrl(v Ast2700SPICmdCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
+func (p SPI) WriteCmdCtrl(v SPICmdCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
 
-// ReadCeCtrlN reads CE_CTRL_N n, 0 to 3: CE0-CE3 control registers (SPI010-SPI01C).
-func (p SPI) ReadCeCtrlN(n int) Ast2700SPICeNCtrl {
-	return Ast2700SPICeNCtrl(reg.Read32(p.Base + 0x10 + index(n, 4)*0x4))
+// ReadCeCtrlN reads CE_CTRL_N n, 0 to 3: Control of a chip select. Reset 0x00000400.
+func (p SPI) ReadCeCtrlN(n int) SPICeCtrlN {
+	return SPICeCtrlN(reg.Read32(p.Base + 0x10 + index(n, 4)*0x4))
 }
 
 // WriteCeCtrlN writes CE_CTRL_N n, 0 to 3.
-func (p SPI) WriteCeCtrlN(n int, v Ast2700SPICeNCtrl) {
-	reg.Write32(p.Base+0x10+index(n, 4)*0x4, uint32(v))
-}
+func (p SPI) WriteCeCtrlN(n int, v SPICeCtrlN) { reg.Write32(p.Base+0x10+index(n, 4)*0x4, uint32(v)) }
 
-// ReadCeAddrRange reads CE_ADDR_RANGE n, 0 to 3: CE0-CE3 address decoding range registers (SPI030-SPI03C).
-func (p SPI) ReadCeAddrRange(n int) Ast2700SPIAddrRange {
-	return Ast2700SPIAddrRange(reg.Read32(p.Base + 0x30 + index(n, 4)*0x4))
+// ReadCeAddrRange reads CE_ADDR_RANGE n, 0 to 3: Address range of a chip select. CE0 resets to 0x0FF0_0000, the others to 0 = off. Reset 0.
+func (p SPI) ReadCeAddrRange(n int) SPIAddrRange {
+	return SPIAddrRange(reg.Read32(p.Base + 0x30 + index(n, 4)*0x4))
 }
 
 // WriteCeAddrRange writes CE_ADDR_RANGE n, 0 to 3.
-func (p SPI) WriteCeAddrRange(n int, v Ast2700SPIAddrRange) {
+func (p SPI) WriteCeAddrRange(n int, v SPIAddrRange) {
 	reg.Write32(p.Base+0x30+index(n, 4)*0x4, uint32(v))
 }
 
-// ReadDummyCycleData reads DUMMY_CYCLE_DATA: SPI dummy cycle data register (SPI054).
-func (p SPI) ReadDummyCycleData() Ast2700SPIDummyData {
-	return Ast2700SPIDummyData(reg.Read32(p.Base + 0x54))
+// ReadDummyCycleData reads DUMMY_CYCLE_DATA: Data during the dummy cycles and special modes. Reset 0x00010000.
+func (p SPI) ReadDummyCycleData() SPIDummyCycleData {
+	return SPIDummyCycleData(reg.Read32(p.Base + 0x54))
 }
 
 // WriteDummyCycleData writes DUMMY_CYCLE_DATA.
-func (p SPI) WriteDummyCycleData(v Ast2700SPIDummyData) { reg.Write32(p.Base+0x54, uint32(v)) }
+func (p SPI) WriteDummyCycleData(v SPIDummyCycleData) { reg.Write32(p.Base+0x54, uint32(v)) }
 
-// ReadDMADRAMAddrHi reads DMA_DRAM_ADDR_HI: DMA DRAM side address high part (SPI07C), bits [39:32].
-func (p SPI) ReadDMADRAMAddrHi() Ast2700SPIDMADRAMAddrHi {
-	return Ast2700SPIDMADRAMAddrHi(reg.Read32(p.Base + 0x7c))
-}
+// ReadDMADRAMAddrHi reads DMA_DRAM_ADDR_HI: Upper bits of the DMA memory address. Reset 0.
+func (p SPI) ReadDMADRAMAddrHi() SPIDMADRAMAddrHi { return SPIDMADRAMAddrHi(reg.Read32(p.Base + 0x7c)) }
 
 // WriteDMADRAMAddrHi writes DMA_DRAM_ADDR_HI.
-func (p SPI) WriteDMADRAMAddrHi(v Ast2700SPIDMADRAMAddrHi) { reg.Write32(p.Base+0x7c, uint32(v)) }
+func (p SPI) WriteDMADRAMAddrHi(v SPIDMADRAMAddrHi) { reg.Write32(p.Base+0x7c, uint32(v)) }
 
-// ReadDMACtrl reads DMA_CTRL: DMA control/status register (SPI080).
-func (p SPI) ReadDMACtrl() Ast2700SPIDMACtrl { return Ast2700SPIDMACtrl(reg.Read32(p.Base + 0x80)) }
+// ReadDMACtrl reads DMA_CTRL: DMA control. Reset 0.
+func (p SPI) ReadDMACtrl() SPIDMACtrl { return SPIDMACtrl(reg.Read32(p.Base + 0x80)) }
 
 // WriteDMACtrl writes DMA_CTRL.
-func (p SPI) WriteDMACtrl(v Ast2700SPIDMACtrl) { reg.Write32(p.Base+0x80, uint32(v)) }
+func (p SPI) WriteDMACtrl(v SPIDMACtrl) { reg.Write32(p.Base+0x80, uint32(v)) }
 
-// ReadDMAFlashAddr reads DMA_FLASH_ADDR: DMA flash side address register (SPI084).
-func (p SPI) ReadDMAFlashAddr() uint32 { return reg.Read32(p.Base + 0x84) }
+// ReadDMAFlashAddr reads DMA_FLASH_ADDR: Flash side address of the DMA. 4-byte aligned. The source for reads, the destination for writes, in the window 0x2000_0000 to 0x2FFF_FFFF. Reads back the address that is being worked on. Reset 0.
+func (p SPI) ReadDMAFlashAddr() SPIValue32 { return SPIValue32(reg.Read32(p.Base + 0x84)) }
 
 // WriteDMAFlashAddr writes DMA_FLASH_ADDR.
-func (p SPI) WriteDMAFlashAddr(v uint32) { reg.Write32(p.Base+0x84, v) }
+func (p SPI) WriteDMAFlashAddr(v SPIValue32) { reg.Write32(p.Base+0x84, uint32(v)) }
 
-// ReadDMADRAMAddr reads DMA_DRAM_ADDR: DMA DRAM/SRAM side address register (SPI088).
-func (p SPI) ReadDMADRAMAddr() uint32 { return reg.Read32(p.Base + 0x88) }
+// ReadDMADRAMAddr reads DMA_DRAM_ADDR: Memory side address of the DMA. 4-byte aligned, bits 31:0, used in memory mode. The destination for reads, the source for writes. Reads back the address that is being worked on. Reset 0.
+func (p SPI) ReadDMADRAMAddr() SPIValue32 { return SPIValue32(reg.Read32(p.Base + 0x88)) }
 
 // WriteDMADRAMAddr writes DMA_DRAM_ADDR.
-func (p SPI) WriteDMADRAMAddr(v uint32) { reg.Write32(p.Base+0x88, v) }
+func (p SPI) WriteDMADRAMAddr(v SPIValue32) { reg.Write32(p.Base+0x88, uint32(v)) }
 
-// ReadDMALen reads DMA_LEN: DMA length register (SPI08C), 1 byte to 32 MiB.
-func (p SPI) ReadDMALen() Ast2700SPIDMALen { return Ast2700SPIDMALen(reg.Read32(p.Base + 0x8c)) }
+// ReadDMALen reads DMA_LEN: Length of the DMA transfer. Reset 0.
+func (p SPI) ReadDMALen() SPIDMALen { return SPIDMALen(reg.Read32(p.Base + 0x8c)) }
 
 // WriteDMALen writes DMA_LEN.
-func (p SPI) WriteDMALen(v Ast2700SPIDMALen) { reg.Write32(p.Base+0x8c, uint32(v)) }
+func (p SPI) WriteDMALen(v SPIDMALen) { reg.Write32(p.Base+0x8c, uint32(v)) }
 
-// ReadDMAChecksum reads DMA_CHECKSUM: DMA checksum result register (SPI090).
-func (p SPI) ReadDMAChecksum() uint32 { return reg.Read32(p.Base + 0x90) }
+// ReadDMAChecksum reads DMA_CHECKSUM: Sum of the 32-bit words read from the flash. Cleared by switching the DMA off. Reset 0.
+func (p SPI) ReadDMAChecksum() SPIValue32 { return SPIValue32(reg.Read32(p.Base + 0x90)) }
 
-// ReadCeReadTiming reads CE_READ_TIMING n, 0 to 3: CE0-CE3 read timing compensation registers (SPI094-SPI0A0).
-func (p SPI) ReadCeReadTiming(n int) Ast2700SPIReadTiming {
-	return Ast2700SPIReadTiming(reg.Read32(p.Base + 0x94 + index(n, 4)*0x4))
+// ReadCeReadTiming reads CE_READ_TIMING n, 0 to 3: Read delays of a chip select, one byte for each clock divider. Reset 0.
+func (p SPI) ReadCeReadTiming(n int) SPIReadTiming {
+	return SPIReadTiming(reg.Read32(p.Base + 0x94 + index(n, 4)*0x4))
 }
 
 // WriteCeReadTiming writes CE_READ_TIMING n, 0 to 3.
-func (p SPI) WriteCeReadTiming(n int, v Ast2700SPIReadTiming) {
+func (p SPI) WriteCeReadTiming(n int, v SPIReadTiming) {
 	reg.Write32(p.Base+0x94+index(n, 4)*0x4, uint32(v))
 }
 
-// ReadDMAFIFOLen reads DMA_FIFO_LEN: DMA FIFO length/status register (SPI1C0).
-func (p SPI) ReadDMAFIFOLen() Ast2700SPIDMAFIFOLen {
-	return Ast2700SPIDMAFIFOLen(reg.Read32(p.Base + 0x1c0))
-}
+// ReadDMAFIFOLen reads DMA_FIFO_LEN: Length of the DMA FIFO in buffer mode. Reset 0.
+func (p SPI) ReadDMAFIFOLen() SPIDMAFIFOLen { return SPIDMAFIFOLen(reg.Read32(p.Base + 0x1c0)) }
 
 // WriteDMAFIFOLen writes DMA_FIFO_LEN.
-func (p SPI) WriteDMAFIFOLen(v Ast2700SPIDMAFIFOLen) { reg.Write32(p.Base+0x1c0, uint32(v)) }
+func (p SPI) WriteDMAFIFOLen(v SPIDMAFIFOLen) { reg.Write32(p.Base+0x1c0, uint32(v)) }
 
-// ReadEngineStatus reads ENGINE_STATUS: SPI engine status report (SPI1E0).
-func (p SPI) ReadEngineStatus() uint32 { return reg.Read32(p.Base + 0x1e0) }
+// ReadEngineStatus reads ENGINE_STATUS: Internal state of the engine, for debugging. Reset 0.
+func (p SPI) ReadEngineStatus() SPIValue32 { return SPIValue32(reg.Read32(p.Base + 0x1e0)) }
 
-// ReadDataInMonitor reads DATA_IN_MONITOR: SPI data-in monitor register (SPI1E4).
-func (p SPI) ReadDataInMonitor() uint32 { return reg.Read32(p.Base + 0x1e4) }
+// ReadDataInMonitor reads DATA_IN_MONITOR: Last data read from the flash, for debugging. Reset 0.
+func (p SPI) ReadDataInMonitor() SPIValue32 { return SPIValue32(reg.Read32(p.Base + 0x1e4)) }
 
-// ReadSOCResetInfo reads SOC_RESET_INFO: SPI SOC reset information register (SPI1E8).
-func (p SPI) ReadSOCResetInfo() Ast2700SPISOCResetInfo {
-	return Ast2700SPISOCResetInfo(reg.Read32(p.Base + 0x1e8))
-}
+// ReadSOCResetInfo reads SOC_RESET_INFO: Reset information. Reset 0.
+func (p SPI) ReadSOCResetInfo() SPISOCResetInfo { return SPISOCResetInfo(reg.Read32(p.Base + 0x1e8)) }
 
-// ReadLockUntilSrst reads LOCK_UNTIL_SRST: Write lock status until SRST# (SPI1F0).
-func (p SPI) ReadLockUntilSrst() Ast2700SPILockStatus {
-	return Ast2700SPILockStatus(reg.Read32(p.Base + 0x1f0))
-}
+// ReadLockUntilSrst reads LOCK_UNTIL_SRST: Lock registers until the next SRST#. A bit can only be set. Reset 0.
+func (p SPI) ReadLockUntilSrst() SPILock { return SPILock(reg.Read32(p.Base + 0x1f0)) }
 
 // WriteLockUntilSrst writes LOCK_UNTIL_SRST.
-func (p SPI) WriteLockUntilSrst(v Ast2700SPILockStatus) { reg.Write32(p.Base+0x1f0, uint32(v)) }
+func (p SPI) WriteLockUntilSrst(v SPILock) { reg.Write32(p.Base+0x1f0, uint32(v)) }
 
-// ReadLockSOCReset reads LOCK_SOC_RESET: Write lock status when SOC reset is coming (SPI1F4).
-func (p SPI) ReadLockSOCReset() Ast2700SPILockStatus {
-	return Ast2700SPILockStatus(reg.Read32(p.Base + 0x1f4))
-}
+// ReadLockSOCReset reads LOCK_SOC_RESET: Registers that keep their value over a SoC reset. A bit can only be set. Reset 0.
+func (p SPI) ReadLockSOCReset() SPILock { return SPILock(reg.Read32(p.Base + 0x1f4)) }
 
 // WriteLockSOCReset writes LOCK_SOC_RESET.
-func (p SPI) WriteLockSOCReset(v Ast2700SPILockStatus) { reg.Write32(p.Base+0x1f4, uint32(v)) }
+func (p SPI) WriteLockSOCReset(v SPILock) { reg.Write32(p.Base+0x1f4, uint32(v)) }
 
-// ReadLockUntilSOCReset reads LOCK_UNTIL_SOC_RESET: Write lock status until SOC reset (SPI1F8).
-func (p SPI) ReadLockUntilSOCReset() Ast2700SPILockStatus {
-	return Ast2700SPILockStatus(reg.Read32(p.Base + 0x1f8))
-}
+// ReadLockUntilSOCReset reads LOCK_UNTIL_SOC_RESET: Lock registers until the next SoC reset. A bit can only be set. Reset 0.
+func (p SPI) ReadLockUntilSOCReset() SPILock { return SPILock(reg.Read32(p.Base + 0x1f8)) }
 
 // WriteLockUntilSOCReset writes LOCK_UNTIL_SOC_RESET.
-func (p SPI) WriteLockUntilSOCReset(v Ast2700SPILockStatus) { reg.Write32(p.Base+0x1f8, uint32(v)) }
+func (p SPI) WriteLockUntilSOCReset(v SPILock) { reg.Write32(p.Base+0x1f8, uint32(v)) }
 
-// ReadLockEffective reads LOCK_EFFECTIVE: Effective write lock status (SPI1FC = SPI1F0 OR SPI1F8).
-func (p SPI) ReadLockEffective() Ast2700SPILockStatus {
-	return Ast2700SPILockStatus(reg.Read32(p.Base + 0x1fc))
-}
+// ReadLockEffective reads LOCK_EFFECTIVE: Registers that are locked now: LOCK_UNTIL_SRST or LOCK_UNTIL_SOC_RESET. Reset 0.
+func (p SPI) ReadLockEffective() SPILock { return SPILock(reg.Read32(p.Base + 0x1fc)) }
 
-// Ast2700SPIAddrRange: Per-CE address decoding range in 64 KiB units.
-type Ast2700SPIAddrRange uint32
+// SPIAddrRange: Address range of a chip select in units of 64 KiB, as address bits 31:16. Locked by LOCK_ADDR_RANGE.
+type SPIAddrRange uint32
 
-// Start returns START.
-func (v Ast2700SPIAddrRange) Start() uint16 { return uint16(v & 0xffff) }
+// Start returns bits [15:0]: Start of the range. Chip select 0 always starts at 0. The range is empty and off when START equals END.
+func (v SPIAddrRange) Start() uint16 { return uint16(v & 0xffff) }
 
 // WithStart returns v with another Start.
-func (v Ast2700SPIAddrRange) WithStart(x uint16) Ast2700SPIAddrRange {
-	return v&^0xffff | Ast2700SPIAddrRange(x)&0xffff
-}
+func (v SPIAddrRange) WithStart(x uint16) SPIAddrRange { return v&^0xffff | SPIAddrRange(x)&0xffff }
 
-// End returns END.
-func (v Ast2700SPIAddrRange) End() uint16 { return uint16(v >> 16 & 0xffff) }
+// End returns bits [31:16]: End of the range, not included.
+func (v SPIAddrRange) End() uint16 { return uint16(v >> 16 & 0xffff) }
 
 // WithEnd returns v with another End.
-func (v Ast2700SPIAddrRange) WithEnd(x uint16) Ast2700SPIAddrRange {
-	return v&^(0xffff<<16) | Ast2700SPIAddrRange(x)&0xffff<<16
+func (v SPIAddrRange) WithEnd(x uint16) SPIAddrRange {
+	return v&^(0xffff<<16) | SPIAddrRange(x)&0xffff<<16
 }
 
-// Ast2700SPICeCtrl: CE timing and 4-byte address control register.
-type Ast2700SPICeCtrl uint32
+// SPICeCtrl: Address mode and idle times of the chip selects.
+type SPICeCtrl uint32
 
-// Addr4b returns ADDR_4B.
-func (v Ast2700SPICeCtrl) Addr4b() uint8 { return uint8(v & 0xf) }
+// Addr4b returns bits [3:0]: Bit n: address mode of chip select n: 0 = 3 bytes, 1 = 4 bytes.
+func (v SPICeCtrl) Addr4b() uint8 { return uint8(v & 0xf) }
 
 // WithAddr4b returns v with another Addr4b.
-func (v Ast2700SPICeCtrl) WithAddr4b(x uint8) Ast2700SPICeCtrl {
-	return v&^0xf | Ast2700SPICeCtrl(x)&0xf
-}
+func (v SPICeCtrl) WithAddr4b(x uint8) SPICeCtrl { return v&^0xf | SPICeCtrl(x)&0xf }
 
-// AutoRead4b returns AUTO_READ_4B.
-func (v Ast2700SPICeCtrl) AutoRead4b() uint8 { return uint8(v >> 4 & 0xf) }
+// AutoRead4b returns bits [7:4]: Bit n: command that auto-read of chip select n sends with a 4-byte address: 0 = 0x03, 1 = 0x13.
+func (v SPICeCtrl) AutoRead4b() uint8 { return uint8(v >> 4 & 0xf) }
 
 // WithAutoRead4b returns v with another AutoRead4b.
-func (v Ast2700SPICeCtrl) WithAutoRead4b(x uint8) Ast2700SPICeCtrl {
-	return v&^(0xf<<4) | Ast2700SPICeCtrl(x)&0xf<<4
-}
+func (v SPICeCtrl) WithAutoRead4b(x uint8) SPICeCtrl { return v&^(0xf<<4) | SPICeCtrl(x)&0xf<<4 }
 
-// TcsHigh returns TCS_HIGH.
-func (v Ast2700SPICeCtrl) TcsHigh() uint8 { return uint8(v >> 8 & 0xff) }
+// TcsHigh returns bits [15:8]: Shortest time with chip select high, 2 bits per chip select with CE0 in bits 9:8: 0 = 16 HCLK, 1 = 24, 2 = 32, 3 = 40.
+func (v SPICeCtrl) TcsHigh() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithTcsHigh returns v with another TcsHigh.
-func (v Ast2700SPICeCtrl) WithTcsHigh(x uint8) Ast2700SPICeCtrl {
-	return v&^(0xff<<8) | Ast2700SPICeCtrl(x)&0xff<<8
-}
+func (v SPICeCtrl) WithTcsHigh(x uint8) SPICeCtrl { return v&^(0xff<<8) | SPICeCtrl(x)&0xff<<8 }
 
-// TcsLowCount returns TCS_LOW_COUNT.
-func (v Ast2700SPICeCtrl) TcsLowCount() uint8 { return uint8(v >> 16 & 0xff) }
+// TcsLowCount returns bits [23:16]: The clock starts n * 4 HCLK cycles after chip select falls; 2 bits per chip select, CE0 in bits 17:16.
+func (v SPICeCtrl) TcsLowCount() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithTcsLowCount returns v with another TcsLowCount.
-func (v Ast2700SPICeCtrl) WithTcsLowCount(x uint8) Ast2700SPICeCtrl {
-	return v&^(0xff<<16) | Ast2700SPICeCtrl(x)&0xff<<16
-}
+func (v SPICeCtrl) WithTcsLowCount(x uint8) SPICeCtrl { return v&^(0xff<<16) | SPICeCtrl(x)&0xff<<16 }
 
-// Ast2700SPICeNCtrl: Per-CE SPI command, clock, I/O mode and access-mode control.
-type Ast2700SPICeNCtrl uint32
+// SPICeCtrlN: Control of one chip select. Locked by LOCK_CE_CTRL.
+type SPICeCtrlN uint32
 
-// CmdMode returns CMD_MODE.
-func (v Ast2700SPICeNCtrl) CmdMode() uint8 { return uint8(v & 0x3) }
+// CmdMode returns bits [1:0]: How accesses to the flash window are turned into flash commands.
+func (v SPICeCtrlN) CmdMode() SPICmdMode { return SPICmdMode(v & 0x3) }
 
 // WithCmdMode returns v with another CmdMode.
-func (v Ast2700SPICeNCtrl) WithCmdMode(x uint8) Ast2700SPICeNCtrl {
-	return v&^0x3 | Ast2700SPICeNCtrl(x)&0x3
-}
+func (v SPICeCtrlN) WithCmdMode(x SPICmdMode) SPICeCtrlN { return v&^0x3 | SPICeCtrlN(x)&0x3 }
 
-// CeStop returns CE_STOP.
-func (v Ast2700SPICeNCtrl) CeStop() bool { return v&(1<<2) != 0 }
+// CeStop returns bit [2]: Write 1 to release chip select at once. In user mode chip select stays low until this is written.
+func (v SPICeCtrlN) CeStop() bool { return v&(1<<2) != 0 }
 
 // WithCeStop returns v with another CeStop.
-func (v Ast2700SPICeNCtrl) WithCeStop(on bool) Ast2700SPICeNCtrl {
+func (v SPICeCtrlN) WithCeStop(on bool) SPICeCtrlN {
 	if on {
 		return v | 1<<2
 	}
 	return v &^ (1 << 2)
 }
 
-// ByteEnableMode returns BYTE_ENABLE_MODE.
-func (v Ast2700SPICeNCtrl) ByteEnableMode() uint8 { return uint8(v >> 3 & 0x3) }
+// ByteEnableMode returns bits [4:3]: Address and data bytes left out, like ADDR_BYTE_DISABLE and DATA_BYTE_DISABLE as one byte: 0 = 0x00, 1 = 0x0F, 2 = 0xF0, 3 = 0xFF.
+func (v SPICeCtrlN) ByteEnableMode() uint8 { return uint8(v >> 3 & 0x3) }
 
 // WithByteEnableMode returns v with another ByteEnableMode.
-func (v Ast2700SPICeNCtrl) WithByteEnableMode(x uint8) Ast2700SPICeNCtrl {
-	return v&^(0x3<<3) | Ast2700SPICeNCtrl(x)&0x3<<3
-}
+func (v SPICeCtrlN) WithByteEnableMode(x uint8) SPICeCtrlN { return v&^(0x3<<3) | SPICeCtrlN(x)&0x3<<3 }
 
-// LsbFirst returns LSB_FIRST.
-func (v Ast2700SPICeNCtrl) LsbFirst() bool { return v&(1<<5) != 0 }
+// LsbFirst returns bit [5]: 0 = most significant bit first, 1 = least significant bit first.
+func (v SPICeCtrlN) LsbFirst() bool { return v&(1<<5) != 0 }
 
 // WithLsbFirst returns v with another LsbFirst.
-func (v Ast2700SPICeNCtrl) WithLsbFirst(on bool) Ast2700SPICeNCtrl {
+func (v SPICeCtrlN) WithLsbFirst(on bool) SPICeCtrlN {
 	if on {
 		return v | 1<<5
 	}
 	return v &^ (1 << 5)
 }
 
-// DummyCyclesLow returns DUMMY_CYCLES_LOW.
-func (v Ast2700SPICeNCtrl) DummyCyclesLow() uint8 { return uint8(v >> 6 & 0x3) }
+// DummyCyclesLow returns bits [7:6]: Low bits of the number of dummy bytes of a normal read, together with DUMMY_CYCLES_HIGH as the top bit: 0 to 7 bytes. The size of a byte follows IO_MODE.
+func (v SPICeCtrlN) DummyCyclesLow() uint8 { return uint8(v >> 6 & 0x3) }
 
 // WithDummyCyclesLow returns v with another DummyCyclesLow.
-func (v Ast2700SPICeNCtrl) WithDummyCyclesLow(x uint8) Ast2700SPICeNCtrl {
-	return v&^(0x3<<6) | Ast2700SPICeNCtrl(x)&0x3<<6
-}
+func (v SPICeCtrlN) WithDummyCyclesLow(x uint8) SPICeCtrlN { return v&^(0x3<<6) | SPICeCtrlN(x)&0x3<<6 }
 
-// ClockRateLow returns CLOCK_RATE_LOW.
-func (v Ast2700SPICeNCtrl) ClockRateLow() uint8 { return uint8(v >> 8 & 0xf) }
+// ClockRateLow returns bits [11:8]: Adds to the clock period, in HCLK cycles: 0 to 7 give 16, 14, 12, 10, 8, 6, 4, 2 and 8 to 15 give 15, 13, 11, 9, 7, 5, 3, 1. Reset 4. 15 needs CLOCK_RATE_HIGH not 0.
+func (v SPICeCtrlN) ClockRateLow() uint8 { return uint8(v >> 8 & 0xf) }
 
 // WithClockRateLow returns v with another ClockRateLow.
-func (v Ast2700SPICeNCtrl) WithClockRateLow(x uint8) Ast2700SPICeNCtrl {
-	return v&^(0xf<<8) | Ast2700SPICeNCtrl(x)&0xf<<8
-}
+func (v SPICeCtrlN) WithClockRateLow(x uint8) SPICeCtrlN { return v&^(0xf<<8) | SPICeCtrlN(x)&0xf<<8 }
 
-// DisableMerge returns DISABLE_MERGE.
-func (v Ast2700SPICeNCtrl) DisableMerge() bool { return v&(1<<12) != 0 }
+// DisableMerge returns bit [12]: 0 = merge reads or writes to continuing addresses, 1 = never merge, which is slower.
+func (v SPICeCtrlN) DisableMerge() bool { return v&(1<<12) != 0 }
 
 // WithDisableMerge returns v with another DisableMerge.
-func (v Ast2700SPICeNCtrl) WithDisableMerge(on bool) Ast2700SPICeNCtrl {
+func (v SPICeCtrlN) WithDisableMerge(on bool) SPICeCtrlN {
 	if on {
 		return v | 1<<12
 	}
 	return v &^ (1 << 12)
 }
 
-// DummyCyclesHigh returns DUMMY_CYCLES_HIGH.
-func (v Ast2700SPICeNCtrl) DummyCyclesHigh() bool { return v&(1<<14) != 0 }
+// DummyCyclesHigh returns bit [14]: Top bit of the number of dummy bytes of a normal read, see DUMMY_CYCLES_LOW.
+func (v SPICeCtrlN) DummyCyclesHigh() bool { return v&(1<<14) != 0 }
 
 // WithDummyCyclesHigh returns v with another DummyCyclesHigh.
-func (v Ast2700SPICeNCtrl) WithDummyCyclesHigh(on bool) Ast2700SPICeNCtrl {
+func (v SPICeCtrlN) WithDummyCyclesHigh(on bool) SPICeCtrlN {
 	if on {
 		return v | 1<<14
 	}
 	return v &^ (1 << 14)
 }
 
-// DummyCommand returns DUMMY_COMMAND.
-func (v Ast2700SPICeNCtrl) DummyCommand() bool { return v&(1<<15) != 0 }
+// DummyCommand returns bit [15]: 0 = no command during dummy cycles, 1 = the first dummy cycle sends the command too.
+func (v SPICeCtrlN) DummyCommand() bool { return v&(1<<15) != 0 }
 
 // WithDummyCommand returns v with another DummyCommand.
-func (v Ast2700SPICeNCtrl) WithDummyCommand(on bool) Ast2700SPICeNCtrl {
+func (v SPICeCtrlN) WithDummyCommand(on bool) SPICeCtrlN {
 	if on {
 		return v | 1<<15
 	}
 	return v &^ (1 << 15)
 }
 
-// Command returns COMMAND.
-func (v Ast2700SPICeNCtrl) Command() uint8 { return uint8(v >> 16 & 0xff) }
+// Command returns bits [23:16]: Command of normal read and normal write.
+func (v SPICeCtrlN) Command() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithCommand returns v with another Command.
-func (v Ast2700SPICeNCtrl) WithCommand(x uint8) Ast2700SPICeNCtrl {
-	return v&^(0xff<<16) | Ast2700SPICeNCtrl(x)&0xff<<16
-}
+func (v SPICeCtrlN) WithCommand(x uint8) SPICeCtrlN { return v&^(0xff<<16) | SPICeCtrlN(x)&0xff<<16 }
 
-// ClockRateHigh returns CLOCK_RATE_HIGH.
-func (v Ast2700SPICeNCtrl) ClockRateHigh() uint8 { return uint8(v >> 24 & 0xf) }
+// ClockRateHigh returns bits [27:24]: Adds 16 * n HCLK cycles to the clock period.
+func (v SPICeCtrlN) ClockRateHigh() uint8 { return uint8(v >> 24 & 0xf) }
 
 // WithClockRateHigh returns v with another ClockRateHigh.
-func (v Ast2700SPICeNCtrl) WithClockRateHigh(x uint8) Ast2700SPICeNCtrl {
-	return v&^(0xf<<24) | Ast2700SPICeNCtrl(x)&0xf<<24
+func (v SPICeCtrlN) WithClockRateHigh(x uint8) SPICeCtrlN {
+	return v&^(0xf<<24) | SPICeCtrlN(x)&0xf<<24
 }
 
-// IOMode returns IO_MODE.
-func (v Ast2700SPICeNCtrl) IOMode() uint8 { return uint8(v >> 28 & 0xf) }
+// IOMode returns bits [31:28]: Number of data lines. 8 to 15 all mean QPI. Also used in user mode, which only has data cycles.
+func (v SPICeCtrlN) IOMode() SPIIOMode { return SPIIOMode(v >> 28 & 0xf) }
 
 // WithIOMode returns v with another IOMode.
-func (v Ast2700SPICeNCtrl) WithIOMode(x uint8) Ast2700SPICeNCtrl {
-	return v&^(0xf<<28) | Ast2700SPICeNCtrl(x)&0xf<<28
-}
+func (v SPICeCtrlN) WithIOMode(x SPIIOMode) SPICeCtrlN { return v&^(0xf<<28) | SPICeCtrlN(x)&0xf<<28 }
 
-// Ast2700SPICmdCtrl: Address and data byte-lane disable control.
-type Ast2700SPICmdCtrl uint32
+// SPICmdCtrl: Address and data bytes to leave out.
+type SPICmdCtrl uint32
 
-// DataByteDisable returns DATA_BYTE_DISABLE.
-func (v Ast2700SPICmdCtrl) DataByteDisable() uint8 { return uint8(v & 0xf) }
+// DataByteDisable returns bits [3:0]: Bit n leaves out byte n of the data. Useful to touch single bytes with a 4-byte access.
+func (v SPICmdCtrl) DataByteDisable() uint8 { return uint8(v & 0xf) }
 
 // WithDataByteDisable returns v with another DataByteDisable.
-func (v Ast2700SPICmdCtrl) WithDataByteDisable(x uint8) Ast2700SPICmdCtrl {
-	return v&^0xf | Ast2700SPICmdCtrl(x)&0xf
-}
+func (v SPICmdCtrl) WithDataByteDisable(x uint8) SPICmdCtrl { return v&^0xf | SPICmdCtrl(x)&0xf }
 
-// AddrByteDisable returns ADDR_BYTE_DISABLE.
-func (v Ast2700SPICmdCtrl) AddrByteDisable() uint8 { return uint8(v >> 4 & 0xf) }
+// AddrByteDisable returns bits [7:4]: Bit n leaves out byte n of the address; bit 7 only counts with 4-byte addresses. Not used in user mode. With all address and data bytes left out only the command is sent.
+func (v SPICmdCtrl) AddrByteDisable() uint8 { return uint8(v >> 4 & 0xf) }
 
 // WithAddrByteDisable returns v with another AddrByteDisable.
-func (v Ast2700SPICmdCtrl) WithAddrByteDisable(x uint8) Ast2700SPICmdCtrl {
-	return v&^(0xf<<4) | Ast2700SPICmdCtrl(x)&0xf<<4
+func (v SPICmdCtrl) WithAddrByteDisable(x uint8) SPICmdCtrl {
+	return v&^(0xf<<4) | SPICmdCtrl(x)&0xf<<4
 }
 
-// Ast2700SPIDMACtrl: DMA control/status register.
-type Ast2700SPIDMACtrl uint32
+// SPIDMACtrl: DMA control.
+type SPIDMACtrl uint32
 
-// Enable returns ENABLE.
-func (v Ast2700SPIDMACtrl) Enable() bool { return v&1 != 0 }
+// Enable returns bit [0]: Run. Clear it after every transfer to restart the DMA state.
+func (v SPIDMACtrl) Enable() bool { return v&1 != 0 }
 
 // WithEnable returns v with another Enable.
-func (v Ast2700SPIDMACtrl) WithEnable(on bool) Ast2700SPIDMACtrl {
+func (v SPIDMACtrl) WithEnable(on bool) SPIDMACtrl {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// DirTX returns DIR_TX.
-func (v Ast2700SPIDMACtrl) DirTX() bool { return v&(1<<1) != 0 }
+// DirTX returns bit [1]: Direction: 0 = flash to memory, 1 = memory to flash.
+func (v SPIDMACtrl) DirTX() bool { return v&(1<<1) != 0 }
 
 // WithDirTX returns v with another DirTX.
-func (v Ast2700SPIDMACtrl) WithDirTX(on bool) Ast2700SPIDMACtrl {
+func (v SPIDMACtrl) WithDirTX(on bool) SPIDMACtrl {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// ChecksumOnly returns CHECKSUM_ONLY.
-func (v Ast2700SPIDMACtrl) ChecksumOnly() bool { return v&(1<<2) != 0 }
+// ChecksumOnly returns bit [2]: Only add up the data that is read into DMA_CHECKSUM, valid for reads and 4-byte multiples.
+func (v SPIDMACtrl) ChecksumOnly() bool { return v&(1<<2) != 0 }
 
 // WithChecksumOnly returns v with another ChecksumOnly.
-func (v Ast2700SPIDMACtrl) WithChecksumOnly(on bool) Ast2700SPIDMACtrl {
+func (v SPIDMACtrl) WithChecksumOnly(on bool) SPIDMACtrl {
 	if on {
 		return v | 1<<2
 	}
 	return v &^ (1 << 2)
 }
 
-// CalibrationMode returns CALIBRATION_MODE.
-func (v Ast2700SPIDMACtrl) CalibrationMode() bool { return v&(1<<3) != 0 }
+// CalibrationMode returns bit [3]: 0 = normal, 1 = use CALIBRATION_CLOCK_RATE and CALIBRATION_DELAY instead of the chip select settings. Set CHECKSUM_ONLY too.
+func (v SPIDMACtrl) CalibrationMode() bool { return v&(1<<3) != 0 }
 
 // WithCalibrationMode returns v with another CalibrationMode.
-func (v Ast2700SPIDMACtrl) WithCalibrationMode(on bool) Ast2700SPIDMACtrl {
+func (v SPIDMACtrl) WithCalibrationMode(on bool) SPIDMACtrl {
 	if on {
 		return v | 1<<3
 	}
 	return v &^ (1 << 3)
 }
 
-// BufferMode returns BUFFER_MODE.
-func (v Ast2700SPIDMACtrl) BufferMode() bool { return v&(1<<4) != 0 }
+// BufferMode returns bit [4]: 0 = to and from DRAM or SRAM, 1 = to and from the DMA buffer, which works as a FIFO and stalls the DMA when empty or full.
+func (v SPIDMACtrl) BufferMode() bool { return v&(1<<4) != 0 }
 
 // WithBufferMode returns v with another BufferMode.
-func (v Ast2700SPIDMACtrl) WithBufferMode(on bool) Ast2700SPIDMACtrl {
+func (v SPIDMACtrl) WithBufferMode(on bool) SPIDMACtrl {
 	if on {
 		return v | 1<<4
 	}
 	return v &^ (1 << 4)
 }
 
-// CalibrationDelay returns CALIBRATION_DELAY.
-func (v Ast2700SPIDMACtrl) CalibrationDelay() uint8 { return uint8(v >> 8 & 0xff) }
+// CalibrationDelay returns bits [15:8]: Read data delay in calibration mode, coded like a byte of CE_READ_TIMING.
+func (v SPIDMACtrl) CalibrationDelay() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithCalibrationDelay returns v with another CalibrationDelay.
-func (v Ast2700SPIDMACtrl) WithCalibrationDelay(x uint8) Ast2700SPIDMACtrl {
-	return v&^(0xff<<8) | Ast2700SPIDMACtrl(x)&0xff<<8
+func (v SPIDMACtrl) WithCalibrationDelay(x uint8) SPIDMACtrl {
+	return v&^(0xff<<8) | SPIDMACtrl(x)&0xff<<8
 }
 
-// CalibrationClockRate returns CALIBRATION_CLOCK_RATE.
-func (v Ast2700SPIDMACtrl) CalibrationClockRate() uint8 { return uint8(v >> 16 & 0xf) }
+// CalibrationClockRate returns bits [19:16]: Clock in calibration mode, coded like CLOCK_RATE_LOW of CE_CTRL_N with CLOCK_RATE_HIGH = 0.
+func (v SPIDMACtrl) CalibrationClockRate() uint8 { return uint8(v >> 16 & 0xf) }
 
 // WithCalibrationClockRate returns v with another CalibrationClockRate.
-func (v Ast2700SPIDMACtrl) WithCalibrationClockRate(x uint8) Ast2700SPIDMACtrl {
-	return v&^(0xf<<16) | Ast2700SPIDMACtrl(x)&0xf<<16
+func (v SPIDMACtrl) WithCalibrationClockRate(x uint8) SPIDMACtrl {
+	return v&^(0xf<<16) | SPIDMACtrl(x)&0xf<<16
 }
 
-// Ast2700SPIDMADRAMAddrHi: DMA DRAM side address high part.
-type Ast2700SPIDMADRAMAddrHi uint32
+// SPIDMADRAMAddrHi: Upper bits of the DMA memory address.
+type SPIDMADRAMAddrHi uint32
 
-// AddrHi returns ADDR_HI.
-func (v Ast2700SPIDMADRAMAddrHi) AddrHi() uint8 { return uint8(v & 0xff) }
+// AddrHi returns bits [7:0]: Memory address bits 39:32.
+func (v SPIDMADRAMAddrHi) AddrHi() uint8 { return uint8(v & 0xff) }
 
 // WithAddrHi returns v with another AddrHi.
-func (v Ast2700SPIDMADRAMAddrHi) WithAddrHi(x uint8) Ast2700SPIDMADRAMAddrHi {
-	return v&^0xff | Ast2700SPIDMADRAMAddrHi(x)&0xff
+func (v SPIDMADRAMAddrHi) WithAddrHi(x uint8) SPIDMADRAMAddrHi {
+	return v&^0xff | SPIDMADRAMAddrHi(x)&0xff
 }
 
-// Ast2700SPIDMAFIFOLen: DMA FIFO length/status register.
-type Ast2700SPIDMAFIFOLen uint32
+// SPIDMAFIFOLen: Length of the DMA FIFO in buffer mode.
+type SPIDMAFIFOLen uint32
 
-// DMAFIFOLen returns DMA_FIFO_LEN.
-func (v Ast2700SPIDMAFIFOLen) DMAFIFOLen() uint8 { return uint8(v & 0x7f) }
+// DMAFIFOLen returns bits [6:0]: FIFO length. Only the name is known.
+func (v SPIDMAFIFOLen) DMAFIFOLen() uint8 { return uint8(v & 0x7f) }
 
 // WithDMAFIFOLen returns v with another DMAFIFOLen.
-func (v Ast2700SPIDMAFIFOLen) WithDMAFIFOLen(x uint8) Ast2700SPIDMAFIFOLen {
-	return v&^0x7f | Ast2700SPIDMAFIFOLen(x)&0x7f
-}
+func (v SPIDMAFIFOLen) WithDMAFIFOLen(x uint8) SPIDMAFIFOLen { return v&^0x7f | SPIDMAFIFOLen(x)&0x7f }
 
-// Ast2700SPIDMALen: DMA length register.
-type Ast2700SPIDMALen uint32
+// SPIDMALen: Length of the DMA transfer.
+type SPIDMALen uint32
 
-// Len returns LEN.
-func (v Ast2700SPIDMALen) Len() uint32 { return uint32(v & 0x1ffffff) }
+// Len returns bits [24:0]: Number of bytes - 1, from 1 byte to 32 MiB. Counts down during the transfer and is 0 when done.
+func (v SPIDMALen) Len() uint32 { return uint32(v & 0x1ffffff) }
 
 // WithLen returns v with another Len.
-func (v Ast2700SPIDMALen) WithLen(x uint32) Ast2700SPIDMALen {
-	return v&^0x1ffffff | Ast2700SPIDMALen(x)&0x1ffffff
-}
+func (v SPIDMALen) WithLen(x uint32) SPIDMALen { return v&^0x1ffffff | SPIDMALen(x)&0x1ffffff }
 
-// Ast2700SPIDummyData: Dummy-cycle output data and mode controls.
-type Ast2700SPIDummyData uint32
+// SPIDummyCycleData: Data during the dummy cycles and special modes.
+type SPIDummyCycleData uint32
 
-// DummyCommandData returns DUMMY_COMMAND_DATA.
-func (v Ast2700SPIDummyData) DummyCommandData() uint8 { return uint8(v & 0xff) }
+// DummyCommandData returns bits [7:0]: Byte sent at the start of the dummy cycles, shared by all chip selects.
+func (v SPIDummyCycleData) DummyCommandData() uint8 { return uint8(v & 0xff) }
 
 // WithDummyCommandData returns v with another DummyCommandData.
-func (v Ast2700SPIDummyData) WithDummyCommandData(x uint8) Ast2700SPIDummyData {
-	return v&^0xff | Ast2700SPIDummyData(x)&0xff
+func (v SPIDummyCycleData) WithDummyCommandData(x uint8) SPIDummyCycleData {
+	return v&^0xff | SPIDummyCycleData(x)&0xff
 }
 
-// Address4kBoundary returns ADDRESS_4K_BOUNDARY.
-func (v Ast2700SPIDummyData) Address4kBoundary() bool { return v&(1<<16) != 0 }
+// Address4kBoundary returns bit [16]: Address 4 KiB boundary control. Only the name is known.
+func (v SPIDummyCycleData) Address4kBoundary() bool { return v&(1<<16) != 0 }
 
 // WithAddress4kBoundary returns v with another Address4kBoundary.
-func (v Ast2700SPIDummyData) WithAddress4kBoundary(on bool) Ast2700SPIDummyData {
+func (v SPIDummyCycleData) WithAddress4kBoundary(on bool) SPIDummyCycleData {
 	if on {
 		return v | 1<<16
 	}
 	return v &^ (1 << 16)
 }
 
-// ModeSel returns MODE_SEL.
-func (v Ast2700SPIDummyData) ModeSel() uint8 { return uint8(v >> 24 & 0xf) }
+// ModeSel returns bits [27:24]: Bit 27 = normal read/write mode, bit 26 = no chip select time-out, bit 25 = ignore address continuation, bit 24 = 0 continue only after 4-byte accesses, 1 also after single-byte ones, which keeps chip select low if the next address follows.
+func (v SPIDummyCycleData) ModeSel() uint8 { return uint8(v >> 24 & 0xf) }
 
 // WithModeSel returns v with another ModeSel.
-func (v Ast2700SPIDummyData) WithModeSel(x uint8) Ast2700SPIDummyData {
-	return v&^(0xf<<24) | Ast2700SPIDummyData(x)&0xf<<24
+func (v SPIDummyCycleData) WithModeSel(x uint8) SPIDummyCycleData {
+	return v&^(0xf<<24) | SPIDummyCycleData(x)&0xf<<24
 }
 
-// Ast2700SPIFlashConfig: SPI flash configuration register.
-type Ast2700SPIFlashConfig uint32
+// SPIFlashConfig: Write permission and type of the chip selects.
+type SPIFlashConfig uint32
 
-// CeFlashType returns CE_FLASH_TYPE.
-func (v Ast2700SPIFlashConfig) CeFlashType() uint8 { return uint8(v & 0xff) }
+// CeFlashType returns bits [7:0] (read-only): Flash type, 2 bits for each chip select with CE0 in bits 1:0. Reset value 2 for all: SPI flash.
+func (v SPIFlashConfig) CeFlashType() uint8 { return uint8(v & 0xff) }
 
 // WithCeFlashType returns v with another CeFlashType.
-func (v Ast2700SPIFlashConfig) WithCeFlashType(x uint8) Ast2700SPIFlashConfig {
-	return v&^0xff | Ast2700SPIFlashConfig(x)&0xff
+func (v SPIFlashConfig) WithCeFlashType(x uint8) SPIFlashConfig {
+	return v&^0xff | SPIFlashConfig(x)&0xff
 }
 
-// CeWriteEnable returns CE_WRITE_ENABLE.
-func (v Ast2700SPIFlashConfig) CeWriteEnable() uint8 { return uint8(v >> 16 & 0xf) }
+// CeWriteEnable returns bits [19:16]: Bit n: writes to chip select n are 0 = blocked, 1 = allowed, except where a filter says otherwise.
+func (v SPIFlashConfig) CeWriteEnable() uint8 { return uint8(v >> 16 & 0xf) }
 
 // WithCeWriteEnable returns v with another CeWriteEnable.
-func (v Ast2700SPIFlashConfig) WithCeWriteEnable(x uint8) Ast2700SPIFlashConfig {
-	return v&^(0xf<<16) | Ast2700SPIFlashConfig(x)&0xf<<16
+func (v SPIFlashConfig) WithCeWriteEnable(x uint8) SPIFlashConfig {
+	return v&^(0xf<<16) | SPIFlashConfig(x)&0xf<<16
 }
 
-// TrapValue returns TRAP_VALUE.
-func (v Ast2700SPIFlashConfig) TrapValue() uint16 { return uint16(v >> 20 & 0xfff) }
+// TrapValue returns bits [31:20] (read-only): Value of the boot straps.
+func (v SPIFlashConfig) TrapValue() uint16 { return uint16(v >> 20 & 0xfff) }
 
 // WithTrapValue returns v with another TrapValue.
-func (v Ast2700SPIFlashConfig) WithTrapValue(x uint16) Ast2700SPIFlashConfig {
-	return v&^(0xfff<<20) | Ast2700SPIFlashConfig(x)&0xfff<<20
+func (v SPIFlashConfig) WithTrapValue(x uint16) SPIFlashConfig {
+	return v&^(0xfff<<20) | SPIFlashConfig(x)&0xfff<<20
 }
 
-// Ast2700SPIIRQCtrl: Interrupt control and status register.
-type Ast2700SPIIRQCtrl uint32
+// SPIIRQCtrl: Interrupt enable and status.
+type SPIIRQCtrl uint32
 
-// IRQEn returns IRQ_EN.
-func (v Ast2700SPIIRQCtrl) IRQEn() uint8 { return uint8(v & 0xff) }
+// DMAIRQEn returns bit [3]: Interrupt when the DMA is done.
+func (v SPIIRQCtrl) DMAIRQEn() bool { return v&(1<<3) != 0 }
 
-// WithIRQEn returns v with another IRQEn.
-func (v Ast2700SPIIRQCtrl) WithIRQEn(x uint8) Ast2700SPIIRQCtrl {
-	return v&^0xff | Ast2700SPIIRQCtrl(x)&0xff
+// WithDMAIRQEn returns v with another DMAIRQEn.
+func (v SPIIRQCtrl) WithDMAIRQEn(on bool) SPIIRQCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
 }
 
-// DMADone returns DMA_DONE.
-func (v Ast2700SPIIRQCtrl) DMADone() bool { return v&(1<<11) != 0 }
+// DMADone returns bit [11] (read-only): 0 = DMA running or off, 1 = done. Cleared by switching the DMA off.
+func (v SPIIRQCtrl) DMADone() bool { return v&(1<<11) != 0 }
 
 // WithDMADone returns v with another DMADone.
-func (v Ast2700SPIIRQCtrl) WithDMADone(on bool) Ast2700SPIIRQCtrl {
+func (v SPIIRQCtrl) WithDMADone(on bool) SPIIRQCtrl {
 	if on {
 		return v | 1<<11
 	}
 	return v &^ (1 << 11)
 }
 
-// DMAFIFOEmpty returns DMA_FIFO_EMPTY.
-func (v Ast2700SPIIRQCtrl) DMAFIFOEmpty() bool { return v&(1<<12) != 0 }
+// DMAFIFOEmpty returns bit [12] (read-only): The FIFO of buffer mode is empty.
+func (v SPIIRQCtrl) DMAFIFOEmpty() bool { return v&(1<<12) != 0 }
 
 // WithDMAFIFOEmpty returns v with another DMAFIFOEmpty.
-func (v Ast2700SPIIRQCtrl) WithDMAFIFOEmpty(on bool) Ast2700SPIIRQCtrl {
+func (v SPIIRQCtrl) WithDMAFIFOEmpty(on bool) SPIIRQCtrl {
 	if on {
 		return v | 1<<12
 	}
 	return v &^ (1 << 12)
 }
 
-// DMAFIFOFull returns DMA_FIFO_FULL.
-func (v Ast2700SPIIRQCtrl) DMAFIFOFull() bool { return v&(1<<13) != 0 }
+// DMAFIFOFull returns bit [13] (read-only): The FIFO of buffer mode is full.
+func (v SPIIRQCtrl) DMAFIFOFull() bool { return v&(1<<13) != 0 }
 
 // WithDMAFIFOFull returns v with another DMAFIFOFull.
-func (v Ast2700SPIIRQCtrl) WithDMAFIFOFull(on bool) Ast2700SPIIRQCtrl {
+func (v SPIIRQCtrl) WithDMAFIFOFull(on bool) SPIIRQCtrl {
 	if on {
 		return v | 1<<13
 	}
 	return v &^ (1 << 13)
 }
 
-// IRQStatus returns IRQ_STATUS.
-func (v Ast2700SPIIRQCtrl) IRQStatus() uint8 { return uint8(v >> 16 & 0xff) }
+// WriteProtectStatus returns bit [17] (write 1 to clear): A write to a protected address was refused.
+func (v SPIIRQCtrl) WriteProtectStatus() bool { return v&(1<<17) != 0 }
 
-// WithIRQStatus returns v with another IRQStatus.
-func (v Ast2700SPIIRQCtrl) WithIRQStatus(x uint8) Ast2700SPIIRQCtrl {
-	return v&^(0xff<<16) | Ast2700SPIIRQCtrl(x)&0xff<<16
+// WithWriteProtectStatus returns v with another WriteProtectStatus.
+func (v SPIIRQCtrl) WithWriteProtectStatus(on bool) SPIIRQCtrl {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
 }
 
-// Ast2700SPILockStatus: SPI configuration write-lock bitmap, one field group per protected register set. Each 4-bit group holds one bit per chip-enable (CE0..CE3, LSB = CE0). Used by SPI1F0 (lock until SRST#), SPI1F4 (keep value across SOC reset), SPI1F8 (lock until SOC reset) and the read-only composite SPI1FC (= SPI1F0 OR SPI1F8). Bits [27:25] are reserved.
-type Ast2700SPILockStatus uint32
+// CmdAbortStatus returns bit [18] (write 1 to clear): A command was refused.
+func (v SPIIRQCtrl) CmdAbortStatus() bool { return v&(1<<18) != 0 }
 
-// LockWriteEn returns LOCK_WRITE_EN: Lock FLASH_CONFIG (SPI000) CEx_WRITE_ENABLE bits [19:16].
-func (v Ast2700SPILockStatus) LockWriteEn() uint8 { return uint8(v & 0xf) }
+// WithCmdAbortStatus returns v with another CmdAbortStatus.
+func (v SPIIRQCtrl) WithCmdAbortStatus(on bool) SPIIRQCtrl {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// DMAIRQStatus returns bit [19] (write 1 to clear): The DMA is done.
+func (v SPIIRQCtrl) DMAIRQStatus() bool { return v&(1<<19) != 0 }
+
+// WithDMAIRQStatus returns v with another DMAIRQStatus.
+func (v SPIIRQCtrl) WithDMAIRQStatus(on bool) SPIIRQCtrl {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// SPILock: Bitmap of registers, 4 bits per register group with one bit for each chip select (bit 0 of a group = CE0).
+type SPILock uint32
+
+// LockWriteEn returns bits [3:0]: CE_WRITE_ENABLE of the chip select in FLASH_CONFIG.
+func (v SPILock) LockWriteEn() uint8 { return uint8(v & 0xf) }
 
 // WithLockWriteEn returns v with another LockWriteEn.
-func (v Ast2700SPILockStatus) WithLockWriteEn(x uint8) Ast2700SPILockStatus {
-	return v&^0xf | Ast2700SPILockStatus(x)&0xf
-}
+func (v SPILock) WithLockWriteEn(x uint8) SPILock { return v&^0xf | SPILock(x)&0xf }
 
-// LockAddr4b returns LOCK_ADDR_4B: Lock CE_CTRL (SPI004) CEx_ADDR_4B bits [3:0].
-func (v Ast2700SPILockStatus) LockAddr4b() uint8 { return uint8(v >> 4 & 0xf) }
+// LockAddr4b returns bits [7:4]: ADDR_4B of the chip select in CE_CTRL.
+func (v SPILock) LockAddr4b() uint8 { return uint8(v >> 4 & 0xf) }
 
 // WithLockAddr4b returns v with another LockAddr4b.
-func (v Ast2700SPILockStatus) WithLockAddr4b(x uint8) Ast2700SPILockStatus {
-	return v&^(0xf<<4) | Ast2700SPILockStatus(x)&0xf<<4
-}
+func (v SPILock) WithLockAddr4b(x uint8) SPILock { return v&^(0xf<<4) | SPILock(x)&0xf<<4 }
 
-// LockAutoRead4b returns LOCK_AUTO_READ_4B: Lock CE_CTRL (SPI004) CEx_AUTO_READ_4B (a4byte_sel) bits [7:4].
-func (v Ast2700SPILockStatus) LockAutoRead4b() uint8 { return uint8(v >> 8 & 0xf) }
+// LockAutoRead4b returns bits [11:8]: AUTO_READ_4B of the chip select in CE_CTRL.
+func (v SPILock) LockAutoRead4b() uint8 { return uint8(v >> 8 & 0xf) }
 
 // WithLockAutoRead4b returns v with another LockAutoRead4b.
-func (v Ast2700SPILockStatus) WithLockAutoRead4b(x uint8) Ast2700SPILockStatus {
-	return v&^(0xf<<8) | Ast2700SPILockStatus(x)&0xf<<8
-}
+func (v SPILock) WithLockAutoRead4b(x uint8) SPILock { return v&^(0xf<<8) | SPILock(x)&0xf<<8 }
 
-// LockTcsHigh returns LOCK_TCS_HIGH: Lock CE_CTRL (SPI004) CEx_TCS_HIGH 2-bit groups in [15:8].
-func (v Ast2700SPILockStatus) LockTcsHigh() uint8 { return uint8(v >> 12 & 0xf) }
+// LockTcsHigh returns bits [15:12]: TCS_HIGH of the chip select in CE_CTRL.
+func (v SPILock) LockTcsHigh() uint8 { return uint8(v >> 12 & 0xf) }
 
 // WithLockTcsHigh returns v with another LockTcsHigh.
-func (v Ast2700SPILockStatus) WithLockTcsHigh(x uint8) Ast2700SPILockStatus {
-	return v&^(0xf<<12) | Ast2700SPILockStatus(x)&0xf<<12
-}
+func (v SPILock) WithLockTcsHigh(x uint8) SPILock { return v&^(0xf<<12) | SPILock(x)&0xf<<12 }
 
-// LockCeCtrl returns LOCK_CE_CTRL: Lock per-CE control registers CE_CTRL_N (SPI010..SPI01C).
-func (v Ast2700SPILockStatus) LockCeCtrl() uint8 { return uint8(v >> 16 & 0xf) }
+// LockCeCtrl returns bits [19:16]: CE_CTRL_N of the chip select.
+func (v SPILock) LockCeCtrl() uint8 { return uint8(v >> 16 & 0xf) }
 
 // WithLockCeCtrl returns v with another LockCeCtrl.
-func (v Ast2700SPILockStatus) WithLockCeCtrl(x uint8) Ast2700SPILockStatus {
-	return v&^(0xf<<16) | Ast2700SPILockStatus(x)&0xf<<16
-}
+func (v SPILock) WithLockCeCtrl(x uint8) SPILock { return v&^(0xf<<16) | SPILock(x)&0xf<<16 }
 
-// LockAddrRange returns LOCK_ADDR_RANGE: Lock per-CE address range registers CE_ADDR_RANGE (SPI030..SPI03C).
-func (v Ast2700SPILockStatus) LockAddrRange() uint8 { return uint8(v >> 20 & 0xf) }
+// LockAddrRange returns bits [23:20]: CE_ADDR_RANGE of the chip select.
+func (v SPILock) LockAddrRange() uint8 { return uint8(v >> 20 & 0xf) }
 
 // WithLockAddrRange returns v with another LockAddrRange.
-func (v Ast2700SPILockStatus) WithLockAddrRange(x uint8) Ast2700SPILockStatus {
-	return v&^(0xf<<20) | Ast2700SPILockStatus(x)&0xf<<20
-}
+func (v SPILock) WithLockAddrRange(x uint8) SPILock { return v&^(0xf<<20) | SPILock(x)&0xf<<20 }
 
-// LockDummyData returns LOCK_DUMMY_DATA: Lock DUMMY_CYCLE_DATA (SPI054) incl. ADDRESS_4K_BOUNDARY.
-func (v Ast2700SPILockStatus) LockDummyData() bool { return v&(1<<24) != 0 }
+// LockDummyData returns bit [24]: DUMMY_CYCLE_DATA, shared by all chip selects.
+func (v SPILock) LockDummyData() bool { return v&(1<<24) != 0 }
 
 // WithLockDummyData returns v with another LockDummyData.
-func (v Ast2700SPILockStatus) WithLockDummyData(on bool) Ast2700SPILockStatus {
+func (v SPILock) WithLockDummyData(on bool) SPILock {
 	if on {
 		return v | 1<<24
 	}
 	return v &^ (1 << 24)
 }
 
-// LockReadTiming returns LOCK_READ_TIMING: Lock per-CE read timing registers CE_READ_TIMING (SPI094..SPI0A0).
-func (v Ast2700SPILockStatus) LockReadTiming() uint8 { return uint8(v >> 28 & 0xf) }
+// LockReadTiming returns bits [31:28]: CE_READ_TIMING of the chip select.
+func (v SPILock) LockReadTiming() uint8 { return uint8(v >> 28 & 0xf) }
 
 // WithLockReadTiming returns v with another LockReadTiming.
-func (v Ast2700SPILockStatus) WithLockReadTiming(x uint8) Ast2700SPILockStatus {
-	return v&^(0xf<<28) | Ast2700SPILockStatus(x)&0xf<<28
-}
+func (v SPILock) WithLockReadTiming(x uint8) SPILock { return v&^(0xf<<28) | SPILock(x)&0xf<<28 }
 
-// Ast2700SPIReadTiming: SPI flash read timing compensation register.
-type Ast2700SPIReadTiming uint32
+// SPIReadTiming: Read delays of a chip select. Locked by LOCK_READ_TIMING. Each byte holds bits 7:4 delay of the data input in steps of about 0.5 ns, bit 3 delay on, bits 2:0 whole HCLK cycles of delay: 0 to 4 cycles, larger values mean 5.
+type SPIReadTiming uint32
 
-// Didly0 returns DIDLY0.
-func (v Ast2700SPIReadTiming) Didly0() uint8 { return uint8(v & 0xff) }
+// Didly0 returns bits [7:0]: Delay for the SPI clock of HCLK/2.
+func (v SPIReadTiming) Didly0() uint8 { return uint8(v & 0xff) }
 
 // WithDidly0 returns v with another Didly0.
-func (v Ast2700SPIReadTiming) WithDidly0(x uint8) Ast2700SPIReadTiming {
-	return v&^0xff | Ast2700SPIReadTiming(x)&0xff
-}
+func (v SPIReadTiming) WithDidly0(x uint8) SPIReadTiming { return v&^0xff | SPIReadTiming(x)&0xff }
 
-// Didly1 returns DIDLY1.
-func (v Ast2700SPIReadTiming) Didly1() uint8 { return uint8(v >> 8 & 0xff) }
+// Didly1 returns bits [15:8]: Delay for the SPI clock of HCLK/3.
+func (v SPIReadTiming) Didly1() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithDidly1 returns v with another Didly1.
-func (v Ast2700SPIReadTiming) WithDidly1(x uint8) Ast2700SPIReadTiming {
-	return v&^(0xff<<8) | Ast2700SPIReadTiming(x)&0xff<<8
+func (v SPIReadTiming) WithDidly1(x uint8) SPIReadTiming {
+	return v&^(0xff<<8) | SPIReadTiming(x)&0xff<<8
 }
 
-// Didly2 returns DIDLY2.
-func (v Ast2700SPIReadTiming) Didly2() uint8 { return uint8(v >> 16 & 0xff) }
+// Didly2 returns bits [23:16]: Delay for the SPI clock of HCLK/4.
+func (v SPIReadTiming) Didly2() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithDidly2 returns v with another Didly2.
-func (v Ast2700SPIReadTiming) WithDidly2(x uint8) Ast2700SPIReadTiming {
-	return v&^(0xff<<16) | Ast2700SPIReadTiming(x)&0xff<<16
+func (v SPIReadTiming) WithDidly2(x uint8) SPIReadTiming {
+	return v&^(0xff<<16) | SPIReadTiming(x)&0xff<<16
 }
 
-// Didly3 returns DIDLY3.
-func (v Ast2700SPIReadTiming) Didly3() uint8 { return uint8(v >> 24 & 0xff) }
+// Didly3 returns bits [31:24]: Delay for the SPI clock of HCLK/5.
+func (v SPIReadTiming) Didly3() uint8 { return uint8(v >> 24 & 0xff) }
 
 // WithDidly3 returns v with another Didly3.
-func (v Ast2700SPIReadTiming) WithDidly3(x uint8) Ast2700SPIReadTiming {
-	return v&^(0xff<<24) | Ast2700SPIReadTiming(x)&0xff<<24
+func (v SPIReadTiming) WithDidly3(x uint8) SPIReadTiming {
+	return v&^(0xff<<24) | SPIReadTiming(x)&0xff<<24
 }
 
-// Ast2700SPISOCResetInfo: SOC reset information register.
-type Ast2700SPISOCResetInfo uint32
+// SPISOCResetInfo: Reset information.
+type SPISOCResetInfo uint32
 
-// SOCReset returns SOC_RESET.
-func (v Ast2700SPISOCResetInfo) SOCReset() bool { return v&1 != 0 }
+// SOCReset returns bit [0] (read-only): Reads 1 after a SoC reset.
+func (v SPISOCResetInfo) SOCReset() bool { return v&1 != 0 }
 
 // WithSOCReset returns v with another SOCReset.
-func (v Ast2700SPISOCResetInfo) WithSOCReset(on bool) Ast2700SPISOCResetInfo {
+func (v SPISOCResetInfo) WithSOCReset(on bool) SPISOCResetInfo {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
+
+// SPIValue32: A plain 32-bit value.
+type SPIValue32 uint32
+
+// Value returns VALUE: The register value.
+func (v SPIValue32) Value() uint32 { return uint32(v) }
+
+// WithValue returns v with another Value.
+func (v SPIValue32) WithValue(x uint32) SPIValue32 { return SPIValue32(x) }
+
+// SPICmdMode: How the controller turns accesses into flash commands.
+type SPICmdMode uint8
+
+const (
+	// Read with 0x03 or 0x13, the address and 1 to 4 bytes of data.
+	SPICmdModeAutoRead SPICmdMode = 0
+	// Read with COMMAND, the address and 1 to 4 bytes of data.
+	SPICmdModeNormalRead SPICmdMode = 1
+	// Write with COMMAND, the address and 1 to 4 bytes of data.
+	SPICmdModeNormalWrite SPICmdMode = 2
+	// Raw access: only data bytes are sent or read, the least significant byte first. The address just selects the chip select.
+	SPICmdModeUser SPICmdMode = 3
+)
+
+// SPIIOMode: Number of lines that carry data.
+type SPIIOMode uint8
+
+const (
+	// One line.
+	SPIIOModeSingle SPIIOMode = 0
+	// Two lines for the data only.
+	SPIIOModeDualData SPIIOMode = 2
+	// Two lines for address, dummy cycles and data.
+	SPIIOModeDualAll SPIIOMode = 3
+	// Four lines for the data only.
+	SPIIOModeQuadData SPIIOMode = 4
+	// Four lines for address, dummy cycles and data.
+	SPIIOModeQuadAll SPIIOMode = 5
+	// Four lines for command, address and data. Values 8 to 15 all do this.
+	SPIIOModeQpi SPIIOMode = 8
+)
