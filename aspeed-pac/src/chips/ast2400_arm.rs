@@ -181,6 +181,10 @@ pub const GPIO: gpio_ast2400_v1::GPIO = unsafe {
 pub const SGPIO: sgpio_ast2400_v1::SGPIO = unsafe {
     sgpio_ast2400_v1::SGPIO::from_ptr(0x1e78_0200usize as _)
 };
+///Serial GPIO monitor
+pub const SGPIO_SLAVE: sgpio_slave_ast2500_v1::SGPIO_SLAVE = unsafe {
+    sgpio_slave_ast2500_v1::SGPIO_SLAVE::from_ptr(0x1e78_0300usize as _)
+};
 ///Real time clock
 pub const RTC: rtc_ast2400_v1::RTC = unsafe {
     rtc_ast2400_v1::RTC::from_ptr(0x1e78_1000usize as _)
@@ -25451,6 +25455,990 @@ pub mod sgpio_ast2400_v1 {
                 f,
                 "SGPIO_TOLERANT_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
                 self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+}
+pub mod sgpio_slave_ast2500_v1 {
+    ///Serial GPIO slave monitor: captures what an initiator and a target send, raises interrupts on status changes and matches.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SGPIO_SLAVE {}
+    unsafe impl Sync for SGPIO_SLAVE {}
+    impl SGPIO_SLAVE {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Data bits of the last frame sent by the initiator. Reset 0.
+        #[inline(always)]
+        pub const fn INITIATOR_DATA(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_INITIATOR_DATA, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Data bits of the last frame sent by the target. Reset 0.
+        #[inline(always)]
+        pub const fn TARGET_DATA(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_TARGET_DATA, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Pattern settings and the vendor-specific pattern of the initiator. Reset 0.
+        #[inline(always)]
+        pub const fn PATTERN(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_PATTERN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt enables: status matches of devices 0 to 3. Reset 0.
+        #[inline(always)]
+        pub const fn INT_EN0(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_INT_EN0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Interrupt enables: status matches of devices 4 to 7. Reset 0.
+        #[inline(always)]
+        pub const fn INT_EN1(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_INT_EN1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Interrupt enables: end of bit stream, SLoad match, status changes of devices 0 to 9, status matches of devices 8 and 9. Reset 0.
+        #[inline(always)]
+        pub const fn INT_EN2(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_INT_EN2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Interrupt flags, write 1 to clear: status matches of devices 0 to 3. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS0(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_INT_STATUS0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Interrupt flags, write 1 to clear: status matches of devices 4 to 7. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS1(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_INT_STATUS1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Interrupt flags, write 1 to clear: end of bit stream, SLoad match, status changes of devices 0 to 9, status matches of devices 8 and 9. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS2(
+            self,
+        ) -> crate::common::Reg<SGPIO_SLAVE_INT_STATUS2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+    }
+    ///Data bits of the last frame sent by the initiator.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_INITIATOR_DATA(pub u32);
+    impl SGPIO_SLAVE_INITIATOR_DATA {
+        ///Bits \[29:0\] (read-only): Data bits of the last frame sent by the initiator.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[29:0\] (read-only): Data bits of the last frame sent by the initiator.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 0usize))
+                | (((val as u32) & 0x3fff_ffff) << 0usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_INITIATOR_DATA {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_INITIATOR_DATA {
+            SGPIO_SLAVE_INITIATOR_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_INITIATOR_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_INITIATOR_DATA")
+                .field("VALUE", &self.VALUE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_INITIATOR_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_SLAVE_INITIATOR_DATA {{ VALUE: {=u32:?} }}", self.VALUE()
+            )
+        }
+    }
+    ///Interrupt enables: status matches of devices 0 to 3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_INT_EN0(pub u32);
+    impl SGPIO_SLAVE_INT_EN0 {
+        ///Bits \[7:0\]: Pattern values of the status of device 0 that raise an interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV0_MATCH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pattern values of the status of device 0 that raise an interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV0_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pattern values of the status of device 1 that raise an interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV1_MATCH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pattern values of the status of device 1 that raise an interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV1_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pattern values of the status of device 2 that raise an interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV2_MATCH(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pattern values of the status of device 2 that raise an interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV2_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pattern values of the status of device 3 that raise an interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV3_MATCH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pattern values of the status of device 3 that raise an interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV3_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_INT_EN0 {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_INT_EN0 {
+            SGPIO_SLAVE_INT_EN0(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_INT_EN0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_INT_EN0")
+                .field("DEV0_MATCH", &self.DEV0_MATCH())
+                .field("DEV1_MATCH", &self.DEV1_MATCH())
+                .field("DEV2_MATCH", &self.DEV2_MATCH())
+                .field("DEV3_MATCH", &self.DEV3_MATCH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_INT_EN0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_SLAVE_INT_EN0 {{ DEV0_MATCH: {=u8:?}, DEV1_MATCH: {=u8:?}, DEV2_MATCH: {=u8:?}, DEV3_MATCH: {=u8:?} }}",
+                self.DEV0_MATCH(), self.DEV1_MATCH(), self.DEV2_MATCH(), self
+                .DEV3_MATCH()
+            )
+        }
+    }
+    ///Interrupt enables: status matches of devices 4 to 7.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_INT_EN1(pub u32);
+    impl SGPIO_SLAVE_INT_EN1 {
+        ///Bits \[7:0\]: Pattern values of the status of device 4 that raise an interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV4_MATCH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pattern values of the status of device 4 that raise an interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV4_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pattern values of the status of device 5 that raise an interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV5_MATCH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pattern values of the status of device 5 that raise an interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV5_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pattern values of the status of device 6 that raise an interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV6_MATCH(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pattern values of the status of device 6 that raise an interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV6_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pattern values of the status of device 7 that raise an interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV7_MATCH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pattern values of the status of device 7 that raise an interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV7_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_INT_EN1 {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_INT_EN1 {
+            SGPIO_SLAVE_INT_EN1(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_INT_EN1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_INT_EN1")
+                .field("DEV4_MATCH", &self.DEV4_MATCH())
+                .field("DEV5_MATCH", &self.DEV5_MATCH())
+                .field("DEV6_MATCH", &self.DEV6_MATCH())
+                .field("DEV7_MATCH", &self.DEV7_MATCH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_INT_EN1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_SLAVE_INT_EN1 {{ DEV4_MATCH: {=u8:?}, DEV5_MATCH: {=u8:?}, DEV6_MATCH: {=u8:?}, DEV7_MATCH: {=u8:?} }}",
+                self.DEV4_MATCH(), self.DEV5_MATCH(), self.DEV6_MATCH(), self
+                .DEV7_MATCH()
+            )
+        }
+    }
+    ///Interrupt enables: end of bit stream, SLoad match, status changes of devices 0 to 9, status matches of devices 8 and 9.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_INT_EN2(pub u32);
+    impl SGPIO_SLAVE_INT_EN2 {
+        ///Bits \[7:0\]: Pattern values of the status of device 8 that raise an interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV8_MATCH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pattern values of the status of device 8 that raise an interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV8_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pattern values of the status of device 9 that raise an interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV9_MATCH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pattern values of the status of device 9 that raise an interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV9_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[16\]: The status of device 0 changed: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV0_CHANGE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: The status of device 0 changed: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_DEV0_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: The status of device 1 changed: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV1_CHANGE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: The status of device 1 changed: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_DEV1_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: The status of device 2 changed: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV2_CHANGE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: The status of device 2 changed: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_DEV2_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: The status of device 3 changed: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV3_CHANGE(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: The status of device 3 changed: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_DEV3_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: The status of device 4 changed: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV4_CHANGE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: The status of device 4 changed: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_DEV4_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: The status of device 5 changed: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV5_CHANGE(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: The status of device 5 changed: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_DEV5_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: The status of device 6 changed: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV6_CHANGE(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: The status of device 6 changed: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_DEV6_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: The status of device 7 changed: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV7_CHANGE(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: The status of device 7 changed: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_DEV7_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: The status of device 8 changed: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV8_CHANGE(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: The status of device 8 changed: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_DEV8_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: The status of device 9 changed: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV9_CHANGE(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: The status of device 9 changed: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_DEV9_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: The SLoad line matched SLOAD_PATTERN: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLOAD_MATCH(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: The SLoad line matched SLOAD_PATTERN: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_SLOAD_MATCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[31\]: End of the bit stream: 1 = the event raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END_OF_STREAM(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: End of the bit stream: 1 = the event raises an interrupt.
+        #[inline(always)]
+        pub const fn set_END_OF_STREAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_INT_EN2 {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_INT_EN2 {
+            SGPIO_SLAVE_INT_EN2(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_INT_EN2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_INT_EN2")
+                .field("DEV8_MATCH", &self.DEV8_MATCH())
+                .field("DEV9_MATCH", &self.DEV9_MATCH())
+                .field("DEV0_CHANGE", &self.DEV0_CHANGE())
+                .field("DEV1_CHANGE", &self.DEV1_CHANGE())
+                .field("DEV2_CHANGE", &self.DEV2_CHANGE())
+                .field("DEV3_CHANGE", &self.DEV3_CHANGE())
+                .field("DEV4_CHANGE", &self.DEV4_CHANGE())
+                .field("DEV5_CHANGE", &self.DEV5_CHANGE())
+                .field("DEV6_CHANGE", &self.DEV6_CHANGE())
+                .field("DEV7_CHANGE", &self.DEV7_CHANGE())
+                .field("DEV8_CHANGE", &self.DEV8_CHANGE())
+                .field("DEV9_CHANGE", &self.DEV9_CHANGE())
+                .field("SLOAD_MATCH", &self.SLOAD_MATCH())
+                .field("END_OF_STREAM", &self.END_OF_STREAM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_INT_EN2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_SLAVE_INT_EN2 {{ DEV8_MATCH: {=u8:?}, DEV9_MATCH: {=u8:?}, DEV0_CHANGE: {=bool:?}, DEV1_CHANGE: {=bool:?}, DEV2_CHANGE: {=bool:?}, DEV3_CHANGE: {=bool:?}, DEV4_CHANGE: {=bool:?}, DEV5_CHANGE: {=bool:?}, DEV6_CHANGE: {=bool:?}, DEV7_CHANGE: {=bool:?}, DEV8_CHANGE: {=bool:?}, DEV9_CHANGE: {=bool:?}, SLOAD_MATCH: {=bool:?}, END_OF_STREAM: {=bool:?} }}",
+                self.DEV8_MATCH(), self.DEV9_MATCH(), self.DEV0_CHANGE(), self
+                .DEV1_CHANGE(), self.DEV2_CHANGE(), self.DEV3_CHANGE(), self
+                .DEV4_CHANGE(), self.DEV5_CHANGE(), self.DEV6_CHANGE(), self
+                .DEV7_CHANGE(), self.DEV8_CHANGE(), self.DEV9_CHANGE(), self
+                .SLOAD_MATCH(), self.END_OF_STREAM()
+            )
+        }
+    }
+    ///Interrupt flags, write 1 to clear: status matches of devices 0 to 3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_INT_STATUS0(pub u32);
+    impl SGPIO_SLAVE_INT_STATUS0 {
+        ///Bits \[7:0\] (write 1 to clear): Pattern values of the status of device 0 that have a pending interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV0_MATCH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write 1 to clear): Pattern values of the status of device 0 that have a pending interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV0_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pattern values of the status of device 1 that have a pending interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV1_MATCH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pattern values of the status of device 1 that have a pending interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV1_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (write 1 to clear): Pattern values of the status of device 2 that have a pending interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV2_MATCH(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (write 1 to clear): Pattern values of the status of device 2 that have a pending interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV2_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (write 1 to clear): Pattern values of the status of device 3 that have a pending interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV3_MATCH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (write 1 to clear): Pattern values of the status of device 3 that have a pending interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV3_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_INT_STATUS0 {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_INT_STATUS0 {
+            SGPIO_SLAVE_INT_STATUS0(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_INT_STATUS0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_INT_STATUS0")
+                .field("DEV0_MATCH", &self.DEV0_MATCH())
+                .field("DEV1_MATCH", &self.DEV1_MATCH())
+                .field("DEV2_MATCH", &self.DEV2_MATCH())
+                .field("DEV3_MATCH", &self.DEV3_MATCH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_INT_STATUS0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_SLAVE_INT_STATUS0 {{ DEV0_MATCH: {=u8:?}, DEV1_MATCH: {=u8:?}, DEV2_MATCH: {=u8:?}, DEV3_MATCH: {=u8:?} }}",
+                self.DEV0_MATCH(), self.DEV1_MATCH(), self.DEV2_MATCH(), self
+                .DEV3_MATCH()
+            )
+        }
+    }
+    ///Interrupt flags, write 1 to clear: status matches of devices 4 to 7.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_INT_STATUS1(pub u32);
+    impl SGPIO_SLAVE_INT_STATUS1 {
+        ///Bits \[7:0\] (write 1 to clear): Pattern values of the status of device 4 that have a pending interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV4_MATCH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write 1 to clear): Pattern values of the status of device 4 that have a pending interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV4_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pattern values of the status of device 5 that have a pending interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV5_MATCH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pattern values of the status of device 5 that have a pending interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV5_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (write 1 to clear): Pattern values of the status of device 6 that have a pending interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV6_MATCH(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (write 1 to clear): Pattern values of the status of device 6 that have a pending interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV6_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (write 1 to clear): Pattern values of the status of device 7 that have a pending interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV7_MATCH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (write 1 to clear): Pattern values of the status of device 7 that have a pending interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV7_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_INT_STATUS1 {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_INT_STATUS1 {
+            SGPIO_SLAVE_INT_STATUS1(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_INT_STATUS1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_INT_STATUS1")
+                .field("DEV4_MATCH", &self.DEV4_MATCH())
+                .field("DEV5_MATCH", &self.DEV5_MATCH())
+                .field("DEV6_MATCH", &self.DEV6_MATCH())
+                .field("DEV7_MATCH", &self.DEV7_MATCH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_INT_STATUS1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_SLAVE_INT_STATUS1 {{ DEV4_MATCH: {=u8:?}, DEV5_MATCH: {=u8:?}, DEV6_MATCH: {=u8:?}, DEV7_MATCH: {=u8:?} }}",
+                self.DEV4_MATCH(), self.DEV5_MATCH(), self.DEV6_MATCH(), self
+                .DEV7_MATCH()
+            )
+        }
+    }
+    ///Interrupt flags, write 1 to clear: end of bit stream, SLoad match, status changes of devices 0 to 9, status matches of devices 8 and 9.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_INT_STATUS2(pub u32);
+    impl SGPIO_SLAVE_INT_STATUS2 {
+        ///Bits \[7:0\] (write 1 to clear): Pattern values of the status of device 8 that have a pending interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV8_MATCH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write 1 to clear): Pattern values of the status of device 8 that have a pending interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV8_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pattern values of the status of device 9 that have a pending interrupt, bit n for value n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV9_MATCH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pattern values of the status of device 9 that have a pending interrupt, bit n for value n.
+        #[inline(always)]
+        pub const fn set_DEV9_MATCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[16\] (write 1 to clear): The status of device 0 changed: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV0_CHANGE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): The status of device 0 changed: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_DEV0_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): The status of device 1 changed: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV1_CHANGE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): The status of device 1 changed: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_DEV1_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): The status of device 2 changed: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV2_CHANGE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): The status of device 2 changed: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_DEV2_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (write 1 to clear): The status of device 3 changed: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV3_CHANGE(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (write 1 to clear): The status of device 3 changed: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_DEV3_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (write 1 to clear): The status of device 4 changed: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV4_CHANGE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write 1 to clear): The status of device 4 changed: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_DEV4_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (write 1 to clear): The status of device 5 changed: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV5_CHANGE(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (write 1 to clear): The status of device 5 changed: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_DEV5_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (write 1 to clear): The status of device 6 changed: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV6_CHANGE(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (write 1 to clear): The status of device 6 changed: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_DEV6_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (write 1 to clear): The status of device 7 changed: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV7_CHANGE(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (write 1 to clear): The status of device 7 changed: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_DEV7_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (write 1 to clear): The status of device 8 changed: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV8_CHANGE(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): The status of device 8 changed: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_DEV8_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write 1 to clear): The status of device 9 changed: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV9_CHANGE(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write 1 to clear): The status of device 9 changed: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_DEV9_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (write 1 to clear): The SLoad line matched SLOAD_PATTERN: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLOAD_MATCH(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (write 1 to clear): The SLoad line matched SLOAD_PATTERN: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_SLOAD_MATCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[31\] (write 1 to clear): End of the bit stream: 1 = it happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END_OF_STREAM(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): End of the bit stream: 1 = it happened.
+        #[inline(always)]
+        pub const fn set_END_OF_STREAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_INT_STATUS2 {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_INT_STATUS2 {
+            SGPIO_SLAVE_INT_STATUS2(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_INT_STATUS2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_INT_STATUS2")
+                .field("DEV8_MATCH", &self.DEV8_MATCH())
+                .field("DEV9_MATCH", &self.DEV9_MATCH())
+                .field("DEV0_CHANGE", &self.DEV0_CHANGE())
+                .field("DEV1_CHANGE", &self.DEV1_CHANGE())
+                .field("DEV2_CHANGE", &self.DEV2_CHANGE())
+                .field("DEV3_CHANGE", &self.DEV3_CHANGE())
+                .field("DEV4_CHANGE", &self.DEV4_CHANGE())
+                .field("DEV5_CHANGE", &self.DEV5_CHANGE())
+                .field("DEV6_CHANGE", &self.DEV6_CHANGE())
+                .field("DEV7_CHANGE", &self.DEV7_CHANGE())
+                .field("DEV8_CHANGE", &self.DEV8_CHANGE())
+                .field("DEV9_CHANGE", &self.DEV9_CHANGE())
+                .field("SLOAD_MATCH", &self.SLOAD_MATCH())
+                .field("END_OF_STREAM", &self.END_OF_STREAM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_INT_STATUS2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_SLAVE_INT_STATUS2 {{ DEV8_MATCH: {=u8:?}, DEV9_MATCH: {=u8:?}, DEV0_CHANGE: {=bool:?}, DEV1_CHANGE: {=bool:?}, DEV2_CHANGE: {=bool:?}, DEV3_CHANGE: {=bool:?}, DEV4_CHANGE: {=bool:?}, DEV5_CHANGE: {=bool:?}, DEV6_CHANGE: {=bool:?}, DEV7_CHANGE: {=bool:?}, DEV8_CHANGE: {=bool:?}, DEV9_CHANGE: {=bool:?}, SLOAD_MATCH: {=bool:?}, END_OF_STREAM: {=bool:?} }}",
+                self.DEV8_MATCH(), self.DEV9_MATCH(), self.DEV0_CHANGE(), self
+                .DEV1_CHANGE(), self.DEV2_CHANGE(), self.DEV3_CHANGE(), self
+                .DEV4_CHANGE(), self.DEV5_CHANGE(), self.DEV6_CHANGE(), self
+                .DEV7_CHANGE(), self.DEV8_CHANGE(), self.DEV9_CHANGE(), self
+                .SLOAD_MATCH(), self.END_OF_STREAM()
+            )
+        }
+    }
+    ///Pattern settings and the vendor-specific pattern of the initiator.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_PATTERN(pub u32);
+    impl SGPIO_SLAVE_PATTERN {
+        ///Bits \[3:0\] (read-only): Vendor-specific pattern sent by the initiator.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VENDOR_PATTERN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Vendor-specific pattern sent by the initiator.
+        #[inline(always)]
+        pub const fn set_VENDOR_PATTERN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[19:16\]: Pattern of the SLoad line to match. Used when SLOAD_MATCH is enabled in INT_EN2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLOAD_PATTERN(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Pattern of the SLoad line to match. Used when SLOAD_MATCH is enabled in INT_EN2.
+        #[inline(always)]
+        pub const fn set_SLOAD_PATTERN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_PATTERN {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_PATTERN {
+            SGPIO_SLAVE_PATTERN(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_PATTERN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_PATTERN")
+                .field("VENDOR_PATTERN", &self.VENDOR_PATTERN())
+                .field("SLOAD_PATTERN", &self.SLOAD_PATTERN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_PATTERN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_SLAVE_PATTERN {{ VENDOR_PATTERN: {=u8:?}, SLOAD_PATTERN: {=u8:?} }}",
+                self.VENDOR_PATTERN(), self.SLOAD_PATTERN()
+            )
+        }
+    }
+    ///Data bits of the last frame sent by the target.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_SLAVE_TARGET_DATA(pub u32);
+    impl SGPIO_SLAVE_TARGET_DATA {
+        ///Bits \[29:0\] (read-only): Data bits of the last frame sent by the target.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[29:0\] (read-only): Data bits of the last frame sent by the target.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 0usize))
+                | (((val as u32) & 0x3fff_ffff) << 0usize);
+        }
+    }
+    impl Default for SGPIO_SLAVE_TARGET_DATA {
+        #[inline(always)]
+        fn default() -> SGPIO_SLAVE_TARGET_DATA {
+            SGPIO_SLAVE_TARGET_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_SLAVE_TARGET_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_SLAVE_TARGET_DATA")
+                .field("VALUE", &self.VALUE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_SLAVE_TARGET_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_SLAVE_TARGET_DATA {{ VALUE: {=u32:?} }}", self.VALUE()
             )
         }
     }
