@@ -194,4 +194,9 @@ peripherals:
     address: 0x1E6A3000
     description: "USB 2.0 host controller, port B"
 
+  - name:    SDHCI
+    block:   sdhci_ast2600_v1::SDHCI
+    address: 0x1E740000
+    description: "SD and SDIO host controller"
+
 interrupts: []
