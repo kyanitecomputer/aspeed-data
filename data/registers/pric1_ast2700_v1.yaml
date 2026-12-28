@@ -1,0 +1,1534 @@
+# PRIC1: privilege controller, assigns bus masters and slaves to 6 write groups and 6 read groups.
+# Registers at 0x14100000.
+#
+# A master and a slave each have a 6-bit set of write groups and one of read groups. An access goes through when the two
+# sets share a group. Group registers hold four entries, one per byte: bits 5:0 groups, bit 6 reset tolerance,
+# bit 7 lock. Entry names in the register descriptions say whose groups an entry holds. Bytes of a register that have no
+# entry are reserved and left out; the fieldset name lists the entries that exist.
+
+block/PRIC1:
+  description: >
+    Privilege controller: write and read group sets of bus masters and slaves,
+    and protected memory regions.
+  items:
+    - name: MASTER_WRITE_GROUP_0
+      description: >
+        Write groups of bus masters: entry 0 BootMCU I-Channel; entry 1
+        BootMCU D-Channel. Reset 0x3F3F3F3F.
+      byte_offset: 0x0
+      fieldset: PRIC1_ENTRIES_01
+
+    - name: MASTER_WRITE_GROUP_1
+      description: >
+        Write groups of bus masters: entry 0 FMC DMA; entry 1 SLI #1; entry 2
+        AHB #1 Monitoring; entry 3 SPI0 DMA. Reset 0x3F3F3F3F.
+      byte_offset: 0x4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_WRITE_GROUP_2
+      description: >
+        Write groups of bus masters: entry 0 SPI1 DMA; entry 1 SPI2 DMA; entry
+        2 eSPI #0; entry 3 eSPI #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x8
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_WRITE_GROUP_3
+      description: >
+        Write groups of bus masters: entry 0 LPC #0; entry 1 LPC #1; entry 2
+        PostCode #0 DMA; entry 3 PostCode #1. Reset 0x3F3F3F3F.
+      byte_offset: 0xc
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_WRITE_GROUP_4
+      description: >
+        Write groups of bus masters: entry 0 UartDBG; entry 1 WDT; entry 2
+        I2C; entry 3 eDAF Bridge #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x10
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_WRITE_GROUP_5
+      description: >
+        Write groups of bus masters: entry 0 eDAF Bridge #1; entry 1 UartDMA;
+        entry 2 VIC #1; entry 3 LTPI #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x14
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_WRITE_GROUP_6
+      description: >
+        Write groups of bus masters: entry 0 LTPI #1; entry 1 MACE; entry 2
+        USB2 Port C; entry 3 USB2 Port D. Reset 0x3F3F3F3F.
+      byte_offset: 0x18
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_READ_GROUP_0
+      description: >
+        Read groups of bus masters: entry 0 BootMCU I-Channel; entry 1 BootMCU
+        D-Channel. Reset 0x3F3F3F3F.
+      byte_offset: 0x100
+      fieldset: PRIC1_ENTRIES_01
+
+    - name: MASTER_READ_GROUP_1
+      description: >
+        Read groups of bus masters: entry 0 FMC DMA; entry 1 SLI #1; entry 2
+        AHB #1 Monitoring; entry 3 SPI0 DMA. Reset 0x3F3F3F3F.
+      byte_offset: 0x104
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_READ_GROUP_2
+      description: >
+        Read groups of bus masters: entry 0 SPI1 DMA; entry 1 SPI2 DMA; entry
+        2 eSPI #0; entry 3 eSPI #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x108
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_READ_GROUP_3
+      description: >
+        Read groups of bus masters: entry 0 LPC #0; entry 1 LPC #1; entry 2
+        PostCode #0 DMA; entry 3 PostCode #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x10c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_READ_GROUP_4
+      description: >
+        Read groups of bus masters: entry 0 UartDBG; entry 1 WDT; entry 2 I2C;
+        entry 3 eDAF Bridge #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x110
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_READ_GROUP_5
+      description: >
+        Read groups of bus masters: entry 0 eDAF Bridge #1; entry 1 UartDMA;
+        entry 2 VIC #1; entry 3 LTPI #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x114
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: MASTER_READ_GROUP_6
+      description: >
+        Read groups of bus masters: entry 0 LTPI #1; entry 1 MACE; entry 2
+        USB2 Port C; entry 3 USB2 Port D. Reset 0x3F3F3F3F.
+      byte_offset: 0x118
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_0
+      description: >
+        Write groups of bus slaves: entry 0 H2M; entry 1 UHCI IO; entry 2
+        LTPI0; entry 3 LTPI1. Reset 0x3F3F3F3F.
+      byte_offset: 0x200
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_1
+      description: >
+        Write groups of bus slaves: entry 0 PCIe Memory #2; entry 1 FMC
+        memory; entry 2 SPI0 memory; entry 3 SPI1 memory. Reset 0x3F3F3F3F.
+      byte_offset: 0x204
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_2
+      description: >
+        Write groups of bus slaves: entry 0 SPI2 memory; entry 1 FSI memory;
+        entry 3 USB port C. Reset 0x3F3F3F3F.
+      byte_offset: 0x208
+      fieldset: PRIC1_ENTRIES_013
+
+    - name: SLAVE_WRITE_GROUP_3
+      description: >
+        Write groups of bus slaves: entry 0 FMC register; entry 1 SPI0
+        register; entry 2 SPI1 register; entry 3 SPI2 register. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x20c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_4
+      description: >
+        Write groups of bus slaves: entry 0 PMI; entry 1 MAC0; entry 2 MAC1;
+        entry 3 MAC2. Reset 0x3F3F3F3F.
+      byte_offset: 0x210
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_5
+      description: >
+        Write groups of bus slaves: entry 0 SDIO; entry 2 AHBC #1; entry 3
+        PWM. Reset 0x3F3F3F3F.
+      byte_offset: 0x214
+      fieldset: PRIC1_ENTRIES_023
+
+    - name: SLAVE_WRITE_GROUP_6
+      description: >
+        Write groups of bus slaves: entry 0 H2X; entry 1 MACE; entry 2
+        Host2BMC IO; entry 3 GSRAM memory. Reset 0x3F3F3F3F.
+      byte_offset: 0x218
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_7
+      description: >
+        Write groups of bus slaves: entry 0 PRIC #1; entry 1 BootROM; entry 2
+        USB Port D; entry 3 SGPIO Slave. Reset 0x3F3F3F3F.
+      byte_offset: 0x21c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_8
+      description: >
+        Write groups of bus slaves: entry 0 ADC0; entry 1 ADC1; entry 2 SGMII;
+        entry 3 SCU1. Reset 0x3F3F3F3F.
+      byte_offset: 0x220
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_9
+      description: >
+        Write groups of bus slaves: entry 0 JTAG1; entry 1 BatterySRAM; entry
+        2 eSPI0 Global; entry 3 eSPI0 Channel 0. Reset 0x3F3F3F3F.
+      byte_offset: 0x224
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_10
+      description: >
+        Write groups of bus slaves: entry 0 eSPI0 Channel 1; entry 1 eSPI0
+        Channel 2; entry 2 eSPI0 Channel 3; entry 3 eSPI0 MMBI. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x228
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_11
+      description: >
+        Write groups of bus slaves: entry 0 eSPI1 Global; entry 1 eSPI1
+        Channel 0; entry 2 eSPI1 Channel 1; entry 3 eSPI1 Channel 2. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x22c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_12
+      description: >
+        Write groups of bus slaves: entry 0 eSPI1 Channel 3; entry 1 eSPI1
+        MMBI; entry 2 OTPC. Reset 0x3F3F3F3F.
+      byte_offset: 0x230
+      fieldset: PRIC1_ENTRIES_012
+
+    - name: SLAVE_WRITE_GROUP_13
+      description: >
+        Write groups of bus slaves: entry 0 GSRAM register; entry 1 GPIO1;
+        entry 2 GPIO1 Privilege; entry 3 SGPIO Master 0. Reset 0x3F3F3F3F.
+      byte_offset: 0x234
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_14
+      description: >
+        Write groups of bus slaves: entry 0 SGPIO Master 0 Privilege; entry 1
+        SGPIO Master 1; entry 2 SGPIO Master 1 Privilege; entry 3 SGPIO
+        Monitor 0. Reset 0x3F3F3F3F.
+      byte_offset: 0x238
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_15
+      description: >
+        Write groups of bus slaves: entry 0 SGPIO Monitor 1; entry 1 I2C
+        Global; entry 2 I2C0; entry 3 I2C1. Reset 0x3F3F3F3F.
+      byte_offset: 0x23c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_16
+      description: >
+        Write groups of bus slaves: entry 0 I2C2; entry 1 I2C3; entry 2 I2C4;
+        entry 3 I2C5. Reset 0x3F3F3F3F.
+      byte_offset: 0x240
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_17
+      description: >
+        Write groups of bus slaves: entry 0 I2C6; entry 1 I2C7; entry 2 I2C8;
+        entry 3 I2C9. Reset 0x3F3F3F3F.
+      byte_offset: 0x244
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_18
+      description: >
+        Write groups of bus slaves: entry 0 I2C10; entry 1 I2C11; entry 2
+        I2C12; entry 3 I2C13. Reset 0x3F3F3F3F.
+      byte_offset: 0x248
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_19
+      description: >
+        Write groups of bus slaves: entry 0 I2C14; entry 1 I2C15; entry 2
+        Caliptra; entry 3 UartDMA #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x24c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_20
+      description: >
+        Write groups of bus slaves: entry 0 UartDBG #1; entry 1 SMBus Filter
+        Global; entry 2 SMBus Filter #0; entry 3 SMBus Filter #1. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x250
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_21
+      description: >
+        Write groups of bus slaves: entry 0 SMBus Filter #2; entry 1 CANBUS;
+        entry 2 eSPI RTC; entry 3 QSPI Filter #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x254
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_22
+      description: >
+        Write groups of bus slaves: entry 0 QSPI Filter #1; entry 1 QSPI
+        Filter #2; entry 2 VIC #1; entry 3 XDMA #2. Reset 0x3F3F3F3F.
+      byte_offset: 0x258
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_23
+      description: >
+        Write groups of bus slaves: entry 0 MCTP #2; entry 1 MSI #2; entry 2
+        PCIe Controller #2; entry 3 E2M #2. Reset 0x3F3F3F3F.
+      byte_offset: 0x25c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_24
+      description: >
+        Write groups of bus slaves: entry 0 SLI #1; entry 1 eSPI eDAF Filter
+        #0; entry 2 eSPI eDAF Filter #1; entry 3 PECI. Reset 0x3F3F3F3F.
+      byte_offset: 0x260
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_25
+      description: >
+        Write groups of bus slaves: entry 0 I3C0; entry 1 I3C1; entry 2 I3C2;
+        entry 3 I3C3. Reset 0x3F3F3F3F.
+      byte_offset: 0x264
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_26
+      description: >
+        Write groups of bus slaves: entry 0 I3C4; entry 1 I3C5; entry 2 I3C6;
+        entry 3 I3C7. Reset 0x3F3F3F3F.
+      byte_offset: 0x268
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_27
+      description: >
+        Write groups of bus slaves: entry 0 I3C8; entry 1 I3C9; entry 2 I3C10;
+        entry 3 I3C11. Reset 0x3F3F3F3F.
+      byte_offset: 0x26c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_28
+      description: >
+        Write groups of bus slaves: entry 0 I3C12; entry 1 I3C13; entry 2
+        I3C14; entry 3 I3C15. Reset 0x3F3F3F3F.
+      byte_offset: 0x270
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_29
+      description: >
+        Write groups of bus slaves: entry 0 VUART1; entry 1 VUART2; entry 2
+        VUART3; entry 3 VUART4. Reset 0x3F3F3F3F.
+      byte_offset: 0x274
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_30
+      description: >
+        Write groups of bus slaves: entry 0 LPC #0; entry 1 LPC #1; entry 2
+        UART01; entry 3 UART13. Reset 0x3F3F3F3F.
+      byte_offset: 0x278
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_31
+      description: >
+        Write groups of bus slaves: entry 0 UART2; entry 1 UART3; entry 2
+        UART56; entry 3 UART14. Reset 0x3F3F3F3F.
+      byte_offset: 0x27c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_32
+      description: >
+        Write groups of bus slaves: entry 0 UART7; entry 1 UART8; entry 2
+        UART9; entry 3 UART10. Reset 0x3F3F3F3F.
+      byte_offset: 0x280
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_33
+      description: >
+        Write groups of bus slaves: entry 0 UART11; entry 1 BMC UART; entry 2
+        LTPI0 Register; entry 3 LTPI1 Register. Reset 0x3F3F3F3F.
+      byte_offset: 0x284
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_34
+      description: >
+        Write groups of bus slaves: entry 0 Timer IO; entry 2 WDT0; entry 3
+        WDT1. Reset 0x3F3F3F3F.
+      byte_offset: 0x288
+      fieldset: PRIC1_ENTRIES_023
+
+    - name: SLAVE_WRITE_GROUP_35
+      description: >
+        Write groups of bus slaves: entry 0 WDT2; entry 1 WDT3; entry 2 WDT4;
+        entry 3 WDT5. Reset 0x3F3F3F3F.
+      byte_offset: 0x28c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_36
+      description: >
+        Write groups of bus slaves: entry 0 WDT6; entry 1 WDT7; entry 2 WDT
+        ABR; entry 3 eDAF Bridge #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x290
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_37
+      description: >
+        Write groups of bus slaves: entry 0 eDAF Bridge #1; entry 1 IPC #1;
+        entry 2 VGA Link #1; entry 3 TRNG. Reset 0x3F3F3F3F.
+      byte_offset: 0x294
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_38
+      description: >
+        Write groups of bus slaves: entry 0 ECC SRAM; entry 1 SSP TCM; entry 2
+        DPMCU; entry 3 BSPI Register. Reset 0x3F3F3F3F.
+      byte_offset: 0x298
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_39
+      description: >
+        Write groups of bus slaves: entry 0 BSPI; entry 1 DRAM HMAC; entry 2
+        PCIe Memory #0; entry 3 PCIe Memory #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x29c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_40
+      description: >
+        Write groups of bus slaves: entry 0 PCIe Memory; entry 1 UHCI; entry 2
+        AHBC #0; entry 3 USB3 PortA vHUB. Reset 0x3F3F3F3F.
+      byte_offset: 0x2a0
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_41
+      description: >
+        Write groups of bus slaves: entry 0 USB2 PortA vHUB; entry 1 USB3
+        PortB vHUB; entry 2 USB2 PortB vHUB; entry 3 USB PortA XHCI. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x2a4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_42
+      description: >
+        Write groups of bus slaves: entry 0 USB PortB XHCI; entry 1 EHCIvHUB
+        PortA; entry 2 EHCIvHUB PortB; entry 3 HACE. Reset 0x3F3F3F3F.
+      byte_offset: 0x2a8
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_43
+      description: >
+        Write groups of bus slaves: entry 0 SHA3 RSA; entry 1 eMMC; entry 2
+        Video Engine; entry 3 RVAS Memory #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x2ac
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_44
+      description: >
+        Write groups of bus slaves: entry 0 RVAS Memory #1; entry 1 RVAS #0;
+        entry 2 RVAS #1; entry 3 2D #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x2b0
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_45
+      description: >
+        Write groups of bus slaves: entry 0 2D #1; entry 1 AHBtoPCIe #0; entry
+        2 AHBtoPCIe #1; entry 3 VIC #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x2b4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_46
+      description: >
+        Write groups of bus slaves: entry 0 Host2BMC #0; entry 1 Host2BMC #1.
+        Reset 0x3F3F3F3F.
+      byte_offset: 0x2b8
+      fieldset: PRIC1_ENTRIES_01
+
+    - name: SLAVE_WRITE_GROUP_47
+      description: >
+        Write groups of bus slaves: entry 0 PRIC #0; entry 1 GIC500. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x2bc
+      fieldset: PRIC1_ENTRIES_01
+
+    - name: SLAVE_WRITE_GROUP_49
+      description: >
+        Write groups of bus slaves: entry 2 CoreSight; entry 3 DDRPHY. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x2c4
+      fieldset: PRIC1_ENTRIES_23
+
+    - name: SLAVE_WRITE_GROUP_50
+      description: >
+        Write groups of bus slaves: entry 0 DRAM Controller; entry 1 DRAM
+        Arbiter; entry 2 SCU #0; entry 3 JTAG. Reset 0x3F3F3F3F.
+      byte_offset: 0x2c8
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_51
+      description: >
+        Write groups of bus slaves: entry 0 XDMA #0; entry 1 XDMA #1; entry 2
+        MCTP #0; entry 3 MCTP #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x2cc
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_52
+      description: >
+        Write groups of bus slaves: entry 0 UFS; entry 1 Graphic Controller;
+        entry 2 DPMCU; entry 3 eMMC Boot. Reset 0x3F3F3F3F.
+      byte_offset: 0x2d0
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_53
+      description: >
+        Write groups of bus slaves: entry 0 MSI #0; entry 1 MSI #1; entry 2
+        ECC SRAM Register; entry 3 RTC. Reset 0x3F3F3F3F.
+      byte_offset: 0x2d4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_54
+      description: >
+        Write groups of bus slaves: entry 0 TIMER0; entry 1 TIMER1; entry 2
+        TIMER2; entry 3 TIMER3. Reset 0x3F3F3F3F.
+      byte_offset: 0x2d8
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_55
+      description: >
+        Write groups of bus slaves: entry 0 TIMER4; entry 1 TIMER5; entry 2
+        TIMER6; entry 3 TIMER7. Reset 0x3F3F3F3F.
+      byte_offset: 0x2dc
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_56
+      description: >
+        Write groups of bus slaves: entry 0 GPIO0; entry 1 GPIO0 Privilege;
+        entry 2 UartDMA #0; entry 3 UartDBG #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x2e0
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_57
+      description: >
+        Write groups of bus slaves: entry 0 VGA #0; entry 1 VGA #1; entry 2
+        PCIe Controller #0; entry 3 PCIe Controller #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x2e4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_58
+      description: >
+        Write groups of bus slaves: entry 2 SLI #0; entry 3 E2M #0. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x2e8
+      fieldset: PRIC1_ENTRIES_23
+
+    - name: SLAVE_WRITE_GROUP_59
+      description: >
+        Write groups of bus slaves: entry 0 E2M #1; entry 1 VUART1; entry 2
+        VUART2; entry 3 PCIe LPC. Reset 0x3F3F3F3F.
+      byte_offset: 0x2ec
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_60
+      description: >
+        Write groups of bus slaves: entry 0 UART4; entry 1 WDT0 Mirror; entry
+        2 WDT1 Mirror; entry 3 WDT2 Mirror. Reset 0x3F3F3F3F.
+      byte_offset: 0x2f0
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_61
+      description: >
+        Write groups of bus slaves: entry 0 WDT3 Mirror; entry 1 WDT4 Mirror;
+        entry 2 WDT5 Mirror; entry 3 WDT6 Mirror. Reset 0x3F3F3F3F.
+      byte_offset: 0x2f4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_62
+      description: >
+        Write groups of bus slaves: entry 0 WDT7 Mirror; entry 1 WDT ABR
+        Mirror; entry 2 IPC #0; entry 3 VUART3. Reset 0x3F3F3F3F.
+      byte_offset: 0x2f8
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_WRITE_GROUP_63
+      description: >
+        Write groups of bus slaves: entry 0 VUART4; entry 1 VGA Link #0; entry
+        2 ECDSA; entry 3 SBE. Reset 0x3F3F3F3F.
+      byte_offset: 0x2fc
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_0
+      description: >
+        Read groups of bus slaves: entry 0 H2M; entry 1 UHCI IO; entry 2
+        LTPI0; entry 3 LTPI1. Reset 0x3F3F3F3F.
+      byte_offset: 0x300
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_1
+      description: >
+        Read groups of bus slaves: entry 0 PCIe Memory #2; entry 1 FMC memory;
+        entry 2 SPI0 memory; entry 3 SPI1 memory. Reset 0x3F3F3F3F.
+      byte_offset: 0x304
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_2
+      description: >
+        Read groups of bus slaves: entry 0 SPI2 memory; entry 1 FSI memory;
+        entry 3 USB port C. Reset 0x3F3F3F3F.
+      byte_offset: 0x308
+      fieldset: PRIC1_ENTRIES_013
+
+    - name: SLAVE_READ_GROUP_3
+      description: >
+        Read groups of bus slaves: entry 0 FMC register; entry 1 SPI0
+        register; entry 2 SPI1 register; entry 3 SPI2 register. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x30c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_4
+      description: >
+        Read groups of bus slaves: entry 0 PMI; entry 1 MAC0; entry 2 MAC1;
+        entry 3 MAC2. Reset 0x3F3F3F3F.
+      byte_offset: 0x310
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_5
+      description: >
+        Read groups of bus slaves: entry 0 SDIO; entry 2 AHBC #1; entry 3 PWM.
+        Reset 0x3F3F3F3F.
+      byte_offset: 0x314
+      fieldset: PRIC1_ENTRIES_023
+
+    - name: SLAVE_READ_GROUP_6
+      description: >
+        Read groups of bus slaves: entry 0 H2X; entry 1 MACE; entry 2 Host2BMC
+        IO; entry 3 GSRAM memory. Reset 0x3F3F3F3F.
+      byte_offset: 0x318
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_7
+      description: >
+        Read groups of bus slaves: entry 0 PRIC #1; entry 1 BootROM; entry 2
+        USB Port D; entry 3 SGPIO Slave. Reset 0x3F3F3F3F.
+      byte_offset: 0x31c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_8
+      description: >
+        Read groups of bus slaves: entry 0 ADC0; entry 1 ADC1; entry 2 SGMII;
+        entry 3 SCU1. Reset 0x3F3F3F3F.
+      byte_offset: 0x320
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_9
+      description: >
+        Read groups of bus slaves: entry 0 JTAG1; entry 1 BatterySRAM; entry 2
+        eSPI0 Global; entry 3 eSPI0 Channel 0. Reset 0x3F3F3F3F.
+      byte_offset: 0x324
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_10
+      description: >
+        Read groups of bus slaves: entry 0 eSPI0 Channel 1; entry 1 eSPI0
+        Channel 2; entry 2 eSPI0 Channel 3; entry 3 eSPI0 MMBI. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x328
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_11
+      description: >
+        Read groups of bus slaves: entry 0 eSPI1 Global; entry 1 eSPI1 Channel
+        0; entry 2 eSPI1 Channel 1; entry 3 eSPI1 Channel 2. Reset 0x3F3F3F3F.
+      byte_offset: 0x32c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_12
+      description: >
+        Read groups of bus slaves: entry 0 eSPI1 Channel 3; entry 1 eSPI1
+        MMBI; entry 2 OTPC. Reset 0x3F3F3F3F.
+      byte_offset: 0x330
+      fieldset: PRIC1_ENTRIES_012
+
+    - name: SLAVE_READ_GROUP_13
+      description: >
+        Read groups of bus slaves: entry 0 GSRAM register; entry 1 GPIO1;
+        entry 2 GPIO1 Privilege; entry 3 SGPIO Master 0. Reset 0x3F3F3F3F.
+      byte_offset: 0x334
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_14
+      description: >
+        Read groups of bus slaves: entry 0 SGPIO Master 0 Privilege; entry 1
+        SGPIO Master 1; entry 2 SGPIO Master 1 Privilege; entry 3 SGPIO
+        Monitor 0. Reset 0x3F3F3F3F.
+      byte_offset: 0x338
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_15
+      description: >
+        Read groups of bus slaves: entry 0 SGPIO Monitor 1; entry 1 I2C
+        Global; entry 2 I2C0; entry 3 I2C1. Reset 0x3F3F3F3F.
+      byte_offset: 0x33c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_16
+      description: >
+        Read groups of bus slaves: entry 0 I2C2; entry 1 I2C3; entry 2 I2C4;
+        entry 3 I2C5. Reset 0x3F3F3F3F.
+      byte_offset: 0x340
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_17
+      description: >
+        Read groups of bus slaves: entry 0 I2C6; entry 1 I2C7; entry 2 I2C8;
+        entry 3 I2C9. Reset 0x3F3F3F3F.
+      byte_offset: 0x344
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_18
+      description: >
+        Read groups of bus slaves: entry 0 I2C10; entry 1 I2C11; entry 2
+        I2C12; entry 3 I2C13. Reset 0x3F3F3F3F.
+      byte_offset: 0x348
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_19
+      description: >
+        Read groups of bus slaves: entry 0 I2C14; entry 1 I2C15; entry 2
+        Caliptra; entry 3 UartDMA #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x34c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_20
+      description: >
+        Read groups of bus slaves: entry 0 UartDBG #1; entry 1 SMBus Filter
+        Global; entry 2 SMBus Filter #0; entry 3 SMBus Filter #1. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x350
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_21
+      description: >
+        Read groups of bus slaves: entry 0 SMBus Filter #2; entry 1 CANBUS;
+        entry 2 eSPI RTC; entry 3 QSPI Filter #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x354
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_22
+      description: >
+        Read groups of bus slaves: entry 0 QSPI Filter #1; entry 1 QSPI Filter
+        #2; entry 2 VIC #1; entry 3 XDMA #2. Reset 0x3F3F3F3F.
+      byte_offset: 0x358
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_23
+      description: >
+        Read groups of bus slaves: entry 0 MCTP #2; entry 1 MSI #2; entry 2
+        PCIe Controller #2; entry 3 E2M #2. Reset 0x3F3F3F3F.
+      byte_offset: 0x35c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_24
+      description: >
+        Read groups of bus slaves: entry 0 SLI #1; entry 1 eSPI eDAF Filter
+        #0; entry 2 eSPI eDAF Filter #1; entry 3 PECI. Reset 0x3F3F3F3F.
+      byte_offset: 0x360
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_25
+      description: >
+        Read groups of bus slaves: entry 0 I3C0; entry 1 I3C1; entry 2 I3C2;
+        entry 3 I3C3. Reset 0x3F3F3F3F.
+      byte_offset: 0x364
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_26
+      description: >
+        Read groups of bus slaves: entry 0 I3C4; entry 1 I3C5; entry 2 I3C6;
+        entry 3 I3C7. Reset 0x3F3F3F3F.
+      byte_offset: 0x368
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_27
+      description: >
+        Read groups of bus slaves: entry 0 I3C8; entry 1 I3C9; entry 2 I3C10;
+        entry 3 I3C11. Reset 0x3F3F3F3F.
+      byte_offset: 0x36c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_28
+      description: >
+        Read groups of bus slaves: entry 0 I3C12; entry 1 I3C13; entry 2
+        I3C14; entry 3 I3C15. Reset 0x3F3F3F3F.
+      byte_offset: 0x370
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_29
+      description: >
+        Read groups of bus slaves: entry 0 VUART1; entry 1 VUART2; entry 2
+        VUART3; entry 3 VUART4. Reset 0x3F3F3F3F.
+      byte_offset: 0x374
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_30
+      description: >
+        Read groups of bus slaves: entry 0 LPC #0; entry 1 LPC #1; entry 2
+        UART01; entry 3 UART13. Reset 0x3F3F3F3F.
+      byte_offset: 0x378
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_31
+      description: >
+        Read groups of bus slaves: entry 0 UART2; entry 1 UART3; entry 2
+        UART56; entry 3 UART14. Reset 0x3F3F3F3F.
+      byte_offset: 0x37c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_32
+      description: >
+        Read groups of bus slaves: entry 0 UART7; entry 1 UART8; entry 2
+        UART9; entry 3 UART10. Reset 0x3F3F3F3F.
+      byte_offset: 0x380
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_33
+      description: >
+        Read groups of bus slaves: entry 0 UART11; entry 1 BMC UART; entry 2
+        LTPI0 Register; entry 3 LTPI1 Register. Reset 0x3F3F3F3F.
+      byte_offset: 0x384
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_34
+      description: >
+        Read groups of bus slaves: entry 0 Timer IO; entry 2 WDT0; entry 3
+        WDT1. Reset 0x3F3F3F3F.
+      byte_offset: 0x388
+      fieldset: PRIC1_ENTRIES_023
+
+    - name: SLAVE_READ_GROUP_35
+      description: >
+        Read groups of bus slaves: entry 0 WDT2; entry 1 WDT3; entry 2 WDT4;
+        entry 3 WDT5. Reset 0x3F3F3F3F.
+      byte_offset: 0x38c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_36
+      description: >
+        Read groups of bus slaves: entry 0 WDT6; entry 1 WDT7; entry 2 WDT
+        ABR; entry 3 eDAF Bridge #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x390
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_37
+      description: >
+        Read groups of bus slaves: entry 0 eDAF Bridge #1; entry 1 IPC #1;
+        entry 2 VGA Link #1; entry 3 TRNG. Reset 0x3F3F3F3F.
+      byte_offset: 0x394
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_38
+      description: >
+        Read groups of bus slaves: entry 0 ECC SRAM; entry 1 SSP TCM; entry 2
+        DPMCU; entry 3 BSPI Register. Reset 0x3F3F3F3F.
+      byte_offset: 0x398
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_39
+      description: >
+        Read groups of bus slaves: entry 0 BSPI; entry 1 DRAM HMAC; entry 2
+        PCIe Memory #0; entry 3 PCIe Memory #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x39c
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_40
+      description: >
+        Read groups of bus slaves: entry 0 PCIe Memory; entry 1 UHCI; entry 2
+        AHBC #0; entry 3 USB3 PortA vHUB. Reset 0x3F3F3F3F.
+      byte_offset: 0x3a0
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_41
+      description: >
+        Read groups of bus slaves: entry 0 USB2 PortA vHUB; entry 1 USB3 PortB
+        vHUB; entry 2 USB2 PortB vHUB; entry 3 USB PortA XHCI. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x3a4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_42
+      description: >
+        Read groups of bus slaves: entry 0 USB PortB XHCI; entry 1 EHCIvHUB
+        PortA; entry 2 EHCIvHUB PortB; entry 3 HACE. Reset 0x3F3F3F3F.
+      byte_offset: 0x3a8
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_43
+      description: >
+        Read groups of bus slaves: entry 0 SHA3 RSA; entry 1 eMMC; entry 2
+        Video Engine; entry 3 RVAS Memory #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x3ac
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_44
+      description: >
+        Read groups of bus slaves: entry 0 RVAS Memory #1; entry 1 RVAS #0;
+        entry 2 RVAS #1; entry 3 2D #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x3b0
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_45
+      description: >
+        Read groups of bus slaves: entry 0 2D #1; entry 1 AHBtoPCIe #0; entry
+        2 AHBtoPCIe #1; entry 3 VIC #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x3b4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_46
+      description: >
+        Read groups of bus slaves: entry 0 Host2BMC #0; entry 1 Host2BMC #1.
+        Reset 0x3F3F3F3F.
+      byte_offset: 0x3b8
+      fieldset: PRIC1_ENTRIES_01
+
+    - name: SLAVE_READ_GROUP_47
+      description: >
+        Read groups of bus slaves: entry 0 PRIC #0; entry 1 GIC500. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x3bc
+      fieldset: PRIC1_ENTRIES_01
+
+    - name: SLAVE_READ_GROUP_49
+      description: >
+        Read groups of bus slaves: entry 2 CoreSight; entry 3 DDRPHY. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x3c4
+      fieldset: PRIC1_ENTRIES_23
+
+    - name: SLAVE_READ_GROUP_50
+      description: >
+        Read groups of bus slaves: entry 0 DRAM Controller; entry 1 DRAM
+        Arbiter; entry 2 SCU #0; entry 3 JTAG. Reset 0x3F3F3F3F.
+      byte_offset: 0x3c8
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_51
+      description: >
+        Read groups of bus slaves: entry 0 XDMA #0; entry 1 XDMA #1; entry 2
+        MCTP #0; entry 3 MCTP #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x3cc
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_52
+      description: >
+        Read groups of bus slaves: entry 0 UFS; entry 1 Graphic Controller;
+        entry 2 DPMCU; entry 3 eMMC Boot. Reset 0x3F3F3F3F.
+      byte_offset: 0x3d0
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_53
+      description: >
+        Read groups of bus slaves: entry 0 MSI #0; entry 1 MSI #1; entry 2 ECC
+        SRAM Register; entry 3 RTC. Reset 0x3F3F3F3F.
+      byte_offset: 0x3d4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_54
+      description: >
+        Read groups of bus slaves: entry 0 TIMER0; entry 1 TIMER1; entry 2
+        TIMER2; entry 3 TIMER3. Reset 0x3F3F3F3F.
+      byte_offset: 0x3d8
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_55
+      description: >
+        Read groups of bus slaves: entry 0 TIMER4; entry 1 TIMER5; entry 2
+        TIMER6; entry 3 TIMER7. Reset 0x3F3F3F3F.
+      byte_offset: 0x3dc
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_56
+      description: >
+        Read groups of bus slaves: entry 0 GPIO0; entry 1 GPIO0 Privilege;
+        entry 2 UartDMA #0; entry 3 UartDBG #0. Reset 0x3F3F3F3F.
+      byte_offset: 0x3e0
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_57
+      description: >
+        Read groups of bus slaves: entry 0 VGA #0; entry 1 VGA #1; entry 2
+        PCIe Controller #0; entry 3 PCIe Controller #1. Reset 0x3F3F3F3F.
+      byte_offset: 0x3e4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_58
+      description: >
+        Read groups of bus slaves: entry 2 SLI #0; entry 3 E2M #0. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x3e8
+      fieldset: PRIC1_ENTRIES_23
+
+    - name: SLAVE_READ_GROUP_59
+      description: >
+        Read groups of bus slaves: entry 0 E2M #1; entry 1 VUART1; entry 2
+        VUART2; entry 3 PCIe LPC. Reset 0x3F3F3F3F.
+      byte_offset: 0x3ec
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_60
+      description: >
+        Read groups of bus slaves: entry 0 UART4; entry 1 WDT0 Mirror; entry 2
+        WDT1 Mirror; entry 3 WDT2 Mirror. Reset 0x3F3F3F3F.
+      byte_offset: 0x3f0
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_61
+      description: >
+        Read groups of bus slaves: entry 0 WDT3 Mirror; entry 1 WDT4 Mirror;
+        entry 2 WDT5 Mirror; entry 3 WDT6 Mirror. Reset 0x3F3F3F3F.
+      byte_offset: 0x3f4
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_62
+      description: >
+        Read groups of bus slaves: entry 0 WDT7 Mirror; entry 1 WDT ABR
+        Mirror; entry 2 IPC #0; entry 3 VUART3. Reset 0x3F3F3F3F.
+      byte_offset: 0x3f8
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: SLAVE_READ_GROUP_63
+      description: >
+        Read groups of bus slaves: entry 0 VUART4; entry 1 VGA Link #0; entry
+        2 ECDSA; entry 3 SBE. Reset 0x3F3F3F3F.
+      byte_offset: 0x3fc
+      fieldset: PRIC1_ENTRIES_0123
+
+    - name: REGION_START
+      description: >
+        Protected AHB master region: start address, write groups and enable.
+        Reset 0.
+      array:
+        len: 16
+        stride: 0x10
+      byte_offset: 0x400
+      fieldset: PRIC1_REGION_START
+
+    - name: REGION_END
+      description: >
+        Protected AHB master region: end address, read groups, reset tolerance
+        and write protection. Reset 0.
+      array:
+        len: 16
+        stride: 0x10
+      byte_offset: 0x404
+      fieldset: PRIC1_REGION_END
+
+    - name: REGION_WRITE_MASTERS
+      description: >
+        Protected AHB master region: masters that may write it. Reset 0.
+      array:
+        len: 16
+        stride: 0x10
+      byte_offset: 0x408
+      fieldset: PRIC1_REGION_WRITE_MASTERS
+
+    - name: REGION_READ_MASTERS
+      description: >
+        Protected AHB master region: masters that may read it. Reset 0.
+      array:
+        len: 16
+        stride: 0x10
+      byte_offset: 0x40c
+      fieldset: PRIC1_REGION_READ_MASTERS
+
+    - name: SLI_REGION_START
+      description: >
+        Protected SLI master region: start address, write groups and enable.
+        Reset 0.
+      array:
+        len: 16
+        stride: 0x10
+      byte_offset: 0x500
+      fieldset: PRIC1_SLI_REGION_START
+
+    - name: SLI_REGION_END
+      description: >
+        Protected SLI master region: end address, read groups, reset tolerance
+        and write protection. Reset 0.
+      array:
+        len: 16
+        stride: 0x10
+      byte_offset: 0x504
+      fieldset: PRIC1_SLI_REGION_END
+
+    - name: SLI_REGION_WRITE_MASTERS
+      description: >
+        Protected SLI master region: masters that may write it. Reset 0.
+      array:
+        len: 16
+        stride: 0x10
+      byte_offset: 0x508
+      fieldset: PRIC1_SLI_REGION_WRITE_MASTERS
+
+    - name: SLI_REGION_READ_MASTERS
+      description: >
+        Protected SLI master region: masters that may read it. Reset 0.
+      array:
+        len: 16
+        stride: 0x10
+      byte_offset: 0x50c
+      fieldset: PRIC1_SLI_REGION_READ_MASTERS
+
+fieldset/PRIC1_ENTRIES_01:
+  description: >
+    Group set of up to four entries, one per byte.
+  fields:
+    - name: ENTRY0_GROUPS
+      description: >
+        Bits [5:0]: Entry 0: groups it belongs to, bit n for group n.
+      bit_offset: 0
+      bit_size: 6
+    - name: ENTRY0_RESET_TOL
+      description: >
+        Bit [6]: Entry 0: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 6
+      bit_size: 1
+    - name: ENTRY0_LOCK
+      description: >
+        Bit [7]: Entry 0: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 7
+      bit_size: 1
+    - name: ENTRY1_GROUPS
+      description: >
+        Bits [13:8]: Entry 1: groups it belongs to, bit n for group n.
+      bit_offset: 8
+      bit_size: 6
+    - name: ENTRY1_RESET_TOL
+      description: >
+        Bit [14]: Entry 1: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 14
+      bit_size: 1
+    - name: ENTRY1_LOCK
+      description: >
+        Bit [15]: Entry 1: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PRIC1_ENTRIES_0123:
+  description: >
+    Group set of up to four entries, one per byte.
+  fields:
+    - name: ENTRY0_GROUPS
+      description: >
+        Bits [5:0]: Entry 0: groups it belongs to, bit n for group n.
+      bit_offset: 0
+      bit_size: 6
+    - name: ENTRY0_RESET_TOL
+      description: >
+        Bit [6]: Entry 0: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 6
+      bit_size: 1
+    - name: ENTRY0_LOCK
+      description: >
+        Bit [7]: Entry 0: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 7
+      bit_size: 1
+    - name: ENTRY1_GROUPS
+      description: >
+        Bits [13:8]: Entry 1: groups it belongs to, bit n for group n.
+      bit_offset: 8
+      bit_size: 6
+    - name: ENTRY1_RESET_TOL
+      description: >
+        Bit [14]: Entry 1: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 14
+      bit_size: 1
+    - name: ENTRY1_LOCK
+      description: >
+        Bit [15]: Entry 1: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 15
+      bit_size: 1
+    - name: ENTRY2_GROUPS
+      description: >
+        Bits [21:16]: Entry 2: groups it belongs to, bit n for group n.
+      bit_offset: 16
+      bit_size: 6
+    - name: ENTRY2_RESET_TOL
+      description: >
+        Bit [22]: Entry 2: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 22
+      bit_size: 1
+    - name: ENTRY2_LOCK
+      description: >
+        Bit [23]: Entry 2: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 23
+      bit_size: 1
+    - name: ENTRY3_GROUPS
+      description: >
+        Bits [29:24]: Entry 3: groups it belongs to, bit n for group n.
+      bit_offset: 24
+      bit_size: 6
+    - name: ENTRY3_RESET_TOL
+      description: >
+        Bit [30]: Entry 3: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 30
+      bit_size: 1
+    - name: ENTRY3_LOCK
+      description: >
+        Bit [31]: Entry 3: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/PRIC1_ENTRIES_013:
+  description: >
+    Group set of up to four entries, one per byte.
+  fields:
+    - name: ENTRY0_GROUPS
+      description: >
+        Bits [5:0]: Entry 0: groups it belongs to, bit n for group n.
+      bit_offset: 0
+      bit_size: 6
+    - name: ENTRY0_RESET_TOL
+      description: >
+        Bit [6]: Entry 0: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 6
+      bit_size: 1
+    - name: ENTRY0_LOCK
+      description: >
+        Bit [7]: Entry 0: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 7
+      bit_size: 1
+    - name: ENTRY1_GROUPS
+      description: >
+        Bits [13:8]: Entry 1: groups it belongs to, bit n for group n.
+      bit_offset: 8
+      bit_size: 6
+    - name: ENTRY1_RESET_TOL
+      description: >
+        Bit [14]: Entry 1: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 14
+      bit_size: 1
+    - name: ENTRY1_LOCK
+      description: >
+        Bit [15]: Entry 1: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 15
+      bit_size: 1
+    - name: ENTRY3_GROUPS
+      description: >
+        Bits [29:24]: Entry 3: groups it belongs to, bit n for group n.
+      bit_offset: 24
+      bit_size: 6
+    - name: ENTRY3_RESET_TOL
+      description: >
+        Bit [30]: Entry 3: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 30
+      bit_size: 1
+    - name: ENTRY3_LOCK
+      description: >
+        Bit [31]: Entry 3: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/PRIC1_ENTRIES_023:
+  description: >
+    Group set of up to four entries, one per byte.
+  fields:
+    - name: ENTRY0_GROUPS
+      description: >
+        Bits [5:0]: Entry 0: groups it belongs to, bit n for group n.
+      bit_offset: 0
+      bit_size: 6
+    - name: ENTRY0_RESET_TOL
+      description: >
+        Bit [6]: Entry 0: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 6
+      bit_size: 1
+    - name: ENTRY0_LOCK
+      description: >
+        Bit [7]: Entry 0: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 7
+      bit_size: 1
+    - name: ENTRY2_GROUPS
+      description: >
+        Bits [21:16]: Entry 2: groups it belongs to, bit n for group n.
+      bit_offset: 16
+      bit_size: 6
+    - name: ENTRY2_RESET_TOL
+      description: >
+        Bit [22]: Entry 2: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 22
+      bit_size: 1
+    - name: ENTRY2_LOCK
+      description: >
+        Bit [23]: Entry 2: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 23
+      bit_size: 1
+    - name: ENTRY3_GROUPS
+      description: >
+        Bits [29:24]: Entry 3: groups it belongs to, bit n for group n.
+      bit_offset: 24
+      bit_size: 6
+    - name: ENTRY3_RESET_TOL
+      description: >
+        Bit [30]: Entry 3: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 30
+      bit_size: 1
+    - name: ENTRY3_LOCK
+      description: >
+        Bit [31]: Entry 3: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/PRIC1_ENTRIES_012:
+  description: >
+    Group set of up to four entries, one per byte.
+  fields:
+    - name: ENTRY0_GROUPS
+      description: >
+        Bits [5:0]: Entry 0: groups it belongs to, bit n for group n.
+      bit_offset: 0
+      bit_size: 6
+    - name: ENTRY0_RESET_TOL
+      description: >
+        Bit [6]: Entry 0: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 6
+      bit_size: 1
+    - name: ENTRY0_LOCK
+      description: >
+        Bit [7]: Entry 0: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 7
+      bit_size: 1
+    - name: ENTRY1_GROUPS
+      description: >
+        Bits [13:8]: Entry 1: groups it belongs to, bit n for group n.
+      bit_offset: 8
+      bit_size: 6
+    - name: ENTRY1_RESET_TOL
+      description: >
+        Bit [14]: Entry 1: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 14
+      bit_size: 1
+    - name: ENTRY1_LOCK
+      description: >
+        Bit [15]: Entry 1: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 15
+      bit_size: 1
+    - name: ENTRY2_GROUPS
+      description: >
+        Bits [21:16]: Entry 2: groups it belongs to, bit n for group n.
+      bit_offset: 16
+      bit_size: 6
+    - name: ENTRY2_RESET_TOL
+      description: >
+        Bit [22]: Entry 2: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 22
+      bit_size: 1
+    - name: ENTRY2_LOCK
+      description: >
+        Bit [23]: Entry 2: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/PRIC1_ENTRIES_23:
+  description: >
+    Group set of up to four entries, one per byte.
+  fields:
+    - name: ENTRY2_GROUPS
+      description: >
+        Bits [21:16]: Entry 2: groups it belongs to, bit n for group n.
+      bit_offset: 16
+      bit_size: 6
+    - name: ENTRY2_RESET_TOL
+      description: >
+        Bit [22]: Entry 2: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 22
+      bit_size: 1
+    - name: ENTRY2_LOCK
+      description: >
+        Bit [23]: Entry 2: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 23
+      bit_size: 1
+    - name: ENTRY3_GROUPS
+      description: >
+        Bits [29:24]: Entry 3: groups it belongs to, bit n for group n.
+      bit_offset: 24
+      bit_size: 6
+    - name: ENTRY3_RESET_TOL
+      description: >
+        Bit [30]: Entry 3: 0 = only the chip reset restores its default, 1 =
+        the PSP reset restores it too.
+      bit_offset: 30
+      bit_size: 1
+    - name: ENTRY3_LOCK
+      description: >
+        Bit [31]: Entry 3: write 1 to freeze its groups and reset-tolerance
+        bit. Software cannot clear it again.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/PRIC1_REGION_START:
+  description: >
+    Protected AHB master region: start address, write groups and enable.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [0]: Switch the region protection on.
+      bit_offset: 0
+      bit_size: 1
+    - name: WRITE_GROUPS
+      description: >
+        Bits [7:2]: Groups that may write the region, bit n for group n.
+      bit_offset: 2
+      bit_size: 6
+    - name: START
+      description: >
+        Bits [31:8]: Start address bits 35:12 (4 KiB units).
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/PRIC1_REGION_END:
+  description: >
+    Protected AHB master region: end address, read groups, reset tolerance and
+    write protection.
+  fields:
+    - name: WRITE_PROTECT
+      description: >
+        Bit [0]: Write 1 to protect the settings of this region. Software
+        cannot clear it again.
+      bit_offset: 0
+      bit_size: 1
+    - name: RESET_TOL
+      description: >
+        Bit [1]: 0 = only the chip reset restores the region settings, 1 = the
+        PSP reset restores them too.
+      bit_offset: 1
+      bit_size: 1
+    - name: READ_GROUPS
+      description: >
+        Bits [7:2]: Groups that may read the region, bit n for group n.
+      bit_offset: 2
+      bit_size: 6
+    - name: END
+      description: >
+        Bits [31:8]: End address bits 35:12 (4 KiB units).
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/PRIC1_REGION_WRITE_MASTERS:
+  description: >
+    Protected AHB master region: masters that may write it.
+  fields:
+    - name: MASTERS
+      description: >
+        Bits [31:0]: Bit n allows master number n to write the region.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/PRIC1_REGION_READ_MASTERS:
+  description: >
+    Protected AHB master region: masters that may read it.
+  fields:
+    - name: MASTERS
+      description: >
+        Bits [31:0]: Bit n allows master number n to read the region.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/PRIC1_SLI_REGION_START:
+  description: >
+    Protected SLI master region: start address, write groups and enable.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [0]: Switch the region protection on.
+      bit_offset: 0
+      bit_size: 1
+    - name: WRITE_GROUPS
+      description: >
+        Bits [7:2]: Groups that may write the region, bit n for group n.
+      bit_offset: 2
+      bit_size: 6
+    - name: START
+      description: >
+        Bits [31:8]: Start address bits 35:12 (4 KiB units).
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/PRIC1_SLI_REGION_END:
+  description: >
+    Protected SLI master region: end address, read groups, reset tolerance and
+    write protection.
+  fields:
+    - name: WRITE_PROTECT
+      description: >
+        Bit [0]: Write 1 to protect the settings of this region. Software
+        cannot clear it again.
+      bit_offset: 0
+      bit_size: 1
+    - name: RESET_TOL
+      description: >
+        Bit [1]: 0 = only the chip reset restores the region settings, 1 = the
+        PSP reset restores them too.
+      bit_offset: 1
+      bit_size: 1
+    - name: READ_GROUPS
+      description: >
+        Bits [7:2]: Groups that may read the region, bit n for group n.
+      bit_offset: 2
+      bit_size: 6
+    - name: END
+      description: >
+        Bits [31:8]: End address bits 35:12 (4 KiB units).
+      bit_offset: 8
+      bit_size: 24
+
+fieldset/PRIC1_SLI_REGION_WRITE_MASTERS:
+  description: >
+    Protected SLI master region: masters that may write it.
+  fields:
+    - name: MASTERS
+      description: >
+        Bits [31:0]: Bit n allows master number n to write the region.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/PRIC1_SLI_REGION_READ_MASTERS:
+  description: >
+    Protected SLI master region: masters that may read it.
+  fields:
+    - name: MASTERS
+      description: >
+        Bits [31:0]: Bit n allows master number n to read the region.
+      bit_offset: 0
+      bit_size: 32
