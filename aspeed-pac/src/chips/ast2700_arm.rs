@@ -615,6 +615,18 @@ pub const SGMII: sgmii_ast2700_v1::SGMII = unsafe {
 pub const SCU1: scu1_ast2700_v1::SCU1 = unsafe {
     scu1_ast2700_v1::SCU1::from_ptr(0x14c0_2000usize as _)
 };
+///Battery backed SRAM, 128 bytes
+pub const BSRAM0: bsram_ast2700_v1::BSRAM = unsafe {
+    bsram_ast2700_v1::BSRAM::from_ptr(0x14c0_4000usize as _)
+};
+///Battery backed SRAM, 128 bytes
+pub const BSRAM1: bsram_ast2700_v1::BSRAM = unsafe {
+    bsram_ast2700_v1::BSRAM::from_ptr(0x14c0_4200usize as _)
+};
+///Battery backed SRAM, 64 bytes
+pub const BSRAM2: bsram_ast2700_v1::BSRAM = unsafe {
+    bsram_ast2700_v1::BSRAM::from_ptr(0x14c0_4400usize as _)
+};
 ///eSPI controller 0
 pub const ESPI0: espi_ast2700_v1::ESPI = unsafe {
     espi_ast2700_v1::ESPI::from_ptr(0x14c0_5000usize as _)
@@ -3662,6 +3674,262 @@ pub mod adc_ast2700_v1 {
         #[inline(always)]
         fn from(val: ADC_REF) -> u8 {
             ADC_REF::to_bits(val)
+        }
+    }
+}
+pub mod bsram_ast2700_v1 {
+    ///128 bytes of battery backed memory behind a write lock, with chassis intrusion and power loss detection. Reads always work, writes need the lock opened.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct BSRAM {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for BSRAM {}
+    unsafe impl Sync for BSRAM {}
+    impl BSRAM {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Write protection key of the SRAM. Write 0xDBA078E2 to unlock with slow timing (preferred), 0xDBA078E0 to unlock with fast timing, any other value to lock. Reads give 3 when unlocked slow, 1 when unlocked fast, 0 when locked. The lock is set again by power-on reset, watchdog reset and an SCU software reset. Wait at least 1 microsecond after reset before unlocking. Reset 0.
+        #[inline(always)]
+        pub const fn KEY(self) -> crate::common::Reg<BSRAM_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Chassis intrusion and power loss flags. Reset 0.
+        #[inline(always)]
+        pub const fn INTRUSION_CTRL(
+            self,
+        ) -> crate::common::Reg<BSRAM_INTRUSION_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Battery backed memory, 32 words, of which the third area has only the first 16. Contents are undefined until written once. Undefined after reset.
+        #[inline(always)]
+        pub const fn DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<BSRAM_VALUE32, crate::common::RW> {
+            assert!(n < 32usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Chassis intrusion and power loss flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct BSRAM_INTRUSION_CTRL(pub u32);
+    impl BSRAM_INTRUSION_CTRL {
+        ///Bit \[0\]: Hold at 1 to clear INTRUSION, then return to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTRUSION_CLR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Hold at 1 to clear INTRUSION, then return to 0.
+        #[inline(always)]
+        pub const fn set_INTRUSION_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Interrupt for INTRUSION.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTRUSION_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Interrupt for INTRUSION.
+        #[inline(always)]
+        pub const fn set_INTRUSION_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): CHASI# was pulled low since the flag was last cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTRUSION(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): CHASI# was pulled low since the flag was last cleared.
+        #[inline(always)]
+        pub const fn set_INTRUSION(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): The battery power is good.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BATTERY_GOOD(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): The battery power is good.
+        #[inline(always)]
+        pub const fn set_BATTERY_GOOD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Level of the CHASI# pin: 0 = low, 1 = high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CHASI_PIN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Level of the CHASI# pin: 0 = low, 1 = high.
+        #[inline(always)]
+        pub const fn set_CHASI_PIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: Hold at 1 to clear CORE_PG_LOST, then return to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CORE_PG_CLR(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Hold at 1 to clear CORE_PG_LOST, then return to 0.
+        #[inline(always)]
+        pub const fn set_CORE_PG_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Interrupt for CORE_PG_LOST.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CORE_PG_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Interrupt for CORE_PG_LOST.
+        #[inline(always)]
+        pub const fn set_CORE_PG_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Core power good was pulled low since the flag was last cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CORE_PG_LOST(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Core power good was pulled low since the flag was last cleared.
+        #[inline(always)]
+        pub const fn set_CORE_PG_LOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[16\]: Hold at 1 to clear IO_PG_LOST, then return to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IO_PG_CLR(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Hold at 1 to clear IO_PG_LOST, then return to 0.
+        #[inline(always)]
+        pub const fn set_IO_PG_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Interrupt for IO_PG_LOST.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IO_PG_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Interrupt for IO_PG_LOST.
+        #[inline(always)]
+        pub const fn set_IO_PG_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): I/O power good was pulled low since the flag was last cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IO_PG_LOST(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): I/O power good was pulled low since the flag was last cleared.
+        #[inline(always)]
+        pub const fn set_IO_PG_LOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+    }
+    impl Default for BSRAM_INTRUSION_CTRL {
+        #[inline(always)]
+        fn default() -> BSRAM_INTRUSION_CTRL {
+            BSRAM_INTRUSION_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for BSRAM_INTRUSION_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("BSRAM_INTRUSION_CTRL")
+                .field("INTRUSION_CLR", &self.INTRUSION_CLR())
+                .field("INTRUSION_INTR_EN", &self.INTRUSION_INTR_EN())
+                .field("INTRUSION", &self.INTRUSION())
+                .field("BATTERY_GOOD", &self.BATTERY_GOOD())
+                .field("CHASI_PIN", &self.CHASI_PIN())
+                .field("CORE_PG_CLR", &self.CORE_PG_CLR())
+                .field("CORE_PG_INTR_EN", &self.CORE_PG_INTR_EN())
+                .field("CORE_PG_LOST", &self.CORE_PG_LOST())
+                .field("IO_PG_CLR", &self.IO_PG_CLR())
+                .field("IO_PG_INTR_EN", &self.IO_PG_INTR_EN())
+                .field("IO_PG_LOST", &self.IO_PG_LOST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for BSRAM_INTRUSION_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "BSRAM_INTRUSION_CTRL {{ INTRUSION_CLR: {=bool:?}, INTRUSION_INTR_EN: {=bool:?}, INTRUSION: {=bool:?}, BATTERY_GOOD: {=bool:?}, CHASI_PIN: {=bool:?}, CORE_PG_CLR: {=bool:?}, CORE_PG_INTR_EN: {=bool:?}, CORE_PG_LOST: {=bool:?}, IO_PG_CLR: {=bool:?}, IO_PG_INTR_EN: {=bool:?}, IO_PG_LOST: {=bool:?} }}",
+                self.INTRUSION_CLR(), self.INTRUSION_INTR_EN(), self.INTRUSION(), self
+                .BATTERY_GOOD(), self.CHASI_PIN(), self.CORE_PG_CLR(), self
+                .CORE_PG_INTR_EN(), self.CORE_PG_LOST(), self.IO_PG_CLR(), self
+                .IO_PG_INTR_EN(), self.IO_PG_LOST()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct BSRAM_VALUE32(pub u32);
+    impl BSRAM_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for BSRAM_VALUE32 {
+        #[inline(always)]
+        fn default() -> BSRAM_VALUE32 {
+            BSRAM_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for BSRAM_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("BSRAM_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for BSRAM_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "BSRAM_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }
