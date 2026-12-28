@@ -1,0 +1,423 @@
+# AST2600 SoC display controller (CRT output) at 0x1E6E6000. Registers start at 0x60. It can take over the DAC and DisplayPort outputs from the VGA core.
+# Max size without the dedicated PLL: 1600x1200 at 60 Hz, 32 bpp. With it: 1920x1080 at 60 Hz.
+# The timing registers hold the number of pixels or lines, minus 1.
+
+block/GFX:
+  description: >
+    SoC display controller: RGB565 or XRGB8888 frame buffer scan-out with a
+    hardware cursor.
+  items:
+    - name: CTRL1
+      description: >
+        Display control and vertical interrupt. Reset 0x30000000.
+      byte_offset: 0x60
+      fieldset: GFX_CTRL1
+
+    - name: CTRL2
+      description: >
+        Video DAC power. Undefined after reset.
+      byte_offset: 0x64
+      fieldset: GFX_CTRL2
+
+    - name: STATUS
+      description: >
+        Raster state and colour signatures of the picture. Undefined after
+        reset.
+      byte_offset: 0x68
+      fieldset: GFX_STATUS
+
+    - name: H_TOTAL
+      description: >
+        Horizontal size. Undefined after reset.
+      byte_offset: 0x70
+      fieldset: GFX_H_TOTAL
+
+    - name: H_RETRACE
+      description: >
+        Horizontal retrace. Undefined after reset.
+      byte_offset: 0x74
+      fieldset: GFX_H_RETRACE
+
+    - name: V_TOTAL
+      description: >
+        Vertical size. Undefined after reset.
+      byte_offset: 0x78
+      fieldset: GFX_V_TOTAL
+
+    - name: V_RETRACE
+      description: >
+        Vertical retrace. Undefined after reset.
+      byte_offset: 0x7c
+      fieldset: GFX_V_RETRACE
+
+    - name: START_ADDR
+      description: >
+        Start of the frame buffer. Undefined after reset.
+      byte_offset: 0x80
+      fieldset: GFX_START_ADDR
+
+    - name: OFFSET
+      description: >
+        Line pitch and terminal count. Undefined after reset.
+      byte_offset: 0x84
+      fieldset: GFX_OFFSET
+
+    - name: THRESHOLD
+      description: >
+        Fetch thresholds of the display. Undefined after reset.
+      byte_offset: 0x88
+      fieldset: GFX_THRESHOLD
+
+    - name: CURSOR_OFFSET
+      description: >
+        Start of the visible part of the cursor image. Undefined after reset.
+      byte_offset: 0x90
+      fieldset: GFX_CURSOR_OFFSET
+
+    - name: CURSOR_POS
+      description: >
+        Position of the cursor on the screen. The cursor moves when this
+        register is written. Undefined after reset.
+      byte_offset: 0x94
+      fieldset: GFX_CURSOR_POS
+
+    - name: CURSOR_ADDR
+      description: >
+        Cursor pattern in memory. Undefined after reset.
+      byte_offset: 0x98
+      fieldset: GFX_CURSOR_ADDR
+
+    - name: VCOUNT
+      description: >
+        Vertical count. Undefined after reset.
+      byte_offset: 0xb8
+      access: Read
+      fieldset: GFX_VCOUNT
+
+    - name: SCRATCH
+      description: >
+        Scratch register with no hardware effect. Reset 0.
+      byte_offset: 0xbc
+      fieldset: GFX_VALUE32
+
+fieldset/GFX_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/GFX_CTRL1:
+  description: >
+    Display control and vertical interrupt.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 1 = display on.
+      bit_offset: 0
+      bit_size: 1
+    - name: CURSOR_EN
+      description: >
+        Bit [1]: 1 = show the hardware cursor.
+      bit_offset: 1
+      bit_size: 1
+    - name: INTERLACE_EN
+      description: >
+        Bit [3]: 1 = interlaced timing.
+      bit_offset: 3
+      bit_size: 1
+    - name: FORMAT
+      description: >
+        Bits [9:7]: Pixel format of the frame buffer.
+      bit_offset: 7
+      bit_size: 3
+      enum: GFX_FORMAT
+    - name: CURSOR_FMT
+      description: >
+        Bit [10]: Colour layout of the cursor pattern, 16 bits per pixel: 0 =
+        no alpha, 1 = with alpha.
+      bit_offset: 10
+      bit_size: 1
+    - name: HSYNC_NEG
+      description: >
+        Bit [16]: Horizontal sync polarity: 0 = positive, 1 = negative.
+      bit_offset: 16
+      bit_size: 1
+    - name: VSYNC_NEG
+      description: >
+        Bit [17]: Vertical sync polarity: 0 = positive, 1 = negative.
+      bit_offset: 17
+      bit_size: 1
+    - name: HSYNC_OFF
+      description: >
+        Bit [18]: Horizontal sync off: 0 = disabled, 1 = enabled.
+      bit_offset: 18
+      bit_size: 1
+    - name: VSYNC_OFF
+      description: >
+        Bit [19]: Vertical sync off: 0 = disabled, 1 = enabled.
+      bit_offset: 19
+      bit_size: 1
+    - name: SCREEN_OFF
+      description: >
+        Bit [20]: Screen off: 0 = disabled, 1 = enabled.
+      bit_offset: 20
+      bit_size: 1
+    - name: DESK_OFF
+      description: >
+        Bit [23]: Desk off: 0 = disabled, 1 = enabled.
+      bit_offset: 23
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [30]: 1 = raise the vertical interrupt to the CPU.
+      bit_offset: 30
+      bit_size: 1
+    - name: INT_STATUS
+      description: >
+        Bit [31] (read-only): Vertical interrupt pending. Clear it by writing
+        1 to STATUS bit 31.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/GFX_CTRL2:
+  description: >
+    Video DAC power.
+  fields:
+    - name: DAC_EN
+      description: >
+        Bit [0]: 1 = power on the video DAC.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/GFX_STATUS:
+  description: >
+    Raster state and colour signatures of the picture.
+  fields:
+    - name: VRETRACE
+      description: >
+        Bit [0] (read-only): Vertical retrace signal, read back.
+      bit_offset: 0
+      bit_size: 1
+    - name: VDE
+      description: >
+        Bit [1] (read-only): Vertical display enable, read back.
+      bit_offset: 1
+      bit_size: 1
+    - name: HRETRACE
+      description: >
+        Bit [2] (read-only): Horizontal retrace signal, read back.
+      bit_offset: 2
+      bit_size: 1
+    - name: HDE
+      description: >
+        Bit [3] (read-only): Horizontal display enable, read back.
+      bit_offset: 3
+      bit_size: 1
+    - name: ODD_FIELD
+      description: >
+        Bit [4] (read-only): Odd field frame state.
+      bit_offset: 4
+      bit_size: 1
+    - name: ODD_FIELD_SYNC
+      description: >
+        Bit [5] (read-only): Odd field sync state.
+      bit_offset: 5
+      bit_size: 1
+    - name: BLUE_SIG
+      description: >
+        Bits [15:8] (read-only): Blue signature.
+      bit_offset: 8
+      bit_size: 8
+    - name: GREEN_SIG
+      description: >
+        Bits [23:16] (read-only): Green signature.
+      bit_offset: 16
+      bit_size: 8
+    - name: RED_SIG
+      description: >
+        Bits [30:24] (read-only): Red signature, bits 6:0.
+      bit_offset: 24
+      bit_size: 7
+    - name: INT_CLEAR
+      description: >
+        Bit [31] (write 1 to clear): Write 1 to clear CTRL1.INT_STATUS. Reads
+        as bit 7 of the red signature.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/GFX_H_TOTAL:
+  description: >
+    Horizontal size.
+  fields:
+    - name: H_TOTAL
+      description: >
+        Bits [12:0]: Pixels of a whole line, minus 1.
+      bit_offset: 0
+      bit_size: 13
+    - name: H_DE_END
+      description: >
+        Bits [28:16]: Last pixel of the visible line, minus 1.
+      bit_offset: 16
+      bit_size: 13
+
+fieldset/GFX_H_RETRACE:
+  description: >
+    Horizontal retrace.
+  fields:
+    - name: H_RETRACE_START
+      description: >
+        Bits [12:0]: Pixel where the retrace starts, minus 1.
+      bit_offset: 0
+      bit_size: 13
+    - name: H_RETRACE_END
+      description: >
+        Bits [28:16]: Pixel where the retrace ends, minus 1.
+      bit_offset: 16
+      bit_size: 13
+
+fieldset/GFX_V_TOTAL:
+  description: >
+    Vertical size.
+  fields:
+    - name: V_TOTAL
+      description: >
+        Bits [11:0]: Lines of a whole frame, minus 1.
+      bit_offset: 0
+      bit_size: 12
+    - name: V_DE_END
+      description: >
+        Bits [27:16]: Last visible line, minus 1.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/GFX_V_RETRACE:
+  description: >
+    Vertical retrace.
+  fields:
+    - name: V_RETRACE_START
+      description: >
+        Bits [11:0]: Line where the retrace starts, minus 1.
+      bit_offset: 0
+      bit_size: 12
+    - name: V_RETRACE_END
+      description: >
+        Bits [27:16]: Line where the retrace ends, minus 1.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/GFX_START_ADDR:
+  description: >
+    Start of the frame buffer.
+  fields:
+    - name: INTERLACE_ADDR_EN
+      description: >
+        Bit [1]: 1 = interlaced address mode.
+      bit_offset: 1
+      bit_size: 1
+    - name: ADDR
+      description: >
+        Bits [30:4]: Address bits 30:4, so the buffer is 16-byte aligned.
+      bit_offset: 4
+      bit_size: 27
+
+fieldset/GFX_OFFSET:
+  description: >
+    Line pitch and terminal count.
+  fields:
+    - name: PITCH
+      description: >
+        Bits [15:4]: Distance between lines, bits 15:4, in units of 16 bytes.
+      bit_offset: 4
+      bit_size: 12
+    - name: TERM_COUNT
+      description: >
+        Bits [28:16]: Terminal count of a line fetch, not reduced by 1.
+      bit_offset: 16
+      bit_size: 13
+
+fieldset/GFX_THRESHOLD:
+  description: >
+    Fetch thresholds of the display.
+  fields:
+    - name: LOW
+      description: >
+        Bits [6:0]: Low threshold.
+      bit_offset: 0
+      bit_size: 7
+    - name: HIGH
+      description: >
+        Bits [14:8]: High threshold.
+      bit_offset: 8
+      bit_size: 7
+
+fieldset/GFX_CURSOR_OFFSET:
+  description: >
+    Start of the visible part of the cursor image.
+  fields:
+    - name: X_OFFSET
+      description: >
+        Bits [5:0]: X offset into the cursor pattern.
+      bit_offset: 0
+      bit_size: 6
+    - name: Y_OFFSET
+      description: >
+        Bits [13:8]: Y offset into the cursor pattern.
+      bit_offset: 8
+      bit_size: 6
+
+fieldset/GFX_CURSOR_POS:
+  description: >
+    Position of the cursor on the screen. The cursor moves when this register
+    is written.
+  fields:
+    - name: X
+      description: >
+        Bits [12:0]: X position, 13 bits.
+      bit_offset: 0
+      bit_size: 13
+    - name: Y
+      description: >
+        Bits [27:16]: Y position, 12 bits.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/GFX_CURSOR_ADDR:
+  description: >
+    Cursor pattern in memory.
+  fields:
+    - name: INTERLACE_EN
+      description: >
+        Bit [1]: 1 = interlaced cursor mode.
+      bit_offset: 1
+      bit_size: 1
+    - name: ADDR
+      description: >
+        Bits [30:4]: Address bits 30:4, so the pattern is 16-byte aligned.
+      bit_offset: 4
+      bit_size: 27
+
+fieldset/GFX_VCOUNT:
+  description: >
+    Vertical count.
+  fields:
+    - name: VCNT
+      description: >
+        Bits [11:0]: Vertical count.
+      bit_offset: 0
+      bit_size: 12
+
+enum/GFX_FORMAT:
+  description: >
+    Pixel format.
+  bit_size: 3
+  variants:
+    - name: RGB565
+      description: >
+        16 bits per pixel.
+      value: 0
+    - name: XRGB8888
+      description: >
+        32 bits per pixel.
+      value: 2
