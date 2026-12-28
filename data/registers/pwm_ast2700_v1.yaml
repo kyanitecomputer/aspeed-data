@@ -1,0 +1,540 @@
+# AST2700 PWM and fan tachometer controller on the I/O die at 0x140C_0000: 16 PWM outputs and 16 tachometer inputs, shared with GPIO pins.
+# Channel n uses its own registers from 0x10 * n (block PWM_CH, 16 of them, 0x10 apart). The block PWM below holds the shared registers.
+# Fan speed in RPM = AHB clock * 60 / (pulses per revolution * (TACH_STATUS.VALUE + 1) * tacho clock divider). Fans usually give 2 pulses per revolution.
+
+block/PWM:
+  description: >
+    PWM and fan tachometer controller, shared registers.
+  items:
+    - name: CLK_GATE
+      description: >
+        Clock gating of the PWM channels, bit n for channel n. Reset 0.
+      byte_offset: 0x100
+      fieldset: PWM_CLK_GATE
+
+    - name: DUTY_GATE
+      description: >
+        Duty cycle gating of the PWM channels, bit n for channel n. Reset 0.
+      byte_offset: 0x104
+      fieldset: PWM_DUTY_GATE
+
+    - name: TACH_INT_STATUS
+      description: >
+        Tachometer interrupt state, bit n for channel n. Clear it in
+        TACH_STATUS of that channel. Reset 0.
+      byte_offset: 0x10c
+      access: Read
+      fieldset: PWM_TACH_INT_STATUS
+
+    - name: CH
+      description: >
+        The PWM channels.
+      array:
+        len: 16
+        stride: 0x10
+      byte_offset: 0x0
+      block: PWM_CH
+
+block/PWM_CH:
+  description: >
+    One PWM output with its tachometer input. Sixteen of these sit 0x10 apart
+    from the start of the controller.
+  items:
+    - name: PWM_CTRL
+      description: >
+        PWM output control. Reset 0.
+      byte_offset: 0x0
+      fieldset: PWM_CH_PWM_CTRL
+
+    - name: DUTY
+      description: >
+        Period and edges of the PWM waveform, in PWM clock cycles. Reset 0.
+      byte_offset: 0x4
+      fieldset: PWM_CH_DUTY
+
+    - name: TACH_CTRL
+      description: >
+        Tachometer control. Reset 0.
+      byte_offset: 0x8
+      fieldset: PWM_CH_TACH_CTRL
+
+    - name: TACH_STATUS
+      description: >
+        Tachometer measurement and state. Reset 0.
+      byte_offset: 0xc
+      fieldset: PWM_CH_TACH_STATUS
+
+fieldset/PWM_CLK_GATE:
+  description: >
+    Clock gating of the PWM channels, bit n for channel n.
+  fields:
+    - name: CH0
+      description: >
+        Bit [0]: Gating of the clock of channel 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: CH1
+      description: >
+        Bit [1]: Gating of the clock of channel 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: CH2
+      description: >
+        Bit [2]: Gating of the clock of channel 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: CH3
+      description: >
+        Bit [3]: Gating of the clock of channel 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: CH4
+      description: >
+        Bit [4]: Gating of the clock of channel 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: CH5
+      description: >
+        Bit [5]: Gating of the clock of channel 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: CH6
+      description: >
+        Bit [6]: Gating of the clock of channel 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: CH7
+      description: >
+        Bit [7]: Gating of the clock of channel 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: CH8
+      description: >
+        Bit [8]: Gating of the clock of channel 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: CH9
+      description: >
+        Bit [9]: Gating of the clock of channel 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: CH10
+      description: >
+        Bit [10]: Gating of the clock of channel 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: CH11
+      description: >
+        Bit [11]: Gating of the clock of channel 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: CH12
+      description: >
+        Bit [12]: Gating of the clock of channel 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: CH13
+      description: >
+        Bit [13]: Gating of the clock of channel 13.
+      bit_offset: 13
+      bit_size: 1
+    - name: CH14
+      description: >
+        Bit [14]: Gating of the clock of channel 14.
+      bit_offset: 14
+      bit_size: 1
+    - name: CH15
+      description: >
+        Bit [15]: Gating of the clock of channel 15.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PWM_DUTY_GATE:
+  description: >
+    Duty cycle gating of the PWM channels, bit n for channel n.
+  fields:
+    - name: CH0
+      description: >
+        Bit [0]: Gating of the duty cycle of channel 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: CH1
+      description: >
+        Bit [1]: Gating of the duty cycle of channel 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: CH2
+      description: >
+        Bit [2]: Gating of the duty cycle of channel 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: CH3
+      description: >
+        Bit [3]: Gating of the duty cycle of channel 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: CH4
+      description: >
+        Bit [4]: Gating of the duty cycle of channel 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: CH5
+      description: >
+        Bit [5]: Gating of the duty cycle of channel 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: CH6
+      description: >
+        Bit [6]: Gating of the duty cycle of channel 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: CH7
+      description: >
+        Bit [7]: Gating of the duty cycle of channel 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: CH8
+      description: >
+        Bit [8]: Gating of the duty cycle of channel 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: CH9
+      description: >
+        Bit [9]: Gating of the duty cycle of channel 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: CH10
+      description: >
+        Bit [10]: Gating of the duty cycle of channel 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: CH11
+      description: >
+        Bit [11]: Gating of the duty cycle of channel 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: CH12
+      description: >
+        Bit [12]: Gating of the duty cycle of channel 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: CH13
+      description: >
+        Bit [13]: Gating of the duty cycle of channel 13.
+      bit_offset: 13
+      bit_size: 1
+    - name: CH14
+      description: >
+        Bit [14]: Gating of the duty cycle of channel 14.
+      bit_offset: 14
+      bit_size: 1
+    - name: CH15
+      description: >
+        Bit [15]: Gating of the duty cycle of channel 15.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PWM_TACH_INT_STATUS:
+  description: >
+    Tachometer interrupt state, bit n for channel n. Clear it in TACH_STATUS
+    of that channel.
+  fields:
+    - name: CH0
+      description: >
+        Bit [0] (read-only): Interrupt of the tachometer of channel 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: CH1
+      description: >
+        Bit [1] (read-only): Interrupt of the tachometer of channel 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: CH2
+      description: >
+        Bit [2] (read-only): Interrupt of the tachometer of channel 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: CH3
+      description: >
+        Bit [3] (read-only): Interrupt of the tachometer of channel 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: CH4
+      description: >
+        Bit [4] (read-only): Interrupt of the tachometer of channel 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: CH5
+      description: >
+        Bit [5] (read-only): Interrupt of the tachometer of channel 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: CH6
+      description: >
+        Bit [6] (read-only): Interrupt of the tachometer of channel 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: CH7
+      description: >
+        Bit [7] (read-only): Interrupt of the tachometer of channel 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: CH8
+      description: >
+        Bit [8] (read-only): Interrupt of the tachometer of channel 8.
+      bit_offset: 8
+      bit_size: 1
+    - name: CH9
+      description: >
+        Bit [9] (read-only): Interrupt of the tachometer of channel 9.
+      bit_offset: 9
+      bit_size: 1
+    - name: CH10
+      description: >
+        Bit [10] (read-only): Interrupt of the tachometer of channel 10.
+      bit_offset: 10
+      bit_size: 1
+    - name: CH11
+      description: >
+        Bit [11] (read-only): Interrupt of the tachometer of channel 11.
+      bit_offset: 11
+      bit_size: 1
+    - name: CH12
+      description: >
+        Bit [12] (read-only): Interrupt of the tachometer of channel 12.
+      bit_offset: 12
+      bit_size: 1
+    - name: CH13
+      description: >
+        Bit [13] (read-only): Interrupt of the tachometer of channel 13.
+      bit_offset: 13
+      bit_size: 1
+    - name: CH14
+      description: >
+        Bit [14] (read-only): Interrupt of the tachometer of channel 14.
+      bit_offset: 14
+      bit_size: 1
+    - name: CH15
+      description: >
+        Bit [15] (read-only): Interrupt of the tachometer of channel 15.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/PWM_CH_PWM_CTRL:
+  description: >
+    PWM output control.
+  fields:
+    - name: CLK_DIV_L
+      description: >
+        Bits [7:0]: Low part of the clock divider: the clock is divided by
+        this value + 1.
+      bit_offset: 0
+      bit_size: 8
+    - name: CLK_DIV_H
+      description: >
+        Bits [11:8]: High part of the clock divider: the clock is divided by 2
+        to the power of this value, 0 to 15.
+      bit_offset: 8
+      bit_size: 4
+    - name: PIN_EN
+      description: >
+        Bit [12]: 1 = the pin carries the PWM output.
+      bit_offset: 12
+      bit_size: 1
+    - name: OPEN_DRAIN
+      description: >
+        Bit [13]: 1 = the pin is open drain.
+      bit_offset: 13
+      bit_size: 1
+    - name: INVERT
+      description: >
+        Bit [14]: 1 = invert the output pin.
+      bit_offset: 14
+      bit_size: 1
+    - name: LEVEL
+      description: >
+        Bit [15]: Level of the PWM output.
+      bit_offset: 15
+      bit_size: 1
+    - name: CLK_EN
+      description: >
+        Bit [16]: 1 = the PWM clock runs.
+      bit_offset: 16
+      bit_size: 1
+    - name: DUTY_INSTANT_DIS
+      description: >
+        Bit [17]: 1 = a change of the duty cycle is not applied at once.
+      bit_offset: 17
+      bit_size: 1
+    - name: WDT_LOAD_EN
+      description: >
+        Bit [18]: Enable the load of the duty cycle by the watchdog value in
+        DUTY bits 23:16.
+      bit_offset: 18
+      bit_size: 1
+    - name: WDT_EDGE
+      description: >
+        Bit [19]: The point in DUTY bits 23:16 is: 0 = a falling point, 1 = a
+        rising point.
+      bit_offset: 19
+      bit_size: 1
+    - name: CLK_INSTANT_DIS
+      description: >
+        Bit [20]: 1 = a change of the clock divider is not applied at once.
+        Only channel 15 has this bit, for slow heart-beat patterns.
+      bit_offset: 20
+      bit_size: 1
+
+fieldset/PWM_CH_DUTY:
+  description: >
+    Period and edges of the PWM waveform, in PWM clock cycles.
+  fields:
+    - name: RISE
+      description: >
+        Bits [7:0]: Rising point.
+      bit_offset: 0
+      bit_size: 8
+    - name: FALL
+      description: >
+        Bits [15:8]: Falling point.
+      bit_offset: 8
+      bit_size: 8
+    - name: WDT_POINT
+      description: >
+        Bits [23:16]: Rising or falling point used by the watchdog duty load,
+        see PWM_CTRL.WDT_EDGE.
+      bit_offset: 16
+      bit_size: 8
+    - name: PERIOD
+      description: >
+        Bits [31:24]: Period.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/PWM_CH_TACH_CTRL:
+  description: >
+    Tachometer control.
+  fields:
+    - name: THRESHOLD
+      description: >
+        Bits [19:0]: Tachometer threshold.
+      bit_offset: 0
+      bit_size: 20
+    - name: CLK_DIV
+      description: >
+        Bits [23:20]: Tachometer clock divider: 4 to the power of this value,
+        0 to 11. Other values are reserved.
+      bit_offset: 20
+      bit_size: 4
+    - name: EDGE
+      description: >
+        Bits [25:24]: Edges that are measured.
+      bit_offset: 24
+      bit_size: 2
+      enum: PWM_EDGE
+    - name: DEBOUNCE
+      description: >
+        Bits [27:26]: Input filter, in tachometer clocks.
+      bit_offset: 26
+      bit_size: 2
+      enum: PWM_DEBOUNCE
+    - name: EN
+      description: >
+        Bit [28]: 1 = the tachometer runs.
+      bit_offset: 28
+      bit_size: 1
+    - name: LOOPBACK
+      description: >
+        Bit [29]: 1 = loop the PWM output into the tachometer input.
+      bit_offset: 29
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [31]: 1 = interrupt when the measured value is updated.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/PWM_CH_TACH_STATUS:
+  description: >
+    Tachometer measurement and state.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [19:0] (read-only): Measured value, see the speed formula above.
+      bit_offset: 0
+      bit_size: 20
+    - name: FULL
+      description: >
+        Bit [20] (read-only): A full measurement is done.
+      bit_offset: 20
+      bit_size: 1
+    - name: UPDATED
+      description: >
+        Bit [21] (read-only): The value was updated since the last read.
+      bit_offset: 21
+      bit_size: 1
+    - name: RAW
+      description: >
+        Bit [22] (read-only): Tachometer input as it is.
+      bit_offset: 22
+      bit_size: 1
+    - name: DEBOUNCED
+      description: >
+        Bit [23] (read-only): Tachometer input after the filter.
+      bit_offset: 23
+      bit_size: 1
+    - name: PWM_OUT
+      description: >
+        Bit [24] (read-only): State of the PWM output.
+      bit_offset: 24
+      bit_size: 1
+    - name: PWM_OEN
+      description: >
+        Bit [25] (read-only): State of the PWM output control.
+      bit_offset: 25
+      bit_size: 1
+    - name: INT_STATUS
+      description: >
+        Bit [31] (write 1 to clear): Interrupt pending. Write 1 to clear.
+      bit_offset: 31
+      bit_size: 1
+
+enum/PWM_DEBOUNCE:
+  description: >
+    Input filter.
+  bit_size: 2
+  variants:
+    - name: CLK3
+      description: >
+        3 tachometer clocks.
+      value: 0
+    - name: CLK2
+      description: >
+        2 tachometer clocks.
+      value: 1
+    - name: CLK1
+      description: >
+        1 tachometer clock.
+      value: 2
+    - name: NONE
+      description: >
+        No filter.
+      value: 3
+
+enum/PWM_EDGE:
+  description: >
+    Measured edges.
+  bit_size: 2
+  variants:
+    - name: FALL_TO_FALL
+      description: >
+        From falling to falling edge.
+      value: 0
+    - name: RISE_TO_RISE
+      description: >
+        From rising to rising edge.
+      value: 1
+    - name: BOTH
+      description: >
+        Both edges.
+      value: 2
