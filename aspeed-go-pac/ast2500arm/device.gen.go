@@ -75,6 +75,10 @@ const (
 	GPIOBase = 0x1e780000
 	// Serial GPIO master
 	SGPIOBase = 0x1e780200
+	// Serial GPIO monitor 1
+	SGPIOSlave1Base = 0x1e780300
+	// Serial GPIO monitor 2
+	SGPIOSlave2Base = 0x1e780380
 )
 
 // Interrupt numbers.

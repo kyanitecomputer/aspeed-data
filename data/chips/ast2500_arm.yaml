@@ -202,6 +202,16 @@ peripherals:
     address: 0x1E780200
     description: "Serial GPIO master"
 
+  - name:    SGPIO_SLAVE1
+    block:   sgpio_slave_ast2500_v1::SGPIO_SLAVE
+    address: 0x1E780300
+    description: "Serial GPIO monitor 1"
+
+  - name:    SGPIO_SLAVE2
+    block:   sgpio_slave_ast2500_v1::SGPIO_SLAVE
+    address: 0x1E780380
+    description: "Serial GPIO monitor 2"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

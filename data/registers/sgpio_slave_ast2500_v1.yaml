@@ -1,0 +1,403 @@
+# AST2400 and AST2400 and AST2500 serial GPIO slave monitor, two instances 0x80 apart (0x1E780300 and 0x1E780380). Offsets here start at the instance base.
+# The monitor listens to the initiator and target on a serial GPIO bus and watches up to 10 drives (device 0 to 9).
+# Interrupt sources: end of the bit stream, a change of a device status, a device status that equals one of
+# 8 patterns (one bit per pattern value), and the SLoad pattern.
+
+block/SGPIO_SLAVE:
+  description: >
+    Serial GPIO slave monitor: captures what an initiator and a target send,
+    raises interrupts on status changes and matches.
+  items:
+    - name: INITIATOR_DATA
+      description: >
+        Data bits of the last frame sent by the initiator. Reset 0.
+      byte_offset: 0x0
+      access: Read
+      fieldset: SGPIO_SLAVE_INITIATOR_DATA
+
+    - name: TARGET_DATA
+      description: >
+        Data bits of the last frame sent by the target. Reset 0.
+      byte_offset: 0x4
+      access: Read
+      fieldset: SGPIO_SLAVE_TARGET_DATA
+
+    - name: PATTERN
+      description: >
+        Pattern settings and the vendor-specific pattern of the initiator.
+        Reset 0.
+      byte_offset: 0x8
+      fieldset: SGPIO_SLAVE_PATTERN
+
+    - name: INT_EN0
+      description: >
+        Interrupt enables: status matches of devices 0 to 3. Reset 0.
+      byte_offset: 0xc
+      fieldset: SGPIO_SLAVE_INT_EN0
+
+    - name: INT_EN1
+      description: >
+        Interrupt enables: status matches of devices 4 to 7. Reset 0.
+      byte_offset: 0x10
+      fieldset: SGPIO_SLAVE_INT_EN1
+
+    - name: INT_EN2
+      description: >
+        Interrupt enables: end of bit stream, SLoad match, status changes of
+        devices 0 to 9, status matches of devices 8 and 9. Reset 0.
+      byte_offset: 0x14
+      fieldset: SGPIO_SLAVE_INT_EN2
+
+    - name: INT_STATUS0
+      description: >
+        Interrupt flags, write 1 to clear: status matches of devices 0 to 3.
+        Reset 0.
+      byte_offset: 0x18
+      fieldset: SGPIO_SLAVE_INT_STATUS0
+
+    - name: INT_STATUS1
+      description: >
+        Interrupt flags, write 1 to clear: status matches of devices 4 to 7.
+        Reset 0.
+      byte_offset: 0x1c
+      fieldset: SGPIO_SLAVE_INT_STATUS1
+
+    - name: INT_STATUS2
+      description: >
+        Interrupt flags, write 1 to clear: end of bit stream, SLoad match,
+        status changes of devices 0 to 9, status matches of devices 8 and 9.
+        Reset 0.
+      byte_offset: 0x20
+      fieldset: SGPIO_SLAVE_INT_STATUS2
+
+fieldset/SGPIO_SLAVE_INITIATOR_DATA:
+  description: >
+    Data bits of the last frame sent by the initiator.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [29:0] (read-only): Data bits of the last frame sent by the
+        initiator.
+      bit_offset: 0
+      bit_size: 30
+
+fieldset/SGPIO_SLAVE_TARGET_DATA:
+  description: >
+    Data bits of the last frame sent by the target.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [29:0] (read-only): Data bits of the last frame sent by the
+        target.
+      bit_offset: 0
+      bit_size: 30
+
+fieldset/SGPIO_SLAVE_PATTERN:
+  description: >
+    Pattern settings and the vendor-specific pattern of the initiator.
+  fields:
+    - name: VENDOR_PATTERN
+      description: >
+        Bits [3:0] (read-only): Vendor-specific pattern sent by the initiator.
+      bit_offset: 0
+      bit_size: 4
+    - name: SLOAD_PATTERN
+      description: >
+        Bits [19:16]: Pattern of the SLoad line to match. Used when
+        SLOAD_MATCH is enabled in INT_EN2.
+      bit_offset: 16
+      bit_size: 4
+
+fieldset/SGPIO_SLAVE_INT_EN0:
+  description: >
+    Interrupt enables: status matches of devices 0 to 3.
+  fields:
+    - name: DEV0_MATCH
+      description: >
+        Bits [7:0]: Pattern values of the status of device 0 that raise an
+        interrupt, bit n for value n.
+      bit_offset: 0
+      bit_size: 8
+    - name: DEV1_MATCH
+      description: >
+        Bits [15:8]: Pattern values of the status of device 1 that raise an
+        interrupt, bit n for value n.
+      bit_offset: 8
+      bit_size: 8
+    - name: DEV2_MATCH
+      description: >
+        Bits [23:16]: Pattern values of the status of device 2 that raise an
+        interrupt, bit n for value n.
+      bit_offset: 16
+      bit_size: 8
+    - name: DEV3_MATCH
+      description: >
+        Bits [31:24]: Pattern values of the status of device 3 that raise an
+        interrupt, bit n for value n.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_SLAVE_INT_EN1:
+  description: >
+    Interrupt enables: status matches of devices 4 to 7.
+  fields:
+    - name: DEV4_MATCH
+      description: >
+        Bits [7:0]: Pattern values of the status of device 4 that raise an
+        interrupt, bit n for value n.
+      bit_offset: 0
+      bit_size: 8
+    - name: DEV5_MATCH
+      description: >
+        Bits [15:8]: Pattern values of the status of device 5 that raise an
+        interrupt, bit n for value n.
+      bit_offset: 8
+      bit_size: 8
+    - name: DEV6_MATCH
+      description: >
+        Bits [23:16]: Pattern values of the status of device 6 that raise an
+        interrupt, bit n for value n.
+      bit_offset: 16
+      bit_size: 8
+    - name: DEV7_MATCH
+      description: >
+        Bits [31:24]: Pattern values of the status of device 7 that raise an
+        interrupt, bit n for value n.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_SLAVE_INT_EN2:
+  description: >
+    Interrupt enables: end of bit stream, SLoad match, status changes of
+    devices 0 to 9, status matches of devices 8 and 9.
+  fields:
+    - name: DEV8_MATCH
+      description: >
+        Bits [7:0]: Pattern values of the status of device 8 that raise an
+        interrupt, bit n for value n.
+      bit_offset: 0
+      bit_size: 8
+    - name: DEV9_MATCH
+      description: >
+        Bits [15:8]: Pattern values of the status of device 9 that raise an
+        interrupt, bit n for value n.
+      bit_offset: 8
+      bit_size: 8
+    - name: DEV0_CHANGE
+      description: >
+        Bit [16]: The status of device 0 changed: 1 = the event raises an
+        interrupt.
+      bit_offset: 16
+      bit_size: 1
+    - name: DEV1_CHANGE
+      description: >
+        Bit [17]: The status of device 1 changed: 1 = the event raises an
+        interrupt.
+      bit_offset: 17
+      bit_size: 1
+    - name: DEV2_CHANGE
+      description: >
+        Bit [18]: The status of device 2 changed: 1 = the event raises an
+        interrupt.
+      bit_offset: 18
+      bit_size: 1
+    - name: DEV3_CHANGE
+      description: >
+        Bit [19]: The status of device 3 changed: 1 = the event raises an
+        interrupt.
+      bit_offset: 19
+      bit_size: 1
+    - name: DEV4_CHANGE
+      description: >
+        Bit [20]: The status of device 4 changed: 1 = the event raises an
+        interrupt.
+      bit_offset: 20
+      bit_size: 1
+    - name: DEV5_CHANGE
+      description: >
+        Bit [21]: The status of device 5 changed: 1 = the event raises an
+        interrupt.
+      bit_offset: 21
+      bit_size: 1
+    - name: DEV6_CHANGE
+      description: >
+        Bit [22]: The status of device 6 changed: 1 = the event raises an
+        interrupt.
+      bit_offset: 22
+      bit_size: 1
+    - name: DEV7_CHANGE
+      description: >
+        Bit [23]: The status of device 7 changed: 1 = the event raises an
+        interrupt.
+      bit_offset: 23
+      bit_size: 1
+    - name: DEV8_CHANGE
+      description: >
+        Bit [24]: The status of device 8 changed: 1 = the event raises an
+        interrupt.
+      bit_offset: 24
+      bit_size: 1
+    - name: DEV9_CHANGE
+      description: >
+        Bit [25]: The status of device 9 changed: 1 = the event raises an
+        interrupt.
+      bit_offset: 25
+      bit_size: 1
+    - name: SLOAD_MATCH
+      description: >
+        Bit [26]: The SLoad line matched SLOAD_PATTERN: 1 = the event raises
+        an interrupt.
+      bit_offset: 26
+      bit_size: 1
+    - name: END_OF_STREAM
+      description: >
+        Bit [31]: End of the bit stream: 1 = the event raises an interrupt.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SGPIO_SLAVE_INT_STATUS0:
+  description: >
+    Interrupt flags, write 1 to clear: status matches of devices 0 to 3.
+  fields:
+    - name: DEV0_MATCH
+      description: >
+        Bits [7:0] (write 1 to clear): Pattern values of the status of device
+        0 that have a pending interrupt, bit n for value n.
+      bit_offset: 0
+      bit_size: 8
+    - name: DEV1_MATCH
+      description: >
+        Bits [15:8] (write 1 to clear): Pattern values of the status of device
+        1 that have a pending interrupt, bit n for value n.
+      bit_offset: 8
+      bit_size: 8
+    - name: DEV2_MATCH
+      description: >
+        Bits [23:16] (write 1 to clear): Pattern values of the status of
+        device 2 that have a pending interrupt, bit n for value n.
+      bit_offset: 16
+      bit_size: 8
+    - name: DEV3_MATCH
+      description: >
+        Bits [31:24] (write 1 to clear): Pattern values of the status of
+        device 3 that have a pending interrupt, bit n for value n.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_SLAVE_INT_STATUS1:
+  description: >
+    Interrupt flags, write 1 to clear: status matches of devices 4 to 7.
+  fields:
+    - name: DEV4_MATCH
+      description: >
+        Bits [7:0] (write 1 to clear): Pattern values of the status of device
+        4 that have a pending interrupt, bit n for value n.
+      bit_offset: 0
+      bit_size: 8
+    - name: DEV5_MATCH
+      description: >
+        Bits [15:8] (write 1 to clear): Pattern values of the status of device
+        5 that have a pending interrupt, bit n for value n.
+      bit_offset: 8
+      bit_size: 8
+    - name: DEV6_MATCH
+      description: >
+        Bits [23:16] (write 1 to clear): Pattern values of the status of
+        device 6 that have a pending interrupt, bit n for value n.
+      bit_offset: 16
+      bit_size: 8
+    - name: DEV7_MATCH
+      description: >
+        Bits [31:24] (write 1 to clear): Pattern values of the status of
+        device 7 that have a pending interrupt, bit n for value n.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_SLAVE_INT_STATUS2:
+  description: >
+    Interrupt flags, write 1 to clear: end of bit stream, SLoad match, status
+    changes of devices 0 to 9, status matches of devices 8 and 9.
+  fields:
+    - name: DEV8_MATCH
+      description: >
+        Bits [7:0] (write 1 to clear): Pattern values of the status of device
+        8 that have a pending interrupt, bit n for value n.
+      bit_offset: 0
+      bit_size: 8
+    - name: DEV9_MATCH
+      description: >
+        Bits [15:8] (write 1 to clear): Pattern values of the status of device
+        9 that have a pending interrupt, bit n for value n.
+      bit_offset: 8
+      bit_size: 8
+    - name: DEV0_CHANGE
+      description: >
+        Bit [16] (write 1 to clear): The status of device 0 changed: 1 = it
+        happened.
+      bit_offset: 16
+      bit_size: 1
+    - name: DEV1_CHANGE
+      description: >
+        Bit [17] (write 1 to clear): The status of device 1 changed: 1 = it
+        happened.
+      bit_offset: 17
+      bit_size: 1
+    - name: DEV2_CHANGE
+      description: >
+        Bit [18] (write 1 to clear): The status of device 2 changed: 1 = it
+        happened.
+      bit_offset: 18
+      bit_size: 1
+    - name: DEV3_CHANGE
+      description: >
+        Bit [19] (write 1 to clear): The status of device 3 changed: 1 = it
+        happened.
+      bit_offset: 19
+      bit_size: 1
+    - name: DEV4_CHANGE
+      description: >
+        Bit [20] (write 1 to clear): The status of device 4 changed: 1 = it
+        happened.
+      bit_offset: 20
+      bit_size: 1
+    - name: DEV5_CHANGE
+      description: >
+        Bit [21] (write 1 to clear): The status of device 5 changed: 1 = it
+        happened.
+      bit_offset: 21
+      bit_size: 1
+    - name: DEV6_CHANGE
+      description: >
+        Bit [22] (write 1 to clear): The status of device 6 changed: 1 = it
+        happened.
+      bit_offset: 22
+      bit_size: 1
+    - name: DEV7_CHANGE
+      description: >
+        Bit [23] (write 1 to clear): The status of device 7 changed: 1 = it
+        happened.
+      bit_offset: 23
+      bit_size: 1
+    - name: DEV8_CHANGE
+      description: >
+        Bit [24] (write 1 to clear): The status of device 8 changed: 1 = it
+        happened.
+      bit_offset: 24
+      bit_size: 1
+    - name: DEV9_CHANGE
+      description: >
+        Bit [25] (write 1 to clear): The status of device 9 changed: 1 = it
+        happened.
+      bit_offset: 25
+      bit_size: 1
+    - name: SLOAD_MATCH
+      description: >
+        Bit [26] (write 1 to clear): The SLoad line matched SLOAD_PATTERN: 1 =
+        it happened.
+      bit_offset: 26
+      bit_size: 1
+    - name: END_OF_STREAM
+      description: >
+        Bit [31] (write 1 to clear): End of the bit stream: 1 = it happened.
+      bit_offset: 31
+      bit_size: 1
