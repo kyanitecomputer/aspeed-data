@@ -279,4 +279,9 @@ peripherals:
     address: 0x1E6F3800
     description: "Link between the dies, client side"
 
+  - name:    VIDEO
+    block:   video_ast2600_v1::VIDEO
+    address: 0x1E700000
+    description: "Video engine"
+
 interrupts: []

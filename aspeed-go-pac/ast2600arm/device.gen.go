@@ -109,4 +109,6 @@ const (
 	SLIHostBase = 0x1e6f3000
 	// Link between the dies, client side
 	SLIClientBase = 0x1e6f3800
+	// Video engine
+	VideoBase = 0x1e700000
 )
