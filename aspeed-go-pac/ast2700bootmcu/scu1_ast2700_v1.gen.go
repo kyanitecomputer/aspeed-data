@@ -10,10 +10,10 @@ type SCU1 struct {
 }
 
 // ReadSilRev reads SIL_REV: Silicon Revision ID Register (read-only). Same layout as SCU0.SIL_REV. [31:24]=BMC generation, [23:16]=HW revision, [15:8]=EFUSE device ID, [7:0]=compat ID.
-func (p SCU1) ReadSilRev() SCU1SilRev { return SCU1SilRev(reg.Read32(p.Base)) }
+func (p SCU1) ReadSilRev() SilRev { return SilRev(reg.Read32(p.Base)) }
 
 // ReadHwstrap1 reads HWSTRAP1: Hardware/OTP Strap Register 1 (read-only at runtime). Reflects strap pins and OTP fuse state sampled at power-on. Key bit: [10]=DDR4/DDR5 selection (0=DDR5, 1=DDR4).
-func (p SCU1) ReadHwstrap1() SCU1Hwstrap1 { return SCU1Hwstrap1(reg.Read32(p.Base + 0x10)) }
+func (p SCU1) ReadHwstrap1() Hwstrap1 { return Hwstrap1(reg.Read32(p.Base + 0x10)) }
 
 // ReadHwstrap1Clr reads HWSTRAP1_CLR: Hardware Strap 1 Clear Register (write-1-to-clear). Software override for strap bits (dev/test use only).
 func (p SCU1) ReadHwstrap1Clr() uint32 { return reg.Read32(p.Base + 0x14) }
@@ -139,16 +139,16 @@ func (p SCU1) ReadScratch(n int) uint32 { return reg.Read32(p.Base + 0x1f0 + ind
 func (p SCU1) WriteScratch(n int, v uint32) { reg.Write32(p.Base+0x1f0+index(n, 4)*0x4, v) }
 
 // ReadRstCtrl1 reads RST_CTRL1: IO-die System Reset Control Register 1. Write 1 to assert reset. Write to RST_CLR1 to de-assert. Key bit: [9]=CPTRA — reset the Caliptra subsystem.
-func (p SCU1) ReadRstCtrl1() SCU1RstCtrl1 { return SCU1RstCtrl1(reg.Read32(p.Base + 0x200)) }
+func (p SCU1) ReadRstCtrl1() RstCtrl1 { return RstCtrl1(reg.Read32(p.Base + 0x200)) }
 
 // WriteRstCtrl1 writes RST_CTRL1.
-func (p SCU1) WriteRstCtrl1(v SCU1RstCtrl1) { reg.Write32(p.Base+0x200, uint32(v)) }
+func (p SCU1) WriteRstCtrl1(v RstCtrl1) { reg.Write32(p.Base+0x200, uint32(v)) }
 
 // ReadRstClr1 reads RST_CLR1: IO-die System Reset Clear Register 1 (write-to-clear).
-func (p SCU1) ReadRstClr1() SCU1RstCtrl1 { return SCU1RstCtrl1(reg.Read32(p.Base + 0x204)) }
+func (p SCU1) ReadRstClr1() RstCtrl1 { return RstCtrl1(reg.Read32(p.Base + 0x204)) }
 
 // WriteRstClr1 writes RST_CLR1.
-func (p SCU1) WriteRstClr1(v SCU1RstCtrl1) { reg.Write32(p.Base+0x204, uint32(v)) }
+func (p SCU1) WriteRstClr1(v RstCtrl1) { reg.Write32(p.Base+0x204, uint32(v)) }
 
 // ReadResetPolicy reads RESET_POLICY n, 0 to 10: Reset policy programming window.
 func (p SCU1) ReadResetPolicy(n int) uint32 { return reg.Read32(p.Base + 0x214 + index(n, 11)*0x4) }
@@ -157,16 +157,16 @@ func (p SCU1) ReadResetPolicy(n int) uint32 { return reg.Read32(p.Base + 0x214 +
 func (p SCU1) WriteResetPolicy(n int, v uint32) { reg.Write32(p.Base+0x214+index(n, 11)*0x4, v) }
 
 // ReadRstCtrl2 reads RST_CTRL2: IO-die System Reset Control Register 2.
-func (p SCU1) ReadRstCtrl2() SCU1RstCtrl2 { return SCU1RstCtrl2(reg.Read32(p.Base + 0x220)) }
+func (p SCU1) ReadRstCtrl2() RstCtrl2 { return RstCtrl2(reg.Read32(p.Base + 0x220)) }
 
 // WriteRstCtrl2 writes RST_CTRL2.
-func (p SCU1) WriteRstCtrl2(v SCU1RstCtrl2) { reg.Write32(p.Base+0x220, uint32(v)) }
+func (p SCU1) WriteRstCtrl2(v RstCtrl2) { reg.Write32(p.Base+0x220, uint32(v)) }
 
 // ReadRstClr2 reads RST_CLR2: IO-die System Reset Clear Register 2.
-func (p SCU1) ReadRstClr2() SCU1RstCtrl2 { return SCU1RstCtrl2(reg.Read32(p.Base + 0x224)) }
+func (p SCU1) ReadRstClr2() RstCtrl2 { return RstCtrl2(reg.Read32(p.Base + 0x224)) }
 
 // WriteRstClr2 writes RST_CLR2.
-func (p SCU1) WriteRstClr2(v SCU1RstCtrl2) { reg.Write32(p.Base+0x224, uint32(v)) }
+func (p SCU1) WriteRstClr2(v RstCtrl2) { reg.Write32(p.Base+0x224, uint32(v)) }
 
 // ReadClockPolicy reads CLOCK_POLICY n, 0 to 14: Clock policy programming window.
 func (p SCU1) ReadClockPolicy(n int) uint32 { return reg.Read32(p.Base + 0x254 + index(n, 15)*0x4) }
@@ -205,46 +205,46 @@ func (p SCU1) ReadExtrstMask(n int) uint32 { return reg.Read32(p.Base + 0x2f0 + 
 func (p SCU1) WriteExtrstMask(n int, v uint32) { reg.Write32(p.Base+0x2f0+index(n, 3)*0x4, v) }
 
 // ReadHpllParam reads HPLL_PARAM: IO-die HPLL Parameter Register. Drives IO-die high-speed clocks (UART, I2C, I3C, etc.). Same field layout as SCU0.HPLL_PARAM.
-func (p SCU1) ReadHpllParam() SCU1PLLParam { return SCU1PLLParam(reg.Read32(p.Base + 0x300)) }
+func (p SCU1) ReadHpllParam() PLLParam { return PLLParam(reg.Read32(p.Base + 0x300)) }
 
 // WriteHpllParam writes HPLL_PARAM.
-func (p SCU1) WriteHpllParam(v SCU1PLLParam) { reg.Write32(p.Base+0x300, uint32(v)) }
+func (p SCU1) WriteHpllParam(v PLLParam) { reg.Write32(p.Base+0x300, uint32(v)) }
 
 // ReadHpllExt reads HPLL_EXT: IO-die HPLL Extended Register (BWADJ + LOCK).
-func (p SCU1) ReadHpllExt() SCU1PLLExt { return SCU1PLLExt(reg.Read32(p.Base + 0x304)) }
+func (p SCU1) ReadHpllExt() PLLExt { return PLLExt(reg.Read32(p.Base + 0x304)) }
 
 // WriteHpllExt writes HPLL_EXT.
-func (p SCU1) WriteHpllExt(v SCU1PLLExt) { reg.Write32(p.Base+0x304, uint32(v)) }
+func (p SCU1) WriteHpllExt(v PLLExt) { reg.Write32(p.Base+0x304, uint32(v)) }
 
 // ReadApllParam reads APLL_PARAM: IO-die APLL (Audio PLL) Parameter Register. Drives USB and audio clocks. Same field layout as SCU0.HPLL_PARAM.
-func (p SCU1) ReadApllParam() SCU1PLLParam { return SCU1PLLParam(reg.Read32(p.Base + 0x310)) }
+func (p SCU1) ReadApllParam() PLLParam { return PLLParam(reg.Read32(p.Base + 0x310)) }
 
 // WriteApllParam writes APLL_PARAM.
-func (p SCU1) WriteApllParam(v SCU1PLLParam) { reg.Write32(p.Base+0x310, uint32(v)) }
+func (p SCU1) WriteApllParam(v PLLParam) { reg.Write32(p.Base+0x310, uint32(v)) }
 
 // ReadApllExt reads APLL_EXT: IO-die APLL Extended Register.
-func (p SCU1) ReadApllExt() SCU1PLLExt { return SCU1PLLExt(reg.Read32(p.Base + 0x314)) }
+func (p SCU1) ReadApllExt() PLLExt { return PLLExt(reg.Read32(p.Base + 0x314)) }
 
 // WriteApllExt writes APLL_EXT.
-func (p SCU1) WriteApllExt(v SCU1PLLExt) { reg.Write32(p.Base+0x314, uint32(v)) }
+func (p SCU1) WriteApllExt(v PLLExt) { reg.Write32(p.Base+0x314, uint32(v)) }
 
 // ReadDpllParam reads DPLL_PARAM: IO-die DPLL Parameter Register.
-func (p SCU1) ReadDpllParam() SCU1PLLParam { return SCU1PLLParam(reg.Read32(p.Base + 0x320)) }
+func (p SCU1) ReadDpllParam() PLLParam { return PLLParam(reg.Read32(p.Base + 0x320)) }
 
 // WriteDpllParam writes DPLL_PARAM.
-func (p SCU1) WriteDpllParam(v SCU1PLLParam) { reg.Write32(p.Base+0x320, uint32(v)) }
+func (p SCU1) WriteDpllParam(v PLLParam) { reg.Write32(p.Base+0x320, uint32(v)) }
 
 // ReadDpllExt reads DPLL_EXT: IO-die DPLL Extended Parameter Register.
-func (p SCU1) ReadDpllExt() SCU1PLLExt { return SCU1PLLExt(reg.Read32(p.Base + 0x324)) }
+func (p SCU1) ReadDpllExt() PLLExt { return PLLExt(reg.Read32(p.Base + 0x324)) }
 
 // WriteDpllExt writes DPLL_EXT.
-func (p SCU1) WriteDpllExt(v SCU1PLLExt) { reg.Write32(p.Base+0x324, uint32(v)) }
+func (p SCU1) WriteDpllExt(v PLLExt) { reg.Write32(p.Base+0x324, uint32(v)) }
 
 // ReadDpllParamRead reads DPLL_PARAM_READ: IO-die DPLL Parameter Read Register.
-func (p SCU1) ReadDpllParamRead() SCU1PLLParam { return SCU1PLLParam(reg.Read32(p.Base + 0x328)) }
+func (p SCU1) ReadDpllParamRead() PLLParam { return PLLParam(reg.Read32(p.Base + 0x328)) }
 
 // ReadDpllExtRead reads DPLL_EXT_READ: IO-die DPLL Extended Parameter Read Register.
-func (p SCU1) ReadDpllExtRead() SCU1PLLExt { return SCU1PLLExt(reg.Read32(p.Base + 0x32c)) }
+func (p SCU1) ReadDpllExtRead() PLLExt { return PLLExt(reg.Read32(p.Base + 0x32c)) }
 
 // ReadUartclkGen reads UARTCLK_GEN n, 0 to 1: UART clock generation registers.
 func (p SCU1) ReadUartclkGen(n int) uint32 { return reg.Read32(p.Base + 0x330 + index(n, 2)*0x4) }
@@ -560,14 +560,14 @@ func (v CptraIntr) WithTrngReq(on bool) CptraIntr {
 	return v &^ (1 << 8)
 }
 
-// SCU1Hwstrap1: SCU1 Hardware/OTP Strap Register 1. Reflects strap pins and OTP fuse state sampled at power-on.
-type SCU1Hwstrap1 uint32
+// Hwstrap1: SCU1 Hardware/OTP Strap Register 1. Reflects strap pins and OTP fuse state sampled at power-on.
+type Hwstrap1 uint32
 
 // LtpiMode returns LTPI_MODE: LTPI mode enable.
-func (v SCU1Hwstrap1) LtpiMode() bool { return v&1 != 0 }
+func (v Hwstrap1) LtpiMode() bool { return v&1 != 0 }
 
 // WithLtpiMode returns v with another LtpiMode.
-func (v SCU1Hwstrap1) WithLtpiMode(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithLtpiMode(on bool) Hwstrap1 {
 	if on {
 		return v | 1
 	}
@@ -575,10 +575,10 @@ func (v SCU1Hwstrap1) WithLtpiMode(on bool) SCU1Hwstrap1 {
 }
 
 // Ltpi1En returns LTPI1_EN: LTPI1 interface enable.
-func (v SCU1Hwstrap1) Ltpi1En() bool { return v&(1<<1) != 0 }
+func (v Hwstrap1) Ltpi1En() bool { return v&(1<<1) != 0 }
 
 // WithLtpi1En returns v with another Ltpi1En.
-func (v SCU1Hwstrap1) WithLtpi1En(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithLtpi1En(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<1
 	}
@@ -586,10 +586,10 @@ func (v SCU1Hwstrap1) WithLtpi1En(on bool) SCU1Hwstrap1 {
 }
 
 // Ltpi0En returns LTPI0_EN: LTPI0 interface enable.
-func (v SCU1Hwstrap1) Ltpi0En() bool { return v&(1<<3) != 0 }
+func (v Hwstrap1) Ltpi0En() bool { return v&(1<<3) != 0 }
 
 // WithLtpi0En returns v with another Ltpi0En.
-func (v SCU1Hwstrap1) WithLtpi0En(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithLtpi0En(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<3
 	}
@@ -597,10 +597,10 @@ func (v SCU1Hwstrap1) WithLtpi0En(on bool) SCU1Hwstrap1 {
 }
 
 // EnRecoveryBoot returns EN_RECOVERY_BOOT: Enable recovery boot path.
-func (v SCU1Hwstrap1) EnRecoveryBoot() bool { return v&(1<<4) != 0 }
+func (v Hwstrap1) EnRecoveryBoot() bool { return v&(1<<4) != 0 }
 
 // WithEnRecoveryBoot returns v with another EnRecoveryBoot.
-func (v SCU1Hwstrap1) WithEnRecoveryBoot(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithEnRecoveryBoot(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<4
 	}
@@ -608,10 +608,10 @@ func (v SCU1Hwstrap1) WithEnRecoveryBoot(on bool) SCU1Hwstrap1 {
 }
 
 // EnSecboot returns EN_SECBOOT: Enable secure boot enforcement.
-func (v SCU1Hwstrap1) EnSecboot() bool { return v&(1<<5) != 0 }
+func (v Hwstrap1) EnSecboot() bool { return v&(1<<5) != 0 }
 
 // WithEnSecboot returns v with another EnSecboot.
-func (v SCU1Hwstrap1) WithEnSecboot(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithEnSecboot(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<5
 	}
@@ -619,10 +619,10 @@ func (v SCU1Hwstrap1) WithEnSecboot(on bool) SCU1Hwstrap1 {
 }
 
 // GPIOPassthrough returns GPIO_PASSTHROUGH: GPIO passthrough mode enable.
-func (v SCU1Hwstrap1) GPIOPassthrough() bool { return v&(1<<6) != 0 }
+func (v Hwstrap1) GPIOPassthrough() bool { return v&(1<<6) != 0 }
 
 // WithGPIOPassthrough returns v with another GPIOPassthrough.
-func (v SCU1Hwstrap1) WithGPIOPassthrough(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithGPIOPassthrough(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<6
 	}
@@ -630,10 +630,10 @@ func (v SCU1Hwstrap1) WithGPIOPassthrough(on bool) SCU1Hwstrap1 {
 }
 
 // LowSecure returns LOW_SECURE: Low-security mode (reduced secure boot enforcement).
-func (v SCU1Hwstrap1) LowSecure() bool { return v&(1<<8) != 0 }
+func (v Hwstrap1) LowSecure() bool { return v&(1<<8) != 0 }
 
 // WithLowSecure returns v with another LowSecure.
-func (v SCU1Hwstrap1) WithLowSecure(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithLowSecure(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<8
 	}
@@ -641,10 +641,10 @@ func (v SCU1Hwstrap1) WithLowSecure(on bool) SCU1Hwstrap1 {
 }
 
 // DDRType returns DDR_TYPE: DDR type selection strap (from GPIOG0 pin). 0 = DDR5 (JESD79-5) installed. 1 = DDR4 (JESD79-4) installed. This bit must be read before programming SDRAMMC.MAIN_CONF.DDR_TYPE.
-func (v SCU1Hwstrap1) DDRType() bool { return v&(1<<10) != 0 }
+func (v Hwstrap1) DDRType() bool { return v&(1<<10) != 0 }
 
 // WithDDRType returns v with another DDRType.
-func (v SCU1Hwstrap1) WithDDRType(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithDDRType(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<10
 	}
@@ -652,10 +652,10 @@ func (v SCU1Hwstrap1) WithDDRType(on bool) SCU1Hwstrap1 {
 }
 
 // BootMedia returns BOOT_MEDIA: Boot media select strap.
-func (v SCU1Hwstrap1) BootMedia() bool { return v&(1<<11) != 0 }
+func (v Hwstrap1) BootMedia() bool { return v&(1<<11) != 0 }
 
 // WithBootMedia returns v with another BootMedia.
-func (v SCU1Hwstrap1) WithBootMedia(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithBootMedia(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<11
 	}
@@ -663,10 +663,10 @@ func (v SCU1Hwstrap1) WithBootMedia(on bool) SCU1Hwstrap1 {
 }
 
 // Node0Acpi returns NODE0_ACPI: Node 0 ACPI enable.
-func (v SCU1Hwstrap1) Node0Acpi() bool { return v&(1<<12) != 0 }
+func (v Hwstrap1) Node0Acpi() bool { return v&(1<<12) != 0 }
 
 // WithNode0Acpi returns v with another Node0Acpi.
-func (v SCU1Hwstrap1) WithNode0Acpi(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithNode0Acpi(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<12
 	}
@@ -674,10 +674,10 @@ func (v SCU1Hwstrap1) WithNode0Acpi(on bool) SCU1Hwstrap1 {
 }
 
 // Node1Acpi returns NODE1_ACPI: Node 1 ACPI enable.
-func (v SCU1Hwstrap1) Node1Acpi() bool { return v&(1<<13) != 0 }
+func (v Hwstrap1) Node1Acpi() bool { return v&(1<<13) != 0 }
 
 // WithNode1Acpi returns v with another Node1Acpi.
-func (v SCU1Hwstrap1) WithNode1Acpi(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithNode1Acpi(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<13
 	}
@@ -685,18 +685,16 @@ func (v SCU1Hwstrap1) WithNode1Acpi(on bool) SCU1Hwstrap1 {
 }
 
 // Ltpi0Drive returns LTPI0_DRIVE: LTPI0 drive strength selection.
-func (v SCU1Hwstrap1) Ltpi0Drive() uint8 { return uint8(v >> 14 & 0x3) }
+func (v Hwstrap1) Ltpi0Drive() uint8 { return uint8(v >> 14 & 0x3) }
 
 // WithLtpi0Drive returns v with another Ltpi0Drive.
-func (v SCU1Hwstrap1) WithLtpi0Drive(x uint8) SCU1Hwstrap1 {
-	return v&^(0x3<<14) | SCU1Hwstrap1(x)&0x3<<14
-}
+func (v Hwstrap1) WithLtpi0Drive(x uint8) Hwstrap1 { return v&^(0x3<<14) | Hwstrap1(x)&0x3<<14 }
 
 // DisDebug returns DIS_DEBUG: Disable external JTAG/debug access.
-func (v SCU1Hwstrap1) DisDebug() bool { return v&(1<<16) != 0 }
+func (v Hwstrap1) DisDebug() bool { return v&(1<<16) != 0 }
 
 // WithDisDebug returns v with another DisDebug.
-func (v SCU1Hwstrap1) WithDisDebug(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithDisDebug(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<16
 	}
@@ -704,10 +702,10 @@ func (v SCU1Hwstrap1) WithDisDebug(on bool) SCU1Hwstrap1 {
 }
 
 // DisWDTFull returns DIS_WDT_FULL: Disable WDT full-chip reset.
-func (v SCU1Hwstrap1) DisWDTFull() bool { return v&(1<<17) != 0 }
+func (v Hwstrap1) DisWDTFull() bool { return v&(1<<17) != 0 }
 
 // WithDisWDTFull returns v with another DisWDTFull.
-func (v SCU1Hwstrap1) WithDisWDTFull(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithDisWDTFull(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<17
 	}
@@ -715,10 +713,10 @@ func (v SCU1Hwstrap1) WithDisWDTFull(on bool) SCU1Hwstrap1 {
 }
 
 // DisUARTDebug returns DIS_UART_DEBUG: Disable UART debug console output.
-func (v SCU1Hwstrap1) DisUARTDebug() bool { return v&(1<<18) != 0 }
+func (v Hwstrap1) DisUARTDebug() bool { return v&(1<<18) != 0 }
 
 // WithDisUARTDebug returns v with another DisUARTDebug.
-func (v SCU1Hwstrap1) WithDisUARTDebug(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithDisUARTDebug(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<18
 	}
@@ -726,10 +724,10 @@ func (v SCU1Hwstrap1) WithDisUARTDebug(on bool) SCU1Hwstrap1 {
 }
 
 // DisFMCHash returns DIS_FMC_HASH: Disable FMC hash verification.
-func (v SCU1Hwstrap1) DisFMCHash() bool { return v&(1<<21) != 0 }
+func (v Hwstrap1) DisFMCHash() bool { return v&(1<<21) != 0 }
 
 // WithDisFMCHash returns v with another DisFMCHash.
-func (v SCU1Hwstrap1) WithDisFMCHash(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithDisFMCHash(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<21
 	}
@@ -737,10 +735,10 @@ func (v SCU1Hwstrap1) WithDisFMCHash(on bool) SCU1Hwstrap1 {
 }
 
 // SPI4b returns SPI_4B: SPI flash 4-byte address mode.
-func (v SCU1Hwstrap1) SPI4b() bool { return v&(1<<25) != 0 }
+func (v Hwstrap1) SPI4b() bool { return v&(1<<25) != 0 }
 
 // WithSPI4b returns v with another SPI4b.
-func (v SCU1Hwstrap1) WithSPI4b(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithSPI4b(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<25
 	}
@@ -748,26 +746,22 @@ func (v SCU1Hwstrap1) WithSPI4b(on bool) SCU1Hwstrap1 {
 }
 
 // RecoveryIface returns RECOVERY_IFACE: Recovery interface selection. 00=UART, 01=USB, 10=I2C, 11=I3C.
-func (v SCU1Hwstrap1) RecoveryIface() uint8 { return uint8(v >> 26 & 0x3) }
+func (v Hwstrap1) RecoveryIface() uint8 { return uint8(v >> 26 & 0x3) }
 
 // WithRecoveryIface returns v with another RecoveryIface.
-func (v SCU1Hwstrap1) WithRecoveryIface(x uint8) SCU1Hwstrap1 {
-	return v&^(0x3<<26) | SCU1Hwstrap1(x)&0x3<<26
-}
+func (v Hwstrap1) WithRecoveryIface(x uint8) Hwstrap1 { return v&^(0x3<<26) | Hwstrap1(x)&0x3<<26 }
 
 // USBRecoverySel returns USB_RECOVERY_SEL: USB recovery port selection.
-func (v SCU1Hwstrap1) USBRecoverySel() uint8 { return uint8(v >> 28 & 0x3) }
+func (v Hwstrap1) USBRecoverySel() uint8 { return uint8(v >> 28 & 0x3) }
 
 // WithUSBRecoverySel returns v with another USBRecoverySel.
-func (v SCU1Hwstrap1) WithUSBRecoverySel(x uint8) SCU1Hwstrap1 {
-	return v&^(0x3<<28) | SCU1Hwstrap1(x)&0x3<<28
-}
+func (v Hwstrap1) WithUSBRecoverySel(x uint8) Hwstrap1 { return v&^(0x3<<28) | Hwstrap1(x)&0x3<<28 }
 
 // DisCaliptra returns DIS_CALIPTRA: Disable Caliptra subsystem.
-func (v SCU1Hwstrap1) DisCaliptra() bool { return v&(1<<30) != 0 }
+func (v Hwstrap1) DisCaliptra() bool { return v&(1<<30) != 0 }
 
 // WithDisCaliptra returns v with another DisCaliptra.
-func (v SCU1Hwstrap1) WithDisCaliptra(on bool) SCU1Hwstrap1 {
+func (v Hwstrap1) WithDisCaliptra(on bool) Hwstrap1 {
 	if on {
 		return v | 1<<30
 	}
@@ -783,52 +777,52 @@ func (v SCU1MCUCtrl) Map1() uint8 { return uint8(v >> 16 & 0x7f) }
 // WithMap1 returns v with another Map1.
 func (v SCU1MCUCtrl) WithMap1(x uint8) SCU1MCUCtrl { return v&^(0x7f<<16) | SCU1MCUCtrl(x)&0x7f<<16 }
 
-// SCU1PLLExt: PLL extended register (bandwidth adjustment and lock).
-type SCU1PLLExt uint32
+// PLLExt: PLL extended register (bandwidth adjustment and lock).
+type PLLExt uint32
 
 // Bwadj returns BWADJ: PLL bandwidth adjustment. Set to M/2 for recommended loop bandwidth.
-func (v SCU1PLLExt) Bwadj() uint16 { return uint16(v & 0xfff) }
+func (v PLLExt) Bwadj() uint16 { return uint16(v & 0xfff) }
 
 // WithBwadj returns v with another Bwadj.
-func (v SCU1PLLExt) WithBwadj(x uint16) SCU1PLLExt { return v&^0xfff | SCU1PLLExt(x)&0xfff }
+func (v PLLExt) WithBwadj(x uint16) PLLExt { return v&^0xfff | PLLExt(x)&0xfff }
 
 // Lock returns LOCK: PLL lock indicator (read-only). 1 = PLL locked at target frequency.
-func (v SCU1PLLExt) Lock() bool { return v&(1<<31) != 0 }
+func (v PLLExt) Lock() bool { return v&(1<<31) != 0 }
 
 // WithLock returns v with another Lock.
-func (v SCU1PLLExt) WithLock(on bool) SCU1PLLExt {
+func (v PLLExt) WithLock(on bool) PLLExt {
 	if on {
 		return v | 1<<31
 	}
 	return v &^ (1 << 31)
 }
 
-// SCU1PLLParam: PLL parameter register (shared layout for HPLL, APLL on SCU1). F_out = 25 MHz × (M+1) / (N+1) / (P+1).
-type SCU1PLLParam uint32
+// PLLParam: PLL parameter register (shared layout for HPLL, APLL on SCU1). F_out = 25 MHz × (M+1) / (N+1) / (P+1).
+type PLLParam uint32
 
 // M returns M: PLL multiplier minus 1. Valid range 0–8191.
-func (v SCU1PLLParam) M() uint16 { return uint16(v & 0x1fff) }
+func (v PLLParam) M() uint16 { return uint16(v & 0x1fff) }
 
 // WithM returns v with another M.
-func (v SCU1PLLParam) WithM(x uint16) SCU1PLLParam { return v&^0x1fff | SCU1PLLParam(x)&0x1fff }
+func (v PLLParam) WithM(x uint16) PLLParam { return v&^0x1fff | PLLParam(x)&0x1fff }
 
 // N returns N: PLL pre-divider minus 1. Valid range 0–63.
-func (v SCU1PLLParam) N() uint8 { return uint8(v >> 13 & 0x3f) }
+func (v PLLParam) N() uint8 { return uint8(v >> 13 & 0x3f) }
 
 // WithN returns v with another N.
-func (v SCU1PLLParam) WithN(x uint8) SCU1PLLParam { return v&^(0x3f<<13) | SCU1PLLParam(x)&0x3f<<13 }
+func (v PLLParam) WithN(x uint8) PLLParam { return v&^(0x3f<<13) | PLLParam(x)&0x3f<<13 }
 
 // P returns P: PLL post-divider minus 1. Valid range 0–15.
-func (v SCU1PLLParam) P() uint8 { return uint8(v >> 19 & 0xf) }
+func (v PLLParam) P() uint8 { return uint8(v >> 19 & 0xf) }
 
 // WithP returns v with another P.
-func (v SCU1PLLParam) WithP(x uint8) SCU1PLLParam { return v&^(0xf<<19) | SCU1PLLParam(x)&0xf<<19 }
+func (v PLLParam) WithP(x uint8) PLLParam { return v&^(0xf<<19) | PLLParam(x)&0xf<<19 }
 
 // Off returns OFF: PLL power off. 1 = PLL powered down.
-func (v SCU1PLLParam) Off() bool { return v&(1<<23) != 0 }
+func (v PLLParam) Off() bool { return v&(1<<23) != 0 }
 
 // WithOff returns v with another Off.
-func (v SCU1PLLParam) WithOff(on bool) SCU1PLLParam {
+func (v PLLParam) WithOff(on bool) PLLParam {
 	if on {
 		return v | 1<<23
 	}
@@ -836,10 +830,10 @@ func (v SCU1PLLParam) WithOff(on bool) SCU1PLLParam {
 }
 
 // Bypass returns BYPASS: PLL bypass. 1 = 25 MHz reference drives output directly.
-func (v SCU1PLLParam) Bypass() bool { return v&(1<<24) != 0 }
+func (v PLLParam) Bypass() bool { return v&(1<<24) != 0 }
 
 // WithBypass returns v with another Bypass.
-func (v SCU1PLLParam) WithBypass(on bool) SCU1PLLParam {
+func (v PLLParam) WithBypass(on bool) PLLParam {
 	if on {
 		return v | 1<<24
 	}
@@ -847,24 +841,24 @@ func (v SCU1PLLParam) WithBypass(on bool) SCU1PLLParam {
 }
 
 // Reset returns RESET: PLL reset. 1 = held in reset. Set while reprogramming M/N/P; clear and wait for LOCK.
-func (v SCU1PLLParam) Reset() bool { return v&(1<<25) != 0 }
+func (v PLLParam) Reset() bool { return v&(1<<25) != 0 }
 
 // WithReset returns v with another Reset.
-func (v SCU1PLLParam) WithReset(on bool) SCU1PLLParam {
+func (v PLLParam) WithReset(on bool) PLLParam {
 	if on {
 		return v | 1<<25
 	}
 	return v &^ (1 << 25)
 }
 
-// SCU1RstCtrl1: IO-die System Reset Control / Clear 1. Shared layout for RST_CTRL1 (assert) and RST_CLR1 (de-assert).
-type SCU1RstCtrl1 uint32
+// RstCtrl1: IO-die System Reset Control / Clear 1. Shared layout for RST_CTRL1 (assert) and RST_CLR1 (de-assert).
+type RstCtrl1 uint32
 
 // Usb2d returns USB2D: USB 2.0 device controller reset.
-func (v SCU1RstCtrl1) Usb2d() bool { return v&1 != 0 }
+func (v RstCtrl1) Usb2d() bool { return v&1 != 0 }
 
 // WithUsb2d returns v with another Usb2d.
-func (v SCU1RstCtrl1) WithUsb2d(on bool) SCU1RstCtrl1 {
+func (v RstCtrl1) WithUsb2d(on bool) RstCtrl1 {
 	if on {
 		return v | 1
 	}
@@ -872,10 +866,10 @@ func (v SCU1RstCtrl1) WithUsb2d(on bool) SCU1RstCtrl1 {
 }
 
 // Cptra returns CPTRA: Caliptra subsystem reset. Assert to perform a Caliptra warm reset. De-assert after PWRGOOD is stable.
-func (v SCU1RstCtrl1) Cptra() bool { return v&(1<<9) != 0 }
+func (v RstCtrl1) Cptra() bool { return v&(1<<9) != 0 }
 
 // WithCptra returns v with another Cptra.
-func (v SCU1RstCtrl1) WithCptra(on bool) SCU1RstCtrl1 {
+func (v RstCtrl1) WithCptra(on bool) RstCtrl1 {
 	if on {
 		return v | 1<<9
 	}
@@ -883,10 +877,10 @@ func (v SCU1RstCtrl1) WithCptra(on bool) SCU1RstCtrl1 {
 }
 
 // I2C returns I2C: I2C controller reset.
-func (v SCU1RstCtrl1) I2C() bool { return v&(1<<15) != 0 }
+func (v RstCtrl1) I2C() bool { return v&(1<<15) != 0 }
 
 // WithI2C returns v with another I2C.
-func (v SCU1RstCtrl1) WithI2C(on bool) SCU1RstCtrl1 {
+func (v RstCtrl1) WithI2C(on bool) RstCtrl1 {
 	if on {
 		return v | 1<<15
 	}
@@ -894,10 +888,10 @@ func (v SCU1RstCtrl1) WithI2C(on bool) SCU1RstCtrl1 {
 }
 
 // Ltpi0 returns LTPI0: LTPI0 interface reset.
-func (v SCU1RstCtrl1) Ltpi0() bool { return v&(1<<20) != 0 }
+func (v RstCtrl1) Ltpi0() bool { return v&(1<<20) != 0 }
 
 // WithLtpi0 returns v with another Ltpi0.
-func (v SCU1RstCtrl1) WithLtpi0(on bool) SCU1RstCtrl1 {
+func (v RstCtrl1) WithLtpi0(on bool) RstCtrl1 {
 	if on {
 		return v | 1<<20
 	}
@@ -905,10 +899,10 @@ func (v SCU1RstCtrl1) WithLtpi0(on bool) SCU1RstCtrl1 {
 }
 
 // Ltpi1 returns LTPI1: LTPI1 interface reset.
-func (v SCU1RstCtrl1) Ltpi1() bool { return v&(1<<22) != 0 }
+func (v RstCtrl1) Ltpi1() bool { return v&(1<<22) != 0 }
 
 // WithLtpi1 returns v with another Ltpi1.
-func (v SCU1RstCtrl1) WithLtpi1(on bool) SCU1RstCtrl1 {
+func (v RstCtrl1) WithLtpi1(on bool) RstCtrl1 {
 	if on {
 		return v | 1<<22
 	}
@@ -916,10 +910,10 @@ func (v SCU1RstCtrl1) WithLtpi1(on bool) SCU1RstCtrl1 {
 }
 
 // Usb2c returns USB2C: USB 2.0 controller C reset.
-func (v SCU1RstCtrl1) Usb2c() bool { return v&(1<<27) != 0 }
+func (v RstCtrl1) Usb2c() bool { return v&(1<<27) != 0 }
 
 // WithUsb2c returns v with another Usb2c.
-func (v SCU1RstCtrl1) WithUsb2c(on bool) SCU1RstCtrl1 {
+func (v RstCtrl1) WithUsb2c(on bool) RstCtrl1 {
 	if on {
 		return v | 1<<27
 	}
@@ -927,53 +921,53 @@ func (v SCU1RstCtrl1) WithUsb2c(on bool) SCU1RstCtrl1 {
 }
 
 // Usb2d2 returns USB2D2: USB 2.0 device controller 2 reset.
-func (v SCU1RstCtrl1) Usb2d2() bool { return v&(1<<29) != 0 }
+func (v RstCtrl1) Usb2d2() bool { return v&(1<<29) != 0 }
 
 // WithUsb2d2 returns v with another Usb2d2.
-func (v SCU1RstCtrl1) WithUsb2d2(on bool) SCU1RstCtrl1 {
+func (v RstCtrl1) WithUsb2d2(on bool) RstCtrl1 {
 	if on {
 		return v | 1<<29
 	}
 	return v &^ (1 << 29)
 }
 
-// SCU1RstCtrl2: IO-die System Reset Control / Clear 2.
-type SCU1RstCtrl2 uint32
+// RstCtrl2: IO-die System Reset Control / Clear 2.
+type RstCtrl2 uint32
 
 // UART12 returns UART12: UART12 reset.
-func (v SCU1RstCtrl2) UART12() bool { return v&(1<<15) != 0 }
+func (v RstCtrl2) UART12() bool { return v&(1<<15) != 0 }
 
 // WithUART12 returns v with another UART12.
-func (v SCU1RstCtrl2) WithUART12(on bool) SCU1RstCtrl2 {
+func (v RstCtrl2) WithUART12(on bool) RstCtrl2 {
 	if on {
 		return v | 1<<15
 	}
 	return v &^ (1 << 15)
 }
 
-// SCU1SilRev: Silicon revision ID fields (shared with SCU0).
-type SCU1SilRev uint32
+// SilRev: Silicon revision ID fields (shared with SCU0).
+type SilRev uint32
 
 // CompatID returns COMPAT_ID: Compatibility ID (always 0x03 for AST2700 family).
-func (v SCU1SilRev) CompatID() uint8 { return uint8(v & 0xff) }
+func (v SilRev) CompatID() uint8 { return uint8(v & 0xff) }
 
 // WithCompatID returns v with another CompatID.
-func (v SCU1SilRev) WithCompatID(x uint8) SCU1SilRev { return v&^0xff | SCU1SilRev(x)&0xff }
+func (v SilRev) WithCompatID(x uint8) SilRev { return v&^0xff | SilRev(x)&0xff }
 
 // DeviceID returns DEVICE_ID: EFUSE device identifier. 0x00=AST2750, 0x01=AST2700, 0x02=AST2720.
-func (v SCU1SilRev) DeviceID() uint8 { return uint8(v >> 8 & 0xff) }
+func (v SilRev) DeviceID() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithDeviceID returns v with another DeviceID.
-func (v SCU1SilRev) WithDeviceID(x uint8) SCU1SilRev { return v&^(0xff<<8) | SCU1SilRev(x)&0xff<<8 }
+func (v SilRev) WithDeviceID(x uint8) SilRev { return v&^(0xff<<8) | SilRev(x)&0xff<<8 }
 
 // HwRev returns HW_REV: Hardware revision. 0x00=A0 silicon, 0x01=A1 silicon.
-func (v SCU1SilRev) HwRev() uint8 { return uint8(v >> 16 & 0xff) }
+func (v SilRev) HwRev() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithHwRev returns v with another HwRev.
-func (v SCU1SilRev) WithHwRev(x uint8) SCU1SilRev { return v&^(0xff<<16) | SCU1SilRev(x)&0xff<<16 }
+func (v SilRev) WithHwRev(x uint8) SilRev { return v&^(0xff<<16) | SilRev(x)&0xff<<16 }
 
 // BMCGen returns BMC_GEN: BMC generation (0x06=AST2700 series, G7).
-func (v SCU1SilRev) BMCGen() uint8 { return uint8(v >> 24 & 0xff) }
+func (v SilRev) BMCGen() uint8 { return uint8(v >> 24 & 0xff) }
 
 // WithBMCGen returns v with another BMCGen.
-func (v SCU1SilRev) WithBMCGen(x uint8) SCU1SilRev { return v&^(0xff<<24) | SCU1SilRev(x)&0xff<<24 }
+func (v SilRev) WithBMCGen(x uint8) SilRev { return v&^(0xff<<24) | SilRev(x)&0xff<<24 }

@@ -6,8 +6,6 @@
 # Memory: DDR3L or DDR4 at 0x8000_0000 (up to 2 GiB), flash window of the
 #      FMC at 0x2000_0000.
 # Interrupts: GIC, driven by the firmware itself (arch: bare).
-#
-# UARTs reuse uart_v1 (16550, 4-byte stride).
 
 name:   AST2600_ARM
 family: ast26xx

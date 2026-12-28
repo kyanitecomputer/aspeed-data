@@ -22,6 +22,7 @@ ast2500-arm     = []   # ASPEED AST2500 ARM   — ARM1176JZF-S main core (bare)
 ast2600-arm     = []   # ASPEED AST2600 ARM   — Cortex-A7 main cores (bare)
 ast2600         = ["dep:cortex-m"]   # ASPEED AST2600       — ARM Cortex-M3, 200 MHz
 ast2700         = ["dep:cortex-m"]   # ASPEED AST2700       — (alias, deprecated; use ast2700-ssp)
+ast2700-arm     = []   # ASPEED AST2700 ARM   — Cortex-A35 main cores (bare)
 ast2700-ssp     = ["dep:cortex-m"]   # ASPEED AST2700 SSP   — ARM Cortex-M4F (SCU0+0x120)
 ast2700-tsp     = ["dep:cortex-m"]   # ASPEED AST2700 TSP   — ARM Cortex-M4F (SCU0+0x160)
 ast2700-bootmcu = ["dep:riscv"]  # ASPEED AST2700 BootMCU — RV32IMC (ibex)

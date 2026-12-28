@@ -59,6 +59,13 @@ mod ast2600_arm;
 #[cfg(feature = "ast2600-arm")]
 pub use ast2600_arm::*;
 
+// AST2700_ARM
+#[cfg(feature = "ast2700-arm")]
+#[path = "chips/ast2700_arm.rs"]
+mod ast2700_arm;
+#[cfg(feature = "ast2700-arm")]
+pub use ast2700_arm::*;
+
 // AST2700_BOOTMCU
 #[cfg(feature = "ast2700-bootmcu")]
 #[path = "chips/ast2700_bootmcu.rs"]

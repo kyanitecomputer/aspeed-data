@@ -1,0 +1,215 @@
+# AST2700, view of the main cores (four Cortex-A35).
+#
+# The chip has two dies: the peripherals of the CPU die start at
+# 0x1200_0000, those of the I/O die at 0x1400_0000. The boot MCU sees the
+# same addresses (ast2700_bootmcu.yaml), the two Cortex-M4F see them at
+# 0x7200_0000 and 0x7400_0000 (ast2700_ssp.yaml, ast2700_tsp.yaml).
+#
+# Memory: DDR4 or DDR5 at 0x4_0000_0000.
+# Interrupts: GIC, fed directly and through the two interrupt controllers,
+#      driven by the firmware itself (arch: bare).
+
+name:   AST2700_ARM
+family: ast27xx
+core:   cortex-a35
+target: aarch64-unknown-none
+arch:   bare
+num_irqs: 234
+
+# ── Peripheral instances ──────────────────────────────────────────────────────
+
+peripherals:
+  - name:    SCU0
+    block:   scu0_ast2700_v1::SCU0
+    address: 0x12C02000
+    description: "System control unit of the CPU die"
+
+interrupts:
+  # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
+  # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
+  - { name: SDRAM, number: 0, description: "SDRAM controller" }
+  - { name: GFX2D0, number: 1, description: "2D engine 0" }
+  - { name: GFX2D1, number: 2, description: "2D engine 1" }
+  - { name: RSA, number: 3, description: "RSA engine" }
+  - { name: HACE, number: 4, description: "Hash and crypto engine" }
+  - { name: XDMA0, number: 5, description: "X-DMA 0" }
+  - { name: XDMA1, number: 6, description: "X-DMA 1" }
+  - { name: VIDEO0, number: 7, description: "Video engine 0" }
+  - { name: UART4, number: 8, description: "UART 4" }
+  - { name: BSPI, number: 9, description: "BSPI controller" }
+  - { name: UHCI, number: 10, description: "USB 1.1 host controller" }
+  - { name: GPIO0, number: 11, description: "GPIO controller 0" }
+  - { name: SCU0, number: 12, description: "System control unit of the CPU die" }
+  - { name: RTC, number: 13, description: "Alarm of the real time clock" }
+  - { name: GFX_CRT, number: 14, description: "Display controller" }
+  - { name: EMMC, number: 15, description: "eMMC controller" }
+  - { name: TIMER0, number: 16, description: "Timer 0" }
+  - { name: TIMER1, number: 17, description: "Timer 1" }
+  - { name: TIMER2, number: 18, description: "Timer 2" }
+  - { name: TIMER3, number: 19, description: "Timer 3" }
+  - { name: TIMER4, number: 20, description: "Timer 4" }
+  - { name: TIMER5, number: 21, description: "Timer 5" }
+  - { name: TIMER6, number: 22, description: "Timer 6" }
+  - { name: TIMER7, number: 23, description: "Timer 7" }
+  - { name: MCTP0, number: 24, description: "MCTP controller 0" }
+  - { name: MCTP1, number: 25, description: "MCTP controller 1" }
+  - { name: AHBC0, number: 26, description: "AHB bus controller 0" }
+  - { name: JTAG0, number: 27, description: "JTAG master 0" }
+  - { name: DPTX, number: 28, description: "DisplayPort" }
+  - { name: XHCI_A, number: 30, description: "USB xHCI host controller, port A" }
+  - { name: HUB3_A, number: 31, description: "USB 3 hub, port A" }
+  - { name: VHUB_A, number: 32, description: "USB virtual hub, port A" }
+  - { name: EHCI_A, number: 33, description: "USB EHCI host controller, port A" }
+  - { name: XHCI_B, number: 34, description: "USB xHCI host controller, port B" }
+  - { name: HUB3_B, number: 35, description: "USB 3 hub, port B" }
+  - { name: VHUB_B, number: 36, description: "USB virtual hub, port B" }
+  - { name: EHCI_B, number: 37, description: "USB EHCI host controller, port B" }
+  - { name: FGB_FIRQ0, number: 38, description: "FGB 0, fast interrupt" }
+  - { name: FGB_INTR0, number: 39, description: "FGB 0, normal interrupt" }
+  - { name: FGB_FIRQ1, number: 40, description: "FGB 1, fast interrupt" }
+  - { name: FGB_INTR1, number: 41, description: "FGB 1, normal interrupt" }
+  - { name: HOST2BMC0, number: 42, description: "Host to BMC 0" }
+  - { name: HOST2BMC1, number: 43, description: "Host to BMC 1" }
+  - { name: DRAM_HMAC0, number: 44, description: "DRAM HMAC 0" }
+  - { name: DRAM_HMAC1, number: 45, description: "DRAM HMAC 1" }
+  - { name: DRAM_HMAC2, number: 46, description: "DRAM HMAC 2" }
+  - { name: DRAM_HMAC3, number: 47, description: "DRAM HMAC 3" }
+  - { name: EMMC_BOOT, number: 48, description: "Boot from eMMC engine" }
+  - { name: IBRIDGE0_V, number: 49, description: "Internal bridge 0, interrupt 0" }
+  - { name: IBRIDGE0_M, number: 50, description: "Internal bridge 0, interrupt 1" }
+  - { name: IBRIDGE0_H, number: 51, description: "Internal bridge 0, interrupt 2" }
+  - { name: RVAS_VGA0, number: 52, description: "Remote video of the VGA 0" }
+  - { name: RVAS_VGA1, number: 53, description: "Remote video of the VGA 1" }
+  - { name: XMBOX0, number: 54, description: "Mailbox of the LPC over PCIe 0" }
+  - { name: XMBOX1, number: 55, description: "Mailbox of the LPC over PCIe 1" }
+  - { name: H2X0, number: 56, description: "AHB to PCIe bridge 0" }
+  - { name: H2X1, number: 57, description: "AHB to PCIe bridge 1" }
+  - { name: XSWC0, number: 58, description: "System wakeup control over PCIe 0" }
+  - { name: XSWC1, number: 59, description: "System wakeup control over PCIe 1" }
+  - { name: WDT_ALARM0, number: 60, description: "Alarm of watchdog 0" }
+  - { name: WDT_ALARM1, number: 61, description: "Alarm of watchdog 1" }
+  - { name: WDT_ALARM2, number: 62, description: "Alarm of watchdog 2" }
+  - { name: WDT_ALARM3, number: 63, description: "Alarm of watchdog 3" }
+  - { name: WDT_ALARM4, number: 64, description: "Alarm of watchdog 4" }
+  - { name: WDT_ALARM5, number: 65, description: "Alarm of watchdog 5" }
+  - { name: WDT_ALARM6, number: 66, description: "Alarm of watchdog 6" }
+  - { name: WDT_ALARM7, number: 67, description: "Alarm of watchdog 7" }
+  - { name: WDT_ALARM8, number: 68, description: "Alarm of watchdog 8" }
+  - { name: XLPC0, number: 69, description: "LPC over PCIe 0" }
+  - { name: XSNOOP0, number: 71, description: "Snooping of the POST codes over PCIe 0" }
+  - { name: XIBT0, number: 72, description: "BT interface over PCIe 0" }
+  - { name: XPCC0, number: 73, description: "POST code FIFO and DMA over PCIe 0" }
+  - { name: XKCS1_0, number: 74, description: "KCS channel 1 over PCIe 0" }
+  - { name: XKCS2_0, number: 75, description: "KCS channel 2 over PCIe 0" }
+  - { name: XKCS3_0, number: 76, description: "KCS channel 3 over PCIe 0" }
+  - { name: XKCS4_0, number: 77, description: "KCS channel 4 over PCIe 0" }
+  - { name: XKCS5_0, number: 78, description: "KCS channel 5 over PCIe 0" }
+  - { name: XSIO_SW0, number: 79, description: "Software interrupt of the SuperIO over PCIe 0" }
+  - { name: XVUART1_0, number: 80, description: "Virtual UART 1 over PCIe 0" }
+  - { name: XVUART2_0, number: 81, description: "Virtual UART 2 over PCIe 0" }
+  - { name: XLPC1, number: 82, description: "LPC over PCIe 1" }
+  - { name: XSNOOP1, number: 84, description: "Snooping of the POST codes over PCIe 1" }
+  - { name: XIBT1, number: 85, description: "BT interface over PCIe 1" }
+  - { name: XPCC1, number: 86, description: "POST code FIFO and DMA over PCIe 1" }
+  - { name: XKCS1_1, number: 87, description: "KCS channel 1 over PCIe 1" }
+  - { name: XKCS2_1, number: 88, description: "KCS channel 2 over PCIe 1" }
+  - { name: XKCS3_1, number: 89, description: "KCS channel 3 over PCIe 1" }
+  - { name: XKCS4_1, number: 90, description: "KCS channel 4 over PCIe 1" }
+  - { name: XKCS5_1, number: 91, description: "KCS channel 5 over PCIe 1" }
+  - { name: XSIO_SW1, number: 92, description: "Software interrupt of the SuperIO over PCIe 1" }
+  - { name: XVUART1_1, number: 93, description: "Virtual UART 1 over PCIe 1" }
+  - { name: XVUART2_1, number: 94, description: "Virtual UART 2 over PCIe 1" }
+  - { name: VGA_PACKER0, number: 95, description: "VGA packer 0" }
+  - { name: VGA_RETIME0, number: 96, description: "VGA retiming 0" }
+  - { name: SCU_PCIE0, number: 97, description: "System control unit, PCIe 0" }
+  - { name: SCU_PCIE1, number: 98, description: "System control unit, PCIe 1" }
+  - { name: IPC0, number: 100, description: "Inter-processor communication 0" }
+  - { name: IPC1, number: 101, description: "Inter-processor communication 1" }
+  - { name: IPC2, number: 102, description: "Inter-processor communication 2" }
+  - { name: IPC3, number: 103, description: "Inter-processor communication 3" }
+  - { name: IPC4, number: 104, description: "Inter-processor communication 4" }
+  - { name: IPC5, number: 105, description: "Inter-processor communication 5" }
+  - { name: IPC6, number: 106, description: "Inter-processor communication 6" }
+  - { name: IPC7, number: 107, description: "Inter-processor communication 7" }
+  - { name: IPC8, number: 108, description: "Inter-processor communication 8" }
+  - { name: IPC9, number: 109, description: "Inter-processor communication 9" }
+  - { name: GPIO0_MST1, number: 110, description: "GPIO controller 0, copy for master 1" }
+  - { name: GPIO0_MST2, number: 111, description: "GPIO controller 0, copy for master 2" }
+  - { name: GPIO0_MST3, number: 112, description: "GPIO controller 0, copy for master 3" }
+  - { name: GPIO0_MST4, number: 113, description: "GPIO controller 0, copy for master 4" }
+  - { name: VIDEO1, number: 114, description: "Video engine 1" }
+  - { name: DDR_PHY, number: 116, description: "DDR PHY" }
+  - { name: E2M, number: 117, description: "E2M controllers 0 and 1, both are listed with this number" }
+  - { name: UFS, number: 118, description: "UFS controller" }
+  - { name: INTC0_GRP0, number: 128, description: "INTC0 group 0, combined output of INT128 to INT159: LPC 0 and eSPI 0 with their channels" }
+  - { name: INTC0_GRP1, number: 129, description: "INTC0 group 1, combined output of INT160 to INT191: LPC 1 and eSPI 1 with their channels" }
+  - { name: INTC0_GRP2, number: 130, description: "INTC0 group 2, combined output of INT192 to INT223: I2C 0 to 15, ADC, GPIO 1 and the SGPIO controllers" }
+  - { name: INTC0_GRP3, number: 131, description: "INTC0 group 3, combined output of INT224 to INT255: I3C 0 to 15, watchdogs, FMC, SPI 0 to 2, PWM and tachometer, AHB bus controller 1 and CAN" }
+  - { name: INTC0_GRP4, number: 132, description: "INTC0 group 4, combined output of INT256 to INT287: MACs, MCTP, internal bridge 1 and the UARTs" }
+  - { name: INTC0_GRP5, number: 133, description: "INTC0 group 5, combined output of INT288 to INT319: Second system control unit, SD, JTAG 1, PECI, FSI, OTP, SRAM, LTPI, IPC 10 to 17 and monitors" }
+  - { name: INTC0_GRP6, number: 134, description: "INTC0 group 6, combined output of INT320 to INT351: Interrupts of an external AST1700" }
+  - { name: INTC0_GRP7, number: 135, description: "INTC0 group 7, combined output of INT352 to INT383: Interrupts of a second external AST1700" }
+  - { name: SSP_SW0, number: 144, description: "Software interrupt 0 from the SSP" }
+  - { name: SSP_SW1, number: 145, description: "Software interrupt 1 from the SSP" }
+  - { name: SSP_SW2, number: 146, description: "Software interrupt 2 from the SSP" }
+  - { name: SSP_SW3, number: 147, description: "Software interrupt 3 from the SSP" }
+  - { name: SSP_SW4, number: 148, description: "Software interrupt 4 from the SSP" }
+  - { name: SSP_SW5, number: 149, description: "Software interrupt 5 from the SSP" }
+  - { name: SSP_SW6, number: 150, description: "Software interrupt 6 from the SSP" }
+  - { name: SSP_RESET, number: 151, description: "Reset of the SSP" }
+  - { name: TSP_SW0, number: 152, description: "Software interrupt 0 from the TSP" }
+  - { name: TSP_SW1, number: 153, description: "Software interrupt 1 from the TSP" }
+  - { name: TSP_SW2, number: 154, description: "Software interrupt 2 from the TSP" }
+  - { name: TSP_SW3, number: 155, description: "Software interrupt 3 from the TSP" }
+  - { name: TSP_SW4, number: 156, description: "Software interrupt 4 from the TSP" }
+  - { name: TSP_SW5, number: 157, description: "Software interrupt 5 from the TSP" }
+  - { name: TSP_SW6, number: 158, description: "Software interrupt 6 from the TSP" }
+  - { name: TSP_RESET, number: 159, description: "Reset of the TSP" }
+  - { name: INTC0_GRP0_B, number: 160, description: "INTC0 group 0, second output of INT128 to INT159, for another privilege level" }
+  - { name: INTC0_GRP1_B, number: 161, description: "INTC0 group 1, second output of INT160 to INT191, for another privilege level" }
+  - { name: INTC0_GRP2_B, number: 162, description: "INTC0 group 2, second output of INT192 to INT223, for another privilege level" }
+  - { name: INTC0_GRP3_B, number: 163, description: "INTC0 group 3, second output of INT224 to INT255, for another privilege level" }
+  - { name: INTC0_GRP4_B, number: 164, description: "INTC0 group 4, second output of INT256 to INT287, for another privilege level" }
+  - { name: INTC0_GRP5_B, number: 165, description: "INTC0 group 5, second output of INT288 to INT319, for another privilege level" }
+  - { name: INTC0_GRP6_B, number: 166, description: "INTC0 group 6, second output of INT320 to INT351, for another privilege level" }
+  - { name: INTC0_GRP7_B, number: 167, description: "INTC0 group 7, second output of INT352 to INT383, for another privilege level" }
+  - { name: INTC0_GRP0_C, number: 176, description: "INTC0 group 0, third output of INT128 to INT159, for another privilege level" }
+  - { name: INTC0_GRP1_C, number: 177, description: "INTC0 group 1, third output of INT160 to INT191, for another privilege level" }
+  - { name: INTC0_GRP2_C, number: 178, description: "INTC0 group 2, third output of INT192 to INT223, for another privilege level" }
+  - { name: INTC0_GRP3_C, number: 179, description: "INTC0 group 3, third output of INT224 to INT255, for another privilege level" }
+  - { name: INTC0_GRP4_C, number: 180, description: "INTC0 group 4, third output of INT256 to INT287, for another privilege level" }
+  - { name: INTC0_GRP5_C, number: 181, description: "INTC0 group 5, third output of INT288 to INT319, for another privilege level" }
+  - { name: INTC0_GRP6_C, number: 182, description: "INTC0 group 6, third output of INT320 to INT351, for another privilege level" }
+  - { name: INTC0_GRP7_C, number: 183, description: "INTC0 group 7, third output of INT352 to INT383, for another privilege level" }
+  - { name: INTC0_GRP8_C, number: 184, description: "INTC0 group 8, third output of INT384 to INT415, for another privilege level" }
+  - { name: INTC0_GRP9_C, number: 185, description: "INTC0 group 9, third output of INT416 to INT447, for another privilege level" }
+  - { name: INTC1_GRP0, number: 192, description: "INTC1 group 0, combined output of INT128 to INT159 of the I/O die" }
+  - { name: INTC1_GRP1, number: 193, description: "INTC1 group 1, combined output of INT160 to INT191 of the I/O die" }
+  - { name: INTC1_GRP2, number: 194, description: "INTC1 group 2, combined output of INT192 to INT223 of the I/O die" }
+  - { name: INTC1_GRP3, number: 195, description: "INTC1 group 3, combined output of INT224 to INT255 of the I/O die" }
+  - { name: INTC1_GRP4, number: 196, description: "INTC1 group 4, combined output of INT256 to INT287 of the I/O die" }
+  - { name: INTC1_GRP5, number: 197, description: "INTC1 group 5, combined output of INT288 to INT319 of the I/O die" }
+  - { name: AST1700_INTC1_0, number: 198, description: "Combined output of the INTC1 of an external AST1700, 0" }
+  - { name: AST1700_INTC1_1, number: 199, description: "Combined output of the INTC1 of an external AST1700, 1" }
+  - { name: AST1700B_INTC1_0, number: 200, description: "Combined output of the INTC1 of a second external AST1700, 0" }
+  - { name: AST1700B_INTC1_1, number: 201, description: "Combined output of the INTC1 of a second external AST1700, 1" }
+  - { name: INTC1_GRP0_B, number: 208, description: "INTC1 group 0, second output of INT128 to INT159, for another privilege level" }
+  - { name: INTC1_GRP1_B, number: 209, description: "INTC1 group 1, second output of INT160 to INT191, for another privilege level" }
+  - { name: INTC1_GRP2_B, number: 210, description: "INTC1 group 2, second output of INT192 to INT223, for another privilege level" }
+  - { name: INTC1_GRP3_B, number: 211, description: "INTC1 group 3, second output of INT224 to INT255, for another privilege level" }
+  - { name: INTC1_GRP4_B, number: 212, description: "INTC1 group 4, second output of INT256 to INT287, for another privilege level" }
+  - { name: INTC1_GRP5_B, number: 213, description: "INTC1 group 5, second output of INT288 to INT319, for another privilege level" }
+  - { name: AST1700_INTC1_30, number: 214, description: "Second output of the INTC1 of an external AST1700, 0" }
+  - { name: AST1700_INTC1_31, number: 215, description: "Second output of the INTC1 of an external AST1700, 1" }
+  - { name: AST1700B_INTC1_30, number: 216, description: "Second output of the INTC1 of a second external AST1700, 0" }
+  - { name: AST1700B_INTC1_31, number: 217, description: "Second output of the INTC1 of a second external AST1700, 1" }
+  - { name: INTC1_GRP0_C, number: 224, description: "INTC1 group 0, third output of INT128 to INT159, for another privilege level" }
+  - { name: INTC1_GRP1_C, number: 225, description: "INTC1 group 1, third output of INT160 to INT191, for another privilege level" }
+  - { name: INTC1_GRP2_C, number: 226, description: "INTC1 group 2, third output of INT192 to INT223, for another privilege level" }
+  - { name: INTC1_GRP3_C, number: 227, description: "INTC1 group 3, third output of INT224 to INT255, for another privilege level" }
+  - { name: INTC1_GRP4_C, number: 228, description: "INTC1 group 4, third output of INT256 to INT287, for another privilege level" }
+  - { name: INTC1_GRP5_C, number: 229, description: "INTC1 group 5, third output of INT288 to INT319, for another privilege level" }
+  - { name: AST1700_INTC1_40, number: 230, description: "Third output of the INTC1 of an external AST1700, 0" }
+  - { name: AST1700_INTC1_41, number: 231, description: "Third output of the INTC1 of an external AST1700, 1" }
+  - { name: AST1700B_INTC1_40, number: 232, description: "Third output of the INTC1 of a second external AST1700, 0" }
+  - { name: AST1700B_INTC1_41, number: 233, description: "Third output of the INTC1 of a second external AST1700, 1" }
