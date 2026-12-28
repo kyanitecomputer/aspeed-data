@@ -305,6 +305,8 @@ const (
 	WDT7Base = 0x14c37380
 	// Watchdog of the alternate boot
 	WdtaBase = 0x14c37400
+	// PWM and fan tachometer
+	PWMBase = 0x140c0000
 )
 
 // Interrupt numbers.

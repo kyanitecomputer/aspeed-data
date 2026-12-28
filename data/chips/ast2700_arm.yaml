@@ -769,6 +769,11 @@ peripherals:
     address: 0x14C37400
     description: "Watchdog of the alternate boot"
 
+  - name:    PWM
+    block:   pwm_ast2700_v1::PWM
+    address: 0x140C0000
+    description: "PWM and fan tachometer"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
