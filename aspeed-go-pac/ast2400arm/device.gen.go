@@ -55,6 +55,8 @@ const (
 	HACEBase = 0x1e6e3000
 	// JTAG master
 	JTAGBase = 0x1e6e4000
+	// Real time clock
+	RTCBase = 0x1e781000
 )
 
 // Interrupt numbers.

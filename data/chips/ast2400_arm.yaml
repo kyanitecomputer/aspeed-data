@@ -153,6 +153,11 @@ peripherals:
     address: 0x1E6E4000
     description: "JTAG master"
 
+  - name:    RTC
+    block:   rtc_ast2400_v1::RTC
+    address: 0x1E781000
+    description: "Real time clock"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
