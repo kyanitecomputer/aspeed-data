@@ -103,6 +103,8 @@ const (
 	MBOXBase = 0x1e789200
 	// I2C controllers
 	I2CBase = 0x1e78a000
+	// Bridge from the AHB to PCIe
+	P2xBase = 0x1e6f0000
 )
 
 // Interrupt numbers.

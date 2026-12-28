@@ -1,0 +1,249 @@
+# AST2500 APB to PCIe bridge (P2X) at 0x1E6F0000: sends and receives PCIe transaction layer packets by software, and maps a window of the APB address space to PCIe.
+# To send: wait for TX_IDLE, write the 4 header dwords with TX_DESC[0] first and TX_DESC[3] last (the last write latches the header), write the payload dword by dword to TX_DATA, then set CTRL.TX_START.
+# To receive: set CTRL.RX_EN, wait for CTRL.RX_IDLE or the receive interrupt, read the 4 header dwords RX_DESC[0..3], then read RX_DATA repeatedly for the payload.
+
+block/P2X:
+  description: >
+    APB to PCIe bridge: packet send and receive ports, and a direct mapping
+    window.
+  items:
+    - name: CTRL
+      description: >
+        Engine status and control. Reset 0x00010000.
+      byte_offset: 0x0
+      fieldset: P2X_CTRL
+
+    - name: INTR
+      description: >
+        Interrupt enables and flags. Reset 0.
+      byte_offset: 0x4
+      fieldset: P2X_INTR
+
+    - name: TARGET_TAG
+      description: >
+        Tag filter for received packets. Reset 0.
+      byte_offset: 0x8
+      fieldset: P2X_TARGET_TAG
+
+    - name: TX_DESC
+      description: >
+        Header of the packet to send. Index 0 is bits 127:96, index 3 is bits
+        31:0. Writing index 3 latches the header. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x10
+      fieldset: P2X_VALUE32
+
+    - name: TX_DATA
+      description: >
+        Payload port of the packet to send, one dword per write. Reset 0.
+      byte_offset: 0x20
+      access: Write
+      fieldset: P2X_VALUE32
+
+    - name: RX_DESC
+      description: >
+        Header of the received packet. Index 0 is bits 127:96, index 3 is bits
+        31:0. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x40
+      access: Read
+      fieldset: P2X_VALUE32
+
+    - name: RX_DATA
+      description: >
+        Payload port of the received packet, one dword per read. Reset 0.
+      byte_offset: 0x50
+      access: Read
+      fieldset: P2X_VALUE32
+
+    - name: MSI_EN
+      description: >
+        Enable bits of the incoming MSI interrupts. Reset 0.
+      byte_offset: 0x70
+      fieldset: P2X_VALUE32
+
+    - name: MSI_STATUS
+      description: >
+        Status bits of the incoming MSI interrupts. Reset 0.
+      byte_offset: 0x74
+      fieldset: P2X_VALUE32
+
+    - name: MAP_BASE
+      description: >
+        Base address of the direct mapping window. Reset 0.
+      byte_offset: 0x80
+      fieldset: P2X_VALUE32
+
+    - name: MAP_MASK
+      description: >
+        Mask of the direct mapping window, which sets its size. Reset 0.
+      byte_offset: 0x84
+      fieldset: P2X_VALUE32
+
+    - name: MAP_TAG
+      description: >
+        Tag and time-out of the direct mapping window. Reset 0.
+      byte_offset: 0x88
+      fieldset: P2X_MAP_TAG
+
+fieldset/P2X_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/P2X_CTRL:
+  description: >
+    Engine status and control.
+  fields:
+    - name: RX_EN
+      description: >
+        Bit [0]: 1 = receive packets.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_START
+      description: >
+        Bit [1] (write-only): Write 1 to send the prepared packet.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_HOLD
+      description: >
+        Bit [2]: What happens to a packet that arrives while the receive FIFO
+        is not empty: 0 = drop it, 1 = wait until the FIFO is empty. Waiting
+        holds the PCIe bus.
+      bit_offset: 2
+      bit_size: 1
+    - name: RX_TAG_MATCH
+      description: >
+        Bit [3]: 0 = receive all packets, 1 = receive only packets whose tag
+        matches TARGET_TAG.
+      bit_offset: 3
+      bit_size: 1
+    - name: RX_UNLOCK
+      description: >
+        Bit [4]: Unlock the receive buffer.
+      bit_offset: 4
+      bit_size: 1
+    - name: MSI_RX_EN
+      description: >
+        Bit [5]: 1 = receive MSI packets.
+      bit_offset: 5
+      bit_size: 1
+    - name: TX_IDLE
+      description: >
+        Bit [16] (read-only): The send engine is idle.
+      bit_offset: 16
+      bit_size: 1
+    - name: RX_IDLE
+      description: >
+        Bit [17] (read-only): The receive engine is idle.
+      bit_offset: 17
+      bit_size: 1
+    - name: RX_LEN
+      description: >
+        Bits [22:18] (read-only): Length of the received payload in units of 4
+        bytes: 0 = none, 1 = 4 bytes, up to 16 = 64 bytes. Larger values do
+        not occur.
+      bit_offset: 18
+      bit_size: 5
+
+fieldset/P2X_INTR:
+  description: >
+    Interrupt enables and flags.
+  fields:
+    - name: TX_DONE
+      description: >
+        Bit [0] (write 1 to clear): A packet was sent completely.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_DONE
+      description: >
+        Bit [1] (write 1 to clear): A packet was received completely.
+      bit_offset: 1
+      bit_size: 1
+    - name: INTA
+      description: >
+        Bit [2] (read-only): An INTA arrived.
+      bit_offset: 2
+      bit_size: 1
+    - name: INTB
+      description: >
+        Bit [3] (read-only): An INTB arrived.
+      bit_offset: 3
+      bit_size: 1
+    - name: INTC
+      description: >
+        Bit [4] (read-only): An INTC arrived.
+      bit_offset: 4
+      bit_size: 1
+    - name: INTD
+      description: >
+        Bit [5] (read-only): An INTD arrived.
+      bit_offset: 5
+      bit_size: 1
+    - name: MSI
+      description: >
+        Bit [6] (read-only): An MSI arrived.
+      bit_offset: 6
+      bit_size: 1
+    - name: EN_TX_DONE
+      description: >
+        Bit [16]: Interrupt enable for a completed send.
+      bit_offset: 16
+      bit_size: 1
+    - name: EN_RX_DONE
+      description: >
+        Bit [17]: Interrupt enable for a completed receive.
+      bit_offset: 17
+      bit_size: 1
+    - name: EN_INTA
+      description: >
+        Bit [18]: Interrupt enable for an incoming INTA.
+      bit_offset: 18
+      bit_size: 1
+    - name: EN_INTB
+      description: >
+        Bit [19]: Interrupt enable for an incoming INTB.
+      bit_offset: 19
+      bit_size: 1
+    - name: EN_INTC
+      description: >
+        Bit [20]: Interrupt enable for an incoming INTC.
+      bit_offset: 20
+      bit_size: 1
+    - name: EN_INTD
+      description: >
+        Bit [21]: Interrupt enable for an incoming INTD.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/P2X_TARGET_TAG:
+  description: >
+    Tag filter for received packets.
+  fields:
+    - name: TAG
+      description: >
+        Bits [7:0]: Tag to match when CTRL.RX_TAG_MATCH is set.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/P2X_MAP_TAG:
+  description: >
+    Tag and time-out of the direct mapping window.
+  fields:
+    - name: TAG
+      description: >
+        Bits [7:0]: Tag used for packets of the direct mapping window.
+      bit_offset: 0
+      bit_size: 8
+    - name: TIMEOUT
+      description: >
+        Bits [12:8]: Time-out counter of the direct mapping window.
+      bit_offset: 8
+      bit_size: 5
