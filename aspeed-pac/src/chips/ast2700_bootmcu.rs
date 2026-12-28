@@ -18278,6 +18278,15 @@ pub mod scu0_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03a8usize) as _)
             }
         }
+        ///Control of the programmable delay ring. What the two fields do is not known. Reset 0.
+        #[inline(always)]
+        pub const fn DELAY_RING_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU0_DELAY_RING_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03acusize) as _)
+            }
+        }
         ///Result of the frequency measurement. Reset 0.
         #[inline(always)]
         pub const fn FREQ_RESULT(
@@ -18321,6 +18330,15 @@ pub mod scu0_ast2700_v1 {
         ) -> crate::common::Reg<SCU0_USB_CTRL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0410usize) as _)
+            }
+        }
+        ///Pin selection of the VGA functions. Which pin a field selects is not known. Reset 0.
+        #[inline(always)]
+        pub const fn VGA_PIN_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU0_VGA_PIN_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0414usize) as _)
             }
         }
         ///Write protection of PIN_CTRL1: bit n protects bit n. Write 1 to set a bit; only a reset clears it. Reset 0.
@@ -22041,6 +22059,60 @@ pub mod scu0_ast2700_v1 {
                 self.UART_DBG_DIS(), self.XDMA_HOST_DIS(), self.PCIE_TRACE_DIS(), self
                 .L2A_DIS(), self.XDMA_VGA_DIS(), self.WDT_RESET_FORCE_DIS(), self
                 .RSA_KEY_READ_DIS(), self.TEST_PORT_DIS()
+            )
+        }
+    }
+    ///Control of the programmable delay ring. What the two fields do is not known.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU0_DELAY_RING_CTRL(pub u32);
+    impl SCU0_DELAY_RING_CTRL {
+        ///Bits \[19:0\]: Lower field, use not known.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_LO(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\]: Lower field, use not known.
+        #[inline(always)]
+        pub const fn set_CTRL_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+        ///Bits \[24:20\]: Upper field, use not known.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_HI(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[24:20\]: Upper field, use not known.
+        #[inline(always)]
+        pub const fn set_CTRL_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 20usize)) | (((val as u32) & 0x1f) << 20usize);
+        }
+    }
+    impl Default for SCU0_DELAY_RING_CTRL {
+        #[inline(always)]
+        fn default() -> SCU0_DELAY_RING_CTRL {
+            SCU0_DELAY_RING_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU0_DELAY_RING_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU0_DELAY_RING_CTRL")
+                .field("CTRL_LO", &self.CTRL_LO())
+                .field("CTRL_HI", &self.CTRL_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU0_DELAY_RING_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SCU0_DELAY_RING_CTRL {{ CTRL_LO: {=u32:?}, CTRL_HI: {=u8:?} }}", self
+                .CTRL_LO(), self.CTRL_HI()
             )
         }
     }
@@ -34895,6 +34967,113 @@ pub mod scu0_ast2700_v1 {
     impl defmt::Format for SCU0_VALUE32 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "SCU0_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Pin selection of the VGA functions. Which pin a field selects is not known.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU0_VGA_PIN_CTRL(pub u32);
+    impl SCU0_VGA_PIN_CTRL {
+        ///Bits \[5:0\]: Selection for VGA pin functions.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Selection for VGA pin functions.
+        #[inline(always)]
+        pub const fn set_SEL0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[6\]: Selection for a VGA pin function.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL1(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Selection for a VGA pin function.
+        #[inline(always)]
+        pub const fn set_SEL1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Selection for a VGA pin function.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL2(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Selection for a VGA pin function.
+        #[inline(always)]
+        pub const fn set_SEL2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[9:8\]: Selection for a VGA pin function.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL3(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Selection for a VGA pin function.
+        #[inline(always)]
+        pub const fn set_SEL3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Selection for a VGA pin function.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL4(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\]: Selection for a VGA pin function.
+        #[inline(always)]
+        pub const fn set_SEL4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[13:12\]: Selection for a VGA pin function.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL5(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[13:12\]: Selection for a VGA pin function.
+        #[inline(always)]
+        pub const fn set_SEL5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
+        }
+    }
+    impl Default for SCU0_VGA_PIN_CTRL {
+        #[inline(always)]
+        fn default() -> SCU0_VGA_PIN_CTRL {
+            SCU0_VGA_PIN_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU0_VGA_PIN_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU0_VGA_PIN_CTRL")
+                .field("SEL0", &self.SEL0())
+                .field("SEL1", &self.SEL1())
+                .field("SEL2", &self.SEL2())
+                .field("SEL3", &self.SEL3())
+                .field("SEL4", &self.SEL4())
+                .field("SEL5", &self.SEL5())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU0_VGA_PIN_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU0_VGA_PIN_CTRL {{ SEL0: {=u8:?}, SEL1: {=bool:?}, SEL2: {=bool:?}, SEL3: {=u8:?}, SEL4: {=u8:?}, SEL5: {=u8:?} }}",
+                self.SEL0(), self.SEL1(), self.SEL2(), self.SEL3(), self.SEL4(), self
+                .SEL5()
+            )
         }
     }
     ///Write protection of registers, part 0. Write 1 to set a bit; only a reset clears it.
