@@ -169,6 +169,8 @@ const (
 	SmmcProtBase = 0x12c0e100
 	// Access filter of the global SRAM
 	GsramProtBase = 0x14c0a300
+	// SD/SDIO host controller
+	SDHCIBase = 0x14080000
 )
 
 // Interrupt numbers.
