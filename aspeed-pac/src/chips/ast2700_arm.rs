@@ -899,6 +899,42 @@ pub const LTPI_GPIO1: ltpi_gpio_ast2700_v1::LTPI_GPIO = unsafe {
 pub const MCU_TIMER: rvtimer_ast2700_v1::RVTIMER = unsafe {
     rvtimer_ast2700_v1::RVTIMER::from_ptr(0x14c3_6000usize as _)
 };
+///Watchdog 0
+pub const WDT0: wdt_ast2700_v1::WDT = unsafe {
+    wdt_ast2700_v1::WDT::from_ptr(0x14c3_7000usize as _)
+};
+///Watchdog 1
+pub const WDT1: wdt_ast2700_v1::WDT = unsafe {
+    wdt_ast2700_v1::WDT::from_ptr(0x14c3_7080usize as _)
+};
+///Watchdog 2
+pub const WDT2: wdt_ast2700_v1::WDT = unsafe {
+    wdt_ast2700_v1::WDT::from_ptr(0x14c3_7100usize as _)
+};
+///Watchdog 3
+pub const WDT3: wdt_ast2700_v1::WDT = unsafe {
+    wdt_ast2700_v1::WDT::from_ptr(0x14c3_7180usize as _)
+};
+///Watchdog 4
+pub const WDT4: wdt_ast2700_v1::WDT = unsafe {
+    wdt_ast2700_v1::WDT::from_ptr(0x14c3_7200usize as _)
+};
+///Watchdog 5
+pub const WDT5: wdt_ast2700_v1::WDT = unsafe {
+    wdt_ast2700_v1::WDT::from_ptr(0x14c3_7280usize as _)
+};
+///Watchdog 6
+pub const WDT6: wdt_ast2700_v1::WDT = unsafe {
+    wdt_ast2700_v1::WDT::from_ptr(0x14c3_7300usize as _)
+};
+///Watchdog 7
+pub const WDT7: wdt_ast2700_v1::WDT = unsafe {
+    wdt_ast2700_v1::WDT::from_ptr(0x14c3_7380usize as _)
+};
+///Watchdog of the alternate boot
+pub const WDTA: wdt_ast2700_v1::WDT = unsafe {
+    wdt_ast2700_v1::WDT::from_ptr(0x14c3_7400usize as _)
+};
 ///Flash bridge of eSPI 0
 pub const TAFS0: tafs_ast2700_v1::TAFS = unsafe {
     tafs_ast2700_v1::TAFS::from_ptr(0x14c3_8000usize as _)
@@ -192882,6 +192918,3834 @@ pub mod video_ast2700_v1 {
         #[inline(always)]
         fn from(val: VIDEO_VSYNC_DELAY) -> u8 {
             VIDEO_VSYNC_DELAY::to_bits(val)
+        }
+    }
+}
+pub mod wdt_ast2700_v1 {
+    ///Watchdog: resets the SoC, the full chip or only the CPU, drives an output pin, or raises an interrupt.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for WDT {}
+    unsafe impl Sync for WDT {}
+    impl WDT {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Current count. After a reset or a time-out it holds 0x14FB180 (22 s). A write of 0x4755 to RESTART loads RELOAD into it. Reset 0x014FB180.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<WDT_VALUE32, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Time in microseconds that the counter restarts from, 22 s after reset. Reset 0x014FB180.
+        #[inline(always)]
+        pub const fn RELOAD(self) -> crate::common::Reg<WDT_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Restarts the counter. Reset 0.
+        #[inline(always)]
+        pub const fn RESTART(self) -> crate::common::Reg<WDT_RESTART, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Control. Reset 0x0010.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<WDT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///What happened. Reset 0.
+        #[inline(always)]
+        pub const fn TIMEOUT_STATUS(
+            self,
+        ) -> crate::common::Reg<WDT_TIMEOUT_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Clears TIMEOUT_STATUS. Reset 0.
+        #[inline(always)]
+        pub const fn CLEAR_TIMEOUT_STATUS(
+            self,
+        ) -> crate::common::Reg<WDT_CLEAR_TIMEOUT_STATUS, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Pulse on the output pin, also length of a CPU reset. Bits 31:24 work as a key when written: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for PRE_TIMEOUT_TRIGGER. Any other value changes none of them. Reset 0xFF.
+        #[inline(always)]
+        pub const fn RESET_WIDTH(
+            self,
+        ) -> crate::common::Reg<WDT_RESET_WIDTH, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Controllers that a SoC reset includes, group 1. 1 = reset it. Reset 0x030F1FF1.
+        #[inline(always)]
+        pub const fn RESET_MASK1(
+            self,
+        ) -> crate::common::Reg<WDT_MASK1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Controllers that a SoC reset includes, group 2. 1 = reset it. Reset 0.
+        #[inline(always)]
+        pub const fn RESET_MASK2(
+            self,
+        ) -> crate::common::Reg<WDT_MASK2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Controllers that a SoC reset includes, group 3. 1 = reset it. Reset 0x3FFFFF1.
+        #[inline(always)]
+        pub const fn RESET_MASK3(
+            self,
+        ) -> crate::common::Reg<WDT_MASK3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Controllers that a SoC reset includes, group 4. 1 = reset it. Reset 0.
+        #[inline(always)]
+        pub const fn RESET_MASK4(
+            self,
+        ) -> crate::common::Reg<WDT_MASK4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Controllers that a SoC reset includes, group 5. 1 = reset it. Reset 0.
+        #[inline(always)]
+        pub const fn RESET_MASK5(
+            self,
+        ) -> crate::common::Reg<WDT_MASK5, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Reset by software, always as a SoC reset. Writing 0xAEED_F123 to the register resets the SoC at once as the SW_RESET masks say. Writing 0xDEAD_DEAD clears the counter. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_CTRL(
+            self,
+        ) -> crate::common::Reg<WDT_SW_RESET_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Controllers that a reset by software includes, group 1. 1 = reset it. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_MASK1(
+            self,
+        ) -> crate::common::Reg<WDT_MASK1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Controllers that a reset by software includes, group 2. 1 = reset it. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_MASK2(
+            self,
+        ) -> crate::common::Reg<WDT_MASK2_SW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Controllers that a reset by software includes, group 3. 1 = reset it. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_MASK3(
+            self,
+        ) -> crate::common::Reg<WDT_MASK3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Controllers that a reset by software includes, group 4. 1 = reset it. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_MASK4(
+            self,
+        ) -> crate::common::Reg<WDT_MASK4_SW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Controllers that a reset by software includes, group 5. 1 = reset it. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_MASK5(
+            self,
+        ) -> crate::common::Reg<WDT_MASK5_SW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Switches functions off until the next SRST#. A bit can only be set. Reset 0.
+        #[inline(always)]
+        pub const fn FUNCTION_DISABLE(
+            self,
+        ) -> crate::common::Reg<WDT_FUNCTION_DISABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Scratch byte. Reset 0.
+        #[inline(always)]
+        pub const fn SCRATCH(
+            self,
+        ) -> crate::common::Reg<WDT_SCRATCH, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Write protection of RESET_MASK1. A bit set to 1 freezes the same bit there. Reset 0.
+        #[inline(always)]
+        pub const fn RESET_MASK_WRITE_PROTECT1(
+            self,
+        ) -> crate::common::Reg<WDT_MASK1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Write protection of RESET_MASK2. A bit set to 1 freezes the same bit there. Reset 0.
+        #[inline(always)]
+        pub const fn RESET_MASK_WRITE_PROTECT2(
+            self,
+        ) -> crate::common::Reg<WDT_MASK2_SW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Write protection of RESET_MASK3. A bit set to 1 freezes the same bit there. Reset 0.
+        #[inline(always)]
+        pub const fn RESET_MASK_WRITE_PROTECT3(
+            self,
+        ) -> crate::common::Reg<WDT_MASK3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Write protection of RESET_MASK4. A bit set to 1 freezes the same bit there. Reset 0.
+        #[inline(always)]
+        pub const fn RESET_MASK_WRITE_PROTECT4(
+            self,
+        ) -> crate::common::Reg<WDT_MASK4_SW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Write protection of RESET_MASK5. A bit set to 1 freezes the same bit there. Reset 0.
+        #[inline(always)]
+        pub const fn RESET_MASK_WRITE_PROTECT5(
+            self,
+        ) -> crate::common::Reg<WDT_MASK5_SW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Write protection of SW_RESET_MASK1. A bit set to 1 freezes the same bit there. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_MASK_WRITE_PROTECT1(
+            self,
+        ) -> crate::common::Reg<WDT_MASK1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Write protection of SW_RESET_MASK2. A bit set to 1 freezes the same bit there. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_MASK_WRITE_PROTECT2(
+            self,
+        ) -> crate::common::Reg<WDT_MASK2_SW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Write protection of SW_RESET_MASK3. A bit set to 1 freezes the same bit there. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_MASK_WRITE_PROTECT3(
+            self,
+        ) -> crate::common::Reg<WDT_MASK3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///Write protection of SW_RESET_MASK4. A bit set to 1 freezes the same bit there. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_MASK_WRITE_PROTECT4(
+            self,
+        ) -> crate::common::Reg<WDT_MASK4_SW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Write protection of SW_RESET_MASK5. A bit set to 1 freezes the same bit there. Reset 0.
+        #[inline(always)]
+        pub const fn SW_RESET_MASK_WRITE_PROTECT5(
+            self,
+        ) -> crate::common::Reg<WDT_MASK5_SW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Write protection of the registers of this block. A bit set to 1 freezes the register at the offset in its name. Reset 0.
+        #[inline(always)]
+        pub const fn WRITE_PROTECT(
+            self,
+        ) -> crate::common::Reg<WDT_WRITE_PROTECT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+    }
+    ///Clears TIMEOUT_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_CLEAR_TIMEOUT_STATUS(pub u32);
+    impl WDT_CLEAR_TIMEOUT_STATUS {
+        ///Bit \[0\] (write-only): Write 1 to clear TIMEOUT and INTERRUPT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_TIMEOUT_INTERRUPT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to clear TIMEOUT and INTERRUPT.
+        #[inline(always)]
+        pub const fn set_CLEAR_TIMEOUT_INTERRUPT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[7:1\] (write-only): 0x3B clears the reset counters.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_COUNTER_STATUS_KEY(&self) -> u8 {
+            let val = (self.0 >> 1usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[7:1\] (write-only): 0x3B clears the reset counters.
+        #[inline(always)]
+        pub const fn set_CLEAR_COUNTER_STATUS_KEY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 1usize)) | (((val as u32) & 0x7f) << 1usize);
+        }
+    }
+    impl Default for WDT_CLEAR_TIMEOUT_STATUS {
+        #[inline(always)]
+        fn default() -> WDT_CLEAR_TIMEOUT_STATUS {
+            WDT_CLEAR_TIMEOUT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_CLEAR_TIMEOUT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_CLEAR_TIMEOUT_STATUS")
+                .field("CLEAR_TIMEOUT_INTERRUPT", &self.CLEAR_TIMEOUT_INTERRUPT())
+                .field("CLEAR_COUNTER_STATUS_KEY", &self.CLEAR_COUNTER_STATUS_KEY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_CLEAR_TIMEOUT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_CLEAR_TIMEOUT_STATUS {{ CLEAR_TIMEOUT_INTERRUPT: {=bool:?}, CLEAR_COUNTER_STATUS_KEY: {=u8:?} }}",
+                self.CLEAR_TIMEOUT_INTERRUPT(), self.CLEAR_COUNTER_STATUS_KEY()
+            )
+        }
+    }
+    ///Control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_CTRL(pub u32);
+    impl WDT_CTRL {
+        ///Bit \[0\]: Run. When off, the count holds its value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Run. When off, the count holds its value.
+        #[inline(always)]
+        pub const fn set_WDT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Reset when the time is over, then the watchdog is cleared and stops. Clear TIMEOUT_STATUS.TIMEOUT first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_SYS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Reset when the time is over, then the watchdog is cleared and stops. Clear TIMEOUT_STATUS.TIMEOUT first.
+        #[inline(always)]
+        pub const fn set_RST_SYS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt when the count reaches PRE_TIMEOUT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_INTR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt when the count reaches PRE_TIMEOUT.
+        #[inline(always)]
+        pub const fn set_WDT_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Pulse on the output pin when the time is over, as RESET_WIDTH says.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_EXT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Pulse on the output pin when the time is over, as RESET_WIDTH says.
+        #[inline(always)]
+        pub const fn set_WDT_EXT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = a SoC reset also resets this watchdog. With 0 only SRST# and a full chip reset do.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_RESET_BY_SOC(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = a SoC reset also resets this watchdog. With 0 only SRST# and a full chip reset do.
+        #[inline(always)]
+        pub const fn set_WDT_RESET_BY_SOC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[6:5\]: Reset kind: 0 = SoC, as the reset masks say, 1 = full chip, 2 or 3 = only CPU and FMC, no other block is reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_MODE(&self) -> u8 {
+            let val = (self.0 >> 5usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[6:5\]: Reset kind: 0 = SoC, as the reset masks say, 1 = full chip, 2 or 3 = only CPU and FMC, no other block is reset.
+        #[inline(always)]
+        pub const fn set_RST_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 5usize)) | (((val as u32) & 0x03) << 5usize);
+        }
+        ///Bits \[31:10\]: Interrupt when bits 31:10 of the count equal this and bits 9:0 are 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRE_TIMEOUT(&self) -> u32 {
+            let val = (self.0 >> 10usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[31:10\]: Interrupt when bits 31:10 of the count equal this and bits 9:0 are 0.
+        #[inline(always)]
+        pub const fn set_PRE_TIMEOUT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 10usize))
+                | (((val as u32) & 0x003f_ffff) << 10usize);
+        }
+    }
+    impl Default for WDT_CTRL {
+        #[inline(always)]
+        fn default() -> WDT_CTRL {
+            WDT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_CTRL")
+                .field("WDT_EN", &self.WDT_EN())
+                .field("RST_SYS", &self.RST_SYS())
+                .field("WDT_INTR", &self.WDT_INTR())
+                .field("WDT_EXT", &self.WDT_EXT())
+                .field("WDT_RESET_BY_SOC", &self.WDT_RESET_BY_SOC())
+                .field("RST_MODE", &self.RST_MODE())
+                .field("PRE_TIMEOUT", &self.PRE_TIMEOUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_CTRL {{ WDT_EN: {=bool:?}, RST_SYS: {=bool:?}, WDT_INTR: {=bool:?}, WDT_EXT: {=bool:?}, WDT_RESET_BY_SOC: {=bool:?}, RST_MODE: {=u8:?}, PRE_TIMEOUT: {=u32:?} }}",
+                self.WDT_EN(), self.RST_SYS(), self.WDT_INTR(), self.WDT_EXT(), self
+                .WDT_RESET_BY_SOC(), self.RST_MODE(), self.PRE_TIMEOUT()
+            )
+        }
+    }
+    ///Switches functions off until the next SRST#. A bit can only be set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_FUNCTION_DISABLE(pub u32);
+    impl WDT_FUNCTION_DISABLE {
+        ///Bit \[0\]: The whole watchdog.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISABLE_WDT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The whole watchdog.
+        #[inline(always)]
+        pub const fn set_DISABLE_WDT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Reset of the SoC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISABLE_SOC_RESET(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Reset of the SoC.
+        #[inline(always)]
+        pub const fn set_DISABLE_SOC_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Reset of the full chip.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISABLE_FULL_RESET(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Reset of the full chip.
+        #[inline(always)]
+        pub const fn set_DISABLE_FULL_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Reset of the CPU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISABLE_CPU_FMC_RESET(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Reset of the CPU.
+        #[inline(always)]
+        pub const fn set_DISABLE_CPU_FMC_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISABLE_INTERRUPT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Interrupt.
+        #[inline(always)]
+        pub const fn set_DISABLE_INTERRUPT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Reset by software.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISABLE_SW_RESET(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Reset by software.
+        #[inline(always)]
+        pub const fn set_DISABLE_SW_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for WDT_FUNCTION_DISABLE {
+        #[inline(always)]
+        fn default() -> WDT_FUNCTION_DISABLE {
+            WDT_FUNCTION_DISABLE(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_FUNCTION_DISABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_FUNCTION_DISABLE")
+                .field("DISABLE_WDT", &self.DISABLE_WDT())
+                .field("DISABLE_SOC_RESET", &self.DISABLE_SOC_RESET())
+                .field("DISABLE_FULL_RESET", &self.DISABLE_FULL_RESET())
+                .field("DISABLE_CPU_FMC_RESET", &self.DISABLE_CPU_FMC_RESET())
+                .field("DISABLE_INTERRUPT", &self.DISABLE_INTERRUPT())
+                .field("DISABLE_SW_RESET", &self.DISABLE_SW_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_FUNCTION_DISABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_FUNCTION_DISABLE {{ DISABLE_WDT: {=bool:?}, DISABLE_SOC_RESET: {=bool:?}, DISABLE_FULL_RESET: {=bool:?}, DISABLE_CPU_FMC_RESET: {=bool:?}, DISABLE_INTERRUPT: {=bool:?}, DISABLE_SW_RESET: {=bool:?} }}",
+                self.DISABLE_WDT(), self.DISABLE_SOC_RESET(), self.DISABLE_FULL_RESET(),
+                self.DISABLE_CPU_FMC_RESET(), self.DISABLE_INTERRUPT(), self
+                .DISABLE_SW_RESET()
+            )
+        }
+    }
+    ///Controllers of the first group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_MASK1(pub u32);
+    impl WDT_MASK1 {
+        ///Bit \[0\]: ARM related controllers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ARM(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: ARM related controllers.
+        #[inline(always)]
+        pub const fn set_ARM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: SDRAM controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDRAM(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: SDRAM controller.
+        #[inline(always)]
+        pub const fn set_SDRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: AHB 0 and SLI 0 bridges.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB0_SLI0(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: AHB 0 and SLI 0 bridges.
+        #[inline(always)]
+        pub const fn set_AHB0_SLI0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: EHCI controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EHCI(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: EHCI controller.
+        #[inline(always)]
+        pub const fn set_EHCI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Hash and crypto engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HACE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Hash and crypto engine.
+        #[inline(always)]
+        pub const fn set_HACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: SoC controller: watchdogs, RTC, timers, UARTs and SRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOC(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: SoC controller: watchdogs, RTC, timers, UARTs and SRAM.
+        #[inline(always)]
+        pub const fn set_SOC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Video engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIDEO(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Video engine.
+        #[inline(always)]
+        pub const fn set_VIDEO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 2D engine of the CRT mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn G2D(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 2D engine of the CRT mode.
+        #[inline(always)]
+        pub const fn set_G2D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Remote video RVAS 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RVAS0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Remote video RVAS 0.
+        #[inline(always)]
+        pub const fn set_RVAS0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Remote video RVAS 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RVAS1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Remote video RVAS 1.
+        #[inline(always)]
+        pub const fn set_RVAS1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: GPIO controller 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO0(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: GPIO controller 0.
+        #[inline(always)]
+        pub const fn set_GPIO0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: SSP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SSP(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: SSP.
+        #[inline(always)]
+        pub const fn set_SSP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: TSP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSP(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: TSP.
+        #[inline(always)]
+        pub const fn set_TSP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Graphics CRT controller 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRT0(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Graphics CRT controller 0.
+        #[inline(always)]
+        pub const fn set_CRT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: USB 2.0 host and hub controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB2_HOST(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: USB 2.0 host and hub controller.
+        #[inline(always)]
+        pub const fn set_USB2_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: USB 1.1 UHCI host controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UHCI(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: USB 1.1 UHCI host controller.
+        #[inline(always)]
+        pub const fn set_UHCI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: UFS controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UFS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: UFS controller.
+        #[inline(always)]
+        pub const fn set_UFS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: SD/SDIO controller 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDIO0(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: SD/SDIO controller 0.
+        #[inline(always)]
+        pub const fn set_SDIO0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: H2X8 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H2X8(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: H2X8 controller.
+        #[inline(always)]
+        pub const fn set_H2X8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[22\]: XDMA controller 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XDMA0(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: XDMA controller 0.
+        #[inline(always)]
+        pub const fn set_XDMA0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: MCTP8 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MCTP8(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: MCTP8 controller.
+        #[inline(always)]
+        pub const fn set_MCTP8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: MCTP controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MCTP(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: MCTP controller.
+        #[inline(always)]
+        pub const fn set_MCTP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: JTAG master 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JTAG0(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: JTAG master 0.
+        #[inline(always)]
+        pub const fn set_JTAG0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Graphics CRT controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRT1(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Graphics CRT controller 1.
+        #[inline(always)]
+        pub const fn set_CRT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: XDMA controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XDMA1(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: XDMA controller 1.
+        #[inline(always)]
+        pub const fn set_XDMA1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: DisplayPort controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DP(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: DisplayPort controller.
+        #[inline(always)]
+        pub const fn set_DP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: DisplayPort MCU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DP_MCU(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: DisplayPort MCU.
+        #[inline(always)]
+        pub const fn set_DP_MCU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: General purpose MCU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GP_MCU(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: General purpose MCU.
+        #[inline(always)]
+        pub const fn set_GP_MCU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: H2X controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H2X(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: H2X controller.
+        #[inline(always)]
+        pub const fn set_H2X(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for WDT_MASK1 {
+        #[inline(always)]
+        fn default() -> WDT_MASK1 {
+            WDT_MASK1(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_MASK1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_MASK1")
+                .field("ARM", &self.ARM())
+                .field("SDRAM", &self.SDRAM())
+                .field("AHB0_SLI0", &self.AHB0_SLI0())
+                .field("EHCI", &self.EHCI())
+                .field("HACE", &self.HACE())
+                .field("SOC", &self.SOC())
+                .field("VIDEO", &self.VIDEO())
+                .field("G2D", &self.G2D())
+                .field("RVAS0", &self.RVAS0())
+                .field("RVAS1", &self.RVAS1())
+                .field("GPIO0", &self.GPIO0())
+                .field("SSP", &self.SSP())
+                .field("TSP", &self.TSP())
+                .field("CRT0", &self.CRT0())
+                .field("USB2_HOST", &self.USB2_HOST())
+                .field("UHCI", &self.UHCI())
+                .field("UFS", &self.UFS())
+                .field("SDIO0", &self.SDIO0())
+                .field("H2X8", &self.H2X8())
+                .field("XDMA0", &self.XDMA0())
+                .field("MCTP8", &self.MCTP8())
+                .field("MCTP", &self.MCTP())
+                .field("JTAG0", &self.JTAG0())
+                .field("CRT1", &self.CRT1())
+                .field("XDMA1", &self.XDMA1())
+                .field("DP", &self.DP())
+                .field("DP_MCU", &self.DP_MCU())
+                .field("GP_MCU", &self.GP_MCU())
+                .field("H2X", &self.H2X())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_MASK1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_MASK1 {{ ARM: {=bool:?}, SDRAM: {=bool:?}, AHB0_SLI0: {=bool:?}, EHCI: {=bool:?}, HACE: {=bool:?}, SOC: {=bool:?}, VIDEO: {=bool:?}, G2D: {=bool:?}, RVAS0: {=bool:?}, RVAS1: {=bool:?}, GPIO0: {=bool:?}, SSP: {=bool:?}, TSP: {=bool:?}, CRT0: {=bool:?}, USB2_HOST: {=bool:?}, UHCI: {=bool:?}, UFS: {=bool:?}, SDIO0: {=bool:?}, H2X8: {=bool:?}, XDMA0: {=bool:?}, MCTP8: {=bool:?}, MCTP: {=bool:?}, JTAG0: {=bool:?}, CRT1: {=bool:?}, XDMA1: {=bool:?}, DP: {=bool:?}, DP_MCU: {=bool:?}, GP_MCU: {=bool:?}, H2X: {=bool:?} }}",
+                self.ARM(), self.SDRAM(), self.AHB0_SLI0(), self.EHCI(), self.HACE(),
+                self.SOC(), self.VIDEO(), self.G2D(), self.RVAS0(), self.RVAS1(), self
+                .GPIO0(), self.SSP(), self.TSP(), self.CRT0(), self.USB2_HOST(), self
+                .UHCI(), self.UFS(), self.SDIO0(), self.H2X8(), self.XDMA0(), self
+                .MCTP8(), self.MCTP(), self.JTAG0(), self.CRT1(), self.XDMA1(), self
+                .DP(), self.DP_MCU(), self.GP_MCU(), self.H2X()
+            )
+        }
+    }
+    ///Controllers of the second group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_MASK2(pub u32);
+    impl WDT_MASK2 {
+        ///Bit \[0\]: USB 3 port A, host controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3A_HOST(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: USB 3 port A, host controller.
+        #[inline(always)]
+        pub const fn set_USB3A_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: USB 3 port A, virtual hub USB 3 part.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3A_VHUB3(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: USB 3 port A, virtual hub USB 3 part.
+        #[inline(always)]
+        pub const fn set_USB3A_VHUB3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: USB 3 port A, virtual hub USB 2 part.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3A_VHUB2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: USB 3 port A, virtual hub USB 2 part.
+        #[inline(always)]
+        pub const fn set_USB3A_VHUB2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: USB 3 port B, host controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3B_HOST(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: USB 3 port B, host controller.
+        #[inline(always)]
+        pub const fn set_USB3B_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: USB 3 port B, virtual hub USB 3 part.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3B_VHUB3(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: USB 3 port B, virtual hub USB 3 part.
+        #[inline(always)]
+        pub const fn set_USB3B_VHUB3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: USB 3 port B, virtual hub USB 2 part.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3B_VHUB2(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: USB 3 port B, virtual hub USB 2 part.
+        #[inline(always)]
+        pub const fn set_USB3B_VHUB2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: SM3 engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SM3(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: SM3 engine.
+        #[inline(always)]
+        pub const fn set_SM3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: SM4 engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SM4(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: SM4 engine.
+        #[inline(always)]
+        pub const fn set_SM4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: SHA3 engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHA3(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: SHA3 engine.
+        #[inline(always)]
+        pub const fn set_SHA3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: RSA engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: RSA engine.
+        #[inline(always)]
+        pub const fn set_RSA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: E2M controller 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn E2M0(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: E2M controller 0.
+        #[inline(always)]
+        pub const fn set_E2M0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: E2M controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn E2M1(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: E2M controller 1.
+        #[inline(always)]
+        pub const fn set_E2M1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+    }
+    impl Default for WDT_MASK2 {
+        #[inline(always)]
+        fn default() -> WDT_MASK2 {
+            WDT_MASK2(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_MASK2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_MASK2")
+                .field("USB3A_HOST", &self.USB3A_HOST())
+                .field("USB3A_VHUB3", &self.USB3A_VHUB3())
+                .field("USB3A_VHUB2", &self.USB3A_VHUB2())
+                .field("USB3B_HOST", &self.USB3B_HOST())
+                .field("USB3B_VHUB3", &self.USB3B_VHUB3())
+                .field("USB3B_VHUB2", &self.USB3B_VHUB2())
+                .field("SM3", &self.SM3())
+                .field("SM4", &self.SM4())
+                .field("SHA3", &self.SHA3())
+                .field("RSA", &self.RSA())
+                .field("E2M0", &self.E2M0())
+                .field("E2M1", &self.E2M1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_MASK2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_MASK2 {{ USB3A_HOST: {=bool:?}, USB3A_VHUB3: {=bool:?}, USB3A_VHUB2: {=bool:?}, USB3B_HOST: {=bool:?}, USB3B_VHUB3: {=bool:?}, USB3B_VHUB2: {=bool:?}, SM3: {=bool:?}, SM4: {=bool:?}, SHA3: {=bool:?}, RSA: {=bool:?}, E2M0: {=bool:?}, E2M1: {=bool:?} }}",
+                self.USB3A_HOST(), self.USB3A_VHUB3(), self.USB3A_VHUB2(), self
+                .USB3B_HOST(), self.USB3B_VHUB3(), self.USB3B_VHUB2(), self.SM3(), self
+                .SM4(), self.SHA3(), self.RSA(), self.E2M0(), self.E2M1()
+            )
+        }
+    }
+    ///Controllers of the second group that the software reset and the protections know.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_MASK2_SW(pub u32);
+    impl WDT_MASK2_SW {
+        ///Bit \[0\]: USB 3 port A, host controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3A_HOST(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: USB 3 port A, host controller.
+        #[inline(always)]
+        pub const fn set_USB3A_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: USB 3 port A, virtual hub USB 3 part.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3A_VHUB3(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: USB 3 port A, virtual hub USB 3 part.
+        #[inline(always)]
+        pub const fn set_USB3A_VHUB3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: USB 3 port A, virtual hub USB 2 part.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3A_VHUB2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: USB 3 port A, virtual hub USB 2 part.
+        #[inline(always)]
+        pub const fn set_USB3A_VHUB2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: USB 3 port B, host controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3B_HOST(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: USB 3 port B, host controller.
+        #[inline(always)]
+        pub const fn set_USB3B_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: USB 3 port B, virtual hub USB 3 part.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3B_VHUB3(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: USB 3 port B, virtual hub USB 3 part.
+        #[inline(always)]
+        pub const fn set_USB3B_VHUB3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: USB 3 port B, virtual hub USB 2 part.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB3B_VHUB2(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: USB 3 port B, virtual hub USB 2 part.
+        #[inline(always)]
+        pub const fn set_USB3B_VHUB2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: SM3 engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SM3(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: SM3 engine.
+        #[inline(always)]
+        pub const fn set_SM3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: SM4 engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SM4(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: SM4 engine.
+        #[inline(always)]
+        pub const fn set_SM4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: SHA3 engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHA3(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: SHA3 engine.
+        #[inline(always)]
+        pub const fn set_SHA3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for WDT_MASK2_SW {
+        #[inline(always)]
+        fn default() -> WDT_MASK2_SW {
+            WDT_MASK2_SW(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_MASK2_SW {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_MASK2_SW")
+                .field("USB3A_HOST", &self.USB3A_HOST())
+                .field("USB3A_VHUB3", &self.USB3A_VHUB3())
+                .field("USB3A_VHUB2", &self.USB3A_VHUB2())
+                .field("USB3B_HOST", &self.USB3B_HOST())
+                .field("USB3B_VHUB3", &self.USB3B_VHUB3())
+                .field("USB3B_VHUB2", &self.USB3B_VHUB2())
+                .field("SM3", &self.SM3())
+                .field("SM4", &self.SM4())
+                .field("SHA3", &self.SHA3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_MASK2_SW {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_MASK2_SW {{ USB3A_HOST: {=bool:?}, USB3A_VHUB3: {=bool:?}, USB3A_VHUB2: {=bool:?}, USB3B_HOST: {=bool:?}, USB3B_VHUB3: {=bool:?}, USB3B_VHUB2: {=bool:?}, SM3: {=bool:?}, SM4: {=bool:?}, SHA3: {=bool:?} }}",
+                self.USB3A_HOST(), self.USB3A_VHUB3(), self.USB3A_VHUB2(), self
+                .USB3B_HOST(), self.USB3B_VHUB3(), self.USB3B_VHUB2(), self.SM3(), self
+                .SM4(), self.SHA3()
+            )
+        }
+    }
+    ///Controllers of the third group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_MASK3(pub u32);
+    impl WDT_MASK3 {
+        ///Bit \[0\]: LPC controller 0 and what belongs to it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: LPC controller 0 and what belongs to it.
+        #[inline(always)]
+        pub const fn set_LPC0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: LPC controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: LPC controller 1.
+        #[inline(always)]
+        pub const fn set_LPC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: MDC/MDIO bridges.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MDIO(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: MDC/MDIO bridges.
+        #[inline(always)]
+        pub const fn set_MDIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: PECI bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PECI(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: PECI bridge.
+        #[inline(always)]
+        pub const fn set_PECI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: PWM controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: PWM controller.
+        #[inline(always)]
+        pub const fn set_PWM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Ethernet MAC 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC0(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Ethernet MAC 0.
+        #[inline(always)]
+        pub const fn set_MAC0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Ethernet MAC 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Ethernet MAC 1.
+        #[inline(always)]
+        pub const fn set_MAC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Ethernet MAC 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Ethernet MAC 2.
+        #[inline(always)]
+        pub const fn set_MAC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: ADC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: ADC.
+        #[inline(always)]
+        pub const fn set_ADC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: SD/SDIO controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDIO1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: SD/SDIO controller 1.
+        #[inline(always)]
+        pub const fn set_SDIO1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: eSPI controller 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI0(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: eSPI controller 0.
+        #[inline(always)]
+        pub const fn set_ESPI0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: eSPI controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI1(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: eSPI controller 1.
+        #[inline(always)]
+        pub const fn set_ESPI1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: JTAG master 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JTAG1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: JTAG master 1.
+        #[inline(always)]
+        pub const fn set_JTAG1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: SPI controller 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI0(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: SPI controller 0.
+        #[inline(always)]
+        pub const fn set_SPI0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: SPI controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI1(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: SPI controller 1.
+        #[inline(always)]
+        pub const fn set_SPI1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: SPI controller 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI2(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: SPI controller 2.
+        #[inline(always)]
+        pub const fn set_SPI2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: I3C bus 0 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C0(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: I3C bus 0 controller.
+        #[inline(always)]
+        pub const fn set_I3C0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: I3C bus 1 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C1(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: I3C bus 1 controller.
+        #[inline(always)]
+        pub const fn set_I3C1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: I3C bus 2 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C2(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: I3C bus 2 controller.
+        #[inline(always)]
+        pub const fn set_I3C2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: I3C bus 3 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C3(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: I3C bus 3 controller.
+        #[inline(always)]
+        pub const fn set_I3C3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: I3C bus 4 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C4(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: I3C bus 4 controller.
+        #[inline(always)]
+        pub const fn set_I3C4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: I3C bus 5 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C5(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: I3C bus 5 controller.
+        #[inline(always)]
+        pub const fn set_I3C5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: I3C bus 6 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C6(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: I3C bus 6 controller.
+        #[inline(always)]
+        pub const fn set_I3C6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: I3C bus 7 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C7(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: I3C bus 7 controller.
+        #[inline(always)]
+        pub const fn set_I3C7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: I3C bus 8 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C8(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: I3C bus 8 controller.
+        #[inline(always)]
+        pub const fn set_I3C8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: I3C bus 9 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C9(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: I3C bus 9 controller.
+        #[inline(always)]
+        pub const fn set_I3C9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: I3C bus 10 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C10(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: I3C bus 10 controller.
+        #[inline(always)]
+        pub const fn set_I3C10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: I3C bus 11 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C11(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: I3C bus 11 controller.
+        #[inline(always)]
+        pub const fn set_I3C11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: I3C bus 12 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C12(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: I3C bus 12 controller.
+        #[inline(always)]
+        pub const fn set_I3C12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: I3C bus 13 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C13(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: I3C bus 13 controller.
+        #[inline(always)]
+        pub const fn set_I3C13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: I3C bus 14 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C14(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: I3C bus 14 controller.
+        #[inline(always)]
+        pub const fn set_I3C14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: I3C bus 15 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C15(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: I3C bus 15 controller.
+        #[inline(always)]
+        pub const fn set_I3C15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for WDT_MASK3 {
+        #[inline(always)]
+        fn default() -> WDT_MASK3 {
+            WDT_MASK3(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_MASK3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_MASK3")
+                .field("LPC0", &self.LPC0())
+                .field("LPC1", &self.LPC1())
+                .field("MDIO", &self.MDIO())
+                .field("PECI", &self.PECI())
+                .field("PWM", &self.PWM())
+                .field("MAC0", &self.MAC0())
+                .field("MAC1", &self.MAC1())
+                .field("MAC2", &self.MAC2())
+                .field("ADC", &self.ADC())
+                .field("SDIO1", &self.SDIO1())
+                .field("ESPI0", &self.ESPI0())
+                .field("ESPI1", &self.ESPI1())
+                .field("JTAG1", &self.JTAG1())
+                .field("SPI0", &self.SPI0())
+                .field("SPI1", &self.SPI1())
+                .field("SPI2", &self.SPI2())
+                .field("I3C0", &self.I3C0())
+                .field("I3C1", &self.I3C1())
+                .field("I3C2", &self.I3C2())
+                .field("I3C3", &self.I3C3())
+                .field("I3C4", &self.I3C4())
+                .field("I3C5", &self.I3C5())
+                .field("I3C6", &self.I3C6())
+                .field("I3C7", &self.I3C7())
+                .field("I3C8", &self.I3C8())
+                .field("I3C9", &self.I3C9())
+                .field("I3C10", &self.I3C10())
+                .field("I3C11", &self.I3C11())
+                .field("I3C12", &self.I3C12())
+                .field("I3C13", &self.I3C13())
+                .field("I3C14", &self.I3C14())
+                .field("I3C15", &self.I3C15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_MASK3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_MASK3 {{ LPC0: {=bool:?}, LPC1: {=bool:?}, MDIO: {=bool:?}, PECI: {=bool:?}, PWM: {=bool:?}, MAC0: {=bool:?}, MAC1: {=bool:?}, MAC2: {=bool:?}, ADC: {=bool:?}, SDIO1: {=bool:?}, ESPI0: {=bool:?}, ESPI1: {=bool:?}, JTAG1: {=bool:?}, SPI0: {=bool:?}, SPI1: {=bool:?}, SPI2: {=bool:?}, I3C0: {=bool:?}, I3C1: {=bool:?}, I3C2: {=bool:?}, I3C3: {=bool:?}, I3C4: {=bool:?}, I3C5: {=bool:?}, I3C6: {=bool:?}, I3C7: {=bool:?}, I3C8: {=bool:?}, I3C9: {=bool:?}, I3C10: {=bool:?}, I3C11: {=bool:?}, I3C12: {=bool:?}, I3C13: {=bool:?}, I3C14: {=bool:?}, I3C15: {=bool:?} }}",
+                self.LPC0(), self.LPC1(), self.MDIO(), self.PECI(), self.PWM(), self
+                .MAC0(), self.MAC1(), self.MAC2(), self.ADC(), self.SDIO1(), self
+                .ESPI0(), self.ESPI1(), self.JTAG1(), self.SPI0(), self.SPI1(), self
+                .SPI2(), self.I3C0(), self.I3C1(), self.I3C2(), self.I3C3(), self.I3C4(),
+                self.I3C5(), self.I3C6(), self.I3C7(), self.I3C8(), self.I3C9(), self
+                .I3C10(), self.I3C11(), self.I3C12(), self.I3C13(), self.I3C14(), self
+                .I3C15()
+            )
+        }
+    }
+    ///Controllers of the fourth group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_MASK4(pub u32);
+    impl WDT_MASK4 {
+        ///Bit \[0\]: ARM related controllers. Set it together with bit 0 of the first mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ARM(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: ARM related controllers. Set it together with bit 0 of the first mask.
+        #[inline(always)]
+        pub const fn set_ARM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: SoC controller: watchdogs, UARTs and boot SRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOC(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: SoC controller: watchdogs, UARTs and boot SRAM.
+        #[inline(always)]
+        pub const fn set_SOC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: AHB 2 bridges.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: AHB 2 bridges.
+        #[inline(always)]
+        pub const fn set_AHB2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: SLI 2 bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLI2(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: SLI 2 bridge.
+        #[inline(always)]
+        pub const fn set_SLI2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[5\]: UART 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART0(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: UART 0.
+        #[inline(always)]
+        pub const fn set_UART0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: UART 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: UART 1.
+        #[inline(always)]
+        pub const fn set_UART1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: UART 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: UART 2.
+        #[inline(always)]
+        pub const fn set_UART2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: UART 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: UART 3.
+        #[inline(always)]
+        pub const fn set_UART3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: I2C filter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_FILTER(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: I2C filter.
+        #[inline(always)]
+        pub const fn set_I2C_FILTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: SAFS controller 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAFS0(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: SAFS controller 0.
+        #[inline(always)]
+        pub const fn set_SAFS0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: SAFS controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAFS1(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: SAFS controller 1.
+        #[inline(always)]
+        pub const fn set_SAFS1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: GPIO controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: GPIO controller 1.
+        #[inline(always)]
+        pub const fn set_GPIO1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: FSI controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FSI(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: FSI controller.
+        #[inline(always)]
+        pub const fn set_FSI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: CAN controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: CAN controller.
+        #[inline(always)]
+        pub const fn set_CAN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: MCTP controller (a second one, next to bit 24 of the first masks).
+        #[must_use]
+        #[inline(always)]
+        pub const fn MCTP_B(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: MCTP controller (a second one, next to bit 24 of the first masks).
+        #[inline(always)]
+        pub const fn set_MCTP_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: UART 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART5(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: UART 5.
+        #[inline(always)]
+        pub const fn set_UART5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: UART 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART6(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: UART 6.
+        #[inline(always)]
+        pub const fn set_UART6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: UART 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART7(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: UART 7.
+        #[inline(always)]
+        pub const fn set_UART7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: UART 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART8(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: UART 8.
+        #[inline(always)]
+        pub const fn set_UART8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Boot MCU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BOOTMCU(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Boot MCU.
+        #[inline(always)]
+        pub const fn set_BOOTMCU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: IO MCU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IOMCU(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: IO MCU.
+        #[inline(always)]
+        pub const fn set_IOMCU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: LTPI controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LTPI(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: LTPI controller.
+        #[inline(always)]
+        pub const fn set_LTPI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: VGA link controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGALINK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: VGA link controller.
+        #[inline(always)]
+        pub const fn set_VGALINK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[25\]: LTPI controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LTPI1(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: LTPI controller 1.
+        #[inline(always)]
+        pub const fn set_LTPI1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[28\]: LTPI GPIO controller 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LTPI_GPIO0(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: LTPI GPIO controller 0.
+        #[inline(always)]
+        pub const fn set_LTPI_GPIO0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: LTPI GPIO controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LTPI_GPIO1(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: LTPI GPIO controller 1.
+        #[inline(always)]
+        pub const fn set_LTPI_GPIO1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[31\]: Global registers of the I3C controllers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_GLOBAL(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Global registers of the I3C controllers.
+        #[inline(always)]
+        pub const fn set_I3C_GLOBAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for WDT_MASK4 {
+        #[inline(always)]
+        fn default() -> WDT_MASK4 {
+            WDT_MASK4(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_MASK4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_MASK4")
+                .field("ARM", &self.ARM())
+                .field("SOC", &self.SOC())
+                .field("AHB2", &self.AHB2())
+                .field("SLI2", &self.SLI2())
+                .field("UART0", &self.UART0())
+                .field("UART1", &self.UART1())
+                .field("UART2", &self.UART2())
+                .field("UART3", &self.UART3())
+                .field("I2C_FILTER", &self.I2C_FILTER())
+                .field("SAFS0", &self.SAFS0())
+                .field("SAFS1", &self.SAFS1())
+                .field("GPIO1", &self.GPIO1())
+                .field("FSI", &self.FSI())
+                .field("CAN", &self.CAN())
+                .field("MCTP_B", &self.MCTP_B())
+                .field("UART5", &self.UART5())
+                .field("UART6", &self.UART6())
+                .field("UART7", &self.UART7())
+                .field("UART8", &self.UART8())
+                .field("BOOTMCU", &self.BOOTMCU())
+                .field("IOMCU", &self.IOMCU())
+                .field("LTPI", &self.LTPI())
+                .field("VGALINK", &self.VGALINK())
+                .field("LTPI1", &self.LTPI1())
+                .field("LTPI_GPIO0", &self.LTPI_GPIO0())
+                .field("LTPI_GPIO1", &self.LTPI_GPIO1())
+                .field("I3C_GLOBAL", &self.I3C_GLOBAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_MASK4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_MASK4 {{ ARM: {=bool:?}, SOC: {=bool:?}, AHB2: {=bool:?}, SLI2: {=bool:?}, UART0: {=bool:?}, UART1: {=bool:?}, UART2: {=bool:?}, UART3: {=bool:?}, I2C_FILTER: {=bool:?}, SAFS0: {=bool:?}, SAFS1: {=bool:?}, GPIO1: {=bool:?}, FSI: {=bool:?}, CAN: {=bool:?}, MCTP_B: {=bool:?}, UART5: {=bool:?}, UART6: {=bool:?}, UART7: {=bool:?}, UART8: {=bool:?}, BOOTMCU: {=bool:?}, IOMCU: {=bool:?}, LTPI: {=bool:?}, VGALINK: {=bool:?}, LTPI1: {=bool:?}, LTPI_GPIO0: {=bool:?}, LTPI_GPIO1: {=bool:?}, I3C_GLOBAL: {=bool:?} }}",
+                self.ARM(), self.SOC(), self.AHB2(), self.SLI2(), self.UART0(), self
+                .UART1(), self.UART2(), self.UART3(), self.I2C_FILTER(), self.SAFS0(),
+                self.SAFS1(), self.GPIO1(), self.FSI(), self.CAN(), self.MCTP_B(), self
+                .UART5(), self.UART6(), self.UART7(), self.UART8(), self.BOOTMCU(), self
+                .IOMCU(), self.LTPI(), self.VGALINK(), self.LTPI1(), self.LTPI_GPIO0(),
+                self.LTPI_GPIO1(), self.I3C_GLOBAL()
+            )
+        }
+    }
+    ///Controllers of the fourth group that the software reset and the protections know.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_MASK4_SW(pub u32);
+    impl WDT_MASK4_SW {
+        ///Bit \[0\]: ARM related controllers. Set it together with bit 0 of the first mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ARM(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: ARM related controllers. Set it together with bit 0 of the first mask.
+        #[inline(always)]
+        pub const fn set_ARM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: SoC controller: watchdogs, UARTs and boot SRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOC(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: SoC controller: watchdogs, UARTs and boot SRAM.
+        #[inline(always)]
+        pub const fn set_SOC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: AHB 2 bridges.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: AHB 2 bridges.
+        #[inline(always)]
+        pub const fn set_AHB2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: SLI 2 bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLI2(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: SLI 2 bridge.
+        #[inline(always)]
+        pub const fn set_SLI2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[5\]: UART 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART0(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: UART 0.
+        #[inline(always)]
+        pub const fn set_UART0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: UART 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: UART 1.
+        #[inline(always)]
+        pub const fn set_UART1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: UART 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: UART 2.
+        #[inline(always)]
+        pub const fn set_UART2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: UART 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: UART 3.
+        #[inline(always)]
+        pub const fn set_UART3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: I2C filter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_FILTER(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: I2C filter.
+        #[inline(always)]
+        pub const fn set_I2C_FILTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: SAFS controller 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAFS0(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: SAFS controller 0.
+        #[inline(always)]
+        pub const fn set_SAFS0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: SAFS controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAFS1(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: SAFS controller 1.
+        #[inline(always)]
+        pub const fn set_SAFS1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: GPIO controller 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: GPIO controller 1.
+        #[inline(always)]
+        pub const fn set_GPIO1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: FSI controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FSI(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: FSI controller.
+        #[inline(always)]
+        pub const fn set_FSI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: CAN controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: CAN controller.
+        #[inline(always)]
+        pub const fn set_CAN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: MCTP controller (a second one, next to bit 24 of the first masks).
+        #[must_use]
+        #[inline(always)]
+        pub const fn MCTP_B(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: MCTP controller (a second one, next to bit 24 of the first masks).
+        #[inline(always)]
+        pub const fn set_MCTP_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: UART 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART5(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: UART 5.
+        #[inline(always)]
+        pub const fn set_UART5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: UART 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART6(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: UART 6.
+        #[inline(always)]
+        pub const fn set_UART6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: UART 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART7(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: UART 7.
+        #[inline(always)]
+        pub const fn set_UART7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: UART 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART8(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: UART 8.
+        #[inline(always)]
+        pub const fn set_UART8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[21\]: IO MCU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IOMCU(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: IO MCU.
+        #[inline(always)]
+        pub const fn set_IOMCU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: LTPI controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LTPI(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: LTPI controller.
+        #[inline(always)]
+        pub const fn set_LTPI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: VGA link controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGALINK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: VGA link controller.
+        #[inline(always)]
+        pub const fn set_VGALINK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[31\]: Global registers of the I3C controllers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_GLOBAL(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Global registers of the I3C controllers.
+        #[inline(always)]
+        pub const fn set_I3C_GLOBAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for WDT_MASK4_SW {
+        #[inline(always)]
+        fn default() -> WDT_MASK4_SW {
+            WDT_MASK4_SW(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_MASK4_SW {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_MASK4_SW")
+                .field("ARM", &self.ARM())
+                .field("SOC", &self.SOC())
+                .field("AHB2", &self.AHB2())
+                .field("SLI2", &self.SLI2())
+                .field("UART0", &self.UART0())
+                .field("UART1", &self.UART1())
+                .field("UART2", &self.UART2())
+                .field("UART3", &self.UART3())
+                .field("I2C_FILTER", &self.I2C_FILTER())
+                .field("SAFS0", &self.SAFS0())
+                .field("SAFS1", &self.SAFS1())
+                .field("GPIO1", &self.GPIO1())
+                .field("FSI", &self.FSI())
+                .field("CAN", &self.CAN())
+                .field("MCTP_B", &self.MCTP_B())
+                .field("UART5", &self.UART5())
+                .field("UART6", &self.UART6())
+                .field("UART7", &self.UART7())
+                .field("UART8", &self.UART8())
+                .field("IOMCU", &self.IOMCU())
+                .field("LTPI", &self.LTPI())
+                .field("VGALINK", &self.VGALINK())
+                .field("I3C_GLOBAL", &self.I3C_GLOBAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_MASK4_SW {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_MASK4_SW {{ ARM: {=bool:?}, SOC: {=bool:?}, AHB2: {=bool:?}, SLI2: {=bool:?}, UART0: {=bool:?}, UART1: {=bool:?}, UART2: {=bool:?}, UART3: {=bool:?}, I2C_FILTER: {=bool:?}, SAFS0: {=bool:?}, SAFS1: {=bool:?}, GPIO1: {=bool:?}, FSI: {=bool:?}, CAN: {=bool:?}, MCTP_B: {=bool:?}, UART5: {=bool:?}, UART6: {=bool:?}, UART7: {=bool:?}, UART8: {=bool:?}, IOMCU: {=bool:?}, LTPI: {=bool:?}, VGALINK: {=bool:?}, I3C_GLOBAL: {=bool:?} }}",
+                self.ARM(), self.SOC(), self.AHB2(), self.SLI2(), self.UART0(), self
+                .UART1(), self.UART2(), self.UART3(), self.I2C_FILTER(), self.SAFS0(),
+                self.SAFS1(), self.GPIO1(), self.FSI(), self.CAN(), self.MCTP_B(), self
+                .UART5(), self.UART6(), self.UART7(), self.UART8(), self.IOMCU(), self
+                .LTPI(), self.VGALINK(), self.I3C_GLOBAL()
+            )
+        }
+    }
+    ///Controllers of the fifth group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_MASK5(pub u32);
+    impl WDT_MASK5 {
+        ///Bit \[0\]: Global registers of the I2C controllers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_GLOBAL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Global registers of the I2C controllers.
+        #[inline(always)]
+        pub const fn set_I2C_GLOBAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: I2C bus 0 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C0(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: I2C bus 0 controller.
+        #[inline(always)]
+        pub const fn set_I2C0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: I2C bus 1 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C1(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: I2C bus 1 controller.
+        #[inline(always)]
+        pub const fn set_I2C1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: I2C bus 2 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C2(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: I2C bus 2 controller.
+        #[inline(always)]
+        pub const fn set_I2C2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: I2C bus 3 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C3(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: I2C bus 3 controller.
+        #[inline(always)]
+        pub const fn set_I2C3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: I2C bus 4 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C4(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: I2C bus 4 controller.
+        #[inline(always)]
+        pub const fn set_I2C4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: I2C bus 5 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C5(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: I2C bus 5 controller.
+        #[inline(always)]
+        pub const fn set_I2C5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: I2C bus 6 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C6(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: I2C bus 6 controller.
+        #[inline(always)]
+        pub const fn set_I2C6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: I2C bus 7 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C7(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: I2C bus 7 controller.
+        #[inline(always)]
+        pub const fn set_I2C7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: I2C bus 8 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C8(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: I2C bus 8 controller.
+        #[inline(always)]
+        pub const fn set_I2C8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: I2C bus 9 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C9(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: I2C bus 9 controller.
+        #[inline(always)]
+        pub const fn set_I2C9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: I2C bus 10 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C10(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: I2C bus 10 controller.
+        #[inline(always)]
+        pub const fn set_I2C10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: I2C bus 11 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C11(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: I2C bus 11 controller.
+        #[inline(always)]
+        pub const fn set_I2C11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: I2C bus 12 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C12(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: I2C bus 12 controller.
+        #[inline(always)]
+        pub const fn set_I2C12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: I2C bus 13 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C13(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: I2C bus 13 controller.
+        #[inline(always)]
+        pub const fn set_I2C13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: I2C bus 14 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C14(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: I2C bus 14 controller.
+        #[inline(always)]
+        pub const fn set_I2C14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: I2C bus 15 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C15(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: I2C bus 15 controller.
+        #[inline(always)]
+        pub const fn set_I2C15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: UHCI controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UHCI(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: UHCI controller.
+        #[inline(always)]
+        pub const fn set_UHCI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: USB 2 port C EHCI controller (second listing).
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB2C_EHCI_B(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: USB 2 port C EHCI controller (second listing).
+        #[inline(always)]
+        pub const fn set_USB2C_EHCI_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: USB 2 port C virtual hub (second listing).
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB2C_VHUB_B(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: USB 2 port C virtual hub (second listing).
+        #[inline(always)]
+        pub const fn set_USB2C_VHUB_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: USB 2 port C EHCI controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB2C_EHCI(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: USB 2 port C EHCI controller.
+        #[inline(always)]
+        pub const fn set_USB2C_EHCI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: USB 2 port C virtual hub.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB2C_VHUB(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: USB 2 port C virtual hub.
+        #[inline(always)]
+        pub const fn set_USB2C_VHUB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for WDT_MASK5 {
+        #[inline(always)]
+        fn default() -> WDT_MASK5 {
+            WDT_MASK5(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_MASK5 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_MASK5")
+                .field("I2C_GLOBAL", &self.I2C_GLOBAL())
+                .field("I2C0", &self.I2C0())
+                .field("I2C1", &self.I2C1())
+                .field("I2C2", &self.I2C2())
+                .field("I2C3", &self.I2C3())
+                .field("I2C4", &self.I2C4())
+                .field("I2C5", &self.I2C5())
+                .field("I2C6", &self.I2C6())
+                .field("I2C7", &self.I2C7())
+                .field("I2C8", &self.I2C8())
+                .field("I2C9", &self.I2C9())
+                .field("I2C10", &self.I2C10())
+                .field("I2C11", &self.I2C11())
+                .field("I2C12", &self.I2C12())
+                .field("I2C13", &self.I2C13())
+                .field("I2C14", &self.I2C14())
+                .field("I2C15", &self.I2C15())
+                .field("UHCI", &self.UHCI())
+                .field("USB2C_EHCI_B", &self.USB2C_EHCI_B())
+                .field("USB2C_VHUB_B", &self.USB2C_VHUB_B())
+                .field("USB2C_EHCI", &self.USB2C_EHCI())
+                .field("USB2C_VHUB", &self.USB2C_VHUB())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_MASK5 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_MASK5 {{ I2C_GLOBAL: {=bool:?}, I2C0: {=bool:?}, I2C1: {=bool:?}, I2C2: {=bool:?}, I2C3: {=bool:?}, I2C4: {=bool:?}, I2C5: {=bool:?}, I2C6: {=bool:?}, I2C7: {=bool:?}, I2C8: {=bool:?}, I2C9: {=bool:?}, I2C10: {=bool:?}, I2C11: {=bool:?}, I2C12: {=bool:?}, I2C13: {=bool:?}, I2C14: {=bool:?}, I2C15: {=bool:?}, UHCI: {=bool:?}, USB2C_EHCI_B: {=bool:?}, USB2C_VHUB_B: {=bool:?}, USB2C_EHCI: {=bool:?}, USB2C_VHUB: {=bool:?} }}",
+                self.I2C_GLOBAL(), self.I2C0(), self.I2C1(), self.I2C2(), self.I2C3(),
+                self.I2C4(), self.I2C5(), self.I2C6(), self.I2C7(), self.I2C8(), self
+                .I2C9(), self.I2C10(), self.I2C11(), self.I2C12(), self.I2C13(), self
+                .I2C14(), self.I2C15(), self.UHCI(), self.USB2C_EHCI_B(), self
+                .USB2C_VHUB_B(), self.USB2C_EHCI(), self.USB2C_VHUB()
+            )
+        }
+    }
+    ///Controllers of the fifth group that the software reset and the protections know.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_MASK5_SW(pub u32);
+    impl WDT_MASK5_SW {
+        ///Bit \[0\]: Global registers of the I2C controllers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_GLOBAL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Global registers of the I2C controllers.
+        #[inline(always)]
+        pub const fn set_I2C_GLOBAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: I2C bus 0 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C0(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: I2C bus 0 controller.
+        #[inline(always)]
+        pub const fn set_I2C0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: I2C bus 1 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C1(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: I2C bus 1 controller.
+        #[inline(always)]
+        pub const fn set_I2C1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: I2C bus 2 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C2(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: I2C bus 2 controller.
+        #[inline(always)]
+        pub const fn set_I2C2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: I2C bus 3 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C3(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: I2C bus 3 controller.
+        #[inline(always)]
+        pub const fn set_I2C3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: I2C bus 4 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C4(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: I2C bus 4 controller.
+        #[inline(always)]
+        pub const fn set_I2C4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: I2C bus 5 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C5(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: I2C bus 5 controller.
+        #[inline(always)]
+        pub const fn set_I2C5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: I2C bus 6 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C6(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: I2C bus 6 controller.
+        #[inline(always)]
+        pub const fn set_I2C6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: I2C bus 7 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C7(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: I2C bus 7 controller.
+        #[inline(always)]
+        pub const fn set_I2C7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: I2C bus 8 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C8(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: I2C bus 8 controller.
+        #[inline(always)]
+        pub const fn set_I2C8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: I2C bus 9 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C9(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: I2C bus 9 controller.
+        #[inline(always)]
+        pub const fn set_I2C9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: I2C bus 10 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C10(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: I2C bus 10 controller.
+        #[inline(always)]
+        pub const fn set_I2C10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: I2C bus 11 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C11(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: I2C bus 11 controller.
+        #[inline(always)]
+        pub const fn set_I2C11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: I2C bus 12 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C12(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: I2C bus 12 controller.
+        #[inline(always)]
+        pub const fn set_I2C12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: I2C bus 13 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C13(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: I2C bus 13 controller.
+        #[inline(always)]
+        pub const fn set_I2C13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: I2C bus 14 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C14(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: I2C bus 14 controller.
+        #[inline(always)]
+        pub const fn set_I2C14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: I2C bus 15 controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C15(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: I2C bus 15 controller.
+        #[inline(always)]
+        pub const fn set_I2C15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for WDT_MASK5_SW {
+        #[inline(always)]
+        fn default() -> WDT_MASK5_SW {
+            WDT_MASK5_SW(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_MASK5_SW {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_MASK5_SW")
+                .field("I2C_GLOBAL", &self.I2C_GLOBAL())
+                .field("I2C0", &self.I2C0())
+                .field("I2C1", &self.I2C1())
+                .field("I2C2", &self.I2C2())
+                .field("I2C3", &self.I2C3())
+                .field("I2C4", &self.I2C4())
+                .field("I2C5", &self.I2C5())
+                .field("I2C6", &self.I2C6())
+                .field("I2C7", &self.I2C7())
+                .field("I2C8", &self.I2C8())
+                .field("I2C9", &self.I2C9())
+                .field("I2C10", &self.I2C10())
+                .field("I2C11", &self.I2C11())
+                .field("I2C12", &self.I2C12())
+                .field("I2C13", &self.I2C13())
+                .field("I2C14", &self.I2C14())
+                .field("I2C15", &self.I2C15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_MASK5_SW {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_MASK5_SW {{ I2C_GLOBAL: {=bool:?}, I2C0: {=bool:?}, I2C1: {=bool:?}, I2C2: {=bool:?}, I2C3: {=bool:?}, I2C4: {=bool:?}, I2C5: {=bool:?}, I2C6: {=bool:?}, I2C7: {=bool:?}, I2C8: {=bool:?}, I2C9: {=bool:?}, I2C10: {=bool:?}, I2C11: {=bool:?}, I2C12: {=bool:?}, I2C13: {=bool:?}, I2C14: {=bool:?}, I2C15: {=bool:?} }}",
+                self.I2C_GLOBAL(), self.I2C0(), self.I2C1(), self.I2C2(), self.I2C3(),
+                self.I2C4(), self.I2C5(), self.I2C6(), self.I2C7(), self.I2C8(), self
+                .I2C9(), self.I2C10(), self.I2C11(), self.I2C12(), self.I2C13(), self
+                .I2C14(), self.I2C15()
+            )
+        }
+    }
+    ///Pulse on the output pin, also length of a CPU reset. Bits 31:24 work as a key when written: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for PRE_TIMEOUT_TRIGGER. Any other value changes none of them.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_RESET_WIDTH(pub u32);
+    impl WDT_RESET_WIDTH {
+        ///Bits \[19:0\]: Length in microseconds minus 1. The default 0xFF gives 256 us. Hardware counts it down during the pulse and restores it after.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WIDTH(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[19:0\]: Length in microseconds minus 1. The default 0xFF gives 256 us. Hardware counts it down during the pulse and restores it after.
+        #[inline(always)]
+        pub const fn set_WIDTH(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 0usize))
+                | (((val as u32) & 0x000f_ffff) << 0usize);
+        }
+        ///Bit \[29\]: Pulse: 0 = when the time is over, 1 = at the pre-timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRE_TIMEOUT_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Pulse: 0 = when the time is over, 1 = at the pre-timeout.
+        #[inline(always)]
+        pub const fn set_PRE_TIMEOUT_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Driver: 0 = open drain, 1 = push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PUSH_PULL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Driver: 0 = open drain, 1 = push-pull.
+        #[inline(always)]
+        pub const fn set_PUSH_PULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Level of the pulse: 0 = low, 1 = high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACTIVE_HIGH(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Level of the pulse: 0 = low, 1 = high.
+        #[inline(always)]
+        pub const fn set_ACTIVE_HIGH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for WDT_RESET_WIDTH {
+        #[inline(always)]
+        fn default() -> WDT_RESET_WIDTH {
+            WDT_RESET_WIDTH(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_RESET_WIDTH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_RESET_WIDTH")
+                .field("WIDTH", &self.WIDTH())
+                .field("PRE_TIMEOUT_TRIGGER", &self.PRE_TIMEOUT_TRIGGER())
+                .field("PUSH_PULL", &self.PUSH_PULL())
+                .field("ACTIVE_HIGH", &self.ACTIVE_HIGH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_RESET_WIDTH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_RESET_WIDTH {{ WIDTH: {=u32:?}, PRE_TIMEOUT_TRIGGER: {=bool:?}, PUSH_PULL: {=bool:?}, ACTIVE_HIGH: {=bool:?} }}",
+                self.WIDTH(), self.PRE_TIMEOUT_TRIGGER(), self.PUSH_PULL(), self
+                .ACTIVE_HIGH()
+            )
+        }
+    }
+    ///Restarts the counter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_RESTART(pub u32);
+    impl WDT_RESTART {
+        ///Bits \[15:0\] (write-only): 0x4755 loads RELOAD into the counter and keeps it counting if it is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (write-only): 0x4755 loads RELOAD into the counter and keeps it counting if it is enabled.
+        #[inline(always)]
+        pub const fn set_KEY(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for WDT_RESTART {
+        #[inline(always)]
+        fn default() -> WDT_RESTART {
+            WDT_RESTART(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_RESTART {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_RESTART").field("KEY", &self.KEY()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_RESTART {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "WDT_RESTART {{ KEY: {=u16:?} }}", self.KEY())
+        }
+    }
+    ///Scratch byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_SCRATCH(pub u32);
+    impl WDT_SCRATCH {
+        ///Bits \[7:0\]: Any value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Any value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:24\] (write-only): 0xEA clears VALUE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_KEY(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (write-only): 0xEA clears VALUE.
+        #[inline(always)]
+        pub const fn set_CLEAR_KEY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for WDT_SCRATCH {
+        #[inline(always)]
+        fn default() -> WDT_SCRATCH {
+            WDT_SCRATCH(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_SCRATCH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_SCRATCH")
+                .field("VALUE", &self.VALUE())
+                .field("CLEAR_KEY", &self.CLEAR_KEY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_SCRATCH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "WDT_SCRATCH {{ VALUE: {=u8:?}, CLEAR_KEY: {=u8:?} }}", self.VALUE(),
+                self.CLEAR_KEY()
+            )
+        }
+    }
+    ///Reset by software, always as a SoC reset. Writing 0xAEED_F123 to the register resets the SoC at once as the SW_RESET masks say. Writing 0xDEAD_DEAD clears the counter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_SW_RESET_CTRL(pub u32);
+    impl WDT_SW_RESET_CTRL {
+        ///Bit \[0\]: 1 = a reset by software is under way. Clears itself after the reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = a reset by software is under way. Clears itself after the reset.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[7:4\]: Number of resets by software.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVENT_COUNT(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Number of resets by software.
+        #[inline(always)]
+        pub const fn set_EVENT_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+    }
+    impl Default for WDT_SW_RESET_CTRL {
+        #[inline(always)]
+        fn default() -> WDT_SW_RESET_CTRL {
+            WDT_SW_RESET_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_SW_RESET_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_SW_RESET_CTRL")
+                .field("TRIGGER", &self.TRIGGER())
+                .field("EVENT_COUNT", &self.EVENT_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_SW_RESET_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "WDT_SW_RESET_CTRL {{ TRIGGER: {=bool:?}, EVENT_COUNT: {=u8:?} }}",
+                self.TRIGGER(), self.EVENT_COUNT()
+            )
+        }
+    }
+    ///What happened.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_TIMEOUT_STATUS(pub u32);
+    impl WDT_TIMEOUT_STATUS {
+        ///Bit \[0\] (read-only): The time was over. Setting CTRL.RST_SYS clears it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The time was over. Setting CTRL.RST_SYS clears it.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[2\] (read-only): The pre-timeout interrupt was raised.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERRUPT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): The pre-timeout interrupt was raised.
+        #[inline(always)]
+        pub const fn set_INTERRUPT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[15:8\] (read-only): Number of SoC resets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOC_RESET_COUNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Number of SoC resets.
+        #[inline(always)]
+        pub const fn set_SOC_RESET_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[19:16\] (read-only): Number of full chip resets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FULL_RESET_COUNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\] (read-only): Number of full chip resets.
+        #[inline(always)]
+        pub const fn set_FULL_RESET_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\] (read-only): Number of CPU resets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ARM_RESET_COUNT(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\] (read-only): Number of CPU resets.
+        #[inline(always)]
+        pub const fn set_ARM_RESET_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+    }
+    impl Default for WDT_TIMEOUT_STATUS {
+        #[inline(always)]
+        fn default() -> WDT_TIMEOUT_STATUS {
+            WDT_TIMEOUT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_TIMEOUT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_TIMEOUT_STATUS")
+                .field("TIMEOUT", &self.TIMEOUT())
+                .field("INTERRUPT", &self.INTERRUPT())
+                .field("SOC_RESET_COUNT", &self.SOC_RESET_COUNT())
+                .field("FULL_RESET_COUNT", &self.FULL_RESET_COUNT())
+                .field("ARM_RESET_COUNT", &self.ARM_RESET_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_TIMEOUT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_TIMEOUT_STATUS {{ TIMEOUT: {=bool:?}, INTERRUPT: {=bool:?}, SOC_RESET_COUNT: {=u8:?}, FULL_RESET_COUNT: {=u8:?}, ARM_RESET_COUNT: {=u8:?} }}",
+                self.TIMEOUT(), self.INTERRUPT(), self.SOC_RESET_COUNT(), self
+                .FULL_RESET_COUNT(), self.ARM_RESET_COUNT()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_VALUE32(pub u32);
+    impl WDT_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for WDT_VALUE32 {
+        #[inline(always)]
+        fn default() -> WDT_VALUE32 {
+            WDT_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "WDT_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Write protection of the registers of this block. A bit set to 1 freezes the register at the offset in its name.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WDT_WRITE_PROTECT(pub u32);
+    impl WDT_WRITE_PROTECT {
+        ///Bit \[0\]: Locks the register at offset 0x00.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT00_WP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Locks the register at offset 0x00.
+        #[inline(always)]
+        pub const fn set_WDT00_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Locks the register at offset 0x04.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT04_WP(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Locks the register at offset 0x04.
+        #[inline(always)]
+        pub const fn set_WDT04_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Locks the register at offset 0x08.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT08_WP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Locks the register at offset 0x08.
+        #[inline(always)]
+        pub const fn set_WDT08_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Locks the register at offset 0x0c.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT0C_WP(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Locks the register at offset 0x0c.
+        #[inline(always)]
+        pub const fn set_WDT0C_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Locks the register at offset 0x10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT10_WP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Locks the register at offset 0x10.
+        #[inline(always)]
+        pub const fn set_WDT10_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Locks the register at offset 0x14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT14_WP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Locks the register at offset 0x14.
+        #[inline(always)]
+        pub const fn set_WDT14_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Locks the register at offset 0x18.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT18_WP(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Locks the register at offset 0x18.
+        #[inline(always)]
+        pub const fn set_WDT18_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Locks the register at offset 0x1c.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT1C_WP(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Locks the register at offset 0x1c.
+        #[inline(always)]
+        pub const fn set_WDT1C_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Locks the register at offset 0x20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT20_WP(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Locks the register at offset 0x20.
+        #[inline(always)]
+        pub const fn set_WDT20_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Locks the register at offset 0x24.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT24_WP(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Locks the register at offset 0x24.
+        #[inline(always)]
+        pub const fn set_WDT24_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Locks the register at offset 0x28.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT28_WP(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Locks the register at offset 0x28.
+        #[inline(always)]
+        pub const fn set_WDT28_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Locks the register at offset 0x2c.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT2C_WP(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Locks the register at offset 0x2c.
+        #[inline(always)]
+        pub const fn set_WDT2C_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Locks the register at offset 0x30.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT30_WP(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Locks the register at offset 0x30.
+        #[inline(always)]
+        pub const fn set_WDT30_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Locks the register at offset 0x34.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT34_WP(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Locks the register at offset 0x34.
+        #[inline(always)]
+        pub const fn set_WDT34_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Locks the register at offset 0x38.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT38_WP(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Locks the register at offset 0x38.
+        #[inline(always)]
+        pub const fn set_WDT38_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Locks the register at offset 0x3c.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT3C_WP(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Locks the register at offset 0x3c.
+        #[inline(always)]
+        pub const fn set_WDT3C_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Locks the register at offset 0x40.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT40_WP(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Locks the register at offset 0x40.
+        #[inline(always)]
+        pub const fn set_WDT40_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Locks the register at offset 0x44.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT44_WP(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Locks the register at offset 0x44.
+        #[inline(always)]
+        pub const fn set_WDT44_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Locks the register at offset 0x48.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT48_WP(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Locks the register at offset 0x48.
+        #[inline(always)]
+        pub const fn set_WDT48_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Locks the register at offset 0x4c.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT4C_WP(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Locks the register at offset 0x4c.
+        #[inline(always)]
+        pub const fn set_WDT4C_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Locks the register at offset 0x50.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT50_WP(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Locks the register at offset 0x50.
+        #[inline(always)]
+        pub const fn set_WDT50_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Locks the register at offset 0x54.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT54_WP(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Locks the register at offset 0x54.
+        #[inline(always)]
+        pub const fn set_WDT54_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Locks the register at offset 0x58.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT58_WP(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Locks the register at offset 0x58.
+        #[inline(always)]
+        pub const fn set_WDT58_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Locks the register at offset 0x5c.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT5C_WP(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Locks the register at offset 0x5c.
+        #[inline(always)]
+        pub const fn set_WDT5C_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Locks the register at offset 0x60.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT60_WP(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Locks the register at offset 0x60.
+        #[inline(always)]
+        pub const fn set_WDT60_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Locks the register at offset 0x64.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT64_WP(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Locks the register at offset 0x64.
+        #[inline(always)]
+        pub const fn set_WDT64_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Locks the register at offset 0x68.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT68_WP(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Locks the register at offset 0x68.
+        #[inline(always)]
+        pub const fn set_WDT68_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Locks the register at offset 0x6c.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT6C_WP(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Locks the register at offset 0x6c.
+        #[inline(always)]
+        pub const fn set_WDT6C_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Locks the register at offset 0x70.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT70_WP(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Locks the register at offset 0x70.
+        #[inline(always)]
+        pub const fn set_WDT70_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Locks the register at offset 0x74.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT74_WP(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Locks the register at offset 0x74.
+        #[inline(always)]
+        pub const fn set_WDT74_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for WDT_WRITE_PROTECT {
+        #[inline(always)]
+        fn default() -> WDT_WRITE_PROTECT {
+            WDT_WRITE_PROTECT(0)
+        }
+    }
+    impl core::fmt::Debug for WDT_WRITE_PROTECT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WDT_WRITE_PROTECT")
+                .field("WDT00_WP", &self.WDT00_WP())
+                .field("WDT04_WP", &self.WDT04_WP())
+                .field("WDT08_WP", &self.WDT08_WP())
+                .field("WDT0C_WP", &self.WDT0C_WP())
+                .field("WDT10_WP", &self.WDT10_WP())
+                .field("WDT14_WP", &self.WDT14_WP())
+                .field("WDT18_WP", &self.WDT18_WP())
+                .field("WDT1C_WP", &self.WDT1C_WP())
+                .field("WDT20_WP", &self.WDT20_WP())
+                .field("WDT24_WP", &self.WDT24_WP())
+                .field("WDT28_WP", &self.WDT28_WP())
+                .field("WDT2C_WP", &self.WDT2C_WP())
+                .field("WDT30_WP", &self.WDT30_WP())
+                .field("WDT34_WP", &self.WDT34_WP())
+                .field("WDT38_WP", &self.WDT38_WP())
+                .field("WDT3C_WP", &self.WDT3C_WP())
+                .field("WDT40_WP", &self.WDT40_WP())
+                .field("WDT44_WP", &self.WDT44_WP())
+                .field("WDT48_WP", &self.WDT48_WP())
+                .field("WDT4C_WP", &self.WDT4C_WP())
+                .field("WDT50_WP", &self.WDT50_WP())
+                .field("WDT54_WP", &self.WDT54_WP())
+                .field("WDT58_WP", &self.WDT58_WP())
+                .field("WDT5C_WP", &self.WDT5C_WP())
+                .field("WDT60_WP", &self.WDT60_WP())
+                .field("WDT64_WP", &self.WDT64_WP())
+                .field("WDT68_WP", &self.WDT68_WP())
+                .field("WDT6C_WP", &self.WDT6C_WP())
+                .field("WDT70_WP", &self.WDT70_WP())
+                .field("WDT74_WP", &self.WDT74_WP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WDT_WRITE_PROTECT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "WDT_WRITE_PROTECT {{ WDT00_WP: {=bool:?}, WDT04_WP: {=bool:?}, WDT08_WP: {=bool:?}, WDT0C_WP: {=bool:?}, WDT10_WP: {=bool:?}, WDT14_WP: {=bool:?}, WDT18_WP: {=bool:?}, WDT1C_WP: {=bool:?}, WDT20_WP: {=bool:?}, WDT24_WP: {=bool:?}, WDT28_WP: {=bool:?}, WDT2C_WP: {=bool:?}, WDT30_WP: {=bool:?}, WDT34_WP: {=bool:?}, WDT38_WP: {=bool:?}, WDT3C_WP: {=bool:?}, WDT40_WP: {=bool:?}, WDT44_WP: {=bool:?}, WDT48_WP: {=bool:?}, WDT4C_WP: {=bool:?}, WDT50_WP: {=bool:?}, WDT54_WP: {=bool:?}, WDT58_WP: {=bool:?}, WDT5C_WP: {=bool:?}, WDT60_WP: {=bool:?}, WDT64_WP: {=bool:?}, WDT68_WP: {=bool:?}, WDT6C_WP: {=bool:?}, WDT70_WP: {=bool:?}, WDT74_WP: {=bool:?} }}",
+                self.WDT00_WP(), self.WDT04_WP(), self.WDT08_WP(), self.WDT0C_WP(), self
+                .WDT10_WP(), self.WDT14_WP(), self.WDT18_WP(), self.WDT1C_WP(), self
+                .WDT20_WP(), self.WDT24_WP(), self.WDT28_WP(), self.WDT2C_WP(), self
+                .WDT30_WP(), self.WDT34_WP(), self.WDT38_WP(), self.WDT3C_WP(), self
+                .WDT40_WP(), self.WDT44_WP(), self.WDT48_WP(), self.WDT4C_WP(), self
+                .WDT50_WP(), self.WDT54_WP(), self.WDT58_WP(), self.WDT5C_WP(), self
+                .WDT60_WP(), self.WDT64_WP(), self.WDT68_WP(), self.WDT6C_WP(), self
+                .WDT70_WP(), self.WDT74_WP()
+            )
         }
     }
 }

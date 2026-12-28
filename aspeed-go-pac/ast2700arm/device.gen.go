@@ -287,6 +287,24 @@ const (
 	UART12Base = 0x14c33b00
 	// DMA for the UARTs and virtual UARTs
 	UDMABase = 0x14c12000
+	// Watchdog 0
+	WDT0Base = 0x14c37000
+	// Watchdog 1
+	WDT1Base = 0x14c37080
+	// Watchdog 2
+	WDT2Base = 0x14c37100
+	// Watchdog 3
+	WDT3Base = 0x14c37180
+	// Watchdog 4
+	WDT4Base = 0x14c37200
+	// Watchdog 5
+	WDT5Base = 0x14c37280
+	// Watchdog 6
+	WDT6Base = 0x14c37300
+	// Watchdog 7
+	WDT7Base = 0x14c37380
+	// Watchdog of the alternate boot
+	WdtaBase = 0x14c37400
 )
 
 // Interrupt numbers.
