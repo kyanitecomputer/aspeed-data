@@ -549,6 +549,26 @@ peripherals:
     address: 0x14C1C000
     description: "PCIe Gen2 root complex of the I/O die"
 
+  - name:    FSI0
+    block:   fsi_ast2700_v1::FSI_OPB
+    address: 0x21800000
+    description: "FSI master 0"
+
+  - name:    FSI1
+    block:   fsi_ast2700_v1::FSI_OPB
+    address: 0x23800000
+    description: "FSI master 1"
+
+  - name:    FSI0_CTRL
+    block:   fsi_ast2700_v1::FSI_CTRL
+    address: 0x21000000
+    description: "Direct window to the control registers of FSI master 0"
+
+  - name:    FSI1_CTRL
+    block:   fsi_ast2700_v1::FSI_CTRL
+    address: 0x23000000
+    description: "Direct window to the control registers of FSI master 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
