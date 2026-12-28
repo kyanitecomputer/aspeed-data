@@ -703,7 +703,7 @@ func (v SCUClkStopCtrl) WithLhclk(on bool) SCUClkStopCtrl {
 // SCUD2pll: D2-PLL parameters. Off after reset.
 type SCUD2pll uint32
 
-// Num returns bits [7:0]: Numerator, must not be 0. The VCO frequency 24 MHz * 2 * NUM / DENUM must be 200 to 400 MHz.
+// Num returns bits [7:0]: Numerator, must not be 0. The VCO frequency CLKIN * 2 * NUM / DENUM must be 200 to 400 MHz.
 func (v SCUD2pll) Num() uint8 { return uint8(v & 0xff) }
 
 // WithNum returns v with another Num.
@@ -3186,7 +3186,7 @@ func (v SCUPinCtrl4) WithRomweEn(on bool) SCUPinCtrl4 {
 	return v &^ (1 << 5)
 }
 
-// Roma22En returns bit [6]: Flash ROMA22 pin, or video output VPOR5.
+// Roma22En returns bit [6]: Flash ROMA22 pin, or video output VPOR4.
 func (v SCUPinCtrl4) Roma22En() bool { return v&(1<<6) != 0 }
 
 // WithRoma22En returns v with another Roma22En.
@@ -3197,7 +3197,7 @@ func (v SCUPinCtrl4) WithRoma22En(on bool) SCUPinCtrl4 {
 	return v &^ (1 << 6)
 }
 
-// Roma23En returns bit [7]: Flash ROMA23 pin, or video output VPOR4.
+// Roma23En returns bit [7]: Flash ROMA23 pin, or video output VPOR5.
 func (v SCUPinCtrl4) Roma23En() bool { return v&(1<<7) != 0 }
 
 // WithRoma23En returns v with another Roma23En.

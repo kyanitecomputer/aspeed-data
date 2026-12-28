@@ -11,16 +11,16 @@ block/WDT:
   items:
     - name: STATUS
       description: >
-        Current counter value. Holds while the timer is disabled. Reset
-        0x03EF1480.
+        Current counter value. Resets to 0x03938700 on WDT2. Holds while the
+        timer is disabled. Reset 0x03EF1480.
       byte_offset: 0x0
       access: Read
       fieldset: WDT_COUNTER
 
     - name: RELOAD
       description: >
-        Value that is copied into STATUS after a reset or a restart. Reset
-        0x03EF1480.
+        Value that is copied into STATUS after a reset or a restart. Resets to
+        0x11E1A300 on WDT2. Reset 0x03EF1480.
       byte_offset: 0x4
       fieldset: WDT_COUNTER
 
@@ -33,7 +33,7 @@ block/WDT:
 
     - name: CTRL
       description: >
-        Timer control. Reset 0.
+        Timer control. Resets to 0x52 on WDT2. Reset 0.
       byte_offset: 0xc
       fieldset: WDT_CTRL
 
@@ -81,11 +81,12 @@ fieldset/WDT_RESTART:
 
 fieldset/WDT_CTRL:
   description: >
-    Timer control.
+    Timer control. Resets to 0x52 on WDT2.
   fields:
     - name: WDT_EN
       description: >
-        Bit [0]: 1 = count down.
+        Bit [0]: 1 = count down. On WDT2 it starts with the second-boot strap;
+        firmware must clear it after a good boot.
       bit_offset: 0
       bit_size: 1
     - name: RST_SYS
@@ -102,7 +103,8 @@ fieldset/WDT_CTRL:
     - name: WDT_EXT
       description: >
         Bit [3]: 1 = drive the reset output pin with a high pulse when the
-        time is over. Only the chip reset input ends the pulse.
+        time is over. The pulse is RESET_WIDTH long, only the chip reset input
+        ends it early.
       bit_offset: 3
       bit_size: 1
     - name: CLK_1MHZ

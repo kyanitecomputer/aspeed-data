@@ -2,7 +2,7 @@
 # All registers except FREQ_CTRL, FREQ_COUNT, INT_CTRL, FREQ_RANGE and the coprocessor registers (0x100 to 0x118) ignore writes while PROTECT is locked. Write the key 0x1688A8A8 to unlock.
 # The coprocessor registers at 0x100 to 0x118 (control, five segment bases, cache control) are in the coprocessor block and are not repeated here.
 # Order for starting an engine that was stopped: set its reset bit in SYSRST_CTRL, wait 100 us, clear its stop bit in CLK_STOP_CTRL, wait 10 ms, clear the reset bit.
-# M-PLL and H-PLL output is 24 MHz * (2 - OD) * (NUM + 2) / (DENUM + 1). D2-PLL output is 24 MHz * 2 * NUM / (DENUM * OD * PD * PD2).
+# M-PLL and H-PLL output is CLKIN * (2 - OD) * (NUM + 2) / (DENUM + 1). D2-PLL output is CLKIN * 2 * NUM / (DENUM * OD * PD * PD2).
 
 block/SCU:
   description: >
@@ -851,7 +851,7 @@ fieldset/SCU_D2PLL:
   fields:
     - name: NUM
       description: >
-        Bits [7:0]: Numerator, must not be 0. The VCO frequency 24 MHz * 2 *
+        Bits [7:0]: Numerator, must not be 0. The VCO frequency CLKIN * 2 *
         NUM / DENUM must be 200 to 400 MHz.
       bit_offset: 0
       bit_size: 8
@@ -2013,12 +2013,12 @@ fieldset/SCU_PIN_CTRL4:
       bit_size: 1
     - name: ROMA22_EN
       description: >
-        Bit [6]: Flash ROMA22 pin, or video output VPOR5.
+        Bit [6]: Flash ROMA22 pin, or video output VPOR4.
       bit_offset: 6
       bit_size: 1
     - name: ROMA23_EN
       description: >
-        Bit [7]: Flash ROMA23 pin, or video output VPOR4.
+        Bit [7]: Flash ROMA23 pin, or video output VPOR5.
       bit_offset: 7
       bit_size: 1
     - name: GPIOD0_PASSTHRU

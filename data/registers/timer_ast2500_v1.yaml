@@ -410,16 +410,15 @@ fieldset/TMC_CTRL3:
   description: >
     Mode of CTRL.
   fields:
+    - name: CMD
+      description: >
+        Bits [7:0] (write-only): Command: 0xAE sets SEPARATE_CLR, 0xEA clears
+        it.
+      bit_offset: 0
+      bit_size: 8
     - name: SEPARATE_CLR
       description: >
         Bit [0] (read-only): 0 = writes to CTRL set and clear bits, 1 = writes
         only set bits and CTRL_CLR clears them.
       bit_offset: 0
       bit_size: 1
-    - name: CMD
-      description: >
-        Bits [7:1] (write-only): Upper bits of the command byte. Write the
-        whole byte, 0xAE selects the separate clear mode and 0xEA the plain
-        mode.
-      bit_offset: 1
-      bit_size: 7

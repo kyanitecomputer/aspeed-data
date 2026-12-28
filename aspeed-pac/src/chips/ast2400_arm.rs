@@ -36657,14 +36657,14 @@ pub mod scu_ast2400_v1 {
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SCU_D2PLL(pub u32);
     impl SCU_D2PLL {
-        ///Bits \[7:0\]: Numerator, must not be 0. The VCO frequency 24 MHz * 2 * NUM / DENUM must be 200 to 400 MHz.
+        ///Bits \[7:0\]: Numerator, must not be 0. The VCO frequency CLKIN * 2 * NUM / DENUM must be 200 to 400 MHz.
         #[must_use]
         #[inline(always)]
         pub const fn NUM(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
-        ///Bits \[7:0\]: Numerator, must not be 0. The VCO frequency 24 MHz * 2 * NUM / DENUM must be 200 to 400 MHz.
+        ///Bits \[7:0\]: Numerator, must not be 0. The VCO frequency CLKIN * 2 * NUM / DENUM must be 200 to 400 MHz.
         #[inline(always)]
         pub const fn set_NUM(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
@@ -40452,26 +40452,26 @@ pub mod scu_ast2400_v1 {
         pub const fn set_ROMWE_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///Bit \[6\]: Flash ROMA22 pin, or video output VPOR5.
+        ///Bit \[6\]: Flash ROMA22 pin, or video output VPOR4.
         #[must_use]
         #[inline(always)]
         pub const fn ROMA22_EN(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///Bit \[6\]: Flash ROMA22 pin, or video output VPOR5.
+        ///Bit \[6\]: Flash ROMA22 pin, or video output VPOR4.
         #[inline(always)]
         pub const fn set_ROMA22_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///Bit \[7\]: Flash ROMA23 pin, or video output VPOR4.
+        ///Bit \[7\]: Flash ROMA23 pin, or video output VPOR5.
         #[must_use]
         #[inline(always)]
         pub const fn ROMA23_EN(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///Bit \[7\]: Flash ROMA23 pin, or video output VPOR4.
+        ///Bit \[7\]: Flash ROMA23 pin, or video output VPOR5.
         #[inline(always)]
         pub const fn set_ROMA23_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
@@ -49324,14 +49324,14 @@ pub mod sdmc_ast2400_v1 {
         pub const fn set_INTERNAL_ODT_EXTEND(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
         }
-        ///Bits \[15:14\]: Read ODT latency: 0 = 3 or 4 clocks, 1 = 5 or 6, 2 = 7 or 8, 3 = 9 or 10. Same as the CL setting in AC_TIMING2.
+        ///Bits \[15:14\]: Read ODT latency: 0 = 3 or 4 clocks, 1 = 5 or 6, 2 = 7 or 8, 3 = 9 or 10. Use the upper two bits of AC_TIMING2.CL.
         #[must_use]
         #[inline(always)]
         pub const fn READ_ODT_LATENCY(&self) -> u8 {
             let val = (self.0 >> 14usize) & 0x03;
             val as u8
         }
-        ///Bits \[15:14\]: Read ODT latency: 0 = 3 or 4 clocks, 1 = 5 or 6, 2 = 7 or 8, 3 = 9 or 10. Same as the CL setting in AC_TIMING2.
+        ///Bits \[15:14\]: Read ODT latency: 0 = 3 or 4 clocks, 1 = 5 or 6, 2 = 7 or 8, 3 = 9 or 10. Use the upper two bits of AC_TIMING2.CL.
         #[inline(always)]
         pub const fn set_READ_ODT_LATENCY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
@@ -68054,12 +68054,12 @@ pub mod wdt_ast2400_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///Current counter value. Holds while the timer is disabled. Reset 0x03EF1480.
+        ///Current counter value. Resets to 0x03938700 on WDT2. Holds while the timer is disabled. Reset 0x03EF1480.
         #[inline(always)]
         pub const fn STATUS(self) -> crate::common::Reg<WDT_COUNTER, crate::common::R> {
             unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
         }
-        ///Value that is copied into STATUS after a reset or a restart. Reset 0x03EF1480.
+        ///Value that is copied into STATUS after a reset or a restart. Resets to 0x11E1A300 on WDT2. Reset 0x03EF1480.
         #[inline(always)]
         pub const fn RELOAD(self) -> crate::common::Reg<WDT_COUNTER, crate::common::RW> {
             unsafe {
@@ -68073,7 +68073,7 @@ pub mod wdt_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
             }
         }
-        ///Timer control. Reset 0.
+        ///Timer control. Resets to 0x52 on WDT2. Reset 0.
         #[inline(always)]
         pub const fn CTRL(self) -> crate::common::Reg<WDT_CTRL, crate::common::RW> {
             unsafe {
@@ -68198,19 +68198,19 @@ pub mod wdt_ast2400_v1 {
             defmt::write!(f, "WDT_COUNTER {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
-    ///Timer control.
+    ///Timer control. Resets to 0x52 on WDT2.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_CTRL(pub u32);
     impl WDT_CTRL {
-        ///Bit \[0\]: 1 = count down.
+        ///Bit \[0\]: 1 = count down. On WDT2 it starts with the second-boot strap; firmware must clear it after a good boot.
         #[must_use]
         #[inline(always)]
         pub const fn WDT_EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///Bit \[0\]: 1 = count down.
+        ///Bit \[0\]: 1 = count down. On WDT2 it starts with the second-boot strap; firmware must clear it after a good boot.
         #[inline(always)]
         pub const fn set_WDT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
@@ -68239,14 +68239,14 @@ pub mod wdt_ast2400_v1 {
         pub const fn set_WDT_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///Bit \[3\]: 1 = drive the reset output pin with a high pulse when the time is over. Only the chip reset input ends the pulse.
+        ///Bit \[3\]: 1 = drive the reset output pin with a high pulse when the time is over. The pulse is RESET_WIDTH long, only the chip reset input ends it early.
         #[must_use]
         #[inline(always)]
         pub const fn WDT_EXT(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///Bit \[3\]: 1 = drive the reset output pin with a high pulse when the time is over. Only the chip reset input ends the pulse.
+        ///Bit \[3\]: 1 = drive the reset output pin with a high pulse when the time is over. The pulse is RESET_WIDTH long, only the chip reset input ends it early.
         #[inline(always)]
         pub const fn set_WDT_EXT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);

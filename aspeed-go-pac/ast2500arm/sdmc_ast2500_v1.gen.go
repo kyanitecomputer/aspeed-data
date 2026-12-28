@@ -1670,7 +1670,7 @@ func (v SDMCTestCtrl) WithLoopback(on bool) SDMCTestCtrl {
 	return v &^ (1 << 8)
 }
 
-// ECCInit returns bit [9]: 1 = ECC initialisation mode, 0 = normal test mode. Sequence: set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL = 0x80000000, then 0.
+// ECCInit returns bit [9]: 1 = ECC initialisation mode, 0 = normal test mode. ECC needs the cache: if it is off, set CONFIG.CACHE_INIT_EN, wait for CONFIG.CACHE_INIT_DONE, then set CONFIG.CACHE_EN. Sequence: set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL = 0x80000000, then 0.
 func (v SDMCTestCtrl) ECCInit() bool { return v&(1<<9) != 0 }
 
 // WithECCInit returns v with another ECCInit.

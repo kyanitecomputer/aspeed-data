@@ -624,6 +624,12 @@ func (v TmcCtrl2) WithT8SeqInit(on bool) TmcCtrl2 {
 // TmcCtrl3: Mode of CTRL.
 type TmcCtrl3 uint32
 
+// Cmd returns bits [7:0] (write-only): Command: 0xAE sets SEPARATE_CLR, 0xEA clears it.
+func (v TmcCtrl3) Cmd() uint8 { return uint8(v & 0xff) }
+
+// WithCmd returns v with another Cmd.
+func (v TmcCtrl3) WithCmd(x uint8) TmcCtrl3 { return v&^0xff | TmcCtrl3(x)&0xff }
+
 // SeparateClr returns bit [0] (read-only): 0 = writes to CTRL set and clear bits, 1 = writes only set bits and CTRL_CLR clears them.
 func (v TmcCtrl3) SeparateClr() bool { return v&1 != 0 }
 
@@ -634,9 +640,3 @@ func (v TmcCtrl3) WithSeparateClr(on bool) TmcCtrl3 {
 	}
 	return v &^ 1
 }
-
-// Cmd returns bits [7:1] (write-only): Upper bits of the command byte. Write the whole byte, 0xAE selects the separate clear mode and 0xEA the plain mode.
-func (v TmcCtrl3) Cmd() uint8 { return uint8(v >> 1 & 0x7f) }
-
-// WithCmd returns v with another Cmd.
-func (v TmcCtrl3) WithCmd(x uint8) TmcCtrl3 { return v&^(0x7f<<1) | TmcCtrl3(x)&0x7f<<1 }

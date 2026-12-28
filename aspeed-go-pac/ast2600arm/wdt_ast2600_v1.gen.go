@@ -33,7 +33,7 @@ func (p WDT) ReadTimeoutStatus() WDTTimeoutStatus { return WDTTimeoutStatus(reg.
 // WriteClearTimeoutStatus writes CLEAR_TIMEOUT_STATUS: Clears TIMEOUT_STATUS. Reset 0.
 func (p WDT) WriteClearTimeoutStatus(v WDTClearTimeoutStatus) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadResetWidth reads RESET_WIDTH: Pulse on the output pin. Bits 31:24 are written with a key: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for ON_PRE_TIMEOUT. Any other value changes none of them. Reset 0xFF.
+// ReadResetWidth reads RESET_WIDTH: Pulse on the output pin. ACTIVE_HIGH, PUSH_PULL and ON_PRE_TIMEOUT change only through KEY, which shares their bits. Reset 0xFF.
 func (p WDT) ReadResetWidth() WDTResetWidth { return WDTResetWidth(reg.Read32(p.Base + 0x18)) }
 
 // WriteResetWidth writes RESET_WIDTH.
@@ -814,7 +814,7 @@ func (v WDTResetMask2) WithI2CS(on bool) WDTResetMask2 {
 	return v &^ (1 << 27)
 }
 
-// WDTResetWidth: Pulse on the output pin. Bits 31:24 are written with a key: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for ON_PRE_TIMEOUT. Any other value changes none of them.
+// WDTResetWidth: Pulse on the output pin. ACTIVE_HIGH, PUSH_PULL and ON_PRE_TIMEOUT change only through KEY, which shares their bits.
 type WDTResetWidth uint32
 
 // Width returns bits [19:0]: Length in microseconds - 1, also of a CPU reset.
@@ -825,7 +825,15 @@ func (v WDTResetWidth) WithWidth(x uint32) WDTResetWidth {
 	return v&^0xfffff | WDTResetWidth(x)&0xfffff
 }
 
-// OnPreTimeout returns bit [29]: Pulse: 0 = when the time is over, 1 = at the pre-timeout.
+// Key returns bits [31:24] (write-only): Key: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for ON_PRE_TIMEOUT. Any other value changes none of them.
+func (v WDTResetWidth) Key() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithKey returns v with another Key.
+func (v WDTResetWidth) WithKey(x uint8) WDTResetWidth {
+	return v&^(0xff<<24) | WDTResetWidth(x)&0xff<<24
+}
+
+// OnPreTimeout returns bit [29] (read-only): Pulse: 0 = when the time is over, 1 = at the pre-timeout.
 func (v WDTResetWidth) OnPreTimeout() bool { return v&(1<<29) != 0 }
 
 // WithOnPreTimeout returns v with another OnPreTimeout.
@@ -836,7 +844,7 @@ func (v WDTResetWidth) WithOnPreTimeout(on bool) WDTResetWidth {
 	return v &^ (1 << 29)
 }
 
-// PushPull returns bit [30]: Driver: 0 = open drain, 1 = push-pull.
+// PushPull returns bit [30] (read-only): Driver: 0 = open drain, 1 = push-pull.
 func (v WDTResetWidth) PushPull() bool { return v&(1<<30) != 0 }
 
 // WithPushPull returns v with another PushPull.
@@ -847,7 +855,7 @@ func (v WDTResetWidth) WithPushPull(on bool) WDTResetWidth {
 	return v &^ (1 << 30)
 }
 
-// ActiveHigh returns bit [31]: Level of the pulse: 0 = low, 1 = high.
+// ActiveHigh returns bit [31] (read-only): Level of the pulse: 0 = low, 1 = high.
 func (v WDTResetWidth) ActiveHigh() bool { return v&(1<<31) != 0 }
 
 // WithActiveHigh returns v with another ActiveHigh.
