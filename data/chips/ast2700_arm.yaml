@@ -794,6 +794,16 @@ peripherals:
     address: 0x14C30300
     description: "Virtual UART 3"
 
+  - name:    LPC0
+    block:   lpc_ast2700_v1::LPC
+    address: 0x14C31000
+    description: "LPC controller of host node 0"
+
+  - name:    LPC1
+    block:   lpc_ast2700_v1::LPC
+    address: 0x14C32000
+    description: "LPC controller of host node 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
