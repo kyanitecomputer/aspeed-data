@@ -656,7 +656,7 @@ func (v MACFcr) WithFcHthrSel(on bool) MACFcr {
 	return v &^ (1 << 8)
 }
 
-// FcThr returns bits [15:9]: Free space in the receive FIFO in units of 256 bytes, as FC_HTHR_SEL says. Below the low threshold a pause frame is sent, above the high one a frame that ends the pause.
+// FcThr returns bits [15:9]: Free space in the receive FIFO in units of 256 bytes, as FC_HTHR_SEL says. Less than the low threshold starts a pause at the sender, more than the high one ends it.
 func (v MACFcr) FcThr() uint8 { return uint8(v >> 9 & 0x7f) }
 
 // WithFcThr returns v with another FcThr.

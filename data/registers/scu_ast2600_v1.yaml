@@ -3472,7 +3472,7 @@ fieldset/SCU_DEBUG_CTRL:
       bit_size: 1
     - name: PCIE_RC_DIS
       description: >
-        Bit [6]: Use of the PCIe device port as a root complex.
+        Bit [6]: The PCIe port of the device cannot become a root complex.
       bit_offset: 6
       bit_size: 1
     - name: RESERVED7
@@ -3800,7 +3800,7 @@ fieldset/SCU_CLK_SEL:
       bit_size: 3
     - name: EMMC_FROM_MPLL
       description: >
-        Bit [11]: Source of the eMMC clock: 0 = H-PLL / 2, 1 = M-PLL.
+        Bit [11]: eMMC clock comes from 0 = half of the H-PLL, 1 = the M-PLL.
       bit_offset: 11
       bit_size: 1
     - name: EMMC_DIV
@@ -6934,9 +6934,8 @@ fieldset/SCU_HWSTRAP2:
       bit_size: 1
     - name: FWSPI_ADDR_DETECT
       description: >
-        Bit [10]: Find out at boot if the boot SPI flash is in 3-byte or
-        4-byte address mode. With a flash of known size and mode set
-        FWSPI_SIZE instead.
+        Bit [10]: Probe the address mode (3 or 4 bytes) of the boot SPI flash
+        at boot. With a flash of known size and mode set FWSPI_SIZE instead.
       bit_offset: 10
       bit_size: 1
     - name: ABR_EN
@@ -7004,8 +7003,8 @@ fieldset/SCU_HWSTRAP2:
       bit_size: 1
     - name: GPIO_PASS_EN
       description: >
-        Bit [28]: Pass GPIOP0 to GPIOP1, GPIOP2 to GPIOP3 and GPIOP4 to GPIOP5
-        from power-on.
+        Bit [28]: Pass-through of the pairs GPIOP0/P1, GPIOP2/P3 and GPIOP4/P5
+        is on from power-on.
       bit_offset: 28
       bit_size: 1
     - name: RESERVED29

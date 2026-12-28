@@ -5459,14 +5459,14 @@ pub mod mac_ast2600_v1 {
         pub const fn set_FC_HTHR_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///Bits \[15:9\]: Free space in the receive FIFO in units of 256 bytes, as FC_HTHR_SEL says. Below the low threshold a pause frame is sent, above the high one a frame that ends the pause.
+        ///Bits \[15:9\]: Free space in the receive FIFO in units of 256 bytes, as FC_HTHR_SEL says. Less than the low threshold starts a pause at the sender, more than the high one ends it.
         #[must_use]
         #[inline(always)]
         pub const fn FC_THR(&self) -> u8 {
             let val = (self.0 >> 9usize) & 0x7f;
             val as u8
         }
-        ///Bits \[15:9\]: Free space in the receive FIFO in units of 256 bytes, as FC_HTHR_SEL says. Below the low threshold a pause frame is sent, above the high one a frame that ends the pause.
+        ///Bits \[15:9\]: Free space in the receive FIFO in units of 256 bytes, as FC_HTHR_SEL says. Less than the low threshold starts a pause at the sender, more than the high one ends it.
         #[inline(always)]
         pub const fn set_FC_THR(&mut self, val: u8) {
             self.0 = (self.0 & !(0x7f << 9usize)) | (((val as u32) & 0x7f) << 9usize);
@@ -11059,14 +11059,14 @@ pub mod scu_ast2600_v1 {
         pub const fn set_D1CLK_SEL(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
         }
-        ///Bit \[11\]: Source of the eMMC clock: 0 = H-PLL / 2, 1 = M-PLL.
+        ///Bit \[11\]: eMMC clock comes from 0 = half of the H-PLL, 1 = the M-PLL.
         #[must_use]
         #[inline(always)]
         pub const fn EMMC_FROM_MPLL(&self) -> bool {
             let val = (self.0 >> 11usize) & 0x01;
             val != 0
         }
-        ///Bit \[11\]: Source of the eMMC clock: 0 = H-PLL / 2, 1 = M-PLL.
+        ///Bit \[11\]: eMMC clock comes from 0 = half of the H-PLL, 1 = the M-PLL.
         #[inline(always)]
         pub const fn set_EMMC_FROM_MPLL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
@@ -13550,14 +13550,14 @@ pub mod scu_ast2600_v1 {
         pub const fn set_PCIE_TRACE_DIS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///Bit \[6\]: Use of the PCIe device port as a root complex.
+        ///Bit \[6\]: The PCIe port of the device cannot become a root complex.
         #[must_use]
         #[inline(always)]
         pub const fn PCIE_RC_DIS(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///Bit \[6\]: Use of the PCIe device port as a root complex.
+        ///Bit \[6\]: The PCIe port of the device cannot become a root complex.
         #[inline(always)]
         pub const fn set_PCIE_RC_DIS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
@@ -17850,14 +17850,14 @@ pub mod scu_ast2600_v1 {
         pub const fn set_FWSPI_ADDR_CLEAR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///Bit \[10\]: Find out at boot if the boot SPI flash is in 3-byte or 4-byte address mode. With a flash of known size and mode set FWSPI_SIZE instead.
+        ///Bit \[10\]: Probe the address mode (3 or 4 bytes) of the boot SPI flash at boot. With a flash of known size and mode set FWSPI_SIZE instead.
         #[must_use]
         #[inline(always)]
         pub const fn FWSPI_ADDR_DETECT(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///Bit \[10\]: Find out at boot if the boot SPI flash is in 3-byte or 4-byte address mode. With a flash of known size and mode set FWSPI_SIZE instead.
+        ///Bit \[10\]: Probe the address mode (3 or 4 bytes) of the boot SPI flash at boot. With a flash of known size and mode set FWSPI_SIZE instead.
         #[inline(always)]
         pub const fn set_FWSPI_ADDR_DETECT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
@@ -17994,14 +17994,14 @@ pub mod scu_ast2600_v1 {
         pub const fn set_HSPI_AUX_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
         }
-        ///Bit \[28\]: Pass GPIOP0 to GPIOP1, GPIOP2 to GPIOP3 and GPIOP4 to GPIOP5 from power-on.
+        ///Bit \[28\]: Pass-through of the pairs GPIOP0/P1, GPIOP2/P3 and GPIOP4/P5 is on from power-on.
         #[must_use]
         #[inline(always)]
         pub const fn GPIO_PASS_EN(&self) -> bool {
             let val = (self.0 >> 28usize) & 0x01;
             val != 0
         }
-        ///Bit \[28\]: Pass GPIOP0 to GPIOP1, GPIOP2 to GPIOP3 and GPIOP4 to GPIOP5 from power-on.
+        ///Bit \[28\]: Pass-through of the pairs GPIOP0/P1, GPIOP2/P3 and GPIOP4/P5 is on from power-on.
         #[inline(always)]
         pub const fn set_GPIO_PASS_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
