@@ -272,6 +272,11 @@ peripherals:
     address: 0x1E78A000
     description: "I2C controllers"
 
+  - name:    P2X
+    block:   p2x_ast2500_v1::P2X
+    address: 0x1E6F0000
+    description: "Bridge from the AHB to PCIe"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

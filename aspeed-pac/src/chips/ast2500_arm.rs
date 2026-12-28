@@ -203,6 +203,10 @@ pub const LPCP: lpcplus_ast2500_v1::LPCP = unsafe {
 pub const ESPI: espi_ast2500_v1::ESPI = unsafe {
     espi_ast2500_v1::ESPI::from_ptr(0x1e6e_e000usize as _)
 };
+///Bridge from the AHB to PCIe
+pub const P2X: p2x_ast2500_v1::P2X = unsafe {
+    p2x_ast2500_v1::P2X::from_ptr(0x1e6f_0000usize as _)
+};
 ///Video engine
 pub const VIDEO: video_ast2500_v1::VIDEO = unsafe {
     video_ast2500_v1::VIDEO::from_ptr(0x1e70_0000usize as _)
@@ -37471,6 +37475,599 @@ pub mod mic_ast2500_v1 {
     impl defmt::Format for MIC_SUM_BASE {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "MIC_SUM_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+}
+pub mod p2x_ast2500_v1 {
+    ///APB to PCIe bridge: packet send and receive ports, and a direct mapping window.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct P2X {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for P2X {}
+    unsafe impl Sync for P2X {}
+    impl P2X {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Engine status and control. Reset 0x00010000.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<P2X_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enables and flags. Reset 0.
+        #[inline(always)]
+        pub const fn INTR(self) -> crate::common::Reg<P2X_INTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Tag filter for received packets. Reset 0.
+        #[inline(always)]
+        pub const fn TARGET_TAG(
+            self,
+        ) -> crate::common::Reg<P2X_TARGET_TAG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Header of the packet to send. Index 0 is bits 127:96, index 3 is bits 31:0. Writing index 3 latches the header. Reset 0.
+        #[inline(always)]
+        pub const fn TX_DESC(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<P2X_VALUE32, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Payload port of the packet to send, one dword per write. Reset 0.
+        #[inline(always)]
+        pub const fn TX_DATA(self) -> crate::common::Reg<P2X_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Header of the received packet. Index 0 is bits 127:96, index 3 is bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn RX_DESC(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<P2X_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x40usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Payload port of the received packet, one dword per read. Reset 0.
+        #[inline(always)]
+        pub const fn RX_DATA(self) -> crate::common::Reg<P2X_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Enable bits of the incoming MSI interrupts. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_EN(self) -> crate::common::Reg<P2X_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Status bits of the incoming MSI interrupts. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_STATUS(
+            self,
+        ) -> crate::common::Reg<P2X_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Base address of the direct mapping window. Reset 0.
+        #[inline(always)]
+        pub const fn MAP_BASE(
+            self,
+        ) -> crate::common::Reg<P2X_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Mask of the direct mapping window, which sets its size. Reset 0.
+        #[inline(always)]
+        pub const fn MAP_MASK(
+            self,
+        ) -> crate::common::Reg<P2X_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Tag and time-out of the direct mapping window. Reset 0.
+        #[inline(always)]
+        pub const fn MAP_TAG(
+            self,
+        ) -> crate::common::Reg<P2X_MAP_TAG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+    }
+    ///Engine status and control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct P2X_CTRL(pub u32);
+    impl P2X_CTRL {
+        ///Bit \[0\]: 1 = receive packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = receive packets.
+        #[inline(always)]
+        pub const fn set_RX_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Write 1 to send the prepared packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_START(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Write 1 to send the prepared packet.
+        #[inline(always)]
+        pub const fn set_TX_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: What happens to a packet that arrives while the receive FIFO is not empty: 0 = drop it, 1 = wait until the FIFO is empty. Waiting holds the PCIe bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_HOLD(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: What happens to a packet that arrives while the receive FIFO is not empty: 0 = drop it, 1 = wait until the FIFO is empty. Waiting holds the PCIe bus.
+        #[inline(always)]
+        pub const fn set_RX_HOLD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 0 = receive all packets, 1 = receive only packets whose tag matches TARGET_TAG.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TAG_MATCH(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 0 = receive all packets, 1 = receive only packets whose tag matches TARGET_TAG.
+        #[inline(always)]
+        pub const fn set_RX_TAG_MATCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Unlock the receive buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_UNLOCK(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Unlock the receive buffer.
+        #[inline(always)]
+        pub const fn set_RX_UNLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = receive MSI packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSI_RX_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = receive MSI packets.
+        #[inline(always)]
+        pub const fn set_MSI_RX_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[16\] (read-only): The send engine is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): The send engine is idle.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): The receive engine is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_IDLE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): The receive engine is idle.
+        #[inline(always)]
+        pub const fn set_RX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bits \[22:18\] (read-only): Length of the received payload in units of 4 bytes: 0 = none, 1 = 4 bytes, up to 16 = 64 bytes. Larger values do not occur.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_LEN(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[22:18\] (read-only): Length of the received payload in units of 4 bytes: 0 = none, 1 = 4 bytes, up to 16 = 64 bytes. Larger values do not occur.
+        #[inline(always)]
+        pub const fn set_RX_LEN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 18usize)) | (((val as u32) & 0x1f) << 18usize);
+        }
+    }
+    impl Default for P2X_CTRL {
+        #[inline(always)]
+        fn default() -> P2X_CTRL {
+            P2X_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for P2X_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("P2X_CTRL")
+                .field("RX_EN", &self.RX_EN())
+                .field("TX_START", &self.TX_START())
+                .field("RX_HOLD", &self.RX_HOLD())
+                .field("RX_TAG_MATCH", &self.RX_TAG_MATCH())
+                .field("RX_UNLOCK", &self.RX_UNLOCK())
+                .field("MSI_RX_EN", &self.MSI_RX_EN())
+                .field("TX_IDLE", &self.TX_IDLE())
+                .field("RX_IDLE", &self.RX_IDLE())
+                .field("RX_LEN", &self.RX_LEN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for P2X_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "P2X_CTRL {{ RX_EN: {=bool:?}, TX_START: {=bool:?}, RX_HOLD: {=bool:?}, RX_TAG_MATCH: {=bool:?}, RX_UNLOCK: {=bool:?}, MSI_RX_EN: {=bool:?}, TX_IDLE: {=bool:?}, RX_IDLE: {=bool:?}, RX_LEN: {=u8:?} }}",
+                self.RX_EN(), self.TX_START(), self.RX_HOLD(), self.RX_TAG_MATCH(), self
+                .RX_UNLOCK(), self.MSI_RX_EN(), self.TX_IDLE(), self.RX_IDLE(), self
+                .RX_LEN()
+            )
+        }
+    }
+    ///Interrupt enables and flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct P2X_INTR(pub u32);
+    impl P2X_INTR {
+        ///Bit \[0\] (write 1 to clear): A packet was sent completely.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): A packet was sent completely.
+        #[inline(always)]
+        pub const fn set_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): A packet was received completely.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): A packet was received completely.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): An INTA arrived.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTA(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): An INTA arrived.
+        #[inline(always)]
+        pub const fn set_INTA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): An INTB arrived.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTB(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): An INTB arrived.
+        #[inline(always)]
+        pub const fn set_INTB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): An INTC arrived.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTC(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): An INTC arrived.
+        #[inline(always)]
+        pub const fn set_INTC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): An INTD arrived.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTD(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): An INTD arrived.
+        #[inline(always)]
+        pub const fn set_INTD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): An MSI arrived.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSI(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): An MSI arrived.
+        #[inline(always)]
+        pub const fn set_MSI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[16\]: Interrupt enable for a completed send.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_TX_DONE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Interrupt enable for a completed send.
+        #[inline(always)]
+        pub const fn set_EN_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Interrupt enable for a completed receive.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_RX_DONE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Interrupt enable for a completed receive.
+        #[inline(always)]
+        pub const fn set_EN_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Interrupt enable for an incoming INTA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_INTA(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Interrupt enable for an incoming INTA.
+        #[inline(always)]
+        pub const fn set_EN_INTA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Interrupt enable for an incoming INTB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_INTB(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Interrupt enable for an incoming INTB.
+        #[inline(always)]
+        pub const fn set_EN_INTB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Interrupt enable for an incoming INTC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_INTC(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Interrupt enable for an incoming INTC.
+        #[inline(always)]
+        pub const fn set_EN_INTC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Interrupt enable for an incoming INTD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_INTD(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Interrupt enable for an incoming INTD.
+        #[inline(always)]
+        pub const fn set_EN_INTD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for P2X_INTR {
+        #[inline(always)]
+        fn default() -> P2X_INTR {
+            P2X_INTR(0)
+        }
+    }
+    impl core::fmt::Debug for P2X_INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("P2X_INTR")
+                .field("TX_DONE", &self.TX_DONE())
+                .field("RX_DONE", &self.RX_DONE())
+                .field("INTA", &self.INTA())
+                .field("INTB", &self.INTB())
+                .field("INTC", &self.INTC())
+                .field("INTD", &self.INTD())
+                .field("MSI", &self.MSI())
+                .field("EN_TX_DONE", &self.EN_TX_DONE())
+                .field("EN_RX_DONE", &self.EN_RX_DONE())
+                .field("EN_INTA", &self.EN_INTA())
+                .field("EN_INTB", &self.EN_INTB())
+                .field("EN_INTC", &self.EN_INTC())
+                .field("EN_INTD", &self.EN_INTD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for P2X_INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "P2X_INTR {{ TX_DONE: {=bool:?}, RX_DONE: {=bool:?}, INTA: {=bool:?}, INTB: {=bool:?}, INTC: {=bool:?}, INTD: {=bool:?}, MSI: {=bool:?}, EN_TX_DONE: {=bool:?}, EN_RX_DONE: {=bool:?}, EN_INTA: {=bool:?}, EN_INTB: {=bool:?}, EN_INTC: {=bool:?}, EN_INTD: {=bool:?} }}",
+                self.TX_DONE(), self.RX_DONE(), self.INTA(), self.INTB(), self.INTC(),
+                self.INTD(), self.MSI(), self.EN_TX_DONE(), self.EN_RX_DONE(), self
+                .EN_INTA(), self.EN_INTB(), self.EN_INTC(), self.EN_INTD()
+            )
+        }
+    }
+    ///Tag and time-out of the direct mapping window.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct P2X_MAP_TAG(pub u32);
+    impl P2X_MAP_TAG {
+        ///Bits \[7:0\]: Tag used for packets of the direct mapping window.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Tag used for packets of the direct mapping window.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[12:8\]: Time-out counter of the direct mapping window.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[12:8\]: Time-out counter of the direct mapping window.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 8usize)) | (((val as u32) & 0x1f) << 8usize);
+        }
+    }
+    impl Default for P2X_MAP_TAG {
+        #[inline(always)]
+        fn default() -> P2X_MAP_TAG {
+            P2X_MAP_TAG(0)
+        }
+    }
+    impl core::fmt::Debug for P2X_MAP_TAG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("P2X_MAP_TAG")
+                .field("TAG", &self.TAG())
+                .field("TIMEOUT", &self.TIMEOUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for P2X_MAP_TAG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "P2X_MAP_TAG {{ TAG: {=u8:?}, TIMEOUT: {=u8:?} }}", self.TAG(), self
+                .TIMEOUT()
+            )
+        }
+    }
+    ///Tag filter for received packets.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct P2X_TARGET_TAG(pub u32);
+    impl P2X_TARGET_TAG {
+        ///Bits \[7:0\]: Tag to match when CTRL.RX_TAG_MATCH is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Tag to match when CTRL.RX_TAG_MATCH is set.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for P2X_TARGET_TAG {
+        #[inline(always)]
+        fn default() -> P2X_TARGET_TAG {
+            P2X_TARGET_TAG(0)
+        }
+    }
+    impl core::fmt::Debug for P2X_TARGET_TAG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("P2X_TARGET_TAG").field("TAG", &self.TAG()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for P2X_TARGET_TAG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "P2X_TARGET_TAG {{ TAG: {=u8:?} }}", self.TAG())
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct P2X_VALUE32(pub u32);
+    impl P2X_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for P2X_VALUE32 {
+        #[inline(always)]
+        fn default() -> P2X_VALUE32 {
+            P2X_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for P2X_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("P2X_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for P2X_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "P2X_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }
