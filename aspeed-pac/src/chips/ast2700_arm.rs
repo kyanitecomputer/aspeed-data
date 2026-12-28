@@ -379,6 +379,10 @@ pub enum Interrupt {
     ///233 - Third output of the INTC1 of a second external AST1700, 1
     AST1700B_INTC1_41 = 233,
 }
+///Privilege controller of the CPU die
+pub const PRIC0: pric0_ast2700_v1::PRIC0 = unsafe {
+    pric0_ast2700_v1::PRIC0::from_ptr(0x1214_0000usize as _)
+};
 ///SDRAM controller
 pub const SDRAMMC: sdrammc_ast2700_v1::SDRAMMC = unsafe {
     sdrammc_ast2700_v1::SDRAMMC::from_ptr(0x12c0_0000usize as _)
@@ -1915,6 +1919,2388 @@ pub mod darb_ast2700_v1 {
         #[inline(always)]
         fn from(val: PageSize) -> u8 {
             PageSize::to_bits(val)
+        }
+    }
+}
+pub mod pric0_ast2700_v1 {
+    ///Privilege controller: write and read group sets of bus masters and slaves, and protected memory regions.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0 {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for PRIC0 {}
+    unsafe impl Sync for PRIC0 {}
+    impl PRIC0 {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Write groups of bus masters: entry 0 PSP Secure and User; entry 1 PSP Secure and Privileged; entry 2 PSP Non-Secure and User; entry 3 PSP Non-Secure and Privileged. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_WRITE_GROUP_0(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Write groups of bus masters: entry 2 SSP DCode User; entry 3 SSP DCode Privileged. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_WRITE_GROUP_1(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_23, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Write groups of bus masters: entry 0 SSP System User; entry 1 SSP System Privileged; entry 2 SLI; entry 3 AHB Monitor. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_WRITE_GROUP_2(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Write groups of bus masters: entry 0 SB DMA; entry 1 UARTDBG; entry 2 PostCode DMA; entry 3 DPMCU. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_WRITE_GROUP_3(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Write groups of bus masters: entry 0 TSP System User; entry 1 TSP System Privileged; entry 2 eMMC Boot; entry 3 WDT. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_WRITE_GROUP_4(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Write groups of bus masters: entry 0 UartDMA; entry 1 USB3. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_WRITE_GROUP_5(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_01, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Read groups of bus masters: entry 0 PSP Secure and User; entry 1 PSP Secure and Privileged; entry 2 PSP Non-Secure and User; entry 3 PSP Non-Secure and Privileged. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_READ_GROUP_0(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _)
+            }
+        }
+        ///Read groups of bus masters: entry 0 SSP ICode User; entry 1 SSP ICode Privileged; entry 2 SSP DCode User; entry 3 SSP DCode Privileged. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_READ_GROUP_1(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///Read groups of bus masters: entry 0 SSP System User; entry 1 SSP System Privileged; entry 2 SLI; entry 3 AHB Monitor. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_READ_GROUP_2(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _)
+            }
+        }
+        ///Read groups of bus masters: entry 0 SB DMA; entry 1 UARTDBG; entry 2 PostCode DMA; entry 3 DPMCU. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_READ_GROUP_3(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x010cusize) as _)
+            }
+        }
+        ///Read groups of bus masters: entry 0 TSP System User; entry 1 TSP System Privileged; entry 2 eMMC Boot; entry 3 WDT. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_READ_GROUP_4(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0110usize) as _)
+            }
+        }
+        ///Read groups of bus masters: entry 0 UartDMA; entry 1 USB3. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_READ_GROUP_5(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_01, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0114usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 H2M; entry 1 UHCI IO; entry 2 LTPI0; entry 3 LTPI1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_0(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0200usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 PCIe Memory #2; entry 1 FMC memory; entry 2 SPI0 memory; entry 3 SPI1 memory. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_1(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0204usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 SPI2 memory; entry 1 FSI memory; entry 3 USB port C. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_2(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_013, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0208usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 FMC register; entry 1 SPI0 register; entry 2 SPI1 register; entry 3 SPI2 register. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_3(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x020cusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 PMI; entry 1 MAC0; entry 2 MAC1; entry 3 MAC2. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_4(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0210usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 SDIO; entry 2 AHBC #1; entry 3 PWM. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_5(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_023, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0214usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 H2X; entry 1 MACE; entry 2 Host2BMC IO; entry 3 GSRAM memory. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_6(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0218usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 PRIC #1; entry 1 BootROM; entry 2 USB Port D; entry 3 SGPIO Slave. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_7(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x021cusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 ADC0; entry 1 ADC1; entry 2 SGMII; entry 3 SCU1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_8(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0220usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 JTAG1; entry 1 BatterySRAM; entry 2 eSPI0 Global; entry 3 eSPI0 Channel 0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_9(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0224usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 eSPI0 Channel 1; entry 1 eSPI0 Channel 2; entry 2 eSPI0 Channel 3; entry 3 eSPI0 MMBI. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_10(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0228usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 eSPI1 Global; entry 1 eSPI1 Channel 0; entry 2 eSPI1 Channel 1; entry 3 eSPI1 Channel 2. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_11(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x022cusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 eSPI1 Channel 3; entry 1 eSPI1 MMBI; entry 2 OTPC. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_12(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_012, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0230usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 GSRAM register; entry 1 GPIO1; entry 2 GPIO1 Privilege; entry 3 SGPIO Master 0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_13(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0234usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 SGPIO Master 0 Privilege; entry 1 SGPIO Master 1; entry 2 SGPIO Master 1 Privilege; entry 3 SGPIO Monitor 0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_14(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0238usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 SGPIO Monitor 1; entry 1 I2C Global; entry 2 I2C0; entry 3 I2C1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_15(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x023cusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 I2C2; entry 1 I2C3; entry 2 I2C4; entry 3 I2C5. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_16(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0240usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 I2C6; entry 1 I2C7; entry 2 I2C8; entry 3 I2C9. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_17(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0244usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 I2C10; entry 1 I2C11; entry 2 I2C12; entry 3 I2C13. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_18(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0248usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 I2C14; entry 1 I2C15; entry 2 Caliptra; entry 3 UartDMA #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_19(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x024cusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 UartDBG #1; entry 1 SMBus Filter Global; entry 2 SMBus Filter #0; entry 3 SMBus Filter #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_20(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0250usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 SMBus Filter #2; entry 1 CANBUS; entry 2 eSPI RTC; entry 3 QSPI Filter #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_21(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0254usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 QSPI Filter #1; entry 1 QSPI Filter #2; entry 2 VIC #1; entry 3 XDMA #2. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_22(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0258usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 MCTP #2; entry 1 MSI #2; entry 2 PCIe Controller #2; entry 3 E2M #2. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_23(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x025cusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 SLI #1; entry 1 eSPI eDAF Filter #0; entry 2 eSPI eDAF Filter #1; entry 3 PECI. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_24(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0260usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 I3C0; entry 1 I3C1; entry 2 I3C2; entry 3 I3C3. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_25(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0264usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 I3C4; entry 1 I3C5; entry 2 I3C6; entry 3 I3C7. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_26(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0268usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 I3C8; entry 1 I3C9; entry 2 I3C10; entry 3 I3C11. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_27(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x026cusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 I3C12; entry 1 I3C13; entry 2 I3C14; entry 3 I3C15. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_28(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0270usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 VUART1; entry 1 VUART2; entry 2 VUART3; entry 3 VUART4. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_29(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0274usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 LPC #0; entry 1 LPC #1; entry 2 UART01; entry 3 UART13. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_30(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0278usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 UART2; entry 1 UART3; entry 2 UART56; entry 3 UART14. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_31(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x027cusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 UART7; entry 1 UART8; entry 2 UART9; entry 3 UART10. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_32(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0280usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 UART11; entry 1 BMC UART; entry 2 LTPI0 Register; entry 3 LTPI1 Register. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_33(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0284usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 Timer IO; entry 2 WDT0; entry 3 WDT1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_34(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_023, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0288usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 WDT2; entry 1 WDT3; entry 2 WDT4; entry 3 WDT5. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_35(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x028cusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 WDT6; entry 1 WDT7; entry 2 WDT ABR; entry 3 eDAF Bridge #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_36(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0290usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 eDAF Bridge #1; entry 1 IPC #1; entry 2 VGA Link #1; entry 3 TRNG. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_37(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0294usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 ECC SRAM; entry 1 SSP TCM; entry 2 DPMCU; entry 3 BSPI Register. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_38(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0298usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 BSPI; entry 1 DRAM HMAC; entry 2 PCIe Memory #0; entry 3 PCIe Memory #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_39(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x029cusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 PCIe Memory; entry 1 UHCI; entry 2 AHBC #0; entry 3 USB3 PortA vHUB. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_40(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02a0usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 USB2 PortA vHUB; entry 1 USB3 PortB vHUB; entry 2 USB2 PortB vHUB; entry 3 USB PortA XHCI. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_41(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02a4usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 USB PortB XHCI; entry 1 EHCIvHUB PortA; entry 2 EHCIvHUB PortB; entry 3 HACE. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_42(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02a8usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 SHA3 RSA; entry 1 eMMC; entry 2 Video Engine; entry 3 RVAS Memory #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_43(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02acusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 RVAS Memory #1; entry 1 RVAS #0; entry 2 RVAS #1; entry 3 2D #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_44(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02b0usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 2D #1; entry 1 AHBtoPCIe #0; entry 2 AHBtoPCIe #1; entry 3 VIC #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_45(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02b4usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 Host2BMC #0; entry 1 Host2BMC #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_46(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_01, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02b8usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 PRIC #0; entry 1 GIC500. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_47(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_01, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02bcusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 2 CoreSight; entry 3 DDRPHY. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_49(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_23, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02c4usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 DRAM Controller; entry 1 DRAM Arbiter; entry 2 SCU #0; entry 3 JTAG. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_50(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02c8usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 XDMA #0; entry 1 XDMA #1; entry 2 MCTP #0; entry 3 MCTP #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_51(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02ccusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 UFS; entry 1 Graphic Controller; entry 2 DPMCU; entry 3 eMMC Boot. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_52(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02d0usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 MSI #0; entry 1 MSI #1; entry 2 ECC SRAM Register; entry 3 RTC. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_53(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02d4usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 TIMER0; entry 1 TIMER1; entry 2 TIMER2; entry 3 TIMER3. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_54(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02d8usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 TIMER4; entry 1 TIMER5; entry 2 TIMER6; entry 3 TIMER7. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_55(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02dcusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 GPIO0; entry 1 GPIO0 Privilege; entry 2 UartDMA #0; entry 3 UartDBG #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_56(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02e0usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 VGA #0; entry 1 VGA #1; entry 2 PCIe Controller #0; entry 3 PCIe Controller #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_57(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02e4usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 2 SLI #0; entry 3 E2M #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_58(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_23, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02e8usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 E2M #1; entry 1 VUART1; entry 2 VUART2; entry 3 PCIe LPC. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_59(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02ecusize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 UART4; entry 1 WDT0 Mirror; entry 2 WDT1 Mirror; entry 3 WDT2 Mirror. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_60(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02f0usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 WDT3 Mirror; entry 1 WDT4 Mirror; entry 2 WDT5 Mirror; entry 3 WDT6 Mirror. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_61(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02f4usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 WDT7 Mirror; entry 1 WDT ABR Mirror; entry 2 IPC #0; entry 3 VUART3. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_62(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02f8usize) as _)
+            }
+        }
+        ///Write groups of bus slaves: entry 0 VUART4; entry 1 VGA Link #0; entry 2 ECDSA; entry 3 SBE. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_WRITE_GROUP_63(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02fcusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 H2M; entry 1 UHCI IO; entry 2 LTPI0; entry 3 LTPI1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_0(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0300usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 PCIe Memory #2; entry 1 FMC memory; entry 2 SPI0 memory; entry 3 SPI1 memory. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_1(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0304usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 SPI2 memory; entry 1 FSI memory; entry 3 USB port C. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_2(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_013, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0308usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 FMC register; entry 1 SPI0 register; entry 2 SPI1 register; entry 3 SPI2 register. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_3(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x030cusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 PMI; entry 1 MAC0; entry 2 MAC1; entry 3 MAC2. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_4(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0310usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 SDIO; entry 2 AHBC #1; entry 3 PWM. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_5(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_023, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0314usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 H2X; entry 1 MACE; entry 2 Host2BMC IO; entry 3 GSRAM memory. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_6(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0318usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 PRIC #1; entry 1 BootROM; entry 2 USB Port D; entry 3 SGPIO Slave. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_7(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x031cusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 ADC0; entry 1 ADC1; entry 2 SGMII; entry 3 SCU1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_8(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0320usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 JTAG1; entry 1 BatterySRAM; entry 2 eSPI0 Global; entry 3 eSPI0 Channel 0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_9(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0324usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 eSPI0 Channel 1; entry 1 eSPI0 Channel 2; entry 2 eSPI0 Channel 3; entry 3 eSPI0 MMBI. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_10(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0328usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 eSPI1 Global; entry 1 eSPI1 Channel 0; entry 2 eSPI1 Channel 1; entry 3 eSPI1 Channel 2. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_11(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x032cusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 eSPI1 Channel 3; entry 1 eSPI1 MMBI; entry 2 OTPC. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_12(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_012, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0330usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 GSRAM register; entry 1 GPIO1; entry 2 GPIO1 Privilege; entry 3 SGPIO Master 0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_13(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0334usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 SGPIO Master 0 Privilege; entry 1 SGPIO Master 1; entry 2 SGPIO Master 1 Privilege; entry 3 SGPIO Monitor 0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_14(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0338usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 SGPIO Monitor 1; entry 1 I2C Global; entry 2 I2C0; entry 3 I2C1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_15(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x033cusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 I2C2; entry 1 I2C3; entry 2 I2C4; entry 3 I2C5. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_16(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0340usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 I2C6; entry 1 I2C7; entry 2 I2C8; entry 3 I2C9. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_17(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0344usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 I2C10; entry 1 I2C11; entry 2 I2C12; entry 3 I2C13. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_18(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0348usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 I2C14; entry 1 I2C15; entry 2 Caliptra; entry 3 UartDMA #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_19(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x034cusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 UartDBG #1; entry 1 SMBus Filter Global; entry 2 SMBus Filter #0; entry 3 SMBus Filter #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_20(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0350usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 SMBus Filter #2; entry 1 CANBUS; entry 2 eSPI RTC; entry 3 QSPI Filter #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_21(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0354usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 QSPI Filter #1; entry 1 QSPI Filter #2; entry 2 VIC #1; entry 3 XDMA #2. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_22(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0358usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 MCTP #2; entry 1 MSI #2; entry 2 PCIe Controller #2; entry 3 E2M #2. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_23(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x035cusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 SLI #1; entry 1 eSPI eDAF Filter #0; entry 2 eSPI eDAF Filter #1; entry 3 PECI. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_24(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0360usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 I3C0; entry 1 I3C1; entry 2 I3C2; entry 3 I3C3. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_25(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0364usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 I3C4; entry 1 I3C5; entry 2 I3C6; entry 3 I3C7. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_26(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0368usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 I3C8; entry 1 I3C9; entry 2 I3C10; entry 3 I3C11. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_27(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x036cusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 I3C12; entry 1 I3C13; entry 2 I3C14; entry 3 I3C15. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_28(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0370usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 VUART1; entry 1 VUART2; entry 2 VUART3; entry 3 VUART4. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_29(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0374usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 LPC #0; entry 1 LPC #1; entry 2 UART01; entry 3 UART13. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_30(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0378usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 UART2; entry 1 UART3; entry 2 UART56; entry 3 UART14. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_31(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x037cusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 UART7; entry 1 UART8; entry 2 UART9; entry 3 UART10. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_32(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0380usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 UART11; entry 1 BMC UART; entry 2 LTPI0 Register; entry 3 LTPI1 Register. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_33(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0384usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 Timer IO; entry 2 WDT0; entry 3 WDT1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_34(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_023, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0388usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 WDT2; entry 1 WDT3; entry 2 WDT4; entry 3 WDT5. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_35(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x038cusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 WDT6; entry 1 WDT7; entry 2 WDT ABR; entry 3 eDAF Bridge #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_36(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0390usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 eDAF Bridge #1; entry 1 IPC #1; entry 2 VGA Link #1; entry 3 TRNG. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_37(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0394usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 ECC SRAM; entry 1 SSP TCM; entry 2 DPMCU; entry 3 BSPI Register. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_38(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0398usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 BSPI; entry 1 DRAM HMAC; entry 2 PCIe Memory #0; entry 3 PCIe Memory #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_39(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x039cusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 PCIe Memory; entry 1 UHCI; entry 2 AHBC #0; entry 3 USB3 PortA vHUB. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_40(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03a0usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 USB2 PortA vHUB; entry 1 USB3 PortB vHUB; entry 2 USB2 PortB vHUB; entry 3 USB PortA XHCI. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_41(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03a4usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 USB PortB XHCI; entry 1 EHCIvHUB PortA; entry 2 EHCIvHUB PortB; entry 3 HACE. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_42(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03a8usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 SHA3 RSA; entry 1 eMMC; entry 2 Video Engine; entry 3 RVAS Memory #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_43(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03acusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 RVAS Memory #1; entry 1 RVAS #0; entry 2 RVAS #1; entry 3 2D #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_44(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03b0usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 2D #1; entry 1 AHBtoPCIe #0; entry 2 AHBtoPCIe #1; entry 3 VIC #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_45(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03b4usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 Host2BMC #0; entry 1 Host2BMC #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_46(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_01, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03b8usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 PRIC #0; entry 1 GIC500. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_47(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_01, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03bcusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 2 CoreSight; entry 3 DDRPHY. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_49(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_23, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03c4usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 DRAM Controller; entry 1 DRAM Arbiter; entry 2 SCU #0; entry 3 JTAG. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_50(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03c8usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 XDMA #0; entry 1 XDMA #1; entry 2 MCTP #0; entry 3 MCTP #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_51(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03ccusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 UFS; entry 1 Graphic Controller; entry 2 DPMCU; entry 3 eMMC Boot. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_52(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03d0usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 MSI #0; entry 1 MSI #1; entry 2 ECC SRAM Register; entry 3 RTC. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_53(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03d4usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 TIMER0; entry 1 TIMER1; entry 2 TIMER2; entry 3 TIMER3. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_54(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03d8usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 TIMER4; entry 1 TIMER5; entry 2 TIMER6; entry 3 TIMER7. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_55(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03dcusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 GPIO0; entry 1 GPIO0 Privilege; entry 2 UartDMA #0; entry 3 UartDBG #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_56(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03e0usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 VGA #0; entry 1 VGA #1; entry 2 PCIe Controller #0; entry 3 PCIe Controller #1. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_57(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03e4usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 2 SLI #0; entry 3 E2M #0. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_58(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_23, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03e8usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 E2M #1; entry 1 VUART1; entry 2 VUART2; entry 3 PCIe LPC. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_59(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03ecusize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 UART4; entry 1 WDT0 Mirror; entry 2 WDT1 Mirror; entry 3 WDT2 Mirror. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_60(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03f0usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 WDT3 Mirror; entry 1 WDT4 Mirror; entry 2 WDT5 Mirror; entry 3 WDT6 Mirror. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_61(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03f4usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 WDT7 Mirror; entry 1 WDT ABR Mirror; entry 2 IPC #0; entry 3 VUART3. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_62(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03f8usize) as _)
+            }
+        }
+        ///Read groups of bus slaves: entry 0 VUART4; entry 1 VGA Link #0; entry 2 ECDSA; entry 3 SBE. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn SLAVE_READ_GROUP_63(
+            self,
+        ) -> crate::common::Reg<PRIC0_ENTRIES_0123, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03fcusize) as _)
+            }
+        }
+        ///Protected AHB master region: start address, write groups and enable. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_START(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PRIC0_REGION_START, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0400usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Protected AHB master region: end address, read groups, reset tolerance and write protection. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_END(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PRIC0_REGION_END, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0404usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Protected AHB master region: masters that may write it. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_WRITE_MASTERS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PRIC0_REGION_WRITE_MASTERS, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0408usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Protected AHB master region: masters that may read it. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_READ_MASTERS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PRIC0_REGION_READ_MASTERS, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x040cusize + n * 16usize) as _,
+                )
+            }
+        }
+    }
+    ///Group set of up to four entries, one per byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0_ENTRIES_01(pub u32);
+    impl PRIC0_ENTRIES_01 {
+        ///Bits \[5:0\]: Entry 0: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Entry 0: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY0_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[6\]: Entry 0: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Entry 0: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY0_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Entry 0: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_LOCK(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Entry 0: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY0_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[13:8\]: Entry 1: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Entry 1: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY1_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bit \[14\]: Entry 1: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Entry 1: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY1_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Entry 1: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_LOCK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Entry 1: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY1_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for PRIC0_ENTRIES_01 {
+        #[inline(always)]
+        fn default() -> PRIC0_ENTRIES_01 {
+            PRIC0_ENTRIES_01(0)
+        }
+    }
+    impl core::fmt::Debug for PRIC0_ENTRIES_01 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PRIC0_ENTRIES_01")
+                .field("ENTRY0_GROUPS", &self.ENTRY0_GROUPS())
+                .field("ENTRY0_RESET_TOL", &self.ENTRY0_RESET_TOL())
+                .field("ENTRY0_LOCK", &self.ENTRY0_LOCK())
+                .field("ENTRY1_GROUPS", &self.ENTRY1_GROUPS())
+                .field("ENTRY1_RESET_TOL", &self.ENTRY1_RESET_TOL())
+                .field("ENTRY1_LOCK", &self.ENTRY1_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PRIC0_ENTRIES_01 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PRIC0_ENTRIES_01 {{ ENTRY0_GROUPS: {=u8:?}, ENTRY0_RESET_TOL: {=bool:?}, ENTRY0_LOCK: {=bool:?}, ENTRY1_GROUPS: {=u8:?}, ENTRY1_RESET_TOL: {=bool:?}, ENTRY1_LOCK: {=bool:?} }}",
+                self.ENTRY0_GROUPS(), self.ENTRY0_RESET_TOL(), self.ENTRY0_LOCK(), self
+                .ENTRY1_GROUPS(), self.ENTRY1_RESET_TOL(), self.ENTRY1_LOCK()
+            )
+        }
+    }
+    ///Group set of up to four entries, one per byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0_ENTRIES_012(pub u32);
+    impl PRIC0_ENTRIES_012 {
+        ///Bits \[5:0\]: Entry 0: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Entry 0: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY0_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[6\]: Entry 0: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Entry 0: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY0_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Entry 0: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_LOCK(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Entry 0: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY0_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[13:8\]: Entry 1: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Entry 1: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY1_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bit \[14\]: Entry 1: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Entry 1: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY1_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Entry 1: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_LOCK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Entry 1: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY1_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[21:16\]: Entry 2: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Entry 2: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY2_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bit \[22\]: Entry 2: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Entry 2: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY2_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Entry 2: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_LOCK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Entry 2: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY2_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for PRIC0_ENTRIES_012 {
+        #[inline(always)]
+        fn default() -> PRIC0_ENTRIES_012 {
+            PRIC0_ENTRIES_012(0)
+        }
+    }
+    impl core::fmt::Debug for PRIC0_ENTRIES_012 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PRIC0_ENTRIES_012")
+                .field("ENTRY0_GROUPS", &self.ENTRY0_GROUPS())
+                .field("ENTRY0_RESET_TOL", &self.ENTRY0_RESET_TOL())
+                .field("ENTRY0_LOCK", &self.ENTRY0_LOCK())
+                .field("ENTRY1_GROUPS", &self.ENTRY1_GROUPS())
+                .field("ENTRY1_RESET_TOL", &self.ENTRY1_RESET_TOL())
+                .field("ENTRY1_LOCK", &self.ENTRY1_LOCK())
+                .field("ENTRY2_GROUPS", &self.ENTRY2_GROUPS())
+                .field("ENTRY2_RESET_TOL", &self.ENTRY2_RESET_TOL())
+                .field("ENTRY2_LOCK", &self.ENTRY2_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PRIC0_ENTRIES_012 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PRIC0_ENTRIES_012 {{ ENTRY0_GROUPS: {=u8:?}, ENTRY0_RESET_TOL: {=bool:?}, ENTRY0_LOCK: {=bool:?}, ENTRY1_GROUPS: {=u8:?}, ENTRY1_RESET_TOL: {=bool:?}, ENTRY1_LOCK: {=bool:?}, ENTRY2_GROUPS: {=u8:?}, ENTRY2_RESET_TOL: {=bool:?}, ENTRY2_LOCK: {=bool:?} }}",
+                self.ENTRY0_GROUPS(), self.ENTRY0_RESET_TOL(), self.ENTRY0_LOCK(), self
+                .ENTRY1_GROUPS(), self.ENTRY1_RESET_TOL(), self.ENTRY1_LOCK(), self
+                .ENTRY2_GROUPS(), self.ENTRY2_RESET_TOL(), self.ENTRY2_LOCK()
+            )
+        }
+    }
+    ///Group set of up to four entries, one per byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0_ENTRIES_0123(pub u32);
+    impl PRIC0_ENTRIES_0123 {
+        ///Bits \[5:0\]: Entry 0: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Entry 0: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY0_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[6\]: Entry 0: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Entry 0: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY0_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Entry 0: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_LOCK(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Entry 0: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY0_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[13:8\]: Entry 1: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Entry 1: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY1_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bit \[14\]: Entry 1: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Entry 1: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY1_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Entry 1: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_LOCK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Entry 1: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY1_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[21:16\]: Entry 2: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Entry 2: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY2_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bit \[22\]: Entry 2: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Entry 2: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY2_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Entry 2: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_LOCK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Entry 2: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY2_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[29:24\]: Entry 3: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: Entry 3: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY3_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+        ///Bit \[30\]: Entry 3: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Entry 3: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY3_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Entry 3: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Entry 3: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY3_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PRIC0_ENTRIES_0123 {
+        #[inline(always)]
+        fn default() -> PRIC0_ENTRIES_0123 {
+            PRIC0_ENTRIES_0123(0)
+        }
+    }
+    impl core::fmt::Debug for PRIC0_ENTRIES_0123 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PRIC0_ENTRIES_0123")
+                .field("ENTRY0_GROUPS", &self.ENTRY0_GROUPS())
+                .field("ENTRY0_RESET_TOL", &self.ENTRY0_RESET_TOL())
+                .field("ENTRY0_LOCK", &self.ENTRY0_LOCK())
+                .field("ENTRY1_GROUPS", &self.ENTRY1_GROUPS())
+                .field("ENTRY1_RESET_TOL", &self.ENTRY1_RESET_TOL())
+                .field("ENTRY1_LOCK", &self.ENTRY1_LOCK())
+                .field("ENTRY2_GROUPS", &self.ENTRY2_GROUPS())
+                .field("ENTRY2_RESET_TOL", &self.ENTRY2_RESET_TOL())
+                .field("ENTRY2_LOCK", &self.ENTRY2_LOCK())
+                .field("ENTRY3_GROUPS", &self.ENTRY3_GROUPS())
+                .field("ENTRY3_RESET_TOL", &self.ENTRY3_RESET_TOL())
+                .field("ENTRY3_LOCK", &self.ENTRY3_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PRIC0_ENTRIES_0123 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PRIC0_ENTRIES_0123 {{ ENTRY0_GROUPS: {=u8:?}, ENTRY0_RESET_TOL: {=bool:?}, ENTRY0_LOCK: {=bool:?}, ENTRY1_GROUPS: {=u8:?}, ENTRY1_RESET_TOL: {=bool:?}, ENTRY1_LOCK: {=bool:?}, ENTRY2_GROUPS: {=u8:?}, ENTRY2_RESET_TOL: {=bool:?}, ENTRY2_LOCK: {=bool:?}, ENTRY3_GROUPS: {=u8:?}, ENTRY3_RESET_TOL: {=bool:?}, ENTRY3_LOCK: {=bool:?} }}",
+                self.ENTRY0_GROUPS(), self.ENTRY0_RESET_TOL(), self.ENTRY0_LOCK(), self
+                .ENTRY1_GROUPS(), self.ENTRY1_RESET_TOL(), self.ENTRY1_LOCK(), self
+                .ENTRY2_GROUPS(), self.ENTRY2_RESET_TOL(), self.ENTRY2_LOCK(), self
+                .ENTRY3_GROUPS(), self.ENTRY3_RESET_TOL(), self.ENTRY3_LOCK()
+            )
+        }
+    }
+    ///Group set of up to four entries, one per byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0_ENTRIES_013(pub u32);
+    impl PRIC0_ENTRIES_013 {
+        ///Bits \[5:0\]: Entry 0: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Entry 0: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY0_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[6\]: Entry 0: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Entry 0: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY0_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Entry 0: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_LOCK(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Entry 0: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY0_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[13:8\]: Entry 1: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Entry 1: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY1_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bit \[14\]: Entry 1: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Entry 1: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY1_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Entry 1: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY1_LOCK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Entry 1: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY1_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[29:24\]: Entry 3: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: Entry 3: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY3_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+        ///Bit \[30\]: Entry 3: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Entry 3: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY3_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Entry 3: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Entry 3: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY3_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PRIC0_ENTRIES_013 {
+        #[inline(always)]
+        fn default() -> PRIC0_ENTRIES_013 {
+            PRIC0_ENTRIES_013(0)
+        }
+    }
+    impl core::fmt::Debug for PRIC0_ENTRIES_013 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PRIC0_ENTRIES_013")
+                .field("ENTRY0_GROUPS", &self.ENTRY0_GROUPS())
+                .field("ENTRY0_RESET_TOL", &self.ENTRY0_RESET_TOL())
+                .field("ENTRY0_LOCK", &self.ENTRY0_LOCK())
+                .field("ENTRY1_GROUPS", &self.ENTRY1_GROUPS())
+                .field("ENTRY1_RESET_TOL", &self.ENTRY1_RESET_TOL())
+                .field("ENTRY1_LOCK", &self.ENTRY1_LOCK())
+                .field("ENTRY3_GROUPS", &self.ENTRY3_GROUPS())
+                .field("ENTRY3_RESET_TOL", &self.ENTRY3_RESET_TOL())
+                .field("ENTRY3_LOCK", &self.ENTRY3_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PRIC0_ENTRIES_013 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PRIC0_ENTRIES_013 {{ ENTRY0_GROUPS: {=u8:?}, ENTRY0_RESET_TOL: {=bool:?}, ENTRY0_LOCK: {=bool:?}, ENTRY1_GROUPS: {=u8:?}, ENTRY1_RESET_TOL: {=bool:?}, ENTRY1_LOCK: {=bool:?}, ENTRY3_GROUPS: {=u8:?}, ENTRY3_RESET_TOL: {=bool:?}, ENTRY3_LOCK: {=bool:?} }}",
+                self.ENTRY0_GROUPS(), self.ENTRY0_RESET_TOL(), self.ENTRY0_LOCK(), self
+                .ENTRY1_GROUPS(), self.ENTRY1_RESET_TOL(), self.ENTRY1_LOCK(), self
+                .ENTRY3_GROUPS(), self.ENTRY3_RESET_TOL(), self.ENTRY3_LOCK()
+            )
+        }
+    }
+    ///Group set of up to four entries, one per byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0_ENTRIES_023(pub u32);
+    impl PRIC0_ENTRIES_023 {
+        ///Bits \[5:0\]: Entry 0: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Entry 0: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY0_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[6\]: Entry 0: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Entry 0: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY0_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Entry 0: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY0_LOCK(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Entry 0: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY0_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[21:16\]: Entry 2: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Entry 2: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY2_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bit \[22\]: Entry 2: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Entry 2: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY2_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Entry 2: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_LOCK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Entry 2: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY2_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[29:24\]: Entry 3: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: Entry 3: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY3_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+        ///Bit \[30\]: Entry 3: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Entry 3: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY3_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Entry 3: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Entry 3: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY3_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PRIC0_ENTRIES_023 {
+        #[inline(always)]
+        fn default() -> PRIC0_ENTRIES_023 {
+            PRIC0_ENTRIES_023(0)
+        }
+    }
+    impl core::fmt::Debug for PRIC0_ENTRIES_023 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PRIC0_ENTRIES_023")
+                .field("ENTRY0_GROUPS", &self.ENTRY0_GROUPS())
+                .field("ENTRY0_RESET_TOL", &self.ENTRY0_RESET_TOL())
+                .field("ENTRY0_LOCK", &self.ENTRY0_LOCK())
+                .field("ENTRY2_GROUPS", &self.ENTRY2_GROUPS())
+                .field("ENTRY2_RESET_TOL", &self.ENTRY2_RESET_TOL())
+                .field("ENTRY2_LOCK", &self.ENTRY2_LOCK())
+                .field("ENTRY3_GROUPS", &self.ENTRY3_GROUPS())
+                .field("ENTRY3_RESET_TOL", &self.ENTRY3_RESET_TOL())
+                .field("ENTRY3_LOCK", &self.ENTRY3_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PRIC0_ENTRIES_023 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PRIC0_ENTRIES_023 {{ ENTRY0_GROUPS: {=u8:?}, ENTRY0_RESET_TOL: {=bool:?}, ENTRY0_LOCK: {=bool:?}, ENTRY2_GROUPS: {=u8:?}, ENTRY2_RESET_TOL: {=bool:?}, ENTRY2_LOCK: {=bool:?}, ENTRY3_GROUPS: {=u8:?}, ENTRY3_RESET_TOL: {=bool:?}, ENTRY3_LOCK: {=bool:?} }}",
+                self.ENTRY0_GROUPS(), self.ENTRY0_RESET_TOL(), self.ENTRY0_LOCK(), self
+                .ENTRY2_GROUPS(), self.ENTRY2_RESET_TOL(), self.ENTRY2_LOCK(), self
+                .ENTRY3_GROUPS(), self.ENTRY3_RESET_TOL(), self.ENTRY3_LOCK()
+            )
+        }
+    }
+    ///Group set of up to four entries, one per byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0_ENTRIES_23(pub u32);
+    impl PRIC0_ENTRIES_23 {
+        ///Bits \[21:16\]: Entry 2: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Entry 2: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY2_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bit \[22\]: Entry 2: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Entry 2: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY2_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Entry 2: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY2_LOCK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Entry 2: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY2_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[29:24\]: Entry 3: groups it belongs to, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: Entry 3: groups it belongs to, bit n for group n.
+        #[inline(always)]
+        pub const fn set_ENTRY3_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+        ///Bit \[30\]: Entry 3: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Entry 3: 0 = only the chip reset restores its default, 1 = the PSP reset restores it too.
+        #[inline(always)]
+        pub const fn set_ENTRY3_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Entry 3: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTRY3_LOCK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Entry 3: write 1 to freeze its groups and reset-tolerance bit. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_ENTRY3_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PRIC0_ENTRIES_23 {
+        #[inline(always)]
+        fn default() -> PRIC0_ENTRIES_23 {
+            PRIC0_ENTRIES_23(0)
+        }
+    }
+    impl core::fmt::Debug for PRIC0_ENTRIES_23 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PRIC0_ENTRIES_23")
+                .field("ENTRY2_GROUPS", &self.ENTRY2_GROUPS())
+                .field("ENTRY2_RESET_TOL", &self.ENTRY2_RESET_TOL())
+                .field("ENTRY2_LOCK", &self.ENTRY2_LOCK())
+                .field("ENTRY3_GROUPS", &self.ENTRY3_GROUPS())
+                .field("ENTRY3_RESET_TOL", &self.ENTRY3_RESET_TOL())
+                .field("ENTRY3_LOCK", &self.ENTRY3_LOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PRIC0_ENTRIES_23 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PRIC0_ENTRIES_23 {{ ENTRY2_GROUPS: {=u8:?}, ENTRY2_RESET_TOL: {=bool:?}, ENTRY2_LOCK: {=bool:?}, ENTRY3_GROUPS: {=u8:?}, ENTRY3_RESET_TOL: {=bool:?}, ENTRY3_LOCK: {=bool:?} }}",
+                self.ENTRY2_GROUPS(), self.ENTRY2_RESET_TOL(), self.ENTRY2_LOCK(), self
+                .ENTRY3_GROUPS(), self.ENTRY3_RESET_TOL(), self.ENTRY3_LOCK()
+            )
+        }
+    }
+    ///Protected AHB master region: end address, read groups, reset tolerance and write protection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0_REGION_END(pub u32);
+    impl PRIC0_REGION_END {
+        ///Bit \[0\]: Write 1 to protect the settings of this region. Software cannot clear it again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_PROTECT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to protect the settings of this region. Software cannot clear it again.
+        #[inline(always)]
+        pub const fn set_WRITE_PROTECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 0 = only the chip reset restores the region settings, 1 = the PSP reset restores them too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 0 = only the chip reset restores the region settings, 1 = the PSP reset restores them too.
+        #[inline(always)]
+        pub const fn set_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[7:2\]: Groups that may read the region, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[7:2\]: Groups that may read the region, bit n for group n.
+        #[inline(always)]
+        pub const fn set_READ_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 2usize)) | (((val as u32) & 0x3f) << 2usize);
+        }
+        ///Bits \[31:8\]: End address bits 35:12 (4 KiB units).
+        #[must_use]
+        #[inline(always)]
+        pub const fn END(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: End address bits 35:12 (4 KiB units).
+        #[inline(always)]
+        pub const fn set_END(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for PRIC0_REGION_END {
+        #[inline(always)]
+        fn default() -> PRIC0_REGION_END {
+            PRIC0_REGION_END(0)
+        }
+    }
+    impl core::fmt::Debug for PRIC0_REGION_END {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PRIC0_REGION_END")
+                .field("WRITE_PROTECT", &self.WRITE_PROTECT())
+                .field("RESET_TOL", &self.RESET_TOL())
+                .field("READ_GROUPS", &self.READ_GROUPS())
+                .field("END", &self.END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PRIC0_REGION_END {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PRIC0_REGION_END {{ WRITE_PROTECT: {=bool:?}, RESET_TOL: {=bool:?}, READ_GROUPS: {=u8:?}, END: {=u32:?} }}",
+                self.WRITE_PROTECT(), self.RESET_TOL(), self.READ_GROUPS(), self.END()
+            )
+        }
+    }
+    ///Protected AHB master region: masters that may read it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0_REGION_READ_MASTERS(pub u32);
+    impl PRIC0_REGION_READ_MASTERS {
+        ///Bits \[15:0\]: Bit n allows master number n to read the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTERS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n allows master number n to read the region.
+        #[inline(always)]
+        pub const fn set_MASTERS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for PRIC0_REGION_READ_MASTERS {
+        #[inline(always)]
+        fn default() -> PRIC0_REGION_READ_MASTERS {
+            PRIC0_REGION_READ_MASTERS(0)
+        }
+    }
+    impl core::fmt::Debug for PRIC0_REGION_READ_MASTERS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PRIC0_REGION_READ_MASTERS")
+                .field("MASTERS", &self.MASTERS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PRIC0_REGION_READ_MASTERS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PRIC0_REGION_READ_MASTERS {{ MASTERS: {=u16:?} }}", self.MASTERS()
+            )
+        }
+    }
+    ///Protected AHB master region: start address, write groups and enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0_REGION_START(pub u32);
+    impl PRIC0_REGION_START {
+        ///Bit \[0\]: Switch the region protection on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Switch the region protection on.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[7:2\]: Groups that may write the region, bit n for group n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_GROUPS(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[7:2\]: Groups that may write the region, bit n for group n.
+        #[inline(always)]
+        pub const fn set_WRITE_GROUPS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 2usize)) | (((val as u32) & 0x3f) << 2usize);
+        }
+        ///Bits \[31:8\]: Start address bits 35:12 (4 KiB units).
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Start address bits 35:12 (4 KiB units).
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for PRIC0_REGION_START {
+        #[inline(always)]
+        fn default() -> PRIC0_REGION_START {
+            PRIC0_REGION_START(0)
+        }
+    }
+    impl core::fmt::Debug for PRIC0_REGION_START {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PRIC0_REGION_START")
+                .field("ENABLE", &self.ENABLE())
+                .field("WRITE_GROUPS", &self.WRITE_GROUPS())
+                .field("START", &self.START())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PRIC0_REGION_START {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PRIC0_REGION_START {{ ENABLE: {=bool:?}, WRITE_GROUPS: {=u8:?}, START: {=u32:?} }}",
+                self.ENABLE(), self.WRITE_GROUPS(), self.START()
+            )
+        }
+    }
+    ///Protected AHB master region: masters that may write it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PRIC0_REGION_WRITE_MASTERS(pub u32);
+    impl PRIC0_REGION_WRITE_MASTERS {
+        ///Bits \[15:0\]: Bit n allows master number n to write the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTERS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n allows master number n to write the region.
+        #[inline(always)]
+        pub const fn set_MASTERS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for PRIC0_REGION_WRITE_MASTERS {
+        #[inline(always)]
+        fn default() -> PRIC0_REGION_WRITE_MASTERS {
+            PRIC0_REGION_WRITE_MASTERS(0)
+        }
+    }
+    impl core::fmt::Debug for PRIC0_REGION_WRITE_MASTERS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PRIC0_REGION_WRITE_MASTERS")
+                .field("MASTERS", &self.MASTERS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PRIC0_REGION_WRITE_MASTERS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PRIC0_REGION_WRITE_MASTERS {{ MASTERS: {=u16:?} }}", self.MASTERS()
+            )
         }
     }
 }

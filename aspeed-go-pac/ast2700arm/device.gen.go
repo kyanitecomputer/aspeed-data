@@ -27,6 +27,8 @@ const (
 	SPI2Base = 0x14030000
 	// Pass-through filter of the boot flash
 	FMCFilterBase = 0x14000400
+	// Privilege controller of the CPU die
+	Pric0Base = 0x12140000
 )
 
 // Interrupt numbers.

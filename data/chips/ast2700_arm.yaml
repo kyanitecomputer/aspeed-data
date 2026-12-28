@@ -74,6 +74,11 @@ peripherals:
     address: 0x14000400
     description: "Pass-through filter of the boot flash"
 
+  - name:    PRIC0
+    block:   pric0_ast2700_v1::PRIC0
+    address: 0x12140000
+    description: "Privilege controller of the CPU die"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
