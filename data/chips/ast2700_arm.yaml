@@ -839,6 +839,86 @@ peripherals:
     address: 0x12C22200
     description: "Access filter of the bridge from PCIe node 1"
 
+  - name:    I3C0
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C20000
+    description: "I3C controller 0"
+
+  - name:    I3C1
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C21000
+    description: "I3C controller 1"
+
+  - name:    I3C2
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C22000
+    description: "I3C controller 2"
+
+  - name:    I3C3
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C23000
+    description: "I3C controller 3"
+
+  - name:    I3C4
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C24000
+    description: "I3C controller 4"
+
+  - name:    I3C5
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C25000
+    description: "I3C controller 5"
+
+  - name:    I3C6
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C26000
+    description: "I3C controller 6"
+
+  - name:    I3C7
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C27000
+    description: "I3C controller 7"
+
+  - name:    I3C8
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C28000
+    description: "I3C controller 8"
+
+  - name:    I3C9
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C29000
+    description: "I3C controller 9"
+
+  - name:    I3C10
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C2A000
+    description: "I3C controller 10"
+
+  - name:    I3C11
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C2B000
+    description: "I3C controller 11"
+
+  - name:    I3C12
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C2C000
+    description: "I3C controller 12"
+
+  - name:    I3C13
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C2D000
+    description: "I3C controller 13"
+
+  - name:    I3C14
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C2E000
+    description: "I3C controller 14"
+
+  - name:    I3C15
+    block:   i3c_ast2700_v1::I3C
+    address: 0x14C2F000
+    description: "I3C controller 15"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

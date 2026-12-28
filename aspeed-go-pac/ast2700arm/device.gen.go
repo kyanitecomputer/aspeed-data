@@ -333,6 +333,38 @@ const (
 	E2m0ProtBase = 0x12c21200
 	// Access filter of the bridge from PCIe node 1
 	E2m1ProtBase = 0x12c22200
+	// I3C controller 0
+	I3C0Base = 0x14c20000
+	// I3C controller 1
+	I3C1Base = 0x14c21000
+	// I3C controller 2
+	I3C2Base = 0x14c22000
+	// I3C controller 3
+	I3C3Base = 0x14c23000
+	// I3C controller 4
+	I3C4Base = 0x14c24000
+	// I3C controller 5
+	I3C5Base = 0x14c25000
+	// I3C controller 6
+	I3C6Base = 0x14c26000
+	// I3C controller 7
+	I3C7Base = 0x14c27000
+	// I3C controller 8
+	I3C8Base = 0x14c28000
+	// I3C controller 9
+	I3C9Base = 0x14c29000
+	// I3C controller 10
+	I3C10Base = 0x14c2a000
+	// I3C controller 11
+	I3C11Base = 0x14c2b000
+	// I3C controller 12
+	I3C12Base = 0x14c2c000
+	// I3C controller 13
+	I3C13Base = 0x14c2d000
+	// I3C controller 14
+	I3C14Base = 0x14c2e000
+	// I3C controller 15
+	I3C15Base = 0x14c2f000
 )
 
 // Interrupt numbers.
