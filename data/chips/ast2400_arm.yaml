@@ -98,6 +98,16 @@ peripherals:
     address: 0x1E640000
     description: "Memory integrity check"
 
+  - name:    MAC1
+    block:   mac_ast2400_v1::MAC
+    address: 0x1E660000
+    description: "Ethernet MAC 1"
+
+  - name:    MAC2
+    block:   mac_ast2400_v1::MAC
+    address: 0x1E680000
+    description: "Ethernet MAC 2"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
