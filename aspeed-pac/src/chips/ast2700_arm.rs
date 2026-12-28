@@ -855,6 +855,70 @@ pub const PLDA3: pcie_ast2700_v1::PLDA = unsafe {
 pub const SLI1: sli_ast2700_v1::SLI_IO = unsafe {
     sli_ast2700_v1::SLI_IO::from_ptr(0x14c1_e000usize as _)
 };
+///I3C controller 0
+pub const I3C0: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_0000usize as _)
+};
+///I3C controller 1
+pub const I3C1: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_1000usize as _)
+};
+///I3C controller 2
+pub const I3C2: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_2000usize as _)
+};
+///I3C controller 3
+pub const I3C3: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_3000usize as _)
+};
+///I3C controller 4
+pub const I3C4: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_4000usize as _)
+};
+///I3C controller 5
+pub const I3C5: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_5000usize as _)
+};
+///I3C controller 6
+pub const I3C6: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_6000usize as _)
+};
+///I3C controller 7
+pub const I3C7: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_7000usize as _)
+};
+///I3C controller 8
+pub const I3C8: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_8000usize as _)
+};
+///I3C controller 9
+pub const I3C9: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_9000usize as _)
+};
+///I3C controller 10
+pub const I3C10: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_a000usize as _)
+};
+///I3C controller 11
+pub const I3C11: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_b000usize as _)
+};
+///I3C controller 12
+pub const I3C12: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_c000usize as _)
+};
+///I3C controller 13
+pub const I3C13: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_d000usize as _)
+};
+///I3C controller 14
+pub const I3C14: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_e000usize as _)
+};
+///I3C controller 15
+pub const I3C15: i3c_ast2700_v1::I3C = unsafe {
+    i3c_ast2700_v1::I3C::from_ptr(0x14c2_f000usize as _)
+};
 ///Virtual UART 0
 pub const VUART0: vuart_ast2700_v1::VUART = unsafe {
     vuart_ast2700_v1::VUART::from_ptr(0x14c3_0000usize as _)
@@ -53748,6 +53812,14056 @@ pub mod i2c_ast2700_v1 {
         #[inline(always)]
         fn from(val: I2C_MCMD_SEQ) -> u8 {
             I2C_MCMD_SEQ::to_bits(val)
+        }
+    }
+}
+pub mod i3c_ast2700_v1 {
+    ///I3C controller with MIPI HCI register layout: PIO and DMA ring transfers, controller and target roles, PHY timing.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for I3C {}
+    unsafe impl Sync for I3C {}
+    impl I3C {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Version of the host controller interface. Reset 0x110.
+        #[inline(always)]
+        pub const fn HCI_VERSION(
+            self,
+        ) -> crate::common::Reg<I3C_HCI_VERSION, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Host controller enable, resume, abort and mode options. Reset 0x0.
+        #[inline(always)]
+        pub const fn HC_CONTROL(
+            self,
+        ) -> crate::common::Reg<I3C_HC_CONTROL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Dynamic address of this controller. Reset 0x0.
+        #[inline(always)]
+        pub const fn CONTROLLER_DEVICE_ADDR(
+            self,
+        ) -> crate::common::Reg<I3C_CONTROLLER_DEVICE_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Features of the host controller. Reset 0x468.
+        #[inline(always)]
+        pub const fn HC_CAPABILITIES(
+            self,
+        ) -> crate::common::Reg<I3C_HC_CAPABILITIES, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Software resets of the core and of the PIO queues. Reset 0x0.
+        #[inline(always)]
+        pub const fn RESET_CONTROL(
+            self,
+        ) -> crate::common::Reg<I3C_RESET_CONTROL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Whether this controller owns the bus. Reset 0x0.
+        #[inline(always)]
+        pub const fn PRESENT_STATE(
+            self,
+        ) -> crate::common::Reg<I3C_PRESENT_STATE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Host controller interrupt status. Reset 0x0.
+        #[inline(always)]
+        pub const fn INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<I3C_INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Which host controller events may set INTR_STATUS. Reset 0x0.
+        #[inline(always)]
+        pub const fn INTR_STATUS_ENABLE(
+            self,
+        ) -> crate::common::Reg<I3C_INTR_STATUS_ENABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Which host controller events raise the interrupt. Reset 0x0.
+        #[inline(always)]
+        pub const fn INTR_SIGNAL_ENABLE(
+            self,
+        ) -> crate::common::Reg<I3C_INTR_SIGNAL_ENABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Write 1 to fake a host controller interrupt. Reset 0x0.
+        #[inline(always)]
+        pub const fn INTR_FORCE(
+            self,
+        ) -> crate::common::Reg<I3C_INTR_FORCE, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Where the device address table is and how large. Reset 0x7f100.
+        #[inline(always)]
+        pub const fn DAT_SECTION_OFFSET(
+            self,
+        ) -> crate::common::Reg<I3C_DAT_SECTION_OFFSET, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Where the device characteristics table is and how large. Reset 0x1500.
+        #[inline(always)]
+        pub const fn DCT_SECTION_OFFSET(
+            self,
+        ) -> crate::common::Reg<I3C_DCT_SECTION_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Where the ring header section is. Reset 0x800.
+        #[inline(always)]
+        pub const fn RING_HEADERS_SECTION_OFFSET(
+            self,
+        ) -> crate::common::Reg<I3C_RING_HEADERS_SECTION_OFFSET, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Where the PIO section is. Reset 0xd0.
+        #[inline(always)]
+        pub const fn PIO_SECTION_OFFSET(
+            self,
+        ) -> crate::common::Reg<I3C_PIO_SECTION_OFFSET, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Where the extended capability list starts. Reset 0xf00.
+        #[inline(always)]
+        pub const fn EXT_CAPS_SECTION_OFFSET(
+            self,
+        ) -> crate::common::Reg<I3C_EXT_CAPS_SECTION_OFFSET, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Internal control commands that are supported. Reset 0x3f.
+        #[inline(always)]
+        pub const fn INT_CTRL_CMDS_EN(
+            self,
+        ) -> crate::common::Reg<I3C_INT_CTRL_CMDS_EN, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Whether rejected IBI, controller role and hot-join requests are reported. Reset 0x0.
+        #[inline(always)]
+        pub const fn IBI_NOTIFY_CTRL(
+            self,
+        ) -> crate::common::Reg<I3C_IBI_NOTIFY_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Device context memory address, low part. Reset 0x0.
+        #[inline(always)]
+        pub const fn DEV_CTX_BASE_LO(
+            self,
+        ) -> crate::common::Reg<I3C_DEV_CTX_BASE_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Device context memory address, high part. Reset 0x0.
+        #[inline(always)]
+        pub const fn DEV_CTX_BASE_HI(
+            self,
+        ) -> crate::common::Reg<I3C_DEV_CTX_BASE_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Device context memory layout: buffer or descriptor list. Reset 0x0.
+        #[inline(always)]
+        pub const fn DEV_CTX_SG(
+            self,
+        ) -> crate::common::Reg<I3C_DEV_CTX_SG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Push command descriptors into the PIO command queue. Reset 0x0.
+        #[inline(always)]
+        pub const fn COMMAND_QUEUE_PORT(
+            self,
+        ) -> crate::common::Reg<I3C_COMMAND_QUEUE_PORT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Pop response descriptors from the PIO response queue. Reset 0x0.
+        #[inline(always)]
+        pub const fn RESPONSE_QUEUE_PORT(
+            self,
+        ) -> crate::common::Reg<I3C_RESPONSE_QUEUE_PORT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Transfer data, read from the receive buffer, written to the transmit buffer. Reset 0x0.
+        #[inline(always)]
+        pub const fn XFER_DATA_PORT(
+            self,
+        ) -> crate::common::Reg<I3C_XFER_DATA_PORT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _)
+            }
+        }
+        ///Pop in-band interrupt data from the PIO IBI queue. Reset 0x0.
+        #[inline(always)]
+        pub const fn IBI_PORT(
+            self,
+        ) -> crate::common::Reg<I3C_IBI_PORT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xdcusize) as _)
+            }
+        }
+        ///Queue levels that trigger PIO interrupts. Reset 0x1010101.
+        #[inline(always)]
+        pub const fn QUEUE_THLD_CTRL(
+            self,
+        ) -> crate::common::Reg<I3C_QUEUE_THLD_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _)
+            }
+        }
+        ///Data buffer levels that trigger PIO interrupts and start transfers. Reset 0x1010404.
+        #[inline(always)]
+        pub const fn DATA_BUFFER_THLD_CTRL(
+            self,
+        ) -> crate::common::Reg<I3C_DATA_BUFFER_THLD_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe4usize) as _)
+            }
+        }
+        ///Sizes of the PIO queues and data buffers. Reset 0x4042004.
+        #[inline(always)]
+        pub const fn QUEUE_SIZE(
+            self,
+        ) -> crate::common::Reg<I3C_QUEUE_SIZE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe8usize) as _)
+            }
+        }
+        ///PIO interrupt status. Reset 0x0.
+        #[inline(always)]
+        pub const fn PIO_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<I3C_PIO_INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+        ///Which PIO events may set PIO_INTR_STATUS. Reset 0x0.
+        #[inline(always)]
+        pub const fn PIO_INTR_STATUS_ENABLE(
+            self,
+        ) -> crate::common::Reg<I3C_PIO_INTR_STATUS_ENABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf4usize) as _)
+            }
+        }
+        ///Which PIO events raise the interrupt. Reset 0x0.
+        #[inline(always)]
+        pub const fn PIO_INTR_SIGNAL_ENABLE(
+            self,
+        ) -> crate::common::Reg<I3C_PIO_INTR_SIGNAL_ENABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf8usize) as _)
+            }
+        }
+        ///Write 1 to fake a PIO interrupt. Reset 0x0.
+        #[inline(always)]
+        pub const fn PIO_INTR_FORCE(
+            self,
+        ) -> crate::common::Reg<I3C_PIO_INTR_FORCE, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xfcusize) as _)
+            }
+        }
+        ///Device address table, entry n for target device n. The second word of an entry is not described. Reset 0x0.
+        #[inline(always)]
+        pub const fn DAT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<I3C_DAT, crate::common::RW> {
+            assert!(n < 127usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Provisional ID of the target, upper bits. Reset 0x0.
+        #[inline(always)]
+        pub const fn DCT_PID_HI(
+            self,
+        ) -> crate::common::Reg<I3C_DCT_PID_HI, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0500usize) as _)
+            }
+        }
+        ///Provisional ID of the target, lower bits. Reset 0x0.
+        #[inline(always)]
+        pub const fn DCT_PID_LO(
+            self,
+        ) -> crate::common::Reg<I3C_DCT_PID_LO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0504usize) as _)
+            }
+        }
+        ///Bus and device characteristics of the target. Reset 0x0.
+        #[inline(always)]
+        pub const fn DCT_CHAR(
+            self,
+        ) -> crate::common::Reg<I3C_DCT_CHAR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0508usize) as _)
+            }
+        }
+        ///Dynamic address of the target. Reset 0x0.
+        #[inline(always)]
+        pub const fn DCT_DYN_ADDR(
+            self,
+        ) -> crate::common::Reg<I3C_DCT_DYN_ADDR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x050cusize) as _)
+            }
+        }
+        ///Ring header section layout and header count. Reset 0x2050010.
+        #[inline(always)]
+        pub const fn RHS_CONTROL(
+            self,
+        ) -> crate::common::Reg<I3C_RHS_CONTROL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0800usize) as _)
+            }
+        }
+        ///Offset of ring header 0. Reset 0x830.
+        #[inline(always)]
+        pub const fn RH0_OFFSET(
+            self,
+        ) -> crate::common::Reg<I3C_RH0_OFFSET, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0804usize) as _)
+            }
+        }
+        ///Command and response ring descriptor sizes and ring depth. Reset 0x14040000.
+        #[inline(always)]
+        pub const fn CR_SETUP(
+            self,
+        ) -> crate::common::Reg<I3C_CR_SETUP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0830usize) as _)
+            }
+        }
+        ///IBI status and data ring sizes. Reset 0x4000000.
+        #[inline(always)]
+        pub const fn IBI_SETUP(
+            self,
+        ) -> crate::common::Reg<I3C_IBI_SETUP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0834usize) as _)
+            }
+        }
+        ///Counter of IBI data chunks freed by software. Reset 0x0.
+        #[inline(always)]
+        pub const fn CHUNK_CONTROL(
+            self,
+        ) -> crate::common::Reg<I3C_CHUNK_CONTROL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0838usize) as _)
+            }
+        }
+        ///Ring header interrupt status. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<I3C_RH_INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0840usize) as _)
+            }
+        }
+        ///Which ring events may set RH_INTR_STATUS. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_INTR_STATUS_ENABLE(
+            self,
+        ) -> crate::common::Reg<I3C_RH_INTR_STATUS_ENABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0844usize) as _)
+            }
+        }
+        ///Which ring events raise the interrupt. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_INTR_SIGNAL_ENABLE(
+            self,
+        ) -> crate::common::Reg<I3C_RH_INTR_SIGNAL_ENABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0848usize) as _)
+            }
+        }
+        ///Write 1 to fake a ring interrupt. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_INTR_FORCE(
+            self,
+        ) -> crate::common::Reg<I3C_RH_INTR_FORCE, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x084cusize) as _)
+            }
+        }
+        ///State of the ring. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_STATUS(
+            self,
+        ) -> crate::common::Reg<I3C_RH_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0850usize) as _)
+            }
+        }
+        ///Enable, run and abort requests for the ring. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_CONTROL(
+            self,
+        ) -> crate::common::Reg<I3C_RH_CONTROL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0854usize) as _)
+            }
+        }
+        ///Ring pointers written by software. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_OPERATION1(
+            self,
+        ) -> crate::common::Reg<I3C_RH_OPERATION1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0858usize) as _)
+            }
+        }
+        ///Ring pointers kept by hardware. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_OPERATION2(
+            self,
+        ) -> crate::common::Reg<I3C_RH_OPERATION2, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x085cusize) as _)
+            }
+        }
+        ///Command ring memory address, low part. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_CMD_RING_BASE_LO(
+            self,
+        ) -> crate::common::Reg<I3C_RH_CMD_RING_BASE_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0860usize) as _)
+            }
+        }
+        ///Command ring memory address, high part. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_CMD_RING_BASE_HI(
+            self,
+        ) -> crate::common::Reg<I3C_RH_CMD_RING_BASE_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0864usize) as _)
+            }
+        }
+        ///Response ring memory address, low part. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_RESP_RING_BASE_LO(
+            self,
+        ) -> crate::common::Reg<I3C_RH_RESP_RING_BASE_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0868usize) as _)
+            }
+        }
+        ///Response ring memory address, high part. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_RESP_RING_BASE_HI(
+            self,
+        ) -> crate::common::Reg<I3C_RH_RESP_RING_BASE_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x086cusize) as _)
+            }
+        }
+        ///IBI status ring memory address, low part. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_IBI_STATUS_RING_BASE_LO(
+            self,
+        ) -> crate::common::Reg<I3C_RH_IBI_STATUS_RING_BASE_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0870usize) as _)
+            }
+        }
+        ///IBI status ring memory address, high part. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_IBI_STATUS_RING_BASE_HI(
+            self,
+        ) -> crate::common::Reg<I3C_RH_IBI_STATUS_RING_BASE_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0874usize) as _)
+            }
+        }
+        ///IBI data ring memory address, low part. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_IBI_DATA_RING_BASE_LO(
+            self,
+        ) -> crate::common::Reg<I3C_RH_IBI_DATA_RING_BASE_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0878usize) as _)
+            }
+        }
+        ///IBI data ring memory address, high part. Reset 0x0.
+        #[inline(always)]
+        pub const fn RH_IBI_DATA_RING_BASE_HI(
+            self,
+        ) -> crate::common::Reg<I3C_RH_IBI_DATA_RING_BASE_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x087cusize) as _)
+            }
+        }
+        ///Controller core options and start-up role. Reset 0x2400.
+        #[inline(always)]
+        pub const fn CONTROL_0(
+            self,
+        ) -> crate::common::Reg<I3C_CONTROL_0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d00usize) as _)
+            }
+        }
+        ///State machines and role of the controller core. Reset 0x0.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<I3C_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d04usize) as _)
+            }
+        }
+        ///Master side limit on the length of IBI payloads. Reset 0x0.
+        #[inline(always)]
+        pub const fn MST_MRL(
+            self,
+        ) -> crate::common::Reg<I3C_MST_MRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d08usize) as _)
+            }
+        }
+        ///More state of the controller core. Reset 0x0.
+        #[inline(always)]
+        pub const fn STATUS_C(
+            self,
+        ) -> crate::common::Reg<I3C_STATUS_C, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d0cusize) as _)
+            }
+        }
+        ///Device index for the dynamic address assignment, element n covers devices 32n to 32n+31. Reset 0x0.
+        #[inline(always)]
+        pub const fn DAA_INDEX(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<I3C_DAA_INDEX, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0d10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Auto-command setup of one device group, selected by autocmd_sel. Reset 0xff00.
+        #[inline(always)]
+        pub const fn AUTOCMD(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<I3C_AUTOCMD, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0d20usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Auto-command selection for 8 devices, element n holds devices 8n to 8n+7. Reset 0x0.
+        #[inline(always)]
+        pub const fn AUTOCMD_SEL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<I3C_AUTOCMD_SEL, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0d40usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Write DMA thresholds and clear. Reset 0x3800000.
+        #[inline(always)]
+        pub const fn WDMA_CTL(
+            self,
+        ) -> crate::common::Reg<I3C_WDMA_CTL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d80usize) as _)
+            }
+        }
+        ///Write DMA debug word, low part. Reset 0x0.
+        #[inline(always)]
+        pub const fn WDMA_DBG_LO(
+            self,
+        ) -> crate::common::Reg<I3C_WDMA_DBG_LO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d84usize) as _)
+            }
+        }
+        ///Write DMA debug word, high part. Reset 0x0.
+        #[inline(always)]
+        pub const fn WDMA_DBG_HI(
+            self,
+        ) -> crate::common::Reg<I3C_WDMA_DBG_HI, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d88usize) as _)
+            }
+        }
+        ///Read DMA thresholds and clear. Reset 0x3800000.
+        #[inline(always)]
+        pub const fn RDMA_CTL(
+            self,
+        ) -> crate::common::Reg<I3C_RDMA_CTL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d90usize) as _)
+            }
+        }
+        ///Read DMA debug word, low part. Reset 0x0.
+        #[inline(always)]
+        pub const fn RDMA_DBG_LO(
+            self,
+        ) -> crate::common::Reg<I3C_RDMA_DBG_LO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d94usize) as _)
+            }
+        }
+        ///Read DMA debug word, high part. Reset 0x0.
+        #[inline(always)]
+        pub const fn RDMA_DBG_HI(
+            self,
+        ) -> crate::common::Reg<I3C_RDMA_DBG_HI, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d98usize) as _)
+            }
+        }
+        ///Ring processing state. Reset 0x0.
+        #[inline(always)]
+        pub const fn RING_STATE(
+            self,
+        ) -> crate::common::Reg<I3C_RING_STATE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0d9cusize) as _)
+            }
+        }
+        ///Slave control 0A0. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0A0(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0A0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0da0usize) as _)
+            }
+        }
+        ///I3c slv ctl 0a4. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0A4(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0A4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0da4usize) as _)
+            }
+        }
+        ///I3c slv ctl 0a8. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0A8(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0A8, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0da8usize) as _)
+            }
+        }
+        ///I3c slv ctl 0ac. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0AC(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0AC, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0dacusize) as _)
+            }
+        }
+        ///I3c slv ctl 0b0. Reset 0x10000.
+        #[inline(always)]
+        pub const fn SLV_CTL_0B0(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0B0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0db0usize) as _)
+            }
+        }
+        ///I3c slv ctl 0b4. Reset 0x10070.
+        #[inline(always)]
+        pub const fn SLV_CTL_0B4(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0B4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0db4usize) as _)
+            }
+        }
+        ///I3c slv ctl 0b8. Reset 0x800080.
+        #[inline(always)]
+        pub const fn SLV_CTL_0B8(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0B8, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0db8usize) as _)
+            }
+        }
+        ///I3c slv ctl 0bc. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0BC(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0BC, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0dbcusize) as _)
+            }
+        }
+        ///I3c slv ctl 0c0. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0C0(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0C0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0dc0usize) as _)
+            }
+        }
+        ///I3c slv ctl 0c4. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0C4(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0C4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0dc4usize) as _)
+            }
+        }
+        ///I3c slv ctl 0c8. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0C8(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0C8, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0dc8usize) as _)
+            }
+        }
+        ///I3c slv ctl 0cc. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0CC(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0CC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0dccusize) as _)
+            }
+        }
+        ///I3c slv ctl 0d0. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0D0(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0D0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0dd0usize) as _)
+            }
+        }
+        ///I3c slv ctl 0d4. Reset 0x0.
+        #[inline(always)]
+        pub const fn SLV_CTL_0D4(
+            self,
+        ) -> crate::common::Reg<I3C_SLV_CTL_0D4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0dd4usize) as _)
+            }
+        }
+        ///I3c queue ptr 0d8. Reset 0x0.
+        #[inline(always)]
+        pub const fn QUEUE_PTR_0D8(
+            self,
+        ) -> crate::common::Reg<I3C_QUEUE_PTR_0D8, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0dd8usize) as _)
+            }
+        }
+        ///I3c queue ptr 0dc. Reset 0x0.
+        #[inline(always)]
+        pub const fn QUEUE_PTR_0DC(
+            self,
+        ) -> crate::common::Reg<I3C_QUEUE_PTR_0DC, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ddcusize) as _)
+            }
+        }
+        ///Controller core interrupt status. Reset 0x0.
+        #[inline(always)]
+        pub const fn I3C_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<I3C_I3C_INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0de0usize) as _)
+            }
+        }
+        ///Which core events may set I3C_INTR_STATUS. Reset 0x0.
+        #[inline(always)]
+        pub const fn I3C_INTR_STATUS_ENABLE(
+            self,
+        ) -> crate::common::Reg<I3C_I3C_INTR_STATUS_ENABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0de4usize) as _)
+            }
+        }
+        ///Which core events raise the interrupt. Reset 0x0.
+        #[inline(always)]
+        pub const fn I3C_INTR_SIGNAL_ENABLE(
+            self,
+        ) -> crate::common::Reg<I3C_I3C_INTR_SIGNAL_ENABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0de8usize) as _)
+            }
+        }
+        ///Write 1 to fake a core interrupt. Reset 0x0.
+        #[inline(always)]
+        pub const fn I3C_INTR_FORCE(
+            self,
+        ) -> crate::common::Reg<I3C_I3C_INTR_FORCE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0decusize) as _)
+            }
+        }
+        ///More core interrupt status. Reset 0x0.
+        #[inline(always)]
+        pub const fn I3C_INTR_STATUS_F0(
+            self,
+        ) -> crate::common::Reg<I3C_I3C_INTR_STATUS_F0, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0df0usize) as _)
+            }
+        }
+        ///Core interrupt processing. Reset 0x0.
+        #[inline(always)]
+        pub const fn I3C_INTR_PROCESS(
+            self,
+        ) -> crate::common::Reg<I3C_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0df4usize) as _)
+            }
+        }
+        ///IBI time-out. Reset 0xea60.
+        #[inline(always)]
+        pub const fn IBI_TIMEOUT_F8(
+            self,
+        ) -> crate::common::Reg<I3C_IBI_TIMEOUT_F8, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0df8usize) as _)
+            }
+        }
+        ///Header of the PHY register bank. Reset 0x100.
+        #[inline(always)]
+        pub const fn EXT_CAP_OFFSET(
+            self,
+        ) -> crate::common::Reg<I3C_EXT_CAP_OFFSET, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e00usize) as _)
+            }
+        }
+        ///Software control of the SCL and SDA pins. Reset 0x3737.
+        #[inline(always)]
+        pub const fn SW_CTRL(
+            self,
+        ) -> crate::common::Reg<I3C_SW_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e04usize) as _)
+            }
+        }
+        ///Start and Stop timing counts, I2C fast mode. Reset 0x770103.
+        #[inline(always)]
+        pub const fn CR_I2C_OD_FM_STA_STO_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I2C_OD_FM_STA_STO_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e08usize) as _)
+            }
+        }
+        ///SCL high and low counts, I2C fast mode. Reset 0x770103.
+        #[inline(always)]
+        pub const fn CR_I2C_OD_FM_SCL_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I2C_OD_FM_SCL_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e0cusize) as _)
+            }
+        }
+        ///ACK bit counts, I2C fast mode. Reset 0x770103.
+        #[inline(always)]
+        pub const fn CR_I2C_OD_FM_ACK_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I2C_OD_FM_ACK_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e10usize) as _)
+            }
+        }
+        ///SDA change delay counts, I2C fast mode. Reset 0x10001.
+        #[inline(always)]
+        pub const fn CR_I2C_OD_FM_SDA_TRAN_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I2C_OD_FM_SDA_TRAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e14usize) as _)
+            }
+        }
+        ///Start and Stop timing counts, I2C fast mode plus. Reset 0x330063.
+        #[inline(always)]
+        pub const fn CR_I2C_OD_FMP_STA_STO_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I2C_OD_FMP_STA_STO_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e18usize) as _)
+            }
+        }
+        ///SCL high and low counts, I2C fast mode plus. Reset 0x330063.
+        #[inline(always)]
+        pub const fn CR_I2C_OD_FMP_SCL_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I2C_OD_FMP_SCL_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e1cusize) as _)
+            }
+        }
+        ///ACK bit counts, I2C fast mode plus. Reset 0x330063.
+        #[inline(always)]
+        pub const fn CR_I2C_OD_FMP_ACK_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I2C_OD_FMP_ACK_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e20usize) as _)
+            }
+        }
+        ///SDA change delay counts, I2C fast mode plus. Reset 0x10001.
+        #[inline(always)]
+        pub const fn CR_I2C_OD_FMP_SDA_TRAN_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e24usize) as _)
+            }
+        }
+        ///Start and Stop timing counts, I3C open drain. Reset 0x70007.
+        #[inline(always)]
+        pub const fn CR_I3C_OD_STA_STO_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_OD_STA_STO_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e28usize) as _)
+            }
+        }
+        ///SCL high and low counts, I3C open drain. Reset 0x130027.
+        #[inline(always)]
+        pub const fn CR_I3C_OD_SCL_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_OD_SCL_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e2cusize) as _)
+            }
+        }
+        ///ACK bit counts, I3C open drain. Reset 0x130027.
+        #[inline(always)]
+        pub const fn CR_I3C_OD_ACK_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_OD_ACK_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e30usize) as _)
+            }
+        }
+        ///SDA change delay counts, I3C open drain. Reset 0x10001.
+        #[inline(always)]
+        pub const fn CR_I3C_OD_SDA_TRAN_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_OD_SDA_TRAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e34usize) as _)
+            }
+        }
+        ///SCL high and low counts, I3C SDR0 push-pull. Reset 0x70007.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR0_PP_SCL_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR0_PP_SCL_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e38usize) as _)
+            }
+        }
+        ///T bit counts, I3C SDR0 push-pull. Reset 0x70007.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR0_PP_TBIT_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR0_PP_TBIT_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e3cusize) as _)
+            }
+        }
+        ///SDA change delay counts, I3C SDR0 push-pull. Reset 0x10001.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR0_PP_SDA_TRAN_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e40usize) as _)
+            }
+        }
+        ///SCL high and low counts, I3C SDR1 push-pull. Reset 0x3b0040.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR1_PP_SCL_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR1_PP_SCL_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e44usize) as _)
+            }
+        }
+        ///T bit counts, I3C SDR1 push-pull. Reset 0x3b0040.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR1_PP_TBIT_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR1_PP_TBIT_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e48usize) as _)
+            }
+        }
+        ///SDA change delay counts, I3C SDR1 push-pull. Reset 0x10001.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR1_PP_SDA_TRAN_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e4cusize) as _)
+            }
+        }
+        ///SCL high and low counts, I3C SDR2 push-pull. Reset 0x500055.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR2_PP_SCL_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR2_PP_SCL_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e50usize) as _)
+            }
+        }
+        ///T bit counts, I3C SDR2 push-pull. Reset 0x500055.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR2_PP_TBIT_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR2_PP_TBIT_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e54usize) as _)
+            }
+        }
+        ///SDA change delay counts, I3C SDR2 push-pull. Reset 0x10001.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR2_PP_SDA_TRAN_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e58usize) as _)
+            }
+        }
+        ///SCL high and low counts, I3C SDR3 push-pull. Reset 0x7c007c.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR3_PP_SCL_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR3_PP_SCL_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e5cusize) as _)
+            }
+        }
+        ///T bit counts, I3C SDR3 push-pull. Reset 0x7c007c.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR3_PP_TBIT_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR3_PP_TBIT_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e60usize) as _)
+            }
+        }
+        ///SDA change delay counts, I3C SDR3 push-pull. Reset 0x10001.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR3_PP_SDA_TRAN_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e64usize) as _)
+            }
+        }
+        ///SCL high and low counts, I3C SDR4 push-pull. Reset 0xf900f9.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR4_PP_SCL_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR4_PP_SCL_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e68usize) as _)
+            }
+        }
+        ///T bit counts, I3C SDR4 push-pull. Reset 0xf900f9.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR4_PP_TBIT_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR4_PP_TBIT_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e6cusize) as _)
+            }
+        }
+        ///SDA change delay counts, I3C SDR4 push-pull. Reset 0x10001.
+        #[inline(always)]
+        pub const fn CR_I3C_SDR4_PP_SDA_TRAN_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e70usize) as _)
+            }
+        }
+        ///SCL high and low counts, HDR-DDR push-pull. Reset 0x70007.
+        #[inline(always)]
+        pub const fn CR_I3C_DDR_PP_SCL_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_DDR_PP_SCL_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e74usize) as _)
+            }
+        }
+        ///T bit counts, HDR-DDR push-pull. Reset 0x70007.
+        #[inline(always)]
+        pub const fn CR_I3C_DDR_PP_TBIT_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_I3C_DDR_PP_TBIT_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e78usize) as _)
+            }
+        }
+        ///SDA change delay counts, HDR-DDR push-pull. Reset 0x10001.
+        #[inline(always)]
+        pub const fn CR_DDR_PP_SDA_TRAN_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_DDR_PP_SDA_TRAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e7cusize) as _)
+            }
+        }
+        ///Counts before a Repeated Start or Stop. Reset 0x4000b.
+        #[inline(always)]
+        pub const fn SR_P_PREPARE_SCL_SDA_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_SR_P_PREPARE_SCL_SDA_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e80usize) as _)
+            }
+        }
+        ///Overlap count when the controller role is handed over. Reset 0x27.
+        #[inline(always)]
+        pub const fn CCR_TO_NCR_OVERLAP_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CCR_TO_NCR_OVERLAP_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e84usize) as _)
+            }
+        }
+        ///Extra ACK time for an IBI address. Reset 0x4.
+        #[inline(always)]
+        pub const fn CR_IBI_ADDR_ACK_PROLONG_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_CR_IBI_ADDR_ACK_PROLONG_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e88usize) as _)
+            }
+        }
+        ///Extra ACK time for an address seen by a target. Reset 0x11.
+        #[inline(always)]
+        pub const fn TG_WR_ADDR_ACK_PROLONG(
+            self,
+        ) -> crate::common::Reg<I3C_TG_WR_ADDR_ACK_PROLONG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e8cusize) as _)
+            }
+        }
+        ///SDA drive delay of an I3C target. Reset 0x0.
+        #[inline(always)]
+        pub const fn TG_SDA_TRAN_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_TG_SDA_TRAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e90usize) as _)
+            }
+        }
+        ///HDR-DDR handoff and early termination counts. Reset 0x407.
+        #[inline(always)]
+        pub const fn DDR_CMD_HANDOFF_EARLY_TM_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e94usize) as _)
+            }
+        }
+        ///SCL and SDA pull-up settings per mode. Reset 0x770077.
+        #[inline(always)]
+        pub const fn CR_SCL_SDA_PULLUP_EN(
+            self,
+        ) -> crate::common::Reg<I3C_CR_SCL_SDA_PULLUP_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e98usize) as _)
+            }
+        }
+        ///Special pattern generation timing and detection options. Reset 0x8090909.
+        #[inline(always)]
+        pub const fn SPECIAL_PATTERN_SET(
+            self,
+        ) -> crate::common::Reg<I3C_SPECIAL_PATTERN_SET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0e9cusize) as _)
+            }
+        }
+        ///Software triggered special patterns and retry options. Reset 0x20.
+        #[inline(always)]
+        pub const fn SPECIAL_PATTERN_SW_OPT(
+            self,
+        ) -> crate::common::Reg<I3C_SPECIAL_PATTERN_SW_OPT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ea0usize) as _)
+            }
+        }
+        ///SCL toggle special pattern repeat and count. Reset 0x3.
+        #[inline(always)]
+        pub const fn SPECIAL_PATTERN_SCL_TOGGLE_SET(
+            self,
+        ) -> crate::common::Reg<I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ea4usize) as _)
+            }
+        }
+        ///SDA bits driven during the SCL toggle special pattern. Reset 0xffffffff.
+        #[inline(always)]
+        pub const fn SPECIAL_PATTERN_SCL_TOGGLE_PAT(
+            self,
+        ) -> crate::common::Reg<I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ea8usize) as _)
+            }
+        }
+        ///Length of the SCL tie-low pattern. Reset 0x1e8480.
+        #[inline(always)]
+        pub const fn SPECIAL_PATTERN_SCL_TIEL_SET(
+            self,
+        ) -> crate::common::Reg<I3C_SPECIAL_PATTERN_SCL_TIEL_SET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0eacusize) as _)
+            }
+        }
+        ///Bus monitor counts, first set. Reset 0x130704.
+        #[inline(always)]
+        pub const fn SDA_DETECTOR_CNT0(
+            self,
+        ) -> crate::common::Reg<I3C_SDA_DETECTOR_CNT0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0eb4usize) as _)
+            }
+        }
+        ///Bus monitor counts, second set. Reset 0x90c00c7.
+        #[inline(always)]
+        pub const fn SDA_DETECTOR_CNT1(
+            self,
+        ) -> crate::common::Reg<I3C_SDA_DETECTOR_CNT1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0eb8usize) as _)
+            }
+        }
+        ///Bus monitor time-outs. Reset 0x630063.
+        #[inline(always)]
+        pub const fn SDA_DETECTOR_CNT2(
+            self,
+        ) -> crate::common::Reg<I3C_SDA_DETECTOR_CNT2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ebcusize) as _)
+            }
+        }
+        ///SDA recovery pattern settings. Reset 0x75300708.
+        #[inline(always)]
+        pub const fn SDA_STUCK_SET1(
+            self,
+        ) -> crate::common::Reg<I3C_SDA_STUCK_SET1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ec0usize) as _)
+            }
+        }
+        ///Bus stuck and line state readback. Reset 0x0.
+        #[inline(always)]
+        pub const fn SDA_STUCK_READ(
+            self,
+        ) -> crate::common::Reg<I3C_SDA_STUCK_READ, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ec4usize) as _)
+            }
+        }
+        ///Readback of the PHY state machines. Reset 0x0.
+        #[inline(always)]
+        pub const fn READ_PHY_STATE_MACHINE(
+            self,
+        ) -> crate::common::Reg<I3C_READ_PHY_STATE_MACHINE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ec8usize) as _)
+            }
+        }
+        ///PHY behaviour options. Reset 0x190.
+        #[inline(always)]
+        pub const fn PHY_OPTION(
+            self,
+        ) -> crate::common::Reg<I3C_PHY_OPTION, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0eccusize) as _)
+            }
+        }
+        ///More SCL and SDA pull-up settings. Reset 0x0.
+        #[inline(always)]
+        pub const fn CR_SCL_SDA_PULLUP_EN_ADDITIONAL(
+            self,
+        ) -> crate::common::Reg<I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ed0usize) as _)
+            }
+        }
+        ///Spike filter settings for I2C and I3C. Reset 0x0.
+        #[inline(always)]
+        pub const fn SPIKE_FILTER(
+            self,
+        ) -> crate::common::Reg<I3C_SPIKE_FILTER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ed4usize) as _)
+            }
+        }
+        ///Stop timing and I2C target SDA drive delay. Reset 0x0.
+        #[inline(always)]
+        pub const fn SCL_SDA_TIMMIING_CNT_ADDITIONAL(
+            self,
+        ) -> crate::common::Reg<I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ed8usize) as _)
+            }
+        }
+        ///Bus free time after a Stop. Reset 0x6.
+        #[inline(always)]
+        pub const fn BUS_FREE_TIME_CNT(
+            self,
+        ) -> crate::common::Reg<I3C_BUS_FREE_TIME_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0edcusize) as _)
+            }
+        }
+        ///More special pattern timing. Reset 0xc80109.
+        #[inline(always)]
+        pub const fn SPECIAL_PATTERN_SET_ADDITIONAL(
+            self,
+        ) -> crate::common::Reg<I3C_SPECIAL_PATTERN_SET_ADDITIONAL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ee0usize) as _)
+            }
+        }
+        ///Bus contention checks to enable and occurrence flags. Reset 0xf90.
+        #[inline(always)]
+        pub const fn BUS_CONTENTION_CHK0(
+            self,
+        ) -> crate::common::Reg<I3C_BUS_CONTENTION_CHK0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ee4usize) as _)
+            }
+        }
+        ///Wait before a controller contention check. Reset 0x0.
+        #[inline(always)]
+        pub const fn BUS_CONTENTION_CNT0(
+            self,
+        ) -> crate::common::Reg<I3C_BUS_CONTENTION_CNT0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ee8usize) as _)
+            }
+        }
+        ///Wait before a target contention check. Reset 0x0.
+        #[inline(always)]
+        pub const fn BUS_CONTENTION_CNT1(
+            self,
+        ) -> crate::common::Reg<I3C_BUS_CONTENTION_CNT1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0eecusize) as _)
+            }
+        }
+        ///Wait before an I2C contention check. Reset 0x0.
+        #[inline(always)]
+        pub const fn BUS_CONTENTION_CNT2(
+            self,
+        ) -> crate::common::Reg<I3C_BUS_CONTENTION_CNT2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0ef0usize) as _)
+            }
+        }
+        ///Hardware identification capability header. Reset 0x401.
+        #[inline(always)]
+        pub const fn HW_ID_HEADER(
+            self,
+        ) -> crate::common::Reg<I3C_HW_ID_HEADER, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f00usize) as _)
+            }
+        }
+        ///MIPI vendor ID of the controller. Reset 0x3f6.
+        #[inline(always)]
+        pub const fn HW_ID_MIPI_VENDOR(
+            self,
+        ) -> crate::common::Reg<I3C_HW_ID_MIPI_VENDOR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f04usize) as _)
+            }
+        }
+        ///Version of the host controller component. Reset 0x2.
+        #[inline(always)]
+        pub const fn HW_ID_I3C_VER(
+            self,
+        ) -> crate::common::Reg<I3C_HW_ID_I3C_VER, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f08usize) as _)
+            }
+        }
+        ///Product ID of the host controller component. Reset 0x0.
+        #[inline(always)]
+        pub const fn HW_ID_I3C_PRODUCT(
+            self,
+        ) -> crate::common::Reg<I3C_HW_ID_I3C_PRODUCT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f0cusize) as _)
+            }
+        }
+        ///Controller configuration capability header. Reset 0x202.
+        #[inline(always)]
+        pub const fn CTL_CFG_HEADER(
+            self,
+        ) -> crate::common::Reg<I3C_CTL_CFG_HEADER, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f10usize) as _)
+            }
+        }
+        ///Roles the controller supports. Reset 0x30.
+        #[inline(always)]
+        pub const fn CTL_CFG_OPERATION_MODE(
+            self,
+        ) -> crate::common::Reg<I3C_CTL_CFG_OPERATION_MODE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f14usize) as _)
+            }
+        }
+        ///Header of the vendor capability. Reset 0x4c0.
+        #[inline(always)]
+        pub const fn EXTCAP_HEADER(
+            self,
+        ) -> crate::common::Reg<I3C_EXTCAP_HEADER, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f18usize) as _)
+            }
+        }
+        ///Offset of the controller extension registers. Reset 0xd00.
+        #[inline(always)]
+        pub const fn EXTCAP_CTRL(
+            self,
+        ) -> crate::common::Reg<I3C_EXTCAP_CTRL, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f1cusize) as _)
+            }
+        }
+        ///Offset of the PHY registers. Reset 0xe00.
+        #[inline(always)]
+        pub const fn EXTCAP_PHY(
+            self,
+        ) -> crate::common::Reg<I3C_EXTCAP_PHY, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f20usize) as _)
+            }
+        }
+        ///Offset of the DMA bus arbiter registers. Reset 0xf80.
+        #[inline(always)]
+        pub const fn EXTCAP_DMAARB(
+            self,
+        ) -> crate::common::Reg<I3C_EXTCAP_DMAARB, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f24usize) as _)
+            }
+        }
+        ///Dma mbus arb ctrl 0. Reset 0x0.
+        #[inline(always)]
+        pub const fn DMA_MBUS_ARB_CTRL(
+            self,
+        ) -> crate::common::Reg<I3C_DMA_MBUS_ARB_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f80usize) as _)
+            }
+        }
+        ///Dma mbus arb clr 0. Reset 0x0.
+        #[inline(always)]
+        pub const fn DMA_MBUS_ARB_CLR(
+            self,
+        ) -> crate::common::Reg<I3C_DMA_MBUS_ARB_CLR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0f84usize) as _)
+            }
+        }
+        ///Debug words of the DMA memory bus arbiter. Reset 0x0.
+        #[inline(always)]
+        pub const fn DMA_MBUS_ARB_DBG(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<I3C_DMA_MBUS_ARB_DBG, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0f90usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Auto-command setup of one device group, selected by autocmd_sel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_AUTOCMD(pub u32);
+    impl I3C_AUTOCMD {
+        ///Bits \[2:0\]: Device Auto-Command Mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTOCMD_MODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Device Auto-Command Mode.
+        #[inline(always)]
+        pub const fn set_AUTOCMD_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[15:8\]: Auto-command value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTOCMD_VALUE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Auto-command value.
+        #[inline(always)]
+        pub const fn set_AUTOCMD_VALUE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Device Auto-Command Mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTOCMD_MASK(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Device Auto-Command Mask.
+        #[inline(always)]
+        pub const fn set_AUTOCMD_MASK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for I3C_AUTOCMD {
+        #[inline(always)]
+        fn default() -> I3C_AUTOCMD {
+            I3C_AUTOCMD(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_AUTOCMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_AUTOCMD")
+                .field("AUTOCMD_MODE", &self.AUTOCMD_MODE())
+                .field("AUTOCMD_VALUE", &self.AUTOCMD_VALUE())
+                .field("AUTOCMD_MASK", &self.AUTOCMD_MASK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_AUTOCMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_AUTOCMD {{ AUTOCMD_MODE: {=u8:?}, AUTOCMD_VALUE: {=u8:?}, AUTOCMD_MASK: {=u8:?} }}",
+                self.AUTOCMD_MODE(), self.AUTOCMD_VALUE(), self.AUTOCMD_MASK()
+            )
+        }
+    }
+    ///Auto-command selection for 8 devices, element n holds devices 8n to 8n+7.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_AUTOCMD_SEL(pub u32);
+    impl I3C_AUTOCMD_SEL {
+        ///Bits \[2:0\]: Auto-command register index used for device 8n+0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Auto-command register index used for device 8n+0.
+        #[inline(always)]
+        pub const fn set_DEV0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[6:4\]: Auto-command register index used for device 8n+1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV1(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\]: Auto-command register index used for device 8n+1.
+        #[inline(always)]
+        pub const fn set_DEV1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[10:8\]: Auto-command register index used for device 8n+2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV2(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\]: Auto-command register index used for device 8n+2.
+        #[inline(always)]
+        pub const fn set_DEV2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[14:12\]: Auto-command register index used for device 8n+3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV3(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[14:12\]: Auto-command register index used for device 8n+3.
+        #[inline(always)]
+        pub const fn set_DEV3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 12usize)) | (((val as u32) & 0x07) << 12usize);
+        }
+        ///Bits \[18:16\]: Auto-command register index used for device 8n+4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV4(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[18:16\]: Auto-command register index used for device 8n+4.
+        #[inline(always)]
+        pub const fn set_DEV4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 16usize)) | (((val as u32) & 0x07) << 16usize);
+        }
+        ///Bits \[22:20\]: Auto-command register index used for device 8n+5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV5(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[22:20\]: Auto-command register index used for device 8n+5.
+        #[inline(always)]
+        pub const fn set_DEV5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
+        }
+        ///Bits \[26:24\]: Auto-command register index used for device 8n+6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV6(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[26:24\]: Auto-command register index used for device 8n+6.
+        #[inline(always)]
+        pub const fn set_DEV6(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 24usize)) | (((val as u32) & 0x07) << 24usize);
+        }
+        ///Bits \[30:28\]: Auto-command register index used for device 8n+7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV7(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[30:28\]: Auto-command register index used for device 8n+7.
+        #[inline(always)]
+        pub const fn set_DEV7(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 28usize)) | (((val as u32) & 0x07) << 28usize);
+        }
+    }
+    impl Default for I3C_AUTOCMD_SEL {
+        #[inline(always)]
+        fn default() -> I3C_AUTOCMD_SEL {
+            I3C_AUTOCMD_SEL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_AUTOCMD_SEL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_AUTOCMD_SEL")
+                .field("DEV0", &self.DEV0())
+                .field("DEV1", &self.DEV1())
+                .field("DEV2", &self.DEV2())
+                .field("DEV3", &self.DEV3())
+                .field("DEV4", &self.DEV4())
+                .field("DEV5", &self.DEV5())
+                .field("DEV6", &self.DEV6())
+                .field("DEV7", &self.DEV7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_AUTOCMD_SEL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_AUTOCMD_SEL {{ DEV0: {=u8:?}, DEV1: {=u8:?}, DEV2: {=u8:?}, DEV3: {=u8:?}, DEV4: {=u8:?}, DEV5: {=u8:?}, DEV6: {=u8:?}, DEV7: {=u8:?} }}",
+                self.DEV0(), self.DEV1(), self.DEV2(), self.DEV3(), self.DEV4(), self
+                .DEV5(), self.DEV6(), self.DEV7()
+            )
+        }
+    }
+    ///Bus contention checks to enable and occurrence flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_BUS_CONTENTION_CHK0(pub u32);
+    impl I3C_BUS_CONTENTION_CHK0 {
+        ///Bits \[3:0\]: Bus contention check select.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_CONT_CHK_SEL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Bus contention check select.
+        #[inline(always)]
+        pub const fn set_BUS_CONT_CHK_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bit \[4\]: Bus contention arbitration address check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_CONT_ARB_ADDR_CHK_ENB(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Bus contention arbitration address check enable.
+        #[inline(always)]
+        pub const fn set_BUS_CONT_ARB_ADDR_CHK_ENB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Bus contention address assignment check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_CONT_DAA_CHK_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Bus contention address assignment check enable.
+        #[inline(always)]
+        pub const fn set_BUS_CONT_DAA_CHK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Bus contention controller start check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_CONT_CR_START_CHK_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Bus contention controller start check enable.
+        #[inline(always)]
+        pub const fn set_BUS_CONT_CR_START_CHK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Bus contention target start check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_CONT_TG_START_CHK_ENB(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Bus contention target start check enable.
+        #[inline(always)]
+        pub const fn set_BUS_CONT_TG_START_CHK_ENB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Bus contention controller DDR CRC check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_CONT_CR_DDR_CRC_CHK_ENB(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Bus contention controller DDR CRC check enable.
+        #[inline(always)]
+        pub const fn set_BUS_CONT_CR_DDR_CRC_CHK_ENB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Bus contention controller DDR CRC last bit check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_CONT_CR_DDR_CRC_LAST_BIT_CHK_ENB(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Bus contention controller DDR CRC last bit check enable.
+        #[inline(always)]
+        pub const fn set_BUS_CONT_CR_DDR_CRC_LAST_BIT_CHK_ENB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Bus contention controller DDR finish check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_CONT_CR_DDR_FIN_CHK_ENB(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Bus contention controller DDR finish check enable.
+        #[inline(always)]
+        pub const fn set_BUS_CONT_CR_DDR_FIN_CHK_ENB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Bus contention target DDR CRC check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_CONT_TG_DDR_CRC_CHK_ENB(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Bus contention target DDR CRC check enable.
+        #[inline(always)]
+        pub const fn set_BUS_CONT_TG_DDR_CRC_CHK_ENB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): SCL bus contention occur.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_CONT_OCCUR(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): SCL bus contention occur.
+        #[inline(always)]
+        pub const fn set_SCL_CONT_OCCUR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): SDA bus contention occur.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_CONT_OCCUR(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): SDA bus contention occur.
+        #[inline(always)]
+        pub const fn set_SDA_CONT_OCCUR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for I3C_BUS_CONTENTION_CHK0 {
+        #[inline(always)]
+        fn default() -> I3C_BUS_CONTENTION_CHK0 {
+            I3C_BUS_CONTENTION_CHK0(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_BUS_CONTENTION_CHK0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_BUS_CONTENTION_CHK0")
+                .field("BUS_CONT_CHK_SEL", &self.BUS_CONT_CHK_SEL())
+                .field("BUS_CONT_ARB_ADDR_CHK_ENB", &self.BUS_CONT_ARB_ADDR_CHK_ENB())
+                .field("BUS_CONT_DAA_CHK_EN", &self.BUS_CONT_DAA_CHK_EN())
+                .field("BUS_CONT_CR_START_CHK_EN", &self.BUS_CONT_CR_START_CHK_EN())
+                .field("BUS_CONT_TG_START_CHK_ENB", &self.BUS_CONT_TG_START_CHK_ENB())
+                .field(
+                    "BUS_CONT_CR_DDR_CRC_CHK_ENB",
+                    &self.BUS_CONT_CR_DDR_CRC_CHK_ENB(),
+                )
+                .field(
+                    "BUS_CONT_CR_DDR_CRC_LAST_BIT_CHK_ENB",
+                    &self.BUS_CONT_CR_DDR_CRC_LAST_BIT_CHK_ENB(),
+                )
+                .field(
+                    "BUS_CONT_CR_DDR_FIN_CHK_ENB",
+                    &self.BUS_CONT_CR_DDR_FIN_CHK_ENB(),
+                )
+                .field(
+                    "BUS_CONT_TG_DDR_CRC_CHK_ENB",
+                    &self.BUS_CONT_TG_DDR_CRC_CHK_ENB(),
+                )
+                .field("SCL_CONT_OCCUR", &self.SCL_CONT_OCCUR())
+                .field("SDA_CONT_OCCUR", &self.SDA_CONT_OCCUR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_BUS_CONTENTION_CHK0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_BUS_CONTENTION_CHK0 {{ BUS_CONT_CHK_SEL: {=u8:?}, BUS_CONT_ARB_ADDR_CHK_ENB: {=bool:?}, BUS_CONT_DAA_CHK_EN: {=bool:?}, BUS_CONT_CR_START_CHK_EN: {=bool:?}, BUS_CONT_TG_START_CHK_ENB: {=bool:?}, BUS_CONT_CR_DDR_CRC_CHK_ENB: {=bool:?}, BUS_CONT_CR_DDR_CRC_LAST_BIT_CHK_ENB: {=bool:?}, BUS_CONT_CR_DDR_FIN_CHK_ENB: {=bool:?}, BUS_CONT_TG_DDR_CRC_CHK_ENB: {=bool:?}, SCL_CONT_OCCUR: {=bool:?}, SDA_CONT_OCCUR: {=bool:?} }}",
+                self.BUS_CONT_CHK_SEL(), self.BUS_CONT_ARB_ADDR_CHK_ENB(), self
+                .BUS_CONT_DAA_CHK_EN(), self.BUS_CONT_CR_START_CHK_EN(), self
+                .BUS_CONT_TG_START_CHK_ENB(), self.BUS_CONT_CR_DDR_CRC_CHK_ENB(), self
+                .BUS_CONT_CR_DDR_CRC_LAST_BIT_CHK_ENB(), self
+                .BUS_CONT_CR_DDR_FIN_CHK_ENB(), self.BUS_CONT_TG_DDR_CRC_CHK_ENB(), self
+                .SCL_CONT_OCCUR(), self.SDA_CONT_OCCUR()
+            )
+        }
+    }
+    ///Wait before a controller contention check.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_BUS_CONTENTION_CNT0(pub u32);
+    impl I3C_BUS_CONTENTION_CNT0 {
+        ///Bits \[10:0\]: Controller SDR SDA contention wait.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_SDR_SDA_CONT_WAIT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Controller SDR SDA contention wait.
+        #[inline(always)]
+        pub const fn set_CR_SDR_SDA_CONT_WAIT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Controller DDR SDA contention wait.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_DDR_SDA_CONT_WAIT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Controller DDR SDA contention wait.
+        #[inline(always)]
+        pub const fn set_CR_DDR_SDA_CONT_WAIT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_BUS_CONTENTION_CNT0 {
+        #[inline(always)]
+        fn default() -> I3C_BUS_CONTENTION_CNT0 {
+            I3C_BUS_CONTENTION_CNT0(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_BUS_CONTENTION_CNT0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_BUS_CONTENTION_CNT0")
+                .field("CR_SDR_SDA_CONT_WAIT", &self.CR_SDR_SDA_CONT_WAIT())
+                .field("CR_DDR_SDA_CONT_WAIT", &self.CR_DDR_SDA_CONT_WAIT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_BUS_CONTENTION_CNT0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_BUS_CONTENTION_CNT0 {{ CR_SDR_SDA_CONT_WAIT: {=u16:?}, CR_DDR_SDA_CONT_WAIT: {=u16:?} }}",
+                self.CR_SDR_SDA_CONT_WAIT(), self.CR_DDR_SDA_CONT_WAIT()
+            )
+        }
+    }
+    ///Wait before a target contention check.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_BUS_CONTENTION_CNT1(pub u32);
+    impl I3C_BUS_CONTENTION_CNT1 {
+        ///Bits \[10:0\]: Target SDR SDA contention wait.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_SDR_SDA_CONT_WAIT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Target SDR SDA contention wait.
+        #[inline(always)]
+        pub const fn set_TG_SDR_SDA_CONT_WAIT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Target DDR SDA contention wait.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_DDR_SDA_CONT_WAIT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Target DDR SDA contention wait.
+        #[inline(always)]
+        pub const fn set_TG_DDR_SDA_CONT_WAIT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_BUS_CONTENTION_CNT1 {
+        #[inline(always)]
+        fn default() -> I3C_BUS_CONTENTION_CNT1 {
+            I3C_BUS_CONTENTION_CNT1(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_BUS_CONTENTION_CNT1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_BUS_CONTENTION_CNT1")
+                .field("TG_SDR_SDA_CONT_WAIT", &self.TG_SDR_SDA_CONT_WAIT())
+                .field("TG_DDR_SDA_CONT_WAIT", &self.TG_DDR_SDA_CONT_WAIT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_BUS_CONTENTION_CNT1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_BUS_CONTENTION_CNT1 {{ TG_SDR_SDA_CONT_WAIT: {=u16:?}, TG_DDR_SDA_CONT_WAIT: {=u16:?} }}",
+                self.TG_SDR_SDA_CONT_WAIT(), self.TG_DDR_SDA_CONT_WAIT()
+            )
+        }
+    }
+    ///Wait before an I2C contention check.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_BUS_CONTENTION_CNT2(pub u32);
+    impl I3C_BUS_CONTENTION_CNT2 {
+        ///Bits \[10:0\]: Controller I2C SDA contention wait.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_I2C_SDA_CONT_WAIT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Controller I2C SDA contention wait.
+        #[inline(always)]
+        pub const fn set_CR_I2C_SDA_CONT_WAIT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Target I2C SDA contention wait.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_I2C_SDA_CONT_WAIT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Target I2C SDA contention wait.
+        #[inline(always)]
+        pub const fn set_TG_I2C_SDA_CONT_WAIT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_BUS_CONTENTION_CNT2 {
+        #[inline(always)]
+        fn default() -> I3C_BUS_CONTENTION_CNT2 {
+            I3C_BUS_CONTENTION_CNT2(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_BUS_CONTENTION_CNT2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_BUS_CONTENTION_CNT2")
+                .field("CR_I2C_SDA_CONT_WAIT", &self.CR_I2C_SDA_CONT_WAIT())
+                .field("TG_I2C_SDA_CONT_WAIT", &self.TG_I2C_SDA_CONT_WAIT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_BUS_CONTENTION_CNT2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_BUS_CONTENTION_CNT2 {{ CR_I2C_SDA_CONT_WAIT: {=u16:?}, TG_I2C_SDA_CONT_WAIT: {=u16:?} }}",
+                self.CR_I2C_SDA_CONT_WAIT(), self.TG_I2C_SDA_CONT_WAIT()
+            )
+        }
+    }
+    ///Bus free time after a Stop.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_BUS_FREE_TIME_CNT(pub u32);
+    impl I3C_BUS_FREE_TIME_CNT {
+        ///Bits \[10:0\]: Bus free time count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_STOP_BUS_FREE_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Bus free time count.
+        #[inline(always)]
+        pub const fn set_CR_STOP_BUS_FREE_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+    }
+    impl Default for I3C_BUS_FREE_TIME_CNT {
+        #[inline(always)]
+        fn default() -> I3C_BUS_FREE_TIME_CNT {
+            I3C_BUS_FREE_TIME_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_BUS_FREE_TIME_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_BUS_FREE_TIME_CNT")
+                .field("CR_STOP_BUS_FREE_CNT", &self.CR_STOP_BUS_FREE_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_BUS_FREE_TIME_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_BUS_FREE_TIME_CNT {{ CR_STOP_BUS_FREE_CNT: {=u16:?} }}", self
+                .CR_STOP_BUS_FREE_CNT()
+            )
+        }
+    }
+    ///Overlap count when the controller role is handed over.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CCR_TO_NCR_OVERLAP_CNT(pub u32);
+    impl I3C_CCR_TO_NCR_OVERLAP_CNT {
+        ///Bits \[10:0\]: Controller handoff overlap count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRHP_OVERLAP_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Controller handoff overlap count.
+        #[inline(always)]
+        pub const fn set_CRHP_OVERLAP_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+    }
+    impl Default for I3C_CCR_TO_NCR_OVERLAP_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CCR_TO_NCR_OVERLAP_CNT {
+            I3C_CCR_TO_NCR_OVERLAP_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CCR_TO_NCR_OVERLAP_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CCR_TO_NCR_OVERLAP_CNT")
+                .field("CRHP_OVERLAP_CNT", &self.CRHP_OVERLAP_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CCR_TO_NCR_OVERLAP_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_CCR_TO_NCR_OVERLAP_CNT {{ CRHP_OVERLAP_CNT: {=u16:?} }}", self
+                .CRHP_OVERLAP_CNT()
+            )
+        }
+    }
+    ///Counter of IBI data chunks freed by software.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CHUNK_CONTROL(pub u32);
+    impl I3C_CHUNK_CONTROL {
+        ///Bits \[31:0\]: Chunk counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CHUNK_COUNTER(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Chunk counter.
+        #[inline(always)]
+        pub const fn set_CHUNK_COUNTER(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_CHUNK_CONTROL {
+        #[inline(always)]
+        fn default() -> I3C_CHUNK_CONTROL {
+            I3C_CHUNK_CONTROL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CHUNK_CONTROL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CHUNK_CONTROL")
+                .field("CHUNK_COUNTER", &self.CHUNK_COUNTER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CHUNK_CONTROL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_CHUNK_CONTROL {{ CHUNK_COUNTER: {=u32:?} }}", self
+                .CHUNK_COUNTER()
+            )
+        }
+    }
+    ///Push command descriptors into the PIO command queue.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_COMMAND_QUEUE_PORT(pub u32);
+    impl I3C_COMMAND_QUEUE_PORT {
+        ///Bits \[31:0\]: Command queue port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMMAND_QUEUE_PORT(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Command queue port.
+        #[inline(always)]
+        pub const fn set_COMMAND_QUEUE_PORT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_COMMAND_QUEUE_PORT {
+        #[inline(always)]
+        fn default() -> I3C_COMMAND_QUEUE_PORT {
+            I3C_COMMAND_QUEUE_PORT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_COMMAND_QUEUE_PORT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_COMMAND_QUEUE_PORT")
+                .field("COMMAND_QUEUE_PORT", &self.COMMAND_QUEUE_PORT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_COMMAND_QUEUE_PORT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_COMMAND_QUEUE_PORT {{ COMMAND_QUEUE_PORT: {=u32:?} }}", self
+                .COMMAND_QUEUE_PORT()
+            )
+        }
+    }
+    ///Dynamic address of this controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CONTROLLER_DEVICE_ADDR(pub u32);
+    impl I3C_CONTROLLER_DEVICE_ADDR {
+        ///Bits \[22:16\]: Device Dynamic Address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DYNAMIC_ADDR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\]: Device Dynamic Address.
+        #[inline(always)]
+        pub const fn set_DYNAMIC_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bit \[31\]: Dynamic Address is Valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DYNAMIC_ADDR_VALID(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Dynamic Address is Valid.
+        #[inline(always)]
+        pub const fn set_DYNAMIC_ADDR_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I3C_CONTROLLER_DEVICE_ADDR {
+        #[inline(always)]
+        fn default() -> I3C_CONTROLLER_DEVICE_ADDR {
+            I3C_CONTROLLER_DEVICE_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CONTROLLER_DEVICE_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CONTROLLER_DEVICE_ADDR")
+                .field("DYNAMIC_ADDR", &self.DYNAMIC_ADDR())
+                .field("DYNAMIC_ADDR_VALID", &self.DYNAMIC_ADDR_VALID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CONTROLLER_DEVICE_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CONTROLLER_DEVICE_ADDR {{ DYNAMIC_ADDR: {=u8:?}, DYNAMIC_ADDR_VALID: {=bool:?} }}",
+                self.DYNAMIC_ADDR(), self.DYNAMIC_ADDR_VALID()
+            )
+        }
+    }
+    ///Controller core options and start-up role.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CONTROL_0(pub u32);
+    impl I3C_CONTROL_0 {
+        ///Bits \[1:0\]: I3C Controller init mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_CTRL_INIT_MODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: I3C Controller init mode.
+        #[inline(always)]
+        pub const fn set_I3C_CTRL_INIT_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[4\]: I3C control init done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_CTRL_INIT_DONE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: I3C control init done.
+        #[inline(always)]
+        pub const fn set_I3C_CTRL_INIT_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[11:8\]: Timer before auto clear software reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_RST_WAIT_CNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Timer before auto clear software reset.
+        #[inline(always)]
+        pub const fn set_SW_RST_WAIT_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bit \[12\]: Into HALT state after get IBI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_IBI_INTO_HALT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Into HALT state after get IBI.
+        #[inline(always)]
+        pub const fn set_MST_IBI_INTO_HALT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Early stop with CRC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EARLY_STOP_WITH_CRC(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Early stop with CRC.
+        #[inline(always)]
+        pub const fn set_EARLY_STOP_WITH_CRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Enable clock stall.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_CLOCK_STALL(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Enable clock stall.
+        #[inline(always)]
+        pub const fn set_EN_CLOCK_STALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Handoff SCL toggle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HANDOFF_SCL_TOGGLE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Handoff SCL toggle.
+        #[inline(always)]
+        pub const fn set_HANDOFF_SCL_TOGGLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Slave handoff to master request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_HANDOFF_TO_MST_REQ(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Slave handoff to master request.
+        #[inline(always)]
+        pub const fn set_SLV_HANDOFF_TO_MST_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): Slave handoff to master done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_HANDOFF_TO_MST_DONE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Slave handoff to master done.
+        #[inline(always)]
+        pub const fn set_SLV_HANDOFF_TO_MST_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Slave force abort.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_FORCE_ABORT(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Slave force abort.
+        #[inline(always)]
+        pub const fn set_SLV_FORCE_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: IBI auto-command indicator.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_AUTOCMD_IND(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: IBI auto-command indicator.
+        #[inline(always)]
+        pub const fn set_IBI_AUTOCMD_IND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Ignore last address assignment.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IGNORE_LAST_DAA(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Ignore last address assignment.
+        #[inline(always)]
+        pub const fn set_IGNORE_LAST_DAA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: IBI retry enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_RETRY_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: IBI retry enable.
+        #[inline(always)]
+        pub const fn set_IBI_RETRY_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: CCC no resp enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CCC_NO_RESP_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: CCC no resp enable.
+        #[inline(always)]
+        pub const fn set_CCC_NO_RESP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[24\]: Controller stop fail not into halt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_STOP_FAIL_NOT_INTO_HALT(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Controller stop fail not into halt.
+        #[inline(always)]
+        pub const fn set_CR_STOP_FAIL_NOT_INTO_HALT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Enter HALT state after detect contention.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONTENTION_NOT_INTO_HALT(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Enter HALT state after detect contention.
+        #[inline(always)]
+        pub const fn set_CONTENTION_NOT_INTO_HALT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: IBI Sr then cmd.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_SR_THEN_CMD(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: IBI Sr then cmd.
+        #[inline(always)]
+        pub const fn set_IBI_SR_THEN_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Transfer abort hardware not assert.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_ABORT_HW_NOT_ASSERT(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Transfer abort hardware not assert.
+        #[inline(always)]
+        pub const fn set_TRANSFER_ABORT_HW_NOT_ASSERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[31\]: Read trig stop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_TRIG_STOP(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Read trig stop.
+        #[inline(always)]
+        pub const fn set_READ_TRIG_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I3C_CONTROL_0 {
+        #[inline(always)]
+        fn default() -> I3C_CONTROL_0 {
+            I3C_CONTROL_0(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CONTROL_0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CONTROL_0")
+                .field("I3C_CTRL_INIT_MODE", &self.I3C_CTRL_INIT_MODE())
+                .field("I3C_CTRL_INIT_DONE", &self.I3C_CTRL_INIT_DONE())
+                .field("SW_RST_WAIT_CNT", &self.SW_RST_WAIT_CNT())
+                .field("MST_IBI_INTO_HALT", &self.MST_IBI_INTO_HALT())
+                .field("EARLY_STOP_WITH_CRC", &self.EARLY_STOP_WITH_CRC())
+                .field("EN_CLOCK_STALL", &self.EN_CLOCK_STALL())
+                .field("HANDOFF_SCL_TOGGLE", &self.HANDOFF_SCL_TOGGLE())
+                .field("SLV_HANDOFF_TO_MST_REQ", &self.SLV_HANDOFF_TO_MST_REQ())
+                .field("SLV_HANDOFF_TO_MST_DONE", &self.SLV_HANDOFF_TO_MST_DONE())
+                .field("SLV_FORCE_ABORT", &self.SLV_FORCE_ABORT())
+                .field("IBI_AUTOCMD_IND", &self.IBI_AUTOCMD_IND())
+                .field("IGNORE_LAST_DAA", &self.IGNORE_LAST_DAA())
+                .field("IBI_RETRY_EN", &self.IBI_RETRY_EN())
+                .field("CCC_NO_RESP_EN", &self.CCC_NO_RESP_EN())
+                .field("CR_STOP_FAIL_NOT_INTO_HALT", &self.CR_STOP_FAIL_NOT_INTO_HALT())
+                .field("CONTENTION_NOT_INTO_HALT", &self.CONTENTION_NOT_INTO_HALT())
+                .field("IBI_SR_THEN_CMD", &self.IBI_SR_THEN_CMD())
+                .field(
+                    "TRANSFER_ABORT_HW_NOT_ASSERT",
+                    &self.TRANSFER_ABORT_HW_NOT_ASSERT(),
+                )
+                .field("READ_TRIG_STOP", &self.READ_TRIG_STOP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CONTROL_0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CONTROL_0 {{ I3C_CTRL_INIT_MODE: {=u8:?}, I3C_CTRL_INIT_DONE: {=bool:?}, SW_RST_WAIT_CNT: {=u8:?}, MST_IBI_INTO_HALT: {=bool:?}, EARLY_STOP_WITH_CRC: {=bool:?}, EN_CLOCK_STALL: {=bool:?}, HANDOFF_SCL_TOGGLE: {=bool:?}, SLV_HANDOFF_TO_MST_REQ: {=bool:?}, SLV_HANDOFF_TO_MST_DONE: {=bool:?}, SLV_FORCE_ABORT: {=bool:?}, IBI_AUTOCMD_IND: {=bool:?}, IGNORE_LAST_DAA: {=bool:?}, IBI_RETRY_EN: {=bool:?}, CCC_NO_RESP_EN: {=bool:?}, CR_STOP_FAIL_NOT_INTO_HALT: {=bool:?}, CONTENTION_NOT_INTO_HALT: {=bool:?}, IBI_SR_THEN_CMD: {=bool:?}, TRANSFER_ABORT_HW_NOT_ASSERT: {=bool:?}, READ_TRIG_STOP: {=bool:?} }}",
+                self.I3C_CTRL_INIT_MODE(), self.I3C_CTRL_INIT_DONE(), self
+                .SW_RST_WAIT_CNT(), self.MST_IBI_INTO_HALT(), self.EARLY_STOP_WITH_CRC(),
+                self.EN_CLOCK_STALL(), self.HANDOFF_SCL_TOGGLE(), self
+                .SLV_HANDOFF_TO_MST_REQ(), self.SLV_HANDOFF_TO_MST_DONE(), self
+                .SLV_FORCE_ABORT(), self.IBI_AUTOCMD_IND(), self.IGNORE_LAST_DAA(), self
+                .IBI_RETRY_EN(), self.CCC_NO_RESP_EN(), self
+                .CR_STOP_FAIL_NOT_INTO_HALT(), self.CONTENTION_NOT_INTO_HALT(), self
+                .IBI_SR_THEN_CMD(), self.TRANSFER_ABORT_HW_NOT_ASSERT(), self
+                .READ_TRIG_STOP()
+            )
+        }
+    }
+    ///SDA change delay counts, HDR-DDR push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_DDR_PP_SDA_TRAN_CNT(pub u32);
+    impl I3C_CR_DDR_PP_SDA_TRAN_CNT {
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, HDR-DDR push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_DDR_PP_SDA_TBIT_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, HDR-DDR push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_DDR_PP_SDA_TBIT_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, HDR-DDR push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_DDR_PP_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, HDR-DDR push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_DDR_PP_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_DDR_PP_SDA_TRAN_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_DDR_PP_SDA_TRAN_CNT {
+            I3C_CR_DDR_PP_SDA_TRAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_DDR_PP_SDA_TRAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_DDR_PP_SDA_TRAN_CNT")
+                .field(
+                    "I3C_DDR_PP_SDA_TBIT_TRAN_CNT",
+                    &self.I3C_DDR_PP_SDA_TBIT_TRAN_CNT(),
+                )
+                .field("I3C_DDR_PP_SDA_TRAN_CNT", &self.I3C_DDR_PP_SDA_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_DDR_PP_SDA_TRAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_DDR_PP_SDA_TRAN_CNT {{ I3C_DDR_PP_SDA_TBIT_TRAN_CNT: {=u16:?}, I3C_DDR_PP_SDA_TRAN_CNT: {=u16:?} }}",
+                self.I3C_DDR_PP_SDA_TBIT_TRAN_CNT(), self.I3C_DDR_PP_SDA_TRAN_CNT()
+            )
+        }
+    }
+    ///ACK bit counts, I2C fast mode plus.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I2C_OD_FMP_ACK_CNT(pub u32);
+    impl I3C_CR_I2C_OD_FMP_ACK_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low in the ACK bit, I2C fast mode plus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FMP_ACK_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low in the ACK bit, I2C fast mode plus.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FMP_ACK_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the ACK bit, I2C fast mode plus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FMP_ACK_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the ACK bit, I2C fast mode plus.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FMP_ACK_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I2C_OD_FMP_ACK_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I2C_OD_FMP_ACK_CNT {
+            I3C_CR_I2C_OD_FMP_ACK_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I2C_OD_FMP_ACK_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I2C_OD_FMP_ACK_CNT")
+                .field("I2C_OD_FMP_ACK_LCNT", &self.I2C_OD_FMP_ACK_LCNT())
+                .field("I2C_OD_FMP_ACK_HCNT", &self.I2C_OD_FMP_ACK_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I2C_OD_FMP_ACK_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I2C_OD_FMP_ACK_CNT {{ I2C_OD_FMP_ACK_LCNT: {=u16:?}, I2C_OD_FMP_ACK_HCNT: {=u16:?} }}",
+                self.I2C_OD_FMP_ACK_LCNT(), self.I2C_OD_FMP_ACK_HCNT()
+            )
+        }
+    }
+    ///SCL high and low counts, I2C fast mode plus.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I2C_OD_FMP_SCL_CNT(pub u32);
+    impl I3C_CR_I2C_OD_FMP_SCL_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low, I2C fast mode plus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FMP_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low, I2C fast mode plus.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FMP_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I2C fast mode plus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FMP_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I2C fast mode plus.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FMP_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I2C_OD_FMP_SCL_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I2C_OD_FMP_SCL_CNT {
+            I3C_CR_I2C_OD_FMP_SCL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I2C_OD_FMP_SCL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I2C_OD_FMP_SCL_CNT")
+                .field("I2C_OD_FMP_LCNT", &self.I2C_OD_FMP_LCNT())
+                .field("I2C_OD_FMP_HCNT", &self.I2C_OD_FMP_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I2C_OD_FMP_SCL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I2C_OD_FMP_SCL_CNT {{ I2C_OD_FMP_LCNT: {=u16:?}, I2C_OD_FMP_HCNT: {=u16:?} }}",
+                self.I2C_OD_FMP_LCNT(), self.I2C_OD_FMP_HCNT()
+            )
+        }
+    }
+    ///SDA change delay counts, I2C fast mode plus.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT(pub u32);
+    impl I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT {
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the ACK bit, I2C fast mode plus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FMP_SDA_ACK_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the ACK bit, I2C fast mode plus.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FMP_SDA_ACK_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I2C fast mode plus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FMP_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I2C fast mode plus.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FMP_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT {
+            I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT")
+                .field(
+                    "I2C_OD_FMP_SDA_ACK_TRAN_CNT",
+                    &self.I2C_OD_FMP_SDA_ACK_TRAN_CNT(),
+                )
+                .field("I2C_OD_FMP_SDA_TRAN_CNT", &self.I2C_OD_FMP_SDA_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT {{ I2C_OD_FMP_SDA_ACK_TRAN_CNT: {=u16:?}, I2C_OD_FMP_SDA_TRAN_CNT: {=u16:?} }}",
+                self.I2C_OD_FMP_SDA_ACK_TRAN_CNT(), self.I2C_OD_FMP_SDA_TRAN_CNT()
+            )
+        }
+    }
+    ///Start and Stop timing counts, I2C fast mode plus.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I2C_OD_FMP_STA_STO_CNT(pub u32);
+    impl I3C_CR_I2C_OD_FMP_STA_STO_CNT {
+        ///Bits \[10:0\]: Cycles SCL stays high around a Stop, I2C fast mode plus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FMP_STOP_HCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL stays high around a Stop, I2C fast mode plus.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FMP_STOP_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL stays high around a Start, I2C fast mode plus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FMP_START_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL stays high around a Start, I2C fast mode plus.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FMP_START_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I2C_OD_FMP_STA_STO_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I2C_OD_FMP_STA_STO_CNT {
+            I3C_CR_I2C_OD_FMP_STA_STO_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I2C_OD_FMP_STA_STO_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I2C_OD_FMP_STA_STO_CNT")
+                .field("I2C_OD_FMP_STOP_HCNT", &self.I2C_OD_FMP_STOP_HCNT())
+                .field("I2C_OD_FMP_START_HCNT", &self.I2C_OD_FMP_START_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I2C_OD_FMP_STA_STO_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I2C_OD_FMP_STA_STO_CNT {{ I2C_OD_FMP_STOP_HCNT: {=u16:?}, I2C_OD_FMP_START_HCNT: {=u16:?} }}",
+                self.I2C_OD_FMP_STOP_HCNT(), self.I2C_OD_FMP_START_HCNT()
+            )
+        }
+    }
+    ///ACK bit counts, I2C fast mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I2C_OD_FM_ACK_CNT(pub u32);
+    impl I3C_CR_I2C_OD_FM_ACK_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low in the ACK bit, I2C fast mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FM_ACK_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low in the ACK bit, I2C fast mode.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FM_ACK_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the ACK bit, I2C fast mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FM_ACK_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the ACK bit, I2C fast mode.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FM_ACK_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I2C_OD_FM_ACK_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I2C_OD_FM_ACK_CNT {
+            I3C_CR_I2C_OD_FM_ACK_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I2C_OD_FM_ACK_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I2C_OD_FM_ACK_CNT")
+                .field("I2C_OD_FM_ACK_LCNT", &self.I2C_OD_FM_ACK_LCNT())
+                .field("I2C_OD_FM_ACK_HCNT", &self.I2C_OD_FM_ACK_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I2C_OD_FM_ACK_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I2C_OD_FM_ACK_CNT {{ I2C_OD_FM_ACK_LCNT: {=u16:?}, I2C_OD_FM_ACK_HCNT: {=u16:?} }}",
+                self.I2C_OD_FM_ACK_LCNT(), self.I2C_OD_FM_ACK_HCNT()
+            )
+        }
+    }
+    ///SCL high and low counts, I2C fast mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I2C_OD_FM_SCL_CNT(pub u32);
+    impl I3C_CR_I2C_OD_FM_SCL_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low, I2C fast mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FM_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low, I2C fast mode.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FM_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I2C fast mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FM_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I2C fast mode.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FM_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I2C_OD_FM_SCL_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I2C_OD_FM_SCL_CNT {
+            I3C_CR_I2C_OD_FM_SCL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I2C_OD_FM_SCL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I2C_OD_FM_SCL_CNT")
+                .field("I2C_OD_FM_LCNT", &self.I2C_OD_FM_LCNT())
+                .field("I2C_OD_FM_HCNT", &self.I2C_OD_FM_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I2C_OD_FM_SCL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I2C_OD_FM_SCL_CNT {{ I2C_OD_FM_LCNT: {=u16:?}, I2C_OD_FM_HCNT: {=u16:?} }}",
+                self.I2C_OD_FM_LCNT(), self.I2C_OD_FM_HCNT()
+            )
+        }
+    }
+    ///SDA change delay counts, I2C fast mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I2C_OD_FM_SDA_TRAN_CNT(pub u32);
+    impl I3C_CR_I2C_OD_FM_SDA_TRAN_CNT {
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the ACK bit, I2C fast mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FM_SDA_ACK_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the ACK bit, I2C fast mode.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FM_SDA_ACK_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I2C fast mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FM_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I2C fast mode.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FM_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I2C_OD_FM_SDA_TRAN_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I2C_OD_FM_SDA_TRAN_CNT {
+            I3C_CR_I2C_OD_FM_SDA_TRAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I2C_OD_FM_SDA_TRAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I2C_OD_FM_SDA_TRAN_CNT")
+                .field("I2C_OD_FM_SDA_ACK_TRAN_CNT", &self.I2C_OD_FM_SDA_ACK_TRAN_CNT())
+                .field("I2C_OD_FM_SDA_TRAN_CNT", &self.I2C_OD_FM_SDA_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I2C_OD_FM_SDA_TRAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I2C_OD_FM_SDA_TRAN_CNT {{ I2C_OD_FM_SDA_ACK_TRAN_CNT: {=u16:?}, I2C_OD_FM_SDA_TRAN_CNT: {=u16:?} }}",
+                self.I2C_OD_FM_SDA_ACK_TRAN_CNT(), self.I2C_OD_FM_SDA_TRAN_CNT()
+            )
+        }
+    }
+    ///Start and Stop timing counts, I2C fast mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I2C_OD_FM_STA_STO_CNT(pub u32);
+    impl I3C_CR_I2C_OD_FM_STA_STO_CNT {
+        ///Bits \[10:0\]: Cycles SCL stays high around a Stop, I2C fast mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FM_STOP_HCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL stays high around a Stop, I2C fast mode.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FM_STOP_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL stays high around a Start, I2C fast mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_OD_FM_START_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL stays high around a Start, I2C fast mode.
+        #[inline(always)]
+        pub const fn set_I2C_OD_FM_START_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I2C_OD_FM_STA_STO_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I2C_OD_FM_STA_STO_CNT {
+            I3C_CR_I2C_OD_FM_STA_STO_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I2C_OD_FM_STA_STO_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I2C_OD_FM_STA_STO_CNT")
+                .field("I2C_OD_FM_STOP_HCNT", &self.I2C_OD_FM_STOP_HCNT())
+                .field("I2C_OD_FM_START_HCNT", &self.I2C_OD_FM_START_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I2C_OD_FM_STA_STO_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I2C_OD_FM_STA_STO_CNT {{ I2C_OD_FM_STOP_HCNT: {=u16:?}, I2C_OD_FM_START_HCNT: {=u16:?} }}",
+                self.I2C_OD_FM_STOP_HCNT(), self.I2C_OD_FM_START_HCNT()
+            )
+        }
+    }
+    ///SCL high and low counts, HDR-DDR push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_DDR_PP_SCL_CNT(pub u32);
+    impl I3C_CR_I3C_DDR_PP_SCL_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low, HDR-DDR push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_DDR_PP_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low, HDR-DDR push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_DDR_PP_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, HDR-DDR push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_DDR_PP_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, HDR-DDR push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_DDR_PP_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_DDR_PP_SCL_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_DDR_PP_SCL_CNT {
+            I3C_CR_I3C_DDR_PP_SCL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_DDR_PP_SCL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_DDR_PP_SCL_CNT")
+                .field("I3C_DDR_PP_LCNT", &self.I3C_DDR_PP_LCNT())
+                .field("I3C_DDR_PP_HCNT", &self.I3C_DDR_PP_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_DDR_PP_SCL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_DDR_PP_SCL_CNT {{ I3C_DDR_PP_LCNT: {=u16:?}, I3C_DDR_PP_HCNT: {=u16:?} }}",
+                self.I3C_DDR_PP_LCNT(), self.I3C_DDR_PP_HCNT()
+            )
+        }
+    }
+    ///T bit counts, HDR-DDR push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_DDR_PP_TBIT_CNT(pub u32);
+    impl I3C_CR_I3C_DDR_PP_TBIT_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, HDR-DDR push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_DDR_PP_TBIT_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, HDR-DDR push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_DDR_PP_TBIT_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, HDR-DDR push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_DDR_PP_TBIT_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, HDR-DDR push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_DDR_PP_TBIT_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_DDR_PP_TBIT_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_DDR_PP_TBIT_CNT {
+            I3C_CR_I3C_DDR_PP_TBIT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_DDR_PP_TBIT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_DDR_PP_TBIT_CNT")
+                .field("I3C_DDR_PP_TBIT_LCNT", &self.I3C_DDR_PP_TBIT_LCNT())
+                .field("I3C_DDR_PP_TBIT_HCNT", &self.I3C_DDR_PP_TBIT_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_DDR_PP_TBIT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_DDR_PP_TBIT_CNT {{ I3C_DDR_PP_TBIT_LCNT: {=u16:?}, I3C_DDR_PP_TBIT_HCNT: {=u16:?} }}",
+                self.I3C_DDR_PP_TBIT_LCNT(), self.I3C_DDR_PP_TBIT_HCNT()
+            )
+        }
+    }
+    ///ACK bit counts, I3C open drain.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_OD_ACK_CNT(pub u32);
+    impl I3C_CR_I3C_OD_ACK_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low in the ACK bit, I3C open drain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_OD_ACK_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low in the ACK bit, I3C open drain.
+        #[inline(always)]
+        pub const fn set_I3C_OD_ACK_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the ACK bit, I3C open drain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_OD_ACK_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the ACK bit, I3C open drain.
+        #[inline(always)]
+        pub const fn set_I3C_OD_ACK_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_OD_ACK_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_OD_ACK_CNT {
+            I3C_CR_I3C_OD_ACK_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_OD_ACK_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_OD_ACK_CNT")
+                .field("I3C_OD_ACK_LCNT", &self.I3C_OD_ACK_LCNT())
+                .field("I3C_OD_ACK_HCNT", &self.I3C_OD_ACK_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_OD_ACK_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_OD_ACK_CNT {{ I3C_OD_ACK_LCNT: {=u16:?}, I3C_OD_ACK_HCNT: {=u16:?} }}",
+                self.I3C_OD_ACK_LCNT(), self.I3C_OD_ACK_HCNT()
+            )
+        }
+    }
+    ///SCL high and low counts, I3C open drain.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_OD_SCL_CNT(pub u32);
+    impl I3C_CR_I3C_OD_SCL_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low, I3C open drain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_OD_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low, I3C open drain.
+        #[inline(always)]
+        pub const fn set_I3C_OD_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C open drain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_OD_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C open drain.
+        #[inline(always)]
+        pub const fn set_I3C_OD_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_OD_SCL_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_OD_SCL_CNT {
+            I3C_CR_I3C_OD_SCL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_OD_SCL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_OD_SCL_CNT")
+                .field("I3C_OD_LCNT", &self.I3C_OD_LCNT())
+                .field("I3C_OD_HCNT", &self.I3C_OD_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_OD_SCL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_OD_SCL_CNT {{ I3C_OD_LCNT: {=u16:?}, I3C_OD_HCNT: {=u16:?} }}",
+                self.I3C_OD_LCNT(), self.I3C_OD_HCNT()
+            )
+        }
+    }
+    ///SDA change delay counts, I3C open drain.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_OD_SDA_TRAN_CNT(pub u32);
+    impl I3C_CR_I3C_OD_SDA_TRAN_CNT {
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the ACK bit, I3C open drain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_OD_SDA_ACK_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the ACK bit, I3C open drain.
+        #[inline(always)]
+        pub const fn set_I3C_OD_SDA_ACK_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C open drain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_OD_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C open drain.
+        #[inline(always)]
+        pub const fn set_I3C_OD_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_OD_SDA_TRAN_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_OD_SDA_TRAN_CNT {
+            I3C_CR_I3C_OD_SDA_TRAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_OD_SDA_TRAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_OD_SDA_TRAN_CNT")
+                .field("I3C_OD_SDA_ACK_TRAN_CNT", &self.I3C_OD_SDA_ACK_TRAN_CNT())
+                .field("I3C_OD_SDA_TRAN_CNT", &self.I3C_OD_SDA_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_OD_SDA_TRAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_OD_SDA_TRAN_CNT {{ I3C_OD_SDA_ACK_TRAN_CNT: {=u16:?}, I3C_OD_SDA_TRAN_CNT: {=u16:?} }}",
+                self.I3C_OD_SDA_ACK_TRAN_CNT(), self.I3C_OD_SDA_TRAN_CNT()
+            )
+        }
+    }
+    ///Start and Stop timing counts, I3C open drain.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_OD_STA_STO_CNT(pub u32);
+    impl I3C_CR_I3C_OD_STA_STO_CNT {
+        ///Bits \[10:0\]: Cycles SCL stays high around a Stop, I3C open drain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_OD_STOP_HCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL stays high around a Stop, I3C open drain.
+        #[inline(always)]
+        pub const fn set_I3C_OD_STOP_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL stays high around a Start, I3C open drain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_OD_START_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL stays high around a Start, I3C open drain.
+        #[inline(always)]
+        pub const fn set_I3C_OD_START_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_OD_STA_STO_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_OD_STA_STO_CNT {
+            I3C_CR_I3C_OD_STA_STO_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_OD_STA_STO_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_OD_STA_STO_CNT")
+                .field("I3C_OD_STOP_HCNT", &self.I3C_OD_STOP_HCNT())
+                .field("I3C_OD_START_HCNT", &self.I3C_OD_START_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_OD_STA_STO_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_OD_STA_STO_CNT {{ I3C_OD_STOP_HCNT: {=u16:?}, I3C_OD_START_HCNT: {=u16:?} }}",
+                self.I3C_OD_STOP_HCNT(), self.I3C_OD_START_HCNT()
+            )
+        }
+    }
+    ///SCL high and low counts, I3C SDR0 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR0_PP_SCL_CNT(pub u32);
+    impl I3C_CR_I3C_SDR0_PP_SCL_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low, I3C SDR0 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR0_PP_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low, I3C SDR0 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR0_PP_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C SDR0 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR0_PP_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C SDR0 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR0_PP_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR0_PP_SCL_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR0_PP_SCL_CNT {
+            I3C_CR_I3C_SDR0_PP_SCL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR0_PP_SCL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR0_PP_SCL_CNT")
+                .field("I3C_SDR0_PP_LCNT", &self.I3C_SDR0_PP_LCNT())
+                .field("I3C_SDR0_PP_HCNT", &self.I3C_SDR0_PP_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR0_PP_SCL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR0_PP_SCL_CNT {{ I3C_SDR0_PP_LCNT: {=u16:?}, I3C_SDR0_PP_HCNT: {=u16:?} }}",
+                self.I3C_SDR0_PP_LCNT(), self.I3C_SDR0_PP_HCNT()
+            )
+        }
+    }
+    ///SDA change delay counts, I3C SDR0 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT(pub u32);
+    impl I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT {
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, I3C SDR0 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR0_PP_SDA_TBIT_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, I3C SDR0 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR0_PP_SDA_TBIT_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C SDR0 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR0_PP_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C SDR0 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR0_PP_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT {
+            I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT")
+                .field(
+                    "I3C_SDR0_PP_SDA_TBIT_TRAN_CNT",
+                    &self.I3C_SDR0_PP_SDA_TBIT_TRAN_CNT(),
+                )
+                .field("I3C_SDR0_PP_SDA_TRAN_CNT", &self.I3C_SDR0_PP_SDA_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT {{ I3C_SDR0_PP_SDA_TBIT_TRAN_CNT: {=u16:?}, I3C_SDR0_PP_SDA_TRAN_CNT: {=u16:?} }}",
+                self.I3C_SDR0_PP_SDA_TBIT_TRAN_CNT(), self.I3C_SDR0_PP_SDA_TRAN_CNT()
+            )
+        }
+    }
+    ///T bit counts, I3C SDR0 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR0_PP_TBIT_CNT(pub u32);
+    impl I3C_CR_I3C_SDR0_PP_TBIT_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, I3C SDR0 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR0_PP_TBIT_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, I3C SDR0 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR0_PP_TBIT_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, I3C SDR0 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR0_PP_TBIT_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, I3C SDR0 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR0_PP_TBIT_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR0_PP_TBIT_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR0_PP_TBIT_CNT {
+            I3C_CR_I3C_SDR0_PP_TBIT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR0_PP_TBIT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR0_PP_TBIT_CNT")
+                .field("I3C_SDR0_PP_TBIT_LCNT", &self.I3C_SDR0_PP_TBIT_LCNT())
+                .field("I3C_SDR0_PP_TBIT_HCNT", &self.I3C_SDR0_PP_TBIT_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR0_PP_TBIT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR0_PP_TBIT_CNT {{ I3C_SDR0_PP_TBIT_LCNT: {=u16:?}, I3C_SDR0_PP_TBIT_HCNT: {=u16:?} }}",
+                self.I3C_SDR0_PP_TBIT_LCNT(), self.I3C_SDR0_PP_TBIT_HCNT()
+            )
+        }
+    }
+    ///SCL high and low counts, I3C SDR1 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR1_PP_SCL_CNT(pub u32);
+    impl I3C_CR_I3C_SDR1_PP_SCL_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low, I3C SDR1 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR1_PP_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low, I3C SDR1 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR1_PP_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C SDR1 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR1_PP_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C SDR1 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR1_PP_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR1_PP_SCL_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR1_PP_SCL_CNT {
+            I3C_CR_I3C_SDR1_PP_SCL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR1_PP_SCL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR1_PP_SCL_CNT")
+                .field("I3C_SDR1_PP_LCNT", &self.I3C_SDR1_PP_LCNT())
+                .field("I3C_SDR1_PP_HCNT", &self.I3C_SDR1_PP_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR1_PP_SCL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR1_PP_SCL_CNT {{ I3C_SDR1_PP_LCNT: {=u16:?}, I3C_SDR1_PP_HCNT: {=u16:?} }}",
+                self.I3C_SDR1_PP_LCNT(), self.I3C_SDR1_PP_HCNT()
+            )
+        }
+    }
+    ///SDA change delay counts, I3C SDR1 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT(pub u32);
+    impl I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT {
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, I3C SDR1 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR1_PP_SDA_TBIT_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, I3C SDR1 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR1_PP_SDA_TBIT_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C SDR1 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR1_PP_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C SDR1 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR1_PP_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT {
+            I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT")
+                .field(
+                    "I3C_SDR1_PP_SDA_TBIT_TRAN_CNT",
+                    &self.I3C_SDR1_PP_SDA_TBIT_TRAN_CNT(),
+                )
+                .field("I3C_SDR1_PP_SDA_TRAN_CNT", &self.I3C_SDR1_PP_SDA_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT {{ I3C_SDR1_PP_SDA_TBIT_TRAN_CNT: {=u16:?}, I3C_SDR1_PP_SDA_TRAN_CNT: {=u16:?} }}",
+                self.I3C_SDR1_PP_SDA_TBIT_TRAN_CNT(), self.I3C_SDR1_PP_SDA_TRAN_CNT()
+            )
+        }
+    }
+    ///T bit counts, I3C SDR1 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR1_PP_TBIT_CNT(pub u32);
+    impl I3C_CR_I3C_SDR1_PP_TBIT_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, I3C SDR1 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR1_PP_TBIT_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, I3C SDR1 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR1_PP_TBIT_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, I3C SDR1 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR1_PP_TBIT_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, I3C SDR1 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR1_PP_TBIT_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR1_PP_TBIT_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR1_PP_TBIT_CNT {
+            I3C_CR_I3C_SDR1_PP_TBIT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR1_PP_TBIT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR1_PP_TBIT_CNT")
+                .field("I3C_SDR1_PP_TBIT_LCNT", &self.I3C_SDR1_PP_TBIT_LCNT())
+                .field("I3C_SDR1_PP_TBIT_HCNT", &self.I3C_SDR1_PP_TBIT_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR1_PP_TBIT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR1_PP_TBIT_CNT {{ I3C_SDR1_PP_TBIT_LCNT: {=u16:?}, I3C_SDR1_PP_TBIT_HCNT: {=u16:?} }}",
+                self.I3C_SDR1_PP_TBIT_LCNT(), self.I3C_SDR1_PP_TBIT_HCNT()
+            )
+        }
+    }
+    ///SCL high and low counts, I3C SDR2 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR2_PP_SCL_CNT(pub u32);
+    impl I3C_CR_I3C_SDR2_PP_SCL_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low, I3C SDR2 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR2_PP_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low, I3C SDR2 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR2_PP_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C SDR2 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR2_PP_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C SDR2 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR2_PP_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR2_PP_SCL_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR2_PP_SCL_CNT {
+            I3C_CR_I3C_SDR2_PP_SCL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR2_PP_SCL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR2_PP_SCL_CNT")
+                .field("I3C_SDR2_PP_LCNT", &self.I3C_SDR2_PP_LCNT())
+                .field("I3C_SDR2_PP_HCNT", &self.I3C_SDR2_PP_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR2_PP_SCL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR2_PP_SCL_CNT {{ I3C_SDR2_PP_LCNT: {=u16:?}, I3C_SDR2_PP_HCNT: {=u16:?} }}",
+                self.I3C_SDR2_PP_LCNT(), self.I3C_SDR2_PP_HCNT()
+            )
+        }
+    }
+    ///SDA change delay counts, I3C SDR2 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT(pub u32);
+    impl I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT {
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, I3C SDR2 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR2_PP_SDA_TBIT_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, I3C SDR2 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR2_PP_SDA_TBIT_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C SDR2 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR2_PP_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C SDR2 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR2_PP_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT {
+            I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT")
+                .field(
+                    "I3C_SDR2_PP_SDA_TBIT_TRAN_CNT",
+                    &self.I3C_SDR2_PP_SDA_TBIT_TRAN_CNT(),
+                )
+                .field("I3C_SDR2_PP_SDA_TRAN_CNT", &self.I3C_SDR2_PP_SDA_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT {{ I3C_SDR2_PP_SDA_TBIT_TRAN_CNT: {=u16:?}, I3C_SDR2_PP_SDA_TRAN_CNT: {=u16:?} }}",
+                self.I3C_SDR2_PP_SDA_TBIT_TRAN_CNT(), self.I3C_SDR2_PP_SDA_TRAN_CNT()
+            )
+        }
+    }
+    ///T bit counts, I3C SDR2 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR2_PP_TBIT_CNT(pub u32);
+    impl I3C_CR_I3C_SDR2_PP_TBIT_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, I3C SDR2 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR2_PP_TBIT_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, I3C SDR2 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR2_PP_TBIT_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, I3C SDR2 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR2_PP_TBIT_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, I3C SDR2 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR2_PP_TBIT_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR2_PP_TBIT_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR2_PP_TBIT_CNT {
+            I3C_CR_I3C_SDR2_PP_TBIT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR2_PP_TBIT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR2_PP_TBIT_CNT")
+                .field("I3C_SDR2_PP_TBIT_LCNT", &self.I3C_SDR2_PP_TBIT_LCNT())
+                .field("I3C_SDR2_PP_TBIT_HCNT", &self.I3C_SDR2_PP_TBIT_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR2_PP_TBIT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR2_PP_TBIT_CNT {{ I3C_SDR2_PP_TBIT_LCNT: {=u16:?}, I3C_SDR2_PP_TBIT_HCNT: {=u16:?} }}",
+                self.I3C_SDR2_PP_TBIT_LCNT(), self.I3C_SDR2_PP_TBIT_HCNT()
+            )
+        }
+    }
+    ///SCL high and low counts, I3C SDR3 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR3_PP_SCL_CNT(pub u32);
+    impl I3C_CR_I3C_SDR3_PP_SCL_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low, I3C SDR3 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR3_PP_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low, I3C SDR3 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR3_PP_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C SDR3 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR3_PP_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C SDR3 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR3_PP_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR3_PP_SCL_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR3_PP_SCL_CNT {
+            I3C_CR_I3C_SDR3_PP_SCL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR3_PP_SCL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR3_PP_SCL_CNT")
+                .field("I3C_SDR3_PP_LCNT", &self.I3C_SDR3_PP_LCNT())
+                .field("I3C_SDR3_PP_HCNT", &self.I3C_SDR3_PP_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR3_PP_SCL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR3_PP_SCL_CNT {{ I3C_SDR3_PP_LCNT: {=u16:?}, I3C_SDR3_PP_HCNT: {=u16:?} }}",
+                self.I3C_SDR3_PP_LCNT(), self.I3C_SDR3_PP_HCNT()
+            )
+        }
+    }
+    ///SDA change delay counts, I3C SDR3 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT(pub u32);
+    impl I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT {
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, I3C SDR3 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR3_PP_SDA_TBIT_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, I3C SDR3 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR3_PP_SDA_TBIT_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C SDR3 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR3_PP_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C SDR3 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR3_PP_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT {
+            I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT")
+                .field(
+                    "I3C_SDR3_PP_SDA_TBIT_TRAN_CNT",
+                    &self.I3C_SDR3_PP_SDA_TBIT_TRAN_CNT(),
+                )
+                .field("I3C_SDR3_PP_SDA_TRAN_CNT", &self.I3C_SDR3_PP_SDA_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT {{ I3C_SDR3_PP_SDA_TBIT_TRAN_CNT: {=u16:?}, I3C_SDR3_PP_SDA_TRAN_CNT: {=u16:?} }}",
+                self.I3C_SDR3_PP_SDA_TBIT_TRAN_CNT(), self.I3C_SDR3_PP_SDA_TRAN_CNT()
+            )
+        }
+    }
+    ///T bit counts, I3C SDR3 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR3_PP_TBIT_CNT(pub u32);
+    impl I3C_CR_I3C_SDR3_PP_TBIT_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, I3C SDR3 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR3_PP_TBIT_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, I3C SDR3 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR3_PP_TBIT_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, I3C SDR3 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR3_PP_TBIT_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, I3C SDR3 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR3_PP_TBIT_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR3_PP_TBIT_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR3_PP_TBIT_CNT {
+            I3C_CR_I3C_SDR3_PP_TBIT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR3_PP_TBIT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR3_PP_TBIT_CNT")
+                .field("I3C_SDR3_PP_TBIT_LCNT", &self.I3C_SDR3_PP_TBIT_LCNT())
+                .field("I3C_SDR3_PP_TBIT_HCNT", &self.I3C_SDR3_PP_TBIT_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR3_PP_TBIT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR3_PP_TBIT_CNT {{ I3C_SDR3_PP_TBIT_LCNT: {=u16:?}, I3C_SDR3_PP_TBIT_HCNT: {=u16:?} }}",
+                self.I3C_SDR3_PP_TBIT_LCNT(), self.I3C_SDR3_PP_TBIT_HCNT()
+            )
+        }
+    }
+    ///SCL high and low counts, I3C SDR4 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR4_PP_SCL_CNT(pub u32);
+    impl I3C_CR_I3C_SDR4_PP_SCL_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low, I3C SDR4 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR4_PP_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low, I3C SDR4 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR4_PP_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C SDR4 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR4_PP_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high, I3C SDR4 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR4_PP_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR4_PP_SCL_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR4_PP_SCL_CNT {
+            I3C_CR_I3C_SDR4_PP_SCL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR4_PP_SCL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR4_PP_SCL_CNT")
+                .field("I3C_SDR4_PP_LCNT", &self.I3C_SDR4_PP_LCNT())
+                .field("I3C_SDR4_PP_HCNT", &self.I3C_SDR4_PP_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR4_PP_SCL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR4_PP_SCL_CNT {{ I3C_SDR4_PP_LCNT: {=u16:?}, I3C_SDR4_PP_HCNT: {=u16:?} }}",
+                self.I3C_SDR4_PP_LCNT(), self.I3C_SDR4_PP_HCNT()
+            )
+        }
+    }
+    ///SDA change delay counts, I3C SDR4 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT(pub u32);
+    impl I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT {
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, I3C SDR4 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR4_PP_SDA_TBIT_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles from SCL falling to a change of SDA in the T bit, I3C SDR4 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR4_PP_SDA_TBIT_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C SDR4 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR4_PP_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles from SCL falling to a change of SDA, I3C SDR4 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR4_PP_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT {
+            I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT")
+                .field(
+                    "I3C_SDR4_PP_SDA_TBIT_TRAN_CNT",
+                    &self.I3C_SDR4_PP_SDA_TBIT_TRAN_CNT(),
+                )
+                .field("I3C_SDR4_PP_SDA_TRAN_CNT", &self.I3C_SDR4_PP_SDA_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT {{ I3C_SDR4_PP_SDA_TBIT_TRAN_CNT: {=u16:?}, I3C_SDR4_PP_SDA_TRAN_CNT: {=u16:?} }}",
+                self.I3C_SDR4_PP_SDA_TBIT_TRAN_CNT(), self.I3C_SDR4_PP_SDA_TRAN_CNT()
+            )
+        }
+    }
+    ///T bit counts, I3C SDR4 push-pull.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_I3C_SDR4_PP_TBIT_CNT(pub u32);
+    impl I3C_CR_I3C_SDR4_PP_TBIT_CNT {
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, I3C SDR4 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR4_PP_TBIT_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Cycles SCL is low in the T bit, I3C SDR4 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR4_PP_TBIT_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, I3C SDR4 push-pull.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR4_PP_TBIT_HCNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Cycles SCL is high in the T bit, I3C SDR4 push-pull.
+        #[inline(always)]
+        pub const fn set_I3C_SDR4_PP_TBIT_HCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_CR_I3C_SDR4_PP_TBIT_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_I3C_SDR4_PP_TBIT_CNT {
+            I3C_CR_I3C_SDR4_PP_TBIT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_I3C_SDR4_PP_TBIT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_I3C_SDR4_PP_TBIT_CNT")
+                .field("I3C_SDR4_PP_TBIT_LCNT", &self.I3C_SDR4_PP_TBIT_LCNT())
+                .field("I3C_SDR4_PP_TBIT_HCNT", &self.I3C_SDR4_PP_TBIT_HCNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_I3C_SDR4_PP_TBIT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_I3C_SDR4_PP_TBIT_CNT {{ I3C_SDR4_PP_TBIT_LCNT: {=u16:?}, I3C_SDR4_PP_TBIT_HCNT: {=u16:?} }}",
+                self.I3C_SDR4_PP_TBIT_LCNT(), self.I3C_SDR4_PP_TBIT_HCNT()
+            )
+        }
+    }
+    ///Extra ACK time for an IBI address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_IBI_ADDR_ACK_PROLONG_CNT(pub u32);
+    impl I3C_CR_IBI_ADDR_ACK_PROLONG_CNT {
+        ///Bits \[10:0\]: IBI address ACK prolong count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_ADDR_ACK_PROLONG_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: IBI address ACK prolong count.
+        #[inline(always)]
+        pub const fn set_IBI_ADDR_ACK_PROLONG_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+    }
+    impl Default for I3C_CR_IBI_ADDR_ACK_PROLONG_CNT {
+        #[inline(always)]
+        fn default() -> I3C_CR_IBI_ADDR_ACK_PROLONG_CNT {
+            I3C_CR_IBI_ADDR_ACK_PROLONG_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_IBI_ADDR_ACK_PROLONG_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_IBI_ADDR_ACK_PROLONG_CNT")
+                .field("IBI_ADDR_ACK_PROLONG_CNT", &self.IBI_ADDR_ACK_PROLONG_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_IBI_ADDR_ACK_PROLONG_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_IBI_ADDR_ACK_PROLONG_CNT {{ IBI_ADDR_ACK_PROLONG_CNT: {=u16:?} }}",
+                self.IBI_ADDR_ACK_PROLONG_CNT()
+            )
+        }
+    }
+    ///SCL and SDA pull-up settings per mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_SCL_SDA_PULLUP_EN(pub u32);
+    impl I3C_CR_SCL_SDA_PULLUP_EN {
+        ///Bits \[2:0\]: DDR SDA pull-up enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_SDA_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: DDR SDA pull-up enable.
+        #[inline(always)]
+        pub const fn set_DDR_SDA_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[6:4\]: DDR SCL pull-up enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_SCL_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\]: DDR SCL pull-up enable.
+        #[inline(always)]
+        pub const fn set_DDR_SCL_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[10:8\]: Open drain SDA pull-up enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OD_SDA_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\]: Open drain SDA pull-up enable.
+        #[inline(always)]
+        pub const fn set_OD_SDA_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[14:12\]: Open drain SCL pull-up enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OD_SCL_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[14:12\]: Open drain SCL pull-up enable.
+        #[inline(always)]
+        pub const fn set_OD_SCL_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 12usize)) | (((val as u32) & 0x07) << 12usize);
+        }
+        ///Bits \[18:16\]: Push-pull SDA pull-up enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PP_SDA_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[18:16\]: Push-pull SDA pull-up enable.
+        #[inline(always)]
+        pub const fn set_PP_SDA_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 16usize)) | (((val as u32) & 0x07) << 16usize);
+        }
+        ///Bits \[22:20\]: Push-pull SCL pull-up enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PP_SCL_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[22:20\]: Push-pull SCL pull-up enable.
+        #[inline(always)]
+        pub const fn set_PP_SCL_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
+        }
+    }
+    impl Default for I3C_CR_SCL_SDA_PULLUP_EN {
+        #[inline(always)]
+        fn default() -> I3C_CR_SCL_SDA_PULLUP_EN {
+            I3C_CR_SCL_SDA_PULLUP_EN(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_SCL_SDA_PULLUP_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_SCL_SDA_PULLUP_EN")
+                .field("DDR_SDA_PULLUP_EN", &self.DDR_SDA_PULLUP_EN())
+                .field("DDR_SCL_PULLUP_EN", &self.DDR_SCL_PULLUP_EN())
+                .field("OD_SDA_PULLUP_EN", &self.OD_SDA_PULLUP_EN())
+                .field("OD_SCL_PULLUP_EN", &self.OD_SCL_PULLUP_EN())
+                .field("PP_SDA_PULLUP_EN", &self.PP_SDA_PULLUP_EN())
+                .field("PP_SCL_PULLUP_EN", &self.PP_SCL_PULLUP_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_SCL_SDA_PULLUP_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_SCL_SDA_PULLUP_EN {{ DDR_SDA_PULLUP_EN: {=u8:?}, DDR_SCL_PULLUP_EN: {=u8:?}, OD_SDA_PULLUP_EN: {=u8:?}, OD_SCL_PULLUP_EN: {=u8:?}, PP_SDA_PULLUP_EN: {=u8:?}, PP_SCL_PULLUP_EN: {=u8:?} }}",
+                self.DDR_SDA_PULLUP_EN(), self.DDR_SCL_PULLUP_EN(), self
+                .OD_SDA_PULLUP_EN(), self.OD_SCL_PULLUP_EN(), self.PP_SDA_PULLUP_EN(),
+                self.PP_SCL_PULLUP_EN()
+            )
+        }
+    }
+    ///More SCL and SDA pull-up settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL(pub u32);
+    impl I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL {
+        ///Bits \[2:0\]: SDA pullup register for BUS IDLE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE_SDA_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: SDA pullup register for BUS IDLE.
+        #[inline(always)]
+        pub const fn set_IDLE_SDA_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[6:4\]: SCL pullup register for BUS IDLE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE_SCL_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\]: SCL pullup register for BUS IDLE.
+        #[inline(always)]
+        pub const fn set_IDLE_SCL_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[10:8\]: Keeper SDA pull-up enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KP_SDA_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\]: Keeper SDA pull-up enable.
+        #[inline(always)]
+        pub const fn set_KP_SDA_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[14:12\]: DDR keeper SDA pull-up enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_KP_SDA_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[14:12\]: DDR keeper SDA pull-up enable.
+        #[inline(always)]
+        pub const fn set_DDR_KP_SDA_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 12usize)) | (((val as u32) & 0x07) << 12usize);
+        }
+    }
+    impl Default for I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL {
+        #[inline(always)]
+        fn default() -> I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL {
+            I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL")
+                .field("IDLE_SDA_PULLUP_EN", &self.IDLE_SDA_PULLUP_EN())
+                .field("IDLE_SCL_PULLUP_EN", &self.IDLE_SCL_PULLUP_EN())
+                .field("KP_SDA_PULLUP_EN", &self.KP_SDA_PULLUP_EN())
+                .field("DDR_KP_SDA_PULLUP_EN", &self.DDR_KP_SDA_PULLUP_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL {{ IDLE_SDA_PULLUP_EN: {=u8:?}, IDLE_SCL_PULLUP_EN: {=u8:?}, KP_SDA_PULLUP_EN: {=u8:?}, DDR_KP_SDA_PULLUP_EN: {=u8:?} }}",
+                self.IDLE_SDA_PULLUP_EN(), self.IDLE_SCL_PULLUP_EN(), self
+                .KP_SDA_PULLUP_EN(), self.DDR_KP_SDA_PULLUP_EN()
+            )
+        }
+    }
+    ///Command and response ring descriptor sizes and ring depth.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CR_SETUP(pub u32);
+    impl I3C_CR_SETUP {
+        ///Bits \[7:0\]: Command/Response Ring Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_SIZE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Command/Response Ring Size.
+        #[inline(always)]
+        pub const fn set_RING_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:16\] (read-only): Response Structure Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESP_STRUCT_SIZE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Response Structure Size.
+        #[inline(always)]
+        pub const fn set_RESP_STRUCT_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Command/Transfer Structure Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XFER_STRUCT_SIZE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Command/Transfer Structure Size.
+        #[inline(always)]
+        pub const fn set_XFER_STRUCT_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I3C_CR_SETUP {
+        #[inline(always)]
+        fn default() -> I3C_CR_SETUP {
+            I3C_CR_SETUP(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CR_SETUP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CR_SETUP")
+                .field("RING_SIZE", &self.RING_SIZE())
+                .field("RESP_STRUCT_SIZE", &self.RESP_STRUCT_SIZE())
+                .field("XFER_STRUCT_SIZE", &self.XFER_STRUCT_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CR_SETUP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CR_SETUP {{ RING_SIZE: {=u8:?}, RESP_STRUCT_SIZE: {=u8:?}, XFER_STRUCT_SIZE: {=u8:?} }}",
+                self.RING_SIZE(), self.RESP_STRUCT_SIZE(), self.XFER_STRUCT_SIZE()
+            )
+        }
+    }
+    ///Controller configuration capability header.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CTL_CFG_HEADER(pub u32);
+    impl I3C_CTL_CFG_HEADER {
+        ///Bits \[7:0\] (read-only): Controller Config (ID=0x02).
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTL_CFG_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Controller Config (ID=0x02).
+        #[inline(always)]
+        pub const fn set_CTL_CFG_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:8\] (read-only): Capability Structure Length in DWORDs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTL_CFG_LENGTH(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[23:8\] (read-only): Capability Structure Length in DWORDs.
+        #[inline(always)]
+        pub const fn set_CTL_CFG_LENGTH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 8usize))
+                | (((val as u32) & 0xffff) << 8usize);
+        }
+    }
+    impl Default for I3C_CTL_CFG_HEADER {
+        #[inline(always)]
+        fn default() -> I3C_CTL_CFG_HEADER {
+            I3C_CTL_CFG_HEADER(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CTL_CFG_HEADER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CTL_CFG_HEADER")
+                .field("CTL_CFG_ID", &self.CTL_CFG_ID())
+                .field("CTL_CFG_LENGTH", &self.CTL_CFG_LENGTH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CTL_CFG_HEADER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_CTL_CFG_HEADER {{ CTL_CFG_ID: {=u8:?}, CTL_CFG_LENGTH: {=u16:?} }}",
+                self.CTL_CFG_ID(), self.CTL_CFG_LENGTH()
+            )
+        }
+    }
+    ///Roles the controller supports.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_CTL_CFG_OPERATION_MODE(pub u32);
+    impl I3C_CTL_CFG_OPERATION_MODE {
+        ///Bits \[5:4\] (read-only): Controller Operation Mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTL_CFG_OPERATION_MODE(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\] (read-only): Controller Operation Mode.
+        #[inline(always)]
+        pub const fn set_CTL_CFG_OPERATION_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+    }
+    impl Default for I3C_CTL_CFG_OPERATION_MODE {
+        #[inline(always)]
+        fn default() -> I3C_CTL_CFG_OPERATION_MODE {
+            I3C_CTL_CFG_OPERATION_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_CTL_CFG_OPERATION_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_CTL_CFG_OPERATION_MODE")
+                .field("CTL_CFG_OPERATION_MODE", &self.CTL_CFG_OPERATION_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_CTL_CFG_OPERATION_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_CTL_CFG_OPERATION_MODE {{ CTL_CFG_OPERATION_MODE: {=u8:?} }}",
+                self.CTL_CFG_OPERATION_MODE()
+            )
+        }
+    }
+    ///Device index for the dynamic address assignment, element n covers devices 32n to 32n+31.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DAA_INDEX(pub u32);
+    impl I3C_DAA_INDEX {
+        ///Bits \[31:0\]: Device index bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAA_PROC_INDEX(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Device index bits.
+        #[inline(always)]
+        pub const fn set_DAA_PROC_INDEX(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_DAA_INDEX {
+        #[inline(always)]
+        fn default() -> I3C_DAA_INDEX {
+            I3C_DAA_INDEX(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DAA_INDEX {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DAA_INDEX")
+                .field("DAA_PROC_INDEX", &self.DAA_PROC_INDEX())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DAA_INDEX {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DAA_INDEX {{ DAA_PROC_INDEX: {=u32:?} }}", self.DAA_PROC_INDEX()
+            )
+        }
+    }
+    ///Device address table, entry n for target device n. The second word of an entry is not described.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DAT(pub u32);
+    impl I3C_DAT {
+        ///Bits \[6:0\]: Device Static Address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_STATIC_ADDRESS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Device Static Address.
+        #[inline(always)]
+        pub const fn set_TARGET_STATIC_ADDRESS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bit \[12\]: Device IBI Payload.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_IBI_PAYLOAD(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Device IBI Payload.
+        #[inline(always)]
+        pub const fn set_TARGET_IBI_PAYLOAD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Device In-Band Interrupt Request Reject.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_IBI_REJECT(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Device In-Band Interrupt Request Reject.
+        #[inline(always)]
+        pub const fn set_TARGET_IBI_REJECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Target crr reject.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_CRR_REJECT(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Target crr reject.
+        #[inline(always)]
+        pub const fn set_TARGET_CRR_REJECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bits \[30:29\]: Device NACK Retry Count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_DEV_NACK_RETRY_CNT(&self) -> u8 {
+            let val = (self.0 >> 29usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[30:29\]: Device NACK Retry Count.
+        #[inline(always)]
+        pub const fn set_TARGET_DEV_NACK_RETRY_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 29usize)) | (((val as u32) & 0x03) << 29usize);
+        }
+        ///Bit \[31\]: Device Type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_DEVICE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Device Type.
+        #[inline(always)]
+        pub const fn set_TARGET_DEVICE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I3C_DAT {
+        #[inline(always)]
+        fn default() -> I3C_DAT {
+            I3C_DAT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DAT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DAT")
+                .field("TARGET_STATIC_ADDRESS", &self.TARGET_STATIC_ADDRESS())
+                .field("TARGET_IBI_PAYLOAD", &self.TARGET_IBI_PAYLOAD())
+                .field("TARGET_IBI_REJECT", &self.TARGET_IBI_REJECT())
+                .field("TARGET_CRR_REJECT", &self.TARGET_CRR_REJECT())
+                .field("TARGET_DEV_NACK_RETRY_CNT", &self.TARGET_DEV_NACK_RETRY_CNT())
+                .field("TARGET_DEVICE", &self.TARGET_DEVICE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DAT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_DAT {{ TARGET_STATIC_ADDRESS: {=u8:?}, TARGET_IBI_PAYLOAD: {=bool:?}, TARGET_IBI_REJECT: {=bool:?}, TARGET_CRR_REJECT: {=bool:?}, TARGET_DEV_NACK_RETRY_CNT: {=u8:?}, TARGET_DEVICE: {=bool:?} }}",
+                self.TARGET_STATIC_ADDRESS(), self.TARGET_IBI_PAYLOAD(), self
+                .TARGET_IBI_REJECT(), self.TARGET_CRR_REJECT(), self
+                .TARGET_DEV_NACK_RETRY_CNT(), self.TARGET_DEVICE()
+            )
+        }
+    }
+    ///Data buffer levels that trigger PIO interrupts and start transfers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DATA_BUFFER_THLD_CTRL(pub u32);
+    impl I3C_DATA_BUFFER_THLD_CTRL {
+        ///Bits \[2:0\]: Transmit Buffer Threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_BUF_THLD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Transmit Buffer Threshold.
+        #[inline(always)]
+        pub const fn set_TX_BUF_THLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[10:8\]: Receive Buffer Threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_BUF_THLD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\]: Receive Buffer Threshold.
+        #[inline(always)]
+        pub const fn set_RX_BUF_THLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[18:16\]: Transmit (Transfer) Start Threshold in DWORDs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_START_THLD(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[18:16\]: Transmit (Transfer) Start Threshold in DWORDs.
+        #[inline(always)]
+        pub const fn set_TX_START_THLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 16usize)) | (((val as u32) & 0x07) << 16usize);
+        }
+        ///Bits \[26:24\]: Receive Start Threshold in DWORDs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_START_THLD(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[26:24\]: Receive Start Threshold in DWORDs.
+        #[inline(always)]
+        pub const fn set_RX_START_THLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 24usize)) | (((val as u32) & 0x07) << 24usize);
+        }
+    }
+    impl Default for I3C_DATA_BUFFER_THLD_CTRL {
+        #[inline(always)]
+        fn default() -> I3C_DATA_BUFFER_THLD_CTRL {
+            I3C_DATA_BUFFER_THLD_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DATA_BUFFER_THLD_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DATA_BUFFER_THLD_CTRL")
+                .field("TX_BUF_THLD", &self.TX_BUF_THLD())
+                .field("RX_BUF_THLD", &self.RX_BUF_THLD())
+                .field("TX_START_THLD", &self.TX_START_THLD())
+                .field("RX_START_THLD", &self.RX_START_THLD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DATA_BUFFER_THLD_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_DATA_BUFFER_THLD_CTRL {{ TX_BUF_THLD: {=u8:?}, RX_BUF_THLD: {=u8:?}, TX_START_THLD: {=u8:?}, RX_START_THLD: {=u8:?} }}",
+                self.TX_BUF_THLD(), self.RX_BUF_THLD(), self.TX_START_THLD(), self
+                .RX_START_THLD()
+            )
+        }
+    }
+    ///Where the device address table is and how large.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DAT_SECTION_OFFSET(pub u32);
+    impl I3C_DAT_SECTION_OFFSET {
+        ///Bits \[11:0\] (read-only): Dat table offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAT_TABLE_OFFSET(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Dat table offset.
+        #[inline(always)]
+        pub const fn set_DAT_TABLE_OFFSET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[18:12\] (read-only): Dat table size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAT_TABLE_SIZE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[18:12\] (read-only): Dat table size.
+        #[inline(always)]
+        pub const fn set_DAT_TABLE_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 12usize)) | (((val as u32) & 0x7f) << 12usize);
+        }
+        ///Bits \[31:28\] (read-only): Dat entry size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAT_ENTRY_SIZE(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\] (read-only): Dat entry size.
+        #[inline(always)]
+        pub const fn set_DAT_ENTRY_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for I3C_DAT_SECTION_OFFSET {
+        #[inline(always)]
+        fn default() -> I3C_DAT_SECTION_OFFSET {
+            I3C_DAT_SECTION_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DAT_SECTION_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DAT_SECTION_OFFSET")
+                .field("DAT_TABLE_OFFSET", &self.DAT_TABLE_OFFSET())
+                .field("DAT_TABLE_SIZE", &self.DAT_TABLE_SIZE())
+                .field("DAT_ENTRY_SIZE", &self.DAT_ENTRY_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DAT_SECTION_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_DAT_SECTION_OFFSET {{ DAT_TABLE_OFFSET: {=u16:?}, DAT_TABLE_SIZE: {=u8:?}, DAT_ENTRY_SIZE: {=u8:?} }}",
+                self.DAT_TABLE_OFFSET(), self.DAT_TABLE_SIZE(), self.DAT_ENTRY_SIZE()
+            )
+        }
+    }
+    ///Bus and device characteristics of the target.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DCT_CHAR(pub u32);
+    impl I3C_DCT_CHAR {
+        ///Bits \[7:0\] (read-only): Device DCR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_DCR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Device DCR.
+        #[inline(always)]
+        pub const fn set_TARGET_DCR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Device BCR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_BCR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Device BCR.
+        #[inline(always)]
+        pub const fn set_TARGET_BCR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for I3C_DCT_CHAR {
+        #[inline(always)]
+        fn default() -> I3C_DCT_CHAR {
+            I3C_DCT_CHAR(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DCT_CHAR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DCT_CHAR")
+                .field("TARGET_DCR", &self.TARGET_DCR())
+                .field("TARGET_BCR", &self.TARGET_BCR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DCT_CHAR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DCT_CHAR {{ TARGET_DCR: {=u8:?}, TARGET_BCR: {=u8:?} }}", self
+                .TARGET_DCR(), self.TARGET_BCR()
+            )
+        }
+    }
+    ///Dynamic address of the target.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DCT_DYN_ADDR(pub u32);
+    impl I3C_DCT_DYN_ADDR {
+        ///Bits \[7:0\] (read-only): Device I3C Dynamic Address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_DYNAMIC_ADDRESS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Device I3C Dynamic Address.
+        #[inline(always)]
+        pub const fn set_TARGET_DYNAMIC_ADDRESS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for I3C_DCT_DYN_ADDR {
+        #[inline(always)]
+        fn default() -> I3C_DCT_DYN_ADDR {
+            I3C_DCT_DYN_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DCT_DYN_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DCT_DYN_ADDR")
+                .field("TARGET_DYNAMIC_ADDRESS", &self.TARGET_DYNAMIC_ADDRESS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DCT_DYN_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DCT_DYN_ADDR {{ TARGET_DYNAMIC_ADDRESS: {=u8:?} }}", self
+                .TARGET_DYNAMIC_ADDRESS()
+            )
+        }
+    }
+    ///Provisional ID of the target, upper bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DCT_PID_HI(pub u32);
+    impl I3C_DCT_PID_HI {
+        ///Bits \[31:0\] (read-only): Device Provisional ID High.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_PID_HI(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Device Provisional ID High.
+        #[inline(always)]
+        pub const fn set_TARGET_PID_HI(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_DCT_PID_HI {
+        #[inline(always)]
+        fn default() -> I3C_DCT_PID_HI {
+            I3C_DCT_PID_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DCT_PID_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DCT_PID_HI")
+                .field("TARGET_PID_HI", &self.TARGET_PID_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DCT_PID_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DCT_PID_HI {{ TARGET_PID_HI: {=u32:?} }}", self.TARGET_PID_HI()
+            )
+        }
+    }
+    ///Provisional ID of the target, lower bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DCT_PID_LO(pub u32);
+    impl I3C_DCT_PID_LO {
+        ///Bits \[15:0\] (read-only): Device Provisional ID Low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_PID_LO(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Device Provisional ID Low.
+        #[inline(always)]
+        pub const fn set_TARGET_PID_LO(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for I3C_DCT_PID_LO {
+        #[inline(always)]
+        fn default() -> I3C_DCT_PID_LO {
+            I3C_DCT_PID_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DCT_PID_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DCT_PID_LO")
+                .field("TARGET_PID_LO", &self.TARGET_PID_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DCT_PID_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DCT_PID_LO {{ TARGET_PID_LO: {=u16:?} }}", self.TARGET_PID_LO()
+            )
+        }
+    }
+    ///Where the device characteristics table is and how large.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DCT_SECTION_OFFSET(pub u32);
+    impl I3C_DCT_SECTION_OFFSET {
+        ///Bits \[11:0\] (read-only): Dct table offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_TABLE_OFFSET(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Dct table offset.
+        #[inline(always)]
+        pub const fn set_DCT_TABLE_OFFSET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[18:12\] (read-only): Dct table size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_TABLE_SIZE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[18:12\] (read-only): Dct table size.
+        #[inline(always)]
+        pub const fn set_DCT_TABLE_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 12usize)) | (((val as u32) & 0x7f) << 12usize);
+        }
+        ///Bits \[23:19\]: Dct table index.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_TABLE_INDEX(&self) -> u8 {
+            let val = (self.0 >> 19usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[23:19\]: Dct table index.
+        #[inline(always)]
+        pub const fn set_DCT_TABLE_INDEX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 19usize)) | (((val as u32) & 0x1f) << 19usize);
+        }
+        ///Bits \[31:28\] (read-only): Dct entry size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_ENTRY_SIZE(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\] (read-only): Dct entry size.
+        #[inline(always)]
+        pub const fn set_DCT_ENTRY_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for I3C_DCT_SECTION_OFFSET {
+        #[inline(always)]
+        fn default() -> I3C_DCT_SECTION_OFFSET {
+            I3C_DCT_SECTION_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DCT_SECTION_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DCT_SECTION_OFFSET")
+                .field("DCT_TABLE_OFFSET", &self.DCT_TABLE_OFFSET())
+                .field("DCT_TABLE_SIZE", &self.DCT_TABLE_SIZE())
+                .field("DCT_TABLE_INDEX", &self.DCT_TABLE_INDEX())
+                .field("DCT_ENTRY_SIZE", &self.DCT_ENTRY_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DCT_SECTION_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_DCT_SECTION_OFFSET {{ DCT_TABLE_OFFSET: {=u16:?}, DCT_TABLE_SIZE: {=u8:?}, DCT_TABLE_INDEX: {=u8:?}, DCT_ENTRY_SIZE: {=u8:?} }}",
+                self.DCT_TABLE_OFFSET(), self.DCT_TABLE_SIZE(), self.DCT_TABLE_INDEX(),
+                self.DCT_ENTRY_SIZE()
+            )
+        }
+    }
+    ///HDR-DDR handoff and early termination counts.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT(pub u32);
+    impl I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT {
+        ///Bits \[7:0\]: DDR early time count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_EARLY_TM_CNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: DDR early time count.
+        #[inline(always)]
+        pub const fn set_DDR_EARLY_TM_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: DDR handoff count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_HANDOFF_CNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: DDR handoff count.
+        #[inline(always)]
+        pub const fn set_DDR_HANDOFF_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT {
+        #[inline(always)]
+        fn default() -> I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT {
+            I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT")
+                .field("DDR_EARLY_TM_CNT", &self.DDR_EARLY_TM_CNT())
+                .field("DDR_HANDOFF_CNT", &self.DDR_HANDOFF_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT {{ DDR_EARLY_TM_CNT: {=u8:?}, DDR_HANDOFF_CNT: {=u8:?} }}",
+                self.DDR_EARLY_TM_CNT(), self.DDR_HANDOFF_CNT()
+            )
+        }
+    }
+    ///Device context memory address, high part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DEV_CTX_BASE_HI(pub u32);
+    impl I3C_DEV_CTX_BASE_HI {
+        ///Bits \[31:0\]: Device Context Base High.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV_CTX_BASE_HI(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Device Context Base High.
+        #[inline(always)]
+        pub const fn set_DEV_CTX_BASE_HI(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_DEV_CTX_BASE_HI {
+        #[inline(always)]
+        fn default() -> I3C_DEV_CTX_BASE_HI {
+            I3C_DEV_CTX_BASE_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DEV_CTX_BASE_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DEV_CTX_BASE_HI")
+                .field("DEV_CTX_BASE_HI", &self.DEV_CTX_BASE_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DEV_CTX_BASE_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DEV_CTX_BASE_HI {{ DEV_CTX_BASE_HI: {=u32:?} }}", self
+                .DEV_CTX_BASE_HI()
+            )
+        }
+    }
+    ///Device context memory address, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DEV_CTX_BASE_LO(pub u32);
+    impl I3C_DEV_CTX_BASE_LO {
+        ///Bits \[31:0\]: Device Context Base Low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV_CTX_BASE_LO(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Device Context Base Low.
+        #[inline(always)]
+        pub const fn set_DEV_CTX_BASE_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_DEV_CTX_BASE_LO {
+        #[inline(always)]
+        fn default() -> I3C_DEV_CTX_BASE_LO {
+            I3C_DEV_CTX_BASE_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DEV_CTX_BASE_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DEV_CTX_BASE_LO")
+                .field("DEV_CTX_BASE_LO", &self.DEV_CTX_BASE_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DEV_CTX_BASE_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DEV_CTX_BASE_LO {{ DEV_CTX_BASE_LO: {=u32:?} }}", self
+                .DEV_CTX_BASE_LO()
+            )
+        }
+    }
+    ///Device context memory layout: buffer or descriptor list.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DEV_CTX_SG(pub u32);
+    impl I3C_DEV_CTX_SG {
+        ///Bits \[15:0\]: List size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LIST_SIZE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: List size.
+        #[inline(always)]
+        pub const fn set_LIST_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[31\]: 0 = the base address is one buffer, 1 = it is a list of memory descriptors.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLP(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 0 = the base address is one buffer, 1 = it is a list of memory descriptors.
+        #[inline(always)]
+        pub const fn set_BLP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I3C_DEV_CTX_SG {
+        #[inline(always)]
+        fn default() -> I3C_DEV_CTX_SG {
+            I3C_DEV_CTX_SG(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DEV_CTX_SG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DEV_CTX_SG")
+                .field("LIST_SIZE", &self.LIST_SIZE())
+                .field("BLP", &self.BLP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DEV_CTX_SG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DEV_CTX_SG {{ LIST_SIZE: {=u16:?}, BLP: {=bool:?} }}", self
+                .LIST_SIZE(), self.BLP()
+            )
+        }
+    }
+    ///Dma mbus arb clr 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DMA_MBUS_ARB_CLR(pub u32);
+    impl I3C_DMA_MBUS_ARB_CLR {
+        ///Bit \[0\]: Write 1 to clear the arbiter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_MBUS_ARB_CLR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to clear the arbiter.
+        #[inline(always)]
+        pub const fn set_DMA_MBUS_ARB_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for I3C_DMA_MBUS_ARB_CLR {
+        #[inline(always)]
+        fn default() -> I3C_DMA_MBUS_ARB_CLR {
+            I3C_DMA_MBUS_ARB_CLR(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DMA_MBUS_ARB_CLR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DMA_MBUS_ARB_CLR")
+                .field("DMA_MBUS_ARB_CLR", &self.DMA_MBUS_ARB_CLR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DMA_MBUS_ARB_CLR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DMA_MBUS_ARB_CLR {{ DMA_MBUS_ARB_CLR: {=bool:?} }}", self
+                .DMA_MBUS_ARB_CLR()
+            )
+        }
+    }
+    ///Dma mbus arb ctrl 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DMA_MBUS_ARB_CTRL(pub u32);
+    impl I3C_DMA_MBUS_ARB_CTRL {
+        ///Bits \[31:0\]: Arbiter control word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_MBUS_ARB_CTRL(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Arbiter control word.
+        #[inline(always)]
+        pub const fn set_DMA_MBUS_ARB_CTRL(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_DMA_MBUS_ARB_CTRL {
+        #[inline(always)]
+        fn default() -> I3C_DMA_MBUS_ARB_CTRL {
+            I3C_DMA_MBUS_ARB_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DMA_MBUS_ARB_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DMA_MBUS_ARB_CTRL")
+                .field("DMA_MBUS_ARB_CTRL", &self.DMA_MBUS_ARB_CTRL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DMA_MBUS_ARB_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DMA_MBUS_ARB_CTRL {{ DMA_MBUS_ARB_CTRL: {=u32:?} }}", self
+                .DMA_MBUS_ARB_CTRL()
+            )
+        }
+    }
+    ///Debug words of the DMA memory bus arbiter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_DMA_MBUS_ARB_DBG(pub u32);
+    impl I3C_DMA_MBUS_ARB_DBG {
+        ///Bits \[31:0\] (read-only): Arbiter debug state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_MBUS_ARB_DBG(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Arbiter debug state.
+        #[inline(always)]
+        pub const fn set_DMA_MBUS_ARB_DBG(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_DMA_MBUS_ARB_DBG {
+        #[inline(always)]
+        fn default() -> I3C_DMA_MBUS_ARB_DBG {
+            I3C_DMA_MBUS_ARB_DBG(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_DMA_MBUS_ARB_DBG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_DMA_MBUS_ARB_DBG")
+                .field("DMA_MBUS_ARB_DBG", &self.DMA_MBUS_ARB_DBG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_DMA_MBUS_ARB_DBG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_DMA_MBUS_ARB_DBG {{ DMA_MBUS_ARB_DBG: {=u32:?} }}", self
+                .DMA_MBUS_ARB_DBG()
+            )
+        }
+    }
+    ///Offset of the controller extension registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_EXTCAP_CTRL(pub u32);
+    impl I3C_EXTCAP_CTRL {
+        ///Bits \[31:0\] (read-only): Offset of the controller extension registers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXTCAP_CTRL(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Offset of the controller extension registers.
+        #[inline(always)]
+        pub const fn set_EXTCAP_CTRL(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_EXTCAP_CTRL {
+        #[inline(always)]
+        fn default() -> I3C_EXTCAP_CTRL {
+            I3C_EXTCAP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_EXTCAP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_EXTCAP_CTRL")
+                .field("EXTCAP_CTRL", &self.EXTCAP_CTRL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_EXTCAP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_EXTCAP_CTRL {{ EXTCAP_CTRL: {=u32:?} }}", self.EXTCAP_CTRL()
+            )
+        }
+    }
+    ///Offset of the DMA bus arbiter registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_EXTCAP_DMAARB(pub u32);
+    impl I3C_EXTCAP_DMAARB {
+        ///Bits \[31:0\] (read-only): Offset of the DMA bus arbiter registers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXTCAP_DMAARB(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Offset of the DMA bus arbiter registers.
+        #[inline(always)]
+        pub const fn set_EXTCAP_DMAARB(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_EXTCAP_DMAARB {
+        #[inline(always)]
+        fn default() -> I3C_EXTCAP_DMAARB {
+            I3C_EXTCAP_DMAARB(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_EXTCAP_DMAARB {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_EXTCAP_DMAARB")
+                .field("EXTCAP_DMAARB", &self.EXTCAP_DMAARB())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_EXTCAP_DMAARB {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_EXTCAP_DMAARB {{ EXTCAP_DMAARB: {=u32:?} }}", self
+                .EXTCAP_DMAARB()
+            )
+        }
+    }
+    ///Header of the vendor capability.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_EXTCAP_HEADER(pub u32);
+    impl I3C_EXTCAP_HEADER {
+        ///Bits \[7:0\] (read-only): Capability ID, 0 ends the list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXTCAP_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Capability ID, 0 ends the list.
+        #[inline(always)]
+        pub const fn set_EXTCAP_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:8\] (read-only): Capability Structure Length in DWORDs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXTCAP_LENGTH(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[23:8\] (read-only): Capability Structure Length in DWORDs.
+        #[inline(always)]
+        pub const fn set_EXTCAP_LENGTH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 8usize))
+                | (((val as u32) & 0xffff) << 8usize);
+        }
+    }
+    impl Default for I3C_EXTCAP_HEADER {
+        #[inline(always)]
+        fn default() -> I3C_EXTCAP_HEADER {
+            I3C_EXTCAP_HEADER(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_EXTCAP_HEADER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_EXTCAP_HEADER")
+                .field("EXTCAP_ID", &self.EXTCAP_ID())
+                .field("EXTCAP_LENGTH", &self.EXTCAP_LENGTH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_EXTCAP_HEADER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_EXTCAP_HEADER {{ EXTCAP_ID: {=u8:?}, EXTCAP_LENGTH: {=u16:?} }}",
+                self.EXTCAP_ID(), self.EXTCAP_LENGTH()
+            )
+        }
+    }
+    ///Offset of the PHY registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_EXTCAP_PHY(pub u32);
+    impl I3C_EXTCAP_PHY {
+        ///Bits \[31:0\] (read-only): Offset of the PHY registers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXTCAP_PHY(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Offset of the PHY registers.
+        #[inline(always)]
+        pub const fn set_EXTCAP_PHY(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_EXTCAP_PHY {
+        #[inline(always)]
+        fn default() -> I3C_EXTCAP_PHY {
+            I3C_EXTCAP_PHY(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_EXTCAP_PHY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_EXTCAP_PHY")
+                .field("EXTCAP_PHY", &self.EXTCAP_PHY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_EXTCAP_PHY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_EXTCAP_PHY {{ EXTCAP_PHY: {=u32:?} }}", self.EXTCAP_PHY()
+            )
+        }
+    }
+    ///Where the extended capability list starts.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_EXT_CAPS_SECTION_OFFSET(pub u32);
+    impl I3C_EXT_CAPS_SECTION_OFFSET {
+        ///Bits \[15:0\] (read-only): Extended Capabilities Section Offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXT_CAPS_SECTION_OFFSET(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Extended Capabilities Section Offset.
+        #[inline(always)]
+        pub const fn set_EXT_CAPS_SECTION_OFFSET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for I3C_EXT_CAPS_SECTION_OFFSET {
+        #[inline(always)]
+        fn default() -> I3C_EXT_CAPS_SECTION_OFFSET {
+            I3C_EXT_CAPS_SECTION_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_EXT_CAPS_SECTION_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_EXT_CAPS_SECTION_OFFSET")
+                .field("EXT_CAPS_SECTION_OFFSET", &self.EXT_CAPS_SECTION_OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_EXT_CAPS_SECTION_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_EXT_CAPS_SECTION_OFFSET {{ EXT_CAPS_SECTION_OFFSET: {=u16:?} }}",
+                self.EXT_CAPS_SECTION_OFFSET()
+            )
+        }
+    }
+    ///Header of the PHY register bank.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_EXT_CAP_OFFSET(pub u32);
+    impl I3C_EXT_CAP_OFFSET {
+        ///Bits \[7:0\] (read-only): Last register bank in I3C.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_PHY_CAP_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Last register bank in I3C.
+        #[inline(always)]
+        pub const fn set_I3C_PHY_CAP_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:8\] (read-only): Last register bank in I3C.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_PHY_CAP_LENGTH(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[23:8\] (read-only): Last register bank in I3C.
+        #[inline(always)]
+        pub const fn set_I3C_PHY_CAP_LENGTH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 8usize))
+                | (((val as u32) & 0xffff) << 8usize);
+        }
+    }
+    impl Default for I3C_EXT_CAP_OFFSET {
+        #[inline(always)]
+        fn default() -> I3C_EXT_CAP_OFFSET {
+            I3C_EXT_CAP_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_EXT_CAP_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_EXT_CAP_OFFSET")
+                .field("I3C_PHY_CAP_ID", &self.I3C_PHY_CAP_ID())
+                .field("I3C_PHY_CAP_LENGTH", &self.I3C_PHY_CAP_LENGTH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_EXT_CAP_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_EXT_CAP_OFFSET {{ I3C_PHY_CAP_ID: {=u8:?}, I3C_PHY_CAP_LENGTH: {=u16:?} }}",
+                self.I3C_PHY_CAP_ID(), self.I3C_PHY_CAP_LENGTH()
+            )
+        }
+    }
+    ///Version of the host controller interface.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_HCI_VERSION(pub u32);
+    impl I3C_HCI_VERSION {
+        ///Bits \[31:0\] (read-only): Interface version in binary coded decimal, major then minor then revision.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCI_VERSION(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Interface version in binary coded decimal, major then minor then revision.
+        #[inline(always)]
+        pub const fn set_HCI_VERSION(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_HCI_VERSION {
+        #[inline(always)]
+        fn default() -> I3C_HCI_VERSION {
+            I3C_HCI_VERSION(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_HCI_VERSION {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_HCI_VERSION")
+                .field("HCI_VERSION", &self.HCI_VERSION())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_HCI_VERSION {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_HCI_VERSION {{ HCI_VERSION: {=u32:?} }}", self.HCI_VERSION()
+            )
+        }
+    }
+    ///Features of the host controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_HC_CAPABILITIES(pub u32);
+    impl I3C_HC_CAPABILITIES {
+        ///Bit \[2\] (read-only): Combo transfers are supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMBO_COMMAND(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Combo transfers are supported.
+        #[inline(always)]
+        pub const fn set_COMBO_COMMAND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Auto-commands are supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_COMMAND(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Auto-commands are supported.
+        #[inline(always)]
+        pub const fn set_AUTO_COMMAND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[5\] (read-only): Can act as a secondary (standby) controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STANDBY_CR_CAP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Can act as a secondary (standby) controller.
+        #[inline(always)]
+        pub const fn set_STANDBY_CR_CAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): HDR-DDR mode is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HDR_DDR_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): HDR-DDR mode is supported.
+        #[inline(always)]
+        pub const fn set_HDR_DDR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): HDR ternary mode is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HDR_TS_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): HDR ternary mode is supported.
+        #[inline(always)]
+        pub const fn set_HDR_TS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[10\] (read-only): Managed CCC commands with a defining byte are supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_CCC_DEFBYTE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Managed CCC commands with a defining byte are supported.
+        #[inline(always)]
+        pub const fn set_CMD_CCC_DEFBYTE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bits \[21:20\] (read-only): Command descriptor size, 0 = two words.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_SIZE(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[21:20\] (read-only): Command descriptor size, 0 = two words.
+        #[inline(always)]
+        pub const fn set_CMD_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 20usize)) | (((val as u32) & 0x03) << 20usize);
+        }
+        ///Bit \[28\] (read-only): Scatter-gather is available for the command and response rings.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SG_CAPABILITY_CR_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Scatter-gather is available for the command and response rings.
+        #[inline(always)]
+        pub const fn set_SG_CAPABILITY_CR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Scatter-gather is available for the IBI rings.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SG_CAPABILITY_IBI_EN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Scatter-gather is available for the IBI rings.
+        #[inline(always)]
+        pub const fn set_SG_CAPABILITY_IBI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): Scatter-gather is available for the device context.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SG_CAPABILITY_DC_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Scatter-gather is available for the device context.
+        #[inline(always)]
+        pub const fn set_SG_CAPABILITY_DC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+    }
+    impl Default for I3C_HC_CAPABILITIES {
+        #[inline(always)]
+        fn default() -> I3C_HC_CAPABILITIES {
+            I3C_HC_CAPABILITIES(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_HC_CAPABILITIES {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_HC_CAPABILITIES")
+                .field("COMBO_COMMAND", &self.COMBO_COMMAND())
+                .field("AUTO_COMMAND", &self.AUTO_COMMAND())
+                .field("STANDBY_CR_CAP", &self.STANDBY_CR_CAP())
+                .field("HDR_DDR_EN", &self.HDR_DDR_EN())
+                .field("HDR_TS_EN", &self.HDR_TS_EN())
+                .field("CMD_CCC_DEFBYTE", &self.CMD_CCC_DEFBYTE())
+                .field("CMD_SIZE", &self.CMD_SIZE())
+                .field("SG_CAPABILITY_CR_EN", &self.SG_CAPABILITY_CR_EN())
+                .field("SG_CAPABILITY_IBI_EN", &self.SG_CAPABILITY_IBI_EN())
+                .field("SG_CAPABILITY_DC_EN", &self.SG_CAPABILITY_DC_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_HC_CAPABILITIES {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_HC_CAPABILITIES {{ COMBO_COMMAND: {=bool:?}, AUTO_COMMAND: {=bool:?}, STANDBY_CR_CAP: {=bool:?}, HDR_DDR_EN: {=bool:?}, HDR_TS_EN: {=bool:?}, CMD_CCC_DEFBYTE: {=bool:?}, CMD_SIZE: {=u8:?}, SG_CAPABILITY_CR_EN: {=bool:?}, SG_CAPABILITY_IBI_EN: {=bool:?}, SG_CAPABILITY_DC_EN: {=bool:?} }}",
+                self.COMBO_COMMAND(), self.AUTO_COMMAND(), self.STANDBY_CR_CAP(), self
+                .HDR_DDR_EN(), self.HDR_TS_EN(), self.CMD_CCC_DEFBYTE(), self.CMD_SIZE(),
+                self.SG_CAPABILITY_CR_EN(), self.SG_CAPABILITY_IBI_EN(), self
+                .SG_CAPABILITY_DC_EN()
+            )
+        }
+    }
+    ///Host controller enable, resume, abort and mode options.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_HC_CONTROL(pub u32);
+    impl I3C_HC_CONTROL {
+        ///Bit \[0\]: Include I3C Broadcast Address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBA_INCLUDE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Include I3C Broadcast Address.
+        #[inline(always)]
+        pub const fn set_IBA_INCLUDE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): Data Byte Ordering Mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_BYTE_ORDER_MODE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Data Byte Ordering Mode.
+        #[inline(always)]
+        pub const fn set_DATA_BYTE_ORDER_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[6\]: DMA/PIO Mode Selector.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_SELECTOR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: DMA/PIO Mode Selector.
+        #[inline(always)]
+        pub const fn set_MODE_SELECTOR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: I2C Device Present on Bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_DEV_PRESENT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: I2C Device Present on Bus.
+        #[inline(always)]
+        pub const fn set_I2C_DEV_PRESENT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Hot-Join ACK/NACK Control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOT_JOIN_CTRL(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Hot-Join ACK/NACK Control.
+        #[inline(always)]
+        pub const fn set_HOT_JOIN_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: Halt on Command Sequence Timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HALT_ON_CMD_SEQ_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Halt on Command Sequence Timeout.
+        #[inline(always)]
+        pub const fn set_HALT_ON_CMD_SEQ_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[29\]: Host Controller Abort.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABORT(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Host Controller Abort.
+        #[inline(always)]
+        pub const fn set_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (write 1 to clear): Host Controller Resume.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESUME(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write 1 to clear): Host Controller Resume.
+        #[inline(always)]
+        pub const fn set_RESUME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Host Controller Bus Enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_ENABLE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Host Controller Bus Enable.
+        #[inline(always)]
+        pub const fn set_BUS_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I3C_HC_CONTROL {
+        #[inline(always)]
+        fn default() -> I3C_HC_CONTROL {
+            I3C_HC_CONTROL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_HC_CONTROL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_HC_CONTROL")
+                .field("IBA_INCLUDE", &self.IBA_INCLUDE())
+                .field("DATA_BYTE_ORDER_MODE", &self.DATA_BYTE_ORDER_MODE())
+                .field("MODE_SELECTOR", &self.MODE_SELECTOR())
+                .field("I2C_DEV_PRESENT", &self.I2C_DEV_PRESENT())
+                .field("HOT_JOIN_CTRL", &self.HOT_JOIN_CTRL())
+                .field("HALT_ON_CMD_SEQ_TIMEOUT", &self.HALT_ON_CMD_SEQ_TIMEOUT())
+                .field("ABORT", &self.ABORT())
+                .field("RESUME", &self.RESUME())
+                .field("BUS_ENABLE", &self.BUS_ENABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_HC_CONTROL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_HC_CONTROL {{ IBA_INCLUDE: {=bool:?}, DATA_BYTE_ORDER_MODE: {=bool:?}, MODE_SELECTOR: {=bool:?}, I2C_DEV_PRESENT: {=bool:?}, HOT_JOIN_CTRL: {=bool:?}, HALT_ON_CMD_SEQ_TIMEOUT: {=bool:?}, ABORT: {=bool:?}, RESUME: {=bool:?}, BUS_ENABLE: {=bool:?} }}",
+                self.IBA_INCLUDE(), self.DATA_BYTE_ORDER_MODE(), self.MODE_SELECTOR(),
+                self.I2C_DEV_PRESENT(), self.HOT_JOIN_CTRL(), self
+                .HALT_ON_CMD_SEQ_TIMEOUT(), self.ABORT(), self.RESUME(), self
+                .BUS_ENABLE()
+            )
+        }
+    }
+    ///Hardware identification capability header.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_HW_ID_HEADER(pub u32);
+    impl I3C_HW_ID_HEADER {
+        ///Bits \[7:0\] (read-only): Hardware Identification (ID=0x01).
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_ID_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Hardware Identification (ID=0x01).
+        #[inline(always)]
+        pub const fn set_HW_ID_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:8\] (read-only): Capability Structure Length in DWORDs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_ID_LENGTH(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[23:8\] (read-only): Capability Structure Length in DWORDs.
+        #[inline(always)]
+        pub const fn set_HW_ID_LENGTH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 8usize))
+                | (((val as u32) & 0xffff) << 8usize);
+        }
+    }
+    impl Default for I3C_HW_ID_HEADER {
+        #[inline(always)]
+        fn default() -> I3C_HW_ID_HEADER {
+            I3C_HW_ID_HEADER(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_HW_ID_HEADER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_HW_ID_HEADER")
+                .field("HW_ID_ID", &self.HW_ID_ID())
+                .field("HW_ID_LENGTH", &self.HW_ID_LENGTH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_HW_ID_HEADER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_HW_ID_HEADER {{ HW_ID_ID: {=u8:?}, HW_ID_LENGTH: {=u16:?} }}",
+                self.HW_ID_ID(), self.HW_ID_LENGTH()
+            )
+        }
+    }
+    ///Product ID of the host controller component.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_HW_ID_I3C_PRODUCT(pub u32);
+    impl I3C_HW_ID_I3C_PRODUCT {
+        ///Bits \[31:0\] (read-only): Host Controller Component Type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_ID_I3C_PRODUCT_ID(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Host Controller Component Type.
+        #[inline(always)]
+        pub const fn set_HW_ID_I3C_PRODUCT_ID(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_HW_ID_I3C_PRODUCT {
+        #[inline(always)]
+        fn default() -> I3C_HW_ID_I3C_PRODUCT {
+            I3C_HW_ID_I3C_PRODUCT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_HW_ID_I3C_PRODUCT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_HW_ID_I3C_PRODUCT")
+                .field("HW_ID_I3C_PRODUCT_ID", &self.HW_ID_I3C_PRODUCT_ID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_HW_ID_I3C_PRODUCT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_HW_ID_I3C_PRODUCT {{ HW_ID_I3C_PRODUCT_ID: {=u32:?} }}", self
+                .HW_ID_I3C_PRODUCT_ID()
+            )
+        }
+    }
+    ///Version of the host controller component.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_HW_ID_I3C_VER(pub u32);
+    impl I3C_HW_ID_I3C_VER {
+        ///Bits \[31:0\] (read-only): Host Controller Component Version.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_ID_I3C_VER_ID(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Host Controller Component Version.
+        #[inline(always)]
+        pub const fn set_HW_ID_I3C_VER_ID(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_HW_ID_I3C_VER {
+        #[inline(always)]
+        fn default() -> I3C_HW_ID_I3C_VER {
+            I3C_HW_ID_I3C_VER(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_HW_ID_I3C_VER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_HW_ID_I3C_VER")
+                .field("HW_ID_I3C_VER_ID", &self.HW_ID_I3C_VER_ID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_HW_ID_I3C_VER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_HW_ID_I3C_VER {{ HW_ID_I3C_VER_ID: {=u32:?} }}", self
+                .HW_ID_I3C_VER_ID()
+            )
+        }
+    }
+    ///MIPI vendor ID of the controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_HW_ID_MIPI_VENDOR(pub u32);
+    impl I3C_HW_ID_MIPI_VENDOR {
+        ///Bits \[31:0\] (read-only): MIPI Vendor ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_ID_MIPI_VENDOR_ID(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): MIPI Vendor ID.
+        #[inline(always)]
+        pub const fn set_HW_ID_MIPI_VENDOR_ID(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_HW_ID_MIPI_VENDOR {
+        #[inline(always)]
+        fn default() -> I3C_HW_ID_MIPI_VENDOR {
+            I3C_HW_ID_MIPI_VENDOR(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_HW_ID_MIPI_VENDOR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_HW_ID_MIPI_VENDOR")
+                .field("HW_ID_MIPI_VENDOR_ID", &self.HW_ID_MIPI_VENDOR_ID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_HW_ID_MIPI_VENDOR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_HW_ID_MIPI_VENDOR {{ HW_ID_MIPI_VENDOR_ID: {=u32:?} }}", self
+                .HW_ID_MIPI_VENDOR_ID()
+            )
+        }
+    }
+    ///Write 1 to fake a core interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_I3C_INTR_FORCE(pub u32);
+    impl I3C_I3C_INTR_FORCE {
+        ///Bit \[0\]: Target Reset Detect Force Signal Enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TGRST_FORCE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Target Reset Detect Force Signal Enable.
+        #[inline(always)]
+        pub const fn set_TGRST_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Slave SCL stuck force signal enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_SCL_STUCK_FORCE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Slave SCL stuck force signal enable.
+        #[inline(always)]
+        pub const fn set_SLV_SCL_STUCK_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Master address assignment done force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DAA_DONE_FORCE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Master address assignment done force.
+        #[inline(always)]
+        pub const fn set_MST_DAA_DONE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Master write done force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_WRITE_DONE_FORCE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Master write done force.
+        #[inline(always)]
+        pub const fn set_MST_WRITE_DONE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Master read done force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_READ_DONE_FORCE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Master read done force.
+        #[inline(always)]
+        pub const fn set_MST_READ_DONE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Master IBI done force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_IBI_DONE_FORCE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Master IBI done force.
+        #[inline(always)]
+        pub const fn set_MST_IBI_DONE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Master DDR write done force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DDR_WRITE_DONE_FORCE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Master DDR write done force.
+        #[inline(always)]
+        pub const fn set_MST_DDR_WRITE_DONE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Master DDR read done force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DDR_READ_DONE_FORCE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Master DDR read done force.
+        #[inline(always)]
+        pub const fn set_MST_DDR_READ_DONE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Master internal done force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_INTERNAL_DONE_FORCE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Master internal done force.
+        #[inline(always)]
+        pub const fn set_MST_INTERNAL_DONE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[15\]: Detect controller stop fail force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DET_CR_STOP_FAIL_FORCE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Detect controller stop fail force.
+        #[inline(always)]
+        pub const fn set_DET_CR_STOP_FAIL_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Role change force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROLE_CHANGE_FORCE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Role change force.
+        #[inline(always)]
+        pub const fn set_ROLE_CHANGE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: SDR bus cd force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_BUS_CD_FORCE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: SDR bus cd force.
+        #[inline(always)]
+        pub const fn set_SDR_BUS_CD_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: DDR bus cd force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_BUS_CD_FORCE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: DDR bus cd force.
+        #[inline(always)]
+        pub const fn set_DDR_BUS_CD_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[20\]: Controller dequeue pointer difference force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_DEQ_PTR_DIFF_FORCE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Controller dequeue pointer difference force.
+        #[inline(always)]
+        pub const fn set_CR_DEQ_PTR_DIFF_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: IBI enqueue pointer difference force.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_ENQ_PTR_DIFF_FORCE(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: IBI enqueue pointer difference force.
+        #[inline(always)]
+        pub const fn set_IBI_ENQ_PTR_DIFF_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for I3C_I3C_INTR_FORCE {
+        #[inline(always)]
+        fn default() -> I3C_I3C_INTR_FORCE {
+            I3C_I3C_INTR_FORCE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_I3C_INTR_FORCE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_I3C_INTR_FORCE")
+                .field("TGRST_FORCE", &self.TGRST_FORCE())
+                .field("SLV_SCL_STUCK_FORCE", &self.SLV_SCL_STUCK_FORCE())
+                .field("MST_DAA_DONE_FORCE", &self.MST_DAA_DONE_FORCE())
+                .field("MST_WRITE_DONE_FORCE", &self.MST_WRITE_DONE_FORCE())
+                .field("MST_READ_DONE_FORCE", &self.MST_READ_DONE_FORCE())
+                .field("MST_IBI_DONE_FORCE", &self.MST_IBI_DONE_FORCE())
+                .field("MST_DDR_WRITE_DONE_FORCE", &self.MST_DDR_WRITE_DONE_FORCE())
+                .field("MST_DDR_READ_DONE_FORCE", &self.MST_DDR_READ_DONE_FORCE())
+                .field("MST_INTERNAL_DONE_FORCE", &self.MST_INTERNAL_DONE_FORCE())
+                .field("DET_CR_STOP_FAIL_FORCE", &self.DET_CR_STOP_FAIL_FORCE())
+                .field("ROLE_CHANGE_FORCE", &self.ROLE_CHANGE_FORCE())
+                .field("SDR_BUS_CD_FORCE", &self.SDR_BUS_CD_FORCE())
+                .field("DDR_BUS_CD_FORCE", &self.DDR_BUS_CD_FORCE())
+                .field("CR_DEQ_PTR_DIFF_FORCE", &self.CR_DEQ_PTR_DIFF_FORCE())
+                .field("IBI_ENQ_PTR_DIFF_FORCE", &self.IBI_ENQ_PTR_DIFF_FORCE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_I3C_INTR_FORCE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_I3C_INTR_FORCE {{ TGRST_FORCE: {=bool:?}, SLV_SCL_STUCK_FORCE: {=bool:?}, MST_DAA_DONE_FORCE: {=bool:?}, MST_WRITE_DONE_FORCE: {=bool:?}, MST_READ_DONE_FORCE: {=bool:?}, MST_IBI_DONE_FORCE: {=bool:?}, MST_DDR_WRITE_DONE_FORCE: {=bool:?}, MST_DDR_READ_DONE_FORCE: {=bool:?}, MST_INTERNAL_DONE_FORCE: {=bool:?}, DET_CR_STOP_FAIL_FORCE: {=bool:?}, ROLE_CHANGE_FORCE: {=bool:?}, SDR_BUS_CD_FORCE: {=bool:?}, DDR_BUS_CD_FORCE: {=bool:?}, CR_DEQ_PTR_DIFF_FORCE: {=bool:?}, IBI_ENQ_PTR_DIFF_FORCE: {=bool:?} }}",
+                self.TGRST_FORCE(), self.SLV_SCL_STUCK_FORCE(), self
+                .MST_DAA_DONE_FORCE(), self.MST_WRITE_DONE_FORCE(), self
+                .MST_READ_DONE_FORCE(), self.MST_IBI_DONE_FORCE(), self
+                .MST_DDR_WRITE_DONE_FORCE(), self.MST_DDR_READ_DONE_FORCE(), self
+                .MST_INTERNAL_DONE_FORCE(), self.DET_CR_STOP_FAIL_FORCE(), self
+                .ROLE_CHANGE_FORCE(), self.SDR_BUS_CD_FORCE(), self.DDR_BUS_CD_FORCE(),
+                self.CR_DEQ_PTR_DIFF_FORCE(), self.IBI_ENQ_PTR_DIFF_FORCE()
+            )
+        }
+    }
+    ///Which core events raise the interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_I3C_INTR_SIGNAL_ENABLE(pub u32);
+    impl I3C_I3C_INTR_SIGNAL_ENABLE {
+        ///Bit \[0\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TGRST_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_TGRST_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_SCL_STUCK_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_SLV_SCL_STUCK_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DAA_DONE_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_MST_DAA_DONE_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_WRITE_DONE_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_MST_WRITE_DONE_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_READ_DONE_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_MST_READ_DONE_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_IBI_DONE_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_MST_IBI_DONE_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DDR_WRITE_DONE_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_MST_DDR_WRITE_DONE_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DDR_READ_DONE_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_MST_DDR_READ_DONE_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_INTERNAL_DONE_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_MST_INTERNAL_DONE_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[15\]: Detect controller stop fail signal enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DET_CR_STOP_FAIL_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Detect controller stop fail signal enable.
+        #[inline(always)]
+        pub const fn set_DET_CR_STOP_FAIL_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Role change signal enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROLE_CHANGE_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Role change signal enable.
+        #[inline(always)]
+        pub const fn set_ROLE_CHANGE_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: SDR bus cd signal enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_BUS_CD_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: SDR bus cd signal enable.
+        #[inline(always)]
+        pub const fn set_SDR_BUS_CD_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: DDR bus cd signal enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_BUS_CD_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: DDR bus cd signal enable.
+        #[inline(always)]
+        pub const fn set_DDR_BUS_CD_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[20\]: Controller dequeue pointer difference signal enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_DEQ_PTR_DIFF_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Controller dequeue pointer difference signal enable.
+        #[inline(always)]
+        pub const fn set_CR_DEQ_PTR_DIFF_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: IBI enqueue pointer difference signal enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_ENQ_PTR_DIFF_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: IBI enqueue pointer difference signal enable.
+        #[inline(always)]
+        pub const fn set_IBI_ENQ_PTR_DIFF_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for I3C_I3C_INTR_SIGNAL_ENABLE {
+        #[inline(always)]
+        fn default() -> I3C_I3C_INTR_SIGNAL_ENABLE {
+            I3C_I3C_INTR_SIGNAL_ENABLE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_I3C_INTR_SIGNAL_ENABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_I3C_INTR_SIGNAL_ENABLE")
+                .field("TGRST_SIGNAL_EN", &self.TGRST_SIGNAL_EN())
+                .field("SLV_SCL_STUCK_SIGNAL_EN", &self.SLV_SCL_STUCK_SIGNAL_EN())
+                .field("MST_DAA_DONE_SIGNAL_EN", &self.MST_DAA_DONE_SIGNAL_EN())
+                .field("MST_WRITE_DONE_SIGNAL_EN", &self.MST_WRITE_DONE_SIGNAL_EN())
+                .field("MST_READ_DONE_SIGNAL_EN", &self.MST_READ_DONE_SIGNAL_EN())
+                .field("MST_IBI_DONE_SIGNAL_EN", &self.MST_IBI_DONE_SIGNAL_EN())
+                .field(
+                    "MST_DDR_WRITE_DONE_SIGNAL_EN",
+                    &self.MST_DDR_WRITE_DONE_SIGNAL_EN(),
+                )
+                .field(
+                    "MST_DDR_READ_DONE_SIGNAL_EN",
+                    &self.MST_DDR_READ_DONE_SIGNAL_EN(),
+                )
+                .field(
+                    "MST_INTERNAL_DONE_SIGNAL_EN",
+                    &self.MST_INTERNAL_DONE_SIGNAL_EN(),
+                )
+                .field("DET_CR_STOP_FAIL_SIGNAL_EN", &self.DET_CR_STOP_FAIL_SIGNAL_EN())
+                .field("ROLE_CHANGE_SIGNAL_EN", &self.ROLE_CHANGE_SIGNAL_EN())
+                .field("SDR_BUS_CD_SIGNAL_EN", &self.SDR_BUS_CD_SIGNAL_EN())
+                .field("DDR_BUS_CD_SIGNAL_EN", &self.DDR_BUS_CD_SIGNAL_EN())
+                .field("CR_DEQ_PTR_DIFF_SIGNAL_EN", &self.CR_DEQ_PTR_DIFF_SIGNAL_EN())
+                .field("IBI_ENQ_PTR_DIFF_SIGNAL_EN", &self.IBI_ENQ_PTR_DIFF_SIGNAL_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_I3C_INTR_SIGNAL_ENABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_I3C_INTR_SIGNAL_ENABLE {{ TGRST_SIGNAL_EN: {=bool:?}, SLV_SCL_STUCK_SIGNAL_EN: {=bool:?}, MST_DAA_DONE_SIGNAL_EN: {=bool:?}, MST_WRITE_DONE_SIGNAL_EN: {=bool:?}, MST_READ_DONE_SIGNAL_EN: {=bool:?}, MST_IBI_DONE_SIGNAL_EN: {=bool:?}, MST_DDR_WRITE_DONE_SIGNAL_EN: {=bool:?}, MST_DDR_READ_DONE_SIGNAL_EN: {=bool:?}, MST_INTERNAL_DONE_SIGNAL_EN: {=bool:?}, DET_CR_STOP_FAIL_SIGNAL_EN: {=bool:?}, ROLE_CHANGE_SIGNAL_EN: {=bool:?}, SDR_BUS_CD_SIGNAL_EN: {=bool:?}, DDR_BUS_CD_SIGNAL_EN: {=bool:?}, CR_DEQ_PTR_DIFF_SIGNAL_EN: {=bool:?}, IBI_ENQ_PTR_DIFF_SIGNAL_EN: {=bool:?} }}",
+                self.TGRST_SIGNAL_EN(), self.SLV_SCL_STUCK_SIGNAL_EN(), self
+                .MST_DAA_DONE_SIGNAL_EN(), self.MST_WRITE_DONE_SIGNAL_EN(), self
+                .MST_READ_DONE_SIGNAL_EN(), self.MST_IBI_DONE_SIGNAL_EN(), self
+                .MST_DDR_WRITE_DONE_SIGNAL_EN(), self.MST_DDR_READ_DONE_SIGNAL_EN(), self
+                .MST_INTERNAL_DONE_SIGNAL_EN(), self.DET_CR_STOP_FAIL_SIGNAL_EN(), self
+                .ROLE_CHANGE_SIGNAL_EN(), self.SDR_BUS_CD_SIGNAL_EN(), self
+                .DDR_BUS_CD_SIGNAL_EN(), self.CR_DEQ_PTR_DIFF_SIGNAL_EN(), self
+                .IBI_ENQ_PTR_DIFF_SIGNAL_EN()
+            )
+        }
+    }
+    ///Controller core interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_I3C_INTR_STATUS(pub u32);
+    impl I3C_I3C_INTR_STATUS {
+        ///Bit \[0\] (write 1 to clear): Target Reset Detect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TGRST_STAT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Target Reset Detect.
+        #[inline(always)]
+        pub const fn set_TGRST_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Slave SCL stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_SCL_STUCK_STAT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Slave SCL stuck.
+        #[inline(always)]
+        pub const fn set_SLV_SCL_STUCK_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Master DAA flow done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DAA_DONE_STAT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Master DAA flow done.
+        #[inline(always)]
+        pub const fn set_MST_DAA_DONE_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Master Write flow done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_WRITE_DONE_STAT(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Master Write flow done.
+        #[inline(always)]
+        pub const fn set_MST_WRITE_DONE_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Master Read flow done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_READ_DONE_STAT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Master Read flow done.
+        #[inline(always)]
+        pub const fn set_MST_READ_DONE_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Master IBI flow done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_IBI_DONE_STAT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Master IBI flow done.
+        #[inline(always)]
+        pub const fn set_MST_IBI_DONE_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Master DDR Write flow done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DDR_WRITE_DONE_STAT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Master DDR Write flow done.
+        #[inline(always)]
+        pub const fn set_MST_DDR_WRITE_DONE_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Master DDR Read flow done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DDR_READ_DONE_STAT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Master DDR Read flow done.
+        #[inline(always)]
+        pub const fn set_MST_DDR_READ_DONE_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Master Internal CMD flow done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_INTERNAL_DONE_STAT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Master Internal CMD flow done.
+        #[inline(always)]
+        pub const fn set_MST_INTERNAL_DONE_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Stop fail status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DET_CR_STOP_FAIL_STAT(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Stop fail status.
+        #[inline(always)]
+        pub const fn set_DET_CR_STOP_FAIL_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Role change status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROLE_CHANGE_STAT(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Role change status.
+        #[inline(always)]
+        pub const fn set_ROLE_CHANGE_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): SDR bus cd status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_BUS_CD_STAT(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): SDR bus cd status.
+        #[inline(always)]
+        pub const fn set_SDR_BUS_CD_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): DDR bus cd status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_BUS_CD_STAT(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): DDR bus cd status.
+        #[inline(always)]
+        pub const fn set_DDR_BUS_CD_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[20\] (read-only): Controller dequeue pointer difference status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_DEQ_PTR_DIFF_STAT(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): Controller dequeue pointer difference status.
+        #[inline(always)]
+        pub const fn set_CR_DEQ_PTR_DIFF_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (read-only): IBI enqueue pointer difference status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_ENQ_PTR_DIFF_STAT(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (read-only): IBI enqueue pointer difference status.
+        #[inline(always)]
+        pub const fn set_IBI_ENQ_PTR_DIFF_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for I3C_I3C_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> I3C_I3C_INTR_STATUS {
+            I3C_I3C_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_I3C_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_I3C_INTR_STATUS")
+                .field("TGRST_STAT", &self.TGRST_STAT())
+                .field("SLV_SCL_STUCK_STAT", &self.SLV_SCL_STUCK_STAT())
+                .field("MST_DAA_DONE_STAT", &self.MST_DAA_DONE_STAT())
+                .field("MST_WRITE_DONE_STAT", &self.MST_WRITE_DONE_STAT())
+                .field("MST_READ_DONE_STAT", &self.MST_READ_DONE_STAT())
+                .field("MST_IBI_DONE_STAT", &self.MST_IBI_DONE_STAT())
+                .field("MST_DDR_WRITE_DONE_STAT", &self.MST_DDR_WRITE_DONE_STAT())
+                .field("MST_DDR_READ_DONE_STAT", &self.MST_DDR_READ_DONE_STAT())
+                .field("MST_INTERNAL_DONE_STAT", &self.MST_INTERNAL_DONE_STAT())
+                .field("DET_CR_STOP_FAIL_STAT", &self.DET_CR_STOP_FAIL_STAT())
+                .field("ROLE_CHANGE_STAT", &self.ROLE_CHANGE_STAT())
+                .field("SDR_BUS_CD_STAT", &self.SDR_BUS_CD_STAT())
+                .field("DDR_BUS_CD_STAT", &self.DDR_BUS_CD_STAT())
+                .field("CR_DEQ_PTR_DIFF_STAT", &self.CR_DEQ_PTR_DIFF_STAT())
+                .field("IBI_ENQ_PTR_DIFF_STAT", &self.IBI_ENQ_PTR_DIFF_STAT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_I3C_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_I3C_INTR_STATUS {{ TGRST_STAT: {=bool:?}, SLV_SCL_STUCK_STAT: {=bool:?}, MST_DAA_DONE_STAT: {=bool:?}, MST_WRITE_DONE_STAT: {=bool:?}, MST_READ_DONE_STAT: {=bool:?}, MST_IBI_DONE_STAT: {=bool:?}, MST_DDR_WRITE_DONE_STAT: {=bool:?}, MST_DDR_READ_DONE_STAT: {=bool:?}, MST_INTERNAL_DONE_STAT: {=bool:?}, DET_CR_STOP_FAIL_STAT: {=bool:?}, ROLE_CHANGE_STAT: {=bool:?}, SDR_BUS_CD_STAT: {=bool:?}, DDR_BUS_CD_STAT: {=bool:?}, CR_DEQ_PTR_DIFF_STAT: {=bool:?}, IBI_ENQ_PTR_DIFF_STAT: {=bool:?} }}",
+                self.TGRST_STAT(), self.SLV_SCL_STUCK_STAT(), self.MST_DAA_DONE_STAT(),
+                self.MST_WRITE_DONE_STAT(), self.MST_READ_DONE_STAT(), self
+                .MST_IBI_DONE_STAT(), self.MST_DDR_WRITE_DONE_STAT(), self
+                .MST_DDR_READ_DONE_STAT(), self.MST_INTERNAL_DONE_STAT(), self
+                .DET_CR_STOP_FAIL_STAT(), self.ROLE_CHANGE_STAT(), self
+                .SDR_BUS_CD_STAT(), self.DDR_BUS_CD_STAT(), self.CR_DEQ_PTR_DIFF_STAT(),
+                self.IBI_ENQ_PTR_DIFF_STAT()
+            )
+        }
+    }
+    ///Which core events may set I3C_INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_I3C_INTR_STATUS_ENABLE(pub u32);
+    impl I3C_I3C_INTR_STATUS_ENABLE {
+        ///Bit \[0\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TGRST_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_TGRST_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_SCL_STUCK_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_SLV_SCL_STUCK_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DAA_DONE_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_MST_DAA_DONE_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_WRITE_DONE_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_MST_WRITE_DONE_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_READ_DONE_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_MST_READ_DONE_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_IBI_DONE_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_MST_IBI_DONE_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DDR_WRITE_DONE_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_MST_DDR_WRITE_DONE_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DDR_READ_DONE_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_MST_DDR_READ_DONE_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_INTERNAL_DONE_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_MST_INTERNAL_DONE_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[15\]: Detect controller stop fail status enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DET_CR_STOP_FAIL_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Detect controller stop fail status enable.
+        #[inline(always)]
+        pub const fn set_DET_CR_STOP_FAIL_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Role change status enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROLE_CHANGE_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Role change status enable.
+        #[inline(always)]
+        pub const fn set_ROLE_CHANGE_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: SDR bus cd status enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_BUS_CD_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: SDR bus cd status enable.
+        #[inline(always)]
+        pub const fn set_SDR_BUS_CD_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: DDR bus cd status enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_BUS_CD_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: DDR bus cd status enable.
+        #[inline(always)]
+        pub const fn set_DDR_BUS_CD_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[20\]: Controller dequeue pointer difference status enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_DEQ_PTR_DIFF_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Controller dequeue pointer difference status enable.
+        #[inline(always)]
+        pub const fn set_CR_DEQ_PTR_DIFF_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: IBI enqueue pointer difference status enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_ENQ_PTR_DIFF_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: IBI enqueue pointer difference status enable.
+        #[inline(always)]
+        pub const fn set_IBI_ENQ_PTR_DIFF_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for I3C_I3C_INTR_STATUS_ENABLE {
+        #[inline(always)]
+        fn default() -> I3C_I3C_INTR_STATUS_ENABLE {
+            I3C_I3C_INTR_STATUS_ENABLE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_I3C_INTR_STATUS_ENABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_I3C_INTR_STATUS_ENABLE")
+                .field("TGRST_STAT_EN", &self.TGRST_STAT_EN())
+                .field("SLV_SCL_STUCK_STAT_EN", &self.SLV_SCL_STUCK_STAT_EN())
+                .field("MST_DAA_DONE_STAT_EN", &self.MST_DAA_DONE_STAT_EN())
+                .field("MST_WRITE_DONE_STAT_EN", &self.MST_WRITE_DONE_STAT_EN())
+                .field("MST_READ_DONE_STAT_EN", &self.MST_READ_DONE_STAT_EN())
+                .field("MST_IBI_DONE_STAT_EN", &self.MST_IBI_DONE_STAT_EN())
+                .field("MST_DDR_WRITE_DONE_STAT_EN", &self.MST_DDR_WRITE_DONE_STAT_EN())
+                .field("MST_DDR_READ_DONE_STAT_EN", &self.MST_DDR_READ_DONE_STAT_EN())
+                .field("MST_INTERNAL_DONE_STAT_EN", &self.MST_INTERNAL_DONE_STAT_EN())
+                .field("DET_CR_STOP_FAIL_STAT_EN", &self.DET_CR_STOP_FAIL_STAT_EN())
+                .field("ROLE_CHANGE_STAT_EN", &self.ROLE_CHANGE_STAT_EN())
+                .field("SDR_BUS_CD_STAT_EN", &self.SDR_BUS_CD_STAT_EN())
+                .field("DDR_BUS_CD_STAT_EN", &self.DDR_BUS_CD_STAT_EN())
+                .field("CR_DEQ_PTR_DIFF_STAT_EN", &self.CR_DEQ_PTR_DIFF_STAT_EN())
+                .field("IBI_ENQ_PTR_DIFF_STAT_EN", &self.IBI_ENQ_PTR_DIFF_STAT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_I3C_INTR_STATUS_ENABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_I3C_INTR_STATUS_ENABLE {{ TGRST_STAT_EN: {=bool:?}, SLV_SCL_STUCK_STAT_EN: {=bool:?}, MST_DAA_DONE_STAT_EN: {=bool:?}, MST_WRITE_DONE_STAT_EN: {=bool:?}, MST_READ_DONE_STAT_EN: {=bool:?}, MST_IBI_DONE_STAT_EN: {=bool:?}, MST_DDR_WRITE_DONE_STAT_EN: {=bool:?}, MST_DDR_READ_DONE_STAT_EN: {=bool:?}, MST_INTERNAL_DONE_STAT_EN: {=bool:?}, DET_CR_STOP_FAIL_STAT_EN: {=bool:?}, ROLE_CHANGE_STAT_EN: {=bool:?}, SDR_BUS_CD_STAT_EN: {=bool:?}, DDR_BUS_CD_STAT_EN: {=bool:?}, CR_DEQ_PTR_DIFF_STAT_EN: {=bool:?}, IBI_ENQ_PTR_DIFF_STAT_EN: {=bool:?} }}",
+                self.TGRST_STAT_EN(), self.SLV_SCL_STUCK_STAT_EN(), self
+                .MST_DAA_DONE_STAT_EN(), self.MST_WRITE_DONE_STAT_EN(), self
+                .MST_READ_DONE_STAT_EN(), self.MST_IBI_DONE_STAT_EN(), self
+                .MST_DDR_WRITE_DONE_STAT_EN(), self.MST_DDR_READ_DONE_STAT_EN(), self
+                .MST_INTERNAL_DONE_STAT_EN(), self.DET_CR_STOP_FAIL_STAT_EN(), self
+                .ROLE_CHANGE_STAT_EN(), self.SDR_BUS_CD_STAT_EN(), self
+                .DDR_BUS_CD_STAT_EN(), self.CR_DEQ_PTR_DIFF_STAT_EN(), self
+                .IBI_ENQ_PTR_DIFF_STAT_EN()
+            )
+        }
+    }
+    ///More core interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_I3C_INTR_STATUS_F0(pub u32);
+    impl I3C_I3C_INTR_STATUS_F0 {
+        ///Bit \[0\] (read-only): CAP interrupt status summary.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAP_STATUS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): CAP interrupt status summary.
+        #[inline(always)]
+        pub const fn set_CAP_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): PIO interrupt status summary.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_STATUS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): PIO interrupt status summary.
+        #[inline(always)]
+        pub const fn set_PIO_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): RHS interrupt status summary.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RHS_STATUS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): RHS interrupt status summary.
+        #[inline(always)]
+        pub const fn set_RHS_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): In house interrupt status summary.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INHOUSE_STATUS(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): In house interrupt status summary.
+        #[inline(always)]
+        pub const fn set_INHOUSE_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for I3C_I3C_INTR_STATUS_F0 {
+        #[inline(always)]
+        fn default() -> I3C_I3C_INTR_STATUS_F0 {
+            I3C_I3C_INTR_STATUS_F0(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_I3C_INTR_STATUS_F0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_I3C_INTR_STATUS_F0")
+                .field("CAP_STATUS", &self.CAP_STATUS())
+                .field("PIO_STATUS", &self.PIO_STATUS())
+                .field("RHS_STATUS", &self.RHS_STATUS())
+                .field("INHOUSE_STATUS", &self.INHOUSE_STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_I3C_INTR_STATUS_F0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_I3C_INTR_STATUS_F0 {{ CAP_STATUS: {=bool:?}, PIO_STATUS: {=bool:?}, RHS_STATUS: {=bool:?}, INHOUSE_STATUS: {=bool:?} }}",
+                self.CAP_STATUS(), self.PIO_STATUS(), self.RHS_STATUS(), self
+                .INHOUSE_STATUS()
+            )
+        }
+    }
+    ///Whether rejected IBI, controller role and hot-join requests are reported.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_IBI_NOTIFY_CTRL(pub u32);
+    impl I3C_IBI_NOTIFY_CTRL {
+        ///Bit \[0\]: Notify Rejected Hot-Join Control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NOTIFY_HJ_REJECTED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Notify Rejected Hot-Join Control.
+        #[inline(always)]
+        pub const fn set_NOTIFY_HJ_REJECTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Notify Rejected Controller-role Request Control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NOTIFY_CRR_REJECTED(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Notify Rejected Controller-role Request Control.
+        #[inline(always)]
+        pub const fn set_NOTIFY_CRR_REJECTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\]: Notify IBI rejected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NOTIFY_IBI_REJECTED(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Notify IBI rejected.
+        #[inline(always)]
+        pub const fn set_NOTIFY_IBI_REJECTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for I3C_IBI_NOTIFY_CTRL {
+        #[inline(always)]
+        fn default() -> I3C_IBI_NOTIFY_CTRL {
+            I3C_IBI_NOTIFY_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_IBI_NOTIFY_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_IBI_NOTIFY_CTRL")
+                .field("NOTIFY_HJ_REJECTED", &self.NOTIFY_HJ_REJECTED())
+                .field("NOTIFY_CRR_REJECTED", &self.NOTIFY_CRR_REJECTED())
+                .field("NOTIFY_IBI_REJECTED", &self.NOTIFY_IBI_REJECTED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_IBI_NOTIFY_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_IBI_NOTIFY_CTRL {{ NOTIFY_HJ_REJECTED: {=bool:?}, NOTIFY_CRR_REJECTED: {=bool:?}, NOTIFY_IBI_REJECTED: {=bool:?} }}",
+                self.NOTIFY_HJ_REJECTED(), self.NOTIFY_CRR_REJECTED(), self
+                .NOTIFY_IBI_REJECTED()
+            )
+        }
+    }
+    ///Pop in-band interrupt data from the PIO IBI queue.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_IBI_PORT(pub u32);
+    impl I3C_IBI_PORT {
+        ///Bits \[31:0\] (read-only): Data Read from IBI Data Buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_PORT(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Data Read from IBI Data Buffer.
+        #[inline(always)]
+        pub const fn set_IBI_PORT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_IBI_PORT {
+        #[inline(always)]
+        fn default() -> I3C_IBI_PORT {
+            I3C_IBI_PORT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_IBI_PORT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_IBI_PORT").field("IBI_PORT", &self.IBI_PORT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_IBI_PORT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3C_IBI_PORT {{ IBI_PORT: {=u32:?} }}", self.IBI_PORT())
+        }
+    }
+    ///IBI status and data ring sizes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_IBI_SETUP(pub u32);
+    impl I3C_IBI_SETUP {
+        ///Bits \[9:0\]: IBI Data Ring Chunk Count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CHUNK_COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: IBI Data Ring Chunk Count.
+        #[inline(always)]
+        pub const fn set_CHUNK_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[12:10\]: IBI Data Ring Data Chunk Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CHUNK_SIZE(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[12:10\]: IBI Data Ring Data Chunk Size.
+        #[inline(always)]
+        pub const fn set_CHUNK_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 10usize)) | (((val as u32) & 0x07) << 10usize);
+        }
+        ///Bits \[23:16\]: IBI status ring size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_STATUS_RING_SIZE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: IBI status ring size.
+        #[inline(always)]
+        pub const fn set_IBI_STATUS_RING_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): IBI Status Structure Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_STATUS_STRUCT_SIZE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): IBI Status Structure Size.
+        #[inline(always)]
+        pub const fn set_IBI_STATUS_STRUCT_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I3C_IBI_SETUP {
+        #[inline(always)]
+        fn default() -> I3C_IBI_SETUP {
+            I3C_IBI_SETUP(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_IBI_SETUP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_IBI_SETUP")
+                .field("CHUNK_COUNT", &self.CHUNK_COUNT())
+                .field("CHUNK_SIZE", &self.CHUNK_SIZE())
+                .field("IBI_STATUS_RING_SIZE", &self.IBI_STATUS_RING_SIZE())
+                .field("IBI_STATUS_STRUCT_SIZE", &self.IBI_STATUS_STRUCT_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_IBI_SETUP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_IBI_SETUP {{ CHUNK_COUNT: {=u16:?}, CHUNK_SIZE: {=u8:?}, IBI_STATUS_RING_SIZE: {=u8:?}, IBI_STATUS_STRUCT_SIZE: {=u8:?} }}",
+                self.CHUNK_COUNT(), self.CHUNK_SIZE(), self.IBI_STATUS_RING_SIZE(), self
+                .IBI_STATUS_STRUCT_SIZE()
+            )
+        }
+    }
+    ///IBI time-out.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_IBI_TIMEOUT_F8(pub u32);
+    impl I3C_IBI_TIMEOUT_F8 {
+        ///Bits \[15:0\]: IBI timeout count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_TIMEOUT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: IBI timeout count.
+        #[inline(always)]
+        pub const fn set_IBI_TIMEOUT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[16\]: IBI timeout check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_TIMEOUT_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: IBI timeout check enable.
+        #[inline(always)]
+        pub const fn set_IBI_TIMEOUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for I3C_IBI_TIMEOUT_F8 {
+        #[inline(always)]
+        fn default() -> I3C_IBI_TIMEOUT_F8 {
+            I3C_IBI_TIMEOUT_F8(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_IBI_TIMEOUT_F8 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_IBI_TIMEOUT_F8")
+                .field("IBI_TIMEOUT", &self.IBI_TIMEOUT())
+                .field("IBI_TIMEOUT_EN", &self.IBI_TIMEOUT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_IBI_TIMEOUT_F8 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_IBI_TIMEOUT_F8 {{ IBI_TIMEOUT: {=u16:?}, IBI_TIMEOUT_EN: {=bool:?} }}",
+                self.IBI_TIMEOUT(), self.IBI_TIMEOUT_EN()
+            )
+        }
+    }
+    ///Write 1 to fake a host controller interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_INTR_FORCE(pub u32);
+    impl I3C_INTR_FORCE {
+        ///Bit \[10\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_INTERNAL_ERR_FORCE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_HC_INTERNAL_ERR_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_SEQ_CANCEL_FORCE(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_HC_SEQ_CANCEL_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_WARN_CMD_SEQ_STALL_FORCE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_HC_WARN_CMD_SEQ_STALL_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_ERR_CMD_SEQ_TIMEOUT_FORCE(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_HC_ERR_CMD_SEQ_TIMEOUT_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for I3C_INTR_FORCE {
+        #[inline(always)]
+        fn default() -> I3C_INTR_FORCE {
+            I3C_INTR_FORCE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_INTR_FORCE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_INTR_FORCE")
+                .field("HC_INTERNAL_ERR_FORCE", &self.HC_INTERNAL_ERR_FORCE())
+                .field("HC_SEQ_CANCEL_FORCE", &self.HC_SEQ_CANCEL_FORCE())
+                .field(
+                    "HC_WARN_CMD_SEQ_STALL_FORCE",
+                    &self.HC_WARN_CMD_SEQ_STALL_FORCE(),
+                )
+                .field(
+                    "HC_ERR_CMD_SEQ_TIMEOUT_FORCE",
+                    &self.HC_ERR_CMD_SEQ_TIMEOUT_FORCE(),
+                )
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_INTR_FORCE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_INTR_FORCE {{ HC_INTERNAL_ERR_FORCE: {=bool:?}, HC_SEQ_CANCEL_FORCE: {=bool:?}, HC_WARN_CMD_SEQ_STALL_FORCE: {=bool:?}, HC_ERR_CMD_SEQ_TIMEOUT_FORCE: {=bool:?} }}",
+                self.HC_INTERNAL_ERR_FORCE(), self.HC_SEQ_CANCEL_FORCE(), self
+                .HC_WARN_CMD_SEQ_STALL_FORCE(), self.HC_ERR_CMD_SEQ_TIMEOUT_FORCE()
+            )
+        }
+    }
+    ///Which host controller events raise the interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_INTR_SIGNAL_ENABLE(pub u32);
+    impl I3C_INTR_SIGNAL_ENABLE {
+        ///Bit \[10\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_INTERNAL_ERR_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_HC_INTERNAL_ERR_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_SEQ_CANCEL_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_HC_SEQ_CANCEL_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_WARN_CMD_SEQ_STALL_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_HC_WARN_CMD_SEQ_STALL_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_ERR_CMD_SEQ_TIMEOUT_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_HC_ERR_CMD_SEQ_TIMEOUT_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for I3C_INTR_SIGNAL_ENABLE {
+        #[inline(always)]
+        fn default() -> I3C_INTR_SIGNAL_ENABLE {
+            I3C_INTR_SIGNAL_ENABLE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_INTR_SIGNAL_ENABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_INTR_SIGNAL_ENABLE")
+                .field("HC_INTERNAL_ERR_SIGNAL_EN", &self.HC_INTERNAL_ERR_SIGNAL_EN())
+                .field("HC_SEQ_CANCEL_SIGNAL_EN", &self.HC_SEQ_CANCEL_SIGNAL_EN())
+                .field(
+                    "HC_WARN_CMD_SEQ_STALL_SIGNAL_EN",
+                    &self.HC_WARN_CMD_SEQ_STALL_SIGNAL_EN(),
+                )
+                .field(
+                    "HC_ERR_CMD_SEQ_TIMEOUT_SIGNAL_EN",
+                    &self.HC_ERR_CMD_SEQ_TIMEOUT_SIGNAL_EN(),
+                )
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_INTR_SIGNAL_ENABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_INTR_SIGNAL_ENABLE {{ HC_INTERNAL_ERR_SIGNAL_EN: {=bool:?}, HC_SEQ_CANCEL_SIGNAL_EN: {=bool:?}, HC_WARN_CMD_SEQ_STALL_SIGNAL_EN: {=bool:?}, HC_ERR_CMD_SEQ_TIMEOUT_SIGNAL_EN: {=bool:?} }}",
+                self.HC_INTERNAL_ERR_SIGNAL_EN(), self.HC_SEQ_CANCEL_SIGNAL_EN(), self
+                .HC_WARN_CMD_SEQ_STALL_SIGNAL_EN(), self
+                .HC_ERR_CMD_SEQ_TIMEOUT_SIGNAL_EN()
+            )
+        }
+    }
+    ///Host controller interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_INTR_STATUS(pub u32);
+    impl I3C_INTR_STATUS {
+        ///Bit \[10\] (write 1 to clear): Host Controller Internal Error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_INTERNAL_ERR_STAT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Host Controller Internal Error.
+        #[inline(always)]
+        pub const fn set_HC_INTERNAL_ERR_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Host Controller Cancelled Transaction Sequence.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_SEQ_CANCEL_STAT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Host Controller Cancelled Transaction Sequence.
+        #[inline(always)]
+        pub const fn set_HC_SEQ_CANCEL_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): Host Controller Command Sequence Stall.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_WARN_CMD_SEQ_STALL_STAT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): Host Controller Command Sequence Stall.
+        #[inline(always)]
+        pub const fn set_HC_WARN_CMD_SEQ_STALL_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Host Controller Command Sequence Timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_ERR_CMD_SEQ_TIMEOUT_STAT(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Host Controller Command Sequence Timeout.
+        #[inline(always)]
+        pub const fn set_HC_ERR_CMD_SEQ_TIMEOUT_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for I3C_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> I3C_INTR_STATUS {
+            I3C_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_INTR_STATUS")
+                .field("HC_INTERNAL_ERR_STAT", &self.HC_INTERNAL_ERR_STAT())
+                .field("HC_SEQ_CANCEL_STAT", &self.HC_SEQ_CANCEL_STAT())
+                .field("HC_WARN_CMD_SEQ_STALL_STAT", &self.HC_WARN_CMD_SEQ_STALL_STAT())
+                .field(
+                    "HC_ERR_CMD_SEQ_TIMEOUT_STAT",
+                    &self.HC_ERR_CMD_SEQ_TIMEOUT_STAT(),
+                )
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_INTR_STATUS {{ HC_INTERNAL_ERR_STAT: {=bool:?}, HC_SEQ_CANCEL_STAT: {=bool:?}, HC_WARN_CMD_SEQ_STALL_STAT: {=bool:?}, HC_ERR_CMD_SEQ_TIMEOUT_STAT: {=bool:?} }}",
+                self.HC_INTERNAL_ERR_STAT(), self.HC_SEQ_CANCEL_STAT(), self
+                .HC_WARN_CMD_SEQ_STALL_STAT(), self.HC_ERR_CMD_SEQ_TIMEOUT_STAT()
+            )
+        }
+    }
+    ///Which host controller events may set INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_INTR_STATUS_ENABLE(pub u32);
+    impl I3C_INTR_STATUS_ENABLE {
+        ///Bit \[10\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_INTERNAL_ERR_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_HC_INTERNAL_ERR_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_SEQ_CANCEL_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_HC_SEQ_CANCEL_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_WARN_CMD_SEQ_STALL_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_HC_WARN_CMD_SEQ_STALL_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HC_ERR_CMD_SEQ_TIMEOUT_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_HC_ERR_CMD_SEQ_TIMEOUT_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for I3C_INTR_STATUS_ENABLE {
+        #[inline(always)]
+        fn default() -> I3C_INTR_STATUS_ENABLE {
+            I3C_INTR_STATUS_ENABLE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_INTR_STATUS_ENABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_INTR_STATUS_ENABLE")
+                .field("HC_INTERNAL_ERR_STAT_EN", &self.HC_INTERNAL_ERR_STAT_EN())
+                .field("HC_SEQ_CANCEL_STAT_EN", &self.HC_SEQ_CANCEL_STAT_EN())
+                .field(
+                    "HC_WARN_CMD_SEQ_STALL_STAT_EN",
+                    &self.HC_WARN_CMD_SEQ_STALL_STAT_EN(),
+                )
+                .field(
+                    "HC_ERR_CMD_SEQ_TIMEOUT_STAT_EN",
+                    &self.HC_ERR_CMD_SEQ_TIMEOUT_STAT_EN(),
+                )
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_INTR_STATUS_ENABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_INTR_STATUS_ENABLE {{ HC_INTERNAL_ERR_STAT_EN: {=bool:?}, HC_SEQ_CANCEL_STAT_EN: {=bool:?}, HC_WARN_CMD_SEQ_STALL_STAT_EN: {=bool:?}, HC_ERR_CMD_SEQ_TIMEOUT_STAT_EN: {=bool:?} }}",
+                self.HC_INTERNAL_ERR_STAT_EN(), self.HC_SEQ_CANCEL_STAT_EN(), self
+                .HC_WARN_CMD_SEQ_STALL_STAT_EN(), self.HC_ERR_CMD_SEQ_TIMEOUT_STAT_EN()
+            )
+        }
+    }
+    ///Internal control commands that are supported.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_INT_CTRL_CMDS_EN(pub u32);
+    impl I3C_INT_CTRL_CMDS_EN {
+        ///Bit \[0\] (read-only): Internal Control Commands Supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ICC_SUPPORT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Internal Control Commands Supported.
+        #[inline(always)]
+        pub const fn set_ICC_SUPPORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[15:1\] (read-only): MIPI Alliance Command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MIPI_CMDS_SUPPORTED(&self) -> u16 {
+            let val = (self.0 >> 1usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[15:1\] (read-only): MIPI Alliance Command.
+        #[inline(always)]
+        pub const fn set_MIPI_CMDS_SUPPORTED(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 1usize))
+                | (((val as u32) & 0x7fff) << 1usize);
+        }
+    }
+    impl Default for I3C_INT_CTRL_CMDS_EN {
+        #[inline(always)]
+        fn default() -> I3C_INT_CTRL_CMDS_EN {
+            I3C_INT_CTRL_CMDS_EN(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_INT_CTRL_CMDS_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_INT_CTRL_CMDS_EN")
+                .field("ICC_SUPPORT", &self.ICC_SUPPORT())
+                .field("MIPI_CMDS_SUPPORTED", &self.MIPI_CMDS_SUPPORTED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_INT_CTRL_CMDS_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_INT_CTRL_CMDS_EN {{ ICC_SUPPORT: {=bool:?}, MIPI_CMDS_SUPPORTED: {=u16:?} }}",
+                self.ICC_SUPPORT(), self.MIPI_CMDS_SUPPORTED()
+            )
+        }
+    }
+    ///Master side limit on the length of IBI payloads.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_MST_MRL(pub u32);
+    impl I3C_MST_MRL {
+        ///Bits \[15:0\]: Maximum ibi length for master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_IBI_LENGTH(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Maximum ibi length for master.
+        #[inline(always)]
+        pub const fn set_MST_IBI_LENGTH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[16\]: Terminate if IBI length.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TERMINATE_IF_IBI_LENGTH(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Terminate if IBI length.
+        #[inline(always)]
+        pub const fn set_TERMINATE_IF_IBI_LENGTH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bits \[23:20\] (read-only): Master DAA State.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_DAA_STATE(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\] (read-only): Master DAA State.
+        #[inline(always)]
+        pub const fn set_MST_DAA_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[28:24\] (read-only): Master IBI State.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_IBI_STATE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[28:24\] (read-only): Master IBI State.
+        #[inline(always)]
+        pub const fn set_MST_IBI_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
+        }
+    }
+    impl Default for I3C_MST_MRL {
+        #[inline(always)]
+        fn default() -> I3C_MST_MRL {
+            I3C_MST_MRL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_MST_MRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_MST_MRL")
+                .field("MST_IBI_LENGTH", &self.MST_IBI_LENGTH())
+                .field("TERMINATE_IF_IBI_LENGTH", &self.TERMINATE_IF_IBI_LENGTH())
+                .field("MST_DAA_STATE", &self.MST_DAA_STATE())
+                .field("MST_IBI_STATE", &self.MST_IBI_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_MST_MRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_MST_MRL {{ MST_IBI_LENGTH: {=u16:?}, TERMINATE_IF_IBI_LENGTH: {=bool:?}, MST_DAA_STATE: {=u8:?}, MST_IBI_STATE: {=u8:?} }}",
+                self.MST_IBI_LENGTH(), self.TERMINATE_IF_IBI_LENGTH(), self
+                .MST_DAA_STATE(), self.MST_IBI_STATE()
+            )
+        }
+    }
+    ///PHY behaviour options.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_PHY_OPTION(pub u32);
+    impl I3C_PHY_OPTION {
+        ///Bits \[2:0\]: Deglitch level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEGLITCH_LEVEL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Deglitch level.
+        #[inline(always)]
+        pub const fn set_DEGLITCH_LEVEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bit \[3\]: Target abort recalculate bus cond.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_ABORT_RECALC_BUS_COND(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Target abort recalculate bus cond.
+        #[inline(always)]
+        pub const fn set_TG_ABORT_RECALC_BUS_COND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Active controller detect ibi enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_START_DET_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Active controller detect ibi enable.
+        #[inline(always)]
+        pub const fn set_TG_START_DET_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: I3C SDR controller idle drive enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDR_CR_IDLE_DRIVE_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: I3C SDR controller idle drive enable.
+        #[inline(always)]
+        pub const fn set_I3C_SDR_CR_IDLE_DRIVE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Target I2C mode SDA drive enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_I2C_MODE_SDA_DRIVE_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Target I2C mode SDA drive enable.
+        #[inline(always)]
+        pub const fn set_TG_I2C_MODE_SDA_DRIVE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Phy auto stop enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_AUTO_STOP_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Phy auto stop enable.
+        #[inline(always)]
+        pub const fn set_PHY_AUTO_STOP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Detect IBI master in halt enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DET_IBI_MST_IN_HALT_ENB(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Detect IBI master in halt enable.
+        #[inline(always)]
+        pub const fn set_DET_IBI_MST_IN_HALT_ENB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Neg clk enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NEG_CLK_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Neg clk enable.
+        #[inline(always)]
+        pub const fn set_NEG_CLK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Controller stop fail check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_STOP_FAIL_CHECK_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Controller stop fail check enable.
+        #[inline(always)]
+        pub const fn set_CR_STOP_FAIL_CHECK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Bus free time check enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_FREE_TIME_CHK_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Bus free time check enable.
+        #[inline(always)]
+        pub const fn set_BUS_FREE_TIME_CHK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Target to controller handoff wait SCL reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_TO_CR_HANDOFF_WAIT_SCL_RST(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Target to controller handoff wait SCL reset.
+        #[inline(always)]
+        pub const fn set_TG_TO_CR_HANDOFF_WAIT_SCL_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Target to controller handoff wait SDA reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_TO_CR_HANDOFF_WAIT_SDA_RST(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Target to controller handoff wait SDA reset.
+        #[inline(always)]
+        pub const fn set_TG_TO_CR_HANDOFF_WAIT_SDA_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: No HDR mode detect enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_HDR_MODE_DET_EN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: No HDR mode detect enable.
+        #[inline(always)]
+        pub const fn set_NO_HDR_MODE_DET_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Bus idle cond select.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_IDLE_COND_SEL(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Bus idle cond select.
+        #[inline(always)]
+        pub const fn set_BUS_IDLE_COND_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Time reset detect enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIME_RST_DET_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Time reset detect enable.
+        #[inline(always)]
+        pub const fn set_TIME_RST_DET_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for I3C_PHY_OPTION {
+        #[inline(always)]
+        fn default() -> I3C_PHY_OPTION {
+            I3C_PHY_OPTION(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_PHY_OPTION {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_PHY_OPTION")
+                .field("DEGLITCH_LEVEL", &self.DEGLITCH_LEVEL())
+                .field("TG_ABORT_RECALC_BUS_COND", &self.TG_ABORT_RECALC_BUS_COND())
+                .field("TG_START_DET_EN", &self.TG_START_DET_EN())
+                .field("I3C_SDR_CR_IDLE_DRIVE_EN", &self.I3C_SDR_CR_IDLE_DRIVE_EN())
+                .field("TG_I2C_MODE_SDA_DRIVE_EN", &self.TG_I2C_MODE_SDA_DRIVE_EN())
+                .field("PHY_AUTO_STOP_EN", &self.PHY_AUTO_STOP_EN())
+                .field("DET_IBI_MST_IN_HALT_ENB", &self.DET_IBI_MST_IN_HALT_ENB())
+                .field("NEG_CLK_EN", &self.NEG_CLK_EN())
+                .field("CR_STOP_FAIL_CHECK_EN", &self.CR_STOP_FAIL_CHECK_EN())
+                .field("BUS_FREE_TIME_CHK_EN", &self.BUS_FREE_TIME_CHK_EN())
+                .field(
+                    "TG_TO_CR_HANDOFF_WAIT_SCL_RST",
+                    &self.TG_TO_CR_HANDOFF_WAIT_SCL_RST(),
+                )
+                .field(
+                    "TG_TO_CR_HANDOFF_WAIT_SDA_RST",
+                    &self.TG_TO_CR_HANDOFF_WAIT_SDA_RST(),
+                )
+                .field("NO_HDR_MODE_DET_EN", &self.NO_HDR_MODE_DET_EN())
+                .field("BUS_IDLE_COND_SEL", &self.BUS_IDLE_COND_SEL())
+                .field("TIME_RST_DET_EN", &self.TIME_RST_DET_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_PHY_OPTION {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_PHY_OPTION {{ DEGLITCH_LEVEL: {=u8:?}, TG_ABORT_RECALC_BUS_COND: {=bool:?}, TG_START_DET_EN: {=bool:?}, I3C_SDR_CR_IDLE_DRIVE_EN: {=bool:?}, TG_I2C_MODE_SDA_DRIVE_EN: {=bool:?}, PHY_AUTO_STOP_EN: {=bool:?}, DET_IBI_MST_IN_HALT_ENB: {=bool:?}, NEG_CLK_EN: {=bool:?}, CR_STOP_FAIL_CHECK_EN: {=bool:?}, BUS_FREE_TIME_CHK_EN: {=bool:?}, TG_TO_CR_HANDOFF_WAIT_SCL_RST: {=bool:?}, TG_TO_CR_HANDOFF_WAIT_SDA_RST: {=bool:?}, NO_HDR_MODE_DET_EN: {=bool:?}, BUS_IDLE_COND_SEL: {=bool:?}, TIME_RST_DET_EN: {=bool:?} }}",
+                self.DEGLITCH_LEVEL(), self.TG_ABORT_RECALC_BUS_COND(), self
+                .TG_START_DET_EN(), self.I3C_SDR_CR_IDLE_DRIVE_EN(), self
+                .TG_I2C_MODE_SDA_DRIVE_EN(), self.PHY_AUTO_STOP_EN(), self
+                .DET_IBI_MST_IN_HALT_ENB(), self.NEG_CLK_EN(), self
+                .CR_STOP_FAIL_CHECK_EN(), self.BUS_FREE_TIME_CHK_EN(), self
+                .TG_TO_CR_HANDOFF_WAIT_SCL_RST(), self.TG_TO_CR_HANDOFF_WAIT_SDA_RST(),
+                self.NO_HDR_MODE_DET_EN(), self.BUS_IDLE_COND_SEL(), self
+                .TIME_RST_DET_EN()
+            )
+        }
+    }
+    ///Write 1 to fake a PIO interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_PIO_INTR_FORCE(pub u32);
+    impl I3C_PIO_INTR_FORCE {
+        ///Bit \[0\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TX_THLD_FORCE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_PIO_TX_THLD_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_RX_THLD_FORCE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_PIO_RX_THLD_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_IBI_THLD_FORCE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_PIO_IBI_THLD_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_CMD_QUEUE_READY_FORCE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_PIO_CMD_QUEUE_READY_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_RESP_READY_FORCE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_PIO_RESP_READY_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TRANSFER_ABORT_FORCE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_PIO_TRANSFER_ABORT_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[9\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TRANSFER_ERR_FORCE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_PIO_TRANSFER_ERR_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for I3C_PIO_INTR_FORCE {
+        #[inline(always)]
+        fn default() -> I3C_PIO_INTR_FORCE {
+            I3C_PIO_INTR_FORCE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_PIO_INTR_FORCE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_PIO_INTR_FORCE")
+                .field("PIO_TX_THLD_FORCE", &self.PIO_TX_THLD_FORCE())
+                .field("PIO_RX_THLD_FORCE", &self.PIO_RX_THLD_FORCE())
+                .field("PIO_IBI_THLD_FORCE", &self.PIO_IBI_THLD_FORCE())
+                .field("PIO_CMD_QUEUE_READY_FORCE", &self.PIO_CMD_QUEUE_READY_FORCE())
+                .field("PIO_RESP_READY_FORCE", &self.PIO_RESP_READY_FORCE())
+                .field("PIO_TRANSFER_ABORT_FORCE", &self.PIO_TRANSFER_ABORT_FORCE())
+                .field("PIO_TRANSFER_ERR_FORCE", &self.PIO_TRANSFER_ERR_FORCE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_PIO_INTR_FORCE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_PIO_INTR_FORCE {{ PIO_TX_THLD_FORCE: {=bool:?}, PIO_RX_THLD_FORCE: {=bool:?}, PIO_IBI_THLD_FORCE: {=bool:?}, PIO_CMD_QUEUE_READY_FORCE: {=bool:?}, PIO_RESP_READY_FORCE: {=bool:?}, PIO_TRANSFER_ABORT_FORCE: {=bool:?}, PIO_TRANSFER_ERR_FORCE: {=bool:?} }}",
+                self.PIO_TX_THLD_FORCE(), self.PIO_RX_THLD_FORCE(), self
+                .PIO_IBI_THLD_FORCE(), self.PIO_CMD_QUEUE_READY_FORCE(), self
+                .PIO_RESP_READY_FORCE(), self.PIO_TRANSFER_ABORT_FORCE(), self
+                .PIO_TRANSFER_ERR_FORCE()
+            )
+        }
+    }
+    ///Which PIO events raise the interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_PIO_INTR_SIGNAL_ENABLE(pub u32);
+    impl I3C_PIO_INTR_SIGNAL_ENABLE {
+        ///Bit \[0\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TX_THLD_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_PIO_TX_THLD_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_RX_THLD_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_PIO_RX_THLD_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_IBI_STATUS_THLD_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_PIO_IBI_STATUS_THLD_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_CMD_QUEUE_READY_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_PIO_CMD_QUEUE_READY_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_RESP_READY_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_PIO_RESP_READY_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TRANSFER_ABORT_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_PIO_TRANSFER_ABORT_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[9\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TRANSFER_ERR_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_PIO_TRANSFER_ERR_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for I3C_PIO_INTR_SIGNAL_ENABLE {
+        #[inline(always)]
+        fn default() -> I3C_PIO_INTR_SIGNAL_ENABLE {
+            I3C_PIO_INTR_SIGNAL_ENABLE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_PIO_INTR_SIGNAL_ENABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_PIO_INTR_SIGNAL_ENABLE")
+                .field("PIO_TX_THLD_SIGNAL_EN", &self.PIO_TX_THLD_SIGNAL_EN())
+                .field("PIO_RX_THLD_SIGNAL_EN", &self.PIO_RX_THLD_SIGNAL_EN())
+                .field(
+                    "PIO_IBI_STATUS_THLD_SIGNAL_EN",
+                    &self.PIO_IBI_STATUS_THLD_SIGNAL_EN(),
+                )
+                .field(
+                    "PIO_CMD_QUEUE_READY_SIGNAL_EN",
+                    &self.PIO_CMD_QUEUE_READY_SIGNAL_EN(),
+                )
+                .field("PIO_RESP_READY_SIGNAL_EN", &self.PIO_RESP_READY_SIGNAL_EN())
+                .field(
+                    "PIO_TRANSFER_ABORT_SIGNAL_EN",
+                    &self.PIO_TRANSFER_ABORT_SIGNAL_EN(),
+                )
+                .field("PIO_TRANSFER_ERR_SIGNAL_EN", &self.PIO_TRANSFER_ERR_SIGNAL_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_PIO_INTR_SIGNAL_ENABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_PIO_INTR_SIGNAL_ENABLE {{ PIO_TX_THLD_SIGNAL_EN: {=bool:?}, PIO_RX_THLD_SIGNAL_EN: {=bool:?}, PIO_IBI_STATUS_THLD_SIGNAL_EN: {=bool:?}, PIO_CMD_QUEUE_READY_SIGNAL_EN: {=bool:?}, PIO_RESP_READY_SIGNAL_EN: {=bool:?}, PIO_TRANSFER_ABORT_SIGNAL_EN: {=bool:?}, PIO_TRANSFER_ERR_SIGNAL_EN: {=bool:?} }}",
+                self.PIO_TX_THLD_SIGNAL_EN(), self.PIO_RX_THLD_SIGNAL_EN(), self
+                .PIO_IBI_STATUS_THLD_SIGNAL_EN(), self.PIO_CMD_QUEUE_READY_SIGNAL_EN(),
+                self.PIO_RESP_READY_SIGNAL_EN(), self.PIO_TRANSFER_ABORT_SIGNAL_EN(),
+                self.PIO_TRANSFER_ERR_SIGNAL_EN()
+            )
+        }
+    }
+    ///PIO interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_PIO_INTR_STATUS(pub u32);
+    impl I3C_PIO_INTR_STATUS {
+        ///Bit \[0\] (read-only): Tx Data Buffer Threshold Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TX_THLD_STAT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Tx Data Buffer Threshold Status.
+        #[inline(always)]
+        pub const fn set_PIO_TX_THLD_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Rx Data Buffer Threshold Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_RX_THLD_STAT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Rx Data Buffer Threshold Status.
+        #[inline(always)]
+        pub const fn set_PIO_RX_THLD_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): IBI Status Threshold Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_IBI_STATUS_THLD_STAT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): IBI Status Threshold Status.
+        #[inline(always)]
+        pub const fn set_PIO_IBI_STATUS_THLD_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Command Queue Ready Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_CMD_QUEUE_READY_STAT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Command Queue Ready Status.
+        #[inline(always)]
+        pub const fn set_PIO_CMD_QUEUE_READY_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Response Ready Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_RESP_READY_STAT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Response Ready Status.
+        #[inline(always)]
+        pub const fn set_PIO_RESP_READY_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Transfer Abort Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TRANSFER_ABORT_STAT(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Transfer Abort Status.
+        #[inline(always)]
+        pub const fn set_PIO_TRANSFER_ABORT_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Transfer Error Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TRANSFER_ERR_STAT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Transfer Error Status.
+        #[inline(always)]
+        pub const fn set_PIO_TRANSFER_ERR_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for I3C_PIO_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> I3C_PIO_INTR_STATUS {
+            I3C_PIO_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_PIO_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_PIO_INTR_STATUS")
+                .field("PIO_TX_THLD_STAT", &self.PIO_TX_THLD_STAT())
+                .field("PIO_RX_THLD_STAT", &self.PIO_RX_THLD_STAT())
+                .field("PIO_IBI_STATUS_THLD_STAT", &self.PIO_IBI_STATUS_THLD_STAT())
+                .field("PIO_CMD_QUEUE_READY_STAT", &self.PIO_CMD_QUEUE_READY_STAT())
+                .field("PIO_RESP_READY_STAT", &self.PIO_RESP_READY_STAT())
+                .field("PIO_TRANSFER_ABORT_STAT", &self.PIO_TRANSFER_ABORT_STAT())
+                .field("PIO_TRANSFER_ERR_STAT", &self.PIO_TRANSFER_ERR_STAT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_PIO_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_PIO_INTR_STATUS {{ PIO_TX_THLD_STAT: {=bool:?}, PIO_RX_THLD_STAT: {=bool:?}, PIO_IBI_STATUS_THLD_STAT: {=bool:?}, PIO_CMD_QUEUE_READY_STAT: {=bool:?}, PIO_RESP_READY_STAT: {=bool:?}, PIO_TRANSFER_ABORT_STAT: {=bool:?}, PIO_TRANSFER_ERR_STAT: {=bool:?} }}",
+                self.PIO_TX_THLD_STAT(), self.PIO_RX_THLD_STAT(), self
+                .PIO_IBI_STATUS_THLD_STAT(), self.PIO_CMD_QUEUE_READY_STAT(), self
+                .PIO_RESP_READY_STAT(), self.PIO_TRANSFER_ABORT_STAT(), self
+                .PIO_TRANSFER_ERR_STAT()
+            )
+        }
+    }
+    ///Which PIO events may set PIO_INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_PIO_INTR_STATUS_ENABLE(pub u32);
+    impl I3C_PIO_INTR_STATUS_ENABLE {
+        ///Bit \[0\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TX_THLD_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_PIO_TX_THLD_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_RX_THLD_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_PIO_RX_THLD_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_IBI_STATUS_THLD_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_PIO_IBI_STATUS_THLD_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_CMD_QUEUE_READY_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_PIO_CMD_QUEUE_READY_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_RESP_READY_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_PIO_RESP_READY_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TRANSFER_ABORT_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_PIO_TRANSFER_ABORT_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[9\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_TRANSFER_ERR_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_PIO_TRANSFER_ERR_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for I3C_PIO_INTR_STATUS_ENABLE {
+        #[inline(always)]
+        fn default() -> I3C_PIO_INTR_STATUS_ENABLE {
+            I3C_PIO_INTR_STATUS_ENABLE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_PIO_INTR_STATUS_ENABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_PIO_INTR_STATUS_ENABLE")
+                .field("PIO_TX_THLD_STAT_EN", &self.PIO_TX_THLD_STAT_EN())
+                .field("PIO_RX_THLD_STAT_EN", &self.PIO_RX_THLD_STAT_EN())
+                .field(
+                    "PIO_IBI_STATUS_THLD_STAT_EN",
+                    &self.PIO_IBI_STATUS_THLD_STAT_EN(),
+                )
+                .field(
+                    "PIO_CMD_QUEUE_READY_STAT_EN",
+                    &self.PIO_CMD_QUEUE_READY_STAT_EN(),
+                )
+                .field("PIO_RESP_READY_STAT_EN", &self.PIO_RESP_READY_STAT_EN())
+                .field("PIO_TRANSFER_ABORT_STAT_EN", &self.PIO_TRANSFER_ABORT_STAT_EN())
+                .field("PIO_TRANSFER_ERR_STAT_EN", &self.PIO_TRANSFER_ERR_STAT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_PIO_INTR_STATUS_ENABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_PIO_INTR_STATUS_ENABLE {{ PIO_TX_THLD_STAT_EN: {=bool:?}, PIO_RX_THLD_STAT_EN: {=bool:?}, PIO_IBI_STATUS_THLD_STAT_EN: {=bool:?}, PIO_CMD_QUEUE_READY_STAT_EN: {=bool:?}, PIO_RESP_READY_STAT_EN: {=bool:?}, PIO_TRANSFER_ABORT_STAT_EN: {=bool:?}, PIO_TRANSFER_ERR_STAT_EN: {=bool:?} }}",
+                self.PIO_TX_THLD_STAT_EN(), self.PIO_RX_THLD_STAT_EN(), self
+                .PIO_IBI_STATUS_THLD_STAT_EN(), self.PIO_CMD_QUEUE_READY_STAT_EN(), self
+                .PIO_RESP_READY_STAT_EN(), self.PIO_TRANSFER_ABORT_STAT_EN(), self
+                .PIO_TRANSFER_ERR_STAT_EN()
+            )
+        }
+    }
+    ///Where the PIO section is.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_PIO_SECTION_OFFSET(pub u32);
+    impl I3C_PIO_SECTION_OFFSET {
+        ///Bits \[15:0\] (read-only): Pio section offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIO_SECTION_OFFSET(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Pio section offset.
+        #[inline(always)]
+        pub const fn set_PIO_SECTION_OFFSET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for I3C_PIO_SECTION_OFFSET {
+        #[inline(always)]
+        fn default() -> I3C_PIO_SECTION_OFFSET {
+            I3C_PIO_SECTION_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_PIO_SECTION_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_PIO_SECTION_OFFSET")
+                .field("PIO_SECTION_OFFSET", &self.PIO_SECTION_OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_PIO_SECTION_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_PIO_SECTION_OFFSET {{ PIO_SECTION_OFFSET: {=u16:?} }}", self
+                .PIO_SECTION_OFFSET()
+            )
+        }
+    }
+    ///Whether this controller owns the bus.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_PRESENT_STATE(pub u32);
+    impl I3C_PRESENT_STATE {
+        ///Bit \[2\] (read-only): 1 = this controller owns the bus and may start transfers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURRENT_CONTROLLER(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): 1 = this controller owns the bus and may start transfers.
+        #[inline(always)]
+        pub const fn set_CURRENT_CONTROLLER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for I3C_PRESENT_STATE {
+        #[inline(always)]
+        fn default() -> I3C_PRESENT_STATE {
+            I3C_PRESENT_STATE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_PRESENT_STATE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_PRESENT_STATE")
+                .field("CURRENT_CONTROLLER", &self.CURRENT_CONTROLLER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_PRESENT_STATE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_PRESENT_STATE {{ CURRENT_CONTROLLER: {=bool:?} }}", self
+                .CURRENT_CONTROLLER()
+            )
+        }
+    }
+    ///I3c queue ptr 0d8.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_QUEUE_PTR_0D8(pub u32);
+    impl I3C_QUEUE_PTR_0D8 {
+        ///Bits \[1:0\] (read-only): CMD queue write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_QUE_WPTR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\] (read-only): CMD queue write pointer.
+        #[inline(always)]
+        pub const fn set_CMD_QUE_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\] (read-only): CMD queue read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_QUE_RPTR(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\] (read-only): CMD queue read pointer.
+        #[inline(always)]
+        pub const fn set_CMD_QUE_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[5:4\] (read-only): Response queue write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESP_QUE_WPTR(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\] (read-only): Response queue write pointer.
+        #[inline(always)]
+        pub const fn set_RESP_QUE_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[7:6\] (read-only): Response queue read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESP_QUE_RPTR(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\] (read-only): Response queue read pointer.
+        #[inline(always)]
+        pub const fn set_RESP_QUE_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+        ///Bits \[9:8\] (read-only): IBI status queue write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_STS_QUE_WPTR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\] (read-only): IBI status queue write pointer.
+        #[inline(always)]
+        pub const fn set_IBI_STS_QUE_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\] (read-only): IBI status queue read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_STS_QUE_RPTR(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\] (read-only): IBI status queue read pointer.
+        #[inline(always)]
+        pub const fn set_IBI_STS_QUE_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[16:12\] (read-only): TX queue write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_QUE_WPTR(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[16:12\] (read-only): TX queue write pointer.
+        #[inline(always)]
+        pub const fn set_TX_QUE_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 12usize)) | (((val as u32) & 0x1f) << 12usize);
+        }
+        ///Bits \[24:20\] (read-only): TX queue read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_QUE_RPTR(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[24:20\] (read-only): TX queue read pointer.
+        #[inline(always)]
+        pub const fn set_TX_QUE_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 20usize)) | (((val as u32) & 0x1f) << 20usize);
+        }
+    }
+    impl Default for I3C_QUEUE_PTR_0D8 {
+        #[inline(always)]
+        fn default() -> I3C_QUEUE_PTR_0D8 {
+            I3C_QUEUE_PTR_0D8(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_QUEUE_PTR_0D8 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_QUEUE_PTR_0D8")
+                .field("CMD_QUE_WPTR", &self.CMD_QUE_WPTR())
+                .field("CMD_QUE_RPTR", &self.CMD_QUE_RPTR())
+                .field("RESP_QUE_WPTR", &self.RESP_QUE_WPTR())
+                .field("RESP_QUE_RPTR", &self.RESP_QUE_RPTR())
+                .field("IBI_STS_QUE_WPTR", &self.IBI_STS_QUE_WPTR())
+                .field("IBI_STS_QUE_RPTR", &self.IBI_STS_QUE_RPTR())
+                .field("TX_QUE_WPTR", &self.TX_QUE_WPTR())
+                .field("TX_QUE_RPTR", &self.TX_QUE_RPTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_QUEUE_PTR_0D8 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_QUEUE_PTR_0D8 {{ CMD_QUE_WPTR: {=u8:?}, CMD_QUE_RPTR: {=u8:?}, RESP_QUE_WPTR: {=u8:?}, RESP_QUE_RPTR: {=u8:?}, IBI_STS_QUE_WPTR: {=u8:?}, IBI_STS_QUE_RPTR: {=u8:?}, TX_QUE_WPTR: {=u8:?}, TX_QUE_RPTR: {=u8:?} }}",
+                self.CMD_QUE_WPTR(), self.CMD_QUE_RPTR(), self.RESP_QUE_WPTR(), self
+                .RESP_QUE_RPTR(), self.IBI_STS_QUE_WPTR(), self.IBI_STS_QUE_RPTR(), self
+                .TX_QUE_WPTR(), self.TX_QUE_RPTR()
+            )
+        }
+    }
+    ///I3c queue ptr 0dc.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_QUEUE_PTR_0DC(pub u32);
+    impl I3C_QUEUE_PTR_0DC {
+        ///Bits \[4:0\] (read-only): RX queue write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_QUE_WPTR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\] (read-only): RX queue write pointer.
+        #[inline(always)]
+        pub const fn set_RX_QUE_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[12:8\] (read-only): RX queue read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_QUE_RPTR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[12:8\] (read-only): RX queue read pointer.
+        #[inline(always)]
+        pub const fn set_RX_QUE_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 8usize)) | (((val as u32) & 0x1f) << 8usize);
+        }
+        ///Bits \[20:16\] (read-only): IBI data queue write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_DAT_QUE_WPTR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[20:16\] (read-only): IBI data queue write pointer.
+        #[inline(always)]
+        pub const fn set_IBI_DAT_QUE_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 16usize)) | (((val as u32) & 0x1f) << 16usize);
+        }
+        ///Bits \[28:24\] (read-only): IBI data queue read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_DAT_QUE_RPTR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[28:24\] (read-only): IBI data queue read pointer.
+        #[inline(always)]
+        pub const fn set_IBI_DAT_QUE_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
+        }
+    }
+    impl Default for I3C_QUEUE_PTR_0DC {
+        #[inline(always)]
+        fn default() -> I3C_QUEUE_PTR_0DC {
+            I3C_QUEUE_PTR_0DC(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_QUEUE_PTR_0DC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_QUEUE_PTR_0DC")
+                .field("RX_QUE_WPTR", &self.RX_QUE_WPTR())
+                .field("RX_QUE_RPTR", &self.RX_QUE_RPTR())
+                .field("IBI_DAT_QUE_WPTR", &self.IBI_DAT_QUE_WPTR())
+                .field("IBI_DAT_QUE_RPTR", &self.IBI_DAT_QUE_RPTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_QUEUE_PTR_0DC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_QUEUE_PTR_0DC {{ RX_QUE_WPTR: {=u8:?}, RX_QUE_RPTR: {=u8:?}, IBI_DAT_QUE_WPTR: {=u8:?}, IBI_DAT_QUE_RPTR: {=u8:?} }}",
+                self.RX_QUE_WPTR(), self.RX_QUE_RPTR(), self.IBI_DAT_QUE_WPTR(), self
+                .IBI_DAT_QUE_RPTR()
+            )
+        }
+    }
+    ///Sizes of the PIO queues and data buffers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_QUEUE_SIZE(pub u32);
+    impl I3C_QUEUE_SIZE {
+        ///Bits \[7:0\] (read-only): Command/Response Queue Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_QUEUE_SIZE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Command/Response Queue Size.
+        #[inline(always)]
+        pub const fn set_CR_QUEUE_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): IBI Queue Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_STATUS_SIZE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): IBI Queue Size.
+        #[inline(always)]
+        pub const fn set_IBI_STATUS_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Receive Data Buffer Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DATA_BUFFER_SIZE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Receive Data Buffer Size.
+        #[inline(always)]
+        pub const fn set_RX_DATA_BUFFER_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Transmit Data Buffer Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DATA_BUFFER_SIZE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Transmit Data Buffer Size.
+        #[inline(always)]
+        pub const fn set_TX_DATA_BUFFER_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I3C_QUEUE_SIZE {
+        #[inline(always)]
+        fn default() -> I3C_QUEUE_SIZE {
+            I3C_QUEUE_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_QUEUE_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_QUEUE_SIZE")
+                .field("CR_QUEUE_SIZE", &self.CR_QUEUE_SIZE())
+                .field("IBI_STATUS_SIZE", &self.IBI_STATUS_SIZE())
+                .field("RX_DATA_BUFFER_SIZE", &self.RX_DATA_BUFFER_SIZE())
+                .field("TX_DATA_BUFFER_SIZE", &self.TX_DATA_BUFFER_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_QUEUE_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_QUEUE_SIZE {{ CR_QUEUE_SIZE: {=u8:?}, IBI_STATUS_SIZE: {=u8:?}, RX_DATA_BUFFER_SIZE: {=u8:?}, TX_DATA_BUFFER_SIZE: {=u8:?} }}",
+                self.CR_QUEUE_SIZE(), self.IBI_STATUS_SIZE(), self.RX_DATA_BUFFER_SIZE(),
+                self.TX_DATA_BUFFER_SIZE()
+            )
+        }
+    }
+    ///Queue levels that trigger PIO interrupts.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_QUEUE_THLD_CTRL(pub u32);
+    impl I3C_QUEUE_THLD_CTRL {
+        ///Bits \[7:0\]: Command Ready Buffer Threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_EMPTY_BUF_THLD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Command Ready Buffer Threshold.
+        #[inline(always)]
+        pub const fn set_CMD_EMPTY_BUF_THLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Response Ready Buffer Threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESP_BUF_THLD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Response Ready Buffer Threshold.
+        #[inline(always)]
+        pub const fn set_RESP_BUF_THLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: IBI data segment size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_DATA_SEGMENT_SIZE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: IBI data segment size.
+        #[inline(always)]
+        pub const fn set_IBI_DATA_SEGMENT_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: IBI Status Threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_STATUS_THLD(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: IBI Status Threshold.
+        #[inline(always)]
+        pub const fn set_IBI_STATUS_THLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I3C_QUEUE_THLD_CTRL {
+        #[inline(always)]
+        fn default() -> I3C_QUEUE_THLD_CTRL {
+            I3C_QUEUE_THLD_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_QUEUE_THLD_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_QUEUE_THLD_CTRL")
+                .field("CMD_EMPTY_BUF_THLD", &self.CMD_EMPTY_BUF_THLD())
+                .field("RESP_BUF_THLD", &self.RESP_BUF_THLD())
+                .field("IBI_DATA_SEGMENT_SIZE", &self.IBI_DATA_SEGMENT_SIZE())
+                .field("IBI_STATUS_THLD", &self.IBI_STATUS_THLD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_QUEUE_THLD_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_QUEUE_THLD_CTRL {{ CMD_EMPTY_BUF_THLD: {=u8:?}, RESP_BUF_THLD: {=u8:?}, IBI_DATA_SEGMENT_SIZE: {=u8:?}, IBI_STATUS_THLD: {=u8:?} }}",
+                self.CMD_EMPTY_BUF_THLD(), self.RESP_BUF_THLD(), self
+                .IBI_DATA_SEGMENT_SIZE(), self.IBI_STATUS_THLD()
+            )
+        }
+    }
+    ///Read DMA thresholds and clear.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RDMA_CTL(pub u32);
+    impl I3C_RDMA_CTL {
+        ///Bit \[0\]: RDMA software clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_RDMA_SW_CLR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: RDMA software clear.
+        #[inline(always)]
+        pub const fn set_RING_RDMA_SW_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[23:16\]: RDMA count threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_RDMA_CNT_TH(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: RDMA count threshold.
+        #[inline(always)]
+        pub const fn set_RING_RDMA_CNT_TH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: RDMA length threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_RDMA_LEN_TH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: RDMA length threshold.
+        #[inline(always)]
+        pub const fn set_RING_RDMA_LEN_TH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I3C_RDMA_CTL {
+        #[inline(always)]
+        fn default() -> I3C_RDMA_CTL {
+            I3C_RDMA_CTL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RDMA_CTL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RDMA_CTL")
+                .field("RING_RDMA_SW_CLR", &self.RING_RDMA_SW_CLR())
+                .field("RING_RDMA_CNT_TH", &self.RING_RDMA_CNT_TH())
+                .field("RING_RDMA_LEN_TH", &self.RING_RDMA_LEN_TH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RDMA_CTL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RDMA_CTL {{ RING_RDMA_SW_CLR: {=bool:?}, RING_RDMA_CNT_TH: {=u8:?}, RING_RDMA_LEN_TH: {=u8:?} }}",
+                self.RING_RDMA_SW_CLR(), self.RING_RDMA_CNT_TH(), self.RING_RDMA_LEN_TH()
+            )
+        }
+    }
+    ///Read DMA debug word, high part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RDMA_DBG_HI(pub u32);
+    impl I3C_RDMA_DBG_HI {
+        ///Bits \[31:0\] (read-only): RDMA debug signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_RDMA_DBG_HI(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): RDMA debug signal.
+        #[inline(always)]
+        pub const fn set_RING_RDMA_DBG_HI(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RDMA_DBG_HI {
+        #[inline(always)]
+        fn default() -> I3C_RDMA_DBG_HI {
+            I3C_RDMA_DBG_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RDMA_DBG_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RDMA_DBG_HI")
+                .field("RING_RDMA_DBG_HI", &self.RING_RDMA_DBG_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RDMA_DBG_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RDMA_DBG_HI {{ RING_RDMA_DBG_HI: {=u32:?} }}", self
+                .RING_RDMA_DBG_HI()
+            )
+        }
+    }
+    ///Read DMA debug word, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RDMA_DBG_LO(pub u32);
+    impl I3C_RDMA_DBG_LO {
+        ///Bits \[31:0\] (read-only): RDMA debug signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_RDMA_DBG_LO(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): RDMA debug signal.
+        #[inline(always)]
+        pub const fn set_RING_RDMA_DBG_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RDMA_DBG_LO {
+        #[inline(always)]
+        fn default() -> I3C_RDMA_DBG_LO {
+            I3C_RDMA_DBG_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RDMA_DBG_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RDMA_DBG_LO")
+                .field("RING_RDMA_DBG_LO", &self.RING_RDMA_DBG_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RDMA_DBG_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RDMA_DBG_LO {{ RING_RDMA_DBG_LO: {=u32:?} }}", self
+                .RING_RDMA_DBG_LO()
+            )
+        }
+    }
+    ///Readback of the PHY state machines.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_READ_PHY_STATE_MACHINE(pub u32);
+    impl I3C_READ_PHY_STATE_MACHINE {
+        ///Bits \[2:0\] (read-only): I3C PHY role state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_MODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): I3C PHY role state.
+        #[inline(always)]
+        pub const fn set_PHY_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[7:3\] (read-only): SDR Controller Bit Tx state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_CR_TX_STATE(&self) -> u8 {
+            let val = (self.0 >> 3usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[7:3\] (read-only): SDR Controller Bit Tx state.
+        #[inline(always)]
+        pub const fn set_SDR_CR_TX_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 3usize)) | (((val as u32) & 0x1f) << 3usize);
+        }
+        ///Bits \[11:8\] (read-only): SDR Controller Word Tx state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_CR_TX_WORD_STATE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\] (read-only): SDR Controller Word Tx state.
+        #[inline(always)]
+        pub const fn set_SDR_CR_TX_WORD_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[14:12\] (read-only): SDR Target Bit Tx state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_TG_TX_STATE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[14:12\] (read-only): SDR Target Bit Tx state.
+        #[inline(always)]
+        pub const fn set_SDR_TG_TX_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 12usize)) | (((val as u32) & 0x07) << 12usize);
+        }
+        ///Bits \[18:15\] (read-only): DDR Controller Tx Bit state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_CR_TX_STATE(&self) -> u8 {
+            let val = (self.0 >> 15usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[18:15\] (read-only): DDR Controller Tx Bit state.
+        #[inline(always)]
+        pub const fn set_DDR_CR_TX_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 15usize)) | (((val as u32) & 0x0f) << 15usize);
+        }
+        ///Bits \[21:19\] (read-only): DDR Controller Tx word state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_CR_TX_WORD_STATE(&self) -> u8 {
+            let val = (self.0 >> 19usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[21:19\] (read-only): DDR Controller Tx word state.
+        #[inline(always)]
+        pub const fn set_DDR_CR_TX_WORD_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 19usize)) | (((val as u32) & 0x07) << 19usize);
+        }
+        ///Bits \[25:22\] (read-only): Rx Bit state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_STATE(&self) -> u8 {
+            let val = (self.0 >> 22usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[25:22\] (read-only): Rx Bit state.
+        #[inline(always)]
+        pub const fn set_RX_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 22usize)) | (((val as u32) & 0x0f) << 22usize);
+        }
+        ///Bits \[28:26\] (read-only): Rx word state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_WORD_STATE(&self) -> u8 {
+            let val = (self.0 >> 26usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[28:26\] (read-only): Rx word state.
+        #[inline(always)]
+        pub const fn set_RX_WORD_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 26usize)) | (((val as u32) & 0x07) << 26usize);
+        }
+        ///Bits \[31:29\] (read-only): Bus condition status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_COND(&self) -> u8 {
+            let val = (self.0 >> 29usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[31:29\] (read-only): Bus condition status.
+        #[inline(always)]
+        pub const fn set_BUS_COND(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 29usize)) | (((val as u32) & 0x07) << 29usize);
+        }
+    }
+    impl Default for I3C_READ_PHY_STATE_MACHINE {
+        #[inline(always)]
+        fn default() -> I3C_READ_PHY_STATE_MACHINE {
+            I3C_READ_PHY_STATE_MACHINE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_READ_PHY_STATE_MACHINE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_READ_PHY_STATE_MACHINE")
+                .field("PHY_MODE", &self.PHY_MODE())
+                .field("SDR_CR_TX_STATE", &self.SDR_CR_TX_STATE())
+                .field("SDR_CR_TX_WORD_STATE", &self.SDR_CR_TX_WORD_STATE())
+                .field("SDR_TG_TX_STATE", &self.SDR_TG_TX_STATE())
+                .field("DDR_CR_TX_STATE", &self.DDR_CR_TX_STATE())
+                .field("DDR_CR_TX_WORD_STATE", &self.DDR_CR_TX_WORD_STATE())
+                .field("RX_STATE", &self.RX_STATE())
+                .field("RX_WORD_STATE", &self.RX_WORD_STATE())
+                .field("BUS_COND", &self.BUS_COND())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_READ_PHY_STATE_MACHINE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_READ_PHY_STATE_MACHINE {{ PHY_MODE: {=u8:?}, SDR_CR_TX_STATE: {=u8:?}, SDR_CR_TX_WORD_STATE: {=u8:?}, SDR_TG_TX_STATE: {=u8:?}, DDR_CR_TX_STATE: {=u8:?}, DDR_CR_TX_WORD_STATE: {=u8:?}, RX_STATE: {=u8:?}, RX_WORD_STATE: {=u8:?}, BUS_COND: {=u8:?} }}",
+                self.PHY_MODE(), self.SDR_CR_TX_STATE(), self.SDR_CR_TX_WORD_STATE(),
+                self.SDR_TG_TX_STATE(), self.DDR_CR_TX_STATE(), self
+                .DDR_CR_TX_WORD_STATE(), self.RX_STATE(), self.RX_WORD_STATE(), self
+                .BUS_COND()
+            )
+        }
+    }
+    ///Software resets of the core and of the PIO queues.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RESET_CONTROL(pub u32);
+    impl I3C_RESET_CONTROL {
+        ///Bit \[0\]: Core Software Reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOFT_RST(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Core Software Reset.
+        #[inline(always)]
+        pub const fn set_SOFT_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Command Queue Software Reset (PIO).
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_QUEUE_RST(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Command Queue Software Reset (PIO).
+        #[inline(always)]
+        pub const fn set_CMD_QUEUE_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Response Queue Software Reset (PIO).
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESP_QUEUE_RST(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Response Queue Software Reset (PIO).
+        #[inline(always)]
+        pub const fn set_RESP_QUEUE_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Transmit Queue Buffer Software Reset (PIO).
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_FIFO_RST(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Transmit Queue Buffer Software Reset (PIO).
+        #[inline(always)]
+        pub const fn set_TX_FIFO_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Receive Queue Buffer Software Reset (PIO).
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_FIFO_RST(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Receive Queue Buffer Software Reset (PIO).
+        #[inline(always)]
+        pub const fn set_RX_FIFO_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: IBI Queue Buffer Software Reset (PIO).
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_QUEUE_RST(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: IBI Queue Buffer Software Reset (PIO).
+        #[inline(always)]
+        pub const fn set_IBI_QUEUE_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for I3C_RESET_CONTROL {
+        #[inline(always)]
+        fn default() -> I3C_RESET_CONTROL {
+            I3C_RESET_CONTROL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RESET_CONTROL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RESET_CONTROL")
+                .field("SOFT_RST", &self.SOFT_RST())
+                .field("CMD_QUEUE_RST", &self.CMD_QUEUE_RST())
+                .field("RESP_QUEUE_RST", &self.RESP_QUEUE_RST())
+                .field("TX_FIFO_RST", &self.TX_FIFO_RST())
+                .field("RX_FIFO_RST", &self.RX_FIFO_RST())
+                .field("IBI_QUEUE_RST", &self.IBI_QUEUE_RST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RESET_CONTROL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RESET_CONTROL {{ SOFT_RST: {=bool:?}, CMD_QUEUE_RST: {=bool:?}, RESP_QUEUE_RST: {=bool:?}, TX_FIFO_RST: {=bool:?}, RX_FIFO_RST: {=bool:?}, IBI_QUEUE_RST: {=bool:?} }}",
+                self.SOFT_RST(), self.CMD_QUEUE_RST(), self.RESP_QUEUE_RST(), self
+                .TX_FIFO_RST(), self.RX_FIFO_RST(), self.IBI_QUEUE_RST()
+            )
+        }
+    }
+    ///Pop response descriptors from the PIO response queue.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RESPONSE_QUEUE_PORT(pub u32);
+    impl I3C_RESPONSE_QUEUE_PORT {
+        ///Bits \[31:0\] (read-only): Response queue port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESPONSE_QUEUE_PORT(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Response queue port.
+        #[inline(always)]
+        pub const fn set_RESPONSE_QUEUE_PORT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RESPONSE_QUEUE_PORT {
+        #[inline(always)]
+        fn default() -> I3C_RESPONSE_QUEUE_PORT {
+            I3C_RESPONSE_QUEUE_PORT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RESPONSE_QUEUE_PORT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RESPONSE_QUEUE_PORT")
+                .field("RESPONSE_QUEUE_PORT", &self.RESPONSE_QUEUE_PORT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RESPONSE_QUEUE_PORT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RESPONSE_QUEUE_PORT {{ RESPONSE_QUEUE_PORT: {=u32:?} }}", self
+                .RESPONSE_QUEUE_PORT()
+            )
+        }
+    }
+    ///Offset of ring header 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH0_OFFSET(pub u32);
+    impl I3C_RH0_OFFSET {
+        ///Bits \[31:0\] (read-only): Ring Header 0 Descriptor Offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RH0_OFFSET(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Ring Header 0 Descriptor Offset.
+        #[inline(always)]
+        pub const fn set_RH0_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RH0_OFFSET {
+        #[inline(always)]
+        fn default() -> I3C_RH0_OFFSET {
+            I3C_RH0_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH0_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH0_OFFSET")
+                .field("RH0_OFFSET", &self.RH0_OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH0_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RH0_OFFSET {{ RH0_OFFSET: {=u32:?} }}", self.RH0_OFFSET()
+            )
+        }
+    }
+    ///Ring header section layout and header count.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RHS_CONTROL(pub u32);
+    impl I3C_RHS_CONTROL {
+        ///Bits \[3:0\]: Driver Maximum Header Count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_HEADER_COUNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Driver Maximum Header Count.
+        #[inline(always)]
+        pub const fn set_MAX_HEADER_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): HC Maximum Header Count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_HEADER_COUNT_CAPABILITY(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): HC Maximum Header Count.
+        #[inline(always)]
+        pub const fn set_MAX_HEADER_COUNT_CAPABILITY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[23:16\] (read-only): Ring Header Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HEADER_SIZE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Ring Header Size.
+        #[inline(always)]
+        pub const fn set_HEADER_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Preamble Section Size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PREAMBLE_SIZE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Preamble Section Size.
+        #[inline(always)]
+        pub const fn set_PREAMBLE_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I3C_RHS_CONTROL {
+        #[inline(always)]
+        fn default() -> I3C_RHS_CONTROL {
+            I3C_RHS_CONTROL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RHS_CONTROL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RHS_CONTROL")
+                .field("MAX_HEADER_COUNT", &self.MAX_HEADER_COUNT())
+                .field(
+                    "MAX_HEADER_COUNT_CAPABILITY",
+                    &self.MAX_HEADER_COUNT_CAPABILITY(),
+                )
+                .field("HEADER_SIZE", &self.HEADER_SIZE())
+                .field("PREAMBLE_SIZE", &self.PREAMBLE_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RHS_CONTROL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RHS_CONTROL {{ MAX_HEADER_COUNT: {=u8:?}, MAX_HEADER_COUNT_CAPABILITY: {=u8:?}, HEADER_SIZE: {=u8:?}, PREAMBLE_SIZE: {=u8:?} }}",
+                self.MAX_HEADER_COUNT(), self.MAX_HEADER_COUNT_CAPABILITY(), self
+                .HEADER_SIZE(), self.PREAMBLE_SIZE()
+            )
+        }
+    }
+    ///Command ring memory address, high part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_CMD_RING_BASE_HI(pub u32);
+    impl I3C_RH_CMD_RING_BASE_HI {
+        ///Bits \[31:0\]: Command Ring Base Address Low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_RING_BASE_HI(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Command Ring Base Address Low.
+        #[inline(always)]
+        pub const fn set_CMD_RING_BASE_HI(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RH_CMD_RING_BASE_HI {
+        #[inline(always)]
+        fn default() -> I3C_RH_CMD_RING_BASE_HI {
+            I3C_RH_CMD_RING_BASE_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_CMD_RING_BASE_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_CMD_RING_BASE_HI")
+                .field("CMD_RING_BASE_HI", &self.CMD_RING_BASE_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_CMD_RING_BASE_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RH_CMD_RING_BASE_HI {{ CMD_RING_BASE_HI: {=u32:?} }}", self
+                .CMD_RING_BASE_HI()
+            )
+        }
+    }
+    ///Command ring memory address, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_CMD_RING_BASE_LO(pub u32);
+    impl I3C_RH_CMD_RING_BASE_LO {
+        ///Bits \[31:0\]: Command Ring Base Address Low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_RING_BASE_LO(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Command Ring Base Address Low.
+        #[inline(always)]
+        pub const fn set_CMD_RING_BASE_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RH_CMD_RING_BASE_LO {
+        #[inline(always)]
+        fn default() -> I3C_RH_CMD_RING_BASE_LO {
+            I3C_RH_CMD_RING_BASE_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_CMD_RING_BASE_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_CMD_RING_BASE_LO")
+                .field("CMD_RING_BASE_LO", &self.CMD_RING_BASE_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_CMD_RING_BASE_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RH_CMD_RING_BASE_LO {{ CMD_RING_BASE_LO: {=u32:?} }}", self
+                .CMD_RING_BASE_LO()
+            )
+        }
+    }
+    ///Enable, run and abort requests for the ring.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_CONTROL(pub u32);
+    impl I3C_RH_CONTROL {
+        ///Bit \[0\]: Ring Enable Request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Ring Enable Request.
+        #[inline(always)]
+        pub const fn set_RING_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Ring Run / Stop Request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_RS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Ring Run / Stop Request.
+        #[inline(always)]
+        pub const fn set_RING_RS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Ring Abort Request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_ABORT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Ring Abort Request.
+        #[inline(always)]
+        pub const fn set_RING_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for I3C_RH_CONTROL {
+        #[inline(always)]
+        fn default() -> I3C_RH_CONTROL {
+            I3C_RH_CONTROL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_CONTROL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_CONTROL")
+                .field("RING_ENABLE", &self.RING_ENABLE())
+                .field("RING_RS", &self.RING_RS())
+                .field("RING_ABORT", &self.RING_ABORT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_CONTROL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RH_CONTROL {{ RING_ENABLE: {=bool:?}, RING_RS: {=bool:?}, RING_ABORT: {=bool:?} }}",
+                self.RING_ENABLE(), self.RING_RS(), self.RING_ABORT()
+            )
+        }
+    }
+    ///IBI data ring memory address, high part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_IBI_DATA_RING_BASE_HI(pub u32);
+    impl I3C_RH_IBI_DATA_RING_BASE_HI {
+        ///Bits \[31:0\]: IBI Data Ring Base Address Low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_DATA_RING_BASE_HI(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: IBI Data Ring Base Address Low.
+        #[inline(always)]
+        pub const fn set_IBI_DATA_RING_BASE_HI(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RH_IBI_DATA_RING_BASE_HI {
+        #[inline(always)]
+        fn default() -> I3C_RH_IBI_DATA_RING_BASE_HI {
+            I3C_RH_IBI_DATA_RING_BASE_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_IBI_DATA_RING_BASE_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_IBI_DATA_RING_BASE_HI")
+                .field("IBI_DATA_RING_BASE_HI", &self.IBI_DATA_RING_BASE_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_IBI_DATA_RING_BASE_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RH_IBI_DATA_RING_BASE_HI {{ IBI_DATA_RING_BASE_HI: {=u32:?} }}",
+                self.IBI_DATA_RING_BASE_HI()
+            )
+        }
+    }
+    ///IBI data ring memory address, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_IBI_DATA_RING_BASE_LO(pub u32);
+    impl I3C_RH_IBI_DATA_RING_BASE_LO {
+        ///Bits \[31:0\]: IBI Data Ring Base Address Low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_DATA_RING_BASE_LO(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: IBI Data Ring Base Address Low.
+        #[inline(always)]
+        pub const fn set_IBI_DATA_RING_BASE_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RH_IBI_DATA_RING_BASE_LO {
+        #[inline(always)]
+        fn default() -> I3C_RH_IBI_DATA_RING_BASE_LO {
+            I3C_RH_IBI_DATA_RING_BASE_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_IBI_DATA_RING_BASE_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_IBI_DATA_RING_BASE_LO")
+                .field("IBI_DATA_RING_BASE_LO", &self.IBI_DATA_RING_BASE_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_IBI_DATA_RING_BASE_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RH_IBI_DATA_RING_BASE_LO {{ IBI_DATA_RING_BASE_LO: {=u32:?} }}",
+                self.IBI_DATA_RING_BASE_LO()
+            )
+        }
+    }
+    ///IBI status ring memory address, high part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_IBI_STATUS_RING_BASE_HI(pub u32);
+    impl I3C_RH_IBI_STATUS_RING_BASE_HI {
+        ///Bits \[31:0\]: IBI Status Ring Base Address Low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_STATUS_RING_BASE_HI(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: IBI Status Ring Base Address Low.
+        #[inline(always)]
+        pub const fn set_IBI_STATUS_RING_BASE_HI(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RH_IBI_STATUS_RING_BASE_HI {
+        #[inline(always)]
+        fn default() -> I3C_RH_IBI_STATUS_RING_BASE_HI {
+            I3C_RH_IBI_STATUS_RING_BASE_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_IBI_STATUS_RING_BASE_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_IBI_STATUS_RING_BASE_HI")
+                .field("IBI_STATUS_RING_BASE_HI", &self.IBI_STATUS_RING_BASE_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_IBI_STATUS_RING_BASE_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RH_IBI_STATUS_RING_BASE_HI {{ IBI_STATUS_RING_BASE_HI: {=u32:?} }}",
+                self.IBI_STATUS_RING_BASE_HI()
+            )
+        }
+    }
+    ///IBI status ring memory address, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_IBI_STATUS_RING_BASE_LO(pub u32);
+    impl I3C_RH_IBI_STATUS_RING_BASE_LO {
+        ///Bits \[31:0\]: IBI Status Ring Base Address Low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_STATUS_RING_BASE_LO(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: IBI Status Ring Base Address Low.
+        #[inline(always)]
+        pub const fn set_IBI_STATUS_RING_BASE_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RH_IBI_STATUS_RING_BASE_LO {
+        #[inline(always)]
+        fn default() -> I3C_RH_IBI_STATUS_RING_BASE_LO {
+            I3C_RH_IBI_STATUS_RING_BASE_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_IBI_STATUS_RING_BASE_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_IBI_STATUS_RING_BASE_LO")
+                .field("IBI_STATUS_RING_BASE_LO", &self.IBI_STATUS_RING_BASE_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_IBI_STATUS_RING_BASE_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RH_IBI_STATUS_RING_BASE_LO {{ IBI_STATUS_RING_BASE_LO: {=u32:?} }}",
+                self.IBI_STATUS_RING_BASE_LO()
+            )
+        }
+    }
+    ///Write 1 to fake a ring interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_INTR_FORCE(pub u32);
+    impl I3C_RH_INTR_FORCE {
+        ///Bit \[5\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_ABORT_FORCE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_TRANSFER_ABORT_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_RING_FULL_FORCE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_IBI_RING_FULL_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[9\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_ERR_FORCE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_TRANSFER_ERR_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_OP_FORCE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_RING_OP_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_COMPLETION_FORCE(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_TRANSFER_COMPLETION_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_READY_FORCE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write-only): Write 1 to fake the matching interrupt, for tests.
+        #[inline(always)]
+        pub const fn set_IBI_READY_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for I3C_RH_INTR_FORCE {
+        #[inline(always)]
+        fn default() -> I3C_RH_INTR_FORCE {
+            I3C_RH_INTR_FORCE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_INTR_FORCE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_INTR_FORCE")
+                .field("TRANSFER_ABORT_FORCE", &self.TRANSFER_ABORT_FORCE())
+                .field("IBI_RING_FULL_FORCE", &self.IBI_RING_FULL_FORCE())
+                .field("TRANSFER_ERR_FORCE", &self.TRANSFER_ERR_FORCE())
+                .field("RING_OP_FORCE", &self.RING_OP_FORCE())
+                .field("TRANSFER_COMPLETION_FORCE", &self.TRANSFER_COMPLETION_FORCE())
+                .field("IBI_READY_FORCE", &self.IBI_READY_FORCE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_INTR_FORCE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RH_INTR_FORCE {{ TRANSFER_ABORT_FORCE: {=bool:?}, IBI_RING_FULL_FORCE: {=bool:?}, TRANSFER_ERR_FORCE: {=bool:?}, RING_OP_FORCE: {=bool:?}, TRANSFER_COMPLETION_FORCE: {=bool:?}, IBI_READY_FORCE: {=bool:?} }}",
+                self.TRANSFER_ABORT_FORCE(), self.IBI_RING_FULL_FORCE(), self
+                .TRANSFER_ERR_FORCE(), self.RING_OP_FORCE(), self
+                .TRANSFER_COMPLETION_FORCE(), self.IBI_READY_FORCE()
+            )
+        }
+    }
+    ///Which ring events raise the interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_INTR_SIGNAL_ENABLE(pub u32);
+    impl I3C_RH_INTR_SIGNAL_ENABLE {
+        ///Bit \[5\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_ABORT_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_TRANSFER_ABORT_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_RING_FULL_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_IBI_RING_FULL_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[9\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_ERR_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_TRANSFER_ERR_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_OP_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_RING_OP_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_COMPLETION_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_TRANSFER_COMPLETION_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Raise the interrupt when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_READY_SIGNAL_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Raise the interrupt when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_IBI_READY_SIGNAL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for I3C_RH_INTR_SIGNAL_ENABLE {
+        #[inline(always)]
+        fn default() -> I3C_RH_INTR_SIGNAL_ENABLE {
+            I3C_RH_INTR_SIGNAL_ENABLE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_INTR_SIGNAL_ENABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_INTR_SIGNAL_ENABLE")
+                .field("TRANSFER_ABORT_SIGNAL_EN", &self.TRANSFER_ABORT_SIGNAL_EN())
+                .field("IBI_RING_FULL_SIGNAL_EN", &self.IBI_RING_FULL_SIGNAL_EN())
+                .field("TRANSFER_ERR_SIGNAL_EN", &self.TRANSFER_ERR_SIGNAL_EN())
+                .field("RING_OP_SIGNAL_EN", &self.RING_OP_SIGNAL_EN())
+                .field(
+                    "TRANSFER_COMPLETION_SIGNAL_EN",
+                    &self.TRANSFER_COMPLETION_SIGNAL_EN(),
+                )
+                .field("IBI_READY_SIGNAL_EN", &self.IBI_READY_SIGNAL_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_INTR_SIGNAL_ENABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RH_INTR_SIGNAL_ENABLE {{ TRANSFER_ABORT_SIGNAL_EN: {=bool:?}, IBI_RING_FULL_SIGNAL_EN: {=bool:?}, TRANSFER_ERR_SIGNAL_EN: {=bool:?}, RING_OP_SIGNAL_EN: {=bool:?}, TRANSFER_COMPLETION_SIGNAL_EN: {=bool:?}, IBI_READY_SIGNAL_EN: {=bool:?} }}",
+                self.TRANSFER_ABORT_SIGNAL_EN(), self.IBI_RING_FULL_SIGNAL_EN(), self
+                .TRANSFER_ERR_SIGNAL_EN(), self.RING_OP_SIGNAL_EN(), self
+                .TRANSFER_COMPLETION_SIGNAL_EN(), self.IBI_READY_SIGNAL_EN()
+            )
+        }
+    }
+    ///Ring header interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_INTR_STATUS(pub u32);
+    impl I3C_RH_INTR_STATUS {
+        ///Bit \[5\] (write 1 to clear): Transfer Abort Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_ABORT_STAT(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Transfer Abort Status.
+        #[inline(always)]
+        pub const fn set_TRANSFER_ABORT_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): IBI Ring Full Condition Error Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_RING_FULL_STAT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): IBI Ring Full Condition Error Status.
+        #[inline(always)]
+        pub const fn set_IBI_RING_FULL_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Transfer Error Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_ERR_STAT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Transfer Error Status.
+        #[inline(always)]
+        pub const fn set_TRANSFER_ERR_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Ring Operation Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_OP_STAT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Ring Operation Status.
+        #[inline(always)]
+        pub const fn set_RING_OP_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Transfer Completion Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_COMPLETION_STAT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Transfer Completion Status.
+        #[inline(always)]
+        pub const fn set_TRANSFER_COMPLETION_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): IBI Ready Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_READY_STAT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): IBI Ready Status.
+        #[inline(always)]
+        pub const fn set_IBI_READY_STAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for I3C_RH_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> I3C_RH_INTR_STATUS {
+            I3C_RH_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_INTR_STATUS")
+                .field("TRANSFER_ABORT_STAT", &self.TRANSFER_ABORT_STAT())
+                .field("IBI_RING_FULL_STAT", &self.IBI_RING_FULL_STAT())
+                .field("TRANSFER_ERR_STAT", &self.TRANSFER_ERR_STAT())
+                .field("RING_OP_STAT", &self.RING_OP_STAT())
+                .field("TRANSFER_COMPLETION_STAT", &self.TRANSFER_COMPLETION_STAT())
+                .field("IBI_READY_STAT", &self.IBI_READY_STAT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RH_INTR_STATUS {{ TRANSFER_ABORT_STAT: {=bool:?}, IBI_RING_FULL_STAT: {=bool:?}, TRANSFER_ERR_STAT: {=bool:?}, RING_OP_STAT: {=bool:?}, TRANSFER_COMPLETION_STAT: {=bool:?}, IBI_READY_STAT: {=bool:?} }}",
+                self.TRANSFER_ABORT_STAT(), self.IBI_RING_FULL_STAT(), self
+                .TRANSFER_ERR_STAT(), self.RING_OP_STAT(), self
+                .TRANSFER_COMPLETION_STAT(), self.IBI_READY_STAT()
+            )
+        }
+    }
+    ///Which ring events may set RH_INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_INTR_STATUS_ENABLE(pub u32);
+    impl I3C_RH_INTR_STATUS_ENABLE {
+        ///Bit \[5\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_ABORT_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_TRANSFER_ABORT_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_RING_FULL_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_IBI_RING_FULL_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[9\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_ERR_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_TRANSFER_ERR_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_OP_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_RING_OP_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRANSFER_COMPLETION_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_TRANSFER_COMPLETION_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Allows the matching status bit to be set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_READY_STAT_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Allows the matching status bit to be set.
+        #[inline(always)]
+        pub const fn set_IBI_READY_STAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for I3C_RH_INTR_STATUS_ENABLE {
+        #[inline(always)]
+        fn default() -> I3C_RH_INTR_STATUS_ENABLE {
+            I3C_RH_INTR_STATUS_ENABLE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_INTR_STATUS_ENABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_INTR_STATUS_ENABLE")
+                .field("TRANSFER_ABORT_STAT_EN", &self.TRANSFER_ABORT_STAT_EN())
+                .field("IBI_RING_FULL_STAT_EN", &self.IBI_RING_FULL_STAT_EN())
+                .field("TRANSFER_ERR_STAT_EN", &self.TRANSFER_ERR_STAT_EN())
+                .field("RING_OP_STAT_EN", &self.RING_OP_STAT_EN())
+                .field(
+                    "TRANSFER_COMPLETION_STAT_EN",
+                    &self.TRANSFER_COMPLETION_STAT_EN(),
+                )
+                .field("IBI_READY_STAT_EN", &self.IBI_READY_STAT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_INTR_STATUS_ENABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RH_INTR_STATUS_ENABLE {{ TRANSFER_ABORT_STAT_EN: {=bool:?}, IBI_RING_FULL_STAT_EN: {=bool:?}, TRANSFER_ERR_STAT_EN: {=bool:?}, RING_OP_STAT_EN: {=bool:?}, TRANSFER_COMPLETION_STAT_EN: {=bool:?}, IBI_READY_STAT_EN: {=bool:?} }}",
+                self.TRANSFER_ABORT_STAT_EN(), self.IBI_RING_FULL_STAT_EN(), self
+                .TRANSFER_ERR_STAT_EN(), self.RING_OP_STAT_EN(), self
+                .TRANSFER_COMPLETION_STAT_EN(), self.IBI_READY_STAT_EN()
+            )
+        }
+    }
+    ///Ring pointers written by software.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_OPERATION1(pub u32);
+    impl I3C_RH_OPERATION1 {
+        ///Bits \[7:0\]: Command/Response Ring Enqueue Pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_ENQ_PTR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Command/Response Ring Enqueue Pointer.
+        #[inline(always)]
+        pub const fn set_CR_ENQ_PTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Command/Response Ring Software Dequeue Pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_SW_DEQ_PTR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Command/Response Ring Software Dequeue Pointer.
+        #[inline(always)]
+        pub const fn set_CR_SW_DEQ_PTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: IBI Status Ring Dequeue Pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_DEQ_PTR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: IBI Status Ring Dequeue Pointer.
+        #[inline(always)]
+        pub const fn set_IBI_DEQ_PTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for I3C_RH_OPERATION1 {
+        #[inline(always)]
+        fn default() -> I3C_RH_OPERATION1 {
+            I3C_RH_OPERATION1(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_OPERATION1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_OPERATION1")
+                .field("CR_ENQ_PTR", &self.CR_ENQ_PTR())
+                .field("CR_SW_DEQ_PTR", &self.CR_SW_DEQ_PTR())
+                .field("IBI_DEQ_PTR", &self.IBI_DEQ_PTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_OPERATION1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RH_OPERATION1 {{ CR_ENQ_PTR: {=u8:?}, CR_SW_DEQ_PTR: {=u8:?}, IBI_DEQ_PTR: {=u8:?} }}",
+                self.CR_ENQ_PTR(), self.CR_SW_DEQ_PTR(), self.IBI_DEQ_PTR()
+            )
+        }
+    }
+    ///Ring pointers kept by hardware.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_OPERATION2(pub u32);
+    impl I3C_RH_OPERATION2 {
+        ///Bits \[7:0\] (read-only): Command/Response Ring Dequeue Pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR_DEQ_PTR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Command/Response Ring Dequeue Pointer.
+        #[inline(always)]
+        pub const fn set_CR_DEQ_PTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:16\] (read-only): IBI Status Ring Hardware Enqueue Pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_ENQ_PTR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): IBI Status Ring Hardware Enqueue Pointer.
+        #[inline(always)]
+        pub const fn set_IBI_ENQ_PTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for I3C_RH_OPERATION2 {
+        #[inline(always)]
+        fn default() -> I3C_RH_OPERATION2 {
+            I3C_RH_OPERATION2(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_OPERATION2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_OPERATION2")
+                .field("CR_DEQ_PTR", &self.CR_DEQ_PTR())
+                .field("IBI_ENQ_PTR", &self.IBI_ENQ_PTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_OPERATION2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RH_OPERATION2 {{ CR_DEQ_PTR: {=u8:?}, IBI_ENQ_PTR: {=u8:?} }}",
+                self.CR_DEQ_PTR(), self.IBI_ENQ_PTR()
+            )
+        }
+    }
+    ///Response ring memory address, high part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_RESP_RING_BASE_HI(pub u32);
+    impl I3C_RH_RESP_RING_BASE_HI {
+        ///Bits \[31:0\]: Response Ring Base Address Low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESP_RING_BASE_HI(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Response Ring Base Address Low.
+        #[inline(always)]
+        pub const fn set_RESP_RING_BASE_HI(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RH_RESP_RING_BASE_HI {
+        #[inline(always)]
+        fn default() -> I3C_RH_RESP_RING_BASE_HI {
+            I3C_RH_RESP_RING_BASE_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_RESP_RING_BASE_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_RESP_RING_BASE_HI")
+                .field("RESP_RING_BASE_HI", &self.RESP_RING_BASE_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_RESP_RING_BASE_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RH_RESP_RING_BASE_HI {{ RESP_RING_BASE_HI: {=u32:?} }}", self
+                .RESP_RING_BASE_HI()
+            )
+        }
+    }
+    ///Response ring memory address, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_RESP_RING_BASE_LO(pub u32);
+    impl I3C_RH_RESP_RING_BASE_LO {
+        ///Bits \[31:0\]: Response Ring Base Address Low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESP_RING_BASE_LO(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Response Ring Base Address Low.
+        #[inline(always)]
+        pub const fn set_RESP_RING_BASE_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RH_RESP_RING_BASE_LO {
+        #[inline(always)]
+        fn default() -> I3C_RH_RESP_RING_BASE_LO {
+            I3C_RH_RESP_RING_BASE_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_RESP_RING_BASE_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_RESP_RING_BASE_LO")
+                .field("RESP_RING_BASE_LO", &self.RESP_RING_BASE_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_RESP_RING_BASE_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RH_RESP_RING_BASE_LO {{ RESP_RING_BASE_LO: {=u32:?} }}", self
+                .RESP_RING_BASE_LO()
+            )
+        }
+    }
+    ///State of the ring.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RH_STATUS(pub u32);
+    impl I3C_RH_STATUS {
+        ///Bit \[0\] (read-only): Ring enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_ENABLED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Ring enabled.
+        #[inline(always)]
+        pub const fn set_RING_ENABLED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Ring running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_RUNNING(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Ring running.
+        #[inline(always)]
+        pub const fn set_RING_RUNNING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Ring aborted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_ABORTED(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Ring aborted.
+        #[inline(always)]
+        pub const fn set_RING_ABORTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Ring locked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_LOCKED(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Ring locked.
+        #[inline(always)]
+        pub const fn set_RING_LOCKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for I3C_RH_STATUS {
+        #[inline(always)]
+        fn default() -> I3C_RH_STATUS {
+            I3C_RH_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RH_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RH_STATUS")
+                .field("RING_ENABLED", &self.RING_ENABLED())
+                .field("RING_RUNNING", &self.RING_RUNNING())
+                .field("RING_ABORTED", &self.RING_ABORTED())
+                .field("RING_LOCKED", &self.RING_LOCKED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RH_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RH_STATUS {{ RING_ENABLED: {=bool:?}, RING_RUNNING: {=bool:?}, RING_ABORTED: {=bool:?}, RING_LOCKED: {=bool:?} }}",
+                self.RING_ENABLED(), self.RING_RUNNING(), self.RING_ABORTED(), self
+                .RING_LOCKED()
+            )
+        }
+    }
+    ///Where the ring header section is.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RING_HEADERS_SECTION_OFFSET(pub u32);
+    impl I3C_RING_HEADERS_SECTION_OFFSET {
+        ///Bits \[15:0\] (read-only): Ring Headers Section Offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_HEADER_SECTION_OFFSET(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Ring Headers Section Offset.
+        #[inline(always)]
+        pub const fn set_RING_HEADER_SECTION_OFFSET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for I3C_RING_HEADERS_SECTION_OFFSET {
+        #[inline(always)]
+        fn default() -> I3C_RING_HEADERS_SECTION_OFFSET {
+            I3C_RING_HEADERS_SECTION_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RING_HEADERS_SECTION_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RING_HEADERS_SECTION_OFFSET")
+                .field("RING_HEADER_SECTION_OFFSET", &self.RING_HEADER_SECTION_OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RING_HEADERS_SECTION_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_RING_HEADERS_SECTION_OFFSET {{ RING_HEADER_SECTION_OFFSET: {=u16:?} }}",
+                self.RING_HEADER_SECTION_OFFSET()
+            )
+        }
+    }
+    ///Ring processing state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_RING_STATE(pub u32);
+    impl I3C_RING_STATE {
+        ///Bits \[4:0\] (read-only): Ring processing state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_PROCESS_STATE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\] (read-only): Ring processing state.
+        #[inline(always)]
+        pub const fn set_RING_PROCESS_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+    }
+    impl Default for I3C_RING_STATE {
+        #[inline(always)]
+        fn default() -> I3C_RING_STATE {
+            I3C_RING_STATE(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_RING_STATE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_RING_STATE")
+                .field("RING_PROCESS_STATE", &self.RING_PROCESS_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_RING_STATE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_RING_STATE {{ RING_PROCESS_STATE: {=u8:?} }}", self
+                .RING_PROCESS_STATE()
+            )
+        }
+    }
+    ///Stop timing and I2C target SDA drive delay.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL(pub u32);
+    impl I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL {
+        ///Bits \[10:0\]: Target I2C SDA transition count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_I2C_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Target I2C SDA transition count.
+        #[inline(always)]
+        pub const fn set_TG_I2C_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Stop sdah count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STOP_SDAH_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Stop sdah count.
+        #[inline(always)]
+        pub const fn set_STOP_SDAH_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL {
+        #[inline(always)]
+        fn default() -> I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL {
+            I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL")
+                .field("TG_I2C_SDA_TRAN_CNT", &self.TG_I2C_SDA_TRAN_CNT())
+                .field("STOP_SDAH_CNT", &self.STOP_SDAH_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL {{ TG_I2C_SDA_TRAN_CNT: {=u16:?}, STOP_SDAH_CNT: {=u16:?} }}",
+                self.TG_I2C_SDA_TRAN_CNT(), self.STOP_SDAH_CNT()
+            )
+        }
+    }
+    ///Bus monitor counts, first set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SDA_DETECTOR_CNT0(pub u32);
+    impl I3C_SDA_DETECTOR_CNT0 {
+        ///Bits \[7:0\]: Count bus free fast mode plus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT_BUS_FREE_FMP(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Count bus free fast mode plus.
+        #[inline(always)]
+        pub const fn set_CNT_BUS_FREE_FMP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Count bus free pure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT_BUS_FREE_PURE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Count bus free pure.
+        #[inline(always)]
+        pub const fn set_CNT_BUS_FREE_PURE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Count 01us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT_01US(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Count 01us.
+        #[inline(always)]
+        pub const fn set_CNT_01US(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for I3C_SDA_DETECTOR_CNT0 {
+        #[inline(always)]
+        fn default() -> I3C_SDA_DETECTOR_CNT0 {
+            I3C_SDA_DETECTOR_CNT0(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SDA_DETECTOR_CNT0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SDA_DETECTOR_CNT0")
+                .field("CNT_BUS_FREE_FMP", &self.CNT_BUS_FREE_FMP())
+                .field("CNT_BUS_FREE_PURE", &self.CNT_BUS_FREE_PURE())
+                .field("CNT_01US", &self.CNT_01US())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SDA_DETECTOR_CNT0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SDA_DETECTOR_CNT0 {{ CNT_BUS_FREE_FMP: {=u8:?}, CNT_BUS_FREE_PURE: {=u8:?}, CNT_01US: {=u8:?} }}",
+                self.CNT_BUS_FREE_FMP(), self.CNT_BUS_FREE_PURE(), self.CNT_01US()
+            )
+        }
+    }
+    ///Bus monitor counts, second set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SDA_DETECTOR_CNT1(pub u32);
+    impl I3C_SDA_DETECTOR_CNT1 {
+        ///Bits \[15:0\]: Count bus idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT_BUS_IDLE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Count bus idle.
+        #[inline(always)]
+        pub const fn set_CNT_BUS_IDLE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[23:16\]: Count bus free fast mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT_BUS_FREE_FM(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Count bus free fast mode.
+        #[inline(always)]
+        pub const fn set_CNT_BUS_FREE_FM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Count bus available.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT_BUS_AVAL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Count bus available.
+        #[inline(always)]
+        pub const fn set_CNT_BUS_AVAL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I3C_SDA_DETECTOR_CNT1 {
+        #[inline(always)]
+        fn default() -> I3C_SDA_DETECTOR_CNT1 {
+            I3C_SDA_DETECTOR_CNT1(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SDA_DETECTOR_CNT1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SDA_DETECTOR_CNT1")
+                .field("CNT_BUS_IDLE", &self.CNT_BUS_IDLE())
+                .field("CNT_BUS_FREE_FM", &self.CNT_BUS_FREE_FM())
+                .field("CNT_BUS_AVAL", &self.CNT_BUS_AVAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SDA_DETECTOR_CNT1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SDA_DETECTOR_CNT1 {{ CNT_BUS_IDLE: {=u16:?}, CNT_BUS_FREE_FM: {=u8:?}, CNT_BUS_AVAL: {=u8:?} }}",
+                self.CNT_BUS_IDLE(), self.CNT_BUS_FREE_FM(), self.CNT_BUS_AVAL()
+            )
+        }
+    }
+    ///Bus monitor time-outs.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SDA_DETECTOR_CNT2(pub u32);
+    impl I3C_SDA_DETECTOR_CNT2 {
+        ///Bits \[15:0\]: Count SDA detector timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT_SDA_DETECTOR_TIMEOUT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Count SDA detector timeout.
+        #[inline(always)]
+        pub const fn set_CNT_SDA_DETECTOR_TIMEOUT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Count clock stall timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT_CLOCK_STALL_TIMEOUT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Count clock stall timeout.
+        #[inline(always)]
+        pub const fn set_CNT_CLOCK_STALL_TIMEOUT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for I3C_SDA_DETECTOR_CNT2 {
+        #[inline(always)]
+        fn default() -> I3C_SDA_DETECTOR_CNT2 {
+            I3C_SDA_DETECTOR_CNT2(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SDA_DETECTOR_CNT2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SDA_DETECTOR_CNT2")
+                .field("CNT_SDA_DETECTOR_TIMEOUT", &self.CNT_SDA_DETECTOR_TIMEOUT())
+                .field("CNT_CLOCK_STALL_TIMEOUT", &self.CNT_CLOCK_STALL_TIMEOUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SDA_DETECTOR_CNT2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SDA_DETECTOR_CNT2 {{ CNT_SDA_DETECTOR_TIMEOUT: {=u16:?}, CNT_CLOCK_STALL_TIMEOUT: {=u16:?} }}",
+                self.CNT_SDA_DETECTOR_TIMEOUT(), self.CNT_CLOCK_STALL_TIMEOUT()
+            )
+        }
+    }
+    ///Bus stuck and line state readback.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SDA_STUCK_READ(pub u32);
+    impl I3C_SDA_STUCK_READ {
+        ///Bit \[0\] (read-only): Controller/Target SCL in.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_SYNC_I(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Controller/Target SCL in.
+        #[inline(always)]
+        pub const fn set_SCL_SYNC_I(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Controller/Target SDA in.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_SYNC_I(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Controller/Target SDA in.
+        #[inline(always)]
+        pub const fn set_SDA_SYNC_I(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Controller/Target had seen STOP condition.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_STOP_OK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Controller/Target had seen STOP condition.
+        #[inline(always)]
+        pub const fn set_BUS_STOP_OK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Controller detect SDA stuck low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_STUCK_LOW(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Controller detect SDA stuck low.
+        #[inline(always)]
+        pub const fn set_SDA_STUCK_LOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Controller detect SDA stuck high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_STUCK_HIGH(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Controller detect SDA stuck high.
+        #[inline(always)]
+        pub const fn set_SDA_STUCK_HIGH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): SCL stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_STUCK(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): SCL stuck.
+        #[inline(always)]
+        pub const fn set_SCL_STUCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for I3C_SDA_STUCK_READ {
+        #[inline(always)]
+        fn default() -> I3C_SDA_STUCK_READ {
+            I3C_SDA_STUCK_READ(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SDA_STUCK_READ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SDA_STUCK_READ")
+                .field("SCL_SYNC_I", &self.SCL_SYNC_I())
+                .field("SDA_SYNC_I", &self.SDA_SYNC_I())
+                .field("BUS_STOP_OK", &self.BUS_STOP_OK())
+                .field("SDA_STUCK_LOW", &self.SDA_STUCK_LOW())
+                .field("SDA_STUCK_HIGH", &self.SDA_STUCK_HIGH())
+                .field("SCL_STUCK", &self.SCL_STUCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SDA_STUCK_READ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SDA_STUCK_READ {{ SCL_SYNC_I: {=bool:?}, SDA_SYNC_I: {=bool:?}, BUS_STOP_OK: {=bool:?}, SDA_STUCK_LOW: {=bool:?}, SDA_STUCK_HIGH: {=bool:?}, SCL_STUCK: {=bool:?} }}",
+                self.SCL_SYNC_I(), self.SDA_SYNC_I(), self.BUS_STOP_OK(), self
+                .SDA_STUCK_LOW(), self.SDA_STUCK_HIGH(), self.SCL_STUCK()
+            )
+        }
+    }
+    ///SDA recovery pattern settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SDA_STUCK_SET1(pub u32);
+    impl I3C_SDA_STUCK_SET1 {
+        ///Bits \[7:0\]: I2C SDA stuck low pattern SCL count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_SDA_STUCK_LOW_PAT_SCL_CNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: I2C SDA stuck low pattern SCL count.
+        #[inline(always)]
+        pub const fn set_I2C_SDA_STUCK_LOW_PAT_SCL_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: I3C SDA stuck pattern SCL count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDA_STUCK_PAT_SCL_CNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: I3C SDA stuck pattern SCL count.
+        #[inline(always)]
+        pub const fn set_I3C_SDA_STUCK_PAT_SCL_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:16\]: SDA stuck hold sclh count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_STUCK_HOLD_SCLH_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: SDA stuck hold sclh count.
+        #[inline(always)]
+        pub const fn set_SDA_STUCK_HOLD_SCLH_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for I3C_SDA_STUCK_SET1 {
+        #[inline(always)]
+        fn default() -> I3C_SDA_STUCK_SET1 {
+            I3C_SDA_STUCK_SET1(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SDA_STUCK_SET1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SDA_STUCK_SET1")
+                .field(
+                    "I2C_SDA_STUCK_LOW_PAT_SCL_CNT",
+                    &self.I2C_SDA_STUCK_LOW_PAT_SCL_CNT(),
+                )
+                .field("I3C_SDA_STUCK_PAT_SCL_CNT", &self.I3C_SDA_STUCK_PAT_SCL_CNT())
+                .field("SDA_STUCK_HOLD_SCLH_CNT", &self.SDA_STUCK_HOLD_SCLH_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SDA_STUCK_SET1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SDA_STUCK_SET1 {{ I2C_SDA_STUCK_LOW_PAT_SCL_CNT: {=u8:?}, I3C_SDA_STUCK_PAT_SCL_CNT: {=u8:?}, SDA_STUCK_HOLD_SCLH_CNT: {=u16:?} }}",
+                self.I2C_SDA_STUCK_LOW_PAT_SCL_CNT(), self.I3C_SDA_STUCK_PAT_SCL_CNT(),
+                self.SDA_STUCK_HOLD_SCLH_CNT()
+            )
+        }
+    }
+    ///Slave control 0A0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0A0(pub u32);
+    impl I3C_SLV_CTL_0A0 {
+        ///Bits \[6:0\]: Slave static address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATIC_ADDR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Slave static address.
+        #[inline(always)]
+        pub const fn set_STATIC_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bit \[7\]: Slave static address enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATIC_ADDR_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Slave static address enable.
+        #[inline(always)]
+        pub const fn set_STATIC_ADDR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[15:8\]: Slave BCR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_BCR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Slave BCR.
+        #[inline(always)]
+        pub const fn set_SLV_BCR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Slave DCR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_DCR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Slave DCR.
+        #[inline(always)]
+        pub const fn set_SLV_DCR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0A0 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0A0 {
+            I3C_SLV_CTL_0A0(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0A0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0A0")
+                .field("STATIC_ADDR", &self.STATIC_ADDR())
+                .field("STATIC_ADDR_EN", &self.STATIC_ADDR_EN())
+                .field("SLV_BCR", &self.SLV_BCR())
+                .field("SLV_DCR", &self.SLV_DCR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0A0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SLV_CTL_0A0 {{ STATIC_ADDR: {=u8:?}, STATIC_ADDR_EN: {=bool:?}, SLV_BCR: {=u8:?}, SLV_DCR: {=u8:?} }}",
+                self.STATIC_ADDR(), self.STATIC_ADDR_EN(), self.SLV_BCR(), self.SLV_DCR()
+            )
+        }
+    }
+    ///I3c slv ctl 0a4.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0A4(pub u32);
+    impl I3C_SLV_CTL_0A4 {
+        ///Bits \[31:0\]: Slave PID\[31:0\].
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_PID(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Slave PID\[31:0\].
+        #[inline(always)]
+        pub const fn set_SLV_PID(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0A4 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0A4 {
+            I3C_SLV_CTL_0A4(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0A4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0A4").field("SLV_PID", &self.SLV_PID()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0A4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3C_SLV_CTL_0A4 {{ SLV_PID: {=u32:?} }}", self.SLV_PID())
+        }
+    }
+    ///I3c slv ctl 0a8.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0A8(pub u32);
+    impl I3C_SLV_CTL_0A8 {
+        ///Bits \[15:0\]: Slave PID\[47:32\].
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_PID_HI(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Slave PID\[47:32\].
+        #[inline(always)]
+        pub const fn set_SLV_PID_HI(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0A8 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0A8 {
+            I3C_SLV_CTL_0A8(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0A8 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0A8")
+                .field("SLV_PID_HI", &self.SLV_PID_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0A8 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_SLV_CTL_0A8 {{ SLV_PID_HI: {=u16:?} }}", self.SLV_PID_HI()
+            )
+        }
+    }
+    ///I3c slv ctl 0ac.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0AC(pub u32);
+    impl I3C_SLV_CTL_0AC {
+        ///Bits \[5:0\] (read-only): Slave Transaction Layer Control State.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_TRANS_STATE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\] (read-only): Slave Transaction Layer Control State.
+        #[inline(always)]
+        pub const fn set_SLV_TRANS_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0AC {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0AC {
+            I3C_SLV_CTL_0AC(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0AC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0AC")
+                .field("SLV_TRANS_STATE", &self.SLV_TRANS_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0AC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_SLV_CTL_0AC {{ SLV_TRANS_STATE: {=u8:?} }}", self
+                .SLV_TRANS_STATE()
+            )
+        }
+    }
+    ///I3c slv ctl 0b0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0B0(pub u32);
+    impl I3C_SLV_CTL_0B0 {
+        ///Bit \[0\]: Slave is I2C Device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_DEVICE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Slave is I2C Device.
+        #[inline(always)]
+        pub const fn set_I2C_DEVICE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Do not support CCC defining byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_CCC_DEFINING(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Do not support CCC defining byte.
+        #[inline(always)]
+        pub const fn set_NO_CCC_DEFINING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: IBI wait available time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_WAIT_AVAILABLE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: IBI wait available time.
+        #[inline(always)]
+        pub const fn set_IBI_WAIT_AVAILABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Master role request wait available time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR_WAIT_AVAILABLE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Master role request wait available time.
+        #[inline(always)]
+        pub const fn set_MR_WAIT_AVAILABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Hot join wait idle time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HJ_WAIT_IDLE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Hot join wait idle time.
+        #[inline(always)]
+        pub const fn set_HJ_WAIT_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Hot join assert until received 7E.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HJ_WAIT_7E(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Hot join assert until received 7E.
+        #[inline(always)]
+        pub const fn set_HJ_WAIT_7E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: IBI request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_REQUEST(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: IBI request.
+        #[inline(always)]
+        pub const fn set_IBI_REQUEST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Master Role request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR_REQUEST(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Master Role request.
+        #[inline(always)]
+        pub const fn set_MR_REQUEST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Hot Join request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HJ_REQUEST(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Hot Join request.
+        #[inline(always)]
+        pub const fn set_HJ_REQUEST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[16\]: Secondary Slave accpet GETACCCR request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACCEPT_CR(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Secondary Slave accpet GETACCCR request.
+        #[inline(always)]
+        pub const fn set_ACCEPT_CR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[20\]: Do not generate response for CCC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_CCC_NO_RESP(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Do not generate response for CCC.
+        #[inline(always)]
+        pub const fn set_SLV_CCC_NO_RESP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Slave cmd attribute enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_CMD_ATTR_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Slave cmd attribute enable.
+        #[inline(always)]
+        pub const fn set_SLV_CMD_ATTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[30\]: Slave IBI halt if error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_IBI_HALT_IF_ERROR(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Slave IBI halt if error.
+        #[inline(always)]
+        pub const fn set_SLV_IBI_HALT_IF_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0B0 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0B0 {
+            I3C_SLV_CTL_0B0(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0B0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0B0")
+                .field("I2C_DEVICE", &self.I2C_DEVICE())
+                .field("NO_CCC_DEFINING", &self.NO_CCC_DEFINING())
+                .field("IBI_WAIT_AVAILABLE", &self.IBI_WAIT_AVAILABLE())
+                .field("MR_WAIT_AVAILABLE", &self.MR_WAIT_AVAILABLE())
+                .field("HJ_WAIT_IDLE", &self.HJ_WAIT_IDLE())
+                .field("HJ_WAIT_7E", &self.HJ_WAIT_7E())
+                .field("IBI_REQUEST", &self.IBI_REQUEST())
+                .field("MR_REQUEST", &self.MR_REQUEST())
+                .field("HJ_REQUEST", &self.HJ_REQUEST())
+                .field("ACCEPT_CR", &self.ACCEPT_CR())
+                .field("SLV_CCC_NO_RESP", &self.SLV_CCC_NO_RESP())
+                .field("SLV_CMD_ATTR_EN", &self.SLV_CMD_ATTR_EN())
+                .field("SLV_IBI_HALT_IF_ERROR", &self.SLV_IBI_HALT_IF_ERROR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0B0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SLV_CTL_0B0 {{ I2C_DEVICE: {=bool:?}, NO_CCC_DEFINING: {=bool:?}, IBI_WAIT_AVAILABLE: {=bool:?}, MR_WAIT_AVAILABLE: {=bool:?}, HJ_WAIT_IDLE: {=bool:?}, HJ_WAIT_7E: {=bool:?}, IBI_REQUEST: {=bool:?}, MR_REQUEST: {=bool:?}, HJ_REQUEST: {=bool:?}, ACCEPT_CR: {=bool:?}, SLV_CCC_NO_RESP: {=bool:?}, SLV_CMD_ATTR_EN: {=bool:?}, SLV_IBI_HALT_IF_ERROR: {=bool:?} }}",
+                self.I2C_DEVICE(), self.NO_CCC_DEFINING(), self.IBI_WAIT_AVAILABLE(),
+                self.MR_WAIT_AVAILABLE(), self.HJ_WAIT_IDLE(), self.HJ_WAIT_7E(), self
+                .IBI_REQUEST(), self.MR_REQUEST(), self.HJ_REQUEST(), self.ACCEPT_CR(),
+                self.SLV_CCC_NO_RESP(), self.SLV_CMD_ATTR_EN(), self
+                .SLV_IBI_HALT_IF_ERROR()
+            )
+        }
+    }
+    ///I3c slv ctl 0b4.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0B4(pub u32);
+    impl I3C_SLV_CTL_0B4 {
+        ///Bit \[0\] (read-only): IBI done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): IBI done.
+        #[inline(always)]
+        pub const fn set_IBI_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Master Role done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MR_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Master Role done.
+        #[inline(always)]
+        pub const fn set_MR_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Hot Join done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HJ_DONE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Hot Join done.
+        #[inline(always)]
+        pub const fn set_HJ_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: Master enable IBI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENINT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Master enable IBI.
+        #[inline(always)]
+        pub const fn set_ENINT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Master enable CR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENCR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Master enable CR.
+        #[inline(always)]
+        pub const fn set_ENCR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Master enable Hot Join.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENHJ(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Master enable Hot Join.
+        #[inline(always)]
+        pub const fn set_ENHJ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\] (read-only): Enter test mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENTTM(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Enter test mode.
+        #[inline(always)]
+        pub const fn set_ENTTM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[10\] (read-only): Slave still working.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_IN_BUSY(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Slave still working.
+        #[inline(always)]
+        pub const fn set_SLV_IN_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): End transfer confirm.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENDXFER_CONFIRM(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): End transfer confirm.
+        #[inline(always)]
+        pub const fn set_ENDXFER_CONFIRM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[13:12\] (read-only): End transfer CRC word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENDXFER_CRC_WORD(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[13:12\] (read-only): End transfer CRC word.
+        #[inline(always)]
+        pub const fn set_ENDXFER_CRC_WORD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
+        }
+        ///Bit \[14\] (read-only): Enable write early termination request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENDXFER_EN_W_ET(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Enable write early termination request.
+        #[inline(always)]
+        pub const fn set_ENDXFER_EN_W_ET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): End transfer ACK capability.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENDXFER_ACK_CAP(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): End transfer ACK capability.
+        #[inline(always)]
+        pub const fn set_ENDXFER_ACK_CAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[22:16\] (read-only): RSTACT CCC Define.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSTACT_DEFINE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\] (read-only): RSTACT CCC Define.
+        #[inline(always)]
+        pub const fn set_RSTACT_DEFINE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): IBI Payload size set from SETMRL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IBI_PAYLOAD_SIZE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): IBI Payload size set from SETMRL.
+        #[inline(always)]
+        pub const fn set_IBI_PAYLOAD_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0B4 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0B4 {
+            I3C_SLV_CTL_0B4(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0B4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0B4")
+                .field("IBI_DONE", &self.IBI_DONE())
+                .field("MR_DONE", &self.MR_DONE())
+                .field("HJ_DONE", &self.HJ_DONE())
+                .field("ENINT", &self.ENINT())
+                .field("ENCR", &self.ENCR())
+                .field("ENHJ", &self.ENHJ())
+                .field("ENTTM", &self.ENTTM())
+                .field("SLV_IN_BUSY", &self.SLV_IN_BUSY())
+                .field("ENDXFER_CONFIRM", &self.ENDXFER_CONFIRM())
+                .field("ENDXFER_CRC_WORD", &self.ENDXFER_CRC_WORD())
+                .field("ENDXFER_EN_W_ET", &self.ENDXFER_EN_W_ET())
+                .field("ENDXFER_ACK_CAP", &self.ENDXFER_ACK_CAP())
+                .field("RSTACT_DEFINE", &self.RSTACT_DEFINE())
+                .field("IBI_PAYLOAD_SIZE", &self.IBI_PAYLOAD_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0B4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SLV_CTL_0B4 {{ IBI_DONE: {=bool:?}, MR_DONE: {=bool:?}, HJ_DONE: {=bool:?}, ENINT: {=bool:?}, ENCR: {=bool:?}, ENHJ: {=bool:?}, ENTTM: {=bool:?}, SLV_IN_BUSY: {=bool:?}, ENDXFER_CONFIRM: {=bool:?}, ENDXFER_CRC_WORD: {=u8:?}, ENDXFER_EN_W_ET: {=bool:?}, ENDXFER_ACK_CAP: {=bool:?}, RSTACT_DEFINE: {=u8:?}, IBI_PAYLOAD_SIZE: {=u8:?} }}",
+                self.IBI_DONE(), self.MR_DONE(), self.HJ_DONE(), self.ENINT(), self
+                .ENCR(), self.ENHJ(), self.ENTTM(), self.SLV_IN_BUSY(), self
+                .ENDXFER_CONFIRM(), self.ENDXFER_CRC_WORD(), self.ENDXFER_EN_W_ET(), self
+                .ENDXFER_ACK_CAP(), self.RSTACT_DEFINE(), self.IBI_PAYLOAD_SIZE()
+            )
+        }
+    }
+    ///I3c slv ctl 0b8.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0B8(pub u32);
+    impl I3C_SLV_CTL_0B8 {
+        ///Bits \[15:0\]: Slave max read length.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MRL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Slave max read length.
+        #[inline(always)]
+        pub const fn set_MRL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Slave max write length.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MWL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Slave max write length.
+        #[inline(always)]
+        pub const fn set_MWL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0B8 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0B8 {
+            I3C_SLV_CTL_0B8(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0B8 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0B8")
+                .field("MRL", &self.MRL())
+                .field("MWL", &self.MWL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0B8 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_SLV_CTL_0B8 {{ MRL: {=u16:?}, MWL: {=u16:?} }}", self.MRL(), self
+                .MWL()
+            )
+        }
+    }
+    ///I3c slv ctl 0bc.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0BC(pub u32);
+    impl I3C_SLV_CTL_0BC {
+        ///Bits \[6:0\] (read-only): Group address 0 value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_ADDR_0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\] (read-only): Group address 0 value.
+        #[inline(always)]
+        pub const fn set_GROUP_ADDR_0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bit \[7\] (read-only): Group address 0 valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_ADDR_0_VALID(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Group address 0 valid.
+        #[inline(always)]
+        pub const fn set_GROUP_ADDR_0_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[14:8\] (read-only): Group address 1 value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_ADDR_1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\] (read-only): Group address 1 value.
+        #[inline(always)]
+        pub const fn set_GROUP_ADDR_1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bit \[15\] (read-only): Group address 1 valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_ADDR_1_VALID(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Group address 1 valid.
+        #[inline(always)]
+        pub const fn set_GROUP_ADDR_1_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[22:16\] (read-only): Group address 2 value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_ADDR_2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\] (read-only): Group address 2 value.
+        #[inline(always)]
+        pub const fn set_GROUP_ADDR_2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bit \[23\] (read-only): Group address 2 valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_ADDR_2_VALID(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (read-only): Group address 2 valid.
+        #[inline(always)]
+        pub const fn set_GROUP_ADDR_2_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[30:24\] (read-only): Group address 3 value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_ADDR_3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\] (read-only): Group address 3 value.
+        #[inline(always)]
+        pub const fn set_GROUP_ADDR_3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+        ///Bit \[31\] (read-only): Group address 3 valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_ADDR_3_VALID(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Group address 3 valid.
+        #[inline(always)]
+        pub const fn set_GROUP_ADDR_3_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0BC {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0BC {
+            I3C_SLV_CTL_0BC(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0BC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0BC")
+                .field("GROUP_ADDR_0", &self.GROUP_ADDR_0())
+                .field("GROUP_ADDR_0_VALID", &self.GROUP_ADDR_0_VALID())
+                .field("GROUP_ADDR_1", &self.GROUP_ADDR_1())
+                .field("GROUP_ADDR_1_VALID", &self.GROUP_ADDR_1_VALID())
+                .field("GROUP_ADDR_2", &self.GROUP_ADDR_2())
+                .field("GROUP_ADDR_2_VALID", &self.GROUP_ADDR_2_VALID())
+                .field("GROUP_ADDR_3", &self.GROUP_ADDR_3())
+                .field("GROUP_ADDR_3_VALID", &self.GROUP_ADDR_3_VALID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0BC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SLV_CTL_0BC {{ GROUP_ADDR_0: {=u8:?}, GROUP_ADDR_0_VALID: {=bool:?}, GROUP_ADDR_1: {=u8:?}, GROUP_ADDR_1_VALID: {=bool:?}, GROUP_ADDR_2: {=u8:?}, GROUP_ADDR_2_VALID: {=bool:?}, GROUP_ADDR_3: {=u8:?}, GROUP_ADDR_3_VALID: {=bool:?} }}",
+                self.GROUP_ADDR_0(), self.GROUP_ADDR_0_VALID(), self.GROUP_ADDR_1(), self
+                .GROUP_ADDR_1_VALID(), self.GROUP_ADDR_2(), self.GROUP_ADDR_2_VALID(),
+                self.GROUP_ADDR_3(), self.GROUP_ADDR_3_VALID()
+            )
+        }
+    }
+    ///I3c slv ctl 0c0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0C0(pub u32);
+    impl I3C_SLV_CTL_0C0 {
+        ///Bits \[7:0\]: Reset i3c time value for RSTACT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_I3C_TIME(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Reset i3c time value for RSTACT.
+        #[inline(always)]
+        pub const fn set_RST_I3C_TIME(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Reset whole chip time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_WHOLE_CHIP_TIME(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Reset whole chip time.
+        #[inline(always)]
+        pub const fn set_RST_WHOLE_CHIP_TIME(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Reset debug network time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_DBG_NETWORK_TIME(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Reset debug network time.
+        #[inline(always)]
+        pub const fn set_RST_DBG_NETWORK_TIME(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0C0 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0C0 {
+            I3C_SLV_CTL_0C0(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0C0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0C0")
+                .field("RST_I3C_TIME", &self.RST_I3C_TIME())
+                .field("RST_WHOLE_CHIP_TIME", &self.RST_WHOLE_CHIP_TIME())
+                .field("RST_DBG_NETWORK_TIME", &self.RST_DBG_NETWORK_TIME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0C0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SLV_CTL_0C0 {{ RST_I3C_TIME: {=u8:?}, RST_WHOLE_CHIP_TIME: {=u8:?}, RST_DBG_NETWORK_TIME: {=u8:?} }}",
+                self.RST_I3C_TIME(), self.RST_WHOLE_CHIP_TIME(), self
+                .RST_DBG_NETWORK_TIME()
+            )
+        }
+    }
+    ///I3c slv ctl 0c4.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0C4(pub u32);
+    impl I3C_SLV_CTL_0C4 {
+        ///Bits \[7:0\]: Getmxds maxrd.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETMXDS_MAXRD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Getmxds maxrd.
+        #[inline(always)]
+        pub const fn set_GETMXDS_MAXRD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Getmxds maxwr.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETMXDS_MAXWR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Getmxds maxwr.
+        #[inline(always)]
+        pub const fn set_GETMXDS_MAXWR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0C4 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0C4 {
+            I3C_SLV_CTL_0C4(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0C4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0C4")
+                .field("GETMXDS_MAXRD", &self.GETMXDS_MAXRD())
+                .field("GETMXDS_MAXWR", &self.GETMXDS_MAXWR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0C4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SLV_CTL_0C4 {{ GETMXDS_MAXRD: {=u8:?}, GETMXDS_MAXWR: {=u8:?} }}",
+                self.GETMXDS_MAXRD(), self.GETMXDS_MAXWR()
+            )
+        }
+    }
+    ///I3c slv ctl 0c8.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0C8(pub u32);
+    impl I3C_SLV_CTL_0C8 {
+        ///Bits \[7:0\]: Getmxds maxrdturn l.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETMXDS_MAXRDTURN_L(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Getmxds maxrdturn l.
+        #[inline(always)]
+        pub const fn set_GETMXDS_MAXRDTURN_L(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Getmxds maxrdturn m.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETMXDS_MAXRDTURN_M(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Getmxds maxrdturn m.
+        #[inline(always)]
+        pub const fn set_GETMXDS_MAXRDTURN_M(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Getmxds maxrdturn h.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETMXDS_MAXRDTURN_H(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Getmxds maxrdturn h.
+        #[inline(always)]
+        pub const fn set_GETMXDS_MAXRDTURN_H(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[24\]: GETMXDS return sceheme.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETMXDS_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: GETMXDS return sceheme.
+        #[inline(always)]
+        pub const fn set_GETMXDS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Pending interrupt hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PENDING_INT_HW(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Pending interrupt hardware.
+        #[inline(always)]
+        pub const fn set_PENDING_INT_HW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0C8 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0C8 {
+            I3C_SLV_CTL_0C8(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0C8 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0C8")
+                .field("GETMXDS_MAXRDTURN_L", &self.GETMXDS_MAXRDTURN_L())
+                .field("GETMXDS_MAXRDTURN_M", &self.GETMXDS_MAXRDTURN_M())
+                .field("GETMXDS_MAXRDTURN_H", &self.GETMXDS_MAXRDTURN_H())
+                .field("GETMXDS_EN", &self.GETMXDS_EN())
+                .field("PENDING_INT_HW", &self.PENDING_INT_HW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0C8 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SLV_CTL_0C8 {{ GETMXDS_MAXRDTURN_L: {=u8:?}, GETMXDS_MAXRDTURN_M: {=u8:?}, GETMXDS_MAXRDTURN_H: {=u8:?}, GETMXDS_EN: {=bool:?}, PENDING_INT_HW: {=bool:?} }}",
+                self.GETMXDS_MAXRDTURN_L(), self.GETMXDS_MAXRDTURN_M(), self
+                .GETMXDS_MAXRDTURN_H(), self.GETMXDS_EN(), self.PENDING_INT_HW()
+            )
+        }
+    }
+    ///I3c slv ctl 0cc.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0CC(pub u32);
+    impl I3C_SLV_CTL_0CC {
+        ///Bits \[15:0\]: Getstatus tgtstat.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETSTATUS_TGTSTAT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Getstatus tgtstat.
+        #[inline(always)]
+        pub const fn set_GETSTATUS_TGTSTAT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Getstatus precr.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETSTATUS_PRECR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Getstatus precr.
+        #[inline(always)]
+        pub const fn set_GETSTATUS_PRECR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0CC {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0CC {
+            I3C_SLV_CTL_0CC(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0CC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0CC")
+                .field("GETSTATUS_TGTSTAT", &self.GETSTATUS_TGTSTAT())
+                .field("GETSTATUS_PRECR", &self.GETSTATUS_PRECR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0CC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SLV_CTL_0CC {{ GETSTATUS_TGTSTAT: {=u16:?}, GETSTATUS_PRECR: {=u16:?} }}",
+                self.GETSTATUS_TGTSTAT(), self.GETSTATUS_PRECR()
+            )
+        }
+    }
+    ///I3c slv ctl 0d0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0D0(pub u32);
+    impl I3C_SLV_CTL_0D0 {
+        ///Bits \[31:0\]: Getcaps tgtcaps.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETCAPS_TGTCAPS(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Getcaps tgtcaps.
+        #[inline(always)]
+        pub const fn set_GETCAPS_TGTCAPS(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0D0 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0D0 {
+            I3C_SLV_CTL_0D0(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0D0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0D0")
+                .field("GETCAPS_TGTCAPS", &self.GETCAPS_TGTCAPS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0D0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_SLV_CTL_0D0 {{ GETCAPS_TGTCAPS: {=u32:?} }}", self
+                .GETCAPS_TGTCAPS()
+            )
+        }
+    }
+    ///I3c slv ctl 0d4.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SLV_CTL_0D4(pub u32);
+    impl I3C_SLV_CTL_0D4 {
+        ///Bits \[15:0\]: Getcaps crcaps.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETCAPS_CRCAPS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Getcaps crcaps.
+        #[inline(always)]
+        pub const fn set_GETCAPS_CRCAPS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Getcaps vtcaps.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GETCAPS_VTCAPS(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Getcaps vtcaps.
+        #[inline(always)]
+        pub const fn set_GETCAPS_VTCAPS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for I3C_SLV_CTL_0D4 {
+        #[inline(always)]
+        fn default() -> I3C_SLV_CTL_0D4 {
+            I3C_SLV_CTL_0D4(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SLV_CTL_0D4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SLV_CTL_0D4")
+                .field("GETCAPS_CRCAPS", &self.GETCAPS_CRCAPS())
+                .field("GETCAPS_VTCAPS", &self.GETCAPS_VTCAPS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SLV_CTL_0D4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SLV_CTL_0D4 {{ GETCAPS_CRCAPS: {=u16:?}, GETCAPS_VTCAPS: {=u16:?} }}",
+                self.GETCAPS_CRCAPS(), self.GETCAPS_VTCAPS()
+            )
+        }
+    }
+    ///Length of the SCL tie-low pattern.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SPECIAL_PATTERN_SCL_TIEL_SET(pub u32);
+    impl I3C_SPECIAL_PATTERN_SCL_TIEL_SET {
+        ///Bits \[31:0\]: I3C special pattern SCL tie low count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SCL_TIEL_CNT(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: I3C special pattern SCL tie low count.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SCL_TIEL_CNT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_SPECIAL_PATTERN_SCL_TIEL_SET {
+        #[inline(always)]
+        fn default() -> I3C_SPECIAL_PATTERN_SCL_TIEL_SET {
+            I3C_SPECIAL_PATTERN_SCL_TIEL_SET(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SPECIAL_PATTERN_SCL_TIEL_SET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SPECIAL_PATTERN_SCL_TIEL_SET")
+                .field(
+                    "I3C_SPECIAL_PATTERN_SCL_TIEL_CNT",
+                    &self.I3C_SPECIAL_PATTERN_SCL_TIEL_CNT(),
+                )
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SPECIAL_PATTERN_SCL_TIEL_SET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SPECIAL_PATTERN_SCL_TIEL_SET {{ I3C_SPECIAL_PATTERN_SCL_TIEL_CNT: {=u32:?} }}",
+                self.I3C_SPECIAL_PATTERN_SCL_TIEL_CNT()
+            )
+        }
+    }
+    ///SDA bits driven during the SCL toggle special pattern.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT(pub u32);
+    impl I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT {
+        ///Bits \[31:0\]: I3C special pattern SCL toggle SDA pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SCL_TOGGLE_SDA_PAT(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: I3C special pattern SCL toggle SDA pattern.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SCL_TOGGLE_SDA_PAT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT {
+        #[inline(always)]
+        fn default() -> I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT {
+            I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT")
+                .field(
+                    "I3C_SPECIAL_PATTERN_SCL_TOGGLE_SDA_PAT",
+                    &self.I3C_SPECIAL_PATTERN_SCL_TOGGLE_SDA_PAT(),
+                )
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT {{ I3C_SPECIAL_PATTERN_SCL_TOGGLE_SDA_PAT: {=u32:?} }}",
+                self.I3C_SPECIAL_PATTERN_SCL_TOGGLE_SDA_PAT()
+            )
+        }
+    }
+    ///SCL toggle special pattern repeat and count.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET(pub u32);
+    impl I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET {
+        ///Bits \[4:0\]: Special pattern: SCL toggle cnt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SCL_TOGGLE_CNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Special pattern: SCL toggle cnt.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SCL_TOGGLE_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[17:8\]: Special pattern SCL toggle repeat num.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT_REPEAT(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[17:8\]: Special pattern SCL toggle repeat num.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT_REPEAT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 8usize))
+                | (((val as u32) & 0x03ff) << 8usize);
+        }
+    }
+    impl Default for I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET {
+        #[inline(always)]
+        fn default() -> I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET {
+            I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET")
+                .field(
+                    "I3C_SPECIAL_PATTERN_SCL_TOGGLE_CNT",
+                    &self.I3C_SPECIAL_PATTERN_SCL_TOGGLE_CNT(),
+                )
+                .field(
+                    "I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT_REPEAT",
+                    &self.I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT_REPEAT(),
+                )
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET {{ I3C_SPECIAL_PATTERN_SCL_TOGGLE_CNT: {=u8:?}, I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT_REPEAT: {=u16:?} }}",
+                self.I3C_SPECIAL_PATTERN_SCL_TOGGLE_CNT(), self
+                .I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT_REPEAT()
+            )
+        }
+    }
+    ///Special pattern generation timing and detection options.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SPECIAL_PATTERN_SET(pub u32);
+    impl I3C_SPECIAL_PATTERN_SET {
+        ///Bits \[7:0\]: I3C special pattern SCL go high count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SCL_GO_HIGH_CNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: I3C special pattern SCL go high count.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SCL_GO_HIGH_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: I3C special pattern SDA low count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SDA_LCNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: I3C special pattern SDA low count.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SDA_LCNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: I3C special pattern SDA high count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SDA_HCNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: I3C special pattern SDA high count.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SDA_HCNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[24\]: Detect HDR exit occur without Stop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HDR_EXT_WITHOUT_STOP(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Detect HDR exit occur without Stop.
+        #[inline(always)]
+        pub const fn set_HDR_EXT_WITHOUT_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Detect Target reset occur without Stop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_RST_WITHOUT_START_STOP(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Detect Target reset occur without Stop.
+        #[inline(always)]
+        pub const fn set_TG_RST_WITHOUT_START_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: SDA stuck hold sclh reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_STUCK_HOLD_SCLH_RST(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: SDA stuck hold sclh reset.
+        #[inline(always)]
+        pub const fn set_SDA_STUCK_HOLD_SCLH_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: SDA stuck pattern auto hold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_STUCK_PAT_AUTO_HOLD(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: SDA stuck pattern auto hold.
+        #[inline(always)]
+        pub const fn set_SDA_STUCK_PAT_AUTO_HOLD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: I3C SDA stuck pattern auto T bit high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SDA_STUCK_PAT_AUTO_TBIT_HIGH(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: I3C SDA stuck pattern auto T bit high.
+        #[inline(always)]
+        pub const fn set_I3C_SDA_STUCK_PAT_AUTO_TBIT_HIGH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for I3C_SPECIAL_PATTERN_SET {
+        #[inline(always)]
+        fn default() -> I3C_SPECIAL_PATTERN_SET {
+            I3C_SPECIAL_PATTERN_SET(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SPECIAL_PATTERN_SET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SPECIAL_PATTERN_SET")
+                .field(
+                    "I3C_SPECIAL_PATTERN_SCL_GO_HIGH_CNT",
+                    &self.I3C_SPECIAL_PATTERN_SCL_GO_HIGH_CNT(),
+                )
+                .field(
+                    "I3C_SPECIAL_PATTERN_SDA_LCNT",
+                    &self.I3C_SPECIAL_PATTERN_SDA_LCNT(),
+                )
+                .field(
+                    "I3C_SPECIAL_PATTERN_SDA_HCNT",
+                    &self.I3C_SPECIAL_PATTERN_SDA_HCNT(),
+                )
+                .field("HDR_EXT_WITHOUT_STOP", &self.HDR_EXT_WITHOUT_STOP())
+                .field("TG_RST_WITHOUT_START_STOP", &self.TG_RST_WITHOUT_START_STOP())
+                .field("SDA_STUCK_HOLD_SCLH_RST", &self.SDA_STUCK_HOLD_SCLH_RST())
+                .field("SDA_STUCK_PAT_AUTO_HOLD", &self.SDA_STUCK_PAT_AUTO_HOLD())
+                .field(
+                    "I3C_SDA_STUCK_PAT_AUTO_TBIT_HIGH",
+                    &self.I3C_SDA_STUCK_PAT_AUTO_TBIT_HIGH(),
+                )
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SPECIAL_PATTERN_SET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SPECIAL_PATTERN_SET {{ I3C_SPECIAL_PATTERN_SCL_GO_HIGH_CNT: {=u8:?}, I3C_SPECIAL_PATTERN_SDA_LCNT: {=u8:?}, I3C_SPECIAL_PATTERN_SDA_HCNT: {=u8:?}, HDR_EXT_WITHOUT_STOP: {=bool:?}, TG_RST_WITHOUT_START_STOP: {=bool:?}, SDA_STUCK_HOLD_SCLH_RST: {=bool:?}, SDA_STUCK_PAT_AUTO_HOLD: {=bool:?}, I3C_SDA_STUCK_PAT_AUTO_TBIT_HIGH: {=bool:?} }}",
+                self.I3C_SPECIAL_PATTERN_SCL_GO_HIGH_CNT(), self
+                .I3C_SPECIAL_PATTERN_SDA_LCNT(), self.I3C_SPECIAL_PATTERN_SDA_HCNT(),
+                self.HDR_EXT_WITHOUT_STOP(), self.TG_RST_WITHOUT_START_STOP(), self
+                .SDA_STUCK_HOLD_SCLH_RST(), self.SDA_STUCK_PAT_AUTO_HOLD(), self
+                .I3C_SDA_STUCK_PAT_AUTO_TBIT_HIGH()
+            )
+        }
+    }
+    ///More special pattern timing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SPECIAL_PATTERN_SET_ADDITIONAL(pub u32);
+    impl I3C_SPECIAL_PATTERN_SET_ADDITIONAL {
+        ///Bits \[7:0\]: I3C special pattern setup count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SETUP_CNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: I3C special pattern setup count.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SETUP_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Special pattern sda transition count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SDA_TRAN_CNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Special pattern sda transition count.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SDA_TRAN_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[25:16\]: Target to controller handoff wait count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_TO_CR_HANDOFF_WAIT_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\]: Target to controller handoff wait count.
+        #[inline(always)]
+        pub const fn set_TG_TO_CR_HANDOFF_WAIT_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for I3C_SPECIAL_PATTERN_SET_ADDITIONAL {
+        #[inline(always)]
+        fn default() -> I3C_SPECIAL_PATTERN_SET_ADDITIONAL {
+            I3C_SPECIAL_PATTERN_SET_ADDITIONAL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SPECIAL_PATTERN_SET_ADDITIONAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SPECIAL_PATTERN_SET_ADDITIONAL")
+                .field(
+                    "I3C_SPECIAL_PATTERN_SETUP_CNT",
+                    &self.I3C_SPECIAL_PATTERN_SETUP_CNT(),
+                )
+                .field(
+                    "I3C_SPECIAL_PATTERN_SDA_TRAN_CNT",
+                    &self.I3C_SPECIAL_PATTERN_SDA_TRAN_CNT(),
+                )
+                .field("TG_TO_CR_HANDOFF_WAIT_CNT", &self.TG_TO_CR_HANDOFF_WAIT_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SPECIAL_PATTERN_SET_ADDITIONAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SPECIAL_PATTERN_SET_ADDITIONAL {{ I3C_SPECIAL_PATTERN_SETUP_CNT: {=u8:?}, I3C_SPECIAL_PATTERN_SDA_TRAN_CNT: {=u8:?}, TG_TO_CR_HANDOFF_WAIT_CNT: {=u16:?} }}",
+                self.I3C_SPECIAL_PATTERN_SETUP_CNT(), self
+                .I3C_SPECIAL_PATTERN_SDA_TRAN_CNT(), self.TG_TO_CR_HANDOFF_WAIT_CNT()
+            )
+        }
+    }
+    ///Software triggered special patterns and retry options.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SPECIAL_PATTERN_SW_OPT(pub u32);
+    impl I3C_SPECIAL_PATTERN_SW_OPT {
+        ///Bits \[3:0\]: I3C special pattern software select.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SW_SEL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: I3C special pattern software select.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SW_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: I3C special pattern software speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SW_SPEED(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: I3C special pattern software speed.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SW_SPEED(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bit \[8\]: HDR exit stop recalculate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HDR_EXT_STOP_RECALC(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: HDR exit stop recalculate.
+        #[inline(always)]
+        pub const fn set_HDR_EXT_STOP_RECALC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Target reset SDA recalculate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_RST_SDA_RECALC(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Target reset SDA recalculate.
+        #[inline(always)]
+        pub const fn set_TG_RST_SDA_RECALC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Target reset Sr recalculate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_RST_SR_RECALC(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Target reset Sr recalculate.
+        #[inline(always)]
+        pub const fn set_TG_RST_SR_RECALC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Target reset p recalculate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_RST_P_RECALC(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Target reset p recalculate.
+        #[inline(always)]
+        pub const fn set_TG_RST_P_RECALC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[30\] (read-only): SW trigger special pattern request clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SW_REQ_CLR(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): SW trigger special pattern request clear.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SW_REQ_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: SW trigger special pattern request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPECIAL_PATTERN_SW_REQ(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: SW trigger special pattern request.
+        #[inline(always)]
+        pub const fn set_I3C_SPECIAL_PATTERN_SW_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I3C_SPECIAL_PATTERN_SW_OPT {
+        #[inline(always)]
+        fn default() -> I3C_SPECIAL_PATTERN_SW_OPT {
+            I3C_SPECIAL_PATTERN_SW_OPT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SPECIAL_PATTERN_SW_OPT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SPECIAL_PATTERN_SW_OPT")
+                .field("I3C_SPECIAL_PATTERN_SW_SEL", &self.I3C_SPECIAL_PATTERN_SW_SEL())
+                .field(
+                    "I3C_SPECIAL_PATTERN_SW_SPEED",
+                    &self.I3C_SPECIAL_PATTERN_SW_SPEED(),
+                )
+                .field("HDR_EXT_STOP_RECALC", &self.HDR_EXT_STOP_RECALC())
+                .field("TG_RST_SDA_RECALC", &self.TG_RST_SDA_RECALC())
+                .field("TG_RST_SR_RECALC", &self.TG_RST_SR_RECALC())
+                .field("TG_RST_P_RECALC", &self.TG_RST_P_RECALC())
+                .field(
+                    "I3C_SPECIAL_PATTERN_SW_REQ_CLR",
+                    &self.I3C_SPECIAL_PATTERN_SW_REQ_CLR(),
+                )
+                .field("I3C_SPECIAL_PATTERN_SW_REQ", &self.I3C_SPECIAL_PATTERN_SW_REQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SPECIAL_PATTERN_SW_OPT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SPECIAL_PATTERN_SW_OPT {{ I3C_SPECIAL_PATTERN_SW_SEL: {=u8:?}, I3C_SPECIAL_PATTERN_SW_SPEED: {=u8:?}, HDR_EXT_STOP_RECALC: {=bool:?}, TG_RST_SDA_RECALC: {=bool:?}, TG_RST_SR_RECALC: {=bool:?}, TG_RST_P_RECALC: {=bool:?}, I3C_SPECIAL_PATTERN_SW_REQ_CLR: {=bool:?}, I3C_SPECIAL_PATTERN_SW_REQ: {=bool:?} }}",
+                self.I3C_SPECIAL_PATTERN_SW_SEL(), self.I3C_SPECIAL_PATTERN_SW_SPEED(),
+                self.HDR_EXT_STOP_RECALC(), self.TG_RST_SDA_RECALC(), self
+                .TG_RST_SR_RECALC(), self.TG_RST_P_RECALC(), self
+                .I3C_SPECIAL_PATTERN_SW_REQ_CLR(), self.I3C_SPECIAL_PATTERN_SW_REQ()
+            )
+        }
+    }
+    ///Spike filter settings for I2C and I3C.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SPIKE_FILTER(pub u32);
+    impl I3C_SPIKE_FILTER {
+        ///Bits \[1:0\]: I2C spike filter enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_SPIKE_FILTER_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: I2C spike filter enable.
+        #[inline(always)]
+        pub const fn set_I2C_SPIKE_FILTER_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: I3C spike filter enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPIKE_FILTER_EN(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: I3C spike filter enable.
+        #[inline(always)]
+        pub const fn set_I3C_SPIKE_FILTER_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bit \[4\]: Turn the I3C spike filter off after the broadcast address with a write bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPIKE_FILTER_OFF_AFTER_7E_RNW0_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Turn the I3C spike filter off after the broadcast address with a write bit.
+        #[inline(always)]
+        pub const fn set_I3C_SPIKE_FILTER_OFF_AFTER_7E_RNW0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: I3C spike filter on after target reset enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPIKE_FILTER_ON_AFTER_TG_RST_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: I3C spike filter on after target reset enable.
+        #[inline(always)]
+        pub const fn set_I3C_SPIKE_FILTER_ON_AFTER_TG_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[15:8\]: I3C spike filter count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_SPIKE_FILTER_CNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: I3C spike filter count.
+        #[inline(always)]
+        pub const fn set_I3C_SPIKE_FILTER_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Spike filter count for I2C device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_SPIKE_FILTER_CNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Spike filter count for I2C device.
+        #[inline(always)]
+        pub const fn set_I2C_SPIKE_FILTER_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for I3C_SPIKE_FILTER {
+        #[inline(always)]
+        fn default() -> I3C_SPIKE_FILTER {
+            I3C_SPIKE_FILTER(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SPIKE_FILTER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SPIKE_FILTER")
+                .field("I2C_SPIKE_FILTER_EN", &self.I2C_SPIKE_FILTER_EN())
+                .field("I3C_SPIKE_FILTER_EN", &self.I3C_SPIKE_FILTER_EN())
+                .field(
+                    "I3C_SPIKE_FILTER_OFF_AFTER_7E_RNW0_EN",
+                    &self.I3C_SPIKE_FILTER_OFF_AFTER_7E_RNW0_EN(),
+                )
+                .field(
+                    "I3C_SPIKE_FILTER_ON_AFTER_TG_RST_EN",
+                    &self.I3C_SPIKE_FILTER_ON_AFTER_TG_RST_EN(),
+                )
+                .field("I3C_SPIKE_FILTER_CNT", &self.I3C_SPIKE_FILTER_CNT())
+                .field("I2C_SPIKE_FILTER_CNT", &self.I2C_SPIKE_FILTER_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SPIKE_FILTER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SPIKE_FILTER {{ I2C_SPIKE_FILTER_EN: {=u8:?}, I3C_SPIKE_FILTER_EN: {=u8:?}, I3C_SPIKE_FILTER_OFF_AFTER_7E_RNW0_EN: {=bool:?}, I3C_SPIKE_FILTER_ON_AFTER_TG_RST_EN: {=bool:?}, I3C_SPIKE_FILTER_CNT: {=u8:?}, I2C_SPIKE_FILTER_CNT: {=u8:?} }}",
+                self.I2C_SPIKE_FILTER_EN(), self.I3C_SPIKE_FILTER_EN(), self
+                .I3C_SPIKE_FILTER_OFF_AFTER_7E_RNW0_EN(), self
+                .I3C_SPIKE_FILTER_ON_AFTER_TG_RST_EN(), self.I3C_SPIKE_FILTER_CNT(), self
+                .I2C_SPIKE_FILTER_CNT()
+            )
+        }
+    }
+    ///Counts before a Repeated Start or Stop.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SR_P_PREPARE_SCL_SDA_CNT(pub u32);
+    impl I3C_SR_P_PREPARE_SCL_SDA_CNT {
+        ///Bits \[10:0\]: Sr p prepare SCL low count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SR_P_PREPARE_SCL_LCNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Sr p prepare SCL low count.
+        #[inline(always)]
+        pub const fn set_SR_P_PREPARE_SCL_LCNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: SDA prepare transition count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_PREPARE_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: SDA prepare transition count.
+        #[inline(always)]
+        pub const fn set_SDA_PREPARE_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_SR_P_PREPARE_SCL_SDA_CNT {
+        #[inline(always)]
+        fn default() -> I3C_SR_P_PREPARE_SCL_SDA_CNT {
+            I3C_SR_P_PREPARE_SCL_SDA_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SR_P_PREPARE_SCL_SDA_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SR_P_PREPARE_SCL_SDA_CNT")
+                .field("SR_P_PREPARE_SCL_LCNT", &self.SR_P_PREPARE_SCL_LCNT())
+                .field("SDA_PREPARE_TRAN_CNT", &self.SDA_PREPARE_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SR_P_PREPARE_SCL_SDA_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SR_P_PREPARE_SCL_SDA_CNT {{ SR_P_PREPARE_SCL_LCNT: {=u16:?}, SDA_PREPARE_TRAN_CNT: {=u16:?} }}",
+                self.SR_P_PREPARE_SCL_LCNT(), self.SDA_PREPARE_TRAN_CNT()
+            )
+        }
+    }
+    ///State machines and role of the controller core.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_STATUS(pub u32);
+    impl I3C_STATUS {
+        ///Bit \[0\] (read-only): I3C controller mode - Primary master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_PRIMARY_MST(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): I3C controller mode - Primary master.
+        #[inline(always)]
+        pub const fn set_MODE_PRIMARY_MST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): I3C controller mode - Primary slave.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_PRIMARY_SLV(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): I3C controller mode - Primary slave.
+        #[inline(always)]
+        pub const fn set_MODE_PRIMARY_SLV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Mode primary master to slave.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_PRIMARY_MST_TO_SLV(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Mode primary master to slave.
+        #[inline(always)]
+        pub const fn set_MODE_PRIMARY_MST_TO_SLV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Mode primary slave to master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_PRIMARY_SLV_TO_MST(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Mode primary slave to master.
+        #[inline(always)]
+        pub const fn set_MODE_PRIMARY_SLV_TO_MST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): I3C controller mode - Secondary master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_SECONDARY_MST(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): I3C controller mode - Secondary master.
+        #[inline(always)]
+        pub const fn set_MODE_SECONDARY_MST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): I3C controller mode - Secondary slave.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_SECONDARY_SLV(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): I3C controller mode - Secondary slave.
+        #[inline(always)]
+        pub const fn set_MODE_SECONDARY_SLV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Mode secondary master to slave.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_SECONDARY_MST_TO_SLV(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Mode secondary master to slave.
+        #[inline(always)]
+        pub const fn set_MODE_SECONDARY_MST_TO_SLV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Mode secondary slave to master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_SECONDARY_SLV_TO_MST(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Mode secondary slave to master.
+        #[inline(always)]
+        pub const fn set_MODE_SECONDARY_SLV_TO_MST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): I3C controller mode - Pure slave.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_PURE_SLV(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): I3C controller mode - Pure slave.
+        #[inline(always)]
+        pub const fn set_MODE_PURE_SLV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): DMA abort in progress.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_ABORTED(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): DMA abort in progress.
+        #[inline(always)]
+        pub const fn set_DMA_ABORTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[12\] (read-only): I3C controller is in critical section.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_IN_CRITICAL_SECTION(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): I3C controller is in critical section.
+        #[inline(always)]
+        pub const fn set_MST_IN_CRITICAL_SECTION(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bits \[22:16\] (read-only): Slave mode dynamic address value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_DYNAMIC_ADDRESS(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\] (read-only): Slave mode dynamic address value.
+        #[inline(always)]
+        pub const fn set_SLV_DYNAMIC_ADDRESS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bit \[23\] (read-only): Slave mode dynamic address valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_DYNAMIC_ADDRESS_VALID(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (read-only): Slave mode dynamic address valid.
+        #[inline(always)]
+        pub const fn set_SLV_DYNAMIC_ADDRESS_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[27:24\] (read-only): Master Transaction Layer Control State.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_TRANS_STATE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\] (read-only): Master Transaction Layer Control State.
+        #[inline(always)]
+        pub const fn set_MST_TRANS_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+    }
+    impl Default for I3C_STATUS {
+        #[inline(always)]
+        fn default() -> I3C_STATUS {
+            I3C_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_STATUS")
+                .field("MODE_PRIMARY_MST", &self.MODE_PRIMARY_MST())
+                .field("MODE_PRIMARY_SLV", &self.MODE_PRIMARY_SLV())
+                .field("MODE_PRIMARY_MST_TO_SLV", &self.MODE_PRIMARY_MST_TO_SLV())
+                .field("MODE_PRIMARY_SLV_TO_MST", &self.MODE_PRIMARY_SLV_TO_MST())
+                .field("MODE_SECONDARY_MST", &self.MODE_SECONDARY_MST())
+                .field("MODE_SECONDARY_SLV", &self.MODE_SECONDARY_SLV())
+                .field("MODE_SECONDARY_MST_TO_SLV", &self.MODE_SECONDARY_MST_TO_SLV())
+                .field("MODE_SECONDARY_SLV_TO_MST", &self.MODE_SECONDARY_SLV_TO_MST())
+                .field("MODE_PURE_SLV", &self.MODE_PURE_SLV())
+                .field("DMA_ABORTED", &self.DMA_ABORTED())
+                .field("MST_IN_CRITICAL_SECTION", &self.MST_IN_CRITICAL_SECTION())
+                .field("SLV_DYNAMIC_ADDRESS", &self.SLV_DYNAMIC_ADDRESS())
+                .field("SLV_DYNAMIC_ADDRESS_VALID", &self.SLV_DYNAMIC_ADDRESS_VALID())
+                .field("MST_TRANS_STATE", &self.MST_TRANS_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_STATUS {{ MODE_PRIMARY_MST: {=bool:?}, MODE_PRIMARY_SLV: {=bool:?}, MODE_PRIMARY_MST_TO_SLV: {=bool:?}, MODE_PRIMARY_SLV_TO_MST: {=bool:?}, MODE_SECONDARY_MST: {=bool:?}, MODE_SECONDARY_SLV: {=bool:?}, MODE_SECONDARY_MST_TO_SLV: {=bool:?}, MODE_SECONDARY_SLV_TO_MST: {=bool:?}, MODE_PURE_SLV: {=bool:?}, DMA_ABORTED: {=bool:?}, MST_IN_CRITICAL_SECTION: {=bool:?}, SLV_DYNAMIC_ADDRESS: {=u8:?}, SLV_DYNAMIC_ADDRESS_VALID: {=bool:?}, MST_TRANS_STATE: {=u8:?} }}",
+                self.MODE_PRIMARY_MST(), self.MODE_PRIMARY_SLV(), self
+                .MODE_PRIMARY_MST_TO_SLV(), self.MODE_PRIMARY_SLV_TO_MST(), self
+                .MODE_SECONDARY_MST(), self.MODE_SECONDARY_SLV(), self
+                .MODE_SECONDARY_MST_TO_SLV(), self.MODE_SECONDARY_SLV_TO_MST(), self
+                .MODE_PURE_SLV(), self.DMA_ABORTED(), self.MST_IN_CRITICAL_SECTION(),
+                self.SLV_DYNAMIC_ADDRESS(), self.SLV_DYNAMIC_ADDRESS_VALID(), self
+                .MST_TRANS_STATE()
+            )
+        }
+    }
+    ///More state of the controller core.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_STATUS_C(pub u32);
+    impl I3C_STATUS_C {
+        ///Bits \[4:0\] (read-only): Master Write State.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_WRITE_STATE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\] (read-only): Master Write State.
+        #[inline(always)]
+        pub const fn set_MST_WRITE_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[10:6\] (read-only): Master DDR Write State.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_WRITE_DDR_STATE(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[10:6\] (read-only): Master DDR Write State.
+        #[inline(always)]
+        pub const fn set_MST_WRITE_DDR_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 6usize)) | (((val as u32) & 0x1f) << 6usize);
+        }
+        ///Bits \[16:12\] (read-only): Master Read State.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_READ_STATE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[16:12\] (read-only): Master Read State.
+        #[inline(always)]
+        pub const fn set_MST_READ_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 12usize)) | (((val as u32) & 0x1f) << 12usize);
+        }
+        ///Bits \[24:20\] (read-only): Master DDR Read State.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_READ_DDR_STATE(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[24:20\] (read-only): Master DDR Read State.
+        #[inline(always)]
+        pub const fn set_MST_READ_DDR_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 20usize)) | (((val as u32) & 0x1f) << 20usize);
+        }
+        ///Bits \[31:28\] (read-only): Master Internal State.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MST_INTERNAL_STATE(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\] (read-only): Master Internal State.
+        #[inline(always)]
+        pub const fn set_MST_INTERNAL_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for I3C_STATUS_C {
+        #[inline(always)]
+        fn default() -> I3C_STATUS_C {
+            I3C_STATUS_C(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_STATUS_C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_STATUS_C")
+                .field("MST_WRITE_STATE", &self.MST_WRITE_STATE())
+                .field("MST_WRITE_DDR_STATE", &self.MST_WRITE_DDR_STATE())
+                .field("MST_READ_STATE", &self.MST_READ_STATE())
+                .field("MST_READ_DDR_STATE", &self.MST_READ_DDR_STATE())
+                .field("MST_INTERNAL_STATE", &self.MST_INTERNAL_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_STATUS_C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_STATUS_C {{ MST_WRITE_STATE: {=u8:?}, MST_WRITE_DDR_STATE: {=u8:?}, MST_READ_STATE: {=u8:?}, MST_READ_DDR_STATE: {=u8:?}, MST_INTERNAL_STATE: {=u8:?} }}",
+                self.MST_WRITE_STATE(), self.MST_WRITE_DDR_STATE(), self
+                .MST_READ_STATE(), self.MST_READ_DDR_STATE(), self.MST_INTERNAL_STATE()
+            )
+        }
+    }
+    ///Software control of the SCL and SDA pins.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_SW_CTRL(pub u32);
+    impl I3C_SW_CTRL {
+        ///Bits \[2:0\]: Software force SDA pullup en.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_SDA_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Software force SDA pullup en.
+        #[inline(always)]
+        pub const fn set_SW_SDA_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bit \[3\]: Software force SDA output enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_SDA_OE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Software force SDA output enable.
+        #[inline(always)]
+        pub const fn set_SW_SDA_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Software force SDA output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_SDA_O(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Software force SDA output.
+        #[inline(always)]
+        pub const fn set_SW_SDA_O(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Software force SDA input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_SDA_I(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Software force SDA input.
+        #[inline(always)]
+        pub const fn set_SW_SDA_I(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[10:8\]: Software force SCL pullup en.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_SCL_PULLUP_EN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\]: Software force SCL pullup en.
+        #[inline(always)]
+        pub const fn set_SW_SCL_PULLUP_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bit \[11\]: Software force SCL output enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_SCL_OE(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Software force SCL output enable.
+        #[inline(always)]
+        pub const fn set_SW_SCL_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Software force SCL output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_SCL_O(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Software force SCL output.
+        #[inline(always)]
+        pub const fn set_SW_SCL_O(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Software force SCL input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_SCL_I(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Software force SCL input.
+        #[inline(always)]
+        pub const fn set_SW_SCL_I(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bits \[31:24\]: Software enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_ENABLE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Software enable.
+        #[inline(always)]
+        pub const fn set_SW_ENABLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I3C_SW_CTRL {
+        #[inline(always)]
+        fn default() -> I3C_SW_CTRL {
+            I3C_SW_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_SW_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_SW_CTRL")
+                .field("SW_SDA_PULLUP_EN", &self.SW_SDA_PULLUP_EN())
+                .field("SW_SDA_OE", &self.SW_SDA_OE())
+                .field("SW_SDA_O", &self.SW_SDA_O())
+                .field("SW_SDA_I", &self.SW_SDA_I())
+                .field("SW_SCL_PULLUP_EN", &self.SW_SCL_PULLUP_EN())
+                .field("SW_SCL_OE", &self.SW_SCL_OE())
+                .field("SW_SCL_O", &self.SW_SCL_O())
+                .field("SW_SCL_I", &self.SW_SCL_I())
+                .field("SW_ENABLE", &self.SW_ENABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_SW_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_SW_CTRL {{ SW_SDA_PULLUP_EN: {=u8:?}, SW_SDA_OE: {=bool:?}, SW_SDA_O: {=bool:?}, SW_SDA_I: {=bool:?}, SW_SCL_PULLUP_EN: {=u8:?}, SW_SCL_OE: {=bool:?}, SW_SCL_O: {=bool:?}, SW_SCL_I: {=bool:?}, SW_ENABLE: {=u8:?} }}",
+                self.SW_SDA_PULLUP_EN(), self.SW_SDA_OE(), self.SW_SDA_O(), self
+                .SW_SDA_I(), self.SW_SCL_PULLUP_EN(), self.SW_SCL_OE(), self.SW_SCL_O(),
+                self.SW_SCL_I(), self.SW_ENABLE()
+            )
+        }
+    }
+    ///SDA drive delay of an I3C target.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_TG_SDA_TRAN_CNT(pub u32);
+    impl I3C_TG_SDA_TRAN_CNT {
+        ///Bits \[10:0\]: Target DDR SDA transition count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_DDR_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Target DDR SDA transition count.
+        #[inline(always)]
+        pub const fn set_TG_DDR_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\]: Target I3C SDA transition count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_I3C_SDA_TRAN_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Target I3C SDA transition count.
+        #[inline(always)]
+        pub const fn set_TG_I3C_SDA_TRAN_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for I3C_TG_SDA_TRAN_CNT {
+        #[inline(always)]
+        fn default() -> I3C_TG_SDA_TRAN_CNT {
+            I3C_TG_SDA_TRAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_TG_SDA_TRAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_TG_SDA_TRAN_CNT")
+                .field("TG_DDR_SDA_TRAN_CNT", &self.TG_DDR_SDA_TRAN_CNT())
+                .field("TG_I3C_SDA_TRAN_CNT", &self.TG_I3C_SDA_TRAN_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_TG_SDA_TRAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_TG_SDA_TRAN_CNT {{ TG_DDR_SDA_TRAN_CNT: {=u16:?}, TG_I3C_SDA_TRAN_CNT: {=u16:?} }}",
+                self.TG_DDR_SDA_TRAN_CNT(), self.TG_I3C_SDA_TRAN_CNT()
+            )
+        }
+    }
+    ///Extra ACK time for an address seen by a target.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_TG_WR_ADDR_ACK_PROLONG(pub u32);
+    impl I3C_TG_WR_ADDR_ACK_PROLONG {
+        ///Bits \[10:0\]: SDR target write address ACK prolong count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_TG_WR_ADDR_ACK_PROLONG_CNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: SDR target write address ACK prolong count.
+        #[inline(always)]
+        pub const fn set_SDR_TG_WR_ADDR_ACK_PROLONG_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bit \[31\]: SDR target write address ACK prolong enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_TG_WR_ADDR_ACK_PROLONG_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: SDR target write address ACK prolong enable.
+        #[inline(always)]
+        pub const fn set_SDR_TG_WR_ADDR_ACK_PROLONG_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I3C_TG_WR_ADDR_ACK_PROLONG {
+        #[inline(always)]
+        fn default() -> I3C_TG_WR_ADDR_ACK_PROLONG {
+            I3C_TG_WR_ADDR_ACK_PROLONG(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_TG_WR_ADDR_ACK_PROLONG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_TG_WR_ADDR_ACK_PROLONG")
+                .field(
+                    "SDR_TG_WR_ADDR_ACK_PROLONG_CNT",
+                    &self.SDR_TG_WR_ADDR_ACK_PROLONG_CNT(),
+                )
+                .field(
+                    "SDR_TG_WR_ADDR_ACK_PROLONG_EN",
+                    &self.SDR_TG_WR_ADDR_ACK_PROLONG_EN(),
+                )
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_TG_WR_ADDR_ACK_PROLONG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_TG_WR_ADDR_ACK_PROLONG {{ SDR_TG_WR_ADDR_ACK_PROLONG_CNT: {=u16:?}, SDR_TG_WR_ADDR_ACK_PROLONG_EN: {=bool:?} }}",
+                self.SDR_TG_WR_ADDR_ACK_PROLONG_CNT(), self
+                .SDR_TG_WR_ADDR_ACK_PROLONG_EN()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_VALUE32(pub u32);
+    impl I3C_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_VALUE32 {
+        #[inline(always)]
+        fn default() -> I3C_VALUE32 {
+            I3C_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I3C_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Write DMA thresholds and clear.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_WDMA_CTL(pub u32);
+    impl I3C_WDMA_CTL {
+        ///Bit \[0\]: WDMA software clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_WDMA_SW_CLR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: WDMA software clear.
+        #[inline(always)]
+        pub const fn set_RING_WDMA_SW_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[23:16\]: WDMA count threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_WDMA_CNT_TH(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: WDMA count threshold.
+        #[inline(always)]
+        pub const fn set_RING_WDMA_CNT_TH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: WDMA length threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_WDMA_LEN_TH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: WDMA length threshold.
+        #[inline(always)]
+        pub const fn set_RING_WDMA_LEN_TH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I3C_WDMA_CTL {
+        #[inline(always)]
+        fn default() -> I3C_WDMA_CTL {
+            I3C_WDMA_CTL(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_WDMA_CTL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_WDMA_CTL")
+                .field("RING_WDMA_SW_CLR", &self.RING_WDMA_SW_CLR())
+                .field("RING_WDMA_CNT_TH", &self.RING_WDMA_CNT_TH())
+                .field("RING_WDMA_LEN_TH", &self.RING_WDMA_LEN_TH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_WDMA_CTL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I3C_WDMA_CTL {{ RING_WDMA_SW_CLR: {=bool:?}, RING_WDMA_CNT_TH: {=u8:?}, RING_WDMA_LEN_TH: {=u8:?} }}",
+                self.RING_WDMA_SW_CLR(), self.RING_WDMA_CNT_TH(), self.RING_WDMA_LEN_TH()
+            )
+        }
+    }
+    ///Write DMA debug word, high part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_WDMA_DBG_HI(pub u32);
+    impl I3C_WDMA_DBG_HI {
+        ///Bits \[31:0\] (read-only): WDMA debug signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_WDMA_DBG_HI(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): WDMA debug signal.
+        #[inline(always)]
+        pub const fn set_RING_WDMA_DBG_HI(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_WDMA_DBG_HI {
+        #[inline(always)]
+        fn default() -> I3C_WDMA_DBG_HI {
+            I3C_WDMA_DBG_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_WDMA_DBG_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_WDMA_DBG_HI")
+                .field("RING_WDMA_DBG_HI", &self.RING_WDMA_DBG_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_WDMA_DBG_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_WDMA_DBG_HI {{ RING_WDMA_DBG_HI: {=u32:?} }}", self
+                .RING_WDMA_DBG_HI()
+            )
+        }
+    }
+    ///Write DMA debug word, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_WDMA_DBG_LO(pub u32);
+    impl I3C_WDMA_DBG_LO {
+        ///Bits \[31:0\] (read-only): WDMA debug signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_WDMA_DBG_LO(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): WDMA debug signal.
+        #[inline(always)]
+        pub const fn set_RING_WDMA_DBG_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_WDMA_DBG_LO {
+        #[inline(always)]
+        fn default() -> I3C_WDMA_DBG_LO {
+            I3C_WDMA_DBG_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_WDMA_DBG_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_WDMA_DBG_LO")
+                .field("RING_WDMA_DBG_LO", &self.RING_WDMA_DBG_LO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_WDMA_DBG_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_WDMA_DBG_LO {{ RING_WDMA_DBG_LO: {=u32:?} }}", self
+                .RING_WDMA_DBG_LO()
+            )
+        }
+    }
+    ///Transfer data, read from the receive buffer, written to the transmit buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I3C_XFER_DATA_PORT(pub u32);
+    impl I3C_XFER_DATA_PORT {
+        ///Bits \[31:0\]: Data port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_PORT(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Data port.
+        #[inline(always)]
+        pub const fn set_DATA_PORT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I3C_XFER_DATA_PORT {
+        #[inline(always)]
+        fn default() -> I3C_XFER_DATA_PORT {
+            I3C_XFER_DATA_PORT(0)
+        }
+    }
+    impl core::fmt::Debug for I3C_XFER_DATA_PORT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I3C_XFER_DATA_PORT")
+                .field("DATA_PORT", &self.DATA_PORT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I3C_XFER_DATA_PORT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I3C_XFER_DATA_PORT {{ DATA_PORT: {=u32:?} }}", self.DATA_PORT()
+            )
         }
     }
 }

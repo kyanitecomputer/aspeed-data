@@ -1,0 +1,4847 @@
+# AST2700 I3C controller: 16 independent controllers on the I/O die, device n at 0x14C2_0000 + 0x1000 * n (I3C0 0x14C2_0000 ... I3C15 0x14C2_F000).
+# Each controller has an MIPI HCI register layout. Sections inside the 4 KB window:
+# 0x000 host controller capability registers, 0x0D0 PIO queue registers, 0x100 device address table (DAT), 0x500 device characteristics table (DCT),
+# 0x800 ring header section (ring header 0 at 0x830; further headers follow at the header size given in RHS_CONTROL),
+# 0xD00 controller core extension (auto-commands, DMA, slave role, interrupts), 0xE00 PHY timing and pin control, 0xF00 extended capability list.
+# The table sizes (DAT 127 entries, DCT 1 entry) are those the capability registers show at reset.
+# Names with a TG or SLV prefix concern the target (slave) role, CR or MST the controller (master) role.
+# Interrupt enable, signal and force registers use the same bit positions as the status register of their group.
+
+block/I3C:
+  description: >
+    I3C controller with MIPI HCI register layout: PIO and DMA ring transfers,
+    controller and target roles, PHY timing.
+  items:
+    - name: HCI_VERSION
+      description: >
+        Version of the host controller interface. Reset 0x110.
+      byte_offset: 0x0
+      access: Read
+      fieldset: I3C_HCI_VERSION
+
+    - name: HC_CONTROL
+      description: >
+        Host controller enable, resume, abort and mode options. Reset 0x0.
+      byte_offset: 0x4
+      fieldset: I3C_HC_CONTROL
+
+    - name: CONTROLLER_DEVICE_ADDR
+      description: >
+        Dynamic address of this controller. Reset 0x0.
+      byte_offset: 0x8
+      fieldset: I3C_CONTROLLER_DEVICE_ADDR
+
+    - name: HC_CAPABILITIES
+      description: >
+        Features of the host controller. Reset 0x468.
+      byte_offset: 0xc
+      access: Read
+      fieldset: I3C_HC_CAPABILITIES
+
+    - name: RESET_CONTROL
+      description: >
+        Software resets of the core and of the PIO queues. Reset 0x0.
+      byte_offset: 0x10
+      fieldset: I3C_RESET_CONTROL
+
+    - name: PRESENT_STATE
+      description: >
+        Whether this controller owns the bus. Reset 0x0.
+      byte_offset: 0x14
+      access: Read
+      fieldset: I3C_PRESENT_STATE
+
+    - name: INTR_STATUS
+      description: >
+        Host controller interrupt status. Reset 0x0.
+      byte_offset: 0x20
+      fieldset: I3C_INTR_STATUS
+
+    - name: INTR_STATUS_ENABLE
+      description: >
+        Which host controller events may set INTR_STATUS. Reset 0x0.
+      byte_offset: 0x24
+      fieldset: I3C_INTR_STATUS_ENABLE
+
+    - name: INTR_SIGNAL_ENABLE
+      description: >
+        Which host controller events raise the interrupt. Reset 0x0.
+      byte_offset: 0x28
+      fieldset: I3C_INTR_SIGNAL_ENABLE
+
+    - name: INTR_FORCE
+      description: >
+        Write 1 to fake a host controller interrupt. Reset 0x0.
+      byte_offset: 0x2c
+      access: Write
+      fieldset: I3C_INTR_FORCE
+
+    - name: DAT_SECTION_OFFSET
+      description: >
+        Where the device address table is and how large. Reset 0x7f100.
+      byte_offset: 0x30
+      access: Read
+      fieldset: I3C_DAT_SECTION_OFFSET
+
+    - name: DCT_SECTION_OFFSET
+      description: >
+        Where the device characteristics table is and how large. Reset 0x1500.
+      byte_offset: 0x34
+      fieldset: I3C_DCT_SECTION_OFFSET
+
+    - name: RING_HEADERS_SECTION_OFFSET
+      description: >
+        Where the ring header section is. Reset 0x800.
+      byte_offset: 0x38
+      access: Read
+      fieldset: I3C_RING_HEADERS_SECTION_OFFSET
+
+    - name: PIO_SECTION_OFFSET
+      description: >
+        Where the PIO section is. Reset 0xd0.
+      byte_offset: 0x3c
+      access: Read
+      fieldset: I3C_PIO_SECTION_OFFSET
+
+    - name: EXT_CAPS_SECTION_OFFSET
+      description: >
+        Where the extended capability list starts. Reset 0xf00.
+      byte_offset: 0x40
+      access: Read
+      fieldset: I3C_EXT_CAPS_SECTION_OFFSET
+
+    - name: INT_CTRL_CMDS_EN
+      description: >
+        Internal control commands that are supported. Reset 0x3f.
+      byte_offset: 0x4c
+      access: Read
+      fieldset: I3C_INT_CTRL_CMDS_EN
+
+    - name: IBI_NOTIFY_CTRL
+      description: >
+        Whether rejected IBI, controller role and hot-join requests are
+        reported. Reset 0x0.
+      byte_offset: 0x58
+      fieldset: I3C_IBI_NOTIFY_CTRL
+
+    - name: DEV_CTX_BASE_LO
+      description: >
+        Device context memory address, low part. Reset 0x0.
+      byte_offset: 0x60
+      fieldset: I3C_DEV_CTX_BASE_LO
+
+    - name: DEV_CTX_BASE_HI
+      description: >
+        Device context memory address, high part. Reset 0x0.
+      byte_offset: 0x64
+      fieldset: I3C_DEV_CTX_BASE_HI
+
+    - name: DEV_CTX_SG
+      description: >
+        Device context memory layout: buffer or descriptor list. Reset 0x0.
+      byte_offset: 0x68
+      fieldset: I3C_DEV_CTX_SG
+
+    - name: COMMAND_QUEUE_PORT
+      description: >
+        Push command descriptors into the PIO command queue. Reset 0x0.
+      byte_offset: 0xd0
+      fieldset: I3C_COMMAND_QUEUE_PORT
+
+    - name: RESPONSE_QUEUE_PORT
+      description: >
+        Pop response descriptors from the PIO response queue. Reset 0x0.
+      byte_offset: 0xd4
+      access: Read
+      fieldset: I3C_RESPONSE_QUEUE_PORT
+
+    - name: XFER_DATA_PORT
+      description: >
+        Transfer data, read from the receive buffer, written to the transmit
+        buffer. Reset 0x0.
+      byte_offset: 0xd8
+      fieldset: I3C_XFER_DATA_PORT
+
+    - name: IBI_PORT
+      description: >
+        Pop in-band interrupt data from the PIO IBI queue. Reset 0x0.
+      byte_offset: 0xdc
+      access: Read
+      fieldset: I3C_IBI_PORT
+
+    - name: QUEUE_THLD_CTRL
+      description: >
+        Queue levels that trigger PIO interrupts. Reset 0x1010101.
+      byte_offset: 0xe0
+      fieldset: I3C_QUEUE_THLD_CTRL
+
+    - name: DATA_BUFFER_THLD_CTRL
+      description: >
+        Data buffer levels that trigger PIO interrupts and start transfers.
+        Reset 0x1010404.
+      byte_offset: 0xe4
+      fieldset: I3C_DATA_BUFFER_THLD_CTRL
+
+    - name: QUEUE_SIZE
+      description: >
+        Sizes of the PIO queues and data buffers. Reset 0x4042004.
+      byte_offset: 0xe8
+      access: Read
+      fieldset: I3C_QUEUE_SIZE
+
+    - name: PIO_INTR_STATUS
+      description: >
+        PIO interrupt status. Reset 0x0.
+      byte_offset: 0xf0
+      fieldset: I3C_PIO_INTR_STATUS
+
+    - name: PIO_INTR_STATUS_ENABLE
+      description: >
+        Which PIO events may set PIO_INTR_STATUS. Reset 0x0.
+      byte_offset: 0xf4
+      fieldset: I3C_PIO_INTR_STATUS_ENABLE
+
+    - name: PIO_INTR_SIGNAL_ENABLE
+      description: >
+        Which PIO events raise the interrupt. Reset 0x0.
+      byte_offset: 0xf8
+      fieldset: I3C_PIO_INTR_SIGNAL_ENABLE
+
+    - name: PIO_INTR_FORCE
+      description: >
+        Write 1 to fake a PIO interrupt. Reset 0x0.
+      byte_offset: 0xfc
+      access: Write
+      fieldset: I3C_PIO_INTR_FORCE
+
+    - name: DAT
+      description: >
+        Device address table, entry n for target device n. The second word of
+        an entry is not described. Reset 0x0.
+      array:
+        len: 127
+        stride: 0x8
+      byte_offset: 0x100
+      fieldset: I3C_DAT
+
+    - name: DCT_PID_HI
+      description: >
+        Provisional ID of the target, upper bits. Reset 0x0.
+      byte_offset: 0x500
+      access: Read
+      fieldset: I3C_DCT_PID_HI
+
+    - name: DCT_PID_LO
+      description: >
+        Provisional ID of the target, lower bits. Reset 0x0.
+      byte_offset: 0x504
+      access: Read
+      fieldset: I3C_DCT_PID_LO
+
+    - name: DCT_CHAR
+      description: >
+        Bus and device characteristics of the target. Reset 0x0.
+      byte_offset: 0x508
+      access: Read
+      fieldset: I3C_DCT_CHAR
+
+    - name: DCT_DYN_ADDR
+      description: >
+        Dynamic address of the target. Reset 0x0.
+      byte_offset: 0x50c
+      access: Read
+      fieldset: I3C_DCT_DYN_ADDR
+
+    - name: RHS_CONTROL
+      description: >
+        Ring header section layout and header count. Reset 0x2050010.
+      byte_offset: 0x800
+      fieldset: I3C_RHS_CONTROL
+
+    - name: RH0_OFFSET
+      description: >
+        Offset of ring header 0. Reset 0x830.
+      byte_offset: 0x804
+      access: Read
+      fieldset: I3C_RH0_OFFSET
+
+    - name: CR_SETUP
+      description: >
+        Command and response ring descriptor sizes and ring depth. Reset
+        0x14040000.
+      byte_offset: 0x830
+      fieldset: I3C_CR_SETUP
+
+    - name: IBI_SETUP
+      description: >
+        IBI status and data ring sizes. Reset 0x4000000.
+      byte_offset: 0x834
+      fieldset: I3C_IBI_SETUP
+
+    - name: CHUNK_CONTROL
+      description: >
+        Counter of IBI data chunks freed by software. Reset 0x0.
+      byte_offset: 0x838
+      fieldset: I3C_CHUNK_CONTROL
+
+    - name: RH_INTR_STATUS
+      description: >
+        Ring header interrupt status. Reset 0x0.
+      byte_offset: 0x840
+      fieldset: I3C_RH_INTR_STATUS
+
+    - name: RH_INTR_STATUS_ENABLE
+      description: >
+        Which ring events may set RH_INTR_STATUS. Reset 0x0.
+      byte_offset: 0x844
+      fieldset: I3C_RH_INTR_STATUS_ENABLE
+
+    - name: RH_INTR_SIGNAL_ENABLE
+      description: >
+        Which ring events raise the interrupt. Reset 0x0.
+      byte_offset: 0x848
+      fieldset: I3C_RH_INTR_SIGNAL_ENABLE
+
+    - name: RH_INTR_FORCE
+      description: >
+        Write 1 to fake a ring interrupt. Reset 0x0.
+      byte_offset: 0x84c
+      access: Write
+      fieldset: I3C_RH_INTR_FORCE
+
+    - name: RH_STATUS
+      description: >
+        State of the ring. Reset 0x0.
+      byte_offset: 0x850
+      access: Read
+      fieldset: I3C_RH_STATUS
+
+    - name: RH_CONTROL
+      description: >
+        Enable, run and abort requests for the ring. Reset 0x0.
+      byte_offset: 0x854
+      fieldset: I3C_RH_CONTROL
+
+    - name: RH_OPERATION1
+      description: >
+        Ring pointers written by software. Reset 0x0.
+      byte_offset: 0x858
+      fieldset: I3C_RH_OPERATION1
+
+    - name: RH_OPERATION2
+      description: >
+        Ring pointers kept by hardware. Reset 0x0.
+      byte_offset: 0x85c
+      access: Read
+      fieldset: I3C_RH_OPERATION2
+
+    - name: RH_CMD_RING_BASE_LO
+      description: >
+        Command ring memory address, low part. Reset 0x0.
+      byte_offset: 0x860
+      fieldset: I3C_RH_CMD_RING_BASE_LO
+
+    - name: RH_CMD_RING_BASE_HI
+      description: >
+        Command ring memory address, high part. Reset 0x0.
+      byte_offset: 0x864
+      fieldset: I3C_RH_CMD_RING_BASE_HI
+
+    - name: RH_RESP_RING_BASE_LO
+      description: >
+        Response ring memory address, low part. Reset 0x0.
+      byte_offset: 0x868
+      fieldset: I3C_RH_RESP_RING_BASE_LO
+
+    - name: RH_RESP_RING_BASE_HI
+      description: >
+        Response ring memory address, high part. Reset 0x0.
+      byte_offset: 0x86c
+      fieldset: I3C_RH_RESP_RING_BASE_HI
+
+    - name: RH_IBI_STATUS_RING_BASE_LO
+      description: >
+        IBI status ring memory address, low part. Reset 0x0.
+      byte_offset: 0x870
+      fieldset: I3C_RH_IBI_STATUS_RING_BASE_LO
+
+    - name: RH_IBI_STATUS_RING_BASE_HI
+      description: >
+        IBI status ring memory address, high part. Reset 0x0.
+      byte_offset: 0x874
+      fieldset: I3C_RH_IBI_STATUS_RING_BASE_HI
+
+    - name: RH_IBI_DATA_RING_BASE_LO
+      description: >
+        IBI data ring memory address, low part. Reset 0x0.
+      byte_offset: 0x878
+      fieldset: I3C_RH_IBI_DATA_RING_BASE_LO
+
+    - name: RH_IBI_DATA_RING_BASE_HI
+      description: >
+        IBI data ring memory address, high part. Reset 0x0.
+      byte_offset: 0x87c
+      fieldset: I3C_RH_IBI_DATA_RING_BASE_HI
+
+    - name: CONTROL_0
+      description: >
+        Controller core options and start-up role. Reset 0x2400.
+      byte_offset: 0xd00
+      fieldset: I3C_CONTROL_0
+
+    - name: STATUS
+      description: >
+        State machines and role of the controller core. Reset 0x0.
+      byte_offset: 0xd04
+      access: Read
+      fieldset: I3C_STATUS
+
+    - name: MST_MRL
+      description: >
+        Master side limit on the length of IBI payloads. Reset 0x0.
+      byte_offset: 0xd08
+      fieldset: I3C_MST_MRL
+
+    - name: STATUS_C
+      description: >
+        More state of the controller core. Reset 0x0.
+      byte_offset: 0xd0c
+      access: Read
+      fieldset: I3C_STATUS_C
+
+    - name: DAA_INDEX
+      description: >
+        Device index for the dynamic address assignment, element n covers
+        devices 32n to 32n+31. Reset 0x0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0xd10
+      fieldset: I3C_DAA_INDEX
+
+    - name: AUTOCMD
+      description: >
+        Auto-command setup of one device group, selected by autocmd_sel. Reset
+        0xff00.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0xd20
+      fieldset: I3C_AUTOCMD
+
+    - name: AUTOCMD_SEL
+      description: >
+        Auto-command selection for 8 devices, element n holds devices 8n to
+        8n+7. Reset 0x0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0xd40
+      fieldset: I3C_AUTOCMD_SEL
+
+    - name: WDMA_CTL
+      description: >
+        Write DMA thresholds and clear. Reset 0x3800000.
+      byte_offset: 0xd80
+      fieldset: I3C_WDMA_CTL
+
+    - name: WDMA_DBG_LO
+      description: >
+        Write DMA debug word, low part. Reset 0x0.
+      byte_offset: 0xd84
+      access: Read
+      fieldset: I3C_WDMA_DBG_LO
+
+    - name: WDMA_DBG_HI
+      description: >
+        Write DMA debug word, high part. Reset 0x0.
+      byte_offset: 0xd88
+      access: Read
+      fieldset: I3C_WDMA_DBG_HI
+
+    - name: RDMA_CTL
+      description: >
+        Read DMA thresholds and clear. Reset 0x3800000.
+      byte_offset: 0xd90
+      fieldset: I3C_RDMA_CTL
+
+    - name: RDMA_DBG_LO
+      description: >
+        Read DMA debug word, low part. Reset 0x0.
+      byte_offset: 0xd94
+      access: Read
+      fieldset: I3C_RDMA_DBG_LO
+
+    - name: RDMA_DBG_HI
+      description: >
+        Read DMA debug word, high part. Reset 0x0.
+      byte_offset: 0xd98
+      access: Read
+      fieldset: I3C_RDMA_DBG_HI
+
+    - name: RING_STATE
+      description: >
+        Ring processing state. Reset 0x0.
+      byte_offset: 0xd9c
+      access: Read
+      fieldset: I3C_RING_STATE
+
+    - name: SLV_CTL_0A0
+      description: >
+        Slave control 0A0. Reset 0x0.
+      byte_offset: 0xda0
+      fieldset: I3C_SLV_CTL_0A0
+
+    - name: SLV_CTL_0A4
+      description: >
+        I3c slv ctl 0a4. Reset 0x0.
+      byte_offset: 0xda4
+      fieldset: I3C_SLV_CTL_0A4
+
+    - name: SLV_CTL_0A8
+      description: >
+        I3c slv ctl 0a8. Reset 0x0.
+      byte_offset: 0xda8
+      fieldset: I3C_SLV_CTL_0A8
+
+    - name: SLV_CTL_0AC
+      description: >
+        I3c slv ctl 0ac. Reset 0x0.
+      byte_offset: 0xdac
+      access: Read
+      fieldset: I3C_SLV_CTL_0AC
+
+    - name: SLV_CTL_0B0
+      description: >
+        I3c slv ctl 0b0. Reset 0x10000.
+      byte_offset: 0xdb0
+      fieldset: I3C_SLV_CTL_0B0
+
+    - name: SLV_CTL_0B4
+      description: >
+        I3c slv ctl 0b4. Reset 0x10070.
+      byte_offset: 0xdb4
+      fieldset: I3C_SLV_CTL_0B4
+
+    - name: SLV_CTL_0B8
+      description: >
+        I3c slv ctl 0b8. Reset 0x800080.
+      byte_offset: 0xdb8
+      fieldset: I3C_SLV_CTL_0B8
+
+    - name: SLV_CTL_0BC
+      description: >
+        I3c slv ctl 0bc. Reset 0x0.
+      byte_offset: 0xdbc
+      access: Read
+      fieldset: I3C_SLV_CTL_0BC
+
+    - name: SLV_CTL_0C0
+      description: >
+        I3c slv ctl 0c0. Reset 0x0.
+      byte_offset: 0xdc0
+      fieldset: I3C_SLV_CTL_0C0
+
+    - name: SLV_CTL_0C4
+      description: >
+        I3c slv ctl 0c4. Reset 0x0.
+      byte_offset: 0xdc4
+      fieldset: I3C_SLV_CTL_0C4
+
+    - name: SLV_CTL_0C8
+      description: >
+        I3c slv ctl 0c8. Reset 0x0.
+      byte_offset: 0xdc8
+      fieldset: I3C_SLV_CTL_0C8
+
+    - name: SLV_CTL_0CC
+      description: >
+        I3c slv ctl 0cc. Reset 0x0.
+      byte_offset: 0xdcc
+      fieldset: I3C_SLV_CTL_0CC
+
+    - name: SLV_CTL_0D0
+      description: >
+        I3c slv ctl 0d0. Reset 0x0.
+      byte_offset: 0xdd0
+      fieldset: I3C_SLV_CTL_0D0
+
+    - name: SLV_CTL_0D4
+      description: >
+        I3c slv ctl 0d4. Reset 0x0.
+      byte_offset: 0xdd4
+      fieldset: I3C_SLV_CTL_0D4
+
+    - name: QUEUE_PTR_0D8
+      description: >
+        I3c queue ptr 0d8. Reset 0x0.
+      byte_offset: 0xdd8
+      access: Read
+      fieldset: I3C_QUEUE_PTR_0D8
+
+    - name: QUEUE_PTR_0DC
+      description: >
+        I3c queue ptr 0dc. Reset 0x0.
+      byte_offset: 0xddc
+      access: Read
+      fieldset: I3C_QUEUE_PTR_0DC
+
+    - name: I3C_INTR_STATUS
+      description: >
+        Controller core interrupt status. Reset 0x0.
+      byte_offset: 0xde0
+      fieldset: I3C_I3C_INTR_STATUS
+
+    - name: I3C_INTR_STATUS_ENABLE
+      description: >
+        Which core events may set I3C_INTR_STATUS. Reset 0x0.
+      byte_offset: 0xde4
+      fieldset: I3C_I3C_INTR_STATUS_ENABLE
+
+    - name: I3C_INTR_SIGNAL_ENABLE
+      description: >
+        Which core events raise the interrupt. Reset 0x0.
+      byte_offset: 0xde8
+      fieldset: I3C_I3C_INTR_SIGNAL_ENABLE
+
+    - name: I3C_INTR_FORCE
+      description: >
+        Write 1 to fake a core interrupt. Reset 0x0.
+      byte_offset: 0xdec
+      fieldset: I3C_I3C_INTR_FORCE
+
+    - name: I3C_INTR_STATUS_F0
+      description: >
+        More core interrupt status. Reset 0x0.
+      byte_offset: 0xdf0
+      access: Read
+      fieldset: I3C_I3C_INTR_STATUS_F0
+
+    - name: I3C_INTR_PROCESS
+      description: >
+        Core interrupt processing. Reset 0x0.
+      byte_offset: 0xdf4
+      fieldset: I3C_VALUE32
+
+    - name: IBI_TIMEOUT_F8
+      description: >
+        IBI time-out. Reset 0xea60.
+      byte_offset: 0xdf8
+      fieldset: I3C_IBI_TIMEOUT_F8
+
+    - name: EXT_CAP_OFFSET
+      description: >
+        Header of the PHY register bank. Reset 0x100.
+      byte_offset: 0xe00
+      access: Read
+      fieldset: I3C_EXT_CAP_OFFSET
+
+    - name: SW_CTRL
+      description: >
+        Software control of the SCL and SDA pins. Reset 0x3737.
+      byte_offset: 0xe04
+      fieldset: I3C_SW_CTRL
+
+    - name: CR_I2C_OD_FM_STA_STO_CNT
+      description: >
+        Start and Stop timing counts, I2C fast mode. Reset 0x770103.
+      byte_offset: 0xe08
+      fieldset: I3C_CR_I2C_OD_FM_STA_STO_CNT
+
+    - name: CR_I2C_OD_FM_SCL_CNT
+      description: >
+        SCL high and low counts, I2C fast mode. Reset 0x770103.
+      byte_offset: 0xe0c
+      fieldset: I3C_CR_I2C_OD_FM_SCL_CNT
+
+    - name: CR_I2C_OD_FM_ACK_CNT
+      description: >
+        ACK bit counts, I2C fast mode. Reset 0x770103.
+      byte_offset: 0xe10
+      fieldset: I3C_CR_I2C_OD_FM_ACK_CNT
+
+    - name: CR_I2C_OD_FM_SDA_TRAN_CNT
+      description: >
+        SDA change delay counts, I2C fast mode. Reset 0x10001.
+      byte_offset: 0xe14
+      fieldset: I3C_CR_I2C_OD_FM_SDA_TRAN_CNT
+
+    - name: CR_I2C_OD_FMP_STA_STO_CNT
+      description: >
+        Start and Stop timing counts, I2C fast mode plus. Reset 0x330063.
+      byte_offset: 0xe18
+      fieldset: I3C_CR_I2C_OD_FMP_STA_STO_CNT
+
+    - name: CR_I2C_OD_FMP_SCL_CNT
+      description: >
+        SCL high and low counts, I2C fast mode plus. Reset 0x330063.
+      byte_offset: 0xe1c
+      fieldset: I3C_CR_I2C_OD_FMP_SCL_CNT
+
+    - name: CR_I2C_OD_FMP_ACK_CNT
+      description: >
+        ACK bit counts, I2C fast mode plus. Reset 0x330063.
+      byte_offset: 0xe20
+      fieldset: I3C_CR_I2C_OD_FMP_ACK_CNT
+
+    - name: CR_I2C_OD_FMP_SDA_TRAN_CNT
+      description: >
+        SDA change delay counts, I2C fast mode plus. Reset 0x10001.
+      byte_offset: 0xe24
+      fieldset: I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT
+
+    - name: CR_I3C_OD_STA_STO_CNT
+      description: >
+        Start and Stop timing counts, I3C open drain. Reset 0x70007.
+      byte_offset: 0xe28
+      fieldset: I3C_CR_I3C_OD_STA_STO_CNT
+
+    - name: CR_I3C_OD_SCL_CNT
+      description: >
+        SCL high and low counts, I3C open drain. Reset 0x130027.
+      byte_offset: 0xe2c
+      fieldset: I3C_CR_I3C_OD_SCL_CNT
+
+    - name: CR_I3C_OD_ACK_CNT
+      description: >
+        ACK bit counts, I3C open drain. Reset 0x130027.
+      byte_offset: 0xe30
+      fieldset: I3C_CR_I3C_OD_ACK_CNT
+
+    - name: CR_I3C_OD_SDA_TRAN_CNT
+      description: >
+        SDA change delay counts, I3C open drain. Reset 0x10001.
+      byte_offset: 0xe34
+      fieldset: I3C_CR_I3C_OD_SDA_TRAN_CNT
+
+    - name: CR_I3C_SDR0_PP_SCL_CNT
+      description: >
+        SCL high and low counts, I3C SDR0 push-pull. Reset 0x70007.
+      byte_offset: 0xe38
+      fieldset: I3C_CR_I3C_SDR0_PP_SCL_CNT
+
+    - name: CR_I3C_SDR0_PP_TBIT_CNT
+      description: >
+        T bit counts, I3C SDR0 push-pull. Reset 0x70007.
+      byte_offset: 0xe3c
+      fieldset: I3C_CR_I3C_SDR0_PP_TBIT_CNT
+
+    - name: CR_I3C_SDR0_PP_SDA_TRAN_CNT
+      description: >
+        SDA change delay counts, I3C SDR0 push-pull. Reset 0x10001.
+      byte_offset: 0xe40
+      fieldset: I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT
+
+    - name: CR_I3C_SDR1_PP_SCL_CNT
+      description: >
+        SCL high and low counts, I3C SDR1 push-pull. Reset 0x3b0040.
+      byte_offset: 0xe44
+      fieldset: I3C_CR_I3C_SDR1_PP_SCL_CNT
+
+    - name: CR_I3C_SDR1_PP_TBIT_CNT
+      description: >
+        T bit counts, I3C SDR1 push-pull. Reset 0x3b0040.
+      byte_offset: 0xe48
+      fieldset: I3C_CR_I3C_SDR1_PP_TBIT_CNT
+
+    - name: CR_I3C_SDR1_PP_SDA_TRAN_CNT
+      description: >
+        SDA change delay counts, I3C SDR1 push-pull. Reset 0x10001.
+      byte_offset: 0xe4c
+      fieldset: I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT
+
+    - name: CR_I3C_SDR2_PP_SCL_CNT
+      description: >
+        SCL high and low counts, I3C SDR2 push-pull. Reset 0x500055.
+      byte_offset: 0xe50
+      fieldset: I3C_CR_I3C_SDR2_PP_SCL_CNT
+
+    - name: CR_I3C_SDR2_PP_TBIT_CNT
+      description: >
+        T bit counts, I3C SDR2 push-pull. Reset 0x500055.
+      byte_offset: 0xe54
+      fieldset: I3C_CR_I3C_SDR2_PP_TBIT_CNT
+
+    - name: CR_I3C_SDR2_PP_SDA_TRAN_CNT
+      description: >
+        SDA change delay counts, I3C SDR2 push-pull. Reset 0x10001.
+      byte_offset: 0xe58
+      fieldset: I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT
+
+    - name: CR_I3C_SDR3_PP_SCL_CNT
+      description: >
+        SCL high and low counts, I3C SDR3 push-pull. Reset 0x7c007c.
+      byte_offset: 0xe5c
+      fieldset: I3C_CR_I3C_SDR3_PP_SCL_CNT
+
+    - name: CR_I3C_SDR3_PP_TBIT_CNT
+      description: >
+        T bit counts, I3C SDR3 push-pull. Reset 0x7c007c.
+      byte_offset: 0xe60
+      fieldset: I3C_CR_I3C_SDR3_PP_TBIT_CNT
+
+    - name: CR_I3C_SDR3_PP_SDA_TRAN_CNT
+      description: >
+        SDA change delay counts, I3C SDR3 push-pull. Reset 0x10001.
+      byte_offset: 0xe64
+      fieldset: I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT
+
+    - name: CR_I3C_SDR4_PP_SCL_CNT
+      description: >
+        SCL high and low counts, I3C SDR4 push-pull. Reset 0xf900f9.
+      byte_offset: 0xe68
+      fieldset: I3C_CR_I3C_SDR4_PP_SCL_CNT
+
+    - name: CR_I3C_SDR4_PP_TBIT_CNT
+      description: >
+        T bit counts, I3C SDR4 push-pull. Reset 0xf900f9.
+      byte_offset: 0xe6c
+      fieldset: I3C_CR_I3C_SDR4_PP_TBIT_CNT
+
+    - name: CR_I3C_SDR4_PP_SDA_TRAN_CNT
+      description: >
+        SDA change delay counts, I3C SDR4 push-pull. Reset 0x10001.
+      byte_offset: 0xe70
+      fieldset: I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT
+
+    - name: CR_I3C_DDR_PP_SCL_CNT
+      description: >
+        SCL high and low counts, HDR-DDR push-pull. Reset 0x70007.
+      byte_offset: 0xe74
+      fieldset: I3C_CR_I3C_DDR_PP_SCL_CNT
+
+    - name: CR_I3C_DDR_PP_TBIT_CNT
+      description: >
+        T bit counts, HDR-DDR push-pull. Reset 0x70007.
+      byte_offset: 0xe78
+      fieldset: I3C_CR_I3C_DDR_PP_TBIT_CNT
+
+    - name: CR_DDR_PP_SDA_TRAN_CNT
+      description: >
+        SDA change delay counts, HDR-DDR push-pull. Reset 0x10001.
+      byte_offset: 0xe7c
+      fieldset: I3C_CR_DDR_PP_SDA_TRAN_CNT
+
+    - name: SR_P_PREPARE_SCL_SDA_CNT
+      description: >
+        Counts before a Repeated Start or Stop. Reset 0x4000b.
+      byte_offset: 0xe80
+      fieldset: I3C_SR_P_PREPARE_SCL_SDA_CNT
+
+    - name: CCR_TO_NCR_OVERLAP_CNT
+      description: >
+        Overlap count when the controller role is handed over. Reset 0x27.
+      byte_offset: 0xe84
+      fieldset: I3C_CCR_TO_NCR_OVERLAP_CNT
+
+    - name: CR_IBI_ADDR_ACK_PROLONG_CNT
+      description: >
+        Extra ACK time for an IBI address. Reset 0x4.
+      byte_offset: 0xe88
+      fieldset: I3C_CR_IBI_ADDR_ACK_PROLONG_CNT
+
+    - name: TG_WR_ADDR_ACK_PROLONG
+      description: >
+        Extra ACK time for an address seen by a target. Reset 0x11.
+      byte_offset: 0xe8c
+      fieldset: I3C_TG_WR_ADDR_ACK_PROLONG
+
+    - name: TG_SDA_TRAN_CNT
+      description: >
+        SDA drive delay of an I3C target. Reset 0x0.
+      byte_offset: 0xe90
+      fieldset: I3C_TG_SDA_TRAN_CNT
+
+    - name: DDR_CMD_HANDOFF_EARLY_TM_CNT
+      description: >
+        HDR-DDR handoff and early termination counts. Reset 0x407.
+      byte_offset: 0xe94
+      fieldset: I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT
+
+    - name: CR_SCL_SDA_PULLUP_EN
+      description: >
+        SCL and SDA pull-up settings per mode. Reset 0x770077.
+      byte_offset: 0xe98
+      fieldset: I3C_CR_SCL_SDA_PULLUP_EN
+
+    - name: SPECIAL_PATTERN_SET
+      description: >
+        Special pattern generation timing and detection options. Reset
+        0x8090909.
+      byte_offset: 0xe9c
+      fieldset: I3C_SPECIAL_PATTERN_SET
+
+    - name: SPECIAL_PATTERN_SW_OPT
+      description: >
+        Software triggered special patterns and retry options. Reset 0x20.
+      byte_offset: 0xea0
+      fieldset: I3C_SPECIAL_PATTERN_SW_OPT
+
+    - name: SPECIAL_PATTERN_SCL_TOGGLE_SET
+      description: >
+        SCL toggle special pattern repeat and count. Reset 0x3.
+      byte_offset: 0xea4
+      fieldset: I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET
+
+    - name: SPECIAL_PATTERN_SCL_TOGGLE_PAT
+      description: >
+        SDA bits driven during the SCL toggle special pattern. Reset
+        0xffffffff.
+      byte_offset: 0xea8
+      fieldset: I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT
+
+    - name: SPECIAL_PATTERN_SCL_TIEL_SET
+      description: >
+        Length of the SCL tie-low pattern. Reset 0x1e8480.
+      byte_offset: 0xeac
+      fieldset: I3C_SPECIAL_PATTERN_SCL_TIEL_SET
+
+    - name: SDA_DETECTOR_CNT0
+      description: >
+        Bus monitor counts, first set. Reset 0x130704.
+      byte_offset: 0xeb4
+      fieldset: I3C_SDA_DETECTOR_CNT0
+
+    - name: SDA_DETECTOR_CNT1
+      description: >
+        Bus monitor counts, second set. Reset 0x90c00c7.
+      byte_offset: 0xeb8
+      fieldset: I3C_SDA_DETECTOR_CNT1
+
+    - name: SDA_DETECTOR_CNT2
+      description: >
+        Bus monitor time-outs. Reset 0x630063.
+      byte_offset: 0xebc
+      fieldset: I3C_SDA_DETECTOR_CNT2
+
+    - name: SDA_STUCK_SET1
+      description: >
+        SDA recovery pattern settings. Reset 0x75300708.
+      byte_offset: 0xec0
+      fieldset: I3C_SDA_STUCK_SET1
+
+    - name: SDA_STUCK_READ
+      description: >
+        Bus stuck and line state readback. Reset 0x0.
+      byte_offset: 0xec4
+      access: Read
+      fieldset: I3C_SDA_STUCK_READ
+
+    - name: READ_PHY_STATE_MACHINE
+      description: >
+        Readback of the PHY state machines. Reset 0x0.
+      byte_offset: 0xec8
+      access: Read
+      fieldset: I3C_READ_PHY_STATE_MACHINE
+
+    - name: PHY_OPTION
+      description: >
+        PHY behaviour options. Reset 0x190.
+      byte_offset: 0xecc
+      fieldset: I3C_PHY_OPTION
+
+    - name: CR_SCL_SDA_PULLUP_EN_ADDITIONAL
+      description: >
+        More SCL and SDA pull-up settings. Reset 0x0.
+      byte_offset: 0xed0
+      fieldset: I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL
+
+    - name: SPIKE_FILTER
+      description: >
+        Spike filter settings for I2C and I3C. Reset 0x0.
+      byte_offset: 0xed4
+      fieldset: I3C_SPIKE_FILTER
+
+    - name: SCL_SDA_TIMMIING_CNT_ADDITIONAL
+      description: >
+        Stop timing and I2C target SDA drive delay. Reset 0x0.
+      byte_offset: 0xed8
+      fieldset: I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL
+
+    - name: BUS_FREE_TIME_CNT
+      description: >
+        Bus free time after a Stop. Reset 0x6.
+      byte_offset: 0xedc
+      fieldset: I3C_BUS_FREE_TIME_CNT
+
+    - name: SPECIAL_PATTERN_SET_ADDITIONAL
+      description: >
+        More special pattern timing. Reset 0xc80109.
+      byte_offset: 0xee0
+      fieldset: I3C_SPECIAL_PATTERN_SET_ADDITIONAL
+
+    - name: BUS_CONTENTION_CHK0
+      description: >
+        Bus contention checks to enable and occurrence flags. Reset 0xf90.
+      byte_offset: 0xee4
+      fieldset: I3C_BUS_CONTENTION_CHK0
+
+    - name: BUS_CONTENTION_CNT0
+      description: >
+        Wait before a controller contention check. Reset 0x0.
+      byte_offset: 0xee8
+      fieldset: I3C_BUS_CONTENTION_CNT0
+
+    - name: BUS_CONTENTION_CNT1
+      description: >
+        Wait before a target contention check. Reset 0x0.
+      byte_offset: 0xeec
+      fieldset: I3C_BUS_CONTENTION_CNT1
+
+    - name: BUS_CONTENTION_CNT2
+      description: >
+        Wait before an I2C contention check. Reset 0x0.
+      byte_offset: 0xef0
+      fieldset: I3C_BUS_CONTENTION_CNT2
+
+    - name: HW_ID_HEADER
+      description: >
+        Hardware identification capability header. Reset 0x401.
+      byte_offset: 0xf00
+      access: Read
+      fieldset: I3C_HW_ID_HEADER
+
+    - name: HW_ID_MIPI_VENDOR
+      description: >
+        MIPI vendor ID of the controller. Reset 0x3f6.
+      byte_offset: 0xf04
+      access: Read
+      fieldset: I3C_HW_ID_MIPI_VENDOR
+
+    - name: HW_ID_I3C_VER
+      description: >
+        Version of the host controller component. Reset 0x2.
+      byte_offset: 0xf08
+      access: Read
+      fieldset: I3C_HW_ID_I3C_VER
+
+    - name: HW_ID_I3C_PRODUCT
+      description: >
+        Product ID of the host controller component. Reset 0x0.
+      byte_offset: 0xf0c
+      access: Read
+      fieldset: I3C_HW_ID_I3C_PRODUCT
+
+    - name: CTL_CFG_HEADER
+      description: >
+        Controller configuration capability header. Reset 0x202.
+      byte_offset: 0xf10
+      access: Read
+      fieldset: I3C_CTL_CFG_HEADER
+
+    - name: CTL_CFG_OPERATION_MODE
+      description: >
+        Roles the controller supports. Reset 0x30.
+      byte_offset: 0xf14
+      access: Read
+      fieldset: I3C_CTL_CFG_OPERATION_MODE
+
+    - name: EXTCAP_HEADER
+      description: >
+        Header of the vendor capability. Reset 0x4c0.
+      byte_offset: 0xf18
+      access: Read
+      fieldset: I3C_EXTCAP_HEADER
+
+    - name: EXTCAP_CTRL
+      description: >
+        Offset of the controller extension registers. Reset 0xd00.
+      byte_offset: 0xf1c
+      access: Read
+      fieldset: I3C_EXTCAP_CTRL
+
+    - name: EXTCAP_PHY
+      description: >
+        Offset of the PHY registers. Reset 0xe00.
+      byte_offset: 0xf20
+      access: Read
+      fieldset: I3C_EXTCAP_PHY
+
+    - name: EXTCAP_DMAARB
+      description: >
+        Offset of the DMA bus arbiter registers. Reset 0xf80.
+      byte_offset: 0xf24
+      access: Read
+      fieldset: I3C_EXTCAP_DMAARB
+
+    - name: DMA_MBUS_ARB_CTRL
+      description: >
+        Dma mbus arb ctrl 0. Reset 0x0.
+      byte_offset: 0xf80
+      fieldset: I3C_DMA_MBUS_ARB_CTRL
+
+    - name: DMA_MBUS_ARB_CLR
+      description: >
+        Dma mbus arb clr 0. Reset 0x0.
+      byte_offset: 0xf84
+      fieldset: I3C_DMA_MBUS_ARB_CLR
+
+    - name: DMA_MBUS_ARB_DBG
+      description: >
+        Debug words of the DMA memory bus arbiter. Reset 0x0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0xf90
+      access: Read
+      fieldset: I3C_DMA_MBUS_ARB_DBG
+
+fieldset/I3C_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_HCI_VERSION:
+  description: >
+    Version of the host controller interface.
+  fields:
+    - name: HCI_VERSION
+      description: >
+        Bits [31:0] (read-only): Interface version in binary coded decimal,
+        major then minor then revision.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_HC_CONTROL:
+  description: >
+    Host controller enable, resume, abort and mode options.
+  fields:
+    - name: IBA_INCLUDE
+      description: >
+        Bit [0]: Include I3C Broadcast Address.
+      bit_offset: 0
+      bit_size: 1
+    - name: DATA_BYTE_ORDER_MODE
+      description: >
+        Bit [4] (read-only): Data Byte Ordering Mode.
+      bit_offset: 4
+      bit_size: 1
+    - name: MODE_SELECTOR
+      description: >
+        Bit [6]: DMA/PIO Mode Selector.
+      bit_offset: 6
+      bit_size: 1
+    - name: I2C_DEV_PRESENT
+      description: >
+        Bit [7]: I2C Device Present on Bus.
+      bit_offset: 7
+      bit_size: 1
+    - name: HOT_JOIN_CTRL
+      description: >
+        Bit [8]: Hot-Join ACK/NACK Control.
+      bit_offset: 8
+      bit_size: 1
+    - name: HALT_ON_CMD_SEQ_TIMEOUT
+      description: >
+        Bit [12]: Halt on Command Sequence Timeout.
+      bit_offset: 12
+      bit_size: 1
+    - name: ABORT
+      description: >
+        Bit [29]: Host Controller Abort.
+      bit_offset: 29
+      bit_size: 1
+    - name: RESUME
+      description: >
+        Bit [30] (write 1 to clear): Host Controller Resume.
+      bit_offset: 30
+      bit_size: 1
+    - name: BUS_ENABLE
+      description: >
+        Bit [31]: Host Controller Bus Enable.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_CONTROLLER_DEVICE_ADDR:
+  description: >
+    Dynamic address of this controller.
+  fields:
+    - name: DYNAMIC_ADDR
+      description: >
+        Bits [22:16]: Device Dynamic Address.
+      bit_offset: 16
+      bit_size: 7
+    - name: DYNAMIC_ADDR_VALID
+      description: >
+        Bit [31]: Dynamic Address is Valid.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_HC_CAPABILITIES:
+  description: >
+    Features of the host controller.
+  fields:
+    - name: COMBO_COMMAND
+      description: >
+        Bit [2] (read-only): Combo transfers are supported.
+      bit_offset: 2
+      bit_size: 1
+    - name: AUTO_COMMAND
+      description: >
+        Bit [3] (read-only): Auto-commands are supported.
+      bit_offset: 3
+      bit_size: 1
+    - name: STANDBY_CR_CAP
+      description: >
+        Bit [5] (read-only): Can act as a secondary (standby) controller.
+      bit_offset: 5
+      bit_size: 1
+    - name: HDR_DDR_EN
+      description: >
+        Bit [6] (read-only): HDR-DDR mode is supported.
+      bit_offset: 6
+      bit_size: 1
+    - name: HDR_TS_EN
+      description: >
+        Bit [7] (read-only): HDR ternary mode is supported.
+      bit_offset: 7
+      bit_size: 1
+    - name: CMD_CCC_DEFBYTE
+      description: >
+        Bit [10] (read-only): Managed CCC commands with a defining byte are
+        supported.
+      bit_offset: 10
+      bit_size: 1
+    - name: CMD_SIZE
+      description: >
+        Bits [21:20] (read-only): Command descriptor size, 0 = two words.
+      bit_offset: 20
+      bit_size: 2
+    - name: SG_CAPABILITY_CR_EN
+      description: >
+        Bit [28] (read-only): Scatter-gather is available for the command and
+        response rings.
+      bit_offset: 28
+      bit_size: 1
+    - name: SG_CAPABILITY_IBI_EN
+      description: >
+        Bit [29] (read-only): Scatter-gather is available for the IBI rings.
+      bit_offset: 29
+      bit_size: 1
+    - name: SG_CAPABILITY_DC_EN
+      description: >
+        Bit [30] (read-only): Scatter-gather is available for the device
+        context.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/I3C_RESET_CONTROL:
+  description: >
+    Software resets of the core and of the PIO queues.
+  fields:
+    - name: SOFT_RST
+      description: >
+        Bit [0]: Core Software Reset.
+      bit_offset: 0
+      bit_size: 1
+    - name: CMD_QUEUE_RST
+      description: >
+        Bit [1]: Command Queue Software Reset (PIO).
+      bit_offset: 1
+      bit_size: 1
+    - name: RESP_QUEUE_RST
+      description: >
+        Bit [2]: Response Queue Software Reset (PIO).
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_FIFO_RST
+      description: >
+        Bit [3]: Transmit Queue Buffer Software Reset (PIO).
+      bit_offset: 3
+      bit_size: 1
+    - name: RX_FIFO_RST
+      description: >
+        Bit [4]: Receive Queue Buffer Software Reset (PIO).
+      bit_offset: 4
+      bit_size: 1
+    - name: IBI_QUEUE_RST
+      description: >
+        Bit [5]: IBI Queue Buffer Software Reset (PIO).
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/I3C_PRESENT_STATE:
+  description: >
+    Whether this controller owns the bus.
+  fields:
+    - name: CURRENT_CONTROLLER
+      description: >
+        Bit [2] (read-only): 1 = this controller owns the bus and may start
+        transfers.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/I3C_INTR_STATUS:
+  description: >
+    Host controller interrupt status.
+  fields:
+    - name: HC_INTERNAL_ERR_STAT
+      description: >
+        Bit [10] (write 1 to clear): Host Controller Internal Error.
+      bit_offset: 10
+      bit_size: 1
+    - name: HC_SEQ_CANCEL_STAT
+      description: >
+        Bit [11] (write 1 to clear): Host Controller Cancelled Transaction
+        Sequence.
+      bit_offset: 11
+      bit_size: 1
+    - name: HC_WARN_CMD_SEQ_STALL_STAT
+      description: >
+        Bit [12] (write 1 to clear): Host Controller Command Sequence Stall.
+      bit_offset: 12
+      bit_size: 1
+    - name: HC_ERR_CMD_SEQ_TIMEOUT_STAT
+      description: >
+        Bit [13] (write 1 to clear): Host Controller Command Sequence Timeout.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/I3C_INTR_STATUS_ENABLE:
+  description: >
+    Which host controller events may set INTR_STATUS.
+  fields:
+    - name: HC_INTERNAL_ERR_STAT_EN
+      description: >
+        Bit [10]: Allows the matching status bit to be set.
+      bit_offset: 10
+      bit_size: 1
+    - name: HC_SEQ_CANCEL_STAT_EN
+      description: >
+        Bit [11]: Allows the matching status bit to be set.
+      bit_offset: 11
+      bit_size: 1
+    - name: HC_WARN_CMD_SEQ_STALL_STAT_EN
+      description: >
+        Bit [12]: Allows the matching status bit to be set.
+      bit_offset: 12
+      bit_size: 1
+    - name: HC_ERR_CMD_SEQ_TIMEOUT_STAT_EN
+      description: >
+        Bit [13]: Allows the matching status bit to be set.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/I3C_INTR_SIGNAL_ENABLE:
+  description: >
+    Which host controller events raise the interrupt.
+  fields:
+    - name: HC_INTERNAL_ERR_SIGNAL_EN
+      description: >
+        Bit [10]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 10
+      bit_size: 1
+    - name: HC_SEQ_CANCEL_SIGNAL_EN
+      description: >
+        Bit [11]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 11
+      bit_size: 1
+    - name: HC_WARN_CMD_SEQ_STALL_SIGNAL_EN
+      description: >
+        Bit [12]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 12
+      bit_size: 1
+    - name: HC_ERR_CMD_SEQ_TIMEOUT_SIGNAL_EN
+      description: >
+        Bit [13]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/I3C_INTR_FORCE:
+  description: >
+    Write 1 to fake a host controller interrupt.
+  fields:
+    - name: HC_INTERNAL_ERR_FORCE
+      description: >
+        Bit [10] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 10
+      bit_size: 1
+    - name: HC_SEQ_CANCEL_FORCE
+      description: >
+        Bit [11] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 11
+      bit_size: 1
+    - name: HC_WARN_CMD_SEQ_STALL_FORCE
+      description: >
+        Bit [12] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 12
+      bit_size: 1
+    - name: HC_ERR_CMD_SEQ_TIMEOUT_FORCE
+      description: >
+        Bit [13] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/I3C_DAT_SECTION_OFFSET:
+  description: >
+    Where the device address table is and how large.
+  fields:
+    - name: DAT_TABLE_OFFSET
+      description: >
+        Bits [11:0] (read-only): Dat table offset.
+      bit_offset: 0
+      bit_size: 12
+    - name: DAT_TABLE_SIZE
+      description: >
+        Bits [18:12] (read-only): Dat table size.
+      bit_offset: 12
+      bit_size: 7
+    - name: DAT_ENTRY_SIZE
+      description: >
+        Bits [31:28] (read-only): Dat entry size.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/I3C_DCT_SECTION_OFFSET:
+  description: >
+    Where the device characteristics table is and how large.
+  fields:
+    - name: DCT_TABLE_OFFSET
+      description: >
+        Bits [11:0] (read-only): Dct table offset.
+      bit_offset: 0
+      bit_size: 12
+    - name: DCT_TABLE_SIZE
+      description: >
+        Bits [18:12] (read-only): Dct table size.
+      bit_offset: 12
+      bit_size: 7
+    - name: DCT_TABLE_INDEX
+      description: >
+        Bits [23:19]: Dct table index.
+      bit_offset: 19
+      bit_size: 5
+    - name: DCT_ENTRY_SIZE
+      description: >
+        Bits [31:28] (read-only): Dct entry size.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/I3C_RING_HEADERS_SECTION_OFFSET:
+  description: >
+    Where the ring header section is.
+  fields:
+    - name: RING_HEADER_SECTION_OFFSET
+      description: >
+        Bits [15:0] (read-only): Ring Headers Section Offset.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/I3C_PIO_SECTION_OFFSET:
+  description: >
+    Where the PIO section is.
+  fields:
+    - name: PIO_SECTION_OFFSET
+      description: >
+        Bits [15:0] (read-only): Pio section offset.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/I3C_EXT_CAPS_SECTION_OFFSET:
+  description: >
+    Where the extended capability list starts.
+  fields:
+    - name: EXT_CAPS_SECTION_OFFSET
+      description: >
+        Bits [15:0] (read-only): Extended Capabilities Section Offset.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/I3C_INT_CTRL_CMDS_EN:
+  description: >
+    Internal control commands that are supported.
+  fields:
+    - name: ICC_SUPPORT
+      description: >
+        Bit [0] (read-only): Internal Control Commands Supported.
+      bit_offset: 0
+      bit_size: 1
+    - name: MIPI_CMDS_SUPPORTED
+      description: >
+        Bits [15:1] (read-only): MIPI Alliance Command.
+      bit_offset: 1
+      bit_size: 15
+
+fieldset/I3C_IBI_NOTIFY_CTRL:
+  description: >
+    Whether rejected IBI, controller role and hot-join requests are reported.
+  fields:
+    - name: NOTIFY_HJ_REJECTED
+      description: >
+        Bit [0]: Notify Rejected Hot-Join Control.
+      bit_offset: 0
+      bit_size: 1
+    - name: NOTIFY_CRR_REJECTED
+      description: >
+        Bit [1]: Notify Rejected Controller-role Request Control.
+      bit_offset: 1
+      bit_size: 1
+    - name: NOTIFY_IBI_REJECTED
+      description: >
+        Bit [3]: Notify IBI rejected.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/I3C_DEV_CTX_BASE_LO:
+  description: >
+    Device context memory address, low part.
+  fields:
+    - name: DEV_CTX_BASE_LO
+      description: >
+        Bits [31:0]: Device Context Base Low.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_DEV_CTX_BASE_HI:
+  description: >
+    Device context memory address, high part.
+  fields:
+    - name: DEV_CTX_BASE_HI
+      description: >
+        Bits [31:0]: Device Context Base High.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_DEV_CTX_SG:
+  description: >
+    Device context memory layout: buffer or descriptor list.
+  fields:
+    - name: LIST_SIZE
+      description: >
+        Bits [15:0]: List size.
+      bit_offset: 0
+      bit_size: 16
+    - name: BLP
+      description: >
+        Bit [31]: 0 = the base address is one buffer, 1 = it is a list of
+        memory descriptors.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_COMMAND_QUEUE_PORT:
+  description: >
+    Push command descriptors into the PIO command queue.
+  fields:
+    - name: COMMAND_QUEUE_PORT
+      description: >
+        Bits [31:0]: Command queue port.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RESPONSE_QUEUE_PORT:
+  description: >
+    Pop response descriptors from the PIO response queue.
+  fields:
+    - name: RESPONSE_QUEUE_PORT
+      description: >
+        Bits [31:0] (read-only): Response queue port.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_XFER_DATA_PORT:
+  description: >
+    Transfer data, read from the receive buffer, written to the transmit
+    buffer.
+  fields:
+    - name: DATA_PORT
+      description: >
+        Bits [31:0]: Data port.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_IBI_PORT:
+  description: >
+    Pop in-band interrupt data from the PIO IBI queue.
+  fields:
+    - name: IBI_PORT
+      description: >
+        Bits [31:0] (read-only): Data Read from IBI Data Buffer.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_QUEUE_THLD_CTRL:
+  description: >
+    Queue levels that trigger PIO interrupts.
+  fields:
+    - name: CMD_EMPTY_BUF_THLD
+      description: >
+        Bits [7:0]: Command Ready Buffer Threshold.
+      bit_offset: 0
+      bit_size: 8
+    - name: RESP_BUF_THLD
+      description: >
+        Bits [15:8]: Response Ready Buffer Threshold.
+      bit_offset: 8
+      bit_size: 8
+    - name: IBI_DATA_SEGMENT_SIZE
+      description: >
+        Bits [23:16]: IBI data segment size.
+      bit_offset: 16
+      bit_size: 8
+    - name: IBI_STATUS_THLD
+      description: >
+        Bits [31:24]: IBI Status Threshold.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_DATA_BUFFER_THLD_CTRL:
+  description: >
+    Data buffer levels that trigger PIO interrupts and start transfers.
+  fields:
+    - name: TX_BUF_THLD
+      description: >
+        Bits [2:0]: Transmit Buffer Threshold.
+      bit_offset: 0
+      bit_size: 3
+    - name: RX_BUF_THLD
+      description: >
+        Bits [10:8]: Receive Buffer Threshold.
+      bit_offset: 8
+      bit_size: 3
+    - name: TX_START_THLD
+      description: >
+        Bits [18:16]: Transmit (Transfer) Start Threshold in DWORDs.
+      bit_offset: 16
+      bit_size: 3
+    - name: RX_START_THLD
+      description: >
+        Bits [26:24]: Receive Start Threshold in DWORDs.
+      bit_offset: 24
+      bit_size: 3
+
+fieldset/I3C_QUEUE_SIZE:
+  description: >
+    Sizes of the PIO queues and data buffers.
+  fields:
+    - name: CR_QUEUE_SIZE
+      description: >
+        Bits [7:0] (read-only): Command/Response Queue Size.
+      bit_offset: 0
+      bit_size: 8
+    - name: IBI_STATUS_SIZE
+      description: >
+        Bits [15:8] (read-only): IBI Queue Size.
+      bit_offset: 8
+      bit_size: 8
+    - name: RX_DATA_BUFFER_SIZE
+      description: >
+        Bits [23:16] (read-only): Receive Data Buffer Size.
+      bit_offset: 16
+      bit_size: 8
+    - name: TX_DATA_BUFFER_SIZE
+      description: >
+        Bits [31:24] (read-only): Transmit Data Buffer Size.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_PIO_INTR_STATUS:
+  description: >
+    PIO interrupt status.
+  fields:
+    - name: PIO_TX_THLD_STAT
+      description: >
+        Bit [0] (read-only): Tx Data Buffer Threshold Status.
+      bit_offset: 0
+      bit_size: 1
+    - name: PIO_RX_THLD_STAT
+      description: >
+        Bit [1] (read-only): Rx Data Buffer Threshold Status.
+      bit_offset: 1
+      bit_size: 1
+    - name: PIO_IBI_STATUS_THLD_STAT
+      description: >
+        Bit [2] (read-only): IBI Status Threshold Status.
+      bit_offset: 2
+      bit_size: 1
+    - name: PIO_CMD_QUEUE_READY_STAT
+      description: >
+        Bit [3] (read-only): Command Queue Ready Status.
+      bit_offset: 3
+      bit_size: 1
+    - name: PIO_RESP_READY_STAT
+      description: >
+        Bit [4] (read-only): Response Ready Status.
+      bit_offset: 4
+      bit_size: 1
+    - name: PIO_TRANSFER_ABORT_STAT
+      description: >
+        Bit [5] (write 1 to clear): Transfer Abort Status.
+      bit_offset: 5
+      bit_size: 1
+    - name: PIO_TRANSFER_ERR_STAT
+      description: >
+        Bit [9] (write 1 to clear): Transfer Error Status.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/I3C_PIO_INTR_STATUS_ENABLE:
+  description: >
+    Which PIO events may set PIO_INTR_STATUS.
+  fields:
+    - name: PIO_TX_THLD_STAT_EN
+      description: >
+        Bit [0]: Allows the matching status bit to be set.
+      bit_offset: 0
+      bit_size: 1
+    - name: PIO_RX_THLD_STAT_EN
+      description: >
+        Bit [1]: Allows the matching status bit to be set.
+      bit_offset: 1
+      bit_size: 1
+    - name: PIO_IBI_STATUS_THLD_STAT_EN
+      description: >
+        Bit [2]: Allows the matching status bit to be set.
+      bit_offset: 2
+      bit_size: 1
+    - name: PIO_CMD_QUEUE_READY_STAT_EN
+      description: >
+        Bit [3]: Allows the matching status bit to be set.
+      bit_offset: 3
+      bit_size: 1
+    - name: PIO_RESP_READY_STAT_EN
+      description: >
+        Bit [4]: Allows the matching status bit to be set.
+      bit_offset: 4
+      bit_size: 1
+    - name: PIO_TRANSFER_ABORT_STAT_EN
+      description: >
+        Bit [5]: Allows the matching status bit to be set.
+      bit_offset: 5
+      bit_size: 1
+    - name: PIO_TRANSFER_ERR_STAT_EN
+      description: >
+        Bit [9]: Allows the matching status bit to be set.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/I3C_PIO_INTR_SIGNAL_ENABLE:
+  description: >
+    Which PIO events raise the interrupt.
+  fields:
+    - name: PIO_TX_THLD_SIGNAL_EN
+      description: >
+        Bit [0]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 0
+      bit_size: 1
+    - name: PIO_RX_THLD_SIGNAL_EN
+      description: >
+        Bit [1]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 1
+      bit_size: 1
+    - name: PIO_IBI_STATUS_THLD_SIGNAL_EN
+      description: >
+        Bit [2]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 2
+      bit_size: 1
+    - name: PIO_CMD_QUEUE_READY_SIGNAL_EN
+      description: >
+        Bit [3]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 3
+      bit_size: 1
+    - name: PIO_RESP_READY_SIGNAL_EN
+      description: >
+        Bit [4]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 4
+      bit_size: 1
+    - name: PIO_TRANSFER_ABORT_SIGNAL_EN
+      description: >
+        Bit [5]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 5
+      bit_size: 1
+    - name: PIO_TRANSFER_ERR_SIGNAL_EN
+      description: >
+        Bit [9]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/I3C_PIO_INTR_FORCE:
+  description: >
+    Write 1 to fake a PIO interrupt.
+  fields:
+    - name: PIO_TX_THLD_FORCE
+      description: >
+        Bit [0] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 0
+      bit_size: 1
+    - name: PIO_RX_THLD_FORCE
+      description: >
+        Bit [1] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 1
+      bit_size: 1
+    - name: PIO_IBI_THLD_FORCE
+      description: >
+        Bit [2] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 2
+      bit_size: 1
+    - name: PIO_CMD_QUEUE_READY_FORCE
+      description: >
+        Bit [3] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 3
+      bit_size: 1
+    - name: PIO_RESP_READY_FORCE
+      description: >
+        Bit [4] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 4
+      bit_size: 1
+    - name: PIO_TRANSFER_ABORT_FORCE
+      description: >
+        Bit [5] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 5
+      bit_size: 1
+    - name: PIO_TRANSFER_ERR_FORCE
+      description: >
+        Bit [9] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/I3C_DAT:
+  description: >
+    Device address table, entry n for target device n. The second word of an
+    entry is not described.
+  fields:
+    - name: TARGET_STATIC_ADDRESS
+      description: >
+        Bits [6:0]: Device Static Address.
+      bit_offset: 0
+      bit_size: 7
+    - name: TARGET_IBI_PAYLOAD
+      description: >
+        Bit [12]: Device IBI Payload.
+      bit_offset: 12
+      bit_size: 1
+    - name: TARGET_IBI_REJECT
+      description: >
+        Bit [13]: Device In-Band Interrupt Request Reject.
+      bit_offset: 13
+      bit_size: 1
+    - name: TARGET_CRR_REJECT
+      description: >
+        Bit [14]: Target crr reject.
+      bit_offset: 14
+      bit_size: 1
+    - name: TARGET_DEV_NACK_RETRY_CNT
+      description: >
+        Bits [30:29]: Device NACK Retry Count.
+      bit_offset: 29
+      bit_size: 2
+    - name: TARGET_DEVICE
+      description: >
+        Bit [31]: Device Type.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_DCT_PID_HI:
+  description: >
+    Provisional ID of the target, upper bits.
+  fields:
+    - name: TARGET_PID_HI
+      description: >
+        Bits [31:0] (read-only): Device Provisional ID High.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_DCT_PID_LO:
+  description: >
+    Provisional ID of the target, lower bits.
+  fields:
+    - name: TARGET_PID_LO
+      description: >
+        Bits [15:0] (read-only): Device Provisional ID Low.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/I3C_DCT_CHAR:
+  description: >
+    Bus and device characteristics of the target.
+  fields:
+    - name: TARGET_DCR
+      description: >
+        Bits [7:0] (read-only): Device DCR.
+      bit_offset: 0
+      bit_size: 8
+    - name: TARGET_BCR
+      description: >
+        Bits [15:8] (read-only): Device BCR.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/I3C_DCT_DYN_ADDR:
+  description: >
+    Dynamic address of the target.
+  fields:
+    - name: TARGET_DYNAMIC_ADDRESS
+      description: >
+        Bits [7:0] (read-only): Device I3C Dynamic Address.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/I3C_RHS_CONTROL:
+  description: >
+    Ring header section layout and header count.
+  fields:
+    - name: MAX_HEADER_COUNT
+      description: >
+        Bits [3:0]: Driver Maximum Header Count.
+      bit_offset: 0
+      bit_size: 4
+    - name: MAX_HEADER_COUNT_CAPABILITY
+      description: >
+        Bits [7:4] (read-only): HC Maximum Header Count.
+      bit_offset: 4
+      bit_size: 4
+    - name: HEADER_SIZE
+      description: >
+        Bits [23:16] (read-only): Ring Header Size.
+      bit_offset: 16
+      bit_size: 8
+    - name: PREAMBLE_SIZE
+      description: >
+        Bits [31:24] (read-only): Preamble Section Size.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_RH0_OFFSET:
+  description: >
+    Offset of ring header 0.
+  fields:
+    - name: RH0_OFFSET
+      description: >
+        Bits [31:0] (read-only): Ring Header 0 Descriptor Offset.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_CR_SETUP:
+  description: >
+    Command and response ring descriptor sizes and ring depth.
+  fields:
+    - name: RING_SIZE
+      description: >
+        Bits [7:0]: Command/Response Ring Size.
+      bit_offset: 0
+      bit_size: 8
+    - name: RESP_STRUCT_SIZE
+      description: >
+        Bits [23:16] (read-only): Response Structure Size.
+      bit_offset: 16
+      bit_size: 8
+    - name: XFER_STRUCT_SIZE
+      description: >
+        Bits [31:24] (read-only): Command/Transfer Structure Size.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_IBI_SETUP:
+  description: >
+    IBI status and data ring sizes.
+  fields:
+    - name: CHUNK_COUNT
+      description: >
+        Bits [9:0]: IBI Data Ring Chunk Count.
+      bit_offset: 0
+      bit_size: 10
+    - name: CHUNK_SIZE
+      description: >
+        Bits [12:10]: IBI Data Ring Data Chunk Size.
+      bit_offset: 10
+      bit_size: 3
+    - name: IBI_STATUS_RING_SIZE
+      description: >
+        Bits [23:16]: IBI status ring size.
+      bit_offset: 16
+      bit_size: 8
+    - name: IBI_STATUS_STRUCT_SIZE
+      description: >
+        Bits [31:24] (read-only): IBI Status Structure Size.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_CHUNK_CONTROL:
+  description: >
+    Counter of IBI data chunks freed by software.
+  fields:
+    - name: CHUNK_COUNTER
+      description: >
+        Bits [31:0]: Chunk counter.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RH_INTR_STATUS:
+  description: >
+    Ring header interrupt status.
+  fields:
+    - name: TRANSFER_ABORT_STAT
+      description: >
+        Bit [5] (write 1 to clear): Transfer Abort Status.
+      bit_offset: 5
+      bit_size: 1
+    - name: IBI_RING_FULL_STAT
+      description: >
+        Bit [6] (write 1 to clear): IBI Ring Full Condition Error Status.
+      bit_offset: 6
+      bit_size: 1
+    - name: TRANSFER_ERR_STAT
+      description: >
+        Bit [9] (write 1 to clear): Transfer Error Status.
+      bit_offset: 9
+      bit_size: 1
+    - name: RING_OP_STAT
+      description: >
+        Bit [10] (write 1 to clear): Ring Operation Status.
+      bit_offset: 10
+      bit_size: 1
+    - name: TRANSFER_COMPLETION_STAT
+      description: >
+        Bit [11] (write 1 to clear): Transfer Completion Status.
+      bit_offset: 11
+      bit_size: 1
+    - name: IBI_READY_STAT
+      description: >
+        Bit [12] (write 1 to clear): IBI Ready Status.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/I3C_RH_INTR_STATUS_ENABLE:
+  description: >
+    Which ring events may set RH_INTR_STATUS.
+  fields:
+    - name: TRANSFER_ABORT_STAT_EN
+      description: >
+        Bit [5]: Allows the matching status bit to be set.
+      bit_offset: 5
+      bit_size: 1
+    - name: IBI_RING_FULL_STAT_EN
+      description: >
+        Bit [6]: Allows the matching status bit to be set.
+      bit_offset: 6
+      bit_size: 1
+    - name: TRANSFER_ERR_STAT_EN
+      description: >
+        Bit [9]: Allows the matching status bit to be set.
+      bit_offset: 9
+      bit_size: 1
+    - name: RING_OP_STAT_EN
+      description: >
+        Bit [10]: Allows the matching status bit to be set.
+      bit_offset: 10
+      bit_size: 1
+    - name: TRANSFER_COMPLETION_STAT_EN
+      description: >
+        Bit [11]: Allows the matching status bit to be set.
+      bit_offset: 11
+      bit_size: 1
+    - name: IBI_READY_STAT_EN
+      description: >
+        Bit [12]: Allows the matching status bit to be set.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/I3C_RH_INTR_SIGNAL_ENABLE:
+  description: >
+    Which ring events raise the interrupt.
+  fields:
+    - name: TRANSFER_ABORT_SIGNAL_EN
+      description: >
+        Bit [5]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 5
+      bit_size: 1
+    - name: IBI_RING_FULL_SIGNAL_EN
+      description: >
+        Bit [6]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 6
+      bit_size: 1
+    - name: TRANSFER_ERR_SIGNAL_EN
+      description: >
+        Bit [9]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 9
+      bit_size: 1
+    - name: RING_OP_SIGNAL_EN
+      description: >
+        Bit [10]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 10
+      bit_size: 1
+    - name: TRANSFER_COMPLETION_SIGNAL_EN
+      description: >
+        Bit [11]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 11
+      bit_size: 1
+    - name: IBI_READY_SIGNAL_EN
+      description: >
+        Bit [12]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/I3C_RH_INTR_FORCE:
+  description: >
+    Write 1 to fake a ring interrupt.
+  fields:
+    - name: TRANSFER_ABORT_FORCE
+      description: >
+        Bit [5] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 5
+      bit_size: 1
+    - name: IBI_RING_FULL_FORCE
+      description: >
+        Bit [6] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 6
+      bit_size: 1
+    - name: TRANSFER_ERR_FORCE
+      description: >
+        Bit [9] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 9
+      bit_size: 1
+    - name: RING_OP_FORCE
+      description: >
+        Bit [10] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 10
+      bit_size: 1
+    - name: TRANSFER_COMPLETION_FORCE
+      description: >
+        Bit [11] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 11
+      bit_size: 1
+    - name: IBI_READY_FORCE
+      description: >
+        Bit [12] (write-only): Write 1 to fake the matching interrupt, for
+        tests.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/I3C_RH_STATUS:
+  description: >
+    State of the ring.
+  fields:
+    - name: RING_ENABLED
+      description: >
+        Bit [0] (read-only): Ring enabled.
+      bit_offset: 0
+      bit_size: 1
+    - name: RING_RUNNING
+      description: >
+        Bit [1] (read-only): Ring running.
+      bit_offset: 1
+      bit_size: 1
+    - name: RING_ABORTED
+      description: >
+        Bit [2] (read-only): Ring aborted.
+      bit_offset: 2
+      bit_size: 1
+    - name: RING_LOCKED
+      description: >
+        Bit [3] (read-only): Ring locked.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/I3C_RH_CONTROL:
+  description: >
+    Enable, run and abort requests for the ring.
+  fields:
+    - name: RING_ENABLE
+      description: >
+        Bit [0]: Ring Enable Request.
+      bit_offset: 0
+      bit_size: 1
+    - name: RING_RS
+      description: >
+        Bit [1]: Ring Run / Stop Request.
+      bit_offset: 1
+      bit_size: 1
+    - name: RING_ABORT
+      description: >
+        Bit [2]: Ring Abort Request.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/I3C_RH_OPERATION1:
+  description: >
+    Ring pointers written by software.
+  fields:
+    - name: CR_ENQ_PTR
+      description: >
+        Bits [7:0]: Command/Response Ring Enqueue Pointer.
+      bit_offset: 0
+      bit_size: 8
+    - name: CR_SW_DEQ_PTR
+      description: >
+        Bits [15:8]: Command/Response Ring Software Dequeue Pointer.
+      bit_offset: 8
+      bit_size: 8
+    - name: IBI_DEQ_PTR
+      description: >
+        Bits [23:16]: IBI Status Ring Dequeue Pointer.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_RH_OPERATION2:
+  description: >
+    Ring pointers kept by hardware.
+  fields:
+    - name: CR_DEQ_PTR
+      description: >
+        Bits [7:0] (read-only): Command/Response Ring Dequeue Pointer.
+      bit_offset: 0
+      bit_size: 8
+    - name: IBI_ENQ_PTR
+      description: >
+        Bits [23:16] (read-only): IBI Status Ring Hardware Enqueue Pointer.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_RH_CMD_RING_BASE_LO:
+  description: >
+    Command ring memory address, low part.
+  fields:
+    - name: CMD_RING_BASE_LO
+      description: >
+        Bits [31:0]: Command Ring Base Address Low.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RH_CMD_RING_BASE_HI:
+  description: >
+    Command ring memory address, high part.
+  fields:
+    - name: CMD_RING_BASE_HI
+      description: >
+        Bits [31:0]: Command Ring Base Address Low.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RH_RESP_RING_BASE_LO:
+  description: >
+    Response ring memory address, low part.
+  fields:
+    - name: RESP_RING_BASE_LO
+      description: >
+        Bits [31:0]: Response Ring Base Address Low.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RH_RESP_RING_BASE_HI:
+  description: >
+    Response ring memory address, high part.
+  fields:
+    - name: RESP_RING_BASE_HI
+      description: >
+        Bits [31:0]: Response Ring Base Address Low.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RH_IBI_STATUS_RING_BASE_LO:
+  description: >
+    IBI status ring memory address, low part.
+  fields:
+    - name: IBI_STATUS_RING_BASE_LO
+      description: >
+        Bits [31:0]: IBI Status Ring Base Address Low.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RH_IBI_STATUS_RING_BASE_HI:
+  description: >
+    IBI status ring memory address, high part.
+  fields:
+    - name: IBI_STATUS_RING_BASE_HI
+      description: >
+        Bits [31:0]: IBI Status Ring Base Address Low.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RH_IBI_DATA_RING_BASE_LO:
+  description: >
+    IBI data ring memory address, low part.
+  fields:
+    - name: IBI_DATA_RING_BASE_LO
+      description: >
+        Bits [31:0]: IBI Data Ring Base Address Low.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RH_IBI_DATA_RING_BASE_HI:
+  description: >
+    IBI data ring memory address, high part.
+  fields:
+    - name: IBI_DATA_RING_BASE_HI
+      description: >
+        Bits [31:0]: IBI Data Ring Base Address Low.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_CONTROL_0:
+  description: >
+    Controller core options and start-up role.
+  fields:
+    - name: I3C_CTRL_INIT_MODE
+      description: >
+        Bits [1:0]: I3C Controller init mode.
+      bit_offset: 0
+      bit_size: 2
+    - name: I3C_CTRL_INIT_DONE
+      description: >
+        Bit [4]: I3C control init done.
+      bit_offset: 4
+      bit_size: 1
+    - name: SW_RST_WAIT_CNT
+      description: >
+        Bits [11:8]: Timer before auto clear software reset.
+      bit_offset: 8
+      bit_size: 4
+    - name: MST_IBI_INTO_HALT
+      description: >
+        Bit [12]: Into HALT state after get IBI.
+      bit_offset: 12
+      bit_size: 1
+    - name: EARLY_STOP_WITH_CRC
+      description: >
+        Bit [13]: Early stop with CRC.
+      bit_offset: 13
+      bit_size: 1
+    - name: EN_CLOCK_STALL
+      description: >
+        Bit [14]: Enable clock stall.
+      bit_offset: 14
+      bit_size: 1
+    - name: HANDOFF_SCL_TOGGLE
+      description: >
+        Bit [15]: Handoff SCL toggle.
+      bit_offset: 15
+      bit_size: 1
+    - name: SLV_HANDOFF_TO_MST_REQ
+      description: >
+        Bit [16]: Slave handoff to master request.
+      bit_offset: 16
+      bit_size: 1
+    - name: SLV_HANDOFF_TO_MST_DONE
+      description: >
+        Bit [17] (read-only): Slave handoff to master done.
+      bit_offset: 17
+      bit_size: 1
+    - name: SLV_FORCE_ABORT
+      description: >
+        Bit [18]: Slave force abort.
+      bit_offset: 18
+      bit_size: 1
+    - name: IBI_AUTOCMD_IND
+      description: >
+        Bit [19]: IBI auto-command indicator.
+      bit_offset: 19
+      bit_size: 1
+    - name: IGNORE_LAST_DAA
+      description: >
+        Bit [20]: Ignore last address assignment.
+      bit_offset: 20
+      bit_size: 1
+    - name: IBI_RETRY_EN
+      description: >
+        Bit [21]: IBI retry enable.
+      bit_offset: 21
+      bit_size: 1
+    - name: CCC_NO_RESP_EN
+      description: >
+        Bit [22]: CCC no resp enable.
+      bit_offset: 22
+      bit_size: 1
+    - name: CR_STOP_FAIL_NOT_INTO_HALT
+      description: >
+        Bit [24]: Controller stop fail not into halt.
+      bit_offset: 24
+      bit_size: 1
+    - name: CONTENTION_NOT_INTO_HALT
+      description: >
+        Bit [25]: Enter HALT state after detect contention.
+      bit_offset: 25
+      bit_size: 1
+    - name: IBI_SR_THEN_CMD
+      description: >
+        Bit [26]: IBI Sr then cmd.
+      bit_offset: 26
+      bit_size: 1
+    - name: TRANSFER_ABORT_HW_NOT_ASSERT
+      description: >
+        Bit [27]: Transfer abort hardware not assert.
+      bit_offset: 27
+      bit_size: 1
+    - name: READ_TRIG_STOP
+      description: >
+        Bit [31]: Read trig stop.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_STATUS:
+  description: >
+    State machines and role of the controller core.
+  fields:
+    - name: MODE_PRIMARY_MST
+      description: >
+        Bit [0] (read-only): I3C controller mode - Primary master.
+      bit_offset: 0
+      bit_size: 1
+    - name: MODE_PRIMARY_SLV
+      description: >
+        Bit [1] (read-only): I3C controller mode - Primary slave.
+      bit_offset: 1
+      bit_size: 1
+    - name: MODE_PRIMARY_MST_TO_SLV
+      description: >
+        Bit [2] (read-only): Mode primary master to slave.
+      bit_offset: 2
+      bit_size: 1
+    - name: MODE_PRIMARY_SLV_TO_MST
+      description: >
+        Bit [3] (read-only): Mode primary slave to master.
+      bit_offset: 3
+      bit_size: 1
+    - name: MODE_SECONDARY_MST
+      description: >
+        Bit [4] (read-only): I3C controller mode - Secondary master.
+      bit_offset: 4
+      bit_size: 1
+    - name: MODE_SECONDARY_SLV
+      description: >
+        Bit [5] (read-only): I3C controller mode - Secondary slave.
+      bit_offset: 5
+      bit_size: 1
+    - name: MODE_SECONDARY_MST_TO_SLV
+      description: >
+        Bit [6] (read-only): Mode secondary master to slave.
+      bit_offset: 6
+      bit_size: 1
+    - name: MODE_SECONDARY_SLV_TO_MST
+      description: >
+        Bit [7] (read-only): Mode secondary slave to master.
+      bit_offset: 7
+      bit_size: 1
+    - name: MODE_PURE_SLV
+      description: >
+        Bit [8] (read-only): I3C controller mode - Pure slave.
+      bit_offset: 8
+      bit_size: 1
+    - name: DMA_ABORTED
+      description: >
+        Bit [9] (read-only): DMA abort in progress.
+      bit_offset: 9
+      bit_size: 1
+    - name: MST_IN_CRITICAL_SECTION
+      description: >
+        Bit [12] (read-only): I3C controller is in critical section.
+      bit_offset: 12
+      bit_size: 1
+    - name: SLV_DYNAMIC_ADDRESS
+      description: >
+        Bits [22:16] (read-only): Slave mode dynamic address value.
+      bit_offset: 16
+      bit_size: 7
+    - name: SLV_DYNAMIC_ADDRESS_VALID
+      description: >
+        Bit [23] (read-only): Slave mode dynamic address valid.
+      bit_offset: 23
+      bit_size: 1
+    - name: MST_TRANS_STATE
+      description: >
+        Bits [27:24] (read-only): Master Transaction Layer Control State.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/I3C_MST_MRL:
+  description: >
+    Master side limit on the length of IBI payloads.
+  fields:
+    - name: MST_IBI_LENGTH
+      description: >
+        Bits [15:0]: Maximum ibi length for master.
+      bit_offset: 0
+      bit_size: 16
+    - name: TERMINATE_IF_IBI_LENGTH
+      description: >
+        Bit [16]: Terminate if IBI length.
+      bit_offset: 16
+      bit_size: 1
+    - name: MST_DAA_STATE
+      description: >
+        Bits [23:20] (read-only): Master DAA State.
+      bit_offset: 20
+      bit_size: 4
+    - name: MST_IBI_STATE
+      description: >
+        Bits [28:24] (read-only): Master IBI State.
+      bit_offset: 24
+      bit_size: 5
+
+fieldset/I3C_STATUS_C:
+  description: >
+    More state of the controller core.
+  fields:
+    - name: MST_WRITE_STATE
+      description: >
+        Bits [4:0] (read-only): Master Write State.
+      bit_offset: 0
+      bit_size: 5
+    - name: MST_WRITE_DDR_STATE
+      description: >
+        Bits [10:6] (read-only): Master DDR Write State.
+      bit_offset: 6
+      bit_size: 5
+    - name: MST_READ_STATE
+      description: >
+        Bits [16:12] (read-only): Master Read State.
+      bit_offset: 12
+      bit_size: 5
+    - name: MST_READ_DDR_STATE
+      description: >
+        Bits [24:20] (read-only): Master DDR Read State.
+      bit_offset: 20
+      bit_size: 5
+    - name: MST_INTERNAL_STATE
+      description: >
+        Bits [31:28] (read-only): Master Internal State.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/I3C_DAA_INDEX:
+  description: >
+    Device index for the dynamic address assignment, element n covers devices
+    32n to 32n+31.
+  fields:
+    - name: DAA_PROC_INDEX
+      description: >
+        Bits [31:0]: Device index bits.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_AUTOCMD:
+  description: >
+    Auto-command setup of one device group, selected by autocmd_sel.
+  fields:
+    - name: AUTOCMD_MODE
+      description: >
+        Bits [2:0]: Device Auto-Command Mode.
+      bit_offset: 0
+      bit_size: 3
+    - name: AUTOCMD_VALUE
+      description: >
+        Bits [15:8]: Auto-command value.
+      bit_offset: 8
+      bit_size: 8
+    - name: AUTOCMD_MASK
+      description: >
+        Bits [23:16]: Device Auto-Command Mask.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_AUTOCMD_SEL:
+  description: >
+    Auto-command selection for 8 devices, element n holds devices 8n to 8n+7.
+  fields:
+    - name: DEV0
+      description: >
+        Bits [2:0]: Auto-command register index used for device 8n+0.
+      bit_offset: 0
+      bit_size: 3
+    - name: DEV1
+      description: >
+        Bits [6:4]: Auto-command register index used for device 8n+1.
+      bit_offset: 4
+      bit_size: 3
+    - name: DEV2
+      description: >
+        Bits [10:8]: Auto-command register index used for device 8n+2.
+      bit_offset: 8
+      bit_size: 3
+    - name: DEV3
+      description: >
+        Bits [14:12]: Auto-command register index used for device 8n+3.
+      bit_offset: 12
+      bit_size: 3
+    - name: DEV4
+      description: >
+        Bits [18:16]: Auto-command register index used for device 8n+4.
+      bit_offset: 16
+      bit_size: 3
+    - name: DEV5
+      description: >
+        Bits [22:20]: Auto-command register index used for device 8n+5.
+      bit_offset: 20
+      bit_size: 3
+    - name: DEV6
+      description: >
+        Bits [26:24]: Auto-command register index used for device 8n+6.
+      bit_offset: 24
+      bit_size: 3
+    - name: DEV7
+      description: >
+        Bits [30:28]: Auto-command register index used for device 8n+7.
+      bit_offset: 28
+      bit_size: 3
+
+fieldset/I3C_WDMA_CTL:
+  description: >
+    Write DMA thresholds and clear.
+  fields:
+    - name: RING_WDMA_SW_CLR
+      description: >
+        Bit [0]: WDMA software clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: RING_WDMA_CNT_TH
+      description: >
+        Bits [23:16]: WDMA count threshold.
+      bit_offset: 16
+      bit_size: 8
+    - name: RING_WDMA_LEN_TH
+      description: >
+        Bits [31:24]: WDMA length threshold.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_WDMA_DBG_LO:
+  description: >
+    Write DMA debug word, low part.
+  fields:
+    - name: RING_WDMA_DBG_LO
+      description: >
+        Bits [31:0] (read-only): WDMA debug signal.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_WDMA_DBG_HI:
+  description: >
+    Write DMA debug word, high part.
+  fields:
+    - name: RING_WDMA_DBG_HI
+      description: >
+        Bits [31:0] (read-only): WDMA debug signal.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RDMA_CTL:
+  description: >
+    Read DMA thresholds and clear.
+  fields:
+    - name: RING_RDMA_SW_CLR
+      description: >
+        Bit [0]: RDMA software clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: RING_RDMA_CNT_TH
+      description: >
+        Bits [23:16]: RDMA count threshold.
+      bit_offset: 16
+      bit_size: 8
+    - name: RING_RDMA_LEN_TH
+      description: >
+        Bits [31:24]: RDMA length threshold.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_RDMA_DBG_LO:
+  description: >
+    Read DMA debug word, low part.
+  fields:
+    - name: RING_RDMA_DBG_LO
+      description: >
+        Bits [31:0] (read-only): RDMA debug signal.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RDMA_DBG_HI:
+  description: >
+    Read DMA debug word, high part.
+  fields:
+    - name: RING_RDMA_DBG_HI
+      description: >
+        Bits [31:0] (read-only): RDMA debug signal.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RING_STATE:
+  description: >
+    Ring processing state.
+  fields:
+    - name: RING_PROCESS_STATE
+      description: >
+        Bits [4:0] (read-only): Ring processing state.
+      bit_offset: 0
+      bit_size: 5
+
+fieldset/I3C_SLV_CTL_0A0:
+  description: >
+    Slave control 0A0.
+  fields:
+    - name: STATIC_ADDR
+      description: >
+        Bits [6:0]: Slave static address.
+      bit_offset: 0
+      bit_size: 7
+    - name: STATIC_ADDR_EN
+      description: >
+        Bit [7]: Slave static address enable.
+      bit_offset: 7
+      bit_size: 1
+    - name: SLV_BCR
+      description: >
+        Bits [15:8]: Slave BCR.
+      bit_offset: 8
+      bit_size: 8
+    - name: SLV_DCR
+      description: >
+        Bits [23:16]: Slave DCR.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_SLV_CTL_0A4:
+  description: >
+    I3c slv ctl 0a4.
+  fields:
+    - name: SLV_PID
+      description: >
+        Bits [31:0]: Slave PID[31:0].
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_SLV_CTL_0A8:
+  description: >
+    I3c slv ctl 0a8.
+  fields:
+    - name: SLV_PID_HI
+      description: >
+        Bits [15:0]: Slave PID[47:32].
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/I3C_SLV_CTL_0AC:
+  description: >
+    I3c slv ctl 0ac.
+  fields:
+    - name: SLV_TRANS_STATE
+      description: >
+        Bits [5:0] (read-only): Slave Transaction Layer Control State.
+      bit_offset: 0
+      bit_size: 6
+
+fieldset/I3C_SLV_CTL_0B0:
+  description: >
+    I3c slv ctl 0b0.
+  fields:
+    - name: I2C_DEVICE
+      description: >
+        Bit [0]: Slave is I2C Device.
+      bit_offset: 0
+      bit_size: 1
+    - name: NO_CCC_DEFINING
+      description: >
+        Bit [1]: Do not support CCC defining byte.
+      bit_offset: 1
+      bit_size: 1
+    - name: IBI_WAIT_AVAILABLE
+      description: >
+        Bit [4]: IBI wait available time.
+      bit_offset: 4
+      bit_size: 1
+    - name: MR_WAIT_AVAILABLE
+      description: >
+        Bit [5]: Master role request wait available time.
+      bit_offset: 5
+      bit_size: 1
+    - name: HJ_WAIT_IDLE
+      description: >
+        Bit [6]: Hot join wait idle time.
+      bit_offset: 6
+      bit_size: 1
+    - name: HJ_WAIT_7E
+      description: >
+        Bit [7]: Hot join assert until received 7E.
+      bit_offset: 7
+      bit_size: 1
+    - name: IBI_REQUEST
+      description: >
+        Bit [8]: IBI request.
+      bit_offset: 8
+      bit_size: 1
+    - name: MR_REQUEST
+      description: >
+        Bit [9]: Master Role request.
+      bit_offset: 9
+      bit_size: 1
+    - name: HJ_REQUEST
+      description: >
+        Bit [10]: Hot Join request.
+      bit_offset: 10
+      bit_size: 1
+    - name: ACCEPT_CR
+      description: >
+        Bit [16]: Secondary Slave accpet GETACCCR request.
+      bit_offset: 16
+      bit_size: 1
+    - name: SLV_CCC_NO_RESP
+      description: >
+        Bit [20]: Do not generate response for CCC.
+      bit_offset: 20
+      bit_size: 1
+    - name: SLV_CMD_ATTR_EN
+      description: >
+        Bit [21]: Slave cmd attribute enable.
+      bit_offset: 21
+      bit_size: 1
+    - name: SLV_IBI_HALT_IF_ERROR
+      description: >
+        Bit [30]: Slave IBI halt if error.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/I3C_SLV_CTL_0B4:
+  description: >
+    I3c slv ctl 0b4.
+  fields:
+    - name: IBI_DONE
+      description: >
+        Bit [0] (read-only): IBI done.
+      bit_offset: 0
+      bit_size: 1
+    - name: MR_DONE
+      description: >
+        Bit [1] (read-only): Master Role done.
+      bit_offset: 1
+      bit_size: 1
+    - name: HJ_DONE
+      description: >
+        Bit [2] (read-only): Hot Join done.
+      bit_offset: 2
+      bit_size: 1
+    - name: ENINT
+      description: >
+        Bit [4]: Master enable IBI.
+      bit_offset: 4
+      bit_size: 1
+    - name: ENCR
+      description: >
+        Bit [5]: Master enable CR.
+      bit_offset: 5
+      bit_size: 1
+    - name: ENHJ
+      description: >
+        Bit [6]: Master enable Hot Join.
+      bit_offset: 6
+      bit_size: 1
+    - name: ENTTM
+      description: >
+        Bit [8] (read-only): Enter test mode.
+      bit_offset: 8
+      bit_size: 1
+    - name: SLV_IN_BUSY
+      description: >
+        Bit [10] (read-only): Slave still working.
+      bit_offset: 10
+      bit_size: 1
+    - name: ENDXFER_CONFIRM
+      description: >
+        Bit [11] (read-only): End transfer confirm.
+      bit_offset: 11
+      bit_size: 1
+    - name: ENDXFER_CRC_WORD
+      description: >
+        Bits [13:12] (read-only): End transfer CRC word.
+      bit_offset: 12
+      bit_size: 2
+    - name: ENDXFER_EN_W_ET
+      description: >
+        Bit [14] (read-only): Enable write early termination request.
+      bit_offset: 14
+      bit_size: 1
+    - name: ENDXFER_ACK_CAP
+      description: >
+        Bit [15] (read-only): End transfer ACK capability.
+      bit_offset: 15
+      bit_size: 1
+    - name: RSTACT_DEFINE
+      description: >
+        Bits [22:16] (read-only): RSTACT CCC Define.
+      bit_offset: 16
+      bit_size: 7
+    - name: IBI_PAYLOAD_SIZE
+      description: >
+        Bits [31:24] (read-only): IBI Payload size set from SETMRL.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_SLV_CTL_0B8:
+  description: >
+    I3c slv ctl 0b8.
+  fields:
+    - name: MRL
+      description: >
+        Bits [15:0]: Slave max read length.
+      bit_offset: 0
+      bit_size: 16
+    - name: MWL
+      description: >
+        Bits [31:16]: Slave max write length.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I3C_SLV_CTL_0BC:
+  description: >
+    I3c slv ctl 0bc.
+  fields:
+    - name: GROUP_ADDR_0
+      description: >
+        Bits [6:0] (read-only): Group address 0 value.
+      bit_offset: 0
+      bit_size: 7
+    - name: GROUP_ADDR_0_VALID
+      description: >
+        Bit [7] (read-only): Group address 0 valid.
+      bit_offset: 7
+      bit_size: 1
+    - name: GROUP_ADDR_1
+      description: >
+        Bits [14:8] (read-only): Group address 1 value.
+      bit_offset: 8
+      bit_size: 7
+    - name: GROUP_ADDR_1_VALID
+      description: >
+        Bit [15] (read-only): Group address 1 valid.
+      bit_offset: 15
+      bit_size: 1
+    - name: GROUP_ADDR_2
+      description: >
+        Bits [22:16] (read-only): Group address 2 value.
+      bit_offset: 16
+      bit_size: 7
+    - name: GROUP_ADDR_2_VALID
+      description: >
+        Bit [23] (read-only): Group address 2 valid.
+      bit_offset: 23
+      bit_size: 1
+    - name: GROUP_ADDR_3
+      description: >
+        Bits [30:24] (read-only): Group address 3 value.
+      bit_offset: 24
+      bit_size: 7
+    - name: GROUP_ADDR_3_VALID
+      description: >
+        Bit [31] (read-only): Group address 3 valid.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_SLV_CTL_0C0:
+  description: >
+    I3c slv ctl 0c0.
+  fields:
+    - name: RST_I3C_TIME
+      description: >
+        Bits [7:0]: Reset i3c time value for RSTACT.
+      bit_offset: 0
+      bit_size: 8
+    - name: RST_WHOLE_CHIP_TIME
+      description: >
+        Bits [15:8]: Reset whole chip time.
+      bit_offset: 8
+      bit_size: 8
+    - name: RST_DBG_NETWORK_TIME
+      description: >
+        Bits [23:16]: Reset debug network time.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_SLV_CTL_0C4:
+  description: >
+    I3c slv ctl 0c4.
+  fields:
+    - name: GETMXDS_MAXRD
+      description: >
+        Bits [7:0]: Getmxds maxrd.
+      bit_offset: 0
+      bit_size: 8
+    - name: GETMXDS_MAXWR
+      description: >
+        Bits [15:8]: Getmxds maxwr.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/I3C_SLV_CTL_0C8:
+  description: >
+    I3c slv ctl 0c8.
+  fields:
+    - name: GETMXDS_MAXRDTURN_L
+      description: >
+        Bits [7:0]: Getmxds maxrdturn l.
+      bit_offset: 0
+      bit_size: 8
+    - name: GETMXDS_MAXRDTURN_M
+      description: >
+        Bits [15:8]: Getmxds maxrdturn m.
+      bit_offset: 8
+      bit_size: 8
+    - name: GETMXDS_MAXRDTURN_H
+      description: >
+        Bits [23:16]: Getmxds maxrdturn h.
+      bit_offset: 16
+      bit_size: 8
+    - name: GETMXDS_EN
+      description: >
+        Bit [24]: GETMXDS return sceheme.
+      bit_offset: 24
+      bit_size: 1
+    - name: PENDING_INT_HW
+      description: >
+        Bit [25]: Pending interrupt hardware.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/I3C_SLV_CTL_0CC:
+  description: >
+    I3c slv ctl 0cc.
+  fields:
+    - name: GETSTATUS_TGTSTAT
+      description: >
+        Bits [15:0]: Getstatus tgtstat.
+      bit_offset: 0
+      bit_size: 16
+    - name: GETSTATUS_PRECR
+      description: >
+        Bits [31:16]: Getstatus precr.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I3C_SLV_CTL_0D0:
+  description: >
+    I3c slv ctl 0d0.
+  fields:
+    - name: GETCAPS_TGTCAPS
+      description: >
+        Bits [31:0]: Getcaps tgtcaps.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_SLV_CTL_0D4:
+  description: >
+    I3c slv ctl 0d4.
+  fields:
+    - name: GETCAPS_CRCAPS
+      description: >
+        Bits [15:0]: Getcaps crcaps.
+      bit_offset: 0
+      bit_size: 16
+    - name: GETCAPS_VTCAPS
+      description: >
+        Bits [31:16]: Getcaps vtcaps.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I3C_QUEUE_PTR_0D8:
+  description: >
+    I3c queue ptr 0d8.
+  fields:
+    - name: CMD_QUE_WPTR
+      description: >
+        Bits [1:0] (read-only): CMD queue write pointer.
+      bit_offset: 0
+      bit_size: 2
+    - name: CMD_QUE_RPTR
+      description: >
+        Bits [3:2] (read-only): CMD queue read pointer.
+      bit_offset: 2
+      bit_size: 2
+    - name: RESP_QUE_WPTR
+      description: >
+        Bits [5:4] (read-only): Response queue write pointer.
+      bit_offset: 4
+      bit_size: 2
+    - name: RESP_QUE_RPTR
+      description: >
+        Bits [7:6] (read-only): Response queue read pointer.
+      bit_offset: 6
+      bit_size: 2
+    - name: IBI_STS_QUE_WPTR
+      description: >
+        Bits [9:8] (read-only): IBI status queue write pointer.
+      bit_offset: 8
+      bit_size: 2
+    - name: IBI_STS_QUE_RPTR
+      description: >
+        Bits [11:10] (read-only): IBI status queue read pointer.
+      bit_offset: 10
+      bit_size: 2
+    - name: TX_QUE_WPTR
+      description: >
+        Bits [16:12] (read-only): TX queue write pointer.
+      bit_offset: 12
+      bit_size: 5
+    - name: TX_QUE_RPTR
+      description: >
+        Bits [24:20] (read-only): TX queue read pointer.
+      bit_offset: 20
+      bit_size: 5
+
+fieldset/I3C_QUEUE_PTR_0DC:
+  description: >
+    I3c queue ptr 0dc.
+  fields:
+    - name: RX_QUE_WPTR
+      description: >
+        Bits [4:0] (read-only): RX queue write pointer.
+      bit_offset: 0
+      bit_size: 5
+    - name: RX_QUE_RPTR
+      description: >
+        Bits [12:8] (read-only): RX queue read pointer.
+      bit_offset: 8
+      bit_size: 5
+    - name: IBI_DAT_QUE_WPTR
+      description: >
+        Bits [20:16] (read-only): IBI data queue write pointer.
+      bit_offset: 16
+      bit_size: 5
+    - name: IBI_DAT_QUE_RPTR
+      description: >
+        Bits [28:24] (read-only): IBI data queue read pointer.
+      bit_offset: 24
+      bit_size: 5
+
+fieldset/I3C_I3C_INTR_STATUS:
+  description: >
+    Controller core interrupt status.
+  fields:
+    - name: TGRST_STAT
+      description: >
+        Bit [0] (write 1 to clear): Target Reset Detect.
+      bit_offset: 0
+      bit_size: 1
+    - name: SLV_SCL_STUCK_STAT
+      description: >
+        Bit [1] (write 1 to clear): Slave SCL stuck.
+      bit_offset: 1
+      bit_size: 1
+    - name: MST_DAA_DONE_STAT
+      description: >
+        Bit [4] (write 1 to clear): Master DAA flow done.
+      bit_offset: 4
+      bit_size: 1
+    - name: MST_WRITE_DONE_STAT
+      description: >
+        Bit [5] (write 1 to clear): Master Write flow done.
+      bit_offset: 5
+      bit_size: 1
+    - name: MST_READ_DONE_STAT
+      description: >
+        Bit [6] (write 1 to clear): Master Read flow done.
+      bit_offset: 6
+      bit_size: 1
+    - name: MST_IBI_DONE_STAT
+      description: >
+        Bit [7] (write 1 to clear): Master IBI flow done.
+      bit_offset: 7
+      bit_size: 1
+    - name: MST_DDR_WRITE_DONE_STAT
+      description: >
+        Bit [8] (write 1 to clear): Master DDR Write flow done.
+      bit_offset: 8
+      bit_size: 1
+    - name: MST_DDR_READ_DONE_STAT
+      description: >
+        Bit [9] (write 1 to clear): Master DDR Read flow done.
+      bit_offset: 9
+      bit_size: 1
+    - name: MST_INTERNAL_DONE_STAT
+      description: >
+        Bit [10] (write 1 to clear): Master Internal CMD flow done.
+      bit_offset: 10
+      bit_size: 1
+    - name: DET_CR_STOP_FAIL_STAT
+      description: >
+        Bit [15] (write 1 to clear): Stop fail status.
+      bit_offset: 15
+      bit_size: 1
+    - name: ROLE_CHANGE_STAT
+      description: >
+        Bit [16] (write 1 to clear): Role change status.
+      bit_offset: 16
+      bit_size: 1
+    - name: SDR_BUS_CD_STAT
+      description: >
+        Bit [17] (write 1 to clear): SDR bus cd status.
+      bit_offset: 17
+      bit_size: 1
+    - name: DDR_BUS_CD_STAT
+      description: >
+        Bit [18] (write 1 to clear): DDR bus cd status.
+      bit_offset: 18
+      bit_size: 1
+    - name: CR_DEQ_PTR_DIFF_STAT
+      description: >
+        Bit [20] (read-only): Controller dequeue pointer difference status.
+      bit_offset: 20
+      bit_size: 1
+    - name: IBI_ENQ_PTR_DIFF_STAT
+      description: >
+        Bit [21] (read-only): IBI enqueue pointer difference status.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/I3C_I3C_INTR_STATUS_ENABLE:
+  description: >
+    Which core events may set I3C_INTR_STATUS.
+  fields:
+    - name: TGRST_STAT_EN
+      description: >
+        Bit [0]: Allows the matching status bit to be set.
+      bit_offset: 0
+      bit_size: 1
+    - name: SLV_SCL_STUCK_STAT_EN
+      description: >
+        Bit [1]: Allows the matching status bit to be set.
+      bit_offset: 1
+      bit_size: 1
+    - name: MST_DAA_DONE_STAT_EN
+      description: >
+        Bit [4]: Allows the matching status bit to be set.
+      bit_offset: 4
+      bit_size: 1
+    - name: MST_WRITE_DONE_STAT_EN
+      description: >
+        Bit [5]: Allows the matching status bit to be set.
+      bit_offset: 5
+      bit_size: 1
+    - name: MST_READ_DONE_STAT_EN
+      description: >
+        Bit [6]: Allows the matching status bit to be set.
+      bit_offset: 6
+      bit_size: 1
+    - name: MST_IBI_DONE_STAT_EN
+      description: >
+        Bit [7]: Allows the matching status bit to be set.
+      bit_offset: 7
+      bit_size: 1
+    - name: MST_DDR_WRITE_DONE_STAT_EN
+      description: >
+        Bit [8]: Allows the matching status bit to be set.
+      bit_offset: 8
+      bit_size: 1
+    - name: MST_DDR_READ_DONE_STAT_EN
+      description: >
+        Bit [9]: Allows the matching status bit to be set.
+      bit_offset: 9
+      bit_size: 1
+    - name: MST_INTERNAL_DONE_STAT_EN
+      description: >
+        Bit [10]: Allows the matching status bit to be set.
+      bit_offset: 10
+      bit_size: 1
+    - name: DET_CR_STOP_FAIL_STAT_EN
+      description: >
+        Bit [15]: Detect controller stop fail status enable.
+      bit_offset: 15
+      bit_size: 1
+    - name: ROLE_CHANGE_STAT_EN
+      description: >
+        Bit [16]: Role change status enable.
+      bit_offset: 16
+      bit_size: 1
+    - name: SDR_BUS_CD_STAT_EN
+      description: >
+        Bit [17]: SDR bus cd status enable.
+      bit_offset: 17
+      bit_size: 1
+    - name: DDR_BUS_CD_STAT_EN
+      description: >
+        Bit [18]: DDR bus cd status enable.
+      bit_offset: 18
+      bit_size: 1
+    - name: CR_DEQ_PTR_DIFF_STAT_EN
+      description: >
+        Bit [20]: Controller dequeue pointer difference status enable.
+      bit_offset: 20
+      bit_size: 1
+    - name: IBI_ENQ_PTR_DIFF_STAT_EN
+      description: >
+        Bit [21]: IBI enqueue pointer difference status enable.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/I3C_I3C_INTR_SIGNAL_ENABLE:
+  description: >
+    Which core events raise the interrupt.
+  fields:
+    - name: TGRST_SIGNAL_EN
+      description: >
+        Bit [0]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 0
+      bit_size: 1
+    - name: SLV_SCL_STUCK_SIGNAL_EN
+      description: >
+        Bit [1]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 1
+      bit_size: 1
+    - name: MST_DAA_DONE_SIGNAL_EN
+      description: >
+        Bit [4]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 4
+      bit_size: 1
+    - name: MST_WRITE_DONE_SIGNAL_EN
+      description: >
+        Bit [5]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 5
+      bit_size: 1
+    - name: MST_READ_DONE_SIGNAL_EN
+      description: >
+        Bit [6]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 6
+      bit_size: 1
+    - name: MST_IBI_DONE_SIGNAL_EN
+      description: >
+        Bit [7]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 7
+      bit_size: 1
+    - name: MST_DDR_WRITE_DONE_SIGNAL_EN
+      description: >
+        Bit [8]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 8
+      bit_size: 1
+    - name: MST_DDR_READ_DONE_SIGNAL_EN
+      description: >
+        Bit [9]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 9
+      bit_size: 1
+    - name: MST_INTERNAL_DONE_SIGNAL_EN
+      description: >
+        Bit [10]: Raise the interrupt when the matching status bit is set.
+      bit_offset: 10
+      bit_size: 1
+    - name: DET_CR_STOP_FAIL_SIGNAL_EN
+      description: >
+        Bit [15]: Detect controller stop fail signal enable.
+      bit_offset: 15
+      bit_size: 1
+    - name: ROLE_CHANGE_SIGNAL_EN
+      description: >
+        Bit [16]: Role change signal enable.
+      bit_offset: 16
+      bit_size: 1
+    - name: SDR_BUS_CD_SIGNAL_EN
+      description: >
+        Bit [17]: SDR bus cd signal enable.
+      bit_offset: 17
+      bit_size: 1
+    - name: DDR_BUS_CD_SIGNAL_EN
+      description: >
+        Bit [18]: DDR bus cd signal enable.
+      bit_offset: 18
+      bit_size: 1
+    - name: CR_DEQ_PTR_DIFF_SIGNAL_EN
+      description: >
+        Bit [20]: Controller dequeue pointer difference signal enable.
+      bit_offset: 20
+      bit_size: 1
+    - name: IBI_ENQ_PTR_DIFF_SIGNAL_EN
+      description: >
+        Bit [21]: IBI enqueue pointer difference signal enable.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/I3C_I3C_INTR_FORCE:
+  description: >
+    Write 1 to fake a core interrupt.
+  fields:
+    - name: TGRST_FORCE
+      description: >
+        Bit [0]: Target Reset Detect Force Signal Enable.
+      bit_offset: 0
+      bit_size: 1
+    - name: SLV_SCL_STUCK_FORCE
+      description: >
+        Bit [1]: Slave SCL stuck force signal enable.
+      bit_offset: 1
+      bit_size: 1
+    - name: MST_DAA_DONE_FORCE
+      description: >
+        Bit [4]: Master address assignment done force.
+      bit_offset: 4
+      bit_size: 1
+    - name: MST_WRITE_DONE_FORCE
+      description: >
+        Bit [5]: Master write done force.
+      bit_offset: 5
+      bit_size: 1
+    - name: MST_READ_DONE_FORCE
+      description: >
+        Bit [6]: Master read done force.
+      bit_offset: 6
+      bit_size: 1
+    - name: MST_IBI_DONE_FORCE
+      description: >
+        Bit [7]: Master IBI done force.
+      bit_offset: 7
+      bit_size: 1
+    - name: MST_DDR_WRITE_DONE_FORCE
+      description: >
+        Bit [8]: Master DDR write done force.
+      bit_offset: 8
+      bit_size: 1
+    - name: MST_DDR_READ_DONE_FORCE
+      description: >
+        Bit [9]: Master DDR read done force.
+      bit_offset: 9
+      bit_size: 1
+    - name: MST_INTERNAL_DONE_FORCE
+      description: >
+        Bit [10]: Master internal done force.
+      bit_offset: 10
+      bit_size: 1
+    - name: DET_CR_STOP_FAIL_FORCE
+      description: >
+        Bit [15]: Detect controller stop fail force.
+      bit_offset: 15
+      bit_size: 1
+    - name: ROLE_CHANGE_FORCE
+      description: >
+        Bit [16]: Role change force.
+      bit_offset: 16
+      bit_size: 1
+    - name: SDR_BUS_CD_FORCE
+      description: >
+        Bit [17]: SDR bus cd force.
+      bit_offset: 17
+      bit_size: 1
+    - name: DDR_BUS_CD_FORCE
+      description: >
+        Bit [18]: DDR bus cd force.
+      bit_offset: 18
+      bit_size: 1
+    - name: CR_DEQ_PTR_DIFF_FORCE
+      description: >
+        Bit [20]: Controller dequeue pointer difference force.
+      bit_offset: 20
+      bit_size: 1
+    - name: IBI_ENQ_PTR_DIFF_FORCE
+      description: >
+        Bit [21]: IBI enqueue pointer difference force.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/I3C_I3C_INTR_STATUS_F0:
+  description: >
+    More core interrupt status.
+  fields:
+    - name: CAP_STATUS
+      description: >
+        Bit [0] (read-only): CAP interrupt status summary.
+      bit_offset: 0
+      bit_size: 1
+    - name: PIO_STATUS
+      description: >
+        Bit [1] (read-only): PIO interrupt status summary.
+      bit_offset: 1
+      bit_size: 1
+    - name: RHS_STATUS
+      description: >
+        Bit [2] (read-only): RHS interrupt status summary.
+      bit_offset: 2
+      bit_size: 1
+    - name: INHOUSE_STATUS
+      description: >
+        Bit [3] (read-only): In house interrupt status summary.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/I3C_IBI_TIMEOUT_F8:
+  description: >
+    IBI time-out.
+  fields:
+    - name: IBI_TIMEOUT
+      description: >
+        Bits [15:0]: IBI timeout count.
+      bit_offset: 0
+      bit_size: 16
+    - name: IBI_TIMEOUT_EN
+      description: >
+        Bit [16]: IBI timeout check enable.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/I3C_EXT_CAP_OFFSET:
+  description: >
+    Header of the PHY register bank.
+  fields:
+    - name: I3C_PHY_CAP_ID
+      description: >
+        Bits [7:0] (read-only): Last register bank in I3C.
+      bit_offset: 0
+      bit_size: 8
+    - name: I3C_PHY_CAP_LENGTH
+      description: >
+        Bits [23:8] (read-only): Last register bank in I3C.
+      bit_offset: 8
+      bit_size: 16
+
+fieldset/I3C_SW_CTRL:
+  description: >
+    Software control of the SCL and SDA pins.
+  fields:
+    - name: SW_SDA_PULLUP_EN
+      description: >
+        Bits [2:0]: Software force SDA pullup en.
+      bit_offset: 0
+      bit_size: 3
+    - name: SW_SDA_OE
+      description: >
+        Bit [3]: Software force SDA output enable.
+      bit_offset: 3
+      bit_size: 1
+    - name: SW_SDA_O
+      description: >
+        Bit [4]: Software force SDA output.
+      bit_offset: 4
+      bit_size: 1
+    - name: SW_SDA_I
+      description: >
+        Bit [5]: Software force SDA input.
+      bit_offset: 5
+      bit_size: 1
+    - name: SW_SCL_PULLUP_EN
+      description: >
+        Bits [10:8]: Software force SCL pullup en.
+      bit_offset: 8
+      bit_size: 3
+    - name: SW_SCL_OE
+      description: >
+        Bit [11]: Software force SCL output enable.
+      bit_offset: 11
+      bit_size: 1
+    - name: SW_SCL_O
+      description: >
+        Bit [12]: Software force SCL output.
+      bit_offset: 12
+      bit_size: 1
+    - name: SW_SCL_I
+      description: >
+        Bit [13]: Software force SCL input.
+      bit_offset: 13
+      bit_size: 1
+    - name: SW_ENABLE
+      description: >
+        Bits [31:24]: Software enable.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_CR_I2C_OD_FM_STA_STO_CNT:
+  description: >
+    Start and Stop timing counts, I2C fast mode.
+  fields:
+    - name: I2C_OD_FM_STOP_HCNT
+      description: >
+        Bits [10:0]: Cycles SCL stays high around a Stop, I2C fast mode.
+      bit_offset: 0
+      bit_size: 11
+    - name: I2C_OD_FM_START_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL stays high around a Start, I2C fast mode.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I2C_OD_FM_SCL_CNT:
+  description: >
+    SCL high and low counts, I2C fast mode.
+  fields:
+    - name: I2C_OD_FM_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low, I2C fast mode.
+      bit_offset: 0
+      bit_size: 11
+    - name: I2C_OD_FM_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high, I2C fast mode.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I2C_OD_FM_ACK_CNT:
+  description: >
+    ACK bit counts, I2C fast mode.
+  fields:
+    - name: I2C_OD_FM_ACK_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low in the ACK bit, I2C fast mode.
+      bit_offset: 0
+      bit_size: 11
+    - name: I2C_OD_FM_ACK_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high in the ACK bit, I2C fast mode.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I2C_OD_FM_SDA_TRAN_CNT:
+  description: >
+    SDA change delay counts, I2C fast mode.
+  fields:
+    - name: I2C_OD_FM_SDA_ACK_TRAN_CNT
+      description: >
+        Bits [10:0]: Cycles from SCL falling to a change of SDA in the ACK
+        bit, I2C fast mode.
+      bit_offset: 0
+      bit_size: 11
+    - name: I2C_OD_FM_SDA_TRAN_CNT
+      description: >
+        Bits [26:16]: Cycles from SCL falling to a change of SDA, I2C fast
+        mode.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I2C_OD_FMP_STA_STO_CNT:
+  description: >
+    Start and Stop timing counts, I2C fast mode plus.
+  fields:
+    - name: I2C_OD_FMP_STOP_HCNT
+      description: >
+        Bits [10:0]: Cycles SCL stays high around a Stop, I2C fast mode plus.
+      bit_offset: 0
+      bit_size: 11
+    - name: I2C_OD_FMP_START_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL stays high around a Start, I2C fast mode
+        plus.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I2C_OD_FMP_SCL_CNT:
+  description: >
+    SCL high and low counts, I2C fast mode plus.
+  fields:
+    - name: I2C_OD_FMP_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low, I2C fast mode plus.
+      bit_offset: 0
+      bit_size: 11
+    - name: I2C_OD_FMP_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high, I2C fast mode plus.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I2C_OD_FMP_ACK_CNT:
+  description: >
+    ACK bit counts, I2C fast mode plus.
+  fields:
+    - name: I2C_OD_FMP_ACK_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low in the ACK bit, I2C fast mode plus.
+      bit_offset: 0
+      bit_size: 11
+    - name: I2C_OD_FMP_ACK_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high in the ACK bit, I2C fast mode plus.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I2C_OD_FMP_SDA_TRAN_CNT:
+  description: >
+    SDA change delay counts, I2C fast mode plus.
+  fields:
+    - name: I2C_OD_FMP_SDA_ACK_TRAN_CNT
+      description: >
+        Bits [10:0]: Cycles from SCL falling to a change of SDA in the ACK
+        bit, I2C fast mode plus.
+      bit_offset: 0
+      bit_size: 11
+    - name: I2C_OD_FMP_SDA_TRAN_CNT
+      description: >
+        Bits [26:16]: Cycles from SCL falling to a change of SDA, I2C fast
+        mode plus.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_OD_STA_STO_CNT:
+  description: >
+    Start and Stop timing counts, I3C open drain.
+  fields:
+    - name: I3C_OD_STOP_HCNT
+      description: >
+        Bits [10:0]: Cycles SCL stays high around a Stop, I3C open drain.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_OD_START_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL stays high around a Start, I3C open drain.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_OD_SCL_CNT:
+  description: >
+    SCL high and low counts, I3C open drain.
+  fields:
+    - name: I3C_OD_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low, I3C open drain.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_OD_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high, I3C open drain.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_OD_ACK_CNT:
+  description: >
+    ACK bit counts, I3C open drain.
+  fields:
+    - name: I3C_OD_ACK_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low in the ACK bit, I3C open drain.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_OD_ACK_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high in the ACK bit, I3C open drain.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_OD_SDA_TRAN_CNT:
+  description: >
+    SDA change delay counts, I3C open drain.
+  fields:
+    - name: I3C_OD_SDA_ACK_TRAN_CNT
+      description: >
+        Bits [10:0]: Cycles from SCL falling to a change of SDA in the ACK
+        bit, I3C open drain.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_OD_SDA_TRAN_CNT
+      description: >
+        Bits [26:16]: Cycles from SCL falling to a change of SDA, I3C open
+        drain.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR0_PP_SCL_CNT:
+  description: >
+    SCL high and low counts, I3C SDR0 push-pull.
+  fields:
+    - name: I3C_SDR0_PP_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low, I3C SDR0 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR0_PP_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high, I3C SDR0 push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR0_PP_TBIT_CNT:
+  description: >
+    T bit counts, I3C SDR0 push-pull.
+  fields:
+    - name: I3C_SDR0_PP_TBIT_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low in the T bit, I3C SDR0 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR0_PP_TBIT_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high in the T bit, I3C SDR0 push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR0_PP_SDA_TRAN_CNT:
+  description: >
+    SDA change delay counts, I3C SDR0 push-pull.
+  fields:
+    - name: I3C_SDR0_PP_SDA_TBIT_TRAN_CNT
+      description: >
+        Bits [10:0]: Cycles from SCL falling to a change of SDA in the T bit,
+        I3C SDR0 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR0_PP_SDA_TRAN_CNT
+      description: >
+        Bits [26:16]: Cycles from SCL falling to a change of SDA, I3C SDR0
+        push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR1_PP_SCL_CNT:
+  description: >
+    SCL high and low counts, I3C SDR1 push-pull.
+  fields:
+    - name: I3C_SDR1_PP_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low, I3C SDR1 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR1_PP_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high, I3C SDR1 push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR1_PP_TBIT_CNT:
+  description: >
+    T bit counts, I3C SDR1 push-pull.
+  fields:
+    - name: I3C_SDR1_PP_TBIT_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low in the T bit, I3C SDR1 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR1_PP_TBIT_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high in the T bit, I3C SDR1 push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR1_PP_SDA_TRAN_CNT:
+  description: >
+    SDA change delay counts, I3C SDR1 push-pull.
+  fields:
+    - name: I3C_SDR1_PP_SDA_TBIT_TRAN_CNT
+      description: >
+        Bits [10:0]: Cycles from SCL falling to a change of SDA in the T bit,
+        I3C SDR1 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR1_PP_SDA_TRAN_CNT
+      description: >
+        Bits [26:16]: Cycles from SCL falling to a change of SDA, I3C SDR1
+        push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR2_PP_SCL_CNT:
+  description: >
+    SCL high and low counts, I3C SDR2 push-pull.
+  fields:
+    - name: I3C_SDR2_PP_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low, I3C SDR2 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR2_PP_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high, I3C SDR2 push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR2_PP_TBIT_CNT:
+  description: >
+    T bit counts, I3C SDR2 push-pull.
+  fields:
+    - name: I3C_SDR2_PP_TBIT_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low in the T bit, I3C SDR2 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR2_PP_TBIT_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high in the T bit, I3C SDR2 push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR2_PP_SDA_TRAN_CNT:
+  description: >
+    SDA change delay counts, I3C SDR2 push-pull.
+  fields:
+    - name: I3C_SDR2_PP_SDA_TBIT_TRAN_CNT
+      description: >
+        Bits [10:0]: Cycles from SCL falling to a change of SDA in the T bit,
+        I3C SDR2 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR2_PP_SDA_TRAN_CNT
+      description: >
+        Bits [26:16]: Cycles from SCL falling to a change of SDA, I3C SDR2
+        push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR3_PP_SCL_CNT:
+  description: >
+    SCL high and low counts, I3C SDR3 push-pull.
+  fields:
+    - name: I3C_SDR3_PP_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low, I3C SDR3 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR3_PP_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high, I3C SDR3 push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR3_PP_TBIT_CNT:
+  description: >
+    T bit counts, I3C SDR3 push-pull.
+  fields:
+    - name: I3C_SDR3_PP_TBIT_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low in the T bit, I3C SDR3 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR3_PP_TBIT_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high in the T bit, I3C SDR3 push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR3_PP_SDA_TRAN_CNT:
+  description: >
+    SDA change delay counts, I3C SDR3 push-pull.
+  fields:
+    - name: I3C_SDR3_PP_SDA_TBIT_TRAN_CNT
+      description: >
+        Bits [10:0]: Cycles from SCL falling to a change of SDA in the T bit,
+        I3C SDR3 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR3_PP_SDA_TRAN_CNT
+      description: >
+        Bits [26:16]: Cycles from SCL falling to a change of SDA, I3C SDR3
+        push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR4_PP_SCL_CNT:
+  description: >
+    SCL high and low counts, I3C SDR4 push-pull.
+  fields:
+    - name: I3C_SDR4_PP_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low, I3C SDR4 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR4_PP_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high, I3C SDR4 push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR4_PP_TBIT_CNT:
+  description: >
+    T bit counts, I3C SDR4 push-pull.
+  fields:
+    - name: I3C_SDR4_PP_TBIT_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low in the T bit, I3C SDR4 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR4_PP_TBIT_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high in the T bit, I3C SDR4 push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_SDR4_PP_SDA_TRAN_CNT:
+  description: >
+    SDA change delay counts, I3C SDR4 push-pull.
+  fields:
+    - name: I3C_SDR4_PP_SDA_TBIT_TRAN_CNT
+      description: >
+        Bits [10:0]: Cycles from SCL falling to a change of SDA in the T bit,
+        I3C SDR4 push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_SDR4_PP_SDA_TRAN_CNT
+      description: >
+        Bits [26:16]: Cycles from SCL falling to a change of SDA, I3C SDR4
+        push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_DDR_PP_SCL_CNT:
+  description: >
+    SCL high and low counts, HDR-DDR push-pull.
+  fields:
+    - name: I3C_DDR_PP_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low, HDR-DDR push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_DDR_PP_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high, HDR-DDR push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_I3C_DDR_PP_TBIT_CNT:
+  description: >
+    T bit counts, HDR-DDR push-pull.
+  fields:
+    - name: I3C_DDR_PP_TBIT_LCNT
+      description: >
+        Bits [10:0]: Cycles SCL is low in the T bit, HDR-DDR push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_DDR_PP_TBIT_HCNT
+      description: >
+        Bits [26:16]: Cycles SCL is high in the T bit, HDR-DDR push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CR_DDR_PP_SDA_TRAN_CNT:
+  description: >
+    SDA change delay counts, HDR-DDR push-pull.
+  fields:
+    - name: I3C_DDR_PP_SDA_TBIT_TRAN_CNT
+      description: >
+        Bits [10:0]: Cycles from SCL falling to a change of SDA in the T bit,
+        HDR-DDR push-pull.
+      bit_offset: 0
+      bit_size: 11
+    - name: I3C_DDR_PP_SDA_TRAN_CNT
+      description: >
+        Bits [26:16]: Cycles from SCL falling to a change of SDA, HDR-DDR
+        push-pull.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_SR_P_PREPARE_SCL_SDA_CNT:
+  description: >
+    Counts before a Repeated Start or Stop.
+  fields:
+    - name: SR_P_PREPARE_SCL_LCNT
+      description: >
+        Bits [10:0]: Sr p prepare SCL low count.
+      bit_offset: 0
+      bit_size: 11
+    - name: SDA_PREPARE_TRAN_CNT
+      description: >
+        Bits [26:16]: SDA prepare transition count.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_CCR_TO_NCR_OVERLAP_CNT:
+  description: >
+    Overlap count when the controller role is handed over.
+  fields:
+    - name: CRHP_OVERLAP_CNT
+      description: >
+        Bits [10:0]: Controller handoff overlap count.
+      bit_offset: 0
+      bit_size: 11
+
+fieldset/I3C_CR_IBI_ADDR_ACK_PROLONG_CNT:
+  description: >
+    Extra ACK time for an IBI address.
+  fields:
+    - name: IBI_ADDR_ACK_PROLONG_CNT
+      description: >
+        Bits [10:0]: IBI address ACK prolong count.
+      bit_offset: 0
+      bit_size: 11
+
+fieldset/I3C_TG_WR_ADDR_ACK_PROLONG:
+  description: >
+    Extra ACK time for an address seen by a target.
+  fields:
+    - name: SDR_TG_WR_ADDR_ACK_PROLONG_CNT
+      description: >
+        Bits [10:0]: SDR target write address ACK prolong count.
+      bit_offset: 0
+      bit_size: 11
+    - name: SDR_TG_WR_ADDR_ACK_PROLONG_EN
+      description: >
+        Bit [31]: SDR target write address ACK prolong enable.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_TG_SDA_TRAN_CNT:
+  description: >
+    SDA drive delay of an I3C target.
+  fields:
+    - name: TG_DDR_SDA_TRAN_CNT
+      description: >
+        Bits [10:0]: Target DDR SDA transition count.
+      bit_offset: 0
+      bit_size: 11
+    - name: TG_I3C_SDA_TRAN_CNT
+      description: >
+        Bits [26:16]: Target I3C SDA transition count.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_DDR_CMD_HANDOFF_EARLY_TM_CNT:
+  description: >
+    HDR-DDR handoff and early termination counts.
+  fields:
+    - name: DDR_EARLY_TM_CNT
+      description: >
+        Bits [7:0]: DDR early time count.
+      bit_offset: 0
+      bit_size: 8
+    - name: DDR_HANDOFF_CNT
+      description: >
+        Bits [15:8]: DDR handoff count.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/I3C_CR_SCL_SDA_PULLUP_EN:
+  description: >
+    SCL and SDA pull-up settings per mode.
+  fields:
+    - name: DDR_SDA_PULLUP_EN
+      description: >
+        Bits [2:0]: DDR SDA pull-up enable.
+      bit_offset: 0
+      bit_size: 3
+    - name: DDR_SCL_PULLUP_EN
+      description: >
+        Bits [6:4]: DDR SCL pull-up enable.
+      bit_offset: 4
+      bit_size: 3
+    - name: OD_SDA_PULLUP_EN
+      description: >
+        Bits [10:8]: Open drain SDA pull-up enable.
+      bit_offset: 8
+      bit_size: 3
+    - name: OD_SCL_PULLUP_EN
+      description: >
+        Bits [14:12]: Open drain SCL pull-up enable.
+      bit_offset: 12
+      bit_size: 3
+    - name: PP_SDA_PULLUP_EN
+      description: >
+        Bits [18:16]: Push-pull SDA pull-up enable.
+      bit_offset: 16
+      bit_size: 3
+    - name: PP_SCL_PULLUP_EN
+      description: >
+        Bits [22:20]: Push-pull SCL pull-up enable.
+      bit_offset: 20
+      bit_size: 3
+
+fieldset/I3C_SPECIAL_PATTERN_SET:
+  description: >
+    Special pattern generation timing and detection options.
+  fields:
+    - name: I3C_SPECIAL_PATTERN_SCL_GO_HIGH_CNT
+      description: >
+        Bits [7:0]: I3C special pattern SCL go high count.
+      bit_offset: 0
+      bit_size: 8
+    - name: I3C_SPECIAL_PATTERN_SDA_LCNT
+      description: >
+        Bits [15:8]: I3C special pattern SDA low count.
+      bit_offset: 8
+      bit_size: 8
+    - name: I3C_SPECIAL_PATTERN_SDA_HCNT
+      description: >
+        Bits [23:16]: I3C special pattern SDA high count.
+      bit_offset: 16
+      bit_size: 8
+    - name: HDR_EXT_WITHOUT_STOP
+      description: >
+        Bit [24]: Detect HDR exit occur without Stop.
+      bit_offset: 24
+      bit_size: 1
+    - name: TG_RST_WITHOUT_START_STOP
+      description: >
+        Bit [25]: Detect Target reset occur without Stop.
+      bit_offset: 25
+      bit_size: 1
+    - name: SDA_STUCK_HOLD_SCLH_RST
+      description: >
+        Bit [26]: SDA stuck hold sclh reset.
+      bit_offset: 26
+      bit_size: 1
+    - name: SDA_STUCK_PAT_AUTO_HOLD
+      description: >
+        Bit [27]: SDA stuck pattern auto hold.
+      bit_offset: 27
+      bit_size: 1
+    - name: I3C_SDA_STUCK_PAT_AUTO_TBIT_HIGH
+      description: >
+        Bit [28]: I3C SDA stuck pattern auto T bit high.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/I3C_SPECIAL_PATTERN_SW_OPT:
+  description: >
+    Software triggered special patterns and retry options.
+  fields:
+    - name: I3C_SPECIAL_PATTERN_SW_SEL
+      description: >
+        Bits [3:0]: I3C special pattern software select.
+      bit_offset: 0
+      bit_size: 4
+    - name: I3C_SPECIAL_PATTERN_SW_SPEED
+      description: >
+        Bits [7:4]: I3C special pattern software speed.
+      bit_offset: 4
+      bit_size: 4
+    - name: HDR_EXT_STOP_RECALC
+      description: >
+        Bit [8]: HDR exit stop recalculate.
+      bit_offset: 8
+      bit_size: 1
+    - name: TG_RST_SDA_RECALC
+      description: >
+        Bit [9]: Target reset SDA recalculate.
+      bit_offset: 9
+      bit_size: 1
+    - name: TG_RST_SR_RECALC
+      description: >
+        Bit [10]: Target reset Sr recalculate.
+      bit_offset: 10
+      bit_size: 1
+    - name: TG_RST_P_RECALC
+      description: >
+        Bit [11]: Target reset p recalculate.
+      bit_offset: 11
+      bit_size: 1
+    - name: I3C_SPECIAL_PATTERN_SW_REQ_CLR
+      description: >
+        Bit [30] (read-only): SW trigger special pattern request clear.
+      bit_offset: 30
+      bit_size: 1
+    - name: I3C_SPECIAL_PATTERN_SW_REQ
+      description: >
+        Bit [31]: SW trigger special pattern request.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_SPECIAL_PATTERN_SCL_TOGGLE_SET:
+  description: >
+    SCL toggle special pattern repeat and count.
+  fields:
+    - name: I3C_SPECIAL_PATTERN_SCL_TOGGLE_CNT
+      description: >
+        Bits [4:0]: Special pattern: SCL toggle cnt.
+      bit_offset: 0
+      bit_size: 5
+    - name: I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT_REPEAT
+      description: >
+        Bits [17:8]: Special pattern SCL toggle repeat num.
+      bit_offset: 8
+      bit_size: 10
+
+fieldset/I3C_SPECIAL_PATTERN_SCL_TOGGLE_PAT:
+  description: >
+    SDA bits driven during the SCL toggle special pattern.
+  fields:
+    - name: I3C_SPECIAL_PATTERN_SCL_TOGGLE_SDA_PAT
+      description: >
+        Bits [31:0]: I3C special pattern SCL toggle SDA pattern.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_SPECIAL_PATTERN_SCL_TIEL_SET:
+  description: >
+    Length of the SCL tie-low pattern.
+  fields:
+    - name: I3C_SPECIAL_PATTERN_SCL_TIEL_CNT
+      description: >
+        Bits [31:0]: I3C special pattern SCL tie low count.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_SDA_DETECTOR_CNT0:
+  description: >
+    Bus monitor counts, first set.
+  fields:
+    - name: CNT_BUS_FREE_FMP
+      description: >
+        Bits [7:0]: Count bus free fast mode plus.
+      bit_offset: 0
+      bit_size: 8
+    - name: CNT_BUS_FREE_PURE
+      description: >
+        Bits [15:8]: Count bus free pure.
+      bit_offset: 8
+      bit_size: 8
+    - name: CNT_01US
+      description: >
+        Bits [23:16]: Count 01us.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_SDA_DETECTOR_CNT1:
+  description: >
+    Bus monitor counts, second set.
+  fields:
+    - name: CNT_BUS_IDLE
+      description: >
+        Bits [15:0]: Count bus idle.
+      bit_offset: 0
+      bit_size: 16
+    - name: CNT_BUS_FREE_FM
+      description: >
+        Bits [23:16]: Count bus free fast mode.
+      bit_offset: 16
+      bit_size: 8
+    - name: CNT_BUS_AVAL
+      description: >
+        Bits [31:24]: Count bus available.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_SDA_DETECTOR_CNT2:
+  description: >
+    Bus monitor time-outs.
+  fields:
+    - name: CNT_SDA_DETECTOR_TIMEOUT
+      description: >
+        Bits [15:0]: Count SDA detector timeout.
+      bit_offset: 0
+      bit_size: 16
+    - name: CNT_CLOCK_STALL_TIMEOUT
+      description: >
+        Bits [31:16]: Count clock stall timeout.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I3C_SDA_STUCK_SET1:
+  description: >
+    SDA recovery pattern settings.
+  fields:
+    - name: I2C_SDA_STUCK_LOW_PAT_SCL_CNT
+      description: >
+        Bits [7:0]: I2C SDA stuck low pattern SCL count.
+      bit_offset: 0
+      bit_size: 8
+    - name: I3C_SDA_STUCK_PAT_SCL_CNT
+      description: >
+        Bits [15:8]: I3C SDA stuck pattern SCL count.
+      bit_offset: 8
+      bit_size: 8
+    - name: SDA_STUCK_HOLD_SCLH_CNT
+      description: >
+        Bits [31:16]: SDA stuck hold sclh count.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I3C_SDA_STUCK_READ:
+  description: >
+    Bus stuck and line state readback.
+  fields:
+    - name: SCL_SYNC_I
+      description: >
+        Bit [0] (read-only): Controller/Target SCL in.
+      bit_offset: 0
+      bit_size: 1
+    - name: SDA_SYNC_I
+      description: >
+        Bit [1] (read-only): Controller/Target SDA in.
+      bit_offset: 1
+      bit_size: 1
+    - name: BUS_STOP_OK
+      description: >
+        Bit [2] (read-only): Controller/Target had seen STOP condition.
+      bit_offset: 2
+      bit_size: 1
+    - name: SDA_STUCK_LOW
+      description: >
+        Bit [3] (read-only): Controller detect SDA stuck low.
+      bit_offset: 3
+      bit_size: 1
+    - name: SDA_STUCK_HIGH
+      description: >
+        Bit [4] (read-only): Controller detect SDA stuck high.
+      bit_offset: 4
+      bit_size: 1
+    - name: SCL_STUCK
+      description: >
+        Bit [5] (read-only): SCL stuck.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/I3C_READ_PHY_STATE_MACHINE:
+  description: >
+    Readback of the PHY state machines.
+  fields:
+    - name: PHY_MODE
+      description: >
+        Bits [2:0] (read-only): I3C PHY role state.
+      bit_offset: 0
+      bit_size: 3
+    - name: SDR_CR_TX_STATE
+      description: >
+        Bits [7:3] (read-only): SDR Controller Bit Tx state.
+      bit_offset: 3
+      bit_size: 5
+    - name: SDR_CR_TX_WORD_STATE
+      description: >
+        Bits [11:8] (read-only): SDR Controller Word Tx state.
+      bit_offset: 8
+      bit_size: 4
+    - name: SDR_TG_TX_STATE
+      description: >
+        Bits [14:12] (read-only): SDR Target Bit Tx state.
+      bit_offset: 12
+      bit_size: 3
+    - name: DDR_CR_TX_STATE
+      description: >
+        Bits [18:15] (read-only): DDR Controller Tx Bit state.
+      bit_offset: 15
+      bit_size: 4
+    - name: DDR_CR_TX_WORD_STATE
+      description: >
+        Bits [21:19] (read-only): DDR Controller Tx word state.
+      bit_offset: 19
+      bit_size: 3
+    - name: RX_STATE
+      description: >
+        Bits [25:22] (read-only): Rx Bit state.
+      bit_offset: 22
+      bit_size: 4
+    - name: RX_WORD_STATE
+      description: >
+        Bits [28:26] (read-only): Rx word state.
+      bit_offset: 26
+      bit_size: 3
+    - name: BUS_COND
+      description: >
+        Bits [31:29] (read-only): Bus condition status.
+      bit_offset: 29
+      bit_size: 3
+
+fieldset/I3C_PHY_OPTION:
+  description: >
+    PHY behaviour options.
+  fields:
+    - name: DEGLITCH_LEVEL
+      description: >
+        Bits [2:0]: Deglitch level.
+      bit_offset: 0
+      bit_size: 3
+    - name: TG_ABORT_RECALC_BUS_COND
+      description: >
+        Bit [3]: Target abort recalculate bus cond.
+      bit_offset: 3
+      bit_size: 1
+    - name: TG_START_DET_EN
+      description: >
+        Bit [4]: Active controller detect ibi enable.
+      bit_offset: 4
+      bit_size: 1
+    - name: I3C_SDR_CR_IDLE_DRIVE_EN
+      description: >
+        Bit [5]: I3C SDR controller idle drive enable.
+      bit_offset: 5
+      bit_size: 1
+    - name: TG_I2C_MODE_SDA_DRIVE_EN
+      description: >
+        Bit [6]: Target I2C mode SDA drive enable.
+      bit_offset: 6
+      bit_size: 1
+    - name: PHY_AUTO_STOP_EN
+      description: >
+        Bit [7]: Phy auto stop enable.
+      bit_offset: 7
+      bit_size: 1
+    - name: DET_IBI_MST_IN_HALT_ENB
+      description: >
+        Bit [8]: Detect IBI master in halt enable.
+      bit_offset: 8
+      bit_size: 1
+    - name: NEG_CLK_EN
+      description: >
+        Bit [9]: Neg clk enable.
+      bit_offset: 9
+      bit_size: 1
+    - name: CR_STOP_FAIL_CHECK_EN
+      description: >
+        Bit [10]: Controller stop fail check enable.
+      bit_offset: 10
+      bit_size: 1
+    - name: BUS_FREE_TIME_CHK_EN
+      description: >
+        Bit [11]: Bus free time check enable.
+      bit_offset: 11
+      bit_size: 1
+    - name: TG_TO_CR_HANDOFF_WAIT_SCL_RST
+      description: >
+        Bit [12]: Target to controller handoff wait SCL reset.
+      bit_offset: 12
+      bit_size: 1
+    - name: TG_TO_CR_HANDOFF_WAIT_SDA_RST
+      description: >
+        Bit [13]: Target to controller handoff wait SDA reset.
+      bit_offset: 13
+      bit_size: 1
+    - name: NO_HDR_MODE_DET_EN
+      description: >
+        Bit [14]: No HDR mode detect enable.
+      bit_offset: 14
+      bit_size: 1
+    - name: BUS_IDLE_COND_SEL
+      description: >
+        Bit [15]: Bus idle cond select.
+      bit_offset: 15
+      bit_size: 1
+    - name: TIME_RST_DET_EN
+      description: >
+        Bit [16]: Time reset detect enable.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/I3C_CR_SCL_SDA_PULLUP_EN_ADDITIONAL:
+  description: >
+    More SCL and SDA pull-up settings.
+  fields:
+    - name: IDLE_SDA_PULLUP_EN
+      description: >
+        Bits [2:0]: SDA pullup register for BUS IDLE.
+      bit_offset: 0
+      bit_size: 3
+    - name: IDLE_SCL_PULLUP_EN
+      description: >
+        Bits [6:4]: SCL pullup register for BUS IDLE.
+      bit_offset: 4
+      bit_size: 3
+    - name: KP_SDA_PULLUP_EN
+      description: >
+        Bits [10:8]: Keeper SDA pull-up enable.
+      bit_offset: 8
+      bit_size: 3
+    - name: DDR_KP_SDA_PULLUP_EN
+      description: >
+        Bits [14:12]: DDR keeper SDA pull-up enable.
+      bit_offset: 12
+      bit_size: 3
+
+fieldset/I3C_SPIKE_FILTER:
+  description: >
+    Spike filter settings for I2C and I3C.
+  fields:
+    - name: I2C_SPIKE_FILTER_EN
+      description: >
+        Bits [1:0]: I2C spike filter enable.
+      bit_offset: 0
+      bit_size: 2
+    - name: I3C_SPIKE_FILTER_EN
+      description: >
+        Bits [3:2]: I3C spike filter enable.
+      bit_offset: 2
+      bit_size: 2
+    - name: I3C_SPIKE_FILTER_OFF_AFTER_7E_RNW0_EN
+      description: >
+        Bit [4]: Turn the I3C spike filter off after the broadcast address
+        with a write bit.
+      bit_offset: 4
+      bit_size: 1
+    - name: I3C_SPIKE_FILTER_ON_AFTER_TG_RST_EN
+      description: >
+        Bit [5]: I3C spike filter on after target reset enable.
+      bit_offset: 5
+      bit_size: 1
+    - name: I3C_SPIKE_FILTER_CNT
+      description: >
+        Bits [15:8]: I3C spike filter count.
+      bit_offset: 8
+      bit_size: 8
+    - name: I2C_SPIKE_FILTER_CNT
+      description: >
+        Bits [23:16]: Spike filter count for I2C device.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_SCL_SDA_TIMMIING_CNT_ADDITIONAL:
+  description: >
+    Stop timing and I2C target SDA drive delay.
+  fields:
+    - name: TG_I2C_SDA_TRAN_CNT
+      description: >
+        Bits [10:0]: Target I2C SDA transition count.
+      bit_offset: 0
+      bit_size: 11
+    - name: STOP_SDAH_CNT
+      description: >
+        Bits [26:16]: Stop sdah count.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_BUS_FREE_TIME_CNT:
+  description: >
+    Bus free time after a Stop.
+  fields:
+    - name: CR_STOP_BUS_FREE_CNT
+      description: >
+        Bits [10:0]: Bus free time count.
+      bit_offset: 0
+      bit_size: 11
+
+fieldset/I3C_SPECIAL_PATTERN_SET_ADDITIONAL:
+  description: >
+    More special pattern timing.
+  fields:
+    - name: I3C_SPECIAL_PATTERN_SETUP_CNT
+      description: >
+        Bits [7:0]: I3C special pattern setup count.
+      bit_offset: 0
+      bit_size: 8
+    - name: I3C_SPECIAL_PATTERN_SDA_TRAN_CNT
+      description: >
+        Bits [15:8]: Special pattern sda transition count.
+      bit_offset: 8
+      bit_size: 8
+    - name: TG_TO_CR_HANDOFF_WAIT_CNT
+      description: >
+        Bits [25:16]: Target to controller handoff wait count.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/I3C_BUS_CONTENTION_CHK0:
+  description: >
+    Bus contention checks to enable and occurrence flags.
+  fields:
+    - name: BUS_CONT_CHK_SEL
+      description: >
+        Bits [3:0]: Bus contention check select.
+      bit_offset: 0
+      bit_size: 4
+    - name: BUS_CONT_ARB_ADDR_CHK_ENB
+      description: >
+        Bit [4]: Bus contention arbitration address check enable.
+      bit_offset: 4
+      bit_size: 1
+    - name: BUS_CONT_DAA_CHK_EN
+      description: >
+        Bit [5]: Bus contention address assignment check enable.
+      bit_offset: 5
+      bit_size: 1
+    - name: BUS_CONT_CR_START_CHK_EN
+      description: >
+        Bit [6]: Bus contention controller start check enable.
+      bit_offset: 6
+      bit_size: 1
+    - name: BUS_CONT_TG_START_CHK_ENB
+      description: >
+        Bit [7]: Bus contention target start check enable.
+      bit_offset: 7
+      bit_size: 1
+    - name: BUS_CONT_CR_DDR_CRC_CHK_ENB
+      description: >
+        Bit [8]: Bus contention controller DDR CRC check enable.
+      bit_offset: 8
+      bit_size: 1
+    - name: BUS_CONT_CR_DDR_CRC_LAST_BIT_CHK_ENB
+      description: >
+        Bit [9]: Bus contention controller DDR CRC last bit check enable.
+      bit_offset: 9
+      bit_size: 1
+    - name: BUS_CONT_CR_DDR_FIN_CHK_ENB
+      description: >
+        Bit [10]: Bus contention controller DDR finish check enable.
+      bit_offset: 10
+      bit_size: 1
+    - name: BUS_CONT_TG_DDR_CRC_CHK_ENB
+      description: >
+        Bit [11]: Bus contention target DDR CRC check enable.
+      bit_offset: 11
+      bit_size: 1
+    - name: SCL_CONT_OCCUR
+      description: >
+        Bit [12] (read-only): SCL bus contention occur.
+      bit_offset: 12
+      bit_size: 1
+    - name: SDA_CONT_OCCUR
+      description: >
+        Bit [13] (read-only): SDA bus contention occur.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/I3C_BUS_CONTENTION_CNT0:
+  description: >
+    Wait before a controller contention check.
+  fields:
+    - name: CR_SDR_SDA_CONT_WAIT
+      description: >
+        Bits [10:0]: Controller SDR SDA contention wait.
+      bit_offset: 0
+      bit_size: 11
+    - name: CR_DDR_SDA_CONT_WAIT
+      description: >
+        Bits [26:16]: Controller DDR SDA contention wait.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_BUS_CONTENTION_CNT1:
+  description: >
+    Wait before a target contention check.
+  fields:
+    - name: TG_SDR_SDA_CONT_WAIT
+      description: >
+        Bits [10:0]: Target SDR SDA contention wait.
+      bit_offset: 0
+      bit_size: 11
+    - name: TG_DDR_SDA_CONT_WAIT
+      description: >
+        Bits [26:16]: Target DDR SDA contention wait.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_BUS_CONTENTION_CNT2:
+  description: >
+    Wait before an I2C contention check.
+  fields:
+    - name: CR_I2C_SDA_CONT_WAIT
+      description: >
+        Bits [10:0]: Controller I2C SDA contention wait.
+      bit_offset: 0
+      bit_size: 11
+    - name: TG_I2C_SDA_CONT_WAIT
+      description: >
+        Bits [26:16]: Target I2C SDA contention wait.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/I3C_HW_ID_HEADER:
+  description: >
+    Hardware identification capability header.
+  fields:
+    - name: HW_ID_ID
+      description: >
+        Bits [7:0] (read-only): Hardware Identification (ID=0x01).
+      bit_offset: 0
+      bit_size: 8
+    - name: HW_ID_LENGTH
+      description: >
+        Bits [23:8] (read-only): Capability Structure Length in DWORDs.
+      bit_offset: 8
+      bit_size: 16
+
+fieldset/I3C_HW_ID_MIPI_VENDOR:
+  description: >
+    MIPI vendor ID of the controller.
+  fields:
+    - name: HW_ID_MIPI_VENDOR_ID
+      description: >
+        Bits [31:0] (read-only): MIPI Vendor ID.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_HW_ID_I3C_VER:
+  description: >
+    Version of the host controller component.
+  fields:
+    - name: HW_ID_I3C_VER_ID
+      description: >
+        Bits [31:0] (read-only): Host Controller Component Version.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_HW_ID_I3C_PRODUCT:
+  description: >
+    Product ID of the host controller component.
+  fields:
+    - name: HW_ID_I3C_PRODUCT_ID
+      description: >
+        Bits [31:0] (read-only): Host Controller Component Type.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_CTL_CFG_HEADER:
+  description: >
+    Controller configuration capability header.
+  fields:
+    - name: CTL_CFG_ID
+      description: >
+        Bits [7:0] (read-only): Controller Config (ID=0x02).
+      bit_offset: 0
+      bit_size: 8
+    - name: CTL_CFG_LENGTH
+      description: >
+        Bits [23:8] (read-only): Capability Structure Length in DWORDs.
+      bit_offset: 8
+      bit_size: 16
+
+fieldset/I3C_CTL_CFG_OPERATION_MODE:
+  description: >
+    Roles the controller supports.
+  fields:
+    - name: CTL_CFG_OPERATION_MODE
+      description: >
+        Bits [5:4] (read-only): Controller Operation Mode.
+      bit_offset: 4
+      bit_size: 2
+
+fieldset/I3C_EXTCAP_HEADER:
+  description: >
+    Header of the vendor capability.
+  fields:
+    - name: EXTCAP_ID
+      description: >
+        Bits [7:0] (read-only): Capability ID, 0 ends the list.
+      bit_offset: 0
+      bit_size: 8
+    - name: EXTCAP_LENGTH
+      description: >
+        Bits [23:8] (read-only): Capability Structure Length in DWORDs.
+      bit_offset: 8
+      bit_size: 16
+
+fieldset/I3C_EXTCAP_CTRL:
+  description: >
+    Offset of the controller extension registers.
+  fields:
+    - name: EXTCAP_CTRL
+      description: >
+        Bits [31:0] (read-only): Offset of the controller extension registers.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_EXTCAP_PHY:
+  description: >
+    Offset of the PHY registers.
+  fields:
+    - name: EXTCAP_PHY
+      description: >
+        Bits [31:0] (read-only): Offset of the PHY registers.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_EXTCAP_DMAARB:
+  description: >
+    Offset of the DMA bus arbiter registers.
+  fields:
+    - name: EXTCAP_DMAARB
+      description: >
+        Bits [31:0] (read-only): Offset of the DMA bus arbiter registers.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_DMA_MBUS_ARB_CTRL:
+  description: >
+    Dma mbus arb ctrl 0.
+  fields:
+    - name: DMA_MBUS_ARB_CTRL
+      description: >
+        Bits [31:0]: Arbiter control word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_DMA_MBUS_ARB_CLR:
+  description: >
+    Dma mbus arb clr 0.
+  fields:
+    - name: DMA_MBUS_ARB_CLR
+      description: >
+        Bit [0]: Write 1 to clear the arbiter.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/I3C_DMA_MBUS_ARB_DBG:
+  description: >
+    Debug words of the DMA memory bus arbiter.
+  fields:
+    - name: DMA_MBUS_ARB_DBG
+      description: >
+        Bits [31:0] (read-only): Arbiter debug state.
+      bit_offset: 0
+      bit_size: 32
