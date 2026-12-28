@@ -1,0 +1,536 @@
+# AST2700 SPI passthrough filter and monitor (SPIPF). It watches the SPI bus between an external SPI master and a flash,
+# passes the traffic or blocks it, and logs blocked traffic.
+#
+# Registers of the FMC's filter: 0x1400_0400.
+#
+# A command passes only if a valid entry of CMD_TABLE has its opcode. The address filter has 64 regions of 4 KiB units, each
+# able to block reads or writes. A blocked transfer is stopped by one extra clock or by releasing chip select early, see
+# BLOCK_MODE, and is logged in the block FIFO or, with DMA, in memory.
+
+block/SPIPF:
+  description: >
+    SPI passthrough filter: engine control, command table, 64 protected
+    regions and a log of blocked transfers.
+  items:
+    - name: ENGINE_CTRL
+      description: >
+        Engine control. Reset 0.
+      byte_offset: 0x0
+      fieldset: SPIPF_ENGINE_CTRL
+
+    - name: IRQ_CTRL
+      description: >
+        Blocked-transfer interrupts. Reset 0.
+      byte_offset: 0x4
+      fieldset: SPIPF_IRQ_CTRL
+
+    - name: EAR
+      description: >
+        Extended address register as last sent by the SPI master. Reset 0.
+      byte_offset: 0x8
+      access: Read
+      fieldset: SPIPF_EAR
+
+    - name: BLOCK_FIFO_DATA
+      description: >
+        Read port of the block FIFO. Each read takes one 32-bit entry. Reset
+        0.
+      byte_offset: 0xc
+      access: Read
+      fieldset: SPIPF_VALUE32
+
+    - name: DMA_BASE
+      description: >
+        Memory buffer that receives the log of blocked transfers. Reset 0.
+      byte_offset: 0x10
+      fieldset: SPIPF_DMA_BASE
+
+    - name: DMA_SIZE
+      description: >
+        Size of the log buffer and enable. Reset 0.
+      byte_offset: 0x14
+      fieldset: SPIPF_DMA_SIZE
+
+    - name: DMA_WRPTR
+      description: >
+        Write position of the log buffer. Reset 0.
+      byte_offset: 0x18
+      access: Read
+      fieldset: SPIPF_DMA_WRPTR
+
+    - name: CS0_RANGE
+      description: >
+        Address range that the filter covers. Reset 0.
+      byte_offset: 0x20
+      fieldset: SPIPF_CS0_RANGE
+
+    - name: WRITE_DISABLE
+      description: >
+        Freeze other registers until reset. A bit can only be set. Reset 0.
+      byte_offset: 0x7c
+      fieldset: SPIPF_WRITE_DISABLE
+
+    - name: CMD_TABLE
+      description: >
+        Allowed commands. Entries 0 to 3 and 31 are special unless GENERIC is
+        set. In entries 0 to 3 and 31 the command field has a fixed meaning
+        while GENERIC is 0: entry 0 enter 4-byte address mode, 1 leave it, 2
+        enter QPI, 3 leave QPI, 31 write the extended address register. With
+        GENERIC set an entry is an ordinary one. Reset 0.
+      array:
+        len: 32
+        stride: 0x4
+      byte_offset: 0x80
+      fieldset: SPIPF_CMD_TABLE
+
+    - name: REGION_LO
+      description: >
+        Region of the address filter, low word. Reset 0.
+      array:
+        len: 64
+        stride: 0x8
+      byte_offset: 0x100
+      fieldset: SPIPF_REGION_LO
+
+    - name: REGION_HI
+      description: >
+        Region of the address filter, high word. A region is hit when START *
+        4 KiB <= address < (START + SIZE) * 4 KiB. Reset 0.
+      array:
+        len: 64
+        stride: 0x8
+      byte_offset: 0x104
+      fieldset: SPIPF_REGION_HI
+
+fieldset/SPIPF_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SPIPF_REGION_LO:
+  description: >
+    Region of the address filter, low word.
+  fields:
+    - name: VALID
+      description: >
+        Bit [0]: Use the region.
+      bit_offset: 0
+      bit_size: 1
+    - name: DISABLE_WRITE
+      description: >
+        Bit [1]: Block writes and erases in the region.
+      bit_offset: 1
+      bit_size: 1
+    - name: DISABLE_READ
+      description: >
+        Bit [2]: Block reads in the region.
+      bit_offset: 2
+      bit_size: 1
+    - name: START
+      description: >
+        Bits [31:12]: First 4 KiB page of the region.
+      bit_offset: 12
+      bit_size: 20
+
+fieldset/SPIPF_REGION_HI:
+  description: >
+    Region of the address filter, high word.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [20:0]: Size of the region in 4 KiB pages.
+      bit_offset: 0
+      bit_size: 21
+    - name: WRITE_PROTECT
+      description: >
+        Bit [31]: Write 1 to freeze the region. Cannot be cleared again.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SPIPF_ENGINE_CTRL:
+  description: >
+    Engine control.
+  fields:
+    - name: SINGLE_BIT_PT
+      description: >
+        Bit [0]: Passthrough with a single line. Set it if only single I/O is
+        used.
+      bit_offset: 0
+      bit_size: 1
+    - name: MULTI_BIT_PT
+      description: >
+        Bit [1]: Passthrough with two or four lines. Set it if dual or quad
+        I/O may be used.
+      bit_offset: 1
+      bit_size: 1
+    - name: FILTER_EN
+      description: >
+        Bit [2]: Turn the filter on.
+      bit_offset: 2
+      bit_size: 1
+    - name: SPI_MODE
+      description: >
+        Bits [5:4]: SPI mode of the bus. The values are not described.
+      bit_offset: 4
+      bit_size: 2
+    - name: BLOCK_MODE
+      description: >
+        Bit [7]: How a command is blocked: 0 = release chip select early, 1 =
+        add one extra clock. Blocks by address do not use this bit.
+      bit_offset: 7
+      bit_size: 1
+    - name: BLOCK_FIFO_CLR
+      description: >
+        Bit [8]: Write 1 to empty the block FIFO.
+      bit_offset: 8
+      bit_size: 1
+    - name: DRIVE_MODE
+      description: >
+        Bit [10]: 0 = drive the data output before chip select goes low (DO[0]
+        in SPI mode, DO[3:0] in QPI mode), 1 = drive it only after chip select
+        is low.
+      bit_offset: 10
+      bit_size: 1
+    - name: BLOCK_FIFO_MODE
+      description: >
+        Bit [11]: 0 = keep the oldest entries and stop when full, 1 = keep the
+        newest, overwriting old ones.
+      bit_offset: 11
+      bit_size: 1
+    - name: SW_RESET
+      description: >
+        Bit [15]: Write 1 to reset the engine. 0 does nothing.
+      bit_offset: 15
+      bit_size: 1
+    - name: DEBOUNCE_CK
+      description: >
+        Bit [16]: Debounce the clock input.
+      bit_offset: 16
+      bit_size: 1
+    - name: DEBOUNCE_CS
+      description: >
+        Bit [17]: Debounce the chip select input.
+      bit_offset: 17
+      bit_size: 1
+    - name: DEBOUNCE_DI0
+      description: >
+        Bit [18]: Debounce data input 0.
+      bit_offset: 18
+      bit_size: 1
+    - name: DEBOUNCE_DI1
+      description: >
+        Bit [19]: Debounce data input 1.
+      bit_offset: 19
+      bit_size: 1
+    - name: DEBOUNCE_DI2
+      description: >
+        Bit [20]: Debounce data input 2.
+      bit_offset: 20
+      bit_size: 1
+    - name: DEBOUNCE_DI3
+      description: >
+        Bit [21]: Debounce data input 3.
+      bit_offset: 21
+      bit_size: 1
+    - name: WR_DIS_BLOCK_FIFO_CLR
+      description: >
+        Bit [22]: Write 1 to freeze BLOCK_FIFO_CLR until reset. Cannot be
+        cleared again.
+      bit_offset: 22
+      bit_size: 1
+    - name: WR_DIS_SW_RESET
+      description: >
+        Bit [23]: Write 1 to freeze SW_RESET until reset. Cannot be cleared
+        again.
+      bit_offset: 23
+      bit_size: 1
+    - name: BLOCK_FIFO_LEN
+      description: >
+        Bits [26:24] (read-only): Number of entries in the block FIFO.
+      bit_offset: 24
+      bit_size: 3
+
+fieldset/SPIPF_IRQ_CTRL:
+  description: >
+    Blocked-transfer interrupts.
+  fields:
+    - name: IRQ_ST_CMD_BLK
+      description: >
+        Bit [0] (write 1 to clear): A command was blocked.
+      bit_offset: 0
+      bit_size: 1
+    - name: IRQ_ST_WRITE_BLK
+      description: >
+        Bit [1] (write 1 to clear): A write was blocked.
+      bit_offset: 1
+      bit_size: 1
+    - name: IRQ_ST_READ_BLK
+      description: >
+        Bit [2] (write 1 to clear): A read was blocked.
+      bit_offset: 2
+      bit_size: 1
+    - name: IRQ_EN_CMD_BLK
+      description: >
+        Bit [16]: Interrupt when a command is blocked.
+      bit_offset: 16
+      bit_size: 1
+    - name: IRQ_EN_WRITE_BLK
+      description: >
+        Bit [17]: Interrupt when a write is blocked.
+      bit_offset: 17
+      bit_size: 1
+    - name: IRQ_EN_READ_BLK
+      description: >
+        Bit [18]: Interrupt when a read is blocked.
+      bit_offset: 18
+      bit_size: 1
+
+fieldset/SPIPF_EAR:
+  description: >
+    Extended address register as last sent by the SPI master.
+  fields:
+    - name: EAR
+      description: >
+        Bits [7:0]: The value.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/SPIPF_DMA_BASE:
+  description: >
+    Memory buffer that receives the log of blocked transfers.
+  fields:
+    - name: DMA_BASE_ADDR
+      description: >
+        Bits [31:2]: Buffer address bits 31:2. The buffer is 4-byte aligned.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/SPIPF_DMA_SIZE:
+  description: >
+    Size of the log buffer and enable.
+  fields:
+    - name: DMA_SIZE
+      description: >
+        Bits [18:0]: Number of log entries that fit. 0 is not allowed once
+        enabled.
+      bit_offset: 0
+      bit_size: 19
+    - name: DMA_EN
+      description: >
+        Bit [31]: Write blocked transfers to the buffer in memory.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SPIPF_DMA_WRPTR:
+  description: >
+    Write position of the log buffer.
+  fields:
+    - name: DMA_WRPTR
+      description: >
+        Bits [17:0]: Position where the next log entry goes, counted in
+        entries.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/SPIPF_CS0_RANGE:
+  description: >
+    Address range that the filter covers.
+  fields:
+    - name: BASE
+      description: >
+        Bits [15:0]: Lower end, in units of 64 KiB, included in the range.
+      bit_offset: 0
+      bit_size: 16
+    - name: END
+      description: >
+        Bits [31:16]: Upper end, in units of 64 KiB, included in the range.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SPIPF_WRITE_DISABLE:
+  description: >
+    Freeze other registers until reset. A bit can only be set.
+  fields:
+    - name: WR_DIS_CTRL
+      description: >
+        Bit [0]: Freeze ENGINE_CTRL.
+      bit_offset: 0
+      bit_size: 1
+    - name: WR_DIS_IRQ
+      description: >
+        Bit [1]: Freeze IRQ_CTRL.
+      bit_offset: 1
+      bit_size: 1
+    - name: WR_DIS_EAR
+      description: >
+        Bit [2]: Freeze EAR.
+      bit_offset: 2
+      bit_size: 1
+    - name: WR_DIS_DMA_BASE
+      description: >
+        Bit [4]: Freeze DMA_BASE.
+      bit_offset: 4
+      bit_size: 1
+    - name: WR_DIS_DMA_SIZE
+      description: >
+        Bit [5]: Freeze DMA_SIZE.
+      bit_offset: 5
+      bit_size: 1
+    - name: WR_DIS_CS0_RANGE
+      description: >
+        Bit [8]: Freeze CS0_RANGE.
+      bit_offset: 8
+      bit_size: 1
+    - name: WR_DIS_WRITE_ADDR_TBL
+      description: >
+        Bit [30]: Freeze the write address table. Its registers are not
+        listed.
+      bit_offset: 30
+      bit_size: 1
+    - name: WR_DIS_READ_ADDR_TBL
+      description: >
+        Bit [31]: Freeze the read address table. Its registers are not listed.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SPIPF_CMD_TABLE:
+  description: >
+    Allowed commands. Entries 0 to 3 and 31 are special unless GENERIC is set.
+    In entries 0 to 3 and 31 the command field has a fixed meaning while
+    GENERIC is 0: entry 0 enter 4-byte address mode, 1 leave it, 2 enter QPI,
+    3 leave QPI, 31 write the extended address register. With GENERIC set an
+    entry is an ordinary one.
+  fields:
+    - name: COMMAND
+      description: >
+        Bits [7:0]: Opcode that may pass.
+      bit_offset: 0
+      bit_size: 8
+    - name: ADDR_WIDTH
+      description: >
+        Bits [9:8]: Lines for the address.
+      bit_offset: 8
+      bit_size: 2
+      enum: SPIPF_WIDTH
+    - name: ADDR_MASK
+      description: >
+        Bits [12:10]: Number of address bytes: 0 = none, 1 to 4 = that many
+        bytes. Other values are not allowed.
+      bit_offset: 10
+      bit_size: 3
+    - name: ERASE_SIZE
+      description: >
+        Bits [15:13]: Largest program or erase size of the command.
+      bit_offset: 13
+      bit_size: 3
+      enum: SPIPF_ERASE_SIZE
+    - name: DUMMY_CYCLES
+      description: >
+        Bits [21:16]: Number of dummy cycles.
+      bit_offset: 16
+      bit_size: 6
+    - name: LOCK
+      description: >
+        Bit [23]: Write 1 to lock the entry.
+      bit_offset: 23
+      bit_size: 1
+    - name: DATA_WIDTH
+      description: >
+        Bits [25:24]: Lines for the data.
+      bit_offset: 24
+      bit_size: 2
+      enum: SPIPF_WIDTH
+    - name: MEMORY_CMD
+      description: >
+        Bit [26]: The command touches the flash array.
+      bit_offset: 26
+      bit_size: 1
+    - name: READ_CMD
+      description: >
+        Bit [27]: The command reads.
+      bit_offset: 27
+      bit_size: 1
+    - name: WRITE_CMD
+      description: >
+        Bit [28]: The command writes, programs or erases.
+      bit_offset: 28
+      bit_size: 1
+    - name: GENERIC
+      description: >
+        Bit [29]: Makes entries 0 to 3 and 31 ordinary entries.
+      bit_offset: 29
+      bit_size: 1
+    - name: VALID
+      description: >
+        Bit [30]: The entry is used.
+      bit_offset: 30
+      bit_size: 1
+    - name: VALID_ONCE
+      description: >
+        Bit [31]: Entry is valid for one command only; cleared when the
+        command has come.
+      bit_offset: 31
+      bit_size: 1
+
+enum/SPIPF_WIDTH:
+  description: >
+    Number of lines.
+  bit_size: 2
+  variants:
+    - name: NONE
+      description: >
+        No lines, the phase is left out.
+      value: 0
+    - name: SINGLE
+      description: >
+        One line.
+      value: 1
+    - name: DUAL
+      description: >
+        Two lines.
+      value: 2
+    - name: QUAD
+      description: >
+        Four lines.
+      value: 3
+
+enum/SPIPF_ERASE_SIZE:
+  description: >
+    Size limit of a program or erase command.
+  bit_size: 3
+  variants:
+    - name: NONE
+      description: >
+        Not a program or erase command.
+      value: 0
+    - name: SIZE_4K
+      description: >
+        Up to 4 KiB.
+      value: 1
+    - name: SIZE_8K
+      description: >
+        Up to 8 KiB.
+      value: 2
+    - name: SIZE_16K
+      description: >
+        Up to 16 KiB.
+      value: 3
+    - name: SIZE_32K
+      description: >
+        Up to 32 KiB.
+      value: 4
+    - name: SIZE_64K
+      description: >
+        Up to 64 KiB.
+      value: 5
+    - name: SIZE_128K
+      description: >
+        Up to 128 KiB.
+      value: 6
+    - name: SIZE_256K
+      description: >
+        Up to 256 KiB.
+      value: 7

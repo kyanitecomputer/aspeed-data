@@ -407,6 +407,10 @@ pub const SCU0: scu0_ast2700_v1::SCU0 = unsafe {
 pub const FMC: spi_ast2700_v1::SPI = unsafe {
     spi_ast2700_v1::SPI::from_ptr(0x1400_0000usize as _)
 };
+///Pass-through filter of the boot flash
+pub const FMC_FILTER: spipf_ast2700_v1::SPIPF = unsafe {
+    spipf_ast2700_v1::SPIPF::from_ptr(0x1400_0400usize as _)
+};
 ///SPI flash controller 0
 pub const SPI0: spi_ast2700_v1::SPI = unsafe {
     spi_ast2700_v1::SPI::from_ptr(0x1401_0000usize as _)
@@ -36577,6 +36581,1327 @@ pub mod spi_ast2700_v1 {
         #[inline(always)]
         fn from(val: SPI_IO_MODE) -> u8 {
             SPI_IO_MODE::to_bits(val)
+        }
+    }
+}
+pub mod spipf_ast2700_v1 {
+    ///SPI passthrough filter: engine control, command table, 64 protected regions and a log of blocked transfers.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SPIPF {}
+    unsafe impl Sync for SPIPF {}
+    impl SPIPF {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Engine control. Reset 0.
+        #[inline(always)]
+        pub const fn ENGINE_CTRL(
+            self,
+        ) -> crate::common::Reg<SPIPF_ENGINE_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Blocked-transfer interrupts. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_CTRL(
+            self,
+        ) -> crate::common::Reg<SPIPF_IRQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Extended address register as last sent by the SPI master. Reset 0.
+        #[inline(always)]
+        pub const fn EAR(self) -> crate::common::Reg<SPIPF_EAR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Read port of the block FIFO. Each read takes one 32-bit entry. Reset 0.
+        #[inline(always)]
+        pub const fn BLOCK_FIFO_DATA(
+            self,
+        ) -> crate::common::Reg<SPIPF_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Memory buffer that receives the log of blocked transfers. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_BASE(
+            self,
+        ) -> crate::common::Reg<SPIPF_DMA_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Size of the log buffer and enable. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_SIZE(
+            self,
+        ) -> crate::common::Reg<SPIPF_DMA_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Write position of the log buffer. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_WRPTR(
+            self,
+        ) -> crate::common::Reg<SPIPF_DMA_WRPTR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Address range that the filter covers. Reset 0.
+        #[inline(always)]
+        pub const fn CS0_RANGE(
+            self,
+        ) -> crate::common::Reg<SPIPF_CS0_RANGE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Freeze other registers until reset. A bit can only be set. Reset 0.
+        #[inline(always)]
+        pub const fn WRITE_DISABLE(
+            self,
+        ) -> crate::common::Reg<SPIPF_WRITE_DISABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Allowed commands. Entries 0 to 3 and 31 are special unless GENERIC is set. In entries 0 to 3 and 31 the command field has a fixed meaning while GENERIC is 0: entry 0 enter 4-byte address mode, 1 leave it, 2 enter QPI, 3 leave QPI, 31 write the extended address register. With GENERIC set an entry is an ordinary one. Reset 0.
+        #[inline(always)]
+        pub const fn CMD_TABLE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SPIPF_CMD_TABLE, crate::common::RW> {
+            assert!(n < 32usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Region of the address filter, low word. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_LO(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SPIPF_REGION_LO, crate::common::RW> {
+            assert!(n < 64usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Region of the address filter, high word. A region is hit when START * 4 KiB <= address < (START + SIZE) * 4 KiB. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SPIPF_REGION_HI, crate::common::RW> {
+            assert!(n < 64usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0104usize + n * 8usize) as _,
+                )
+            }
+        }
+    }
+    ///Allowed commands. Entries 0 to 3 and 31 are special unless GENERIC is set. In entries 0 to 3 and 31 the command field has a fixed meaning while GENERIC is 0: entry 0 enter 4-byte address mode, 1 leave it, 2 enter QPI, 3 leave QPI, 31 write the extended address register. With GENERIC set an entry is an ordinary one.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_CMD_TABLE(pub u32);
+    impl SPIPF_CMD_TABLE {
+        ///Bits \[7:0\]: Opcode that may pass.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMMAND(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Opcode that may pass.
+        #[inline(always)]
+        pub const fn set_COMMAND(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[9:8\]: Lines for the address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_WIDTH(&self) -> SPIPF_WIDTH {
+            let val = (self.0 >> 8usize) & 0x03;
+            SPIPF_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[9:8\]: Lines for the address.
+        #[inline(always)]
+        pub const fn set_ADDR_WIDTH(&mut self, val: SPIPF_WIDTH) {
+            self.0 = (self.0 & !(0x03 << 8usize))
+                | (((val.to_bits() as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[12:10\]: Number of address bytes: 0 = none, 1 to 4 = that many bytes. Other values are not allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_MASK(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[12:10\]: Number of address bytes: 0 = none, 1 to 4 = that many bytes. Other values are not allowed.
+        #[inline(always)]
+        pub const fn set_ADDR_MASK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 10usize)) | (((val as u32) & 0x07) << 10usize);
+        }
+        ///Bits \[15:13\]: Largest program or erase size of the command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERASE_SIZE(&self) -> SPIPF_ERASE_SIZE {
+            let val = (self.0 >> 13usize) & 0x07;
+            SPIPF_ERASE_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[15:13\]: Largest program or erase size of the command.
+        #[inline(always)]
+        pub const fn set_ERASE_SIZE(&mut self, val: SPIPF_ERASE_SIZE) {
+            self.0 = (self.0 & !(0x07 << 13usize))
+                | (((val.to_bits() as u32) & 0x07) << 13usize);
+        }
+        ///Bits \[21:16\]: Number of dummy cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUMMY_CYCLES(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Number of dummy cycles.
+        #[inline(always)]
+        pub const fn set_DUMMY_CYCLES(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bit \[23\]: Write 1 to lock the entry.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Write 1 to lock the entry.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[25:24\]: Lines for the data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_WIDTH(&self) -> SPIPF_WIDTH {
+            let val = (self.0 >> 24usize) & 0x03;
+            SPIPF_WIDTH::from_bits(val as u8)
+        }
+        ///Bits \[25:24\]: Lines for the data.
+        #[inline(always)]
+        pub const fn set_DATA_WIDTH(&mut self, val: SPIPF_WIDTH) {
+            self.0 = (self.0 & !(0x03 << 24usize))
+                | (((val.to_bits() as u32) & 0x03) << 24usize);
+        }
+        ///Bit \[26\]: The command touches the flash array.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MEMORY_CMD(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: The command touches the flash array.
+        #[inline(always)]
+        pub const fn set_MEMORY_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: The command reads.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_CMD(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: The command reads.
+        #[inline(always)]
+        pub const fn set_READ_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: The command writes, programs or erases.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_CMD(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: The command writes, programs or erases.
+        #[inline(always)]
+        pub const fn set_WRITE_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Makes entries 0 to 3 and 31 ordinary entries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GENERIC(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Makes entries 0 to 3 and 31 ordinary entries.
+        #[inline(always)]
+        pub const fn set_GENERIC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: The entry is used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALID(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: The entry is used.
+        #[inline(always)]
+        pub const fn set_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Entry is valid for one command only; cleared when the command has come.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALID_ONCE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Entry is valid for one command only; cleared when the command has come.
+        #[inline(always)]
+        pub const fn set_VALID_ONCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SPIPF_CMD_TABLE {
+        #[inline(always)]
+        fn default() -> SPIPF_CMD_TABLE {
+            SPIPF_CMD_TABLE(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_CMD_TABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_CMD_TABLE")
+                .field("COMMAND", &self.COMMAND())
+                .field("ADDR_WIDTH", &self.ADDR_WIDTH())
+                .field("ADDR_MASK", &self.ADDR_MASK())
+                .field("ERASE_SIZE", &self.ERASE_SIZE())
+                .field("DUMMY_CYCLES", &self.DUMMY_CYCLES())
+                .field("LOCK", &self.LOCK())
+                .field("DATA_WIDTH", &self.DATA_WIDTH())
+                .field("MEMORY_CMD", &self.MEMORY_CMD())
+                .field("READ_CMD", &self.READ_CMD())
+                .field("WRITE_CMD", &self.WRITE_CMD())
+                .field("GENERIC", &self.GENERIC())
+                .field("VALID", &self.VALID())
+                .field("VALID_ONCE", &self.VALID_ONCE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_CMD_TABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPIPF_CMD_TABLE {{ COMMAND: {=u8:?}, ADDR_WIDTH: {:?}, ADDR_MASK: {=u8:?}, ERASE_SIZE: {:?}, DUMMY_CYCLES: {=u8:?}, LOCK: {=bool:?}, DATA_WIDTH: {:?}, MEMORY_CMD: {=bool:?}, READ_CMD: {=bool:?}, WRITE_CMD: {=bool:?}, GENERIC: {=bool:?}, VALID: {=bool:?}, VALID_ONCE: {=bool:?} }}",
+                self.COMMAND(), self.ADDR_WIDTH(), self.ADDR_MASK(), self.ERASE_SIZE(),
+                self.DUMMY_CYCLES(), self.LOCK(), self.DATA_WIDTH(), self.MEMORY_CMD(),
+                self.READ_CMD(), self.WRITE_CMD(), self.GENERIC(), self.VALID(), self
+                .VALID_ONCE()
+            )
+        }
+    }
+    ///Address range that the filter covers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_CS0_RANGE(pub u32);
+    impl SPIPF_CS0_RANGE {
+        ///Bits \[15:0\]: Lower end, in units of 64 KiB, included in the range.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Lower end, in units of 64 KiB, included in the range.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Upper end, in units of 64 KiB, included in the range.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Upper end, in units of 64 KiB, included in the range.
+        #[inline(always)]
+        pub const fn set_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SPIPF_CS0_RANGE {
+        #[inline(always)]
+        fn default() -> SPIPF_CS0_RANGE {
+            SPIPF_CS0_RANGE(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_CS0_RANGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_CS0_RANGE")
+                .field("BASE", &self.BASE())
+                .field("END", &self.END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_CS0_RANGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPIPF_CS0_RANGE {{ BASE: {=u16:?}, END: {=u16:?} }}", self.BASE(),
+                self.END()
+            )
+        }
+    }
+    ///Memory buffer that receives the log of blocked transfers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_DMA_BASE(pub u32);
+    impl SPIPF_DMA_BASE {
+        ///Bits \[31:2\]: Buffer address bits 31:2. The buffer is 4-byte aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_BASE_ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Buffer address bits 31:2. The buffer is 4-byte aligned.
+        #[inline(always)]
+        pub const fn set_DMA_BASE_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for SPIPF_DMA_BASE {
+        #[inline(always)]
+        fn default() -> SPIPF_DMA_BASE {
+            SPIPF_DMA_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_DMA_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_DMA_BASE")
+                .field("DMA_BASE_ADDR", &self.DMA_BASE_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_DMA_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPIPF_DMA_BASE {{ DMA_BASE_ADDR: {=u32:?} }}", self.DMA_BASE_ADDR()
+            )
+        }
+    }
+    ///Size of the log buffer and enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_DMA_SIZE(pub u32);
+    impl SPIPF_DMA_SIZE {
+        ///Bits \[18:0\]: Number of log entries that fit. 0 is not allowed once enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_SIZE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0007_ffff;
+            val as u32
+        }
+        ///Bits \[18:0\]: Number of log entries that fit. 0 is not allowed once enabled.
+        #[inline(always)]
+        pub const fn set_DMA_SIZE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0007_ffff << 0usize))
+                | (((val as u32) & 0x0007_ffff) << 0usize);
+        }
+        ///Bit \[31\]: Write blocked transfers to the buffer in memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write blocked transfers to the buffer in memory.
+        #[inline(always)]
+        pub const fn set_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SPIPF_DMA_SIZE {
+        #[inline(always)]
+        fn default() -> SPIPF_DMA_SIZE {
+            SPIPF_DMA_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_DMA_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_DMA_SIZE")
+                .field("DMA_SIZE", &self.DMA_SIZE())
+                .field("DMA_EN", &self.DMA_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_DMA_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPIPF_DMA_SIZE {{ DMA_SIZE: {=u32:?}, DMA_EN: {=bool:?} }}", self
+                .DMA_SIZE(), self.DMA_EN()
+            )
+        }
+    }
+    ///Write position of the log buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_DMA_WRPTR(pub u32);
+    impl SPIPF_DMA_WRPTR {
+        ///Bits \[17:0\]: Position where the next log entry goes, counted in entries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_WRPTR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\]: Position where the next log entry goes, counted in entries.
+        #[inline(always)]
+        pub const fn set_DMA_WRPTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+    }
+    impl Default for SPIPF_DMA_WRPTR {
+        #[inline(always)]
+        fn default() -> SPIPF_DMA_WRPTR {
+            SPIPF_DMA_WRPTR(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_DMA_WRPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_DMA_WRPTR")
+                .field("DMA_WRPTR", &self.DMA_WRPTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_DMA_WRPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPIPF_DMA_WRPTR {{ DMA_WRPTR: {=u32:?} }}", self.DMA_WRPTR()
+            )
+        }
+    }
+    ///Extended address register as last sent by the SPI master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_EAR(pub u32);
+    impl SPIPF_EAR {
+        ///Bits \[7:0\]: The value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EAR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: The value.
+        #[inline(always)]
+        pub const fn set_EAR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for SPIPF_EAR {
+        #[inline(always)]
+        fn default() -> SPIPF_EAR {
+            SPIPF_EAR(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_EAR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_EAR").field("EAR", &self.EAR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_EAR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SPIPF_EAR {{ EAR: {=u8:?} }}", self.EAR())
+        }
+    }
+    ///Engine control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_ENGINE_CTRL(pub u32);
+    impl SPIPF_ENGINE_CTRL {
+        ///Bit \[0\]: Passthrough with a single line. Set it if only single I/O is used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SINGLE_BIT_PT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Passthrough with a single line. Set it if only single I/O is used.
+        #[inline(always)]
+        pub const fn set_SINGLE_BIT_PT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Passthrough with two or four lines. Set it if dual or quad I/O may be used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MULTI_BIT_PT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Passthrough with two or four lines. Set it if dual or quad I/O may be used.
+        #[inline(always)]
+        pub const fn set_MULTI_BIT_PT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Turn the filter on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FILTER_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Turn the filter on.
+        #[inline(always)]
+        pub const fn set_FILTER_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[5:4\]: SPI mode of the bus. The values are not described.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI_MODE(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\]: SPI mode of the bus. The values are not described.
+        #[inline(always)]
+        pub const fn set_SPI_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[7\]: How a command is blocked: 0 = release chip select early, 1 = add one extra clock. Blocks by address do not use this bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_MODE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: How a command is blocked: 0 = release chip select early, 1 = add one extra clock. Blocks by address do not use this bit.
+        #[inline(always)]
+        pub const fn set_BLOCK_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Write 1 to empty the block FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_FIFO_CLR(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to empty the block FIFO.
+        #[inline(always)]
+        pub const fn set_BLOCK_FIFO_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[10\]: 0 = drive the data output before chip select goes low (DO\[0\] in SPI mode, DO\[3:0\] in QPI mode), 1 = drive it only after chip select is low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRIVE_MODE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 0 = drive the data output before chip select goes low (DO\[0\] in SPI mode, DO\[3:0\] in QPI mode), 1 = drive it only after chip select is low.
+        #[inline(always)]
+        pub const fn set_DRIVE_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 0 = keep the oldest entries and stop when full, 1 = keep the newest, overwriting old ones.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_FIFO_MODE(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 0 = keep the oldest entries and stop when full, 1 = keep the newest, overwriting old ones.
+        #[inline(always)]
+        pub const fn set_BLOCK_FIFO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[15\]: Write 1 to reset the engine. 0 does nothing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_RESET(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to reset the engine. 0 does nothing.
+        #[inline(always)]
+        pub const fn set_SW_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Debounce the clock input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCE_CK(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Debounce the clock input.
+        #[inline(always)]
+        pub const fn set_DEBOUNCE_CK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Debounce the chip select input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCE_CS(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Debounce the chip select input.
+        #[inline(always)]
+        pub const fn set_DEBOUNCE_CS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Debounce data input 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCE_DI0(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Debounce data input 0.
+        #[inline(always)]
+        pub const fn set_DEBOUNCE_DI0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Debounce data input 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCE_DI1(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Debounce data input 1.
+        #[inline(always)]
+        pub const fn set_DEBOUNCE_DI1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Debounce data input 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCE_DI2(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Debounce data input 2.
+        #[inline(always)]
+        pub const fn set_DEBOUNCE_DI2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Debounce data input 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCE_DI3(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Debounce data input 3.
+        #[inline(always)]
+        pub const fn set_DEBOUNCE_DI3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Write 1 to freeze BLOCK_FIFO_CLR until reset. Cannot be cleared again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_DIS_BLOCK_FIFO_CLR(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Write 1 to freeze BLOCK_FIFO_CLR until reset. Cannot be cleared again.
+        #[inline(always)]
+        pub const fn set_WR_DIS_BLOCK_FIFO_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Write 1 to freeze SW_RESET until reset. Cannot be cleared again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_DIS_SW_RESET(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Write 1 to freeze SW_RESET until reset. Cannot be cleared again.
+        #[inline(always)]
+        pub const fn set_WR_DIS_SW_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[26:24\] (read-only): Number of entries in the block FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_FIFO_LEN(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[26:24\] (read-only): Number of entries in the block FIFO.
+        #[inline(always)]
+        pub const fn set_BLOCK_FIFO_LEN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 24usize)) | (((val as u32) & 0x07) << 24usize);
+        }
+    }
+    impl Default for SPIPF_ENGINE_CTRL {
+        #[inline(always)]
+        fn default() -> SPIPF_ENGINE_CTRL {
+            SPIPF_ENGINE_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_ENGINE_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_ENGINE_CTRL")
+                .field("SINGLE_BIT_PT", &self.SINGLE_BIT_PT())
+                .field("MULTI_BIT_PT", &self.MULTI_BIT_PT())
+                .field("FILTER_EN", &self.FILTER_EN())
+                .field("SPI_MODE", &self.SPI_MODE())
+                .field("BLOCK_MODE", &self.BLOCK_MODE())
+                .field("BLOCK_FIFO_CLR", &self.BLOCK_FIFO_CLR())
+                .field("DRIVE_MODE", &self.DRIVE_MODE())
+                .field("BLOCK_FIFO_MODE", &self.BLOCK_FIFO_MODE())
+                .field("SW_RESET", &self.SW_RESET())
+                .field("DEBOUNCE_CK", &self.DEBOUNCE_CK())
+                .field("DEBOUNCE_CS", &self.DEBOUNCE_CS())
+                .field("DEBOUNCE_DI0", &self.DEBOUNCE_DI0())
+                .field("DEBOUNCE_DI1", &self.DEBOUNCE_DI1())
+                .field("DEBOUNCE_DI2", &self.DEBOUNCE_DI2())
+                .field("DEBOUNCE_DI3", &self.DEBOUNCE_DI3())
+                .field("WR_DIS_BLOCK_FIFO_CLR", &self.WR_DIS_BLOCK_FIFO_CLR())
+                .field("WR_DIS_SW_RESET", &self.WR_DIS_SW_RESET())
+                .field("BLOCK_FIFO_LEN", &self.BLOCK_FIFO_LEN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_ENGINE_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPIPF_ENGINE_CTRL {{ SINGLE_BIT_PT: {=bool:?}, MULTI_BIT_PT: {=bool:?}, FILTER_EN: {=bool:?}, SPI_MODE: {=u8:?}, BLOCK_MODE: {=bool:?}, BLOCK_FIFO_CLR: {=bool:?}, DRIVE_MODE: {=bool:?}, BLOCK_FIFO_MODE: {=bool:?}, SW_RESET: {=bool:?}, DEBOUNCE_CK: {=bool:?}, DEBOUNCE_CS: {=bool:?}, DEBOUNCE_DI0: {=bool:?}, DEBOUNCE_DI1: {=bool:?}, DEBOUNCE_DI2: {=bool:?}, DEBOUNCE_DI3: {=bool:?}, WR_DIS_BLOCK_FIFO_CLR: {=bool:?}, WR_DIS_SW_RESET: {=bool:?}, BLOCK_FIFO_LEN: {=u8:?} }}",
+                self.SINGLE_BIT_PT(), self.MULTI_BIT_PT(), self.FILTER_EN(), self
+                .SPI_MODE(), self.BLOCK_MODE(), self.BLOCK_FIFO_CLR(), self.DRIVE_MODE(),
+                self.BLOCK_FIFO_MODE(), self.SW_RESET(), self.DEBOUNCE_CK(), self
+                .DEBOUNCE_CS(), self.DEBOUNCE_DI0(), self.DEBOUNCE_DI1(), self
+                .DEBOUNCE_DI2(), self.DEBOUNCE_DI3(), self.WR_DIS_BLOCK_FIFO_CLR(), self
+                .WR_DIS_SW_RESET(), self.BLOCK_FIFO_LEN()
+            )
+        }
+    }
+    ///Blocked-transfer interrupts.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_IRQ_CTRL(pub u32);
+    impl SPIPF_IRQ_CTRL {
+        ///Bit \[0\] (write 1 to clear): A command was blocked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_ST_CMD_BLK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): A command was blocked.
+        #[inline(always)]
+        pub const fn set_IRQ_ST_CMD_BLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): A write was blocked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_ST_WRITE_BLK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): A write was blocked.
+        #[inline(always)]
+        pub const fn set_IRQ_ST_WRITE_BLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): A read was blocked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_ST_READ_BLK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): A read was blocked.
+        #[inline(always)]
+        pub const fn set_IRQ_ST_READ_BLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[16\]: Interrupt when a command is blocked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_EN_CMD_BLK(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Interrupt when a command is blocked.
+        #[inline(always)]
+        pub const fn set_IRQ_EN_CMD_BLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Interrupt when a write is blocked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_EN_WRITE_BLK(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Interrupt when a write is blocked.
+        #[inline(always)]
+        pub const fn set_IRQ_EN_WRITE_BLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Interrupt when a read is blocked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_EN_READ_BLK(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Interrupt when a read is blocked.
+        #[inline(always)]
+        pub const fn set_IRQ_EN_READ_BLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+    }
+    impl Default for SPIPF_IRQ_CTRL {
+        #[inline(always)]
+        fn default() -> SPIPF_IRQ_CTRL {
+            SPIPF_IRQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_IRQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_IRQ_CTRL")
+                .field("IRQ_ST_CMD_BLK", &self.IRQ_ST_CMD_BLK())
+                .field("IRQ_ST_WRITE_BLK", &self.IRQ_ST_WRITE_BLK())
+                .field("IRQ_ST_READ_BLK", &self.IRQ_ST_READ_BLK())
+                .field("IRQ_EN_CMD_BLK", &self.IRQ_EN_CMD_BLK())
+                .field("IRQ_EN_WRITE_BLK", &self.IRQ_EN_WRITE_BLK())
+                .field("IRQ_EN_READ_BLK", &self.IRQ_EN_READ_BLK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_IRQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPIPF_IRQ_CTRL {{ IRQ_ST_CMD_BLK: {=bool:?}, IRQ_ST_WRITE_BLK: {=bool:?}, IRQ_ST_READ_BLK: {=bool:?}, IRQ_EN_CMD_BLK: {=bool:?}, IRQ_EN_WRITE_BLK: {=bool:?}, IRQ_EN_READ_BLK: {=bool:?} }}",
+                self.IRQ_ST_CMD_BLK(), self.IRQ_ST_WRITE_BLK(), self.IRQ_ST_READ_BLK(),
+                self.IRQ_EN_CMD_BLK(), self.IRQ_EN_WRITE_BLK(), self.IRQ_EN_READ_BLK()
+            )
+        }
+    }
+    ///Region of the address filter, high word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_REGION_HI(pub u32);
+    impl SPIPF_REGION_HI {
+        ///Bits \[20:0\]: Size of the region in 4 KiB pages.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x001f_ffff;
+            val as u32
+        }
+        ///Bits \[20:0\]: Size of the region in 4 KiB pages.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x001f_ffff << 0usize))
+                | (((val as u32) & 0x001f_ffff) << 0usize);
+        }
+        ///Bit \[31\]: Write 1 to freeze the region. Cannot be cleared again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_PROTECT(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to freeze the region. Cannot be cleared again.
+        #[inline(always)]
+        pub const fn set_WRITE_PROTECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SPIPF_REGION_HI {
+        #[inline(always)]
+        fn default() -> SPIPF_REGION_HI {
+            SPIPF_REGION_HI(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_REGION_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_REGION_HI")
+                .field("SIZE", &self.SIZE())
+                .field("WRITE_PROTECT", &self.WRITE_PROTECT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_REGION_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPIPF_REGION_HI {{ SIZE: {=u32:?}, WRITE_PROTECT: {=bool:?} }}", self
+                .SIZE(), self.WRITE_PROTECT()
+            )
+        }
+    }
+    ///Region of the address filter, low word.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_REGION_LO(pub u32);
+    impl SPIPF_REGION_LO {
+        ///Bit \[0\]: Use the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALID(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Use the region.
+        #[inline(always)]
+        pub const fn set_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Block writes and erases in the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISABLE_WRITE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Block writes and erases in the region.
+        #[inline(always)]
+        pub const fn set_DISABLE_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Block reads in the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISABLE_READ(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Block reads in the region.
+        #[inline(always)]
+        pub const fn set_DISABLE_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[31:12\]: First 4 KiB page of the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> u32 {
+            let val = (self.0 >> 12usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[31:12\]: First 4 KiB page of the region.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 12usize))
+                | (((val as u32) & 0x000f_ffff) << 12usize);
+        }
+    }
+    impl Default for SPIPF_REGION_LO {
+        #[inline(always)]
+        fn default() -> SPIPF_REGION_LO {
+            SPIPF_REGION_LO(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_REGION_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_REGION_LO")
+                .field("VALID", &self.VALID())
+                .field("DISABLE_WRITE", &self.DISABLE_WRITE())
+                .field("DISABLE_READ", &self.DISABLE_READ())
+                .field("START", &self.START())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_REGION_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPIPF_REGION_LO {{ VALID: {=bool:?}, DISABLE_WRITE: {=bool:?}, DISABLE_READ: {=bool:?}, START: {=u32:?} }}",
+                self.VALID(), self.DISABLE_WRITE(), self.DISABLE_READ(), self.START()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_VALUE32(pub u32);
+    impl SPIPF_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SPIPF_VALUE32 {
+        #[inline(always)]
+        fn default() -> SPIPF_VALUE32 {
+            SPIPF_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SPIPF_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Freeze other registers until reset. A bit can only be set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPIPF_WRITE_DISABLE(pub u32);
+    impl SPIPF_WRITE_DISABLE {
+        ///Bit \[0\]: Freeze ENGINE_CTRL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_DIS_CTRL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Freeze ENGINE_CTRL.
+        #[inline(always)]
+        pub const fn set_WR_DIS_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Freeze IRQ_CTRL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_DIS_IRQ(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Freeze IRQ_CTRL.
+        #[inline(always)]
+        pub const fn set_WR_DIS_IRQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Freeze EAR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_DIS_EAR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Freeze EAR.
+        #[inline(always)]
+        pub const fn set_WR_DIS_EAR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: Freeze DMA_BASE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_DIS_DMA_BASE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Freeze DMA_BASE.
+        #[inline(always)]
+        pub const fn set_WR_DIS_DMA_BASE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Freeze DMA_SIZE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_DIS_DMA_SIZE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Freeze DMA_SIZE.
+        #[inline(always)]
+        pub const fn set_WR_DIS_DMA_SIZE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[8\]: Freeze CS0_RANGE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_DIS_CS0_RANGE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Freeze CS0_RANGE.
+        #[inline(always)]
+        pub const fn set_WR_DIS_CS0_RANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[30\]: Freeze the write address table. Its registers are not listed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_DIS_WRITE_ADDR_TBL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Freeze the write address table. Its registers are not listed.
+        #[inline(always)]
+        pub const fn set_WR_DIS_WRITE_ADDR_TBL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Freeze the read address table. Its registers are not listed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_DIS_READ_ADDR_TBL(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Freeze the read address table. Its registers are not listed.
+        #[inline(always)]
+        pub const fn set_WR_DIS_READ_ADDR_TBL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SPIPF_WRITE_DISABLE {
+        #[inline(always)]
+        fn default() -> SPIPF_WRITE_DISABLE {
+            SPIPF_WRITE_DISABLE(0)
+        }
+    }
+    impl core::fmt::Debug for SPIPF_WRITE_DISABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPIPF_WRITE_DISABLE")
+                .field("WR_DIS_CTRL", &self.WR_DIS_CTRL())
+                .field("WR_DIS_IRQ", &self.WR_DIS_IRQ())
+                .field("WR_DIS_EAR", &self.WR_DIS_EAR())
+                .field("WR_DIS_DMA_BASE", &self.WR_DIS_DMA_BASE())
+                .field("WR_DIS_DMA_SIZE", &self.WR_DIS_DMA_SIZE())
+                .field("WR_DIS_CS0_RANGE", &self.WR_DIS_CS0_RANGE())
+                .field("WR_DIS_WRITE_ADDR_TBL", &self.WR_DIS_WRITE_ADDR_TBL())
+                .field("WR_DIS_READ_ADDR_TBL", &self.WR_DIS_READ_ADDR_TBL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPIPF_WRITE_DISABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPIPF_WRITE_DISABLE {{ WR_DIS_CTRL: {=bool:?}, WR_DIS_IRQ: {=bool:?}, WR_DIS_EAR: {=bool:?}, WR_DIS_DMA_BASE: {=bool:?}, WR_DIS_DMA_SIZE: {=bool:?}, WR_DIS_CS0_RANGE: {=bool:?}, WR_DIS_WRITE_ADDR_TBL: {=bool:?}, WR_DIS_READ_ADDR_TBL: {=bool:?} }}",
+                self.WR_DIS_CTRL(), self.WR_DIS_IRQ(), self.WR_DIS_EAR(), self
+                .WR_DIS_DMA_BASE(), self.WR_DIS_DMA_SIZE(), self.WR_DIS_CS0_RANGE(), self
+                .WR_DIS_WRITE_ADDR_TBL(), self.WR_DIS_READ_ADDR_TBL()
+            )
+        }
+    }
+    ///Size limit of a program or erase command.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SPIPF_ERASE_SIZE {
+        ///Not a program or erase command.
+        NONE = 0x0,
+        ///Up to 4 KiB.
+        SIZE_4K = 0x01,
+        ///Up to 8 KiB.
+        SIZE_8K = 0x02,
+        ///Up to 16 KiB.
+        SIZE_16K = 0x03,
+        ///Up to 32 KiB.
+        SIZE_32K = 0x04,
+        ///Up to 64 KiB.
+        SIZE_64K = 0x05,
+        ///Up to 128 KiB.
+        SIZE_128K = 0x06,
+        ///Up to 256 KiB.
+        SIZE_256K = 0x07,
+    }
+    impl SPIPF_ERASE_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SPIPF_ERASE_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SPIPF_ERASE_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> SPIPF_ERASE_SIZE {
+            SPIPF_ERASE_SIZE::from_bits(val)
+        }
+    }
+    impl From<SPIPF_ERASE_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: SPIPF_ERASE_SIZE) -> u8 {
+            SPIPF_ERASE_SIZE::to_bits(val)
+        }
+    }
+    ///Number of lines.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SPIPF_WIDTH {
+        ///No lines, the phase is left out.
+        NONE = 0x0,
+        ///One line.
+        SINGLE = 0x01,
+        ///Two lines.
+        DUAL = 0x02,
+        ///Four lines.
+        QUAD = 0x03,
+    }
+    impl SPIPF_WIDTH {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SPIPF_WIDTH {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SPIPF_WIDTH {
+        #[inline(always)]
+        fn from(val: u8) -> SPIPF_WIDTH {
+            SPIPF_WIDTH::from_bits(val)
+        }
+    }
+    impl From<SPIPF_WIDTH> for u8 {
+        #[inline(always)]
+        fn from(val: SPIPF_WIDTH) -> u8 {
+            SPIPF_WIDTH::to_bits(val)
         }
     }
 }
