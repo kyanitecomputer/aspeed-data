@@ -1,0 +1,629 @@
+# AST2700 USB 2.0 host controller (EHCI): one high speed root port, with a
+# companion UHCI controller for full and low speed devices. Four instances,
+# one for each USB port A to D. All registers are accessed as 32-bit words.
+# Capability registers come first, the operational registers start at the
+# offset in CAPLENGTH (0x20). No debug port, no port power switch, no port
+# indicator, no extended capabilities. Data structures may use 64-bit
+# addresses, CTRLDSSEGMENT holds the upper bits.
+# Queue heads, transfer descriptors and frame lists in memory follow the EHCI standard.
+
+block/EHCI:
+  description: >
+    USB 2.0 host controller with a one port root hub.
+  items:
+    - name: CAPLENGTH
+      description: >
+        Capability registers: size of the capability area and interface
+        version. Reset 0x01000020.
+      byte_offset: 0x0
+      access: Read
+      fieldset: EHCI_CAPLENGTH
+
+    - name: HCSPARAMS
+      description: >
+        Structural parameters. Reset 0x00001101.
+      byte_offset: 0x4
+      access: Read
+      fieldset: EHCI_HCSPARAMS
+
+    - name: HCCPARAMS
+      description: >
+        Capability parameters. Reset 0x00000016.
+      byte_offset: 0x8
+      access: Read
+      fieldset: EHCI_HCCPARAMS
+
+    - name: CMD
+      description: >
+        Command. Reset 0x00080B00.
+      byte_offset: 0x20
+      fieldset: EHCI_CMD
+
+    - name: STS
+      description: >
+        Status. Clear a bit by writing 1. Reset 0x00001000.
+      byte_offset: 0x24
+      fieldset: EHCI_STS
+
+    - name: INTR
+      description: >
+        Interrupt enable. Each bit enables the interrupt of the status bit of
+        the same position in STS. Reset 0.
+      byte_offset: 0x28
+      fieldset: EHCI_INTR
+
+    - name: FRINDEX
+      description: >
+        Frame index, counts up every microframe. Reset 0.
+      byte_offset: 0x2c
+      fieldset: EHCI_FRINDEX
+
+    - name: CTRLDSSEGMENT
+      description: >
+        Upper address bits of all data structures. Undefined after reset.
+      byte_offset: 0x30
+      fieldset: EHCI_CTRLDSSEGMENT
+
+    - name: PERIODICLISTBASE
+      description: >
+        Base address of the periodic frame list. Undefined after reset.
+      byte_offset: 0x34
+      fieldset: EHCI_PERIODICLISTBASE
+
+    - name: ASYNCLISTADDR
+      description: >
+        Address of the next queue head of the asynchronous schedule. Undefined
+        after reset.
+      byte_offset: 0x38
+      fieldset: EHCI_ASYNCLISTADDR
+
+    - name: CONFIGFLAG
+      description: >
+        Port routing. Reset 0.
+      byte_offset: 0x60
+      fieldset: EHCI_CONFIGFLAG
+
+    - name: PORTSC
+      description: >
+        Port status and control. Reset 0x00003000.
+      byte_offset: 0x64
+      fieldset: EHCI_PORTSC
+
+    - name: FLADJ
+      description: >
+        Frame length adjustment. Reset 0x20.
+      byte_offset: 0x80
+      fieldset: EHCI_FLADJ
+
+    - name: TUNE
+      description: >
+        Fine tuning of the controller. Reset 0x00000A47.
+      byte_offset: 0x84
+      fieldset: EHCI_TUNE
+
+    - name: FRAME_TIMING
+      description: >
+        Frame timing adjustment, all in bytes. Reset 0x40100000.
+      byte_offset: 0x88
+      fieldset: EHCI_FRAME_TIMING
+
+    - name: REVISION
+      description: >
+        Hardware revision. Reset 0x00000002.
+      byte_offset: 0x8c
+      access: Read
+      fieldset: EHCI_REVISION
+
+fieldset/EHCI_CAPLENGTH:
+  description: >
+    Capability registers: size of the capability area and interface version.
+  fields:
+    - name: CAPLENGTH
+      description: >
+        Bits [7:0] (read-only): Offset of the operational registers from the
+        base.
+      bit_offset: 0
+      bit_size: 8
+    - name: HCIVERSION
+      description: >
+        Bits [31:16] (read-only): Interface version, BCD.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/EHCI_HCSPARAMS:
+  description: >
+    Structural parameters.
+  fields:
+    - name: N_PORTS
+      description: >
+        Bits [3:0] (read-only): Number of ports.
+      bit_offset: 0
+      bit_size: 4
+    - name: PPC
+      description: >
+        Bit [4] (read-only): Ports have power switches: 0 = no, 1 = yes.
+      bit_offset: 4
+      bit_size: 1
+    - name: PORT_ROUTING
+      description: >
+        Bit [7] (read-only): How ports map to companion controllers: 0 = in
+        order by N_PCC, 1 = as listed in PORTROUTE.
+      bit_offset: 7
+      bit_size: 1
+    - name: N_PCC
+      description: >
+        Bits [11:8] (read-only): Number of ports per companion controller.
+      bit_offset: 8
+      bit_size: 4
+    - name: N_CC
+      description: >
+        Bits [15:12] (read-only): Number of companion controllers. 0 means
+        only high speed devices work.
+      bit_offset: 12
+      bit_size: 4
+    - name: P_INDICATOR
+      description: >
+        Bit [16] (read-only): Ports have indicator control: 0 = no, 1 = yes.
+      bit_offset: 16
+      bit_size: 1
+    - name: DEBUG_PORT
+      description: >
+        Bits [23:20] (read-only): Port number of the debug port, 0 = none.
+      bit_offset: 20
+      bit_size: 4
+
+fieldset/EHCI_HCCPARAMS:
+  description: >
+    Capability parameters.
+  fields:
+    - name: ADDR64
+      description: >
+        Bit [0] (read-only): Address width of data structures: 0 = 32 bit, 1 =
+        64 bit.
+      bit_offset: 0
+      bit_size: 1
+    - name: PROG_FRAME_LIST
+      description: >
+        Bit [1] (read-only): Frame list size can be set in CMD.LIST_SIZE. If
+        0, it is always 1024 entries.
+      bit_offset: 1
+      bit_size: 1
+    - name: ASYNC_PARK
+      description: >
+        Bit [2] (read-only): Park mode of the asynchronous schedule is
+        available.
+      bit_offset: 2
+      bit_size: 1
+    - name: ISO_THRESHOLD
+      description: >
+        Bits [7:4] (read-only): Isochronous scheduling threshold. Bit 7 = 1:
+        software may assume a whole frame is cached. Otherwise bits 6:4 are
+        the microframes that isochronous data structures are held.
+      bit_offset: 4
+      bit_size: 4
+    - name: EECP
+      description: >
+        Bits [15:8] (read-only): Offset of the first extended capability, 0 =
+        none.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/EHCI_CMD:
+  description: >
+    Command.
+  fields:
+    - name: RS
+      description: >
+        Bit [0]: Run: 0 = stop, 1 = run. Set it to 1 only when STS.HCHALTED is
+        1. A stop halts within 16 microframes.
+      bit_offset: 0
+      bit_size: 1
+    - name: HCRESET
+      description: >
+        Bit [1]: Reset the controller. All operational registers go back to
+        reset values and the port goes to the companion controller, so set
+        everything up again. Hardware clears it when done. Only while halted.
+      bit_offset: 1
+      bit_size: 1
+    - name: LIST_SIZE
+      description: >
+        Bits [3:2]: Number of entries in the periodic frame list.
+      bit_offset: 2
+      bit_size: 2
+      enum: EhciListSize
+    - name: PERIODIC_EN
+      description: >
+        Bit [4]: Periodic schedule: 0 = skipped, 1 = processed from
+        PERIODICLISTBASE.
+      bit_offset: 4
+      bit_size: 1
+    - name: ASYNC_EN
+      description: >
+        Bit [5]: Asynchronous schedule: 0 = skipped, 1 = processed from
+        ASYNCLISTADDR.
+      bit_offset: 5
+      bit_size: 1
+    - name: ASYNC_DOORBELL
+      description: >
+        Bit [6]: Ring the doorbell: the controller raises the async advance
+        interrupt at the next advance. Hardware clears it. Only with the
+        asynchronous schedule on.
+      bit_offset: 6
+      bit_size: 1
+    - name: PARK_COUNT
+      description: >
+        Bits [9:8]: Transactions that one queue head may run in a row in park
+        mode, 1 to 3. Do not write 0 while PARK_EN is 1.
+      bit_offset: 8
+      bit_size: 2
+    - name: PARK_EN
+      description: >
+        Bit [11]: Park mode of the asynchronous schedule: 0 = off, 1 = on.
+      bit_offset: 11
+      bit_size: 1
+    - name: INT_THRESHOLD
+      description: >
+        Bits [23:16]: Longest time between interrupts, in microframes: 1, 2,
+        4, 8 (default, 1 ms), 16, 32 or 64. Other values do not work. Change
+        it only while halted.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/EHCI_STS:
+  description: >
+    Status. Clear a bit by writing 1.
+  fields:
+    - name: USB_INT
+      description: >
+        Bit [0] (write 1 to clear): A transaction ended whose descriptor has
+        IOC set, or a short packet came in.
+      bit_offset: 0
+      bit_size: 1
+    - name: USB_ERROR
+      description: >
+        Bit [1] (write 1 to clear): A transaction ended with an error. A
+        descriptor with IOC also sets USB_INT.
+      bit_offset: 1
+      bit_size: 1
+    - name: PORT_CHANGE
+      description: >
+        Bit [2] (write 1 to clear): A port that the controller owns had a
+        change, or a resume was detected.
+      bit_offset: 2
+      bit_size: 1
+    - name: FLIST_ROLLOVER
+      description: >
+        Bit [3] (write 1 to clear): The frame index wrapped round to 0.
+      bit_offset: 3
+      bit_size: 1
+    - name: HOST_ERROR
+      description: >
+        Bit [4] (write 1 to clear): Serious error on the host bus. Hardware
+        clears CMD.RS.
+      bit_offset: 4
+      bit_size: 1
+    - name: ASYNC_ADVANCE
+      description: >
+        Bit [5] (write 1 to clear): Async advance interrupt, after
+        CMD.ASYNC_DOORBELL.
+      bit_offset: 5
+      bit_size: 1
+    - name: HCHALTED
+      description: >
+        Bit [12] (read-only): The controller has stopped. 0 while RS is 1.
+      bit_offset: 12
+      bit_size: 1
+    - name: RECLAMATION
+      description: >
+        Bit [13] (read-only): Debug: the asynchronous schedule is empty.
+      bit_offset: 13
+      bit_size: 1
+    - name: PERIODIC_STATUS
+      description: >
+        Bit [14] (read-only): Periodic schedule really running: 0 = off, 1 =
+        on. Follows CMD.PERIODIC_EN with a delay.
+      bit_offset: 14
+      bit_size: 1
+    - name: ASYNC_STATUS
+      description: >
+        Bit [15] (read-only): Asynchronous schedule really running: 0 = off, 1
+        = on. Follows CMD.ASYNC_EN with a delay.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/EHCI_INTR:
+  description: >
+    Interrupt enable. Each bit enables the interrupt of the status bit of the
+    same position in STS.
+  fields:
+    - name: USB_INT
+      description: >
+        Bit [0]: Transaction done.
+      bit_offset: 0
+      bit_size: 1
+    - name: USB_ERROR
+      description: >
+        Bit [1]: USB error.
+      bit_offset: 1
+      bit_size: 1
+    - name: PORT_CHANGE
+      description: >
+        Bit [2]: Port change.
+      bit_offset: 2
+      bit_size: 1
+    - name: FLIST_ROLLOVER
+      description: >
+        Bit [3]: Frame list rollover.
+      bit_offset: 3
+      bit_size: 1
+    - name: HOST_ERROR
+      description: >
+        Bit [4]: Host bus error.
+      bit_offset: 4
+      bit_size: 1
+    - name: ASYNC_ADVANCE
+      description: >
+        Bit [5]: Async advance.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/EHCI_FRINDEX:
+  description: >
+    Frame index, counts up every microframe.
+  fields:
+    - name: INDEX
+      description: >
+        Bits [13:0]: Bits N:3 index into the frame list, so each entry is used
+        8 times. N is 12, 11 or 10 for lists of 1024, 512 or 256 entries.
+      bit_offset: 0
+      bit_size: 14
+
+fieldset/EHCI_CTRLDSSEGMENT:
+  description: >
+    Upper address bits of all data structures.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [1:0]: Address bits 33:32.
+      bit_offset: 0
+      bit_size: 2
+
+fieldset/EHCI_PERIODICLISTBASE:
+  description: >
+    Base address of the periodic frame list.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:12]: Address bits 31:12, the list is aligned to 4 KiB.
+      bit_offset: 12
+      bit_size: 20
+
+fieldset/EHCI_ASYNCLISTADDR:
+  description: >
+    Address of the next queue head of the asynchronous schedule.
+  fields:
+    - name: LPL
+      description: >
+        Bits [31:5]: Address bits 31:5 of a queue head.
+      bit_offset: 5
+      bit_size: 27
+
+fieldset/EHCI_CONFIGFLAG:
+  description: >
+    Port routing.
+  fields:
+    - name: CF
+      description: >
+        Bit [0]: Last step of the setup. 0 = ports go to the companion
+        controller, 1 = all ports go to this controller. Setting it takes
+        ports from the companion.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/EHCI_PORTSC:
+  description: >
+    Port status and control.
+  fields:
+    - name: CONNECT
+      description: >
+        Bit [0] (read-only): A device is present on the port.
+      bit_offset: 0
+      bit_size: 1
+    - name: CONNECT_CHANGE
+      description: >
+        Bit [1] (write 1 to clear): The connect status changed. It stays set
+        if it changes again before it is cleared.
+      bit_offset: 1
+      bit_size: 1
+    - name: PORT_EN
+      description: >
+        Bit [2]: Port enable. Only hardware enables it, after a reset that
+        found a high speed device. Software can only disable the port.
+      bit_offset: 2
+      bit_size: 1
+    - name: PORT_EN_CHANGE
+      description: >
+        Bit [3] (write 1 to clear): The port was disabled because of a port
+        error.
+      bit_offset: 3
+      bit_size: 1
+    - name: FORCE_RESUME
+      description: >
+        Bit [6]: Resume signalling. Software sets it to send resume and clears
+        it after the resume time. Hardware sets it on a J to K change in
+        suspend, and also sets STS.PORT_CHANGE.
+      bit_offset: 6
+      bit_size: 1
+    - name: SUSPEND
+      description: >
+        Bit [7]: Suspend the port. With PORT_EN: 0x = disabled, 10 = enabled,
+        11 = suspended. Writing 0 does nothing. Cleared when FORCE_RESUME goes
+        to 0 or PORT_RESET to 1. Not for a disabled port.
+      bit_offset: 7
+      bit_size: 1
+    - name: PORT_RESET
+      description: >
+        Bit [8]: Start a bus reset with 1 and end it with 0. Keep it 1 long
+        enough for the reset time. Clear PORT_EN in the same write. After a
+        high speed reset the port enables itself. Reads 1 until the reset is
+        over.
+      bit_offset: 8
+      bit_size: 1
+    - name: LINE_STATUS
+      description: >
+        Bits [11:10] (read-only): Line levels, D+ in bit 11 and D- in bit 10.
+        01 = low speed device, give up the port. Other values: no low speed
+        device, do a reset. Valid while the port is disabled and a device is
+        connected.
+      bit_offset: 10
+      bit_size: 2
+    - name: PORT_OWNER
+      description: >
+        Bit [13]: Owner: 0 = this controller, 1 = the companion controller.
+        Hardware sets it to 1 while CONFIGFLAG.CF is 0 and clears it when CF
+        goes to 1. Set it to 1 if the device is not high speed.
+      bit_offset: 13
+      bit_size: 1
+    - name: WKCNNT_E
+      description: >
+        Bit [20]: Wake up on a connect.
+      bit_offset: 20
+      bit_size: 1
+    - name: WKDSCNNT_E
+      description: >
+        Bit [21]: Wake up on a disconnect.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/EHCI_FLADJ:
+  description: >
+    Frame length adjustment.
+  fields:
+    - name: FRAME_LENGTH
+      description: >
+        Bits [5:0]: The microframe is 59488 + 16 * this value bit times.
+        Default 32 gives 60000.
+      bit_offset: 0
+      bit_size: 6
+
+fieldset/EHCI_TUNE:
+  description: >
+    Fine tuning of the controller.
+  fields:
+    - name: PROG_FRAME_LIST
+      description: >
+        Bit [0]: The value shown in HCCPARAMS.PROG_FRAME_LIST.
+      bit_offset: 0
+      bit_size: 1
+    - name: ASYNC_PARK
+      description: >
+        Bit [1]: The value shown in HCCPARAMS.ASYNC_PARK.
+      bit_offset: 1
+      bit_size: 1
+    - name: ISO_THRESHOLD
+      description: >
+        Bits [5:2]: The value shown in HCCPARAMS.ISO_THRESHOLD.
+      bit_offset: 2
+      bit_size: 4
+    - name: TX_FIFO_THR
+      description: >
+        Bits [7:6]: Transmit FIFO threshold.
+      bit_offset: 6
+      bit_size: 2
+      enum: EhciTxFifoThr
+    - name: ISO_IN_MAXPKT
+      description: >
+        Bit [8]: High speed isochronous IN maximum packet size: 0 = the
+        smaller of transaction length and maximum packet size, 1 = the maximum
+        packet size field.
+      bit_offset: 8
+      bit_size: 1
+    - name: COMPANION
+      description: >
+        Bit [9]: Report a companion controller: 0 = none, 1 = one.
+      bit_offset: 9
+      bit_size: 1
+    - name: FIFO_PWRDN_EN
+      description: >
+        Bit [10]: Power down the FIFO when idle: 0 = off, 1 = on.
+      bit_offset: 10
+      bit_size: 1
+    - name: ADDR64_EN
+      description: >
+        Bit [11]: Data structures use 64-bit addresses. The value shows in
+        HCCPARAMS.ADDR64.
+      bit_offset: 11
+      bit_size: 1
+
+fieldset/EHCI_FRAME_TIMING:
+  description: >
+    Frame timing adjustment, all in bytes.
+  fields:
+    - name: SOF_DELAY
+      description: >
+        Bits [11:0]: Delay of the SOF packet after the internal SOF point,
+        which stretches EOF2.
+      bit_offset: 0
+      bit_size: 12
+    - name: PRE_EOF1
+      description: >
+        Bits [21:12]: Last start time of a transaction before the frame ends,
+        counted back from the end: the packet size plus this value.
+      bit_offset: 12
+      bit_size: 10
+    - name: PRE_EOF2
+      description: >
+        Bits [31:22]: Time before the frame ends when the controller stops
+        processing lists.
+      bit_offset: 22
+      bit_size: 10
+
+fieldset/EHCI_REVISION:
+  description: >
+    Hardware revision.
+  fields:
+    - name: REV
+      description: >
+        Bits [7:0] (read-only): Revision number.
+      bit_offset: 0
+      bit_size: 8
+
+enum/EhciListSize:
+  description: >
+    Number of entries in the periodic frame list.
+  bit_size: 2
+  variants:
+    - name: ENTRIES_1024
+      description: >
+        1024 entries, 4096 bytes.
+      value: 0
+    - name: ENTRIES_512
+      description: >
+        512 entries, 2048 bytes.
+      value: 1
+    - name: ENTRIES_256
+      description: >
+        256 entries, 1024 bytes.
+      value: 2
+
+enum/EhciTxFifoThr:
+  description: >
+    Transmit FIFO threshold.
+  bit_size: 2
+  variants:
+    - name: BYTES_128
+      description: >
+        128 bytes.
+      value: 0
+    - name: BYTES_256
+      description: >
+        256 bytes.
+      value: 1
+    - name: BYTES_512
+      description: >
+        512 bytes.
+      value: 2
+    - name: BYTES_768
+      description: >
+        768 bytes.
+      value: 3

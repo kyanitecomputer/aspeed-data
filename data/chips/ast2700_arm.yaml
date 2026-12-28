@@ -194,6 +194,26 @@ peripherals:
     address: 0x14110000
     description: "USB 1.1 host controller of ports C and D"
 
+  - name:    EHCIA
+    block:   ehci_ast2700_v1::EHCI
+    address: 0x12061000
+    description: "USB 2.0 host controller of port A"
+
+  - name:    EHCIB
+    block:   ehci_ast2700_v1::EHCI
+    address: 0x12063000
+    description: "USB 2.0 host controller of port B"
+
+  - name:    EHCIC
+    block:   ehci_ast2700_v1::EHCI
+    address: 0x14121000
+    description: "USB 2.0 host controller of port C"
+
+  - name:    EHCID
+    block:   ehci_ast2700_v1::EHCI
+    address: 0x14123000
+    description: "USB 2.0 host controller of port D"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
