@@ -201,6 +201,8 @@ const (
 	SLI0Base = 0x12c17000
 	// I/O die end of the link between the dies
 	SLI1Base = 0x14c1e000
+	// DisplayPort transmitter
+	DPBase = 0x12c0a000
 )
 
 // Interrupt numbers.
