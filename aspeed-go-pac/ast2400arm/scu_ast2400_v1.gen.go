@@ -4,54 +4,857 @@ package ast2400arm
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// SCU: AST2400 System Control Unit (SCU). Base address: 0x1E6E_2000. Chip-level clock, strap and identification registers.
+// SCU: System control unit.
 type SCU struct {
 	Base uintptr
 }
 
-// ReadProtect reads PROTECT: Protection Key Register (SCU00). Write 0x1688_A8A8 to unlock the SCU; write any other value to lock.  Reads back 0x0000_0001 when unlocked and 0x0000_0000 when locked.
+// ReadProtect reads PROTECT: Lock for the SCU registers. Reset 0.
 func (p SCU) ReadProtect() SCUProtect { return SCUProtect(reg.Read32(p.Base)) }
 
 // WriteProtect writes PROTECT.
 func (p SCU) WriteProtect(v SCUProtect) { reg.Write32(p.Base, uint32(v)) }
 
-// ReadMpll reads MPLL: M-PLL Parameter Register (SCU20). Init = 0x0003_0291: off and bypassed.  M-PLL clocks the SDRAM controller.  Output = CLKIN * (2 - OD) * (NUM + 2) / (DENUM + 1).
+// ReadSysrstCtrl reads SYSRST_CTRL: Reset of the controllers. 1 = in reset, which most of them are after power on. Bits 31:26 and 17 are reserved and must be kept at 1. Reset 0xFFCFFEDC.
+func (p SCU) ReadSysrstCtrl() SCUSysrstCtrl { return SCUSysrstCtrl(reg.Read32(p.Base + 0x4)) }
+
+// WriteSysrstCtrl writes SYSRST_CTRL.
+func (p SCU) WriteSysrstCtrl(v SCUSysrstCtrl) { reg.Write32(p.Base+0x4, uint32(v)) }
+
+// ReadClkSel reads CLK_SEL: Clock sources and dividers. Reset 0xF3F40000.
+func (p SCU) ReadClkSel() SCUClkSel { return SCUClkSel(reg.Read32(p.Base + 0x8)) }
+
+// WriteClkSel writes CLK_SEL.
+func (p SCU) WriteClkSel(v SCUClkSel) { reg.Write32(p.Base+0x8, uint32(v)) }
+
+// ReadClkStopCtrl reads CLK_STOP_CTRL: Clock gates. 1 = clock stopped. Bits 23:22, 19:18 and 12:11 are reserved and must be kept at 1. Reset 0x19FC3E8B.
+func (p SCU) ReadClkStopCtrl() SCUClkStopCtrl { return SCUClkStopCtrl(reg.Read32(p.Base + 0xc)) }
+
+// WriteClkStopCtrl writes CLK_STOP_CTRL.
+func (p SCU) WriteClkStopCtrl(v SCUClkStopCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
+
+// ReadFreqCtrl reads FREQ_CTRL: Frequency counter control. Works without the key. Measures a clock by counting it while 512 cycles of 24 MHz pass: frequency = 24 MHz / 512 * (FREQ_COUNT + 1). Sequence: write 0x30, wait until FREQ_COUNT is 0, set RING_EN and CLK_SEL, wait 1 ms, set CNT_EN, wait for DONE, read FREQ_COUNT. Reset 0.
+func (p SCU) ReadFreqCtrl() SCUFreqCtrl { return SCUFreqCtrl(reg.Read32(p.Base + 0x10)) }
+
+// WriteFreqCtrl writes FREQ_CTRL.
+func (p SCU) WriteFreqCtrl(v SCUFreqCtrl) { reg.Write32(p.Base+0x10, uint32(v)) }
+
+// ReadFreqCount reads FREQ_COUNT: Result of the frequency counter. Works without the key. Reset 0.
+func (p SCU) ReadFreqCount() SCUFreqCount { return SCUFreqCount(reg.Read32(p.Base + 0x14)) }
+
+// ReadIntCtrl reads INT_CTRL: Interrupts of reset pins and VGA events. Works without the key. Reset 0.
+func (p SCU) ReadIntCtrl() SCUIntCtrl { return SCUIntCtrl(reg.Read32(p.Base + 0x18)) }
+
+// WriteIntCtrl writes INT_CTRL.
+func (p SCU) WriteIntCtrl(v SCUIntCtrl) { reg.Write32(p.Base+0x18, uint32(v)) }
+
+// ReadD2pll reads D2PLL: D2-PLL parameters. Off after reset. Reset 0x00026108.
+func (p SCU) ReadD2pll() SCUD2pll { return SCUD2pll(reg.Read32(p.Base + 0x1c)) }
+
+// WriteD2pll writes D2PLL.
+func (p SCU) WriteD2pll(v SCUD2pll) { reg.Write32(p.Base+0x1c, uint32(v)) }
+
+// ReadMpll reads MPLL: M-PLL parameters, it makes the memory clock. Off and bypassed after reset. Reset 0x00030291.
 func (p SCU) ReadMpll() SCUMpll { return SCUMpll(reg.Read32(p.Base + 0x20)) }
 
 // WriteMpll writes MPLL.
 func (p SCU) WriteMpll(v SCUMpll) { reg.Write32(p.Base+0x20, uint32(v)) }
 
-// ReadHpll reads HPLL: H-PLL Parameter Register (SCU24). Init = 0x0000_0291.  H-PLL clocks the ARM CPU; unless PARAM_SEL is set its frequency comes from strap SCU70[9:8]. Output = CLKIN * (2 - OD) * (NUM + 2) / (DENUM + 1).
+// ReadHpll reads HPLL: H-PLL parameters, it makes the CPU clock. After reset the frequency comes from the straps, 384, 360, 336 or 408 MHz. Reset 0x00000291.
 func (p SCU) ReadHpll() SCUHpll { return SCUHpll(reg.Read32(p.Base + 0x24)) }
 
 // WriteHpll writes HPLL.
 func (p SCU) WriteHpll(v SCUHpll) { reg.Write32(p.Base+0x24, uint32(v)) }
 
-// ReadVGAHandshake0 reads VGA_HANDSHAKE0: ASPEED Defined for VGA Function Handshake (SCU40). Init = 0.  Firmware/VBIOS handshake, including the DRAM initialisation ownership and ready flags (bits 7:6) and the MAC PHY modes.
+// ReadFreqRange reads FREQ_RANGE: Pass range of the frequency counter. Works without the key. Reset 0.
+func (p SCU) ReadFreqRange() SCUFreqRange { return SCUFreqRange(reg.Read32(p.Base + 0x28)) }
+
+// WriteFreqRange writes FREQ_RANGE.
+func (p SCU) WriteFreqRange(v SCUFreqRange) { reg.Write32(p.Base+0x28, uint32(v)) }
+
+// ReadMiscCtrl reads MISC_CTRL: Miscellaneous controls. Reset 0x00000010.
+func (p SCU) ReadMiscCtrl() SCUMiscCtrl { return SCUMiscCtrl(reg.Read32(p.Base + 0x2c)) }
+
+// WriteMiscCtrl writes MISC_CTRL.
+func (p SCU) WriteMiscCtrl(v SCUMiscCtrl) { reg.Write32(p.Base+0x2c, uint32(v)) }
+
+// ReadPCICfg1 reads PCI_CFG1: PCI device and vendor ID of the VGA and BMC devices. Reset 0x20001A03.
+func (p SCU) ReadPCICfg1() SCUPCICfg1 { return SCUPCICfg1(reg.Read32(p.Base + 0x30)) }
+
+// WritePCICfg1 writes PCI_CFG1.
+func (p SCU) WritePCICfg1(v SCUPCICfg1) { reg.Write32(p.Base+0x30, uint32(v)) }
+
+// ReadPCICfg2 reads PCI_CFG2: PCI subsystem IDs. Reset 0x20001A03.
+func (p SCU) ReadPCICfg2() SCUPCICfg2 { return SCUPCICfg2(reg.Read32(p.Base + 0x34)) }
+
+// WritePCICfg2 writes PCI_CFG2.
+func (p SCU) WritePCICfg2(v SCUPCICfg2) { reg.Write32(p.Base+0x34, uint32(v)) }
+
+// ReadPCICfg3 reads PCI_CFG3: PCI class code and revision. Reset 0x04000030.
+func (p SCU) ReadPCICfg3() SCUPCICfg3 { return SCUPCICfg3(reg.Read32(p.Base + 0x38)) }
+
+// WritePCICfg3 writes PCI_CFG3.
+func (p SCU) WritePCICfg3(v SCUPCICfg3) { reg.Write32(p.Base+0x38, uint32(v)) }
+
+// ReadSysrstStatus reads SYSRST_STATUS: Cause of the last reset. Flags are set by the event and cleared by software or SRST#. Reset 0x00000001.
+func (p SCU) ReadSysrstStatus() SCUSysrstStatus { return SCUSysrstStatus(reg.Read32(p.Base + 0x3c)) }
+
+// WriteSysrstStatus writes SYSRST_STATUS.
+func (p SCU) WriteSysrstStatus(v SCUSysrstStatus) { reg.Write32(p.Base+0x3c, uint32(v)) }
+
+// ReadVGAHandshake0 reads VGA_HANDSHAKE0: Bytes that the host and firmware agree on for VGA start-up. Reset 0.
 func (p SCU) ReadVGAHandshake0() SCUVGAHandshake0 { return SCUVGAHandshake0(reg.Read32(p.Base + 0x40)) }
 
 // WriteVGAHandshake0 writes VGA_HANDSHAKE0.
 func (p SCU) WriteVGAHandshake0(v SCUVGAHandshake0) { reg.Write32(p.Base+0x40, uint32(v)) }
 
-// ReadHwstrap reads HWSTRAP: Hardware Strapping Register (SCU70). Latched from the strap pins while SRST# is low; writable after.
+// ReadVGAHandshake1 reads VGA_HANDSHAKE1: The number of the interrupt that was served last. Reset 0.
+func (p SCU) ReadVGAHandshake1() SCUValue32 { return SCUValue32(reg.Read32(p.Base + 0x44)) }
+
+// WriteVGAHandshake1 writes VGA_HANDSHAKE1.
+func (p SCU) WriteVGAHandshake1(v SCUValue32) { reg.Write32(p.Base+0x44, uint32(v)) }
+
+// ReadMACClkDelay reads MAC_CLK_DELAY: Clock delays and modes of the two Ethernet MACs. Change only while the MACs are in reset. One step is 0.35 ns. Reset 0.
+func (p SCU) ReadMACClkDelay() SCUMACClkDelay { return SCUMACClkDelay(reg.Read32(p.Base + 0x48)) }
+
+// WriteMACClkDelay writes MAC_CLK_DELAY.
+func (p SCU) WriteMACClkDelay(v SCUMACClkDelay) { reg.Write32(p.Base+0x48, uint32(v)) }
+
+// ReadMisc2Ctrl reads MISC2_CTRL: More miscellaneous controls. Reset 0x23.
+func (p SCU) ReadMisc2Ctrl() SCUMisc2Ctrl { return SCUMisc2Ctrl(reg.Read32(p.Base + 0x4c)) }
+
+// WriteMisc2Ctrl writes MISC2_CTRL.
+func (p SCU) WriteMisc2Ctrl(v SCUMisc2Ctrl) { reg.Write32(p.Base+0x4c, uint32(v)) }
+
+// ReadVGAScratch reads VGA_SCRATCH n, 0 to 7: The 256-bit scratch area that the host fills for the firmware. Register n holds bits 32n+31 down to 32n. Their meaning is up to the software. Reset 0.
+func (p SCU) ReadVGAScratch(n int) SCUValue32 {
+	return SCUValue32(reg.Read32(p.Base + 0x50 + index(n, 8)*0x4))
+}
+
+// ReadHwstrap reads HWSTRAP: Hardware straps, sampled at power on. Reset 0.
 func (p SCU) ReadHwstrap() SCUHwstrap { return SCUHwstrap(reg.Read32(p.Base + 0x70)) }
 
 // WriteHwstrap writes HWSTRAP.
 func (p SCU) WriteHwstrap(v SCUHwstrap) { reg.Write32(p.Base+0x70, uint32(v)) }
 
-// ReadSiliconRev reads SILICON_REV: Silicon Revision ID Register (SCU7C). Read-only. 0x0201_0303 on AST2400-A1 and AST1250-A1.
+// ReadRngCtrl reads RNG_CTRL: Random number generator control. Reset 0xE.
+func (p SCU) ReadRngCtrl() SCURngCtrl { return SCURngCtrl(reg.Read32(p.Base + 0x74)) }
+
+// WriteRngCtrl writes RNG_CTRL.
+func (p SCU) WriteRngCtrl(v SCURngCtrl) { reg.Write32(p.Base+0x74, uint32(v)) }
+
+// ReadRngData reads RNG_DATA: Random number. New every 1 us, so read at 1 us intervals or every 32nd read for a new one. Reset 0.
+func (p SCU) ReadRngData() SCUValue32 { return SCUValue32(reg.Read32(p.Base + 0x78)) }
+
+// ReadSiliconRev reads SILICON_REV: Silicon revision and bonding option. Reset 0x02000303.
 func (p SCU) ReadSiliconRev() SCUSiliconRev { return SCUSiliconRev(reg.Read32(p.Base + 0x7c)) }
 
-// SCUHpll: H-PLL Parameter Register (SCU24).  Bits [15:11], [31:19] reserved.
+// ReadPinCtrl1 reads PIN_CTRL1: Pin function selection 1. 1 = the pin has the function listed, 0 = it keeps its other function. Reset 0.
+func (p SCU) ReadPinCtrl1() SCUPinCtrl1 { return SCUPinCtrl1(reg.Read32(p.Base + 0x80)) }
+
+// WritePinCtrl1 writes PIN_CTRL1.
+func (p SCU) WritePinCtrl1(v SCUPinCtrl1) { reg.Write32(p.Base+0x80, uint32(v)) }
+
+// ReadPinCtrl2 reads PIN_CTRL2: Pin function selection 2. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video input pins instead when PIN_CTRL5.VIDEO_IN is not 0 (for bits 23 and 22 only when it is 3). Reset 0x0000F000.
+func (p SCU) ReadPinCtrl2() SCUPinCtrl2 { return SCUPinCtrl2(reg.Read32(p.Base + 0x84)) }
+
+// WritePinCtrl2 writes PIN_CTRL2.
+func (p SCU) WritePinCtrl2(v SCUPinCtrl2) { reg.Write32(p.Base+0x84, uint32(v)) }
+
+// ReadPinCtrl3 reads PIN_CTRL3: Pin function selection 3. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video input pins instead when PIN_CTRL5.VIDEO_IN is not 0 (for the lower PWM pins only some values, see the pin table). Reset 0x01000000.
+func (p SCU) ReadPinCtrl3() SCUPinCtrl3 { return SCUPinCtrl3(reg.Read32(p.Base + 0x88)) }
+
+// WritePinCtrl3 writes PIN_CTRL3.
+func (p SCU) WritePinCtrl3(v SCUPinCtrl3) { reg.Write32(p.Base+0x88, uint32(v)) }
+
+// ReadPinCtrl4 reads PIN_CTRL4: Pull-downs of the GPIO groups, GPIO pass-through and flash pins shared with video output. Reset 0x00FF.
+func (p SCU) ReadPinCtrl4() SCUPinCtrl4 { return SCUPinCtrl4(reg.Read32(p.Base + 0x8c)) }
+
+// WritePinCtrl4 writes PIN_CTRL4.
+func (p SCU) WritePinCtrl4(v SCUPinCtrl4) { reg.Write32(p.Base+0x8c, uint32(v)) }
+
+// ReadPinCtrl5 reads PIN_CTRL5: Pin function selection 5: interfaces, MDIO, SD, video input, drive strength. Reset 0x0000A000.
+func (p SCU) ReadPinCtrl5() SCUPinCtrl5 { return SCUPinCtrl5(reg.Read32(p.Base + 0x90)) }
+
+// WritePinCtrl5 writes PIN_CTRL5.
+func (p SCU) WritePinCtrl5(v SCUPinCtrl5) { reg.Write32(p.Base+0x90, uint32(v)) }
+
+// ReadPinCtrl6 reads PIN_CTRL6: Pin function selection 6: video output. Reset 0.
+func (p SCU) ReadPinCtrl6() SCUPinCtrl6 { return SCUPinCtrl6(reg.Read32(p.Base + 0x94)) }
+
+// WritePinCtrl6 writes PIN_CTRL6.
+func (p SCU) WritePinCtrl6(v SCUPinCtrl6) { reg.Write32(p.Base+0x94, uint32(v)) }
+
+// ReadWDTResetMask reads WDT_RESET_MASK: Parts of the chip that a watchdog reset or the EXTRST# pin resets. 1 = reset it. Reset 0x003FFFF3.
+func (p SCU) ReadWDTResetMask() SCUWDTResetMask { return SCUWDTResetMask(reg.Read32(p.Base + 0x9c)) }
+
+// WriteWDTResetMask writes WDT_RESET_MASK.
+func (p SCU) WriteWDTResetMask(v SCUWDTResetMask) { reg.Write32(p.Base+0x9c, uint32(v)) }
+
+// ReadPinCtrl7 reads PIN_CTRL7: Pin function selection 7: GPIO or MAC function of ports T, U and V, and GPIW inputs. Reset 0.
+func (p SCU) ReadPinCtrl7() SCUPinCtrl7 { return SCUPinCtrl7(reg.Read32(p.Base + 0xa0)) }
+
+// WritePinCtrl7 writes PIN_CTRL7.
+func (p SCU) WritePinCtrl7(v SCUPinCtrl7) { reg.Write32(p.Base+0xa0, uint32(v)) }
+
+// ReadPinCtrl8 reads PIN_CTRL8: Pin function selection 8. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video output pins instead when PIN_CTRL6.VIDEO_OUT is not 0 (bits 31 to 28 only when it is 2). Reset 0xFFFF0000.
+func (p SCU) ReadPinCtrl8() SCUPinCtrl8 { return SCUPinCtrl8(reg.Read32(p.Base + 0xa4)) }
+
+// WritePinCtrl8 writes PIN_CTRL8.
+func (p SCU) WritePinCtrl8(v SCUPinCtrl8) { reg.Write32(p.Base+0xa4, uint32(v)) }
+
+// ReadPinCtrl9 reads PIN_CTRL9: Pull-downs of the ADC pins, GPIO pass-through debounce and flash address pins shared with video output. Reset 0x000FFFFF.
+func (p SCU) ReadPinCtrl9() SCUPinCtrl9 { return SCUPinCtrl9(reg.Read32(p.Base + 0xa8)) }
+
+// WritePinCtrl9 writes PIN_CTRL9.
+func (p SCU) WritePinCtrl9(v SCUPinCtrl9) { reg.Write32(p.Base+0xa8, uint32(v)) }
+
+// WriteWakeupEn writes WAKEUP_EN: Power saving wakeup switch. Reset 0.
+func (p SCU) WriteWakeupEn(v SCUWakeupEn) { reg.Write32(p.Base+0xc0, uint32(v)) }
+
+// ReadWakeupCtrl reads WAKEUP_CTRL: Wakeup sources of the power saving mode. Reset 0.
+func (p SCU) ReadWakeupCtrl() SCUWakeupCtrl { return SCUWakeupCtrl(reg.Read32(p.Base + 0xc4)) }
+
+// WriteWakeupCtrl writes WAKEUP_CTRL.
+func (p SCU) WriteWakeupCtrl(v SCUWakeupCtrl) { reg.Write32(p.Base+0xc4, uint32(v)) }
+
+// ReadHwstrap2 reads HWSTRAP2: More strap bits. Reset 0.
+func (p SCU) ReadHwstrap2() SCUHwstrap2 { return SCUHwstrap2(reg.Read32(p.Base + 0xd0)) }
+
+// WriteHwstrap2 writes HWSTRAP2.
+func (p SCU) WriteHwstrap2(v SCUHwstrap2) { reg.Write32(p.Base+0xd0, uint32(v)) }
+
+// ReadFreeRunCntL reads FREE_RUN_CNT_L: Free-running counter of 48 bits, low 32 bits. It counts at 24 MHz but this copy updates once per microsecond. Reset by the power reset pin. Undefined after reset.
+func (p SCU) ReadFreeRunCntL() SCUValue32 { return SCUValue32(reg.Read32(p.Base + 0xe0)) }
+
+// ReadFreeRunCntH reads FREE_RUN_CNT_H: Free-running counter, upper bits. Undefined after reset.
+func (p SCU) ReadFreeRunCntH() SCUFreeRunCntH { return SCUFreeRunCntH(reg.Read32(p.Base + 0xe4)) }
+
+// ReadUART24mRef reads UART_24M_REF: Makes a 24 MHz UART reference from H-PLL for boards with a 25 MHz CLKIN. Result = H-PLL * R / (N * 2). Reset 0x00001903.
+func (p SCU) ReadUART24mRef() SCUUART24mRef { return SCUUART24mRef(reg.Read32(p.Base + 0x160)) }
+
+// WriteUART24mRef writes UART_24M_REF.
+func (p SCU) WriteUART24mRef(v SCUUART24mRef) { reg.Write32(p.Base+0x160, uint32(v)) }
+
+// ReadPCIECtrl reads PCIE_CTRL: PCIe device settings of the VGA device (device 0) and the BMC device (device 1). Reset 0x0000007B.
+func (p SCU) ReadPCIECtrl() SCUPCIECtrl { return SCUPCIECtrl(reg.Read32(p.Base + 0x180)) }
+
+// WritePCIECtrl writes PCIE_CTRL.
+func (p SCU) WritePCIECtrl(v SCUPCIECtrl) { reg.Write32(p.Base+0x180, uint32(v)) }
+
+// ReadMmioDecode reads MMIO_DECODE: Which controllers answer in the BMC MMIO window of the PCIe BMC device. The offsets are inside that window. Reset 0.
+func (p SCU) ReadMmioDecode() SCUMmioDecode { return SCUMmioDecode(reg.Read32(p.Base + 0x184)) }
+
+// WriteMmioDecode writes MMIO_DECODE.
+func (p SCU) WriteMmioDecode(v SCUMmioDecode) { reg.Write32(p.Base+0x184, uint32(v)) }
+
+// ReadMmioReloc1Base reads MMIO_RELOC1_BASE: Location of the first relocated controller area in the MMIO window. Reset 0.
+func (p SCU) ReadMmioReloc1Base() SCUMmioReloc1Base {
+	return SCUMmioReloc1Base(reg.Read32(p.Base + 0x188))
+}
+
+// WriteMmioReloc1Base writes MMIO_RELOC1_BASE.
+func (p SCU) WriteMmioReloc1Base(v SCUMmioReloc1Base) { reg.Write32(p.Base+0x188, uint32(v)) }
+
+// ReadMmioReloc2Base reads MMIO_RELOC2_BASE: Location of the second relocated controller area in the MMIO window. Reset 0.
+func (p SCU) ReadMmioReloc2Base() SCUMmioReloc2Base {
+	return SCUMmioReloc2Base(reg.Read32(p.Base + 0x18c))
+}
+
+// WriteMmioReloc2Base writes MMIO_RELOC2_BASE.
+func (p SCU) WriteMmioReloc2Base(v SCUMmioReloc2Base) { reg.Write32(p.Base+0x18c, uint32(v)) }
+
+// ReadMmioMailboxBase reads MMIO_MAILBOX_BASE: Location of the mailbox area in the MMIO window. Reset 0.
+func (p SCU) ReadMmioMailboxBase() SCUMmioMailboxBase {
+	return SCUMmioMailboxBase(reg.Read32(p.Base + 0x190))
+}
+
+// WriteMmioMailboxBase writes MMIO_MAILBOX_BASE.
+func (p SCU) WriteMmioMailboxBase(v SCUMmioMailboxBase) { reg.Write32(p.Base+0x190, uint32(v)) }
+
+// ReadMmioSRAMBase reads MMIO_SRAM_BASE: Location of the shared SRAM area. Address is 0x1E720000 plus BASE in steps of 4 KB. Reset 0.
+func (p SCU) ReadMmioSRAMBase() SCUMmioSRAMBase { return SCUMmioSRAMBase(reg.Read32(p.Base + 0x194)) }
+
+// WriteMmioSRAMBase writes MMIO_SRAM_BASE.
+func (p SCU) WriteMmioSRAMBase(v SCUMmioSRAMBase) { reg.Write32(p.Base+0x194, uint32(v)) }
+
+// ReadMmioDRAMBase reads MMIO_DRAM_BASE: Location of the shared memory area at MMIO offset 0xE000. Bits 31:29 of the address are 2. Reset 0.
+func (p SCU) ReadMmioDRAMBase() SCUMmioDRAMBase { return SCUMmioDRAMBase(reg.Read32(p.Base + 0x198)) }
+
+// WriteMmioDRAMBase writes MMIO_DRAM_BASE.
+func (p SCU) WriteMmioDRAMBase(v SCUMmioDRAMBase) { reg.Write32(p.Base+0x198, uint32(v)) }
+
+// ReadBMCClassRev reads BMC_CLASS_REV: Class code and revision ID of the BMC PCIe device. Reset 0.
+func (p SCU) ReadBMCClassRev() SCUValue32 { return SCUValue32(reg.Read32(p.Base + 0x19c)) }
+
+// WriteBMCClassRev writes BMC_CLASS_REV.
+func (p SCU) WriteBMCClassRev(v SCUValue32) { reg.Write32(p.Base+0x19c, uint32(v)) }
+
+// ReadBMCDeviceID reads BMC_DEVICE_ID: Device ID of the BMC PCIe device. Reset 0x00002402.
+func (p SCU) ReadBMCDeviceID() SCUBMCDeviceID { return SCUBMCDeviceID(reg.Read32(p.Base + 0x1a4)) }
+
+// WriteBMCDeviceID writes BMC_DEVICE_ID.
+func (p SCU) WriteBMCDeviceID(v SCUBMCDeviceID) { reg.Write32(p.Base+0x1a4, uint32(v)) }
+
+// SCUBMCDeviceID: Device ID of the BMC PCIe device.
+type SCUBMCDeviceID uint32
+
+// ID returns bits [15:0]: Device ID.
+func (v SCUBMCDeviceID) ID() uint16 { return uint16(v & 0xffff) }
+
+// WithID returns v with another ID.
+func (v SCUBMCDeviceID) WithID(x uint16) SCUBMCDeviceID { return v&^0xffff | SCUBMCDeviceID(x)&0xffff }
+
+// SCUClkSel: Clock sources and dividers.
+type SCUClkSel uint32
+
+// CPUDynSlowdownEn returns bit [0]: 1 = slow the CPU and AHB clock down by CPU_SLOWDOWN_DIV when idle.
+func (v SCUClkSel) CPUDynSlowdownEn() bool { return v&1 != 0 }
+
+// WithCPUDynSlowdownEn returns v with another CPUDynSlowdownEn.
+func (v SCUClkSel) WithCPUDynSlowdownEn(on bool) SCUClkSel {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// CPUDynSlowdownIdle returns bit [1]: Idle time before the dynamic slow down: 0 = 128 HCLK, 1 = 256 HCLK.
+func (v SCUClkSel) CPUDynSlowdownIdle() bool { return v&(1<<1) != 0 }
+
+// WithCPUDynSlowdownIdle returns v with another CPUDynSlowdownIdle.
+func (v SCUClkSel) WithCPUDynSlowdownIdle(on bool) SCUClkSel {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// EclkSrc returns bits [3:2]: Video engine clock source: 0 = M-PLL / 2, 1 = H-PLL, 2 = inverted M-PLL / 2, 3 = inverted H-PLL. Stop ECLK and reset the video engine before changing it.
+func (v SCUClkSel) EclkSrc() uint8 { return uint8(v >> 2 & 0x3) }
+
+// WithEclkSrc returns v with another EclkSrc.
+func (v SCUClkSel) WithEclkSrc(x uint8) SCUClkSel { return v&^(0x3<<2) | SCUClkSel(x)&0x3<<2 }
+
+// CPUSlowdownDiv returns bits [6:4]: CPU clock when slowed down = H-PLL / (2 + 2n).
+func (v SCUClkSel) CPUSlowdownDiv() uint8 { return uint8(v >> 4 & 0x7) }
+
+// WithCPUSlowdownDiv returns v with another CPUSlowdownDiv.
+func (v SCUClkSel) WithCPUSlowdownDiv(x uint8) SCUClkSel { return v&^(0x7<<4) | SCUClkSel(x)&0x7<<4 }
+
+// CPUStaticSlowdownEn returns bit [7]: 1 = slow the CPU and AHB clock down by CPU_SLOWDOWN_DIV.
+func (v SCUClkSel) CPUStaticSlowdownEn() bool { return v&(1<<7) != 0 }
+
+// WithCPUStaticSlowdownEn returns v with another CPUStaticSlowdownEn.
+func (v SCUClkSel) WithCPUStaticSlowdownEn(on bool) SCUClkSel {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// VideoOutDelayHi returns bits [10:8]: Bits 3:1 of the video port output clock delay, bit 0 is in MISC_CTRL. Steps of about 0.5 ns from 0 to 3.5 ns. Bit 3 inverts the clock.
+func (v SCUClkSel) VideoOutDelayHi() uint8 { return uint8(v >> 8 & 0x7) }
+
+// WithVideoOutDelayHi returns v with another VideoOutDelayHi.
+func (v SCUClkSel) WithVideoOutDelayHi(x uint8) SCUClkSel { return v&^(0x7<<8) | SCUClkSel(x)&0x7<<8 }
+
+// SdclkDiv returns bits [14:12]: SD/SDIO clock = H-PLL / (2 + 2n).
+func (v SCUClkSel) SdclkDiv() uint8 { return uint8(v >> 12 & 0x7) }
+
+// WithSdclkDiv returns v with another SdclkDiv.
+func (v SCUClkSel) WithSdclkDiv(x uint8) SCUClkSel { return v&^(0x7<<12) | SCUClkSel(x)&0x7<<12 }
+
+// SdclkEn returns bit [15]: 1 = SD/SDIO clock runs.
+func (v SCUClkSel) SdclkEn() bool { return v&(1<<15) != 0 }
+
+// WithSdclkEn returns v with another SdclkEn.
+func (v SCUClkSel) WithSdclkEn(on bool) SCUClkSel {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// MACAHBDiv returns bits [18:16]: Clock of the MAC bridge = H-PLL / (2 + 2n). At least 25 MHz when all ports run at 10/100 Mb/s, at least 100 MHz when one runs at 1 Gb/s.
+func (v SCUClkSel) MACAHBDiv() uint8 { return uint8(v >> 16 & 0x7) }
+
+// WithMACAHBDiv returns v with another MACAHBDiv.
+func (v SCUClkSel) WithMACAHBDiv(x uint8) SCUClkSel { return v&^(0x7<<16) | SCUClkSel(x)&0x7<<16 }
+
+// LhclkEn returns bit [19]: 1 = the LPC host clock is generated here, 0 = it comes from outside.
+func (v SCUClkSel) LhclkEn() bool { return v&(1<<19) != 0 }
+
+// WithLhclkEn returns v with another LhclkEn.
+func (v SCUClkSel) WithLhclkEn(on bool) SCUClkSel {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// LhclkDiv returns bits [22:20]: LPC host clock = H-PLL / (2 + 2n).
+func (v SCUClkSel) LhclkDiv() uint8 { return uint8(v >> 20 & 0x7) }
+
+// WithLhclkDiv returns v with another LhclkDiv.
+func (v SCUClkSel) WithLhclkDiv(x uint8) SCUClkSel { return v&^(0x7<<20) | SCUClkSel(x)&0x7<<20 }
+
+// PclkDiv returns bits [25:23]: APB clock = H-PLL / (2 + 2n). PCLK must stay above half of LCLK, 33 MHz.
+func (v SCUClkSel) PclkDiv() uint8 { return uint8(v >> 23 & 0x7) }
+
+// WithPclkDiv returns v with another PclkDiv.
+func (v SCUClkSel) WithPclkDiv(x uint8) SCUClkSel { return v&^(0x7<<23) | SCUClkSel(x)&0x7<<23 }
+
+// GclkThrottleEn returns bit [26]: 1 = throttle the 2D engine clock. Only in CRT mode.
+func (v SCUClkSel) GclkThrottleEn() bool { return v&(1<<26) != 0 }
+
+// WithGclkThrottleEn returns v with another GclkThrottleEn.
+func (v SCUClkSel) WithGclkThrottleEn(on bool) SCUClkSel {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// GclkInvMclk returns bit [27]: 2D engine clock: 0 = MCLK, 1 = inverted MCLK. Only in CRT mode.
+func (v SCUClkSel) GclkInvMclk() bool { return v&(1<<27) != 0 }
+
+// WithGclkInvMclk returns v with another GclkInvMclk.
+func (v SCUClkSel) WithGclkInvMclk(on bool) SCUClkSel {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// EclkDiv returns bits [30:28]: Video engine clock when slowed down = ECLK / (2 + 2n).
+func (v SCUClkSel) EclkDiv() uint8 { return uint8(v >> 28 & 0x7) }
+
+// WithEclkDiv returns v with another EclkDiv.
+func (v SCUClkSel) WithEclkDiv(x uint8) SCUClkSel { return v&^(0x7<<28) | SCUClkSel(x)&0x7<<28 }
+
+// EclkDynSlowdownEn returns bit [31]: 1 = slow the video engine clock down when idle.
+func (v SCUClkSel) EclkDynSlowdownEn() bool { return v&(1<<31) != 0 }
+
+// WithEclkDynSlowdownEn returns v with another EclkDynSlowdownEn.
+func (v SCUClkSel) WithEclkDynSlowdownEn(on bool) SCUClkSel {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCUClkStopCtrl: Clock gates. 1 = clock stopped. Bits 23:22, 19:18 and 12:11 are reserved and must be kept at 1.
+type SCUClkStopCtrl uint32
+
+// Eclk returns bit [0]: 1 = stop the video engine clock.
+func (v SCUClkStopCtrl) Eclk() bool { return v&1 != 0 }
+
+// WithEclk returns v with another Eclk.
+func (v SCUClkStopCtrl) WithEclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Gclk returns bit [1]: 1 = stop the 2D engine clock. Only in CRT mode.
+func (v SCUClkStopCtrl) Gclk() bool { return v&(1<<1) != 0 }
+
+// WithGclk returns v with another Gclk.
+func (v SCUClkStopCtrl) WithGclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Mclk returns bit [2]: 1 = stop the SDRAM controller clock.
+func (v SCUClkStopCtrl) Mclk() bool { return v&(1<<2) != 0 }
+
+// WithMclk returns v with another Mclk.
+func (v SCUClkStopCtrl) WithMclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Vclk returns bit [3]: 1 = stop the video capture clock.
+func (v SCUClkStopCtrl) Vclk() bool { return v&(1<<3) != 0 }
+
+// WithVclk returns v with another Vclk.
+func (v SCUClkStopCtrl) WithVclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Bclk returns bit [4]: 1 = stop the PCIe and PCI bus clock.
+func (v SCUClkStopCtrl) Bclk() bool { return v&(1<<4) != 0 }
+
+// WithBclk returns v with another Bclk.
+func (v SCUClkStopCtrl) WithBclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Dclk returns bit [5]: 1 = stop the VGA clock.
+func (v SCUClkStopCtrl) Dclk() bool { return v&(1<<5) != 0 }
+
+// WithDclk returns v with another Dclk.
+func (v SCUClkStopCtrl) WithDclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Refclk returns bit [6]: 1 = stop the 24 MHz reference clock.
+func (v SCUClkStopCtrl) Refclk() bool { return v&(1<<6) != 0 }
+
+// WithRefclk returns v with another Refclk.
+func (v SCUClkStopCtrl) WithRefclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Uclk returns bit [7]: 1 = stop the USB 1.1 clock.
+func (v SCUClkStopCtrl) Uclk() bool { return v&(1<<7) != 0 }
+
+// WithUclk returns v with another Uclk.
+func (v SCUClkStopCtrl) WithUclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Lclk returns bit [8]: 1 = stop the LPC clock.
+func (v SCUClkStopCtrl) Lclk() bool { return v&(1<<8) != 0 }
+
+// WithLclk returns v with another Lclk.
+func (v SCUClkStopCtrl) WithLclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// USB11Host returns bit [9]: 1 = stop the USB 1.1 host clock.
+func (v SCUClkStopCtrl) USB11Host() bool { return v&(1<<9) != 0 }
+
+// WithUSB11Host returns v with another USB11Host.
+func (v SCUClkStopCtrl) WithUSB11Host(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// D2clk returns bit [10]: 1 = stop the graphics CRT clock.
+func (v SCUClkStopCtrl) D2clk() bool { return v&(1<<10) != 0 }
+
+// WithD2clk returns v with another D2clk.
+func (v SCUClkStopCtrl) WithD2clk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Yclk returns bit [13]: 1 = stop the clock of the hash and crypto engine.
+func (v SCUClkStopCtrl) Yclk() bool { return v&(1<<13) != 0 }
+
+// WithYclk returns v with another Yclk.
+func (v SCUClkStopCtrl) WithYclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// USB20HostEn returns bit [14]: 0 = stop the USB 2.0 host or hub clock and power the PHY down, 1 = run it. Note the inverted meaning. Applies to the one chosen in PIN_CTRL5.USB20_HOST_EN.
+func (v SCUClkStopCtrl) USB20HostEn() bool { return v&(1<<14) != 0 }
+
+// WithUSB20HostEn returns v with another USB20HostEn.
+func (v SCUClkStopCtrl) WithUSB20HostEn(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// UART1 returns bit [15]: 1 = stop the UART1 clock.
+func (v SCUClkStopCtrl) UART1() bool { return v&(1<<15) != 0 }
+
+// WithUART1 returns v with another UART1.
+func (v SCUClkStopCtrl) WithUART1(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// UART2 returns bit [16]: 1 = stop the UART2 clock.
+func (v SCUClkStopCtrl) UART2() bool { return v&(1<<16) != 0 }
+
+// WithUART2 returns v with another UART2.
+func (v SCUClkStopCtrl) WithUART2(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// UART5 returns bit [17]: 1 = stop the UART5 clock.
+func (v SCUClkStopCtrl) UART5() bool { return v&(1<<17) != 0 }
+
+// WithUART5 returns v with another UART5.
+func (v SCUClkStopCtrl) WithUART5(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// MAC1 returns bit [20]: 1 = stop the MAC1 clock.
+func (v SCUClkStopCtrl) MAC1() bool { return v&(1<<20) != 0 }
+
+// WithMAC1 returns v with another MAC1.
+func (v SCUClkStopCtrl) WithMAC1(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// MAC2 returns bit [21]: 1 = stop the MAC2 clock.
+func (v SCUClkStopCtrl) MAC2() bool { return v&(1<<21) != 0 }
+
+// WithMAC2 returns v with another MAC2.
+func (v SCUClkStopCtrl) WithMAC2(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// RSA returns bit [24]: 1 = stop the RSA engine clock.
+func (v SCUClkStopCtrl) RSA() bool { return v&(1<<24) != 0 }
+
+// WithRSA returns v with another RSA.
+func (v SCUClkStopCtrl) WithRSA(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// UART3 returns bit [25]: 1 = stop the UART3 clock.
+func (v SCUClkStopCtrl) UART3() bool { return v&(1<<25) != 0 }
+
+// WithUART3 returns v with another UART3.
+func (v SCUClkStopCtrl) WithUART3(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// UART4 returns bit [26]: 1 = stop the UART4 clock.
+func (v SCUClkStopCtrl) UART4() bool { return v&(1<<26) != 0 }
+
+// WithUART4 returns v with another UART4.
+func (v SCUClkStopCtrl) WithUART4(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Sdclk returns bit [27]: 1 = stop the SD/SDIO clock.
+func (v SCUClkStopCtrl) Sdclk() bool { return v&(1<<27) != 0 }
+
+// WithSdclk returns v with another Sdclk.
+func (v SCUClkStopCtrl) WithSdclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// Lhclk returns bit [28]: 1 = stop the LPC host clock (LPC master).
+func (v SCUClkStopCtrl) Lhclk() bool { return v&(1<<28) != 0 }
+
+// WithLhclk returns v with another Lhclk.
+func (v SCUClkStopCtrl) WithLhclk(on bool) SCUClkStopCtrl {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// SCUD2pll: D2-PLL parameters. Off after reset.
+type SCUD2pll uint32
+
+// Num returns bits [7:0]: Numerator, must not be 0. The VCO frequency 24 MHz * 2 * NUM / DENUM must be 200 to 400 MHz.
+func (v SCUD2pll) Num() uint8 { return uint8(v & 0xff) }
+
+// WithNum returns v with another Num.
+func (v SCUD2pll) WithNum(x uint8) SCUD2pll { return v&^0xff | SCUD2pll(x)&0xff }
+
+// Denum returns bits [12:8]: Denominator, must not be 0. CLKIN / DENUM must be 2 to 8 MHz.
+func (v SCUD2pll) Denum() uint8 { return uint8(v >> 8 & 0x1f) }
+
+// WithDenum returns v with another Denum.
+func (v SCUD2pll) WithDenum(x uint8) SCUD2pll { return v&^(0x1f<<8) | SCUD2pll(x)&0x1f<<8 }
+
+// Od returns bits [14:13]: Output divider. Values 1 to 3 divide by 1, 2 and 4, value 0 is invalid.
+func (v SCUD2pll) Od() uint8 { return uint8(v >> 13 & 0x3) }
+
+// WithOd returns v with another Od.
+func (v SCUD2pll) WithOd(x uint8) SCUD2pll { return v&^(0x3<<13) | SCUD2pll(x)&0x3<<13 }
+
+// Pd returns bits [16:15]: Post divider. Values 0 to 3 divide by 1, 2, 2 and 4.
+func (v SCUD2pll) Pd() uint8 { return uint8(v >> 15 & 0x3) }
+
+// WithPd returns v with another Pd.
+func (v SCUD2pll) WithPd(x uint8) SCUD2pll { return v&^(0x3<<15) | SCUD2pll(x)&0x3<<15 }
+
+// PowerDown returns bit [17]: 1 = the PLL is off and outputs 0. It is off after reset.
+func (v SCUD2pll) PowerDown() bool { return v&(1<<17) != 0 }
+
+// WithPowerDown returns v with another PowerDown.
+func (v SCUD2pll) WithPowerDown(on bool) SCUD2pll {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Bypass returns bit [18]: 1 = the PLL output is the CLKIN input.
+func (v SCUD2pll) Bypass() bool { return v&(1<<18) != 0 }
+
+// WithBypass returns v with another Bypass.
+func (v SCUD2pll) WithBypass(on bool) SCUD2pll {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Pd2 returns bits [21:19]: Second post divider, divides by PD2 + 1.
+func (v SCUD2pll) Pd2() uint8 { return uint8(v >> 19 & 0x7) }
+
+// WithPd2 returns v with another Pd2.
+func (v SCUD2pll) WithPd2(x uint8) SCUD2pll { return v&^(0x7<<19) | SCUD2pll(x)&0x7<<19 }
+
+// SCUFreeRunCntH: Free-running counter, upper bits.
+type SCUFreeRunCntH uint32
+
+// Value returns bits [15:0] (read-only): Bits 47:32 of the counter.
+func (v SCUFreeRunCntH) Value() uint16 { return uint16(v & 0xffff) }
+
+// WithValue returns v with another Value.
+func (v SCUFreeRunCntH) WithValue(x uint16) SCUFreeRunCntH {
+	return v&^0xffff | SCUFreeRunCntH(x)&0xffff
+}
+
+// SCUFreqCount: Result of the frequency counter. Works without the key.
+type SCUFreqCount uint32
+
+// Count returns bits [13:0] (read-only): Counter value, cleared when counting starts.
+func (v SCUFreqCount) Count() uint16 { return uint16(v & 0x3fff) }
+
+// WithCount returns v with another Count.
+func (v SCUFreqCount) WithCount(x uint16) SCUFreqCount { return v&^0x3fff | SCUFreqCount(x)&0x3fff }
+
+// SCUFreqCtrl: Frequency counter control. Works without the key. Measures a clock by counting it while 512 cycles of 24 MHz pass: frequency = 24 MHz / 512 * (FREQ_COUNT + 1). Sequence: write 0x30, wait until FREQ_COUNT is 0, set RING_EN and CLK_SEL, wait 1 ms, set CNT_EN, wait for DONE, read FREQ_COUNT.
+type SCUFreqCtrl uint32
+
+// RingEn returns bit [0]: 1 = ring oscillators on. Switch off after use to save power.
+func (v SCUFreqCtrl) RingEn() bool { return v&1 != 0 }
+
+// WithRingEn returns v with another RingEn.
+func (v SCUFreqCtrl) WithRingEn(on bool) SCUFreqCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// CntEn returns bit [1]: 1 = counter runs, 0 = it is cleared.
+func (v SCUFreqCtrl) CntEn() bool { return v&(1<<1) != 0 }
+
+// WithCntEn returns v with another CntEn.
+func (v SCUFreqCtrl) WithCntEn(on bool) SCUFreqCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// ClkSel returns bits [5:2]: Clock to measure: 0 = delay cell ring oscillator, 1 = NAND ring oscillator, 2 = D-PLL, 3 = XPCLK, 4 = MCLK, 5 = jittered 24 MHz, 6 = LPC bus clock, 7 = video input clock, 10 = D2-PLL, 11 = BCLK, 12 = HCLK, 14 = 12 MHz, 15 = 6 MHz.
+func (v SCUFreqCtrl) ClkSel() uint8 { return uint8(v >> 2 & 0xf) }
+
+// WithClkSel returns v with another ClkSel.
+func (v SCUFreqCtrl) WithClkSel(x uint8) SCUFreqCtrl { return v&^(0xf<<2) | SCUFreqCtrl(x)&0xf<<2 }
+
+// Done returns bit [6] (read-only): 1 = counting is finished. Cleared by CNT_EN = 0.
+func (v SCUFreqCtrl) Done() bool { return v&(1<<6) != 0 }
+
+// WithDone returns v with another Done.
+func (v SCUFreqCtrl) WithDone(on bool) SCUFreqCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// CmpPass returns bit [7] (read-only): 1 = the counter is between the limits in FREQ_RANGE.
+func (v SCUFreqCtrl) CmpPass() bool { return v&(1<<7) != 0 }
+
+// WithCmpPass returns v with another CmpPass.
+func (v SCUFreqCtrl) WithCmpPass(on bool) SCUFreqCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SCUFreqRange: Pass range of the frequency counter. Works without the key.
+type SCUFreqRange uint32
+
+// Lower returns bits [13:0]: Lowest passing counter value.
+func (v SCUFreqRange) Lower() uint16 { return uint16(v & 0x3fff) }
+
+// WithLower returns v with another Lower.
+func (v SCUFreqRange) WithLower(x uint16) SCUFreqRange { return v&^0x3fff | SCUFreqRange(x)&0x3fff }
+
+// Upper returns bits [29:16]: Highest passing counter value.
+func (v SCUFreqRange) Upper() uint16 { return uint16(v >> 16 & 0x3fff) }
+
+// WithUpper returns v with another Upper.
+func (v SCUFreqRange) WithUpper(x uint16) SCUFreqRange {
+	return v&^(0x3fff<<16) | SCUFreqRange(x)&0x3fff<<16
+}
+
+// SCUHpll: H-PLL parameters, it makes the CPU clock. After reset the frequency comes from the straps, 384, 360, 336 or 408 MHz.
 type SCUHpll uint32
 
-// Denum returns DENUM: SCU24[3:0]: H-PLL denumerator.
+// Denum returns bits [3:0]: Denominator, divides by DENUM + 1.
 func (v SCUHpll) Denum() uint8 { return uint8(v & 0xf) }
 
 // WithDenum returns v with another Denum.
 func (v SCUHpll) WithDenum(x uint8) SCUHpll { return v&^0xf | SCUHpll(x)&0xf }
 
-// Od returns OD: SCU24[4]: H-PLL output divider. Output scales by (2 - OD).
+// Od returns bit [4]: Output divider: output is multiplied by 2 - OD.
 func (v SCUHpll) Od() bool { return v&(1<<4) != 0 }
 
 // WithOd returns v with another Od.
@@ -62,13 +865,13 @@ func (v SCUHpll) WithOd(on bool) SCUHpll {
 	return v &^ (1 << 4)
 }
 
-// Num returns NUM: SCU24[10:5]: H-PLL numerator.
+// Num returns bits [10:5]: Numerator, multiplies by NUM + 2.
 func (v SCUHpll) Num() uint8 { return uint8(v >> 5 & 0x3f) }
 
 // WithNum returns v with another Num.
 func (v SCUHpll) WithNum(x uint8) SCUHpll { return v&^(0x3f<<5) | SCUHpll(x)&0x3f<<5 }
 
-// PowerDown returns POWER_DOWN: SCU24[16]: Turn off the H-PLL (power down, output 0).
+// PowerDown returns bit [16]: 1 = the PLL is off and outputs 0.
 func (v SCUHpll) PowerDown() bool { return v&(1<<16) != 0 }
 
 // WithPowerDown returns v with another PowerDown.
@@ -79,7 +882,7 @@ func (v SCUHpll) WithPowerDown(on bool) SCUHpll {
 	return v &^ (1 << 16)
 }
 
-// Bypass returns BYPASS: SCU24[17]: H-PLL bypass mode: the output is CLKIN.
+// Bypass returns bit [17]: 1 = the PLL output is the CLKIN input.
 func (v SCUHpll) Bypass() bool { return v&(1<<17) != 0 }
 
 // WithBypass returns v with another Bypass.
@@ -90,7 +893,7 @@ func (v SCUHpll) WithBypass(on bool) SCUHpll {
 	return v &^ (1 << 17)
 }
 
-// ParamSel returns PARAM_SEL: SCU24[18]: H-PLL parameter selection. 0 = from the strap (SCU70[9:8]); 1 = from SCU24[17:0].
+// ParamSel returns bit [18]: Where the parameters come from: 0 = the straps, 1 = this register.
 func (v SCUHpll) ParamSel() bool { return v&(1<<18) != 0 }
 
 // WithParamSel returns v with another ParamSel.
@@ -101,22 +904,22 @@ func (v SCUHpll) WithParamSel(on bool) SCUHpll {
 	return v &^ (1 << 18)
 }
 
-// SCUHwstrap: Hardware Strapping Register (SCU70).
+// SCUHwstrap: Hardware straps, sampled at power on.
 type SCUHwstrap uint32
 
-// BootMode returns BOOT_MODE: SCU70[1:0]: BMC CPU boot code selection. 00 = NOR flash; 01 = NAND flash; 10 = SPI flash; 11 = disable CPU.
+// BootMode returns bits [1:0]: Where the CPU boots from: 0 = NOR flash, 1 = NAND flash, 2 = SPI flash, 3 = no boot, for when no firmware exists.
 func (v SCUHwstrap) BootMode() uint8 { return uint8(v & 0x3) }
 
 // WithBootMode returns v with another BootMode.
 func (v SCUHwstrap) WithBootMode(x uint8) SCUHwstrap { return v&^0x3 | SCUHwstrap(x)&0x3 }
 
-// VGAMemSize returns VGA_MEM_SIZE: SCU70[3:2]: VGA memory size selection (shared with SOC memory). 00 = 8 MB; 01 = 16 MB; 10 = 32 MB; 11 = 64 MB.
+// VGAMemSize returns bits [3:2]: Memory shared with the VGA: 0 = 8 MB, 1 = 16 MB, 2 = 32 MB, 3 = 64 MB.
 func (v SCUHwstrap) VGAMemSize() uint8 { return uint8(v >> 2 & 0x3) }
 
 // WithVGAMemSize returns v with another VGAMemSize.
 func (v SCUHwstrap) WithVGAMemSize(x uint8) SCUHwstrap { return v&^(0x3<<2) | SCUHwstrap(x)&0x3<<2 }
 
-// BootExt returns BOOT_EXT: SCU70[4]: Boot flash extended option.  SPI: 0 = 3-byte, 1 = 4-byte boot address mode; NOR: 0 = 8-bit, 1 = 16-bit data bus.
+// BootExt returns bit [4]: Extra boot flash option, for both chip selects. NOR flash: 0 = 8-bit bus, 1 = 16-bit bus. SPI flash: 0 = boot in 24-bit address mode, 1 = 32-bit address mode.
 func (v SCUHwstrap) BootExt() bool { return v&(1<<4) != 0 }
 
 // WithBootExt returns v with another BootExt.
@@ -127,7 +930,7 @@ func (v SCUHwstrap) WithBootExt(on bool) SCUHwstrap {
 	return v &^ (1 << 4)
 }
 
-// VGABiosROMEn returns VGA_BIOS_ROM_EN: SCU70[5]: Enable VGA BIOS ROM.
+// VGABiosROMEn returns bit [5]: 1 = a dedicated VGA BIOS ROM exists, 0 = the VGA BIOS is in the system BIOS.
 func (v SCUHwstrap) VGABiosROMEn() bool { return v&(1<<5) != 0 }
 
 // WithVGABiosROMEn returns v with another VGABiosROMEn.
@@ -138,7 +941,7 @@ func (v SCUHwstrap) WithVGABiosROMEn(on bool) SCUHwstrap {
 	return v &^ (1 << 5)
 }
 
-// MAC1RGMII returns MAC1_RGMII: SCU70[6]: Define MAC#1 interface. 0 = RMII/NCSI; 1 = RGMII.
+// MAC1RGMII returns bit [6]: MAC1 interface: 0 = RMII or NC-SI, 1 = RGMII.
 func (v SCUHwstrap) MAC1RGMII() bool { return v&(1<<6) != 0 }
 
 // WithMAC1RGMII returns v with another MAC1RGMII.
@@ -149,7 +952,7 @@ func (v SCUHwstrap) WithMAC1RGMII(on bool) SCUHwstrap {
 	return v &^ (1 << 6)
 }
 
-// MAC2RGMII returns MAC2_RGMII: SCU70[7]: Define MAC#2 interface. 0 = RMII/NCSI; 1 = RGMII.
+// MAC2RGMII returns bit [7]: MAC2 interface: 0 = RMII or NC-SI, 1 = RGMII.
 func (v SCUHwstrap) MAC2RGMII() bool { return v&(1<<7) != 0 }
 
 // WithMAC2RGMII returns v with another MAC2RGMII.
@@ -160,25 +963,25 @@ func (v SCUHwstrap) WithMAC2RGMII(on bool) SCUHwstrap {
 	return v &^ (1 << 7)
 }
 
-// HpllDefault returns HPLL_DEFAULT: SCU70[9:8]: H-PLL default frequency. With a 24/48 MHz CLKIN: 00 = 384 MHz; 01 = 360 MHz; 10 = 336 MHz; 11 = 408 MHz. With a 25 MHz CLKIN: 400, 375, 350 and 425 MHz.
+// HpllDefault returns bits [9:8]: H-PLL frequency at start: 0 = 384 MHz (400 MHz with a 25 MHz CLKIN), 1 = 360 (375), 2 = 336 (350), 3 = 408 (425).
 func (v SCUHwstrap) HpllDefault() uint8 { return uint8(v >> 8 & 0x3) }
 
 // WithHpllDefault returns v with another HpllDefault.
 func (v SCUHwstrap) WithHpllDefault(x uint8) SCUHwstrap { return v&^(0x3<<8) | SCUHwstrap(x)&0x3<<8 }
 
-// CPUAHBRatio returns CPU_AHB_RATIO: SCU70[11:10]: CPU/AHB clock frequency ratio. 00 = 1:1; 01 = 2:1; 10 = 4:1; 11 = 3:1.
+// CPUAHBRatio returns bits [11:10]: CPU to AHB clock ratio: 0 = 1:1, 1 = 2:1, 2 = 4:1, 3 = 3:1.
 func (v SCUHwstrap) CPUAHBRatio() uint8 { return uint8(v >> 10 & 0x3) }
 
 // WithCPUAHBRatio returns v with another CPUAHBRatio.
 func (v SCUHwstrap) WithCPUAHBRatio(x uint8) SCUHwstrap { return v&^(0x3<<10) | SCUHwstrap(x)&0x3<<10 }
 
-// SPIMode returns SPI_MODE: SCU70[13:12]: SPI mode selection. 00 = SPI disabled; 01 = SPI master; 10 = SPI master + SPI slave to AHB bridge; 11 = SPI pass-through.
+// SPIMode returns bits [13:12]: SPI interface: 0 = off, 1 = master, 2 = master and slave-to-AHB bridge, 3 = pass-through.
 func (v SCUHwstrap) SPIMode() uint8 { return uint8(v >> 12 & 0x3) }
 
 // WithSPIMode returns v with another SPIMode.
 func (v SCUHwstrap) WithSPIMode(x uint8) SCUHwstrap { return v&^(0x3<<12) | SCUHwstrap(x)&0x3<<12 }
 
-// LPCDedicatedReset returns LPC_DEDICATED_RESET: SCU70[14]: Select dedicated LPC reset input. 0 = shared with the PCI reset; 1 = pin E19 / GPIOB4.
+// LPCDedicatedReset returns bit [14]: 0 = LPC reset comes from the PCIe reset pin, 1 = LPC reset has a pin of its own, shared with GPIOB4.
 func (v SCUHwstrap) LPCDedicatedReset() bool { return v&(1<<14) != 0 }
 
 // WithLPCDedicatedReset returns v with another LPCDedicatedReset.
@@ -189,7 +992,7 @@ func (v SCUHwstrap) WithLPCDedicatedReset(on bool) SCUHwstrap {
 	return v &^ (1 << 14)
 }
 
-// VGAClassCode returns VGA_CLASS_CODE: SCU70[15]: VGA class code selection. 0 = video device; 1 = VGA device.
+// VGAClassCode returns bit [15]: 0 = class code of a video device, 1 = of a VGA device.
 func (v SCUHwstrap) VGAClassCode() bool { return v&(1<<15) != 0 }
 
 // WithVGAClassCode returns v with another VGAClassCode.
@@ -200,7 +1003,7 @@ func (v SCUHwstrap) WithVGAClassCode(on bool) SCUHwstrap {
 	return v &^ (1 << 15)
 }
 
-// SioAddr4e returns SIO_ADDR_4E: SCU70[16]: SuperIO configuration address. 0 = 0x2E; 1 = 0x4E.
+// SioAddr4e returns bit [16]: Super I/O configuration address: 0 = 0x2E, 1 = 0x4E.
 func (v SCUHwstrap) SioAddr4e() bool { return v&(1<<16) != 0 }
 
 // WithSioAddr4e returns v with another SioAddr4e.
@@ -211,7 +1014,7 @@ func (v SCUHwstrap) WithSioAddr4e(on bool) SCUHwstrap {
 	return v &^ (1 << 16)
 }
 
-// Boot2ndWDTEn returns BOOT_2ND_WDT_EN: SCU70[17]: Enable BMC 2nd boot watchdog timer (WDT2 starts counting at power up; on timeout the BMC resets and boots from CS1#).
+// Boot2ndWDTEn returns bit [17]: 1 = the watchdog for the second boot (WDT2) starts at power up. It resets the BMC and boots from the second flash on CS1# if firmware does not stop it.
 func (v SCUHwstrap) Boot2ndWDTEn() bool { return v&(1<<17) != 0 }
 
 // WithBoot2ndWDTEn returns v with another Boot2ndWDTEn.
@@ -222,7 +1025,7 @@ func (v SCUHwstrap) WithBoot2ndWDTEn(on bool) SCUHwstrap {
 	return v &^ (1 << 17)
 }
 
-// ClkinSelLo returns CLKIN_SEL_LO: SCU70[18]: Clock source selection, low bit; see CLKIN_25MHZ.
+// ClkinSelLo returns bit [18]: With CLKIN_25MHZ as the high bit: 0 = 24 MHz feeds CLKIN, 1 = 48 MHz feeds CLKIN (with 25 MHz on CLKIN the USB clock is 24 MHz when 0 and 48 MHz when 1).
 func (v SCUHwstrap) ClkinSelLo() bool { return v&(1<<18) != 0 }
 
 // WithClkinSelLo returns v with another ClkinSelLo.
@@ -233,7 +1036,7 @@ func (v SCUHwstrap) WithClkinSelLo(on bool) SCUHwstrap {
 	return v &^ (1 << 18)
 }
 
-// AcpiDis returns ACPI_DIS: SCU70[19]: Disable ACPI function.
+// AcpiDis returns bit [19]: 1 = ACPI off.
 func (v SCUHwstrap) AcpiDis() bool { return v&(1<<19) != 0 }
 
 // WithAcpiDis returns v with another AcpiDis.
@@ -244,7 +1047,7 @@ func (v SCUHwstrap) WithAcpiDis(on bool) SCUHwstrap {
 	return v &^ (1 << 19)
 }
 
-// SioDecodeDis returns SIO_DECODE_DIS: SCU70[20]: Disable LPC decoding of SuperIO 0x2E/0x4E address.
+// SioDecodeDis returns bit [20]: 1 = the LPC does not decode the Super I/O address 0x2E or 0x4E.
 func (v SCUHwstrap) SioDecodeDis() bool { return v&(1<<20) != 0 }
 
 // WithSioDecodeDis returns v with another SioDecodeDis.
@@ -255,7 +1058,7 @@ func (v SCUHwstrap) WithSioDecodeDis(on bool) SCUHwstrap {
 	return v &^ (1 << 20)
 }
 
-// GpiodPassthru returns GPIOD_PASSTHRU: SCU70[21]: Enable GPIOD pass-through mode at power on.
+// GpiodPassthru returns bit [21]: 1 = pass-through of GPIOD pairs is on from power up.
 func (v SCUHwstrap) GpiodPassthru() bool { return v&(1<<21) != 0 }
 
 // WithGpiodPassthru returns v with another GpiodPassthru.
@@ -266,7 +1069,7 @@ func (v SCUHwstrap) WithGpiodPassthru(on bool) SCUHwstrap {
 	return v &^ (1 << 21)
 }
 
-// GpioePassthru returns GPIOE_PASSTHRU: SCU70[22]: Enable GPIOE pass-through mode at power on.
+// GpioePassthru returns bit [22]: 1 = pass-through of GPIOE pairs is on from power up.
 func (v SCUHwstrap) GpioePassthru() bool { return v&(1<<22) != 0 }
 
 // WithGpioePassthru returns v with another GpioePassthru.
@@ -277,7 +1080,7 @@ func (v SCUHwstrap) WithGpioePassthru(on bool) SCUHwstrap {
 	return v &^ (1 << 22)
 }
 
-// Clkin25mhz returns CLKIN_25MHZ: SCU70[23]: Clock source selection, high bit.  {SCU70[23], SCU70[18]}: 00 = 24 MHz CLKIN; 01 = 48 MHz CLKIN; 10 = 25 MHz CLKIN with 24 MHz USBCKI; 11 = 25 MHz CLKIN with 48 MHz USBCKI.
+// Clkin25mhz returns bit [23]: High bit of the clock input choice, low bit in CLKIN_SEL_LO. 0 = a 24 or 48 MHz input, 1 = a 25 MHz input.
 func (v SCUHwstrap) Clkin25mhz() bool { return v&(1<<23) != 0 }
 
 // WithClkin25mhz returns v with another Clkin25mhz.
@@ -288,34 +1091,710 @@ func (v SCUHwstrap) WithClkin25mhz(on bool) SCUHwstrap {
 	return v &^ (1 << 23)
 }
 
-// DRAMConfig returns DRAM_CONFIG: SCU70[26:24]: DRAM type and CAS latency.  Even values are DDR3: 000 = CL5/CWL5; 010 = CL6/CWL5; 100 = CL7/CWL6; 110 = CL8/CWL6. Odd values are DDR2: 001 = CL4; 011 = CL5; 101 = CL6; 111 = CL7.
+// DRAMConfig returns bits [26:24]: DRAM type and timing the firmware assumes: 0 = DDR3 CL5 CWL5, 2 = DDR3 CL6 CWL5, 4 = DDR3 CL7 CWL6, 6 = DDR3 CL8 CWL6, 1 = DDR2 CL4, 3 = DDR2 CL5, 5 = DDR2 CL6, 7 = DDR2 CL7.
 func (v SCUHwstrap) DRAMConfig() uint8 { return uint8(v >> 24 & 0x7) }
 
 // WithDRAMConfig returns v with another DRAMConfig.
 func (v SCUHwstrap) WithDRAMConfig(x uint8) SCUHwstrap { return v&^(0x7<<24) | SCUHwstrap(x)&0x7<<24 }
 
-// DRAMSize returns DRAM_SIZE: SCU70[28:27]: DRAM size for the VGA driver. 00 = 64 MB; 01 = 128 MB; 10 = 256 MB; 11 = 512 MB.
+// DRAMSize returns bits [28:27]: DRAM size for the VGA driver only: 0 = 64 MB, 1 = 128 MB, 2 = 256 MB, 3 = 512 MB. The firmware does not read it but must set it right.
 func (v SCUHwstrap) DRAMSize() uint8 { return uint8(v >> 27 & 0x3) }
 
 // WithDRAMSize returns v with another DRAMSize.
 func (v SCUHwstrap) WithDRAMSize(x uint8) SCUHwstrap { return v&^(0x3<<27) | SCUHwstrap(x)&0x3<<27 }
 
-// SwDefined returns SW_DEFINED: SCU70[31:29]: Software defined strap bits.
+// SwDefined returns bits [31:29]: Free for the board or firmware designer to define options.
 func (v SCUHwstrap) SwDefined() uint8 { return uint8(v >> 29 & 0x7) }
 
 // WithSwDefined returns v with another SwDefined.
 func (v SCUHwstrap) WithSwDefined(x uint8) SCUHwstrap { return v&^(0x7<<29) | SCUHwstrap(x)&0x7<<29 }
 
-// SCUMpll: M-PLL Parameter Register (SCU20).  Bits [15:11], [31:18] reserved.
+// SCUHwstrap2: More strap bits.
+type SCUHwstrap2 uint32
+
+// IceResetDis returns bit [0]: 0 = ICE reset mode on, so that an ICE debugger can connect, 1 = off, normal operation. Only the reset control of the ICE is switched off, with it off the debugger cannot stop the ARM at address 0.
+func (v SCUHwstrap2) IceResetDis() bool { return v&1 != 0 }
+
+// WithIceResetDis returns v with another IceResetDis.
+func (v SCUHwstrap2) WithIceResetDis(on bool) SCUHwstrap2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SCUIntCtrl: Interrupts of reset pins and VGA events. Works without the key.
+type SCUIntCtrl uint32
+
+// VGACursorEn returns bit [0]: Interrupt on VGA_CURSOR_CHANGE.
+func (v SCUIntCtrl) VGACursorEn() bool { return v&1 != 0 }
+
+// WithVGACursorEn returns v with another VGACursorEn.
+func (v SCUIntCtrl) WithVGACursorEn(on bool) SCUIntCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGAScratchEn returns bit [1]: Interrupt on VGA_SCRATCH_CHANGE.
+func (v SCUIntCtrl) VGAScratchEn() bool { return v&(1<<1) != 0 }
+
+// WithVGAScratchEn returns v with another VGAScratchEn.
+func (v SCUIntCtrl) WithVGAScratchEn(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PCIERstRiseEn returns bit [2]: Interrupt on PCIE_RST_RISE.
+func (v SCUIntCtrl) PCIERstRiseEn() bool { return v&(1<<2) != 0 }
+
+// WithPCIERstRiseEn returns v with another PCIERstRiseEn.
+func (v SCUIntCtrl) WithPCIERstRiseEn(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PCIERstFallEn returns bit [3]: Interrupt on PCIE_RST_FALL.
+func (v SCUIntCtrl) PCIERstFallEn() bool { return v&(1<<3) != 0 }
+
+// WithPCIERstFallEn returns v with another PCIERstFallEn.
+func (v SCUIntCtrl) WithPCIERstFallEn(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// LPCRstRiseEn returns bit [4]: Interrupt on LPC_RST_RISE.
+func (v SCUIntCtrl) LPCRstRiseEn() bool { return v&(1<<4) != 0 }
+
+// WithLPCRstRiseEn returns v with another LPCRstRiseEn.
+func (v SCUIntCtrl) WithLPCRstRiseEn(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// LPCRstFallEn returns bit [5]: Interrupt on LPC_RST_FALL.
+func (v SCUIntCtrl) LPCRstFallEn() bool { return v&(1<<5) != 0 }
+
+// WithLPCRstFallEn returns v with another LPCRstFallEn.
+func (v SCUIntCtrl) WithLPCRstFallEn(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// MSIEn returns bit [6]: 1 = send an MSI interrupt over PCIe.
+func (v SCUIntCtrl) MSIEn() bool { return v&(1<<6) != 0 }
+
+// WithMSIEn returns v with another MSIEn.
+func (v SCUIntCtrl) WithMSIEn(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// VGACursorChange returns bit [16] (write 1 to clear): The VGA cursor changed.
+func (v SCUIntCtrl) VGACursorChange() bool { return v&(1<<16) != 0 }
+
+// WithVGACursorChange returns v with another VGACursorChange.
+func (v SCUIntCtrl) WithVGACursorChange(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// VGAScratchChange returns bit [17] (write 1 to clear): A VGA scratch register changed.
+func (v SCUIntCtrl) VGAScratchChange() bool { return v&(1<<17) != 0 }
+
+// WithVGAScratchChange returns v with another VGAScratchChange.
+func (v SCUIntCtrl) WithVGAScratchChange(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// PCIERstRise returns bit [18] (write 1 to clear): PCIe reset went from low to high.
+func (v SCUIntCtrl) PCIERstRise() bool { return v&(1<<18) != 0 }
+
+// WithPCIERstRise returns v with another PCIERstRise.
+func (v SCUIntCtrl) WithPCIERstRise(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// PCIERstFall returns bit [19] (write 1 to clear): PCIe reset went from high to low.
+func (v SCUIntCtrl) PCIERstFall() bool { return v&(1<<19) != 0 }
+
+// WithPCIERstFall returns v with another PCIERstFall.
+func (v SCUIntCtrl) WithPCIERstFall(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// LPCRstRise returns bit [20] (write 1 to clear): LPC reset went from low to high.
+func (v SCUIntCtrl) LPCRstRise() bool { return v&(1<<20) != 0 }
+
+// WithLPCRstRise returns v with another LPCRstRise.
+func (v SCUIntCtrl) WithLPCRstRise(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// LPCRstFall returns bit [21] (write 1 to clear): LPC reset went from high to low.
+func (v SCUIntCtrl) LPCRstFall() bool { return v&(1<<21) != 0 }
+
+// WithLPCRstFall returns v with another LPCRstFall.
+func (v SCUIntCtrl) WithLPCRstFall(on bool) SCUIntCtrl {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// SCUMACClkDelay: Clock delays and modes of the two Ethernet MACs. Change only while the MACs are in reset. One step is 0.35 ns.
+type SCUMACClkDelay uint32
+
+// MAC1TXDelay returns bits [3:0]: Output delay of the RGMII TXCLK of MAC1. Bit 3 inverts the clock, bits 2:0 are the delay steps.
+func (v SCUMACClkDelay) MAC1TXDelay() uint8 { return uint8(v & 0xf) }
+
+// WithMAC1TXDelay returns v with another MAC1TXDelay.
+func (v SCUMACClkDelay) WithMAC1TXDelay(x uint8) SCUMACClkDelay {
+	return v&^0xf | SCUMACClkDelay(x)&0xf
+}
+
+// MAC2TXDelay returns bits [7:4]: Output delay of the RGMII TXCLK of MAC2. Bit 7 inverts the clock, bits 6:4 are the delay steps.
+func (v SCUMACClkDelay) MAC2TXDelay() uint8 { return uint8(v >> 4 & 0xf) }
+
+// WithMAC2TXDelay returns v with another MAC2TXDelay.
+func (v SCUMACClkDelay) WithMAC2TXDelay(x uint8) SCUMACClkDelay {
+	return v&^(0xf<<4) | SCUMACClkDelay(x)&0xf<<4
+}
+
+// MAC1RXDelay returns bits [11:8]: Input delay of the RMII RCLK or RGMII RXCLK of MAC1. Bit 11 inverts the clock, bits 10:8 are the delay steps.
+func (v SCUMACClkDelay) MAC1RXDelay() uint8 { return uint8(v >> 8 & 0xf) }
+
+// WithMAC1RXDelay returns v with another MAC1RXDelay.
+func (v SCUMACClkDelay) WithMAC1RXDelay(x uint8) SCUMACClkDelay {
+	return v&^(0xf<<8) | SCUMACClkDelay(x)&0xf<<8
+}
+
+// MAC2RXDelay returns bits [15:12]: Input delay of the RMII RCLK or RGMII RXCLK of MAC2. Bit 15 inverts the clock, bits 14:12 are the delay steps.
+func (v SCUMACClkDelay) MAC2RXDelay() uint8 { return uint8(v >> 12 & 0xf) }
+
+// WithMAC2RXDelay returns v with another MAC2RXDelay.
+func (v SCUMACClkDelay) WithMAC2RXDelay(x uint8) SCUMACClkDelay {
+	return v&^(0xf<<12) | SCUMACClkDelay(x)&0xf<<12
+}
+
+// MAC1RMIITXFalling returns bit [24]: 1 = MAC1 sends RMII data on the falling edge.
+func (v SCUMACClkDelay) MAC1RMIITXFalling() bool { return v&(1<<24) != 0 }
+
+// WithMAC1RMIITXFalling returns v with another MAC1RMIITXFalling.
+func (v SCUMACClkDelay) WithMAC1RMIITXFalling(on bool) SCUMACClkDelay {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// MAC2RMIITXFalling returns bit [25]: 1 = MAC2 sends RMII data on the falling edge.
+func (v SCUMACClkDelay) MAC2RMIITXFalling() bool { return v&(1<<25) != 0 }
+
+// WithMAC2RMIITXFalling returns v with another MAC2RMIITXFalling.
+func (v SCUMACClkDelay) WithMAC2RMIITXFalling(on bool) SCUMACClkDelay {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SCUMisc2Ctrl: More miscellaneous controls.
+type SCUMisc2Ctrl uint32
+
+// DacFs returns bits [2:0]: DAC full swing setting. Output current = (FS + 1) * 12.8 / DACRSET.
+func (v SCUMisc2Ctrl) DacFs() uint8 { return uint8(v & 0x7) }
+
+// WithDacFs returns v with another DacFs.
+func (v SCUMisc2Ctrl) WithDacFs(x uint8) SCUMisc2Ctrl { return v&^0x7 | SCUMisc2Ctrl(x)&0x7 }
+
+// DacGc returns bits [5:3]: DAC gain: 0 = 0%, 1 = 2%, 2 = 4%, 3 = 6%, 4 = 0%, 5 = -2%, 6 = -4%, 7 = -6%.
+func (v SCUMisc2Ctrl) DacGc() uint8 { return uint8(v >> 3 & 0x7) }
+
+// WithDacGc returns v with another DacGc.
+func (v SCUMisc2Ctrl) WithDacGc(x uint8) SCUMisc2Ctrl { return v&^(0x7<<3) | SCUMisc2Ctrl(x)&0x7<<3 }
+
+// SCUMiscCtrl: Miscellaneous controls.
+type SCUMiscCtrl uint32
+
+// LPCSPIDis returns bit [0]: 1 = switch off the LPC to SPI flash interface. Matters only when the strap SPI mode is 1 or 2.
+func (v SCUMiscCtrl) LPCSPIDis() bool { return v&1 != 0 }
+
+// WithLPCSPIDis returns v with another LPCSPIDis.
+func (v SCUMiscCtrl) WithLPCSPIDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// OscOutEn returns bit [1]: 1 = the oscillator clock comes out of pin GPIOG4, for tests.
+func (v SCUMiscCtrl) OscOutEn() bool { return v&(1<<1) != 0 }
+
+// WithOscOutEn returns v with another OscOutEn.
+func (v SCUMiscCtrl) WithOscOutEn(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// DpllDis returns bit [2]: 1 = D-PLL off. Takes priority.
+func (v SCUMiscCtrl) DpllDis() bool { return v&(1<<2) != 0 }
+
+// WithDpllDis returns v with another DpllDis.
+func (v SCUMiscCtrl) WithDpllDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// DacDis returns bit [3]: 1 = video DAC off. Takes priority.
+func (v SCUMiscCtrl) DacDis() bool { return v&(1<<3) != 0 }
+
+// WithDacDis returns v with another DacDis.
+func (v SCUMiscCtrl) WithDacDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// D2pllDis returns bit [4]: 1 = D2-PLL off. Takes priority.
+func (v SCUMiscCtrl) D2pllDis() bool { return v&(1<<4) != 0 }
+
+// WithD2pllDis returns v with another D2pllDis.
+func (v SCUMiscCtrl) WithD2pllDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// VGARegAccessEn returns bit [5]: 1 = VGA registers can be accessed even if the straps do not choose VGA mode.
+func (v SCUMiscCtrl) VGARegAccessEn() bool { return v&(1<<5) != 0 }
+
+// WithVGARegAccessEn returns v with another VGARegAccessEn.
+func (v SCUMiscCtrl) WithVGARegAccessEn(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// VGACrtDis returns bit [6]: 1 = switch off the VGA CRT display in direct fetch mode of the video engine.
+func (v SCUMiscCtrl) VGACrtDis() bool { return v&(1<<6) != 0 }
+
+// WithVGACrtDis returns v with another VGACrtDis.
+func (v SCUMiscCtrl) WithVGACrtDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// CrtMode returns bit [7]: 0 = VGA mode, 1 = 2D CRT mode.
+func (v SCUMiscCtrl) CrtMode() bool { return v&(1<<7) != 0 }
+
+// WithCrtMode returns v with another CrtMode.
+func (v SCUMiscCtrl) WithCrtMode(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// P2aDis returns bit [8]: 1 = switch off the PCI to AHB bridge.
+func (v SCUMiscCtrl) P2aDis() bool { return v&(1<<8) != 0 }
+
+// WithP2aDis returns v with another P2aDis.
+func (v SCUMiscCtrl) WithP2aDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// VideoOutDelayLo returns bit [9]: Bit 0 of the video port output clock delay, bits 3:1 are in CLK_SEL.
+func (v SCUMiscCtrl) VideoOutDelayLo() bool { return v&(1<<9) != 0 }
+
+// WithVideoOutDelayLo returns v with another VideoOutDelayLo.
+func (v SCUMiscCtrl) WithVideoOutDelayLo(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// YclkInv returns bit [11]: 1 = YCLK comes from the inverted MCLK.
+func (v SCUMiscCtrl) YclkInv() bool { return v&(1<<11) != 0 }
+
+// WithYclkInv returns v with another YclkInv.
+func (v SCUMiscCtrl) WithYclkInv(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// UARTDiv13 returns bit [12]: 1 = the baud rate of UART1 to UART5 comes from 24 MHz / 13 instead of 24 MHz.
+func (v SCUMiscCtrl) UARTDiv13() bool { return v&(1<<12) != 0 }
+
+// WithUARTDiv13 returns v with another UARTDiv13.
+func (v SCUMiscCtrl) WithUARTDiv13(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// VUARTTimeout returns bit [13]: Timeout setting of the virtual UART.
+func (v SCUMiscCtrl) VUARTTimeout() bool { return v&(1<<13) != 0 }
+
+// WithVUARTTimeout returns v with another VUARTTimeout.
+func (v SCUMiscCtrl) WithVUARTTimeout(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// JTAGMasterToPCIEPHY returns bit [14]: 1 = connect the JTAG master straight to the PCIe PHY.
+func (v SCUMiscCtrl) JTAGMasterToPCIEPHY() bool { return v&(1<<14) != 0 }
+
+// WithJTAGMasterToPCIEPHY returns v with another JTAGMasterToPCIEPHY.
+func (v SCUMiscCtrl) WithJTAGMasterToPCIEPHY(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// JTAGToPCIEPHY returns bit [15]: 1 = connect the JTAG pins straight to the PCIe PHY.
+func (v SCUMiscCtrl) JTAGToPCIEPHY() bool { return v&(1<<15) != 0 }
+
+// WithJTAGToPCIEPHY returns v with another JTAGToPCIEPHY.
+func (v SCUMiscCtrl) WithJTAGToPCIEPHY(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// DacSrc returns bits [17:16]: Source of the DAC: 0 = VGA, 1 = graphics CRT, 2 or 3 = DVO pass-through.
+func (v SCUMiscCtrl) DacSrc() uint8 { return uint8(v >> 16 & 0x3) }
+
+// WithDacSrc returns v with another DacSrc.
+func (v SCUMiscCtrl) WithDacSrc(x uint8) SCUMiscCtrl { return v&^(0x3<<16) | SCUMiscCtrl(x)&0x3<<16 }
+
+// DvoSrc returns bit [18]: Display output on the DVO pins: 0 = VGA mode, 1 = graphics CRT mode.
+func (v SCUMiscCtrl) DvoSrc() bool { return v&(1<<18) != 0 }
+
+// WithDvoSrc returns v with another DvoSrc.
+func (v SCUMiscCtrl) WithDvoSrc(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// VGAPrefetch returns bit [19]: Prefetch bit in the PCI config space of the VGA: 0 = reads 0, 1 = reads 1.
+func (v SCUMiscCtrl) VGAPrefetch() bool { return v&(1<<19) != 0 }
+
+// WithVGAPrefetch returns v with another VGAPrefetch.
+func (v SCUMiscCtrl) WithVGAPrefetch(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// PLLAssign returns bits [21:20]: Use of the display PLLs: 0 or 1 = D-PLL for the VGA and D2-PLL for the graphics CRT, 2 or 3 = reserved.
+func (v SCUMiscCtrl) PLLAssign() uint8 { return uint8(v >> 20 & 0x3) }
+
+// WithPLLAssign returns v with another PLLAssign.
+func (v SCUMiscCtrl) WithPLLAssign(x uint8) SCUMiscCtrl { return v&^(0x3<<20) | SCUMiscCtrl(x)&0x3<<20 }
+
+// P2aFlashWriteDis returns bit [22]: 1 = the PCIe to AHB bridge ignores writes to 0x00000000 to 0x17FFFFFF and 0x20000000 to 0x2FFFFFFF.
+func (v SCUMiscCtrl) P2aFlashWriteDis() bool { return v&(1<<22) != 0 }
+
+// WithP2aFlashWriteDis returns v with another P2aFlashWriteDis.
+func (v SCUMiscCtrl) WithP2aFlashWriteDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// P2aSOCWriteDis returns bit [23]: 1 = the PCIe to AHB bridge ignores writes to 0x18000000 to 0x1FFFFFFF and 0x60000000 to 0xFFFFFFFF.
+func (v SCUMiscCtrl) P2aSOCWriteDis() bool { return v&(1<<23) != 0 }
+
+// WithP2aSOCWriteDis returns v with another P2aSOCWriteDis.
+func (v SCUMiscCtrl) WithP2aSOCWriteDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// P2aSPIWriteDis returns bit [24]: 1 = the PCIe to AHB bridge ignores writes to 0x30000000 to 0x3FFFFFFF.
+func (v SCUMiscCtrl) P2aSPIWriteDis() bool { return v&(1<<24) != 0 }
+
+// WithP2aSPIWriteDis returns v with another P2aSPIWriteDis.
+func (v SCUMiscCtrl) WithP2aSPIWriteDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// P2aDRAMWriteDis returns bit [25]: 1 = the PCIe to AHB bridge ignores writes to 0x40000000 to 0x5FFFFFFF.
+func (v SCUMiscCtrl) P2aDRAMWriteDis() bool { return v&(1<<25) != 0 }
+
+// WithP2aDRAMWriteDis returns v with another P2aDRAMWriteDis.
+func (v SCUMiscCtrl) WithP2aDRAMWriteDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// JTAGMasterDis returns bit [26]: 1 = switch the JTAG master off, so that an ICE debugger works. It overrides SYSRST_CTRL.JTAG_MASTER. Set it when the debugger first halts the CPU after each connection.
+func (v SCUMiscCtrl) JTAGMasterDis() bool { return v&(1<<26) != 0 }
+
+// WithJTAGMasterDis returns v with another JTAGMasterDis.
+func (v SCUMiscCtrl) WithJTAGMasterDis(on bool) SCUMiscCtrl {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// SCUMmioDecode: Which controllers answer in the BMC MMIO window of the PCIe BMC device. The offsets are inside that window.
+type SCUMmioDecode uint32
+
+// ADCEn returns bit [0]: 1 = offset 0x2000 decodes the ADC.
+func (v SCUMmioDecode) ADCEn() bool { return v&1 != 0 }
+
+// WithADCEn returns v with another ADCEn.
+func (v SCUMmioDecode) WithADCEn(on bool) SCUMmioDecode {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PWMTachEn returns bit [1]: 1 = offset 0x3000 decodes the PWM and tachometer controller.
+func (v SCUMmioDecode) PWMTachEn() bool { return v&(1<<1) != 0 }
+
+// WithPWMTachEn returns v with another PWMTachEn.
+func (v SCUMmioDecode) WithPWMTachEn(on bool) SCUMmioDecode {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// GPIOEn returns bit [2]: 1 = offset 0x4000 decodes the GPIO controller.
+func (v SCUMmioDecode) GPIOEn() bool { return v&(1<<2) != 0 }
+
+// WithGPIOEn returns v with another GPIOEn.
+func (v SCUMmioDecode) WithGPIOEn(on bool) SCUMmioDecode {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// I2CEn returns bit [3]: 1 = offset 0x5000 decodes the I2C controllers.
+func (v SCUMmioDecode) I2CEn() bool { return v&(1<<3) != 0 }
+
+// WithI2CEn returns v with another I2CEn.
+func (v SCUMmioDecode) WithI2CEn(on bool) SCUMmioDecode {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PECIRelocEn returns bit [4]: 1 = offset 0x6000 decodes the PECI or a relocated controller.
+func (v SCUMmioDecode) PECIRelocEn() bool { return v&(1<<4) != 0 }
+
+// WithPECIRelocEn returns v with another PECIRelocEn.
+func (v SCUMmioDecode) WithPECIRelocEn(on bool) SCUMmioDecode {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// LPCRelocEn returns bit [5]: 1 = offset 0x7000 decodes the LPC or a relocated controller.
+func (v SCUMmioDecode) LPCRelocEn() bool { return v&(1<<5) != 0 }
+
+// WithLPCRelocEn returns v with another LPCRelocEn.
+func (v SCUMmioDecode) WithLPCRelocEn(on bool) SCUMmioDecode {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// MailboxEn returns bit [6]: 1 = offset 0xC000 decodes the mailbox.
+func (v SCUMmioDecode) MailboxEn() bool { return v&(1<<6) != 0 }
+
+// WithMailboxEn returns v with another MailboxEn.
+func (v SCUMmioDecode) WithMailboxEn(on bool) SCUMmioDecode {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// SRAMEn returns bit [7]: 1 = offset 0xD000 decodes the shared SRAM area.
+func (v SCUMmioDecode) SRAMEn() bool { return v&(1<<7) != 0 }
+
+// WithSRAMEn returns v with another SRAMEn.
+func (v SCUMmioDecode) WithSRAMEn(on bool) SCUMmioDecode {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// DRAMEn returns bit [8]: 1 = offset 0xE000 decodes the shared DRAM area.
+func (v SCUMmioDecode) DRAMEn() bool { return v&(1<<8) != 0 }
+
+// WithDRAMEn returns v with another DRAMEn.
+func (v SCUMmioDecode) WithDRAMEn(on bool) SCUMmioDecode {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// MSI32bit returns bit [12]: 1 = MSI uses 32-bit addresses.
+func (v SCUMmioDecode) MSI32bit() bool { return v&(1<<12) != 0 }
+
+// WithMSI32bit returns v with another MSI32bit.
+func (v SCUMmioDecode) WithMSI32bit(on bool) SCUMmioDecode {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Mmio256mb returns bit [13]: 1 = the MMIO decode area is 256 MB.
+func (v SCUMmioDecode) Mmio256mb() bool { return v&(1<<13) != 0 }
+
+// WithMmio256mb returns v with another Mmio256mb.
+func (v SCUMmioDecode) WithMmio256mb(on bool) SCUMmioDecode {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// DRAMSize returns bits [18:16]: Size of the shared DRAM area: 0 = 4 KB, 1 = 8 KB, 2 = 16 KB, 3 = 32 KB, 4 = 64 KB, 5 = 128 KB.
+func (v SCUMmioDecode) DRAMSize() uint8 { return uint8(v >> 16 & 0x7) }
+
+// WithDRAMSize returns v with another DRAMSize.
+func (v SCUMmioDecode) WithDRAMSize(x uint8) SCUMmioDecode {
+	return v&^(0x7<<16) | SCUMmioDecode(x)&0x7<<16
+}
+
+// SCUMmioDRAMBase: Location of the shared memory area at MMIO offset 0xE000. Bits 31:29 of the address are 2.
+type SCUMmioDRAMBase uint32
+
+// Base returns bits [28:12]: Address bits 28:12.
+func (v SCUMmioDRAMBase) Base() uint32 { return uint32(v >> 12 & 0x1ffff) }
+
+// WithBase returns v with another Base.
+func (v SCUMmioDRAMBase) WithBase(x uint32) SCUMmioDRAMBase {
+	return v&^(0x1ffff<<12) | SCUMmioDRAMBase(x)&0x1ffff<<12
+}
+
+// SCUMmioMailboxBase: Location of the mailbox area in the MMIO window.
+type SCUMmioMailboxBase uint32
+
+// Base returns bits [31:12]: Base address bits 31:12.
+func (v SCUMmioMailboxBase) Base() uint32 { return uint32(v >> 12 & 0xfffff) }
+
+// WithBase returns v with another Base.
+func (v SCUMmioMailboxBase) WithBase(x uint32) SCUMmioMailboxBase {
+	return v&^(0xfffff<<12) | SCUMmioMailboxBase(x)&0xfffff<<12
+}
+
+// SCUMmioReloc1Base: Location of the first relocated controller area in the MMIO window.
+type SCUMmioReloc1Base uint32
+
+// Base returns bits [31:12]: Base address bits 31:12.
+func (v SCUMmioReloc1Base) Base() uint32 { return uint32(v >> 12 & 0xfffff) }
+
+// WithBase returns v with another Base.
+func (v SCUMmioReloc1Base) WithBase(x uint32) SCUMmioReloc1Base {
+	return v&^(0xfffff<<12) | SCUMmioReloc1Base(x)&0xfffff<<12
+}
+
+// SCUMmioReloc2Base: Location of the second relocated controller area in the MMIO window.
+type SCUMmioReloc2Base uint32
+
+// Base returns bits [31:12]: Base address bits 31:12.
+func (v SCUMmioReloc2Base) Base() uint32 { return uint32(v >> 12 & 0xfffff) }
+
+// WithBase returns v with another Base.
+func (v SCUMmioReloc2Base) WithBase(x uint32) SCUMmioReloc2Base {
+	return v&^(0xfffff<<12) | SCUMmioReloc2Base(x)&0xfffff<<12
+}
+
+// SCUMmioSRAMBase: Location of the shared SRAM area. Address is 0x1E720000 plus BASE in steps of 4 KB.
+type SCUMmioSRAMBase uint32
+
+// Base returns bits [14:12]: Address bits 14:12.
+func (v SCUMmioSRAMBase) Base() uint8 { return uint8(v >> 12 & 0x7) }
+
+// WithBase returns v with another Base.
+func (v SCUMmioSRAMBase) WithBase(x uint8) SCUMmioSRAMBase {
+	return v&^(0x7<<12) | SCUMmioSRAMBase(x)&0x7<<12
+}
+
+// SCUMpll: M-PLL parameters, it makes the memory clock. Off and bypassed after reset.
 type SCUMpll uint32
 
-// Denum returns DENUM: SCU20[3:0]: M-PLL denumerator.
+// Denum returns bits [3:0]: Denominator, divides by DENUM + 1.
 func (v SCUMpll) Denum() uint8 { return uint8(v & 0xf) }
 
 // WithDenum returns v with another Denum.
 func (v SCUMpll) WithDenum(x uint8) SCUMpll { return v&^0xf | SCUMpll(x)&0xf }
 
-// Od returns OD: SCU20[4]: M-PLL output divider. Output scales by (2 - OD).
+// Od returns bit [4]: Output divider: output is multiplied by 2 - OD.
 func (v SCUMpll) Od() bool { return v&(1<<4) != 0 }
 
 // WithOd returns v with another Od.
@@ -326,13 +1805,13 @@ func (v SCUMpll) WithOd(on bool) SCUMpll {
 	return v &^ (1 << 4)
 }
 
-// Num returns NUM: SCU20[10:5]: M-PLL numerator.
+// Num returns bits [10:5]: Numerator, multiplies by NUM + 2.
 func (v SCUMpll) Num() uint8 { return uint8(v >> 5 & 0x3f) }
 
 // WithNum returns v with another Num.
 func (v SCUMpll) WithNum(x uint8) SCUMpll { return v&^(0x3f<<5) | SCUMpll(x)&0x3f<<5 }
 
-// PowerDown returns POWER_DOWN: SCU20[16]: Turn off the M-PLL (power down, output 0).
+// PowerDown returns bit [16]: 1 = the PLL is off and outputs 0.
 func (v SCUMpll) PowerDown() bool { return v&(1<<16) != 0 }
 
 // WithPowerDown returns v with another PowerDown.
@@ -343,7 +1822,7 @@ func (v SCUMpll) WithPowerDown(on bool) SCUMpll {
 	return v &^ (1 << 16)
 }
 
-// Bypass returns BYPASS: SCU20[17]: M-PLL bypass mode: the output is CLKIN.  Set together with POWER_DOWN after reset; do not rely on the output then.
+// Bypass returns bit [17]: 1 = the PLL output is the CLKIN input.
 func (v SCUMpll) Bypass() bool { return v&(1<<17) != 0 }
 
 // WithBypass returns v with another Bypass.
@@ -354,31 +1833,2610 @@ func (v SCUMpll) WithBypass(on bool) SCUMpll {
 	return v &^ (1 << 17)
 }
 
-// SCUProtect: Protection Key Register (SCU00).
+// SCUPCIECtrl: PCIe device settings of the VGA device (device 0) and the BMC device (device 1).
+type SCUPCIECtrl uint32
+
+// VGAEn returns bit [0]: 1 = the VGA device (device 0) exists.
+func (v SCUPCIECtrl) VGAEn() bool { return v&1 != 0 }
+
+// WithVGAEn returns v with another VGAEn.
+func (v SCUPCIECtrl) WithVGAEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGAMmioEn returns bit [1]: 1 = BMC MMIO decode on the VGA device.
+func (v SCUPCIECtrl) VGAMmioEn() bool { return v&(1<<1) != 0 }
+
+// WithVGAMmioEn returns v with another VGAMmioEn.
+func (v SCUPCIECtrl) WithVGAMmioEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// VGALPCRelocEn returns bit [2]: 1 = relocate the LPC I/O decode on the VGA device.
+func (v SCUPCIECtrl) VGALPCRelocEn() bool { return v&(1<<2) != 0 }
+
+// WithVGALPCRelocEn returns v with another VGALPCRelocEn.
+func (v SCUPCIECtrl) WithVGALPCRelocEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// VGAMSIEn returns bit [3]: 1 = MSI on the VGA device.
+func (v SCUPCIECtrl) VGAMSIEn() bool { return v&(1<<3) != 0 }
+
+// WithVGAMSIEn returns v with another VGAMSIEn.
+func (v SCUPCIECtrl) WithVGAMSIEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// VGAMCTPEn returns bit [4]: 1 = MCTP on the VGA device.
+func (v SCUPCIECtrl) VGAMCTPEn() bool { return v&(1<<4) != 0 }
+
+// WithVGAMCTPEn returns v with another VGAMCTPEn.
+func (v SCUPCIECtrl) WithVGAMCTPEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// VGAIntEn returns bit [5]: 1 = interrupt on the VGA device.
+func (v SCUPCIECtrl) VGAIntEn() bool { return v&(1<<5) != 0 }
+
+// WithVGAIntEn returns v with another VGAIntEn.
+func (v SCUPCIECtrl) WithVGAIntEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// VGADMAEn returns bit [6]: 1 = PCIe DMA on the VGA device.
+func (v SCUPCIECtrl) VGADMAEn() bool { return v&(1<<6) != 0 }
+
+// WithVGADMAEn returns v with another VGADMAEn.
+func (v SCUPCIECtrl) WithVGADMAEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// BMCEn returns bit [8]: 1 = the BMC device (device 1) exists.
+func (v SCUPCIECtrl) BMCEn() bool { return v&(1<<8) != 0 }
+
+// WithBMCEn returns v with another BMCEn.
+func (v SCUPCIECtrl) WithBMCEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// BMCMmioEn returns bit [9]: 1 = BMC MMIO on the BMC device.
+func (v SCUPCIECtrl) BMCMmioEn() bool { return v&(1<<9) != 0 }
+
+// WithBMCMmioEn returns v with another BMCMmioEn.
+func (v SCUPCIECtrl) WithBMCMmioEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// BMCLPCRelocEn returns bit [10]: 1 = relocate the LPC I/O on the BMC device.
+func (v SCUPCIECtrl) BMCLPCRelocEn() bool { return v&(1<<10) != 0 }
+
+// WithBMCLPCRelocEn returns v with another BMCLPCRelocEn.
+func (v SCUPCIECtrl) WithBMCLPCRelocEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// BMCMSIEn returns bit [11]: 1 = MSI on the BMC device.
+func (v SCUPCIECtrl) BMCMSIEn() bool { return v&(1<<11) != 0 }
+
+// WithBMCMSIEn returns v with another BMCMSIEn.
+func (v SCUPCIECtrl) WithBMCMSIEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// BMCMCTPEn returns bit [12]: 1 = MCTP on the BMC device.
+func (v SCUPCIECtrl) BMCMCTPEn() bool { return v&(1<<12) != 0 }
+
+// WithBMCMCTPEn returns v with another BMCMCTPEn.
+func (v SCUPCIECtrl) WithBMCMCTPEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// BMCIntEn returns bit [13]: 1 = interrupt on the BMC device.
+func (v SCUPCIECtrl) BMCIntEn() bool { return v&(1<<13) != 0 }
+
+// WithBMCIntEn returns v with another BMCIntEn.
+func (v SCUPCIECtrl) WithBMCIntEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// BMCDMAEn returns bit [14]: 1 = PCIe DMA on the BMC device.
+func (v SCUPCIECtrl) BMCDMAEn() bool { return v&(1<<14) != 0 }
+
+// WithBMCDMAEn returns v with another BMCDMAEn.
+func (v SCUPCIECtrl) WithBMCDMAEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// E2lEn returns bit [15]: 1 = E2L on.
+func (v SCUPCIECtrl) E2lEn() bool { return v&(1<<15) != 0 }
+
+// WithE2lEn returns v with another E2lEn.
+func (v SCUPCIECtrl) WithE2lEn(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// MSIDis returns bit [16]: 1 = switch off MSI on the VGA device and the BMC device.
+func (v SCUPCIECtrl) MSIDis() bool { return v&(1<<16) != 0 }
+
+// WithMSIDis returns v with another MSIDis.
+func (v SCUPCIECtrl) WithMSIDis(on bool) SCUPCIECtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// SCUPCICfg1: PCI device and vendor ID of the VGA and BMC devices.
+type SCUPCICfg1 uint32
+
+// VendorID returns bits [15:0]: PCI vendor ID. Better not to change it.
+func (v SCUPCICfg1) VendorID() uint16 { return uint16(v & 0xffff) }
+
+// WithVendorID returns v with another VendorID.
+func (v SCUPCICfg1) WithVendorID(x uint16) SCUPCICfg1 { return v&^0xffff | SCUPCICfg1(x)&0xffff }
+
+// DeviceID returns bits [31:16]: PCI device ID. Better not to change it.
+func (v SCUPCICfg1) DeviceID() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithDeviceID returns v with another DeviceID.
+func (v SCUPCICfg1) WithDeviceID(x uint16) SCUPCICfg1 {
+	return v&^(0xffff<<16) | SCUPCICfg1(x)&0xffff<<16
+}
+
+// SCUPCICfg2: PCI subsystem IDs.
+type SCUPCICfg2 uint32
+
+// SubvendorID returns bits [15:0]: PCI subsystem vendor ID. Set by the customer.
+func (v SCUPCICfg2) SubvendorID() uint16 { return uint16(v & 0xffff) }
+
+// WithSubvendorID returns v with another SubvendorID.
+func (v SCUPCICfg2) WithSubvendorID(x uint16) SCUPCICfg2 { return v&^0xffff | SCUPCICfg2(x)&0xffff }
+
+// SubsysID returns bits [31:16]: PCI subsystem ID. Set by the customer.
+func (v SCUPCICfg2) SubsysID() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithSubsysID returns v with another SubsysID.
+func (v SCUPCICfg2) WithSubsysID(x uint16) SCUPCICfg2 {
+	return v&^(0xffff<<16) | SCUPCICfg2(x)&0xffff<<16
+}
+
+// SCUPCICfg3: PCI class code and revision.
+type SCUPCICfg3 uint32
+
+// RevisionID returns bits [7:0]: PCI revision ID. Better not to change it.
+func (v SCUPCICfg3) RevisionID() uint8 { return uint8(v & 0xff) }
+
+// WithRevisionID returns v with another RevisionID.
+func (v SCUPCICfg3) WithRevisionID(x uint8) SCUPCICfg3 { return v&^0xff | SCUPCICfg3(x)&0xff }
+
+// ClassCode returns bits [31:8]: PCI class code. Better not to change it.
+func (v SCUPCICfg3) ClassCode() uint32 { return uint32(v >> 8 & 0xffffff) }
+
+// WithClassCode returns v with another ClassCode.
+func (v SCUPCICfg3) WithClassCode(x uint32) SCUPCICfg3 {
+	return v&^(0xffffff<<8) | SCUPCICfg3(x)&0xffffff<<8
+}
+
+// SCUPinCtrl1: Pin function selection 1. 1 = the pin has the function listed, 0 = it keeps its other function.
+type SCUPinCtrl1 uint32
+
+// Mac1linkEn returns bit [0]: MAC1 PHY link interrupt input pin MAC1LINK.
+func (v SCUPinCtrl1) Mac1linkEn() bool { return v&1 != 0 }
+
+// WithMac1linkEn returns v with another Mac1linkEn.
+func (v SCUPinCtrl1) WithMac1linkEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Mac2linkEn returns bit [1]: MAC2 PHY link interrupt input pin MAC2LINK.
+func (v SCUPinCtrl1) Mac2linkEn() bool { return v&(1<<1) != 0 }
+
+// WithMac2linkEn returns v with another Mac2linkEn.
+func (v SCUPinCtrl1) WithMac2linkEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Timer3PulseEn returns bit [2]: Timer 3 pulse output pin. Works only when the strap CLKIN_25MHZ is 0.
+func (v SCUPinCtrl1) Timer3PulseEn() bool { return v&(1<<2) != 0 }
+
+// WithTimer3PulseEn returns v with another Timer3PulseEn.
+func (v SCUPinCtrl1) WithTimer3PulseEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Timer4PulseEn returns bit [3]: Timer 4 pulse output pin. Works only when the strap CLKIN_25MHZ is 0.
+func (v SCUPinCtrl1) Timer4PulseEn() bool { return v&(1<<3) != 0 }
+
+// WithTimer4PulseEn returns v with another Timer4PulseEn.
+func (v SCUPinCtrl1) WithTimer4PulseEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Timer5PulseEn returns bit [4]: Timer 5 pulse output pin.
+func (v SCUPinCtrl1) Timer5PulseEn() bool { return v&(1<<4) != 0 }
+
+// WithTimer5PulseEn returns v with another Timer5PulseEn.
+func (v SCUPinCtrl1) WithTimer5PulseEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Timer6PulseEn returns bit [5]: Timer 6 pulse output pin.
+func (v SCUPinCtrl1) Timer6PulseEn() bool { return v&(1<<5) != 0 }
+
+// WithTimer6PulseEn returns v with another Timer6PulseEn.
+func (v SCUPinCtrl1) WithTimer6PulseEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Timer7PulseEn returns bit [6]: Timer 7 pulse output pin.
+func (v SCUPinCtrl1) Timer7PulseEn() bool { return v&(1<<6) != 0 }
+
+// WithTimer7PulseEn returns v with another Timer7PulseEn.
+func (v SCUPinCtrl1) WithTimer7PulseEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Timer8PulseEn returns bit [7]: Timer 8 pulse output pin.
+func (v SCUPinCtrl1) Timer8PulseEn() bool { return v&(1<<7) != 0 }
+
+// WithTimer8PulseEn returns v with another Timer8PulseEn.
+func (v SCUPinCtrl1) WithTimer8PulseEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Salt1En returns bit [8]: I2C1 dedicated alert pin SALT1.
+func (v SCUPinCtrl1) Salt1En() bool { return v&(1<<8) != 0 }
+
+// WithSalt1En returns v with another Salt1En.
+func (v SCUPinCtrl1) WithSalt1En(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Salt2En returns bit [9]: I2C2 dedicated alert pin SALT2.
+func (v SCUPinCtrl1) Salt2En() bool { return v&(1<<9) != 0 }
+
+// WithSalt2En returns v with another Salt2En.
+func (v SCUPinCtrl1) WithSalt2En(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Salt3En returns bit [10]: I2C3 dedicated alert pin SALT3.
+func (v SCUPinCtrl1) Salt3En() bool { return v&(1<<10) != 0 }
+
+// WithSalt3En returns v with another Salt3En.
+func (v SCUPinCtrl1) WithSalt3En(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Salt4En returns bit [11]: I2C4 dedicated alert pin SALT4.
+func (v SCUPinCtrl1) Salt4En() bool { return v&(1<<11) != 0 }
+
+// WithSalt4En returns v with another Salt4En.
+func (v SCUPinCtrl1) WithSalt4En(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// LpcrstEn returns bit [12]: LPC LPCRST# dedicated reset pin. The strap LPC_DEDICATED_RESET also enables it.
+func (v SCUPinCtrl1) LpcrstEn() bool { return v&(1<<12) != 0 }
+
+// WithLpcrstEn returns v with another LpcrstEn.
+func (v SCUPinCtrl1) WithLpcrstEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// LpcpdSmiEn returns bit [13]: LPC LPCPD# and LPCSMI# pin.
+func (v SCUPinCtrl1) LpcpdSmiEn() bool { return v&(1<<13) != 0 }
+
+// WithLpcpdSmiEn returns v with another LpcpdSmiEn.
+func (v SCUPinCtrl1) WithLpcpdSmiEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// LpcpmeEn returns bit [14]: LPC LPCPME# pin.
+func (v SCUPinCtrl1) LpcpmeEn() bool { return v&(1<<14) != 0 }
+
+// WithLpcpmeEn returns v with another LpcpmeEn.
+func (v SCUPinCtrl1) WithLpcpmeEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Spics1ExtrstEn returns bit [15]: Flash SPICS1# pin or the EXTRST# pin.
+func (v SCUPinCtrl1) Spics1ExtrstEn() bool { return v&(1<<15) != 0 }
+
+// WithSpics1ExtrstEn returns v with another Spics1ExtrstEn.
+func (v SCUPinCtrl1) WithSpics1ExtrstEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// UART3NctsEn returns bit [16]: UART3 NCTS3 pin.
+func (v SCUPinCtrl1) UART3NctsEn() bool { return v&(1<<16) != 0 }
+
+// WithUART3NctsEn returns v with another UART3NctsEn.
+func (v SCUPinCtrl1) WithUART3NctsEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// UART3NdcdEn returns bit [17]: UART3 NDCD3 pin.
+func (v SCUPinCtrl1) UART3NdcdEn() bool { return v&(1<<17) != 0 }
+
+// WithUART3NdcdEn returns v with another UART3NdcdEn.
+func (v SCUPinCtrl1) WithUART3NdcdEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// UART3NdsrEn returns bit [18]: UART3 NDSR3 pin.
+func (v SCUPinCtrl1) UART3NdsrEn() bool { return v&(1<<18) != 0 }
+
+// WithUART3NdsrEn returns v with another UART3NdsrEn.
+func (v SCUPinCtrl1) WithUART3NdsrEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// UART3NriEn returns bit [19]: UART3 NRI3 pin.
+func (v SCUPinCtrl1) UART3NriEn() bool { return v&(1<<19) != 0 }
+
+// WithUART3NriEn returns v with another UART3NriEn.
+func (v SCUPinCtrl1) WithUART3NriEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// UART3NdtrEn returns bit [20]: UART3 NDTR3 pin.
+func (v SCUPinCtrl1) UART3NdtrEn() bool { return v&(1<<20) != 0 }
+
+// WithUART3NdtrEn returns v with another UART3NdtrEn.
+func (v SCUPinCtrl1) WithUART3NdtrEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// UART3NrtsEn returns bit [21]: UART3 NRTS3 pin.
+func (v SCUPinCtrl1) UART3NrtsEn() bool { return v&(1<<21) != 0 }
+
+// WithUART3NrtsEn returns v with another UART3NrtsEn.
+func (v SCUPinCtrl1) WithUART3NrtsEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// UART3TxdEn returns bit [22]: UART3 TXD3 pin.
+func (v SCUPinCtrl1) UART3TxdEn() bool { return v&(1<<22) != 0 }
+
+// WithUART3TxdEn returns v with another UART3TxdEn.
+func (v SCUPinCtrl1) WithUART3TxdEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// UART3RxdEn returns bit [23]: UART3 RXD3 pin.
+func (v SCUPinCtrl1) UART3RxdEn() bool { return v&(1<<23) != 0 }
+
+// WithUART3RxdEn returns v with another UART3RxdEn.
+func (v SCUPinCtrl1) WithUART3RxdEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// UART4NctsEn returns bit [24]: UART4 NCTS4 pin.
+func (v SCUPinCtrl1) UART4NctsEn() bool { return v&(1<<24) != 0 }
+
+// WithUART4NctsEn returns v with another UART4NctsEn.
+func (v SCUPinCtrl1) WithUART4NctsEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// UART4NdcdEn returns bit [25]: UART4 NDCD4 pin.
+func (v SCUPinCtrl1) UART4NdcdEn() bool { return v&(1<<25) != 0 }
+
+// WithUART4NdcdEn returns v with another UART4NdcdEn.
+func (v SCUPinCtrl1) WithUART4NdcdEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// UART4NdsrEn returns bit [26]: UART4 NDSR4 pin.
+func (v SCUPinCtrl1) UART4NdsrEn() bool { return v&(1<<26) != 0 }
+
+// WithUART4NdsrEn returns v with another UART4NdsrEn.
+func (v SCUPinCtrl1) WithUART4NdsrEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// UART4NriEn returns bit [27]: UART4 NRI4 pin.
+func (v SCUPinCtrl1) UART4NriEn() bool { return v&(1<<27) != 0 }
+
+// WithUART4NriEn returns v with another UART4NriEn.
+func (v SCUPinCtrl1) WithUART4NriEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// UART4NdtrEn returns bit [28]: UART4 NDTR4 pin.
+func (v SCUPinCtrl1) UART4NdtrEn() bool { return v&(1<<28) != 0 }
+
+// WithUART4NdtrEn returns v with another UART4NdtrEn.
+func (v SCUPinCtrl1) WithUART4NdtrEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// UART4NrtsEn returns bit [29]: UART4 NRTS4 pin.
+func (v SCUPinCtrl1) UART4NrtsEn() bool { return v&(1<<29) != 0 }
+
+// WithUART4NrtsEn returns v with another UART4NrtsEn.
+func (v SCUPinCtrl1) WithUART4NrtsEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// UART4TxdEn returns bit [30]: UART4 TXD4 pin.
+func (v SCUPinCtrl1) UART4TxdEn() bool { return v&(1<<30) != 0 }
+
+// WithUART4TxdEn returns v with another UART4TxdEn.
+func (v SCUPinCtrl1) WithUART4TxdEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// UART4RxdEn returns bit [31]: UART4 RXD4 pin.
+func (v SCUPinCtrl1) UART4RxdEn() bool { return v&(1<<31) != 0 }
+
+// WithUART4RxdEn returns v with another UART4RxdEn.
+func (v SCUPinCtrl1) WithUART4RxdEn(on bool) SCUPinCtrl1 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCUPinCtrl2: Pin function selection 2. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video input pins instead when PIN_CTRL5.VIDEO_IN is not 0 (for bits 23 and 22 only when it is 3).
+type SCUPinCtrl2 uint32
+
+// Sgps1ckEn returns bit [0]: Slave SGPIO SGPSCK input pin.
+func (v SCUPinCtrl2) Sgps1ckEn() bool { return v&1 != 0 }
+
+// WithSgps1ckEn returns v with another Sgps1ckEn.
+func (v SCUPinCtrl2) WithSgps1ckEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Sgps1ldEn returns bit [1]: Slave SGPIO SGPSLD input pin.
+func (v SCUPinCtrl2) Sgps1ldEn() bool { return v&(1<<1) != 0 }
+
+// WithSgps1ldEn returns v with another Sgps1ldEn.
+func (v SCUPinCtrl2) WithSgps1ldEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Sgps1i0En returns bit [2]: Slave SGPIO SGPSI0 input pin.
+func (v SCUPinCtrl2) Sgps1i0En() bool { return v&(1<<2) != 0 }
+
+// WithSgps1i0En returns v with another Sgps1i0En.
+func (v SCUPinCtrl2) WithSgps1i0En(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Sgps1i1En returns bit [3]: Slave SGPIO SGPSI1 input pin.
+func (v SCUPinCtrl2) Sgps1i1En() bool { return v&(1<<3) != 0 }
+
+// WithSgps1i1En returns v with another Sgps1i1En.
+func (v SCUPinCtrl2) WithSgps1i1En(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Wdtrst1En returns bit [4]: Watchdog 1 output pin WDTRST1.
+func (v SCUPinCtrl2) Wdtrst1En() bool { return v&(1<<4) != 0 }
+
+// WithWdtrst1En returns v with another Wdtrst1En.
+func (v SCUPinCtrl2) WithWdtrst1En(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Wdtrst2En returns bit [5]: Watchdog 2 output pin WDTRST2.
+func (v SCUPinCtrl2) Wdtrst2En() bool { return v&(1<<5) != 0 }
+
+// WithWdtrst2En returns v with another Wdtrst2En.
+func (v SCUPinCtrl2) WithWdtrst2En(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// FlbusyEn returns bit [6]: NAND flash FLBUSY# input pin.
+func (v SCUPinCtrl2) FlbusyEn() bool { return v&(1<<6) != 0 }
+
+// WithFlbusyEn returns v with another FlbusyEn.
+func (v SCUPinCtrl2) WithFlbusyEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// FlwpEn returns bit [7]: NAND flash FLWP# output pin.
+func (v SCUPinCtrl2) FlwpEn() bool { return v&(1<<7) != 0 }
+
+// WithFlwpEn returns v with another FlwpEn.
+func (v SCUPinCtrl2) WithFlwpEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SgpmckEn returns bit [8]: Master SGPIO SGPMCK output pin.
+func (v SCUPinCtrl2) SgpmckEn() bool { return v&(1<<8) != 0 }
+
+// WithSgpmckEn returns v with another SgpmckEn.
+func (v SCUPinCtrl2) WithSgpmckEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// SgpmldEn returns bit [9]: Master SGPIO SGPMLD output pin.
+func (v SCUPinCtrl2) SgpmldEn() bool { return v&(1<<9) != 0 }
+
+// WithSgpmldEn returns v with another SgpmldEn.
+func (v SCUPinCtrl2) WithSgpmldEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// SgpmoEn returns bit [10]: Master SGPIO SGPMO output pin.
+func (v SCUPinCtrl2) SgpmoEn() bool { return v&(1<<10) != 0 }
+
+// WithSgpmoEn returns v with another SgpmoEn.
+func (v SCUPinCtrl2) WithSgpmoEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SgpmiEn returns bit [11]: Master SGPIO SGPMI input pin.
+func (v SCUPinCtrl2) SgpmiEn() bool { return v&(1<<11) != 0 }
+
+// WithSgpmiEn returns v with another SgpmiEn.
+func (v SCUPinCtrl2) WithSgpmiEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// VgahsEn returns bit [12]: VGA and CRT horizontal sync output pin.
+func (v SCUPinCtrl2) VgahsEn() bool { return v&(1<<12) != 0 }
+
+// WithVgahsEn returns v with another VgahsEn.
+func (v SCUPinCtrl2) WithVgahsEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// VgavsEn returns bit [13]: VGA and CRT vertical sync output pin.
+func (v SCUPinCtrl2) VgavsEn() bool { return v&(1<<13) != 0 }
+
+// WithVgavsEn returns v with another VgavsEn.
+func (v SCUPinCtrl2) WithVgavsEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// DdcclkEn returns bit [14]: VGA and CRT DDCCLK output pin.
+func (v SCUPinCtrl2) DdcclkEn() bool { return v&(1<<14) != 0 }
+
+// WithDdcclkEn returns v with another DdcclkEn.
+func (v SCUPinCtrl2) WithDdcclkEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// DdcdatEn returns bit [15]: VGA and CRT DDCDAT output pin.
+func (v SCUPinCtrl2) DdcdatEn() bool { return v&(1<<15) != 0 }
+
+// WithDdcdatEn returns v with another DdcdatEn.
+func (v SCUPinCtrl2) WithDdcdatEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// UART1NctsEn returns bit [16]: UART1 NCTS pin.
+func (v SCUPinCtrl2) UART1NctsEn() bool { return v&(1<<16) != 0 }
+
+// WithUART1NctsEn returns v with another UART1NctsEn.
+func (v SCUPinCtrl2) WithUART1NctsEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// UART1NdcdEn returns bit [17]: UART1 NDCD pin, or video input VPIDE.
+func (v SCUPinCtrl2) UART1NdcdEn() bool { return v&(1<<17) != 0 }
+
+// WithUART1NdcdEn returns v with another UART1NdcdEn.
+func (v SCUPinCtrl2) WithUART1NdcdEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// UART1NdsrEn returns bit [18]: UART1 NDSR pin, or video input VPIODD.
+func (v SCUPinCtrl2) UART1NdsrEn() bool { return v&(1<<18) != 0 }
+
+// WithUART1NdsrEn returns v with another UART1NdsrEn.
+func (v SCUPinCtrl2) WithUART1NdsrEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// UART1NriEn returns bit [19]: UART1 NRI pin, or video input VPIHS.
+func (v SCUPinCtrl2) UART1NriEn() bool { return v&(1<<19) != 0 }
+
+// WithUART1NriEn returns v with another UART1NriEn.
+func (v SCUPinCtrl2) WithUART1NriEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// UART1NdtrEn returns bit [20]: UART1 NDTR pin, or video input VPIVS.
+func (v SCUPinCtrl2) UART1NdtrEn() bool { return v&(1<<20) != 0 }
+
+// WithUART1NdtrEn returns v with another UART1NdtrEn.
+func (v SCUPinCtrl2) WithUART1NdtrEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// UART1NrtsEn returns bit [21]: UART1 NRTS pin, or video input clock VPICLK.
+func (v SCUPinCtrl2) UART1NrtsEn() bool { return v&(1<<21) != 0 }
+
+// WithUART1NrtsEn returns v with another UART1NrtsEn.
+func (v SCUPinCtrl2) WithUART1NrtsEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// UART1TxdEn returns bit [22]: UART1 TXD pin, or video input VPIB0.
+func (v SCUPinCtrl2) UART1TxdEn() bool { return v&(1<<22) != 0 }
+
+// WithUART1TxdEn returns v with another UART1TxdEn.
+func (v SCUPinCtrl2) WithUART1TxdEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// UART1RxdEn returns bit [23]: UART1 RXD pin, or video input VPIB1.
+func (v SCUPinCtrl2) UART1RxdEn() bool { return v&(1<<23) != 0 }
+
+// WithUART1RxdEn returns v with another UART1RxdEn.
+func (v SCUPinCtrl2) WithUART1RxdEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// UART2NctsEn returns bit [24]: UART2 NCTS pin, or video input VPIB2.
+func (v SCUPinCtrl2) UART2NctsEn() bool { return v&(1<<24) != 0 }
+
+// WithUART2NctsEn returns v with another UART2NctsEn.
+func (v SCUPinCtrl2) WithUART2NctsEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// UART2NdcdEn returns bit [25]: UART2 NDCD pin, or video input VPIB3.
+func (v SCUPinCtrl2) UART2NdcdEn() bool { return v&(1<<25) != 0 }
+
+// WithUART2NdcdEn returns v with another UART2NdcdEn.
+func (v SCUPinCtrl2) WithUART2NdcdEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// UART2NdsrEn returns bit [26]: UART2 NDSR pin, or video input VPIB4.
+func (v SCUPinCtrl2) UART2NdsrEn() bool { return v&(1<<26) != 0 }
+
+// WithUART2NdsrEn returns v with another UART2NdsrEn.
+func (v SCUPinCtrl2) WithUART2NdsrEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// UART2NriEn returns bit [27]: UART2 NRI pin, or video input VPIB5.
+func (v SCUPinCtrl2) UART2NriEn() bool { return v&(1<<27) != 0 }
+
+// WithUART2NriEn returns v with another UART2NriEn.
+func (v SCUPinCtrl2) WithUART2NriEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// UART2NdtrEn returns bit [28]: UART2 NDTR pin, or video input VPIB6.
+func (v SCUPinCtrl2) UART2NdtrEn() bool { return v&(1<<28) != 0 }
+
+// WithUART2NdtrEn returns v with another UART2NdtrEn.
+func (v SCUPinCtrl2) WithUART2NdtrEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// UART2NrtsEn returns bit [29]: UART2 NRTS pin, or video input VPIB7.
+func (v SCUPinCtrl2) UART2NrtsEn() bool { return v&(1<<29) != 0 }
+
+// WithUART2NrtsEn returns v with another UART2NrtsEn.
+func (v SCUPinCtrl2) WithUART2NrtsEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// UART2TxdEn returns bit [30]: UART2 TXD pin, or video input VPIB8.
+func (v SCUPinCtrl2) UART2TxdEn() bool { return v&(1<<30) != 0 }
+
+// WithUART2TxdEn returns v with another UART2TxdEn.
+func (v SCUPinCtrl2) WithUART2TxdEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// UART2RxdEn returns bit [31]: UART2 RXD pin, or video input VPIB9.
+func (v SCUPinCtrl2) UART2RxdEn() bool { return v&(1<<31) != 0 }
+
+// WithUART2RxdEn returns v with another UART2RxdEn.
+func (v SCUPinCtrl2) WithUART2RxdEn(on bool) SCUPinCtrl2 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCUPinCtrl3: Pin function selection 3. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video input pins instead when PIN_CTRL5.VIDEO_IN is not 0 (for the lower PWM pins only some values, see the pin table).
+type SCUPinCtrl3 uint32
+
+// PWM0En returns bit [0]: PWM0 pin, or video input VPIG0.
+func (v SCUPinCtrl3) PWM0En() bool { return v&1 != 0 }
+
+// WithPWM0En returns v with another PWM0En.
+func (v SCUPinCtrl3) WithPWM0En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PWM1En returns bit [1]: PWM1 pin, or video input VPIG1.
+func (v SCUPinCtrl3) PWM1En() bool { return v&(1<<1) != 0 }
+
+// WithPWM1En returns v with another PWM1En.
+func (v SCUPinCtrl3) WithPWM1En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PWM2En returns bit [2]: PWM2 pin, or video input VPIG2.
+func (v SCUPinCtrl3) PWM2En() bool { return v&(1<<2) != 0 }
+
+// WithPWM2En returns v with another PWM2En.
+func (v SCUPinCtrl3) WithPWM2En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PWM3En returns bit [3]: PWM3 pin, or video input VPIG3.
+func (v SCUPinCtrl3) PWM3En() bool { return v&(1<<3) != 0 }
+
+// WithPWM3En returns v with another PWM3En.
+func (v SCUPinCtrl3) WithPWM3En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PWM4En returns bit [4]: PWM4 pin, or video input VPIG4.
+func (v SCUPinCtrl3) PWM4En() bool { return v&(1<<4) != 0 }
+
+// WithPWM4En returns v with another PWM4En.
+func (v SCUPinCtrl3) WithPWM4En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PWM5En returns bit [5]: PWM5 pin, or video input VPIG5.
+func (v SCUPinCtrl3) PWM5En() bool { return v&(1<<5) != 0 }
+
+// WithPWM5En returns v with another PWM5En.
+func (v SCUPinCtrl3) WithPWM5En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PWM6En returns bit [6]: PWM6 pin, or video input VPIG6.
+func (v SCUPinCtrl3) PWM6En() bool { return v&(1<<6) != 0 }
+
+// WithPWM6En returns v with another PWM6En.
+func (v SCUPinCtrl3) WithPWM6En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PWM7En returns bit [7]: PWM7 pin, or video input VPIG7.
+func (v SCUPinCtrl3) PWM7En() bool { return v&(1<<7) != 0 }
+
+// WithPWM7En returns v with another PWM7En.
+func (v SCUPinCtrl3) WithPWM7En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Vpig8En returns bit [8]: Video input VPIG8 pin.
+func (v SCUPinCtrl3) Vpig8En() bool { return v&(1<<8) != 0 }
+
+// WithVpig8En returns v with another Vpig8En.
+func (v SCUPinCtrl3) WithVpig8En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Vpig9En returns bit [9]: Video input VPIG9 pin.
+func (v SCUPinCtrl3) Vpig9En() bool { return v&(1<<9) != 0 }
+
+// WithVpig9En returns v with another Vpig9En.
+func (v SCUPinCtrl3) WithVpig9En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Vpir0En returns bit [10]: Video input VPIR0 pin.
+func (v SCUPinCtrl3) Vpir0En() bool { return v&(1<<10) != 0 }
+
+// WithVpir0En returns v with another Vpir0En.
+func (v SCUPinCtrl3) WithVpir0En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Vpir1En returns bit [11]: Video input VPIR1 pin.
+func (v SCUPinCtrl3) Vpir1En() bool { return v&(1<<11) != 0 }
+
+// WithVpir1En returns v with another Vpir1En.
+func (v SCUPinCtrl3) WithVpir1En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Vpir2En returns bit [12]: Video input VPIR2 pin.
+func (v SCUPinCtrl3) Vpir2En() bool { return v&(1<<12) != 0 }
+
+// WithVpir2En returns v with another Vpir2En.
+func (v SCUPinCtrl3) WithVpir2En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Vpir3En returns bit [13]: Video input VPIR3 pin.
+func (v SCUPinCtrl3) Vpir3En() bool { return v&(1<<13) != 0 }
+
+// WithVpir3En returns v with another Vpir3En.
+func (v SCUPinCtrl3) WithVpir3En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Vpir4En returns bit [14]: Video input VPIR4 pin.
+func (v SCUPinCtrl3) Vpir4En() bool { return v&(1<<14) != 0 }
+
+// WithVpir4En returns v with another Vpir4En.
+func (v SCUPinCtrl3) WithVpir4En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Vpir5En returns bit [15]: Video input VPIR5 pin.
+func (v SCUPinCtrl3) Vpir5En() bool { return v&(1<<15) != 0 }
+
+// WithVpir5En returns v with another Vpir5En.
+func (v SCUPinCtrl3) WithVpir5En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Vpir6En returns bit [16]: Video input VPIR6 pin.
+func (v SCUPinCtrl3) Vpir6En() bool { return v&(1<<16) != 0 }
+
+// WithVpir6En returns v with another Vpir6En.
+func (v SCUPinCtrl3) WithVpir6En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Vpir7En returns bit [17]: Video input VPIR7 pin.
+func (v SCUPinCtrl3) Vpir7En() bool { return v&(1<<17) != 0 }
+
+// WithVpir7En returns v with another Vpir7En.
+func (v SCUPinCtrl3) WithVpir7En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Vpir8En returns bit [18]: Video input VPIR8 pin.
+func (v SCUPinCtrl3) Vpir8En() bool { return v&(1<<18) != 0 }
+
+// WithVpir8En returns v with another Vpir8En.
+func (v SCUPinCtrl3) WithVpir8En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Vpir9En returns bit [19]: Video input VPIR9 pin.
+func (v SCUPinCtrl3) Vpir9En() bool { return v&(1<<19) != 0 }
+
+// WithVpir9En returns v with another Vpir9En.
+func (v SCUPinCtrl3) WithVpir9En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// BmcintPol returns bit [21]: Level of the BMC interrupt output, an open-drain pin: 0 = active low, 1 = active high.
+func (v SCUPinCtrl3) BmcintPol() bool { return v&(1<<21) != 0 }
+
+// WithBmcintPol returns v with another BmcintPol.
+func (v SCUPinCtrl3) WithBmcintPol(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// BmcintEn returns bit [22]: BMC interrupt output pin IRQ#.
+func (v SCUPinCtrl3) BmcintEn() bool { return v&(1<<22) != 0 }
+
+// WithBmcintEn returns v with another BmcintEn.
+func (v SCUPinCtrl3) WithBmcintEn(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// NorAckEn returns bit [23]: NOR flash ACK input pin.
+func (v SCUPinCtrl3) NorAckEn() bool { return v&(1<<23) != 0 }
+
+// WithNorAckEn returns v with another NorAckEn.
+func (v SCUPinCtrl3) WithNorAckEn(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Romcs1En returns bit [24]: Flash ROMCS1# pin.
+func (v SCUPinCtrl3) Romcs1En() bool { return v&(1<<24) != 0 }
+
+// WithRomcs1En returns v with another Romcs1En.
+func (v SCUPinCtrl3) WithRomcs1En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Romcs2En returns bit [25]: Flash ROMCS2# pin.
+func (v SCUPinCtrl3) Romcs2En() bool { return v&(1<<25) != 0 }
+
+// WithRomcs2En returns v with another Romcs2En.
+func (v SCUPinCtrl3) WithRomcs2En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Romcs3En returns bit [26]: Flash ROMCS3# pin.
+func (v SCUPinCtrl3) Romcs3En() bool { return v&(1<<26) != 0 }
+
+// WithRomcs3En returns v with another Romcs3En.
+func (v SCUPinCtrl3) WithRomcs3En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Romcs4En returns bit [27]: Flash ROMCS4# pin.
+func (v SCUPinCtrl3) Romcs4En() bool { return v&(1<<27) != 0 }
+
+// WithRomcs4En returns v with another Romcs4En.
+func (v SCUPinCtrl3) WithRomcs4En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// Roma24En returns bit [28]: NOR flash ROMA24 pin.
+func (v SCUPinCtrl3) Roma24En() bool { return v&(1<<28) != 0 }
+
+// WithRoma24En returns v with another Roma24En.
+func (v SCUPinCtrl3) WithRoma24En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Roma25En returns bit [29]: NOR flash ROMA25 pin.
+func (v SCUPinCtrl3) Roma25En() bool { return v&(1<<29) != 0 }
+
+// WithRoma25En returns v with another Roma25En.
+func (v SCUPinCtrl3) WithRoma25En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Mdc1En returns bit [30]: MAC1 MDC1 pin.
+func (v SCUPinCtrl3) Mdc1En() bool { return v&(1<<30) != 0 }
+
+// WithMdc1En returns v with another Mdc1En.
+func (v SCUPinCtrl3) WithMdc1En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// MDIO1En returns bit [31]: MAC1 MDIO1 pin.
+func (v SCUPinCtrl3) MDIO1En() bool { return v&(1<<31) != 0 }
+
+// WithMDIO1En returns v with another MDIO1En.
+func (v SCUPinCtrl3) WithMDIO1En(on bool) SCUPinCtrl3 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCUPinCtrl4: Pull-downs of the GPIO groups, GPIO pass-through and flash pins shared with video output.
+type SCUPinCtrl4 uint32
+
+// Romd4En returns bit [0]: Flash ROMD4 pin, or video output VPODE.
+func (v SCUPinCtrl4) Romd4En() bool { return v&1 != 0 }
+
+// WithRomd4En returns v with another Romd4En.
+func (v SCUPinCtrl4) WithRomd4En(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Romd5En returns bit [1]: Flash ROMD5 pin, or video output VPOHS.
+func (v SCUPinCtrl4) Romd5En() bool { return v&(1<<1) != 0 }
+
+// WithRomd5En returns v with another Romd5En.
+func (v SCUPinCtrl4) WithRomd5En(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Romd6En returns bit [2]: Flash ROMD6 pin, or video output VPOVS.
+func (v SCUPinCtrl4) Romd6En() bool { return v&(1<<2) != 0 }
+
+// WithRomd6En returns v with another Romd6En.
+func (v SCUPinCtrl4) WithRomd6En(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Romd7En returns bit [3]: Flash ROMD7 pin, or video output clock VPOCLK.
+func (v SCUPinCtrl4) Romd7En() bool { return v&(1<<3) != 0 }
+
+// WithRomd7En returns v with another Romd7En.
+func (v SCUPinCtrl4) WithRomd7En(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// RomoeEn returns bit [4]: Flash ROMOE# pin.
+func (v SCUPinCtrl4) RomoeEn() bool { return v&(1<<4) != 0 }
+
+// WithRomoeEn returns v with another RomoeEn.
+func (v SCUPinCtrl4) WithRomoeEn(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RomweEn returns bit [5]: Flash ROMWE# pin.
+func (v SCUPinCtrl4) RomweEn() bool { return v&(1<<5) != 0 }
+
+// WithRomweEn returns v with another RomweEn.
+func (v SCUPinCtrl4) WithRomweEn(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Roma22En returns bit [6]: Flash ROMA22 pin, or video output VPOR5.
+func (v SCUPinCtrl4) Roma22En() bool { return v&(1<<6) != 0 }
+
+// WithRoma22En returns v with another Roma22En.
+func (v SCUPinCtrl4) WithRoma22En(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Roma23En returns bit [7]: Flash ROMA23 pin, or video output VPOR4.
+func (v SCUPinCtrl4) Roma23En() bool { return v&(1<<7) != 0 }
+
+// WithRoma23En returns v with another Roma23En.
+func (v SCUPinCtrl4) WithRoma23En(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Gpiod0Passthru returns bit [8]: 1 = pass GPIOD0 through to GPIOD1.
+func (v SCUPinCtrl4) Gpiod0Passthru() bool { return v&(1<<8) != 0 }
+
+// WithGpiod0Passthru returns v with another Gpiod0Passthru.
+func (v SCUPinCtrl4) WithGpiod0Passthru(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Gpiod2Passthru returns bit [9]: 1 = pass GPIOD2 through to GPIOD3.
+func (v SCUPinCtrl4) Gpiod2Passthru() bool { return v&(1<<9) != 0 }
+
+// WithGpiod2Passthru returns v with another Gpiod2Passthru.
+func (v SCUPinCtrl4) WithGpiod2Passthru(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Gpiod4Passthru returns bit [10]: 1 = pass GPIOD4 through to GPIOD5.
+func (v SCUPinCtrl4) Gpiod4Passthru() bool { return v&(1<<10) != 0 }
+
+// WithGpiod4Passthru returns v with another Gpiod4Passthru.
+func (v SCUPinCtrl4) WithGpiod4Passthru(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Gpiod6Passthru returns bit [11]: 1 = pass GPIOD6 through to GPIOD7. The strap GPIOD_PASSTHRU can also switch all GPIOD pairs on.
+func (v SCUPinCtrl4) Gpiod6Passthru() bool { return v&(1<<11) != 0 }
+
+// WithGpiod6Passthru returns v with another Gpiod6Passthru.
+func (v SCUPinCtrl4) WithGpiod6Passthru(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Gpioe0Passthru returns bit [12]: 1 = pass GPIOE0 through to GPIOE1.
+func (v SCUPinCtrl4) Gpioe0Passthru() bool { return v&(1<<12) != 0 }
+
+// WithGpioe0Passthru returns v with another Gpioe0Passthru.
+func (v SCUPinCtrl4) WithGpioe0Passthru(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Gpioe2Passthru returns bit [13]: 1 = pass GPIOE2 through to GPIOE3.
+func (v SCUPinCtrl4) Gpioe2Passthru() bool { return v&(1<<13) != 0 }
+
+// WithGpioe2Passthru returns v with another Gpioe2Passthru.
+func (v SCUPinCtrl4) WithGpioe2Passthru(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Gpioe4Passthru returns bit [14]: 1 = pass GPIOE4 through to GPIOE5.
+func (v SCUPinCtrl4) Gpioe4Passthru() bool { return v&(1<<14) != 0 }
+
+// WithGpioe4Passthru returns v with another Gpioe4Passthru.
+func (v SCUPinCtrl4) WithGpioe4Passthru(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Gpioe6Passthru returns bit [15]: 1 = pass GPIOE6 through to GPIOE7. The strap GPIOE_PASSTHRU can also switch all GPIOE pairs on.
+func (v SCUPinCtrl4) Gpioe6Passthru() bool { return v&(1<<15) != 0 }
+
+// WithGpioe6Passthru returns v with another Gpioe6Passthru.
+func (v SCUPinCtrl4) WithGpioe6Passthru(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// GpioaPdDis returns bit [16]: 1 = disable the internal pull-down of GPIOA.
+func (v SCUPinCtrl4) GpioaPdDis() bool { return v&(1<<16) != 0 }
+
+// WithGpioaPdDis returns v with another GpioaPdDis.
+func (v SCUPinCtrl4) WithGpioaPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// GpiobPdDis returns bit [17]: 1 = disable the internal pull-down of GPIOB.
+func (v SCUPinCtrl4) GpiobPdDis() bool { return v&(1<<17) != 0 }
+
+// WithGpiobPdDis returns v with another GpiobPdDis.
+func (v SCUPinCtrl4) WithGpiobPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// GpiodPdDis returns bit [19]: 1 = disable the internal pull-down of GPIOD.
+func (v SCUPinCtrl4) GpiodPdDis() bool { return v&(1<<19) != 0 }
+
+// WithGpiodPdDis returns v with another GpiodPdDis.
+func (v SCUPinCtrl4) WithGpiodPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// GpioePdDis returns bit [20]: 1 = disable the internal pull-down of GPIOE.
+func (v SCUPinCtrl4) GpioePdDis() bool { return v&(1<<20) != 0 }
+
+// WithGpioePdDis returns v with another GpioePdDis.
+func (v SCUPinCtrl4) WithGpioePdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// GpiofPdDis returns bit [21]: 1 = disable the internal pull-down of GPIOF.
+func (v SCUPinCtrl4) GpiofPdDis() bool { return v&(1<<21) != 0 }
+
+// WithGpiofPdDis returns v with another GpiofPdDis.
+func (v SCUPinCtrl4) WithGpiofPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// GpiogPdDis returns bit [22]: 1 = disable the internal pull-down of GPIOG.
+func (v SCUPinCtrl4) GpiogPdDis() bool { return v&(1<<22) != 0 }
+
+// WithGpiogPdDis returns v with another GpiogPdDis.
+func (v SCUPinCtrl4) WithGpiogPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// GpiohPdDis returns bit [23]: 1 = disable the internal pull-down of GPIOH.
+func (v SCUPinCtrl4) GpiohPdDis() bool { return v&(1<<23) != 0 }
+
+// WithGpiohPdDis returns v with another GpiohPdDis.
+func (v SCUPinCtrl4) WithGpiohPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// GpioiPdDis returns bit [24]: 1 = disable the internal pull-down of GPIOI.
+func (v SCUPinCtrl4) GpioiPdDis() bool { return v&(1<<24) != 0 }
+
+// WithGpioiPdDis returns v with another GpioiPdDis.
+func (v SCUPinCtrl4) WithGpioiPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// GpiojPdDis returns bit [25]: 1 = disable the internal pull-down of GPIOJ.
+func (v SCUPinCtrl4) GpiojPdDis() bool { return v&(1<<25) != 0 }
+
+// WithGpiojPdDis returns v with another GpiojPdDis.
+func (v SCUPinCtrl4) WithGpiojPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// GpiolPdDis returns bit [26]: 1 = disable the internal pull-down of GPIOL.
+func (v SCUPinCtrl4) GpiolPdDis() bool { return v&(1<<26) != 0 }
+
+// WithGpiolPdDis returns v with another GpiolPdDis.
+func (v SCUPinCtrl4) WithGpiolPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// GpiomPdDis returns bit [27]: 1 = disable the internal pull-down of GPIOM.
+func (v SCUPinCtrl4) GpiomPdDis() bool { return v&(1<<27) != 0 }
+
+// WithGpiomPdDis returns v with another GpiomPdDis.
+func (v SCUPinCtrl4) WithGpiomPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// GpionPdDis returns bit [28]: 1 = disable the internal pull-down of GPION.
+func (v SCUPinCtrl4) GpionPdDis() bool { return v&(1<<28) != 0 }
+
+// WithGpionPdDis returns v with another GpionPdDis.
+func (v SCUPinCtrl4) WithGpionPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// GpiooPdDis returns bit [29]: 1 = disable the internal pull-down of GPIOO.
+func (v SCUPinCtrl4) GpiooPdDis() bool { return v&(1<<29) != 0 }
+
+// WithGpiooPdDis returns v with another GpiooPdDis.
+func (v SCUPinCtrl4) WithGpiooPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// GpiopPdDis returns bit [30]: 1 = disable the internal pull-down of GPIOP.
+func (v SCUPinCtrl4) GpiopPdDis() bool { return v&(1<<30) != 0 }
+
+// WithGpiopPdDis returns v with another GpiopPdDis.
+func (v SCUPinCtrl4) WithGpiopPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// GpiorPdDis returns bit [31]: 1 = disable the internal pull-down of GPIOR.
+func (v SCUPinCtrl4) GpiorPdDis() bool { return v&(1<<31) != 0 }
+
+// WithGpiorPdDis returns v with another GpiorPdDis.
+func (v SCUPinCtrl4) WithGpiorPdDis(on bool) SCUPinCtrl4 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCUPinCtrl5: Pin function selection 5: interfaces, MDIO, SD, video input, drive strength.
+type SCUPinCtrl5 uint32
+
+// SD1En returns bit [0]: 1 = use the SD1 pins.
+func (v SCUPinCtrl5) SD1En() bool { return v&1 != 0 }
+
+// WithSD1En returns v with another SD1En.
+func (v SCUPinCtrl5) WithSD1En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SD2En returns bit [1]: 1 = use the SD2 pins.
+func (v SCUPinCtrl5) SD2En() bool { return v&(1<<1) != 0 }
+
+// WithSD2En returns v with another SD2En.
+func (v SCUPinCtrl5) WithSD2En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// MDIO2En returns bit [2]: 1 = use the MAC2 MDC2 and MDIO2 pins.
+func (v SCUPinCtrl5) MDIO2En() bool { return v&(1<<2) != 0 }
+
+// WithMDIO2En returns v with another MDIO2En.
+func (v SCUPinCtrl5) WithMDIO2En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// USB11Port2En returns bit [3]: 1 = USB 1.1 host port 2 instead of the USB 1.1 HID port.
+func (v SCUPinCtrl5) USB11Port2En() bool { return v&(1<<3) != 0 }
+
+// WithUSB11Port2En returns v with another USB11Port2En.
+func (v SCUPinCtrl5) WithUSB11Port2En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// VideoIn returns bits [5:4]: Digital video input pins: 0 = off, 1 = 18-bit mode (R6, G6, B6), 2 = 24-bit mode (R8, G8, B8), 3 = 30-bit mode (R10, G10, B10).
+func (v SCUPinCtrl5) VideoIn() uint8 { return uint8(v >> 4 & 0x3) }
+
+// WithVideoIn returns v with another VideoIn.
+func (v SCUPinCtrl5) WithVideoIn(x uint8) SCUPinCtrl5 { return v&^(0x3<<4) | SCUPinCtrl5(x)&0x3<<4 }
+
+// Romd16bitEn returns bit [6]: 1 = use pins ROMD8 to ROMD15 for 16-bit flash. The strap boot mode with extended option also enables it.
+func (v SCUPinCtrl5) Romd16bitEn() bool { return v&(1<<6) != 0 }
+
+// WithRomd16bitEn returns v with another Romd16bitEn.
+func (v SCUPinCtrl5) WithRomd16bitEn(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// UART6En returns bit [7]: 1 = use the UART6 pins, which are shared with GPIOH or ROMD15 to ROMD8.
+func (v SCUPinCtrl5) UART6En() bool { return v&(1<<7) != 0 }
+
+// WithUART6En returns v with another UART6En.
+func (v SCUPinCtrl5) WithUART6En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// MAC1TXDrive returns bits [9:8]: Drive strength of the MAC1 transmit pins: bit 1 = 1 means high, bit 0 is not used.
+func (v SCUPinCtrl5) MAC1TXDrive() uint8 { return uint8(v >> 8 & 0x3) }
+
+// WithMAC1TXDrive returns v with another MAC1TXDrive.
+func (v SCUPinCtrl5) WithMAC1TXDrive(x uint8) SCUPinCtrl5 { return v&^(0x3<<8) | SCUPinCtrl5(x)&0x3<<8 }
+
+// MAC2TXDrive returns bits [11:10]: Drive strength of the MAC2 transmit pins: bit 1 = 1 means high, bit 0 is not used.
+func (v SCUPinCtrl5) MAC2TXDrive() uint8 { return uint8(v >> 10 & 0x3) }
+
+// WithMAC2TXDrive returns v with another MAC2TXDrive.
+func (v SCUPinCtrl5) WithMAC2TXDrive(x uint8) SCUPinCtrl5 {
+	return v&^(0x3<<10) | SCUPinCtrl5(x)&0x3<<10
+}
+
+// RGMII1TXPdDis returns bit [12]: 1 = disable the internal pull-down of the RGMII1 and RMII1 transmit pins.
+func (v SCUPinCtrl5) RGMII1TXPdDis() bool { return v&(1<<12) != 0 }
+
+// WithRGMII1TXPdDis returns v with another RGMII1TXPdDis.
+func (v SCUPinCtrl5) WithRGMII1TXPdDis(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// RGMII1RXPdDis returns bit [13]: 1 = disable the internal pull-down of the RGMII1 and RMII1 receive pins (the default). In RMII mode RGMII1RXCTL follows bit 12.
+func (v SCUPinCtrl5) RGMII1RXPdDis() bool { return v&(1<<13) != 0 }
+
+// WithRGMII1RXPdDis returns v with another RGMII1RXPdDis.
+func (v SCUPinCtrl5) WithRGMII1RXPdDis(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RGMII2TXPdDis returns bit [14]: 1 = disable the internal pull-down of the RGMII2 and RMII2 transmit pins and of RGMIICK.
+func (v SCUPinCtrl5) RGMII2TXPdDis() bool { return v&(1<<14) != 0 }
+
+// WithRGMII2TXPdDis returns v with another RGMII2TXPdDis.
+func (v SCUPinCtrl5) WithRGMII2TXPdDis(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RGMII2RXPdDis returns bit [15]: 1 = disable the internal pull-down of the RGMII2 and RMII2 receive pins (the default). In RMII mode RGMII2RXCTL follows bit 14.
+func (v SCUPinCtrl5) RGMII2RXPdDis() bool { return v&(1<<15) != 0 }
+
+// WithRGMII2RXPdDis returns v with another RGMII2RXPdDis.
+func (v SCUPinCtrl5) WithRGMII2RXPdDis(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// I2C3En returns bit [16]: 1 = use the I2C3 pins.
+func (v SCUPinCtrl5) I2C3En() bool { return v&(1<<16) != 0 }
+
+// WithI2C3En returns v with another I2C3En.
+func (v SCUPinCtrl5) WithI2C3En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// I2C4En returns bit [17]: 1 = use the I2C4 pins.
+func (v SCUPinCtrl5) I2C4En() bool { return v&(1<<17) != 0 }
+
+// WithI2C4En returns v with another I2C4En.
+func (v SCUPinCtrl5) WithI2C4En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// I2C5En returns bit [18]: 1 = use the I2C5 pins.
+func (v SCUPinCtrl5) I2C5En() bool { return v&(1<<18) != 0 }
+
+// WithI2C5En returns v with another I2C5En.
+func (v SCUPinCtrl5) WithI2C5En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// I2C6En returns bit [19]: 1 = use the I2C6 pins.
+func (v SCUPinCtrl5) I2C6En() bool { return v&(1<<19) != 0 }
+
+// WithI2C6En returns v with another I2C6En.
+func (v SCUPinCtrl5) WithI2C6En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// I2C7En returns bit [20]: 1 = use the I2C7 pins.
+func (v SCUPinCtrl5) I2C7En() bool { return v&(1<<20) != 0 }
+
+// WithI2C7En returns v with another I2C7En.
+func (v SCUPinCtrl5) WithI2C7En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// I2C8En returns bit [21]: 1 = use the I2C8 pins.
+func (v SCUPinCtrl5) I2C8En() bool { return v&(1<<21) != 0 }
+
+// WithI2C8En returns v with another I2C8En.
+func (v SCUPinCtrl5) WithI2C8En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// I2C9En returns bit [22]: 1 = use the I2C9 pins.
+func (v SCUPinCtrl5) I2C9En() bool { return v&(1<<22) != 0 }
+
+// WithI2C9En returns v with another I2C9En.
+func (v SCUPinCtrl5) WithI2C9En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// I2C10En returns bit [23]: 1 = use the I2C10 pins.
+func (v SCUPinCtrl5) I2C10En() bool { return v&(1<<23) != 0 }
+
+// WithI2C10En returns v with another I2C10En.
+func (v SCUPinCtrl5) WithI2C10En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// I2C11En returns bit [24]: 1 = use the I2C11 pins.
+func (v SCUPinCtrl5) I2C11En() bool { return v&(1<<24) != 0 }
+
+// WithI2C11En returns v with another I2C11En.
+func (v SCUPinCtrl5) WithI2C11En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// I2C12En returns bit [25]: 1 = use the I2C12 pins.
+func (v SCUPinCtrl5) I2C12En() bool { return v&(1<<25) != 0 }
+
+// WithI2C12En returns v with another I2C12En.
+func (v SCUPinCtrl5) WithI2C12En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// I2C13En returns bit [26]: 1 = use the I2C13 pins.
+func (v SCUPinCtrl5) I2C13En() bool { return v&(1<<26) != 0 }
+
+// WithI2C13En returns v with another I2C13En.
+func (v SCUPinCtrl5) WithI2C13En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// I2C14En returns bit [27]: 1 = use the I2C14 pins.
+func (v SCUPinCtrl5) I2C14En() bool { return v&(1<<27) != 0 }
+
+// WithI2C14En returns v with another I2C14En.
+func (v SCUPinCtrl5) WithI2C14En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// USB11Port4En returns bit [28]: 1 = USB 1.1 host port 4 on the pins of GPIOQ6 and GPIOQ7.
+func (v SCUPinCtrl5) USB11Port4En() bool { return v&(1<<28) != 0 }
+
+// WithUSB11Port4En returns v with another USB11Port4En.
+func (v SCUPinCtrl5) WithUSB11Port4En(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// USB20HostEn returns bit [29]: Port 1 of USB 2.0: 0 = hub, 1 = host. They share the port, only the chosen one works.
+func (v SCUPinCtrl5) USB20HostEn() bool { return v&(1<<29) != 0 }
+
+// WithUSB20HostEn returns v with another USB20HostEn.
+func (v SCUPinCtrl5) WithUSB20HostEn(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// LPCPlusEn returns bit [30]: 1 = enable the LPC plus interface, for connecting a companion chip.
+func (v SCUPinCtrl5) LPCPlusEn() bool { return v&(1<<30) != 0 }
+
+// WithLPCPlusEn returns v with another LPCPlusEn.
+func (v SCUPinCtrl5) WithLPCPlusEn(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// SPICsSel returns bit [31]: Chip select used by the SPI interface: 0 = SPICS0#, 1 = SPICS1#.
+func (v SCUPinCtrl5) SPICsSel() bool { return v&(1<<31) != 0 }
+
+// WithSPICsSel returns v with another SPICsSel.
+func (v SCUPinCtrl5) WithSPICsSel(on bool) SCUPinCtrl5 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCUPinCtrl6: Pin function selection 6: video output.
+type SCUPinCtrl6 uint32
+
+// VideoOut returns bits [1:0]: Digital video output pins: 0 or 3 = off, 1 = 12-bit dual edge mode (R8, G8, B8), 2 = 24-bit single edge mode (R8, G8, B8).
+func (v SCUPinCtrl6) VideoOut() uint8 { return uint8(v & 0x3) }
+
+// WithVideoOut returns v with another VideoOut.
+func (v SCUPinCtrl6) WithVideoOut(x uint8) SCUPinCtrl6 { return v&^0x3 | SCUPinCtrl6(x)&0x3 }
+
+// SCUPinCtrl7: Pin function selection 7: GPIO or MAC function of ports T, U and V, and GPIW inputs.
+type SCUPinCtrl7 uint32
+
+// GpiotEn returns bits [7:0]: Bit n = 1 selects the GPIO function of pin GPIOTn, 0 = MAC function.
+func (v SCUPinCtrl7) GpiotEn() uint8 { return uint8(v & 0xff) }
+
+// WithGpiotEn returns v with another GpiotEn.
+func (v SCUPinCtrl7) WithGpiotEn(x uint8) SCUPinCtrl7 { return v&^0xff | SCUPinCtrl7(x)&0xff }
+
+// GpiouEn returns bits [15:8]: Bit n = 1 selects the GPIO function of pin GPIOUn, 0 = MAC function.
+func (v SCUPinCtrl7) GpiouEn() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithGpiouEn returns v with another GpiouEn.
+func (v SCUPinCtrl7) WithGpiouEn(x uint8) SCUPinCtrl7 { return v&^(0xff<<8) | SCUPinCtrl7(x)&0xff<<8 }
+
+// GpiovEn returns bits [23:16]: Bit n = 1 selects the GPIO function of pin GPIOVn, 0 = MAC function.
+func (v SCUPinCtrl7) GpiovEn() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithGpiovEn returns v with another GpiovEn.
+func (v SCUPinCtrl7) WithGpiovEn(x uint8) SCUPinCtrl7 { return v&^(0xff<<16) | SCUPinCtrl7(x)&0xff<<16 }
+
+// GpiwInEn returns bits [31:24]: Bit n = 1 enables the input of pin GPIWn.
+func (v SCUPinCtrl7) GpiwInEn() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithGpiwInEn returns v with another GpiwInEn.
+func (v SCUPinCtrl7) WithGpiwInEn(x uint8) SCUPinCtrl7 {
+	return v&^(0xff<<24) | SCUPinCtrl7(x)&0xff<<24
+}
+
+// SCUPinCtrl8: Pin function selection 8. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video output pins instead when PIN_CTRL6.VIDEO_OUT is not 0 (bits 31 to 28 only when it is 2).
+type SCUPinCtrl8 uint32
+
+// GpixInEn returns bits [7:0]: Bit n = 1 enables the input of pin GPIXn.
+func (v SCUPinCtrl8) GpixInEn() uint8 { return uint8(v & 0xff) }
+
+// WithGpixInEn returns v with another GpixInEn.
+func (v SCUPinCtrl8) WithGpixInEn(x uint8) SCUPinCtrl8 { return v&^0xff | SCUPinCtrl8(x)&0xff }
+
+// Sios3En returns bit [8]: Super I/O SIOS3# pin. The ACPI strap also enables it.
+func (v SCUPinCtrl8) Sios3En() bool { return v&(1<<8) != 0 }
+
+// WithSios3En returns v with another Sios3En.
+func (v SCUPinCtrl8) WithSios3En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Sios5En returns bit [9]: Super I/O SIOS5# pin. The ACPI strap also enables it.
+func (v SCUPinCtrl8) Sios5En() bool { return v&(1<<9) != 0 }
+
+// WithSios5En returns v with another Sios5En.
+func (v SCUPinCtrl8) WithSios5En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// SiopwreqEn returns bit [10]: Super I/O SIOPWREQ# pin. The ACPI strap also enables it.
+func (v SCUPinCtrl8) SiopwreqEn() bool { return v&(1<<10) != 0 }
+
+// WithSiopwreqEn returns v with another SiopwreqEn.
+func (v SCUPinCtrl8) WithSiopwreqEn(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SioonctrlEn returns bit [11]: Super I/O SIOONCTRL# pin. The ACPI strap also enables it.
+func (v SCUPinCtrl8) SioonctrlEn() bool { return v&(1<<11) != 0 }
+
+// WithSioonctrlEn returns v with another SioonctrlEn.
+func (v SCUPinCtrl8) WithSioonctrlEn(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SiopbiEn returns bit [12]: Super I/O SIOPBI# pin. The ACPI strap also enables it.
+func (v SCUPinCtrl8) SiopbiEn() bool { return v&(1<<12) != 0 }
+
+// WithSiopbiEn returns v with another SiopbiEn.
+func (v SCUPinCtrl8) WithSiopbiEn(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// SiopwrgdEn returns bit [13]: Super I/O SIOPWRGD pin. The ACPI strap also enables it.
+func (v SCUPinCtrl8) SiopwrgdEn() bool { return v&(1<<13) != 0 }
+
+// WithSiopwrgdEn returns v with another SiopwrgdEn.
+func (v SCUPinCtrl8) WithSiopwrgdEn(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SiopboEn returns bit [14]: Super I/O SIOPBO# pin. The ACPI strap also enables it.
+func (v SCUPinCtrl8) SiopboEn() bool { return v&(1<<14) != 0 }
+
+// WithSiopboEn returns v with another SiopboEn.
+func (v SCUPinCtrl8) WithSiopboEn(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SiosciEn returns bit [15]: Super I/O SIOSCI# pin. The ACPI strap also enables it.
+func (v SCUPinCtrl8) SiosciEn() bool { return v&(1<<15) != 0 }
+
+// WithSiosciEn returns v with another SiosciEn.
+func (v SCUPinCtrl8) WithSiosciEn(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Roma2En returns bit [16]: Flash ROMA2 pin, or video output VPOB0.
+func (v SCUPinCtrl8) Roma2En() bool { return v&(1<<16) != 0 }
+
+// WithRoma2En returns v with another Roma2En.
+func (v SCUPinCtrl8) WithRoma2En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Roma3En returns bit [17]: Flash ROMA3 pin, or video output VPOB1.
+func (v SCUPinCtrl8) Roma3En() bool { return v&(1<<17) != 0 }
+
+// WithRoma3En returns v with another Roma3En.
+func (v SCUPinCtrl8) WithRoma3En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Roma4En returns bit [18]: Flash ROMA4 pin, or video output VPOB2.
+func (v SCUPinCtrl8) Roma4En() bool { return v&(1<<18) != 0 }
+
+// WithRoma4En returns v with another Roma4En.
+func (v SCUPinCtrl8) WithRoma4En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Roma5En returns bit [19]: Flash ROMA5 pin, or video output VPOB3.
+func (v SCUPinCtrl8) Roma5En() bool { return v&(1<<19) != 0 }
+
+// WithRoma5En returns v with another Roma5En.
+func (v SCUPinCtrl8) WithRoma5En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Roma6En returns bit [20]: Flash ROMA6 pin, or video output VPOB4.
+func (v SCUPinCtrl8) Roma6En() bool { return v&(1<<20) != 0 }
+
+// WithRoma6En returns v with another Roma6En.
+func (v SCUPinCtrl8) WithRoma6En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Roma7En returns bit [21]: Flash ROMA7 pin, or video output VPOB5.
+func (v SCUPinCtrl8) Roma7En() bool { return v&(1<<21) != 0 }
+
+// WithRoma7En returns v with another Roma7En.
+func (v SCUPinCtrl8) WithRoma7En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Roma8En returns bit [22]: Flash ROMA8 pin, or video output VPOB6.
+func (v SCUPinCtrl8) Roma8En() bool { return v&(1<<22) != 0 }
+
+// WithRoma8En returns v with another Roma8En.
+func (v SCUPinCtrl8) WithRoma8En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Roma9En returns bit [23]: Flash ROMA9 pin, or video output VPOB7.
+func (v SCUPinCtrl8) Roma9En() bool { return v&(1<<23) != 0 }
+
+// WithRoma9En returns v with another Roma9En.
+func (v SCUPinCtrl8) WithRoma9En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Roma10En returns bit [24]: Flash ROMA10 pin, or video output VPOG0.
+func (v SCUPinCtrl8) Roma10En() bool { return v&(1<<24) != 0 }
+
+// WithRoma10En returns v with another Roma10En.
+func (v SCUPinCtrl8) WithRoma10En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Roma11En returns bit [25]: Flash ROMA11 pin, or video output VPOG1.
+func (v SCUPinCtrl8) Roma11En() bool { return v&(1<<25) != 0 }
+
+// WithRoma11En returns v with another Roma11En.
+func (v SCUPinCtrl8) WithRoma11En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Roma12En returns bit [26]: Flash ROMA12 pin, or video output VPOG2.
+func (v SCUPinCtrl8) Roma12En() bool { return v&(1<<26) != 0 }
+
+// WithRoma12En returns v with another Roma12En.
+func (v SCUPinCtrl8) WithRoma12En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Roma13En returns bit [27]: Flash ROMA13 pin, or video output VPOG3.
+func (v SCUPinCtrl8) Roma13En() bool { return v&(1<<27) != 0 }
+
+// WithRoma13En returns v with another Roma13En.
+func (v SCUPinCtrl8) WithRoma13En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// Roma14En returns bit [28]: Flash ROMA14 pin, or video output VPOG4.
+func (v SCUPinCtrl8) Roma14En() bool { return v&(1<<28) != 0 }
+
+// WithRoma14En returns v with another Roma14En.
+func (v SCUPinCtrl8) WithRoma14En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Roma15En returns bit [29]: Flash ROMA15 pin, or video output VPOG5.
+func (v SCUPinCtrl8) Roma15En() bool { return v&(1<<29) != 0 }
+
+// WithRoma15En returns v with another Roma15En.
+func (v SCUPinCtrl8) WithRoma15En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Roma16En returns bit [30]: Flash ROMA16 pin, or video output VPOG6.
+func (v SCUPinCtrl8) Roma16En() bool { return v&(1<<30) != 0 }
+
+// WithRoma16En returns v with another Roma16En.
+func (v SCUPinCtrl8) WithRoma16En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Roma17En returns bit [31]: Flash ROMA17 pin, or video output VPOG7.
+func (v SCUPinCtrl8) Roma17En() bool { return v&(1<<31) != 0 }
+
+// WithRoma17En returns v with another Roma17En.
+func (v SCUPinCtrl8) WithRoma17En(on bool) SCUPinCtrl8 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCUPinCtrl9: Pull-downs of the ADC pins, GPIO pass-through debounce and flash address pins shared with video output.
+type SCUPinCtrl9 uint32
+
+// Roma18En returns bit [0]: Flash ROMA18 pin, or video output VPOR0.
+func (v SCUPinCtrl9) Roma18En() bool { return v&1 != 0 }
+
+// WithRoma18En returns v with another Roma18En.
+func (v SCUPinCtrl9) WithRoma18En(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Roma19En returns bit [1]: Flash ROMA19 pin, or video output VPOR1.
+func (v SCUPinCtrl9) Roma19En() bool { return v&(1<<1) != 0 }
+
+// WithRoma19En returns v with another Roma19En.
+func (v SCUPinCtrl9) WithRoma19En(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Roma20En returns bit [2]: Flash ROMA20 pin, or video output VPOR2.
+func (v SCUPinCtrl9) Roma20En() bool { return v&(1<<2) != 0 }
+
+// WithRoma20En returns v with another Roma20En.
+func (v SCUPinCtrl9) WithRoma20En(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Roma21En returns bit [3]: Flash ROMA21 pin, or video output VPOR3.
+func (v SCUPinCtrl9) Roma21En() bool { return v&(1<<3) != 0 }
+
+// WithRoma21En returns v with another Roma21En.
+func (v SCUPinCtrl9) WithRoma21En(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// ADC0PdDis returns bit [4]: 1 = disable the internal pull-down of ADC0.
+func (v SCUPinCtrl9) ADC0PdDis() bool { return v&(1<<4) != 0 }
+
+// WithADC0PdDis returns v with another ADC0PdDis.
+func (v SCUPinCtrl9) WithADC0PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// ADC1PdDis returns bit [5]: 1 = disable the internal pull-down of ADC1.
+func (v SCUPinCtrl9) ADC1PdDis() bool { return v&(1<<5) != 0 }
+
+// WithADC1PdDis returns v with another ADC1PdDis.
+func (v SCUPinCtrl9) WithADC1PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// ADC2PdDis returns bit [6]: 1 = disable the internal pull-down of ADC2.
+func (v SCUPinCtrl9) ADC2PdDis() bool { return v&(1<<6) != 0 }
+
+// WithADC2PdDis returns v with another ADC2PdDis.
+func (v SCUPinCtrl9) WithADC2PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// ADC3PdDis returns bit [7]: 1 = disable the internal pull-down of ADC3.
+func (v SCUPinCtrl9) ADC3PdDis() bool { return v&(1<<7) != 0 }
+
+// WithADC3PdDis returns v with another ADC3PdDis.
+func (v SCUPinCtrl9) WithADC3PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// ADC4PdDis returns bit [8]: 1 = disable the internal pull-down of ADC4.
+func (v SCUPinCtrl9) ADC4PdDis() bool { return v&(1<<8) != 0 }
+
+// WithADC4PdDis returns v with another ADC4PdDis.
+func (v SCUPinCtrl9) WithADC4PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// ADC5PdDis returns bit [9]: 1 = disable the internal pull-down of ADC5.
+func (v SCUPinCtrl9) ADC5PdDis() bool { return v&(1<<9) != 0 }
+
+// WithADC5PdDis returns v with another ADC5PdDis.
+func (v SCUPinCtrl9) WithADC5PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// ADC6PdDis returns bit [10]: 1 = disable the internal pull-down of ADC6.
+func (v SCUPinCtrl9) ADC6PdDis() bool { return v&(1<<10) != 0 }
+
+// WithADC6PdDis returns v with another ADC6PdDis.
+func (v SCUPinCtrl9) WithADC6PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// ADC7PdDis returns bit [11]: 1 = disable the internal pull-down of ADC7.
+func (v SCUPinCtrl9) ADC7PdDis() bool { return v&(1<<11) != 0 }
+
+// WithADC7PdDis returns v with another ADC7PdDis.
+func (v SCUPinCtrl9) WithADC7PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// ADC8PdDis returns bit [12]: 1 = disable the internal pull-down of ADC8.
+func (v SCUPinCtrl9) ADC8PdDis() bool { return v&(1<<12) != 0 }
+
+// WithADC8PdDis returns v with another ADC8PdDis.
+func (v SCUPinCtrl9) WithADC8PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// ADC9PdDis returns bit [13]: 1 = disable the internal pull-down of ADC9.
+func (v SCUPinCtrl9) ADC9PdDis() bool { return v&(1<<13) != 0 }
+
+// WithADC9PdDis returns v with another ADC9PdDis.
+func (v SCUPinCtrl9) WithADC9PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// ADC10PdDis returns bit [14]: 1 = disable the internal pull-down of ADC10.
+func (v SCUPinCtrl9) ADC10PdDis() bool { return v&(1<<14) != 0 }
+
+// WithADC10PdDis returns v with another ADC10PdDis.
+func (v SCUPinCtrl9) WithADC10PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// ADC11PdDis returns bit [15]: 1 = disable the internal pull-down of ADC11.
+func (v SCUPinCtrl9) ADC11PdDis() bool { return v&(1<<15) != 0 }
+
+// WithADC11PdDis returns v with another ADC11PdDis.
+func (v SCUPinCtrl9) WithADC11PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// ADC12PdDis returns bit [16]: 1 = disable the internal pull-down of ADC12.
+func (v SCUPinCtrl9) ADC12PdDis() bool { return v&(1<<16) != 0 }
+
+// WithADC12PdDis returns v with another ADC12PdDis.
+func (v SCUPinCtrl9) WithADC12PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// ADC13PdDis returns bit [17]: 1 = disable the internal pull-down of ADC13.
+func (v SCUPinCtrl9) ADC13PdDis() bool { return v&(1<<17) != 0 }
+
+// WithADC13PdDis returns v with another ADC13PdDis.
+func (v SCUPinCtrl9) WithADC13PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// ADC14PdDis returns bit [18]: 1 = disable the internal pull-down of ADC14.
+func (v SCUPinCtrl9) ADC14PdDis() bool { return v&(1<<18) != 0 }
+
+// WithADC14PdDis returns v with another ADC14PdDis.
+func (v SCUPinCtrl9) WithADC14PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// ADC15PdDis returns bit [19]: 1 = disable the internal pull-down of ADC15.
+func (v SCUPinCtrl9) ADC15PdDis() bool { return v&(1<<19) != 0 }
+
+// WithADC15PdDis returns v with another ADC15PdDis.
+func (v SCUPinCtrl9) WithADC15PdDis(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Gpiod10Debounce returns bit [20]: 1 = debounce the pass-through of GPIOD0 to GPIOD1.
+func (v SCUPinCtrl9) Gpiod10Debounce() bool { return v&(1<<20) != 0 }
+
+// WithGpiod10Debounce returns v with another Gpiod10Debounce.
+func (v SCUPinCtrl9) WithGpiod10Debounce(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Gpiod32Debounce returns bit [21]: 1 = debounce the pass-through of GPIOD2 to GPIOD3.
+func (v SCUPinCtrl9) Gpiod32Debounce() bool { return v&(1<<21) != 0 }
+
+// WithGpiod32Debounce returns v with another Gpiod32Debounce.
+func (v SCUPinCtrl9) WithGpiod32Debounce(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Gpiod54Debounce returns bit [22]: 1 = debounce the pass-through of GPIOD4 to GPIOD5.
+func (v SCUPinCtrl9) Gpiod54Debounce() bool { return v&(1<<22) != 0 }
+
+// WithGpiod54Debounce returns v with another Gpiod54Debounce.
+func (v SCUPinCtrl9) WithGpiod54Debounce(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Gpiod76Debounce returns bit [23]: 1 = debounce the pass-through of GPIOD6 to GPIOD7.
+func (v SCUPinCtrl9) Gpiod76Debounce() bool { return v&(1<<23) != 0 }
+
+// WithGpiod76Debounce returns v with another Gpiod76Debounce.
+func (v SCUPinCtrl9) WithGpiod76Debounce(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Gpioe10Debounce returns bit [24]: 1 = debounce the pass-through of GPIOE0 to GPIOE1.
+func (v SCUPinCtrl9) Gpioe10Debounce() bool { return v&(1<<24) != 0 }
+
+// WithGpioe10Debounce returns v with another Gpioe10Debounce.
+func (v SCUPinCtrl9) WithGpioe10Debounce(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Gpioe32Debounce returns bit [25]: 1 = debounce the pass-through of GPIOE2 to GPIOE3.
+func (v SCUPinCtrl9) Gpioe32Debounce() bool { return v&(1<<25) != 0 }
+
+// WithGpioe32Debounce returns v with another Gpioe32Debounce.
+func (v SCUPinCtrl9) WithGpioe32Debounce(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Gpioe54Debounce returns bit [26]: 1 = debounce the pass-through of GPIOE4 to GPIOE5.
+func (v SCUPinCtrl9) Gpioe54Debounce() bool { return v&(1<<26) != 0 }
+
+// WithGpioe54Debounce returns v with another Gpioe54Debounce.
+func (v SCUPinCtrl9) WithGpioe54Debounce(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Gpioe76Debounce returns bit [27]: 1 = debounce the pass-through of GPIOE6 to GPIOE7.
+func (v SCUPinCtrl9) Gpioe76Debounce() bool { return v&(1<<27) != 0 }
+
+// WithGpioe76Debounce returns v with another Gpioe76Debounce.
+func (v SCUPinCtrl9) WithGpioe76Debounce(on bool) SCUPinCtrl9 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// SCUProtect: Lock for the SCU registers.
 type SCUProtect uint32
 
-// Key returns KEY: Protection key.  Write 0x1688_A8A8 to unlock, any other value to lock.  Reads 1 when unlocked, 0 when locked.
+// Key returns bits [31:0]: Write 0x1688A8A8 to unlock, any other value to lock. Reads 1 when unlocked and 0 when locked. The register starts locked.
 func (v SCUProtect) Key() uint32 { return uint32(v) }
 
 // WithKey returns v with another Key.
 func (v SCUProtect) WithKey(x uint32) SCUProtect { return SCUProtect(x) }
 
-// SCUSiliconRev: Silicon Revision ID Register (SCU7C).
+// SCURngCtrl: Random number generator control.
+type SCURngCtrl uint32
+
+// Dis returns bit [0]: 0 = enabled, 1 = disabled.
+func (v SCURngCtrl) Dis() bool { return v&1 != 0 }
+
+// WithDis returns v with another Dis.
+func (v SCURngCtrl) WithDis(on bool) SCURngCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Mode returns bits [3:1]: Generation method, 0 to 7.
+func (v SCURngCtrl) Mode() uint8 { return uint8(v >> 1 & 0x7) }
+
+// WithMode returns v with another Mode.
+func (v SCURngCtrl) WithMode(x uint8) SCURngCtrl { return v&^(0x7<<1) | SCURngCtrl(x)&0x7<<1 }
+
+// SCUSiliconRev: Silicon revision and bonding option.
 type SCUSiliconRev uint32
 
-// Compat returns COMPAT: SCU7C[7:0]: Reserved for backward compatibility.
+// Compat returns bits [7:0] (read-only): Kept for software compatibility.
 func (v SCUSiliconRev) Compat() uint8 { return uint8(v & 0xff) }
 
 // WithCompat returns v with another Compat.
 func (v SCUSiliconRev) WithCompat(x uint8) SCUSiliconRev { return v&^0xff | SCUSiliconRev(x)&0xff }
 
-// Bond returns BOND: SCU7C[9:8]: Chip bonding option.
+// Bond returns bits [9:8] (read-only): Bonding option, which tells the product variant.
 func (v SCUSiliconRev) Bond() uint8 { return uint8(v >> 8 & 0x3) }
 
 // WithBond returns v with another Bond.
 func (v SCUSiliconRev) WithBond(x uint8) SCUSiliconRev { return v&^(0x3<<8) | SCUSiliconRev(x)&0x3<<8 }
 
-// HwRev returns HW_REV: SCU7C[23:16]: Hardware revision ID. 0 = A0; 1 = A1; 2 = A2.
+// HwRev returns bits [23:16] (read-only): Hardware revision: 0 = A0, 1 = A1, 2 = A2.
 func (v SCUSiliconRev) HwRev() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithHwRev returns v with another HwRev.
@@ -386,7 +4444,7 @@ func (v SCUSiliconRev) WithHwRev(x uint8) SCUSiliconRev {
 	return v&^(0xff<<16) | SCUSiliconRev(x)&0xff<<16
 }
 
-// Gen returns GEN: SCU7C[31:24]: Reserved (0x02 for the AST2400 family).
+// Gen returns bits [31:24] (read-only): Chip generation: 2 for this chip.
 func (v SCUSiliconRev) Gen() uint8 { return uint8(v >> 24 & 0xff) }
 
 // WithGen returns v with another Gen.
@@ -394,10 +4452,350 @@ func (v SCUSiliconRev) WithGen(x uint8) SCUSiliconRev {
 	return v&^(0xff<<24) | SCUSiliconRev(x)&0xff<<24
 }
 
-// SCUVGAHandshake0: ASPEED Defined for VGA Function Handshake (SCU40). DRAM init protocol: if bit 7 = 0 the VBIOS initialises DRAM; otherwise SoC firmware does and sets bit 6 when DRAM is ready (VBIOS POST waits for it).  The AST1250 has no VBIOS.  Bits 5, 3 and 2 are reserved (AST2000 use only).
+// SCUSysrstCtrl: Reset of the controllers. 1 = in reset, which most of them are after power on. Bits 31:26 and 17 are reserved and must be kept at 1.
+type SCUSysrstCtrl uint32
+
+// SdramWDTRstEn returns bit [0]: 1 = a full chip watchdog reset also resets the SDRAM controller. This breaks all DRAM use, the VGA included.
+func (v SCUSysrstCtrl) SdramWDTRstEn() bool { return v&1 != 0 }
+
+// WithSdramWDTRstEn returns v with another SdramWDTRstEn.
+func (v SCUSysrstCtrl) WithSdramWDTRstEn(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// AHB returns bit [1]: 1 = reset the AHB bridges (AHB to M-bus, AHB to APB, PCI to AHB). Clears itself when done.
+func (v SCUSysrstCtrl) AHB() bool { return v&(1<<1) != 0 }
+
+// WithAHB returns v with another AHB.
+func (v SCUSysrstCtrl) WithAHB(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// I2C returns bit [2]: 1 = reset all 14 I2C controllers at once.
+func (v SCUSysrstCtrl) I2C() bool { return v&(1<<2) != 0 }
+
+// WithI2C returns v with another I2C.
+func (v SCUSysrstCtrl) WithI2C(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// USB11Hid returns bit [3]: 1 = reset the USB 1.1 HID controller.
+func (v SCUSysrstCtrl) USB11Hid() bool { return v&(1<<3) != 0 }
+
+// WithUSB11Hid returns v with another USB11Hid.
+func (v SCUSysrstCtrl) WithUSB11Hid(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Hac returns bit [4]: 1 = reset the hash and crypto engine.
+func (v SCUSysrstCtrl) Hac() bool { return v&(1<<4) != 0 }
+
+// WithHac returns v with another Hac.
+func (v SCUSysrstCtrl) WithHac(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// LPC returns bit [5]: 1 = reset the BMC part of the LPC controller.
+func (v SCUSysrstCtrl) LPC() bool { return v&(1<<5) != 0 }
+
+// WithLPC returns v with another LPC.
+func (v SCUSysrstCtrl) WithLPC(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Video returns bit [6]: 1 = reset the video engine.
+func (v SCUSysrstCtrl) Video() bool { return v&(1<<6) != 0 }
+
+// WithVideo returns v with another Video.
+func (v SCUSysrstCtrl) WithVideo(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Crt2d returns bit [7]: 1 = reset the 2D engine. Only in CRT mode (MISC_CTRL.CRT_MODE).
+func (v SCUSysrstCtrl) Crt2d() bool { return v&(1<<7) != 0 }
+
+// WithCrt2d returns v with another Crt2d.
+func (v SCUSysrstCtrl) WithCrt2d(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// PCIVGADis returns bit [8]: 1 = switch off the PCI bus controller and the VGA controller.
+func (v SCUSysrstCtrl) PCIVGADis() bool { return v&(1<<8) != 0 }
+
+// WithPCIVGADis returns v with another PCIVGADis.
+func (v SCUSysrstCtrl) WithPCIVGADis(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PWM returns bit [9]: 1 = reset the PWM controller.
+func (v SCUSysrstCtrl) PWM() bool { return v&(1<<9) != 0 }
+
+// WithPWM returns v with another PWM.
+func (v SCUSysrstCtrl) WithPWM(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PECI returns bit [10]: 1 = reset the PECI controller.
+func (v SCUSysrstCtrl) PECI() bool { return v&(1<<10) != 0 }
+
+// WithPECI returns v with another PECI.
+func (v SCUSysrstCtrl) WithPECI(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// MAC1 returns bit [11]: 1 = reset MAC1.
+func (v SCUSysrstCtrl) MAC1() bool { return v&(1<<11) != 0 }
+
+// WithMAC1 returns v with another MAC1.
+func (v SCUSysrstCtrl) WithMAC1(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// MAC2 returns bit [12]: 1 = reset MAC2.
+func (v SCUSysrstCtrl) MAC2() bool { return v&(1<<12) != 0 }
+
+// WithMAC2 returns v with another MAC2.
+func (v SCUSysrstCtrl) WithMAC2(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Crt returns bit [13]: 1 = reset the CRT controller.
+func (v SCUSysrstCtrl) Crt() bool { return v&(1<<13) != 0 }
+
+// WithCrt returns v with another Crt.
+func (v SCUSysrstCtrl) WithCrt(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// USB20Hub returns bit [14]: 1 = reset the USB 2.0 host and hub. Only the one chosen in PIN_CTRL5.USB20_HOST_EN works, the other stays in reset.
+func (v SCUSysrstCtrl) USB20Hub() bool { return v&(1<<14) != 0 }
+
+// WithUSB20Hub returns v with another USB20Hub.
+func (v SCUSysrstCtrl) WithUSB20Hub(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// USB11Host returns bit [15]: 1 = reset the USB 1.1 host.
+func (v SCUSysrstCtrl) USB11Host() bool { return v&(1<<15) != 0 }
+
+// WithUSB11Host returns v with another USB11Host.
+func (v SCUSysrstCtrl) WithUSB11Host(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Sdio returns bit [16]: 1 = reset the SD/SDIO controller.
+func (v SCUSysrstCtrl) Sdio() bool { return v&(1<<16) != 0 }
+
+// WithSdio returns v with another Sdio.
+func (v SCUSysrstCtrl) WithSdio(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Mic returns bit [18]: 1 = reset the MIC controller.
+func (v SCUSysrstCtrl) Mic() bool { return v&(1<<18) != 0 }
+
+// WithMic returns v with another Mic.
+func (v SCUSysrstCtrl) WithMic(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// PewakeOutVal returns bit [19]: Level to drive on the PEWAKE# pin when it is an output.
+func (v SCUSysrstCtrl) PewakeOutVal() bool { return v&(1<<19) != 0 }
+
+// WithPewakeOutVal returns v with another PewakeOutVal.
+func (v SCUSysrstCtrl) WithPewakeOutVal(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// PewakeOutEn returns bit [20]: 1 = drive the PCIe PEWAKE# pin, 0 = leave it as input.
+func (v SCUSysrstCtrl) PewakeOutEn() bool { return v&(1<<20) != 0 }
+
+// WithPewakeOutEn returns v with another PewakeOutEn.
+func (v SCUSysrstCtrl) WithPewakeOutEn(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// JTAGMaster returns bit [22]: 1 = reset the JTAG master. Also selects the JTAG mode: 0 = master mode, the JTAG slave is in reset, 1 = slave mode for an ICE debugger. Set master mode for production.
+func (v SCUSysrstCtrl) JTAGMaster() bool { return v&(1<<22) != 0 }
+
+// WithJTAGMaster returns v with another JTAGMaster.
+func (v SCUSysrstCtrl) WithJTAGMaster(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// ADC returns bit [23]: 1 = reset the ADC.
+func (v SCUSysrstCtrl) ADC() bool { return v&(1<<23) != 0 }
+
+// WithADC returns v with another ADC.
+func (v SCUSysrstCtrl) WithADC(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// MCTP returns bit [24]: 1 = reset the MCTP controller.
+func (v SCUSysrstCtrl) MCTP() bool { return v&(1<<24) != 0 }
+
+// WithMCTP returns v with another MCTP.
+func (v SCUSysrstCtrl) WithMCTP(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// XDMA returns bit [25]: 1 = reset the X-DMA controller.
+func (v SCUSysrstCtrl) XDMA() bool { return v&(1<<25) != 0 }
+
+// WithXDMA returns v with another XDMA.
+func (v SCUSysrstCtrl) WithXDMA(on bool) SCUSysrstCtrl {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SCUSysrstStatus: Cause of the last reset. Flags are set by the event and cleared by software or SRST#.
+type SCUSysrstStatus uint32
+
+// PowerOn returns bit [0]: Power on reset.
+func (v SCUSysrstStatus) PowerOn() bool { return v&1 != 0 }
+
+// WithPowerOn returns v with another PowerOn.
+func (v SCUSysrstStatus) WithPowerOn(on bool) SCUSysrstStatus {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WDT returns bit [1]: A watchdog reset.
+func (v SCUSysrstStatus) WDT() bool { return v&(1<<1) != 0 }
+
+// WithWDT returns v with another WDT.
+func (v SCUSysrstStatus) WithWDT(on bool) SCUSysrstStatus {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Extrst returns bit [2]: The EXTRST# pin reset.
+func (v SCUSysrstStatus) Extrst() bool { return v&(1<<2) != 0 }
+
+// WithExtrst returns v with another Extrst.
+func (v SCUSysrstStatus) WithExtrst(on bool) SCUSysrstStatus {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// ExtrstEn returns bit [3]: 1 = GPIOB7 is the external reset input EXTRST# (active low). Keep EXTRST# high while setting it. Cleared by SRST#, set it after boot.
+func (v SCUSysrstStatus) ExtrstEn() bool { return v&(1<<3) != 0 }
+
+// WithExtrstEn returns v with another ExtrstEn.
+func (v SCUSysrstStatus) WithExtrstEn(on bool) SCUSysrstStatus {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SCUUART24mRef: Makes a 24 MHz UART reference from H-PLL for boards with a 25 MHz CLKIN. Result = H-PLL * R / (N * 2).
+type SCUUART24mRef uint32
+
+// R returns bits [7:0]: Multiplier R.
+func (v SCUUART24mRef) R() uint8 { return uint8(v & 0xff) }
+
+// WithR returns v with another R.
+func (v SCUUART24mRef) WithR(x uint8) SCUUART24mRef { return v&^0xff | SCUUART24mRef(x)&0xff }
+
+// N returns bits [17:8]: Divisor N.
+func (v SCUUART24mRef) N() uint16 { return uint16(v >> 8 & 0x3ff) }
+
+// WithN returns v with another N.
+func (v SCUUART24mRef) WithN(x uint16) SCUUART24mRef {
+	return v&^(0x3ff<<8) | SCUUART24mRef(x)&0x3ff<<8
+}
+
+// SCUValue32: A plain 32-bit value.
+type SCUValue32 uint32
+
+// Value returns VALUE: The register value.
+func (v SCUValue32) Value() uint32 { return uint32(v) }
+
+// WithValue returns v with another Value.
+func (v SCUValue32) WithValue(x uint32) SCUValue32 { return SCUValue32(x) }
+
+// SCUVGAHandshake0: Bytes that the host and firmware agree on for VGA start-up.
 type SCUVGAHandshake0 uint32
 
-// IkvmWideScreen returns IKVM_WIDE_SCREEN: SCU40[0]: iKVM supports wide screen resolution.
+// IkvmWideScreen returns bit [0]: 1 = the iKVM supports wide screen resolutions.
 func (v SCUVGAHandshake0) IkvmWideScreen() bool { return v&1 != 0 }
 
 // WithIkvmWideScreen returns v with another IkvmWideScreen.
@@ -408,7 +4806,7 @@ func (v SCUVGAHandshake0) WithIkvmWideScreen(on bool) SCUVGAHandshake0 {
 	return v &^ 1
 }
 
-// FwProtect returns FW_PROTECT: SCU40[1]: BMC firmware protection. 1 = forbid SOCFlash to update flash.
+// FwProtect returns bit [1]: 1 = forbid flash tools to update the flash.
 func (v SCUVGAHandshake0) FwProtect() bool { return v&(1<<1) != 0 }
 
 // WithFwProtect returns v with another FwProtect.
@@ -419,7 +4817,7 @@ func (v SCUVGAHandshake0) WithFwProtect(on bool) SCUVGAHandshake0 {
 	return v &^ (1 << 1)
 }
 
-// VirtualEdidEn returns VIRTUAL_EDID_EN: SCU40[4]: KVM virtual EDID function selection.
+// VirtualEdidEn returns bit [4]: 0 = the VGA BIOS reads the EDID from the monitor, 1 = it uses a virtual EDID if no monitor is attached.
 func (v SCUVGAHandshake0) VirtualEdidEn() bool { return v&(1<<4) != 0 }
 
 // WithVirtualEdidEn returns v with another VirtualEdidEn.
@@ -430,7 +4828,7 @@ func (v SCUVGAHandshake0) WithVirtualEdidEn(on bool) SCUVGAHandshake0 {
 	return v &^ (1 << 4)
 }
 
-// DRAMInitReady returns DRAM_INIT_READY: SCU40[6]: SOC firmware initial DRAM status. 0 = DRAM init not ready; 1 = DRAM init ready.
+// DRAMInitReady returns bit [6]: 1 = the SoC firmware has set up the DRAM. The VGA BIOS waits for it.
 func (v SCUVGAHandshake0) DRAMInitReady() bool { return v&(1<<6) != 0 }
 
 // WithDRAMInitReady returns v with another DRAMInitReady.
@@ -441,7 +4839,7 @@ func (v SCUVGAHandshake0) WithDRAMInitReady(on bool) SCUVGAHandshake0 {
 	return v &^ (1 << 6)
 }
 
-// DRAMInitBySOC returns DRAM_INIT_BY_SOC: SCU40[7]: DRAM initial selection. 0 = VBIOS initialises DRAM; 1 = SOC firmware initialises DRAM.
+// DRAMInitBySOC returns bit [7]: Who sets up the DRAM: 0 = the VGA BIOS, 1 = the SoC firmware.
 func (v SCUVGAHandshake0) DRAMInitBySOC() bool { return v&(1<<7) != 0 }
 
 // WithDRAMInitBySOC returns v with another DRAMInitBySOC.
@@ -452,7 +4850,15 @@ func (v SCUVGAHandshake0) WithDRAMInitBySOC(on bool) SCUVGAHandshake0 {
 	return v &^ (1 << 7)
 }
 
-// MAC2PHYMode returns MAC2_PHY_MODE: SCU40[13:12]: MAC#2 PHY mode configuration. 00 = dedicated PHY; 01 = NC-SI; 10 = Intel NC-SI EVB.
+// AspeedDef returns bits [11:8]: Free for the chip vendor.
+func (v SCUVGAHandshake0) AspeedDef() uint8 { return uint8(v >> 8 & 0xf) }
+
+// WithAspeedDef returns v with another AspeedDef.
+func (v SCUVGAHandshake0) WithAspeedDef(x uint8) SCUVGAHandshake0 {
+	return v&^(0xf<<8) | SCUVGAHandshake0(x)&0xf<<8
+}
+
+// MAC2PHYMode returns bits [13:12]: MAC2 PHY mode: 0 = dedicated PHY, 1 = NC-SI, 2 = NC-SI on the Intel evaluation board, 3 = reserved.
 func (v SCUVGAHandshake0) MAC2PHYMode() uint8 { return uint8(v >> 12 & 0x3) }
 
 // WithMAC2PHYMode returns v with another MAC2PHYMode.
@@ -460,7 +4866,7 @@ func (v SCUVGAHandshake0) WithMAC2PHYMode(x uint8) SCUVGAHandshake0 {
 	return v&^(0x3<<12) | SCUVGAHandshake0(x)&0x3<<12
 }
 
-// MAC1PHYMode returns MAC1_PHY_MODE: SCU40[15:14]: MAC#1 PHY mode configuration (encoding as MAC#2).
+// MAC1PHYMode returns bits [15:14]: MAC1 PHY mode: 0 = dedicated PHY, 1 = NC-SI, 2 = NC-SI on the Intel evaluation board, 3 = reserved.
 func (v SCUVGAHandshake0) MAC1PHYMode() uint8 { return uint8(v >> 14 & 0x3) }
 
 // WithMAC1PHYMode returns v with another MAC1PHYMode.
@@ -468,7 +4874,7 @@ func (v SCUVGAHandshake0) WithMAC1PHYMode(x uint8) SCUVGAHandshake0 {
 	return v&^(0x3<<14) | SCUVGAHandshake0(x)&0x3<<14
 }
 
-// CustomerDef returns CUSTOMER_DEF: SCU40[23:16]: Reserved for customer definition.
+// CustomerDef returns bits [23:16]: Free for the customer.
 func (v SCUVGAHandshake0) CustomerDef() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithCustomerDef returns v with another CustomerDef.
@@ -476,10 +4882,366 @@ func (v SCUVGAHandshake0) WithCustomerDef(x uint8) SCUVGAHandshake0 {
 	return v&^(0xff<<16) | SCUVGAHandshake0(x)&0xff<<16
 }
 
-// FwHandshake returns FW_HANDSHAKE: SCU40[31:24]: Firmware / SLT handshake. 0x5A = the operating system has started.
+// FwHandshake returns bits [31:24]: Handshake between firmware and test programs. 0x5A = embedded Linux has booted properly.
 func (v SCUVGAHandshake0) FwHandshake() uint8 { return uint8(v >> 24 & 0xff) }
 
 // WithFwHandshake returns v with another FwHandshake.
 func (v SCUVGAHandshake0) WithFwHandshake(x uint8) SCUVGAHandshake0 {
 	return v&^(0xff<<24) | SCUVGAHandshake0(x)&0xff<<24
+}
+
+// SCUWakeupCtrl: Wakeup sources of the power saving mode.
+type SCUWakeupCtrl uint32
+
+// Gpiof0En returns bit [0]: 1 = GPIOF0 can wake up the chip.
+func (v SCUWakeupCtrl) Gpiof0En() bool { return v&1 != 0 }
+
+// WithGpiof0En returns v with another Gpiof0En.
+func (v SCUWakeupCtrl) WithGpiof0En(on bool) SCUWakeupCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Gpiof4En returns bit [1]: 1 = GPIOF4 can wake up the chip.
+func (v SCUWakeupCtrl) Gpiof4En() bool { return v&(1<<1) != 0 }
+
+// WithGpiof4En returns v with another Gpiof4En.
+func (v SCUWakeupCtrl) WithGpiof4En(on bool) SCUWakeupCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Gpiof5En returns bit [2]: 1 = GPIOF5 can wake up the chip.
+func (v SCUWakeupCtrl) Gpiof5En() bool { return v&(1<<2) != 0 }
+
+// WithGpiof5En returns v with another Gpiof5En.
+func (v SCUWakeupCtrl) WithGpiof5En(on bool) SCUWakeupCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// USBHostEn returns bit [3]: 1 = the USB host controller can wake up the chip.
+func (v SCUWakeupCtrl) USBHostEn() bool { return v&(1<<3) != 0 }
+
+// WithUSBHostEn returns v with another USBHostEn.
+func (v SCUWakeupCtrl) WithUSBHostEn(on bool) SCUWakeupCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Gpiof0Pol returns bit [4]: Polarity of the GPIOF0 wakeup input: 0 = low wakes, 1 = high wakes.
+func (v SCUWakeupCtrl) Gpiof0Pol() bool { return v&(1<<4) != 0 }
+
+// WithGpiof0Pol returns v with another Gpiof0Pol.
+func (v SCUWakeupCtrl) WithGpiof0Pol(on bool) SCUWakeupCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Gpiof4Pol returns bit [5]: Wakeup polarity of GPIOF4: 0 = active low, 1 = active high.
+func (v SCUWakeupCtrl) Gpiof4Pol() bool { return v&(1<<5) != 0 }
+
+// WithGpiof4Pol returns v with another Gpiof4Pol.
+func (v SCUWakeupCtrl) WithGpiof4Pol(on bool) SCUWakeupCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Gpiof5Pol returns bit [6]: Wakeup polarity of GPIOF5: 0 = active low, 1 = active high.
+func (v SCUWakeupCtrl) Gpiof5Pol() bool { return v&(1<<6) != 0 }
+
+// WithGpiof5Pol returns v with another Gpiof5Pol.
+func (v SCUWakeupCtrl) WithGpiof5Pol(on bool) SCUWakeupCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// USBHostPol returns bit [7]: Wakeup polarity of the USB host. Must be 1.
+func (v SCUWakeupCtrl) USBHostPol() bool { return v&(1<<7) != 0 }
+
+// WithUSBHostPol returns v with another USBHostPol.
+func (v SCUWakeupCtrl) WithUSBHostPol(on bool) SCUWakeupCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// TimerTest returns bit [8]: 0 = wakeup delay of 1.3 ms, 1 = 5 us, for tests.
+func (v SCUWakeupCtrl) TimerTest() bool { return v&(1<<8) != 0 }
+
+// WithTimerTest returns v with another TimerTest.
+func (v SCUWakeupCtrl) WithTimerTest(on bool) SCUWakeupCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// SCUWakeupEn: Power saving wakeup switch.
+type SCUWakeupEn uint32
+
+// Key returns bits [31:0] (write-only): Writing 0xFEEDA5A5 turns the power saving wakeup mode on.
+func (v SCUWakeupEn) Key() uint32 { return uint32(v) }
+
+// WithKey returns v with another Key.
+func (v SCUWakeupEn) WithKey(x uint32) SCUWakeupEn { return SCUWakeupEn(x) }
+
+// SCUWDTResetMask: Parts of the chip that a watchdog reset or the EXTRST# pin resets. 1 = reset it.
+type SCUWDTResetMask uint32
+
+// Arm returns bit [0]: 1 = reset the ARM CPU.
+func (v SCUWDTResetMask) Arm() bool { return v&1 != 0 }
+
+// WithArm returns v with another Arm.
+func (v SCUWDTResetMask) WithArm(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Coproc returns bit [1]: 1 = reset the coprocessor.
+func (v SCUWDTResetMask) Coproc() bool { return v&(1<<1) != 0 }
+
+// WithCoproc returns v with another Coproc.
+func (v SCUWDTResetMask) WithCoproc(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Sdram returns bit [2]: 1 = reset the SDRAM controller.
+func (v SCUWDTResetMask) Sdram() bool { return v&(1<<2) != 0 }
+
+// WithSdram returns v with another Sdram.
+func (v SCUWDTResetMask) WithSdram(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// AHB returns bit [3]: 1 = reset the AHB bridges.
+func (v SCUWDTResetMask) AHB() bool { return v&(1<<3) != 0 }
+
+// WithAHB returns v with another AHB.
+func (v SCUWDTResetMask) WithAHB(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// I2C returns bit [4]: 1 = reset the I2C controllers.
+func (v SCUWDTResetMask) I2C() bool { return v&(1<<4) != 0 }
+
+// WithI2C returns v with another I2C.
+func (v SCUWDTResetMask) WithI2C(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// MAC1 returns bit [5]: 1 = reset MAC1.
+func (v SCUWDTResetMask) MAC1() bool { return v&(1<<5) != 0 }
+
+// WithMAC1 returns v with another MAC1.
+func (v SCUWDTResetMask) WithMAC1(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// MAC2 returns bit [6]: 1 = reset MAC2.
+func (v SCUWDTResetMask) MAC2() bool { return v&(1<<6) != 0 }
+
+// WithMAC2 returns v with another MAC2.
+func (v SCUWDTResetMask) WithMAC2(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Gcrt returns bit [7]: 1 = reset the CRT graphics controller.
+func (v SCUWDTResetMask) Gcrt() bool { return v&(1<<7) != 0 }
+
+// WithGcrt returns v with another Gcrt.
+func (v SCUWDTResetMask) WithGcrt(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// USB20Hub returns bit [8]: 1 = reset the USB 2.0 host and hub.
+func (v SCUWDTResetMask) USB20Hub() bool { return v&(1<<8) != 0 }
+
+// WithUSB20Hub returns v with another USB20Hub.
+func (v SCUWDTResetMask) WithUSB20Hub(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// USB11Host returns bit [9]: 1 = reset the USB 1.1 host.
+func (v SCUWDTResetMask) USB11Host() bool { return v&(1<<9) != 0 }
+
+// WithUSB11Host returns v with another USB11Host.
+func (v SCUWDTResetMask) WithUSB11Host(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// USB11Hid returns bit [10]: 1 = reset the USB 1.1 HID controller.
+func (v SCUWDTResetMask) USB11Hid() bool { return v&(1<<10) != 0 }
+
+// WithUSB11Hid returns v with another USB11Hid.
+func (v SCUWDTResetMask) WithUSB11Hid(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Video returns bit [11]: 1 = reset the video engine.
+func (v SCUWDTResetMask) Video() bool { return v&(1<<11) != 0 }
+
+// WithVideo returns v with another Video.
+func (v SCUWDTResetMask) WithVideo(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Hac returns bit [12]: 1 = reset the hash and crypto engine.
+func (v SCUWDTResetMask) Hac() bool { return v&(1<<12) != 0 }
+
+// WithHac returns v with another Hac.
+func (v SCUWDTResetMask) WithHac(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// LPC returns bit [13]: 1 = reset the LPC controller.
+func (v SCUWDTResetMask) LPC() bool { return v&(1<<13) != 0 }
+
+// WithLPC returns v with another LPC.
+func (v SCUWDTResetMask) WithLPC(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Sdio returns bit [14]: 1 = reset the SD/SDIO controller.
+func (v SCUWDTResetMask) Sdio() bool { return v&(1<<14) != 0 }
+
+// WithSdio returns v with another Sdio.
+func (v SCUWDTResetMask) WithSdio(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Mic returns bit [15]: 1 = reset the MIC controller.
+func (v SCUWDTResetMask) Mic() bool { return v&(1<<15) != 0 }
+
+// WithMic returns v with another Mic.
+func (v SCUWDTResetMask) WithMic(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Crt2d returns bit [16]: 1 = reset the 2D engine of the CRT mode.
+func (v SCUWDTResetMask) Crt2d() bool { return v&(1<<16) != 0 }
+
+// WithCrt2d returns v with another Crt2d.
+func (v SCUWDTResetMask) WithCrt2d(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// PWM returns bit [17]: 1 = reset the PWM controller.
+func (v SCUWDTResetMask) PWM() bool { return v&(1<<17) != 0 }
+
+// WithPWM returns v with another PWM.
+func (v SCUWDTResetMask) WithPWM(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// PECI returns bit [18]: 1 = reset the PECI controller.
+func (v SCUWDTResetMask) PECI() bool { return v&(1<<18) != 0 }
+
+// WithPECI returns v with another PECI.
+func (v SCUWDTResetMask) WithPECI(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// JTAGMaster returns bit [19]: 1 = reset the JTAG master.
+func (v SCUWDTResetMask) JTAGMaster() bool { return v&(1<<19) != 0 }
+
+// WithJTAGMaster returns v with another JTAGMaster.
+func (v SCUWDTResetMask) WithJTAGMaster(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// ADC returns bit [20]: 1 = reset the ADC.
+func (v SCUWDTResetMask) ADC() bool { return v&(1<<20) != 0 }
+
+// WithADC returns v with another ADC.
+func (v SCUWDTResetMask) WithADC(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// GPIO returns bit [21]: 1 = reset the GPIO controller.
+func (v SCUWDTResetMask) GPIO() bool { return v&(1<<21) != 0 }
+
+// WithGPIO returns v with another GPIO.
+func (v SCUWDTResetMask) WithGPIO(on bool) SCUWDTResetMask {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
 }
