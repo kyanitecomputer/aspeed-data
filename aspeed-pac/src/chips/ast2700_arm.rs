@@ -619,6 +619,10 @@ pub const PLDA2: pcie_ast2700_v1::PLDA = unsafe {
 pub const SLI0: sli_ast2700_v1::SLI_CPU = unsafe {
     sli_ast2700_v1::SLI_CPU::from_ptr(0x12c1_7000usize as _)
 };
+///UART 4
+pub const UART4: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x12c1_a000usize as _)
+};
 ///Mailbox of the CPU die
 pub const IPC0: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x12c1_c000usize as _)
@@ -822,6 +826,54 @@ pub const PLDA3: pcie_ast2700_v1::PLDA = unsafe {
 ///I/O die end of the link between the dies
 pub const SLI1: sli_ast2700_v1::SLI_IO = unsafe {
     sli_ast2700_v1::SLI_IO::from_ptr(0x14c1_e000usize as _)
+};
+///UART 0
+pub const UART0: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3000usize as _)
+};
+///UART 1
+pub const UART1: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3100usize as _)
+};
+///UART 2
+pub const UART2: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3200usize as _)
+};
+///UART 3
+pub const UART3: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3300usize as _)
+};
+///UART 5
+pub const UART5: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3400usize as _)
+};
+///UART 6
+pub const UART6: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3500usize as _)
+};
+///UART 7
+pub const UART7: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3600usize as _)
+};
+///UART 8
+pub const UART8: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3700usize as _)
+};
+///UART 9
+pub const UART9: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3800usize as _)
+};
+///UART 10
+pub const UART10: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3900usize as _)
+};
+///UART 11
+pub const UART11: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3a00usize as _)
+};
+///UART 12
+pub const UART12: uart_ast2700_v1::UART = unsafe {
+    uart_ast2700_v1::UART::from_ptr(0x14c3_3b00usize as _)
 };
 ///LTPI link 0
 pub const LTPI0: ltpi_ast2700_v1::LTPI = unsafe {
@@ -167806,6 +167858,947 @@ pub mod timer_ast2700_v1 {
                 self.STATUS_WP(), self.RELOAD_WP(), self.MATCH1_WP(), self.MATCH2_WP(),
                 self.CTRL_WP(), self.CTRL_CLR_WP()
             )
+        }
+    }
+}
+pub mod uart_ast2700_v1 {
+    ///Serial port with 16-byte transmit and receive FIFOs, view with LCR.DLAB = 0.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for UART {}
+    unsafe impl Sync for UART {}
+    impl UART {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Divisor, while LCR.DLAB is 1.
+        #[inline(always)]
+        pub const fn DIV(self) -> UART_DIV {
+            unsafe { UART_DIV::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Data: a read takes the oldest received byte, a write queues a byte to send. Reset 0.
+        #[inline(always)]
+        pub const fn RBR_THR(
+            self,
+        ) -> crate::common::Reg<UART_RBR_THR, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enable. Reset 0.
+        #[inline(always)]
+        pub const fn IER(self) -> crate::common::Reg<UART_IER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///FIFO control when written, interrupt identity when read. The reset value is that of the read. Reset 0x01.
+        #[inline(always)]
+        pub const fn FCR_IIR(
+            self,
+        ) -> crate::common::Reg<UART_FCR_IIR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Line control. Reset 0.
+        #[inline(always)]
+        pub const fn LCR(self) -> crate::common::Reg<UART_LCR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Modem control. Reset 0.
+        #[inline(always)]
+        pub const fn MCR(self) -> crate::common::Reg<UART_MCR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Line status. The error bits clear when read. Reset 0x60.
+        #[inline(always)]
+        pub const fn LSR(self) -> crate::common::Reg<UART_LSR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Modem status. The delta bits clear when read. Reset 0.
+        #[inline(always)]
+        pub const fn MSR(self) -> crate::common::Reg<UART_MSR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Scratch register with no function. Reset 0.
+        #[inline(always)]
+        pub const fn SCR(self) -> crate::common::Reg<UART_SCR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+    }
+    ///Baud rate divisor, view with LCR.DLAB = 1. Write the high byte first, the counter starts when the low byte is written.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_DIV {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for UART_DIV {}
+    unsafe impl Sync for UART_DIV {}
+    impl UART_DIV {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Divisor low byte. Reset 0.
+        #[inline(always)]
+        pub const fn DLL(self) -> crate::common::Reg<UART_DIV_DLL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Divisor high byte. Reset 0.
+        #[inline(always)]
+        pub const fn DLH(self) -> crate::common::Reg<UART_DIV_DLH, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+    }
+    ///Divisor high byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_DIV_DLH(pub u32);
+    impl UART_DIV_DLH {
+        ///Bits \[7:0\]: High 8 bits of the divisor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: High 8 bits of the divisor.
+        #[inline(always)]
+        pub const fn set_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for UART_DIV_DLH {
+        #[inline(always)]
+        fn default() -> UART_DIV_DLH {
+            UART_DIV_DLH(0)
+        }
+    }
+    impl core::fmt::Debug for UART_DIV_DLH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UART_DIV_DLH").field("DIV", &self.DIV()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UART_DIV_DLH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UART_DIV_DLH {{ DIV: {=u8:?} }}", self.DIV())
+        }
+    }
+    ///Divisor low byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_DIV_DLL(pub u32);
+    impl UART_DIV_DLL {
+        ///Bits \[7:0\]: Low 8 bits of the divisor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Low 8 bits of the divisor.
+        #[inline(always)]
+        pub const fn set_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for UART_DIV_DLL {
+        #[inline(always)]
+        fn default() -> UART_DIV_DLL {
+            UART_DIV_DLL(0)
+        }
+    }
+    impl core::fmt::Debug for UART_DIV_DLL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UART_DIV_DLL").field("DIV", &self.DIV()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UART_DIV_DLL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UART_DIV_DLL {{ DIV: {=u8:?} }}", self.DIV())
+        }
+    }
+    ///FIFO control when written, interrupt identity when read. The reset value is that of the read.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_FCR_IIR(pub u32);
+    impl UART_FCR_IIR {
+        ///Bit \[0\]: Write: 1 = FIFOs on, 0 = off. Any write to this register empties both FIFOs. Read: 0 = an interrupt is pending, 1 = none.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write: 1 = FIFOs on, 0 = off. Any write to this register empties both FIFOs. Read: 0 = an interrupt is pending, 1 = none.
+        #[inline(always)]
+        pub const fn set_FIFO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to empty the receive FIFO. Read: bit 1 of the interrupt cause code. The cause code in bits 3:1 reads 011 for line status (highest priority), 010 for received data available, 110 for character time-out, 001 for transmit holding register empty, 000 for modem status (lowest).
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_FIFO_RESET(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to empty the receive FIFO. Read: bit 1 of the interrupt cause code. The cause code in bits 3:1 reads 011 for line status (highest priority), 010 for received data available, 110 for character time-out, 001 for transmit holding register empty, 000 for modem status (lowest).
+        #[inline(always)]
+        pub const fn set_RX_FIFO_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to empty the transmit FIFO. Read: bit 2 of the interrupt cause code.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_FIFO_RESET(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to empty the transmit FIFO. Read: bit 2 of the interrupt cause code.
+        #[inline(always)]
+        pub const fn set_TX_FIFO_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Read: set for the character time-out cause (code 110).
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_ID_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Read: set for the character time-out cause (code 110).
+        #[inline(always)]
+        pub const fn set_INT_ID_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[7:6\]: Write: receive FIFO trigger level, 0 = 1 byte, 1 = 4 bytes, 2 = 8 bytes, 3 = 14 bytes. Read: 3 when the FIFOs are on, 0 when off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_LEVEL(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\]: Write: receive FIFO trigger level, 0 = 1 byte, 1 = 4 bytes, 2 = 8 bytes, 3 = 14 bytes. Read: 3 when the FIFOs are on, 0 when off.
+        #[inline(always)]
+        pub const fn set_FIFO_LEVEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+    }
+    impl Default for UART_FCR_IIR {
+        #[inline(always)]
+        fn default() -> UART_FCR_IIR {
+            UART_FCR_IIR(0)
+        }
+    }
+    impl core::fmt::Debug for UART_FCR_IIR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UART_FCR_IIR")
+                .field("FIFO_EN", &self.FIFO_EN())
+                .field("RX_FIFO_RESET", &self.RX_FIFO_RESET())
+                .field("TX_FIFO_RESET", &self.TX_FIFO_RESET())
+                .field("INT_ID_TIMEOUT", &self.INT_ID_TIMEOUT())
+                .field("FIFO_LEVEL", &self.FIFO_LEVEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UART_FCR_IIR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UART_FCR_IIR {{ FIFO_EN: {=bool:?}, RX_FIFO_RESET: {=bool:?}, TX_FIFO_RESET: {=bool:?}, INT_ID_TIMEOUT: {=bool:?}, FIFO_LEVEL: {=u8:?} }}",
+                self.FIFO_EN(), self.RX_FIFO_RESET(), self.TX_FIFO_RESET(), self
+                .INT_ID_TIMEOUT(), self.FIFO_LEVEL()
+            )
+        }
+    }
+    ///Interrupt enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_IER(pub u32);
+    impl UART_IER {
+        ///Bit \[0\]: 0 = off, 1 = interrupt when received data is available.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERBFI(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = off, 1 = interrupt when received data is available.
+        #[inline(always)]
+        pub const fn set_ERBFI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 0 = off, 1 = interrupt when the transmit holding register is empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ETBEI(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 0 = off, 1 = interrupt when the transmit holding register is empty.
+        #[inline(always)]
+        pub const fn set_ETBEI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 0 = off, 1 = interrupt on a receive line status condition.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ELSI(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 0 = off, 1 = interrupt on a receive line status condition.
+        #[inline(always)]
+        pub const fn set_ELSI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 0 = off, 1 = interrupt on a modem status change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EDSSI(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 0 = off, 1 = interrupt on a modem status change.
+        #[inline(always)]
+        pub const fn set_EDSSI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for UART_IER {
+        #[inline(always)]
+        fn default() -> UART_IER {
+            UART_IER(0)
+        }
+    }
+    impl core::fmt::Debug for UART_IER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UART_IER")
+                .field("ERBFI", &self.ERBFI())
+                .field("ETBEI", &self.ETBEI())
+                .field("ELSI", &self.ELSI())
+                .field("EDSSI", &self.EDSSI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UART_IER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UART_IER {{ ERBFI: {=bool:?}, ETBEI: {=bool:?}, ELSI: {=bool:?}, EDSSI: {=bool:?} }}",
+                self.ERBFI(), self.ETBEI(), self.ELSI(), self.EDSSI()
+            )
+        }
+    }
+    ///Line control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_LCR(pub u32);
+    impl UART_LCR {
+        ///Bits \[1:0\]: Bits per character.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLS(&self) -> UART_CHAR_LEN {
+            let val = (self.0 >> 0usize) & 0x03;
+            UART_CHAR_LEN::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Bits per character.
+        #[inline(always)]
+        pub const fn set_CLS(&mut self, val: UART_CHAR_LEN) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[2\]: 0 = one stop bit, 1 = two stop bits (one and a half with 5-bit characters). The receiver checks only the first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STOP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 0 = one stop bit, 1 = two stop bits (one and a half with 5-bit characters). The receiver checks only the first.
+        #[inline(always)]
+        pub const fn set_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 0 = no parity bit, 1 = parity bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PEN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 0 = no parity bit, 1 = parity bit.
+        #[inline(always)]
+        pub const fn set_PEN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Parity: 0 = odd, 1 = even.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EPS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Parity: 0 = odd, 1 = even.
+        #[inline(always)]
+        pub const fn set_EPS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = with PEN set, the parity bit is fixed instead of computed, and EPS picks its value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STICK_PARITY(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = with PEN set, the parity bit is fixed instead of computed, and EPS picks its value.
+        #[inline(always)]
+        pub const fn set_STICK_PARITY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = force the output to the break state (0). In loopback it is fed back to the receiver.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BREAK(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = force the output to the break state (0). In loopback it is fed back to the receiver.
+        #[inline(always)]
+        pub const fn set_BREAK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = offsets 0x00 and 0x04 give the divisor latches. Clear it after setting the baud rate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DLAB(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = offsets 0x00 and 0x04 give the divisor latches. Clear it after setting the baud rate.
+        #[inline(always)]
+        pub const fn set_DLAB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for UART_LCR {
+        #[inline(always)]
+        fn default() -> UART_LCR {
+            UART_LCR(0)
+        }
+    }
+    impl core::fmt::Debug for UART_LCR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UART_LCR")
+                .field("CLS", &self.CLS())
+                .field("STOP", &self.STOP())
+                .field("PEN", &self.PEN())
+                .field("EPS", &self.EPS())
+                .field("STICK_PARITY", &self.STICK_PARITY())
+                .field("BREAK", &self.BREAK())
+                .field("DLAB", &self.DLAB())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UART_LCR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UART_LCR {{ CLS: {:?}, STOP: {=bool:?}, PEN: {=bool:?}, EPS: {=bool:?}, STICK_PARITY: {=bool:?}, BREAK: {=bool:?}, DLAB: {=bool:?} }}",
+                self.CLS(), self.STOP(), self.PEN(), self.EPS(), self.STICK_PARITY(),
+                self.BREAK(), self.DLAB()
+            )
+        }
+    }
+    ///Line status. The error bits clear when read.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_LSR(pub u32);
+    impl UART_LSR {
+        ///Bit \[0\] (read-only): 1 = at least one byte is waiting to be read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = at least one byte is waiting to be read.
+        #[inline(always)]
+        pub const fn set_DR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 1 = a byte was lost because the receiver was full. Clears on read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 1 = a byte was lost because the receiver was full. Clears on read.
+        #[inline(always)]
+        pub const fn set_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): 1 = parity error. Clears on read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): 1 = parity error. Clears on read.
+        #[inline(always)]
+        pub const fn set_PE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): 1 = framing error, no valid stop bit. Clears on read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): 1 = framing error, no valid stop bit. Clears on read.
+        #[inline(always)]
+        pub const fn set_FE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): 1 = a break was received. Clears on read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BI(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): 1 = a break was received. Clears on read.
+        #[inline(always)]
+        pub const fn set_BI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): 1 = the transmit holding register or FIFO can take data, and the interrupt is raised if enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn THRE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): 1 = the transmit holding register or FIFO can take data, and the interrupt is raised if enabled.
+        #[inline(always)]
+        pub const fn set_THRE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): 1 = the shift register and the FIFO (or holding register) are all empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEMT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): 1 = the shift register and the FIFO (or holding register) are all empty.
+        #[inline(always)]
+        pub const fn set_TEMT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): 1 = the receive FIFO holds a parity error, framing error or break. Only with FIFOs on. Clears on read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_ERR(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): 1 = the receive FIFO holds a parity error, framing error or break. Only with FIFOs on. Clears on read.
+        #[inline(always)]
+        pub const fn set_FIFO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for UART_LSR {
+        #[inline(always)]
+        fn default() -> UART_LSR {
+            UART_LSR(0)
+        }
+    }
+    impl core::fmt::Debug for UART_LSR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UART_LSR")
+                .field("DR", &self.DR())
+                .field("OE", &self.OE())
+                .field("PE", &self.PE())
+                .field("FE", &self.FE())
+                .field("BI", &self.BI())
+                .field("THRE", &self.THRE())
+                .field("TEMT", &self.TEMT())
+                .field("FIFO_ERR", &self.FIFO_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UART_LSR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UART_LSR {{ DR: {=bool:?}, OE: {=bool:?}, PE: {=bool:?}, FE: {=bool:?}, BI: {=bool:?}, THRE: {=bool:?}, TEMT: {=bool:?}, FIFO_ERR: {=bool:?} }}",
+                self.DR(), self.OE(), self.PE(), self.FE(), self.BI(), self.THRE(), self
+                .TEMT(), self.FIFO_ERR()
+            )
+        }
+    }
+    ///Modem control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_MCR(pub u32);
+    impl UART_MCR {
+        ///Bit \[0\]: 1 = nDTR pin driven low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DTR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = nDTR pin driven low.
+        #[inline(always)]
+        pub const fn set_DTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = nRTS pin driven low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RTS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = nRTS pin driven low.
+        #[inline(always)]
+        pub const fn set_RTS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Extra output. In loopback it appears as RI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT1(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Extra output. In loopback it appears as RI.
+        #[inline(always)]
+        pub const fn set_OUT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Extra output. In loopback it appears as DCD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT2(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Extra output. In loopback it appears as DCD.
+        #[inline(always)]
+        pub const fn set_OUT2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = loopback: TXD is held at 1 and the transmitter feeds the receiver, DTR to DSR, RTS to CTS, OUT1 to RI, OUT2 to DCD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOOP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = loopback: TXD is held at 1 and the transmitter feeds the receiver, DTR to DSR, RTS to CTS, OUT1 to RI, OUT2 to DCD.
+        #[inline(always)]
+        pub const fn set_LOOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for UART_MCR {
+        #[inline(always)]
+        fn default() -> UART_MCR {
+            UART_MCR(0)
+        }
+    }
+    impl core::fmt::Debug for UART_MCR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UART_MCR")
+                .field("DTR", &self.DTR())
+                .field("RTS", &self.RTS())
+                .field("OUT1", &self.OUT1())
+                .field("OUT2", &self.OUT2())
+                .field("LOOP", &self.LOOP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UART_MCR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UART_MCR {{ DTR: {=bool:?}, RTS: {=bool:?}, OUT1: {=bool:?}, OUT2: {=bool:?}, LOOP: {=bool:?} }}",
+                self.DTR(), self.RTS(), self.OUT1(), self.OUT2(), self.LOOP()
+            )
+        }
+    }
+    ///Modem status. The delta bits clear when read.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_MSR(pub u32);
+    impl UART_MSR {
+        ///Bit \[0\] (read-only): 1 = CTS changed since the last read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCTS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = CTS changed since the last read.
+        #[inline(always)]
+        pub const fn set_DCTS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 1 = DSR changed since the last read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDSR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 1 = DSR changed since the last read.
+        #[inline(always)]
+        pub const fn set_DDSR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): 1 = RI went from low to high since the last read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TERI(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): 1 = RI went from low to high since the last read.
+        #[inline(always)]
+        pub const fn set_TERI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): 1 = DCD changed since the last read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDCD(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): 1 = DCD changed since the last read.
+        #[inline(always)]
+        pub const fn set_DDCD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): State of nCTS, inverted. In loopback it equals RTS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): State of nCTS, inverted. In loopback it equals RTS.
+        #[inline(always)]
+        pub const fn set_CTS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): State of nDSR, inverted. In loopback it equals DTR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DSR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): State of nDSR, inverted. In loopback it equals DTR.
+        #[inline(always)]
+        pub const fn set_DSR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): State of nRI, inverted. In loopback it equals OUT1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RI(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): State of nRI, inverted. In loopback it equals OUT1.
+        #[inline(always)]
+        pub const fn set_RI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): State of nDCD, inverted. In loopback it equals OUT2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCD(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): State of nDCD, inverted. In loopback it equals OUT2.
+        #[inline(always)]
+        pub const fn set_DCD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for UART_MSR {
+        #[inline(always)]
+        fn default() -> UART_MSR {
+            UART_MSR(0)
+        }
+    }
+    impl core::fmt::Debug for UART_MSR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UART_MSR")
+                .field("DCTS", &self.DCTS())
+                .field("DDSR", &self.DDSR())
+                .field("TERI", &self.TERI())
+                .field("DDCD", &self.DDCD())
+                .field("CTS", &self.CTS())
+                .field("DSR", &self.DSR())
+                .field("RI", &self.RI())
+                .field("DCD", &self.DCD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UART_MSR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UART_MSR {{ DCTS: {=bool:?}, DDSR: {=bool:?}, TERI: {=bool:?}, DDCD: {=bool:?}, CTS: {=bool:?}, DSR: {=bool:?}, RI: {=bool:?}, DCD: {=bool:?} }}",
+                self.DCTS(), self.DDSR(), self.TERI(), self.DDCD(), self.CTS(), self
+                .DSR(), self.RI(), self.DCD()
+            )
+        }
+    }
+    ///Data: a read takes the oldest received byte, a write queues a byte to send.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_RBR_THR(pub u32);
+    impl UART_RBR_THR {
+        ///Bits \[7:0\]: Received byte on read, byte to send on write. A read is valid only when LSR.DR is 1. Writes are lost when the transmit FIFO is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Received byte on read, byte to send on write. A read is valid only when LSR.DR is 1. Writes are lost when the transmit FIFO is full.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for UART_RBR_THR {
+        #[inline(always)]
+        fn default() -> UART_RBR_THR {
+            UART_RBR_THR(0)
+        }
+    }
+    impl core::fmt::Debug for UART_RBR_THR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UART_RBR_THR").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UART_RBR_THR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UART_RBR_THR {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Scratch register with no function.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UART_SCR(pub u32);
+    impl UART_SCR {
+        ///Bits \[7:0\]: Any value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Any value.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for UART_SCR {
+        #[inline(always)]
+        fn default() -> UART_SCR {
+            UART_SCR(0)
+        }
+    }
+    impl core::fmt::Debug for UART_SCR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UART_SCR").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UART_SCR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UART_SCR {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Character length.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UART_CHAR_LEN {
+        ///5 bits.
+        BITS5 = 0x0,
+        ///6 bits.
+        BITS6 = 0x01,
+        ///7 bits.
+        BITS7 = 0x02,
+        ///8 bits.
+        BITS8 = 0x03,
+    }
+    impl UART_CHAR_LEN {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UART_CHAR_LEN {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UART_CHAR_LEN {
+        #[inline(always)]
+        fn from(val: u8) -> UART_CHAR_LEN {
+            UART_CHAR_LEN::from_bits(val)
+        }
+    }
+    impl From<UART_CHAR_LEN> for u8 {
+        #[inline(always)]
+        fn from(val: UART_CHAR_LEN) -> u8 {
+            UART_CHAR_LEN::to_bits(val)
         }
     }
 }
