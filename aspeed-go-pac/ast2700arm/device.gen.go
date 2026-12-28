@@ -323,6 +323,8 @@ const (
 	MBOX0Base = 0x14c31200
 	// Mailbox of host node 1
 	MBOX1Base = 0x14c32200
+	// I2C controllers
+	I2CBase = 0x14c0f000
 )
 
 // Interrupt numbers.

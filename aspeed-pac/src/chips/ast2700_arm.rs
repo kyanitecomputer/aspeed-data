@@ -819,6 +819,10 @@ pub const SGPIOM0: sgpiom_ast2700_v1::SGPIOM = unsafe {
 pub const SGPIOM1: sgpiom_ast2700_v1::SGPIOM = unsafe {
     sgpiom_ast2700_v1::SGPIOM::from_ptr(0x14c0_e800usize as _)
 };
+///I2C controllers
+pub const I2C: i2c_ast2700_v1::I2C_GLOBAL = unsafe {
+    i2c_ast2700_v1::I2C_GLOBAL::from_ptr(0x14c0_f000usize as _)
+};
 ///DMA for the UARTs and virtual UARTs
 pub const UDMA: uartdma_ast2700_v1::UDMA = unsafe {
     uartdma_ast2700_v1::UDMA::from_ptr(0x14c1_2000usize as _)
@@ -46758,6 +46762,5179 @@ pub mod host2bmc_ast2700_v1 {
                 .Q1_FULL_EN(), self.Q2_EMPTY(), self.Q2_FULL(), self.Q1_EMPTY(), self
                 .Q1_FULL(), self.INT_EN(), self.DOORBELL()
             )
+        }
+    }
+}
+pub mod i2c_ast2700_v1 {
+    ///I2C device: master and slave with separate commands and interrupts, packet mode, DMA with 40-bit buffer addresses, logs and debug state.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for I2C {}
+    unsafe impl Sync for I2C {}
+    impl I2C {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Function control of master and slave. Reset 0.
+        #[inline(always)]
+        pub const fn FUNC_CTRL(
+            self,
+        ) -> crate::common::Reg<I2C_FUNC_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Clock and AC timing. Reset 0x8.
+        #[inline(always)]
+        pub const fn CLK_TIMING(
+            self,
+        ) -> crate::common::Reg<I2C_CLK_TIMING, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Byte buffer and line state. Reset 0.
+        #[inline(always)]
+        pub const fn TX_RX_BUF(
+            self,
+        ) -> crate::common::Reg<I2C_TX_RX_BUF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Master interrupt enable. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER_IRQ_CTRL(
+            self,
+        ) -> crate::common::Reg<I2C_MASTER_IRQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Master interrupt status. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER_IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<I2C_MASTER_IRQ_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Master commands. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER_CMD(
+            self,
+        ) -> crate::common::Reg<I2C_MASTER_CMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Master DMA lengths. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER_DMA_LEN(
+            self,
+        ) -> crate::common::Reg<I2C_MASTER_DMA_LEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Slave interrupt enable. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_IRQ_CTRL(
+            self,
+        ) -> crate::common::Reg<I2C_SLAVE_IRQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Slave interrupt status. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<I2C_SLAVE_IRQ_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Slave commands. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_CMD(
+            self,
+        ) -> crate::common::Reg<I2C_SLAVE_CMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Slave DMA lengths. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_DMA_LEN(
+            self,
+        ) -> crate::common::Reg<I2C_SLAVE_DMA_LEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Master transmit DMA buffer address, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER_DMA_TX_BASE_LO(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Master receive DMA buffer address, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER_DMA_RX_BASE_LO(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Slave transmit DMA buffer address, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_DMA_TX_BASE_LO(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Slave receive DMA buffer address, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_DMA_RX_BASE_LO(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Slave addresses 0 to 3. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_ADDR(
+            self,
+        ) -> crate::common::Reg<I2C_SLAVE_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Slave addresses 4 to 7. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_ADDR_EXT(
+            self,
+        ) -> crate::common::Reg<I2C_SLAVE_ADDR_EXT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Master DMA transferred lengths. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER_DMA_STATUS(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Slave DMA transferred lengths. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_DMA_STATUS(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///DMA engine configuration. The document gives no field layout. Reset 0x404.
+        #[inline(always)]
+        pub const fn DMA_CFG(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///DMA engine enable and clear. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_STA(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Master transmit DMA buffer address, bits 39:32. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER_DMA_TX_BASE_HI(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Master receive DMA buffer address, bits 39:32. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER_DMA_RX_BASE_HI(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Slave transmit DMA buffer address, bits 39:32. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_DMA_TX_BASE_HI(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Slave receive DMA buffer address, bits 39:32. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_DMA_RX_BASE_HI(
+            self,
+        ) -> crate::common::Reg<I2C_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///Extra AC timing and pin options. Reset 0x2FFF.
+        #[inline(always)]
+        pub const fn AC_TIMING0(
+            self,
+        ) -> crate::common::Reg<I2C_AC_TIMING0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Master and slave time-out counters. Reset 0.
+        #[inline(always)]
+        pub const fn AC_TIMING1(
+            self,
+        ) -> crate::common::Reg<I2C_AC_TIMING1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Internal state of the device. Reset 0.
+        #[inline(always)]
+        pub const fn DEBUG(self) -> crate::common::Reg<I2C_DEBUG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///High speed AC timing. The document gives no field layout. Reset 0x00EFF000.
+        #[inline(always)]
+        pub const fn HS_ACTIME(
+            self,
+        ) -> crate::common::Reg<I2C_HS_ACTIME, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Log of slave addresses that matched, for debugging. Reset 0.
+        #[inline(always)]
+        pub const fn SADDR_LOG(
+            self,
+        ) -> crate::common::Reg<I2C_SADDR_LOG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Log of transferred bytes, for debugging. Reset 0.
+        #[inline(always)]
+        pub const fn SBYTE_LOG(
+            self,
+        ) -> crate::common::Reg<I2C_SBYTE_LOG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Log of master events, reads 0 when it is empty. Reset 0.
+        #[inline(always)]
+        pub const fn MIRQ_LOG(
+            self,
+        ) -> crate::common::Reg<I2C_MIRQ_LOG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Log of slave events, reads 0 when it is empty. Reset 0.
+        #[inline(always)]
+        pub const fn SIRQ_LOG(
+            self,
+        ) -> crate::common::Reg<I2C_SIRQ_LOG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Write lock of the device. The document gives no field layout. Reset 0.
+        #[inline(always)]
+        pub const fn WLOCK(self) -> crate::common::Reg<I2C_WLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Switches for hardware behaviours, one bit each. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn VERSION_CTL(
+            self,
+        ) -> crate::common::Reg<I2C_VERSION_CTL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Master command queue entry for the user mode of packet transfers. The document gives no field layout. Reset 0.
+        #[inline(always)]
+        pub const fn MCMDQ(self) -> crate::common::Reg<I2C_MCMDQ, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Glitch filter thresholds. Reset 0x1020.
+        #[inline(always)]
+        pub const fn MISC2(self) -> crate::common::Reg<I2C_MISC2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+    }
+    ///Global registers of the 16 I2C buses: interrupt summary, mode selection, base dividers and lock.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_GLOBAL {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for I2C_GLOBAL {}
+    unsafe impl Sync for I2C_GLOBAL {}
+    impl I2C_GLOBAL {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Devices with a master interrupt pending (all interrupts when they are merged). Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<I2C_DEV_IRQ, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Devices with a slave interrupt pending, when the interrupts are kept apart. Reset 0.
+        #[inline(always)]
+        pub const fn SLAVE_IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<I2C_DEV_IRQ, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Global control for all devices. Reset 0x4.
+        #[inline(always)]
+        pub const fn CTRL(
+            self,
+        ) -> crate::common::Reg<I2C_GLOBAL_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Base dividers, used with the new divider mode. Reset 0.
+        #[inline(always)]
+        pub const fn CLK_DIV(
+            self,
+        ) -> crate::common::Reg<I2C_CLK_DIV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Buffer configuration of the devices, first word. The document gives no field layout. Reset 0x66666666.
+        #[inline(always)]
+        pub const fn FIFO_CFG0(
+            self,
+        ) -> crate::common::Reg<I2C_GLOBAL_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Buffer configuration of the devices, second word. The document gives no field layout. Reset 0x66666666.
+        #[inline(always)]
+        pub const fn FIFO_CFG1(
+            self,
+        ) -> crate::common::Reg<I2C_GLOBAL_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Master arbitration configuration. The document gives no field layout. Reset 0.
+        #[inline(always)]
+        pub const fn MARB_CFG(
+            self,
+        ) -> crate::common::Reg<I2C_GLOBAL_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Write lock for security. Each bit can be set once. Reset 0.
+        #[inline(always)]
+        pub const fn WLOCK(
+            self,
+        ) -> crate::common::Reg<I2C_GLOBAL_WLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///The 16 I2C devices.
+        #[inline(always)]
+        pub const fn DEV(self, n: usize) -> I2C {
+            assert!(n < 16usize);
+            unsafe {
+                I2C::from_ptr(self.ptr.wrapping_add(0x0100usize + n * 256usize) as _)
+            }
+        }
+    }
+    ///Extra AC timing and pin options.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_AC_TIMING0(pub u32);
+    impl I2C_AC_TIMING0 {
+        ///Bits \[3:0\]: Setup time for Stop and Repeated Start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TACST(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Setup time for Stop and Repeated Start.
+        #[inline(always)]
+        pub const fn set_TACST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Hold time after Start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn THDSTA(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Hold time after Start.
+        #[inline(always)]
+        pub const fn set_THDSTA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\]: Idle time the bus must show after a Stop before a new Start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TBUF(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Idle time the bus must show after a Stop before a new Start.
+        #[inline(always)]
+        pub const fn set_TBUF(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: Data setup time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSUDAT(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Data setup time.
+        #[inline(always)]
+        pub const fn set_TSUDAT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\]: Pin options: bit 0 = filter glitches on SCL for 1 cycle, bit 1 = the same for SDA, bit 3 = fix the SDA and SCL outputs at 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IO_CFG(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Pin options: bit 0 = filter glitches on SCL for 1 cycle, bit 1 = the same for SDA, bit 3 = fix the SDA and SCL outputs at 0.
+        #[inline(always)]
+        pub const fn set_IO_CFG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for I2C_AC_TIMING0 {
+        #[inline(always)]
+        fn default() -> I2C_AC_TIMING0 {
+            I2C_AC_TIMING0(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_AC_TIMING0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_AC_TIMING0")
+                .field("TACST", &self.TACST())
+                .field("THDSTA", &self.THDSTA())
+                .field("TBUF", &self.TBUF())
+                .field("TSUDAT", &self.TSUDAT())
+                .field("IO_CFG", &self.IO_CFG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_AC_TIMING0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_AC_TIMING0 {{ TACST: {=u8:?}, THDSTA: {=u8:?}, TBUF: {=u8:?}, TSUDAT: {=u8:?}, IO_CFG: {=u8:?} }}",
+                self.TACST(), self.THDSTA(), self.TBUF(), self.TSUDAT(), self.IO_CFG()
+            )
+        }
+    }
+    ///Time-out counters, in cycles of the time-out base clock (0 = no time-out).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_AC_TIMING1(pub u32);
+    impl I2C_AC_TIMING1 {
+        ///Bits \[7:0\]: Master time-out for SCL low and SDA low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MTIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Master time-out for SCL low and SDA low.
+        #[inline(always)]
+        pub const fn set_MTIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:16\]: Slave time-out for SCL low, SDA low and a slave that stays active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Slave time-out for SCL low, SDA low and a slave that stays active.
+        #[inline(always)]
+        pub const fn set_STIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for I2C_AC_TIMING1 {
+        #[inline(always)]
+        fn default() -> I2C_AC_TIMING1 {
+            I2C_AC_TIMING1(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_AC_TIMING1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_AC_TIMING1")
+                .field("MTIMEOUT", &self.MTIMEOUT())
+                .field("STIMEOUT", &self.STIMEOUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_AC_TIMING1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I2C_AC_TIMING1 {{ MTIMEOUT: {=u8:?}, STIMEOUT: {=u8:?} }}", self
+                .MTIMEOUT(), self.STIMEOUT()
+            )
+        }
+    }
+    ///Base dividers of the new clock divider mode. Divider = 1 + value / 2, from 1 for 0 up to 128.5 for 255.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_CLK_DIV(pub u32);
+    impl I2C_CLK_DIV {
+        ///Bits \[7:0\]: Base divider 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE_CLK1_DIV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Base divider 1.
+        #[inline(always)]
+        pub const fn set_BASE_CLK1_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Base divider 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE_CLK2_DIV(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Base divider 2.
+        #[inline(always)]
+        pub const fn set_BASE_CLK2_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Base divider 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE_CLK3_DIV(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Base divider 3.
+        #[inline(always)]
+        pub const fn set_BASE_CLK3_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Base divider 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE_CLK4_DIV(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Base divider 4.
+        #[inline(always)]
+        pub const fn set_BASE_CLK4_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I2C_CLK_DIV {
+        #[inline(always)]
+        fn default() -> I2C_CLK_DIV {
+            I2C_CLK_DIV(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_CLK_DIV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_CLK_DIV")
+                .field("BASE_CLK1_DIV", &self.BASE_CLK1_DIV())
+                .field("BASE_CLK2_DIV", &self.BASE_CLK2_DIV())
+                .field("BASE_CLK3_DIV", &self.BASE_CLK3_DIV())
+                .field("BASE_CLK4_DIV", &self.BASE_CLK4_DIV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_CLK_DIV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_CLK_DIV {{ BASE_CLK1_DIV: {=u8:?}, BASE_CLK2_DIV: {=u8:?}, BASE_CLK3_DIV: {=u8:?}, BASE_CLK4_DIV: {=u8:?} }}",
+                self.BASE_CLK1_DIV(), self.BASE_CLK2_DIV(), self.BASE_CLK3_DIV(), self
+                .BASE_CLK4_DIV()
+            )
+        }
+    }
+    ///Clock and AC timing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_CLK_TIMING(pub u32);
+    impl I2C_CLK_TIMING {
+        ///Bits \[7:0\]: Divider of the base clock: PCLK / (value + 1).
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACTIME_BASE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Divider of the base clock: PCLK / (value + 1).
+        #[inline(always)]
+        pub const fn set_ACTIME_BASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[9:8\]: Time-out clock period, (value + 1) x 0.25 ms at 100 MHz PCLK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_BASE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Time-out clock period, (value + 1) x 0.25 ms at 100 MHz PCLK.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_BASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Data hold time of master and slave, in base clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn THDDAT(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\]: Data hold time of master and slave, in base clocks.
+        #[inline(always)]
+        pub const fn set_THDDAT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[15:12\]: Master SCL low time. Values 0 to 2 are not guaranteed, n from 3 to 15 means n + 1 base clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TCKLOW(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Master SCL low time. Values 0 to 2 are not guaranteed, n from 3 to 15 means n + 1 base clock cycles.
+        #[inline(always)]
+        pub const fn set_TCKLOW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\]: Master SCL high time. Values 0 to 2 are not guaranteed, n from 3 to 15 means n + 1 base clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TCKHIGH(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Master SCL high time. Values 0 to 2 are not guaranteed, n from 3 to 15 means n + 1 base clock cycles.
+        #[inline(always)]
+        pub const fn set_TCKHIGH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Minimum SCL high time in base clocks, checked by sampling SCL back. Keep it at or below TCKHIGH. Values 0 to 2 mean off, n from 3 to 15 means n + 1 cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TCKHIGH_MIN(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Minimum SCL high time in base clocks, checked by sampling SCL back. Keep it at or below TCKHIGH. Values 0 to 2 mean off, n from 3 to 15 means n + 1 cycles.
+        #[inline(always)]
+        pub const fn set_TCKHIGH_MIN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+    }
+    impl Default for I2C_CLK_TIMING {
+        #[inline(always)]
+        fn default() -> I2C_CLK_TIMING {
+            I2C_CLK_TIMING(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_CLK_TIMING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_CLK_TIMING")
+                .field("ACTIME_BASE", &self.ACTIME_BASE())
+                .field("TIMEOUT_BASE", &self.TIMEOUT_BASE())
+                .field("THDDAT", &self.THDDAT())
+                .field("TCKLOW", &self.TCKLOW())
+                .field("TCKHIGH", &self.TCKHIGH())
+                .field("TCKHIGH_MIN", &self.TCKHIGH_MIN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_CLK_TIMING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_CLK_TIMING {{ ACTIME_BASE: {=u8:?}, TIMEOUT_BASE: {=u8:?}, THDDAT: {=u8:?}, TCKLOW: {=u8:?}, TCKHIGH: {=u8:?}, TCKHIGH_MIN: {=u8:?} }}",
+                self.ACTIME_BASE(), self.TIMEOUT_BASE(), self.THDDAT(), self.TCKLOW(),
+                self.TCKHIGH(), self.TCKHIGH_MIN()
+            )
+        }
+    }
+    ///Internal state of the device.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_DEBUG(pub u32);
+    impl I2C_DEBUG {
+        ///Bit \[0\] (read-only): Bus busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_BUSY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Bus busy.
+        #[inline(always)]
+        pub const fn set_BUS_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Bus write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_WRITE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Bus write.
+        #[inline(always)]
+        pub const fn set_BUS_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): SCL level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): SCL level.
+        #[inline(always)]
+        pub const fn set_SCL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): SDA level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): SDA level.
+        #[inline(always)]
+        pub const fn set_SDA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): SCL output value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_O(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): SCL output value.
+        #[inline(always)]
+        pub const fn set_SCL_O(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): SCL output enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_OE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): SCL output enable.
+        #[inline(always)]
+        pub const fn set_SCL_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): SDA output value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_O(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): SDA output value.
+        #[inline(always)]
+        pub const fn set_SDA_O(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): SDA output enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_OE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): SDA output enable.
+        #[inline(always)]
+        pub const fn set_SDA_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[15:8\] (read-only): Command mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_MODE(&self) -> I2C_CMD_MODE {
+            let val = (self.0 >> 8usize) & 0xff;
+            I2C_CMD_MODE::from_bits(val as u8)
+        }
+        ///Bits \[15:8\] (read-only): Command mode.
+        #[inline(always)]
+        pub const fn set_CMD_MODE(&mut self, val: I2C_CMD_MODE) {
+            self.0 = (self.0 & !(0xff << 8usize))
+                | (((val.to_bits() as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Activity mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACT_MODE(&self) -> I2C_ACT_MODE {
+            let val = (self.0 >> 16usize) & 0xff;
+            I2C_ACT_MODE::from_bits(val as u8)
+        }
+        ///Bits \[23:16\] (read-only): Activity mode.
+        #[inline(always)]
+        pub const fn set_ACT_MODE(&mut self, val: I2C_ACT_MODE) {
+            self.0 = (self.0 & !(0xff << 16usize))
+                | (((val.to_bits() as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Master command sequence state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MCMD_SEQ(&self) -> I2C_MCMD_SEQ {
+            let val = (self.0 >> 24usize) & 0xff;
+            I2C_MCMD_SEQ::from_bits(val as u8)
+        }
+        ///Bits \[31:24\] (read-only): Master command sequence state.
+        #[inline(always)]
+        pub const fn set_MCMD_SEQ(&mut self, val: I2C_MCMD_SEQ) {
+            self.0 = (self.0 & !(0xff << 24usize))
+                | (((val.to_bits() as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for I2C_DEBUG {
+        #[inline(always)]
+        fn default() -> I2C_DEBUG {
+            I2C_DEBUG(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_DEBUG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_DEBUG")
+                .field("BUS_BUSY", &self.BUS_BUSY())
+                .field("BUS_WRITE", &self.BUS_WRITE())
+                .field("SCL", &self.SCL())
+                .field("SDA", &self.SDA())
+                .field("SCL_O", &self.SCL_O())
+                .field("SCL_OE", &self.SCL_OE())
+                .field("SDA_O", &self.SDA_O())
+                .field("SDA_OE", &self.SDA_OE())
+                .field("CMD_MODE", &self.CMD_MODE())
+                .field("ACT_MODE", &self.ACT_MODE())
+                .field("MCMD_SEQ", &self.MCMD_SEQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_DEBUG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_DEBUG {{ BUS_BUSY: {=bool:?}, BUS_WRITE: {=bool:?}, SCL: {=bool:?}, SDA: {=bool:?}, SCL_O: {=bool:?}, SCL_OE: {=bool:?}, SDA_O: {=bool:?}, SDA_OE: {=bool:?}, CMD_MODE: {:?}, ACT_MODE: {:?}, MCMD_SEQ: {:?} }}",
+                self.BUS_BUSY(), self.BUS_WRITE(), self.SCL(), self.SDA(), self.SCL_O(),
+                self.SCL_OE(), self.SDA_O(), self.SDA_OE(), self.CMD_MODE(), self
+                .ACT_MODE(), self.MCMD_SEQ()
+            )
+        }
+    }
+    ///One bit per device that has an interrupt pending. Read only, cleared in the device itself.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_DEV_IRQ(pub u32);
+    impl I2C_DEV_IRQ {
+        ///Bit \[0\] (read-only): Interrupt of device 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV0_INT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Interrupt of device 0.
+        #[inline(always)]
+        pub const fn set_DEV0_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Interrupt of device 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV1_INT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Interrupt of device 1.
+        #[inline(always)]
+        pub const fn set_DEV1_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Interrupt of device 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV2_INT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Interrupt of device 2.
+        #[inline(always)]
+        pub const fn set_DEV2_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Interrupt of device 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV3_INT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Interrupt of device 3.
+        #[inline(always)]
+        pub const fn set_DEV3_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Interrupt of device 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV4_INT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Interrupt of device 4.
+        #[inline(always)]
+        pub const fn set_DEV4_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Interrupt of device 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV5_INT(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Interrupt of device 5.
+        #[inline(always)]
+        pub const fn set_DEV5_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Interrupt of device 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV6_INT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Interrupt of device 6.
+        #[inline(always)]
+        pub const fn set_DEV6_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Interrupt of device 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV7_INT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Interrupt of device 7.
+        #[inline(always)]
+        pub const fn set_DEV7_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Interrupt of device 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV8_INT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Interrupt of device 8.
+        #[inline(always)]
+        pub const fn set_DEV8_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Interrupt of device 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV9_INT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Interrupt of device 9.
+        #[inline(always)]
+        pub const fn set_DEV9_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Interrupt of device 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV10_INT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Interrupt of device 10.
+        #[inline(always)]
+        pub const fn set_DEV10_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Interrupt of device 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV11_INT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Interrupt of device 11.
+        #[inline(always)]
+        pub const fn set_DEV11_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Interrupt of device 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV12_INT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Interrupt of device 12.
+        #[inline(always)]
+        pub const fn set_DEV12_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Interrupt of device 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV13_INT(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Interrupt of device 13.
+        #[inline(always)]
+        pub const fn set_DEV13_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Interrupt of device 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV14_INT(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Interrupt of device 14.
+        #[inline(always)]
+        pub const fn set_DEV14_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Interrupt of device 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV15_INT(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Interrupt of device 15.
+        #[inline(always)]
+        pub const fn set_DEV15_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for I2C_DEV_IRQ {
+        #[inline(always)]
+        fn default() -> I2C_DEV_IRQ {
+            I2C_DEV_IRQ(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_DEV_IRQ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_DEV_IRQ")
+                .field("DEV0_INT", &self.DEV0_INT())
+                .field("DEV1_INT", &self.DEV1_INT())
+                .field("DEV2_INT", &self.DEV2_INT())
+                .field("DEV3_INT", &self.DEV3_INT())
+                .field("DEV4_INT", &self.DEV4_INT())
+                .field("DEV5_INT", &self.DEV5_INT())
+                .field("DEV6_INT", &self.DEV6_INT())
+                .field("DEV7_INT", &self.DEV7_INT())
+                .field("DEV8_INT", &self.DEV8_INT())
+                .field("DEV9_INT", &self.DEV9_INT())
+                .field("DEV10_INT", &self.DEV10_INT())
+                .field("DEV11_INT", &self.DEV11_INT())
+                .field("DEV12_INT", &self.DEV12_INT())
+                .field("DEV13_INT", &self.DEV13_INT())
+                .field("DEV14_INT", &self.DEV14_INT())
+                .field("DEV15_INT", &self.DEV15_INT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_DEV_IRQ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_DEV_IRQ {{ DEV0_INT: {=bool:?}, DEV1_INT: {=bool:?}, DEV2_INT: {=bool:?}, DEV3_INT: {=bool:?}, DEV4_INT: {=bool:?}, DEV5_INT: {=bool:?}, DEV6_INT: {=bool:?}, DEV7_INT: {=bool:?}, DEV8_INT: {=bool:?}, DEV9_INT: {=bool:?}, DEV10_INT: {=bool:?}, DEV11_INT: {=bool:?}, DEV12_INT: {=bool:?}, DEV13_INT: {=bool:?}, DEV14_INT: {=bool:?}, DEV15_INT: {=bool:?} }}",
+                self.DEV0_INT(), self.DEV1_INT(), self.DEV2_INT(), self.DEV3_INT(), self
+                .DEV4_INT(), self.DEV5_INT(), self.DEV6_INT(), self.DEV7_INT(), self
+                .DEV8_INT(), self.DEV9_INT(), self.DEV10_INT(), self.DEV11_INT(), self
+                .DEV12_INT(), self.DEV13_INT(), self.DEV14_INT(), self.DEV15_INT()
+            )
+        }
+    }
+    ///DMA buffer address in memory, high part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_DMA_ADDR_HI(pub u32);
+    impl I2C_DMA_ADDR_HI {
+        ///Bits \[7:0\]: Address bits 39:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address bits 39:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for I2C_DMA_ADDR_HI {
+        #[inline(always)]
+        fn default() -> I2C_DMA_ADDR_HI {
+            I2C_DMA_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_DMA_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_DMA_ADDR_HI").field("ADDR_HI", &self.ADDR_HI()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_DMA_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I2C_DMA_ADDR_HI {{ ADDR_HI: {=u8:?} }}", self.ADDR_HI())
+        }
+    }
+    ///DMA buffer address in memory, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_DMA_ADDR_LO(pub u32);
+    impl I2C_DMA_ADDR_LO {
+        ///Bits \[31:0\]: Address bits 31:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_LO(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 31:0.
+        #[inline(always)]
+        pub const fn set_ADDR_LO(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I2C_DMA_ADDR_LO {
+        #[inline(always)]
+        fn default() -> I2C_DMA_ADDR_LO {
+            I2C_DMA_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_DMA_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_DMA_ADDR_LO").field("ADDR_LO", &self.ADDR_LO()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_DMA_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I2C_DMA_ADDR_LO {{ ADDR_LO: {=u32:?} }}", self.ADDR_LO())
+        }
+    }
+    ///DMA engine configuration. The document gives no field layout.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_DMA_CFG(pub u32);
+    impl I2C_DMA_CFG {
+        ///Bits \[31:0\]: Configuration word of the DMA engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_CFG(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Configuration word of the DMA engine.
+        #[inline(always)]
+        pub const fn set_DMA_CFG(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I2C_DMA_CFG {
+        #[inline(always)]
+        fn default() -> I2C_DMA_CFG {
+            I2C_DMA_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_DMA_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_DMA_CFG").field("DMA_CFG", &self.DMA_CFG()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_DMA_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I2C_DMA_CFG {{ DMA_CFG: {=u32:?} }}", self.DMA_CFG())
+        }
+    }
+    ///DMA engine enable and clear.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_DMA_CTRL(pub u32);
+    impl I2C_DMA_CTRL {
+        ///Bit \[0\]: Enable the write DMA channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDMA_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the write DMA channel.
+        #[inline(always)]
+        pub const fn set_WDMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Clear the write DMA channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDMA_CLR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Clear the write DMA channel.
+        #[inline(always)]
+        pub const fn set_WDMA_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[16\]: Enable the read DMA channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RDMA_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable the read DMA channel.
+        #[inline(always)]
+        pub const fn set_RDMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Clear the read DMA channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RDMA_CLR(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Clear the read DMA channel.
+        #[inline(always)]
+        pub const fn set_RDMA_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for I2C_DMA_CTRL {
+        #[inline(always)]
+        fn default() -> I2C_DMA_CTRL {
+            I2C_DMA_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_DMA_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_DMA_CTRL")
+                .field("WDMA_EN", &self.WDMA_EN())
+                .field("WDMA_CLR", &self.WDMA_CLR())
+                .field("RDMA_EN", &self.RDMA_EN())
+                .field("RDMA_CLR", &self.RDMA_CLR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_DMA_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_DMA_CTRL {{ WDMA_EN: {=bool:?}, WDMA_CLR: {=bool:?}, RDMA_EN: {=bool:?}, RDMA_CLR: {=bool:?} }}",
+                self.WDMA_EN(), self.WDMA_CLR(), self.RDMA_EN(), self.RDMA_CLR()
+            )
+        }
+    }
+    ///Bytes moved by the last DMA transfer. A write clears both counters.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_DMA_STATUS(pub u32);
+    impl I2C_DMA_STATUS {
+        ///Bits \[15:0\]: Bytes transmitted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_TX_ACTUAL_LEN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bytes transmitted.
+        #[inline(always)]
+        pub const fn set_DMA_TX_ACTUAL_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Bytes received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_RX_ACTUAL_LEN(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Bytes received.
+        #[inline(always)]
+        pub const fn set_DMA_RX_ACTUAL_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for I2C_DMA_STATUS {
+        #[inline(always)]
+        fn default() -> I2C_DMA_STATUS {
+            I2C_DMA_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_DMA_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_DMA_STATUS")
+                .field("DMA_TX_ACTUAL_LEN", &self.DMA_TX_ACTUAL_LEN())
+                .field("DMA_RX_ACTUAL_LEN", &self.DMA_RX_ACTUAL_LEN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_DMA_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_DMA_STATUS {{ DMA_TX_ACTUAL_LEN: {=u16:?}, DMA_RX_ACTUAL_LEN: {=u16:?} }}",
+                self.DMA_TX_ACTUAL_LEN(), self.DMA_RX_ACTUAL_LEN()
+            )
+        }
+    }
+    ///Function control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_FUNC_CTRL(pub u32);
+    impl I2C_FUNC_CTRL {
+        ///Bit \[0\]: 1 = master function on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_MASTER_FN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = master function on.
+        #[inline(always)]
+        pub const fn set_ENBL_MASTER_FN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = slave function on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_FN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = slave function on.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_FN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[5:4\]: Debounce length for noisy inputs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCE(&self) -> I2C_DEBOUNCE {
+            let val = (self.0 >> 4usize) & 0x03;
+            I2C_DEBOUNCE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Debounce length for noisy inputs.
+        #[inline(always)]
+        pub const fn set_DEBOUNCE(&mut self, val: I2C_DEBOUNCE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[6\]: Master only. 1 = high speed mode, 3.4 Mbit/s, buffer or DMA transfers only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_HIGH_SPEED_MODE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Master only. 1 = high speed mode, 3.4 Mbit/s, buffer or DMA transfers only.
+        #[inline(always)]
+        pub const fn set_ENBL_HIGH_SPEED_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Master only. 1 = SCL is driven high actively for one PCLK cycle, in high speed mode until it is really high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SCL_DRIVE_HIGH_1T(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Master only. 1 = SCL is driven high actively for one PCLK cycle, in high speed mode until it is really high.
+        #[inline(always)]
+        pub const fn set_ENBL_SCL_DRIVE_HIGH_1T(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = SDA is driven high actively for one PCLK cycle before it is released.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SDA_DRIVE_HIGH_1T(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = SDA is driven high actively for one PCLK cycle before it is released.
+        #[inline(always)]
+        pub const fn set_ENBL_SDA_DRIVE_HIGH_1T(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = match every slave address from address 1 up to address 2, reported as address 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ADDR_RANGE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = match every slave address from address 1 up to address 2, reported as address 1.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ADDR_RANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[14\]: 1 = SCL is always driven, never open drain. Single master and no clock stretching device on the bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SCL_DIRECT_DRIVE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = SCL is always driven, never open drain. Single master and no clock stretching device on the bus.
+        #[inline(always)]
+        pub const fn set_ENBL_SCL_DIRECT_DRIVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = no arbitration, for a single master bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_MULTI_MASTER(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = no arbitration, for a single master bus.
+        #[inline(always)]
+        pub const fn set_DIS_MULTI_MASTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Master clocks out pulses to free a stuck SDA before a Start. Single master only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_MASTER_AUTO_SDA_RECOVERY(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Master clocks out pulses to free a stuck SDA before a Start. Single master only.
+        #[inline(always)]
+        pub const fn set_ENBL_MASTER_AUTO_SDA_RECOVERY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Release the bus on an SCL low, SDA low or slave inactive time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_BUS_AUTORELEASE_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Release the bus on an SCL low, SDA low or slave inactive time-out.
+        #[inline(always)]
+        pub const fn set_ENBL_BUS_AUTORELEASE_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bits \[19:18\]: Times a failed master packet command is tried again, 0 to 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_PKT_RETRY_COUNT(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[19:18\]: Times a failed master packet command is tried again, 0 to 3.
+        #[inline(always)]
+        pub const fn set_MASTER_PKT_RETRY_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 18usize)) | (((val as u32) & 0x03) << 18usize);
+        }
+        ///Bit \[20\]: Slave packet receive: 1 = store the address byte in the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_PKT_SAVE_ADDR(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Slave packet receive: 1 = store the address byte in the buffer.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_PKT_SAVE_ADDR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for I2C_FUNC_CTRL {
+        #[inline(always)]
+        fn default() -> I2C_FUNC_CTRL {
+            I2C_FUNC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_FUNC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_FUNC_CTRL")
+                .field("ENBL_MASTER_FN", &self.ENBL_MASTER_FN())
+                .field("ENBL_SLAVE_FN", &self.ENBL_SLAVE_FN())
+                .field("DEBOUNCE", &self.DEBOUNCE())
+                .field("ENBL_HIGH_SPEED_MODE", &self.ENBL_HIGH_SPEED_MODE())
+                .field("ENBL_SCL_DRIVE_HIGH_1T", &self.ENBL_SCL_DRIVE_HIGH_1T())
+                .field("ENBL_SDA_DRIVE_HIGH_1T", &self.ENBL_SDA_DRIVE_HIGH_1T())
+                .field("ENBL_SLAVE_ADDR_RANGE", &self.ENBL_SLAVE_ADDR_RANGE())
+                .field("ENBL_SCL_DIRECT_DRIVE", &self.ENBL_SCL_DIRECT_DRIVE())
+                .field("DIS_MULTI_MASTER", &self.DIS_MULTI_MASTER())
+                .field(
+                    "ENBL_MASTER_AUTO_SDA_RECOVERY",
+                    &self.ENBL_MASTER_AUTO_SDA_RECOVERY(),
+                )
+                .field(
+                    "ENBL_BUS_AUTORELEASE_TIMEOUT",
+                    &self.ENBL_BUS_AUTORELEASE_TIMEOUT(),
+                )
+                .field("MASTER_PKT_RETRY_COUNT", &self.MASTER_PKT_RETRY_COUNT())
+                .field("ENBL_SLAVE_PKT_SAVE_ADDR", &self.ENBL_SLAVE_PKT_SAVE_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_FUNC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_FUNC_CTRL {{ ENBL_MASTER_FN: {=bool:?}, ENBL_SLAVE_FN: {=bool:?}, DEBOUNCE: {:?}, ENBL_HIGH_SPEED_MODE: {=bool:?}, ENBL_SCL_DRIVE_HIGH_1T: {=bool:?}, ENBL_SDA_DRIVE_HIGH_1T: {=bool:?}, ENBL_SLAVE_ADDR_RANGE: {=bool:?}, ENBL_SCL_DIRECT_DRIVE: {=bool:?}, DIS_MULTI_MASTER: {=bool:?}, ENBL_MASTER_AUTO_SDA_RECOVERY: {=bool:?}, ENBL_BUS_AUTORELEASE_TIMEOUT: {=bool:?}, MASTER_PKT_RETRY_COUNT: {=u8:?}, ENBL_SLAVE_PKT_SAVE_ADDR: {=bool:?} }}",
+                self.ENBL_MASTER_FN(), self.ENBL_SLAVE_FN(), self.DEBOUNCE(), self
+                .ENBL_HIGH_SPEED_MODE(), self.ENBL_SCL_DRIVE_HIGH_1T(), self
+                .ENBL_SDA_DRIVE_HIGH_1T(), self.ENBL_SLAVE_ADDR_RANGE(), self
+                .ENBL_SCL_DIRECT_DRIVE(), self.DIS_MULTI_MASTER(), self
+                .ENBL_MASTER_AUTO_SDA_RECOVERY(), self.ENBL_BUS_AUTORELEASE_TIMEOUT(),
+                self.MASTER_PKT_RETRY_COUNT(), self.ENBL_SLAVE_PKT_SAVE_ADDR()
+            )
+        }
+    }
+    ///Global control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_GLOBAL_CTRL(pub u32);
+    impl I2C_GLOBAL_CTRL {
+        ///Bit \[1\]: Clock divider scheme of all devices: 0 = old, 1 = new (uses CLK_DIV).
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIVIDER_MODE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Clock divider scheme of all devices: 0 = old, 1 = new (uses CLK_DIV).
+        #[inline(always)]
+        pub const fn set_CLK_DIVIDER_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Register layout of the devices, always 1 here.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_MODE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Register layout of the devices, always 1 here.
+        #[inline(always)]
+        pub const fn set_REG_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 0 = master and slave interrupts both show in IRQ_STATUS, 1 = master ones there and slave ones in SLAVE_IRQ_STATUS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEPARATE_MASTER_SLAVE_INTS(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 0 = master and slave interrupts both show in IRQ_STATUS, 1 = master ones there and slave ones in SLAVE_IRQ_STATUS.
+        #[inline(always)]
+        pub const fn set_SEPARATE_MASTER_SLAVE_INTS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Slave packet mode, receive buffer full: 0 = raise the packet done interrupt and hold SCL low, 1 = wait for a Repeated Start or Stop and answer NACK to more data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_PKT_RX_FULL_ACTION(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Slave packet mode, receive buffer full: 0 = raise the packet done interrupt and hold SCL low, 1 = wait for a Repeated Start or Stop and answer NACK to more data.
+        #[inline(always)]
+        pub const fn set_SLAVE_PKT_RX_FULL_ACTION(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[11:8\]: Delay between master transmit and receive in packet mode, in base clock cycles, 0 = none.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_TURNAROUND_DELAY(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Delay between master transmit and receive in packet mode, in base clock cycles, 0 = none.
+        #[inline(always)]
+        pub const fn set_MASTER_TURNAROUND_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+    }
+    impl Default for I2C_GLOBAL_CTRL {
+        #[inline(always)]
+        fn default() -> I2C_GLOBAL_CTRL {
+            I2C_GLOBAL_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_GLOBAL_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_GLOBAL_CTRL")
+                .field("CLK_DIVIDER_MODE", &self.CLK_DIVIDER_MODE())
+                .field("REG_MODE", &self.REG_MODE())
+                .field("SEPARATE_MASTER_SLAVE_INTS", &self.SEPARATE_MASTER_SLAVE_INTS())
+                .field("SLAVE_PKT_RX_FULL_ACTION", &self.SLAVE_PKT_RX_FULL_ACTION())
+                .field("MASTER_TURNAROUND_DELAY", &self.MASTER_TURNAROUND_DELAY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_GLOBAL_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_GLOBAL_CTRL {{ CLK_DIVIDER_MODE: {=bool:?}, REG_MODE: {=bool:?}, SEPARATE_MASTER_SLAVE_INTS: {=bool:?}, SLAVE_PKT_RX_FULL_ACTION: {=bool:?}, MASTER_TURNAROUND_DELAY: {=u8:?} }}",
+                self.CLK_DIVIDER_MODE(), self.REG_MODE(), self
+                .SEPARATE_MASTER_SLAVE_INTS(), self.SLAVE_PKT_RX_FULL_ACTION(), self
+                .MASTER_TURNAROUND_DELAY()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_GLOBAL_VALUE32(pub u32);
+    impl I2C_GLOBAL_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I2C_GLOBAL_VALUE32 {
+        #[inline(always)]
+        fn default() -> I2C_GLOBAL_VALUE32 {
+            I2C_GLOBAL_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_GLOBAL_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_GLOBAL_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_GLOBAL_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I2C_GLOBAL_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Write lock for security. Each bit can be set once.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_GLOBAL_WLOCK(pub u32);
+    impl I2C_GLOBAL_WLOCK {
+        ///Bits \[3:0\]: Lock bits that protect global state, a bit stays set once written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GWLOCK(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Lock bits that protect global state, a bit stays set once written.
+        #[inline(always)]
+        pub const fn set_GWLOCK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+    }
+    impl Default for I2C_GLOBAL_WLOCK {
+        #[inline(always)]
+        fn default() -> I2C_GLOBAL_WLOCK {
+            I2C_GLOBAL_WLOCK(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_GLOBAL_WLOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_GLOBAL_WLOCK").field("GWLOCK", &self.GWLOCK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_GLOBAL_WLOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I2C_GLOBAL_WLOCK {{ GWLOCK: {=u8:?} }}", self.GWLOCK())
+        }
+    }
+    ///High speed AC timing. The document gives no field layout.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_HS_ACTIME(pub u32);
+    impl I2C_HS_ACTIME {
+        ///Bits \[31:0\]: High speed timing word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HS_ACTIME(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: High speed timing word.
+        #[inline(always)]
+        pub const fn set_HS_ACTIME(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I2C_HS_ACTIME {
+        #[inline(always)]
+        fn default() -> I2C_HS_ACTIME {
+            I2C_HS_ACTIME(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_HS_ACTIME {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_HS_ACTIME")
+                .field("HS_ACTIME", &self.HS_ACTIME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_HS_ACTIME {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I2C_HS_ACTIME {{ HS_ACTIME: {=u32:?} }}", self.HS_ACTIME())
+        }
+    }
+    ///Master commands. Hardware clears each command when it is done.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_MASTER_CMD(pub u32);
+    impl I2C_MASTER_CMD {
+        ///Bit \[0\]: Send a Start or Repeated Start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_START_CMD(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Send a Start or Repeated Start.
+        #[inline(always)]
+        pub const fn set_MASTER_START_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Start a master transmit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_TX_CMD(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Start a master transmit.
+        #[inline(always)]
+        pub const fn set_MASTER_TX_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\]: Start a master receive.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_RX_CMD(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Start a master receive.
+        #[inline(always)]
+        pub const fn set_MASTER_RX_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 0 = ACK after the last received byte, 1 = NACK. A Stop command also gives NACK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_RX_LAST(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 0 = ACK after the last received byte, 1 = NACK. A Stop command also gives NACK.
+        #[inline(always)]
+        pub const fn set_MASTER_RX_LAST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Send a Stop. Takes priority.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_STOP_CMD(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Send a Stop. Takes priority.
+        #[inline(always)]
+        pub const fn set_MASTER_STOP_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Use the master transmit pool buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_TX_POOL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Use the master transmit pool buffer.
+        #[inline(always)]
+        pub const fn set_ENBL_TX_POOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Use the master receive pool buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_RX_POOL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Use the master receive pool buffer.
+        #[inline(always)]
+        pub const fn set_ENBL_RX_POOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Use the master transmit DMA buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_TX_DMA(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Use the master transmit DMA buffer.
+        #[inline(always)]
+        pub const fn set_ENBL_TX_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Use the master receive DMA buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_RX_DMA(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Use the master receive DMA buffer.
+        #[inline(always)]
+        pub const fn set_ENBL_RX_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Use the SMBus read protocol, only with ENBL_RX_DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SMBUS_RX_PROTOCOL(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Use the SMBus read protocol, only with ENBL_RX_DMA.
+        #[inline(always)]
+        pub const fn set_ENBL_SMBUS_RX_PROTOCOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Write 1 to start a bus recovery: 1 to 9 SCL pulses until SDA is released. Needs SCL high and the state machine idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_BUS_RECOVER_CMD(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Write 1 to start a bus recovery: 1 to 9 SCL pulses until SDA is released. Needs SCL high and the state machine idle.
+        #[inline(always)]
+        pub const fn set_ENBL_BUS_RECOVER_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Direct SCL output value, only while master and slave are both off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_O_GPIO(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Direct SCL output value, only while master and slave are both off.
+        #[inline(always)]
+        pub const fn set_SCL_O_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Direct SCL output enable, only while master and slave are both off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_OE_GPIO(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Direct SCL output enable, only while master and slave are both off.
+        #[inline(always)]
+        pub const fn set_SCL_OE_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Direct SDA output value, only while master and slave are both off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_O_GPIO(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Direct SDA output value, only while master and slave are both off.
+        #[inline(always)]
+        pub const fn set_SDA_O_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Direct SDA output enable, only while master and slave are both off. Frees a locked bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_OE_GPIO(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Direct SDA output enable, only while master and slave are both off. Frees a locked bus.
+        #[inline(always)]
+        pub const fn set_SDA_OE_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 0 = stepping commands, 1 = packet mode: the controller runs the whole chain, recovers a locked SDA, retries and interrupts once at the end.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_PKT_OP(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 0 = stepping commands, 1 = packet mode: the controller runs the whole chain, recovers a locked SDA, retries and interrupts once at the end.
+        #[inline(always)]
+        pub const fn set_ENBL_PKT_OP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bits \[19:17\]: Low 3 bits of the high speed master code 00001xxx. Packet mode only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HS_MASTER_CODE_LSB(&self) -> u8 {
+            let val = (self.0 >> 17usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[19:17\]: Low 3 bits of the high speed master code 00001xxx. Packet mode only.
+        #[inline(always)]
+        pub const fn set_HS_MASTER_CODE_LSB(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 17usize)) | (((val as u32) & 0x07) << 17usize);
+        }
+        ///Bits \[30:24\]: Target device address for packet mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET_ADDR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\]: Target device address for packet mode.
+        #[inline(always)]
+        pub const fn set_TARGET_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+    }
+    impl Default for I2C_MASTER_CMD {
+        #[inline(always)]
+        fn default() -> I2C_MASTER_CMD {
+            I2C_MASTER_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_MASTER_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_MASTER_CMD")
+                .field("MASTER_START_CMD", &self.MASTER_START_CMD())
+                .field("MASTER_TX_CMD", &self.MASTER_TX_CMD())
+                .field("MASTER_RX_CMD", &self.MASTER_RX_CMD())
+                .field("MASTER_RX_LAST", &self.MASTER_RX_LAST())
+                .field("MASTER_STOP_CMD", &self.MASTER_STOP_CMD())
+                .field("ENBL_TX_POOL", &self.ENBL_TX_POOL())
+                .field("ENBL_RX_POOL", &self.ENBL_RX_POOL())
+                .field("ENBL_TX_DMA", &self.ENBL_TX_DMA())
+                .field("ENBL_RX_DMA", &self.ENBL_RX_DMA())
+                .field("ENBL_SMBUS_RX_PROTOCOL", &self.ENBL_SMBUS_RX_PROTOCOL())
+                .field("ENBL_BUS_RECOVER_CMD", &self.ENBL_BUS_RECOVER_CMD())
+                .field("SCL_O_GPIO", &self.SCL_O_GPIO())
+                .field("SCL_OE_GPIO", &self.SCL_OE_GPIO())
+                .field("SDA_O_GPIO", &self.SDA_O_GPIO())
+                .field("SDA_OE_GPIO", &self.SDA_OE_GPIO())
+                .field("ENBL_PKT_OP", &self.ENBL_PKT_OP())
+                .field("HS_MASTER_CODE_LSB", &self.HS_MASTER_CODE_LSB())
+                .field("TARGET_ADDR", &self.TARGET_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_MASTER_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_MASTER_CMD {{ MASTER_START_CMD: {=bool:?}, MASTER_TX_CMD: {=bool:?}, MASTER_RX_CMD: {=bool:?}, MASTER_RX_LAST: {=bool:?}, MASTER_STOP_CMD: {=bool:?}, ENBL_TX_POOL: {=bool:?}, ENBL_RX_POOL: {=bool:?}, ENBL_TX_DMA: {=bool:?}, ENBL_RX_DMA: {=bool:?}, ENBL_SMBUS_RX_PROTOCOL: {=bool:?}, ENBL_BUS_RECOVER_CMD: {=bool:?}, SCL_O_GPIO: {=bool:?}, SCL_OE_GPIO: {=bool:?}, SDA_O_GPIO: {=bool:?}, SDA_OE_GPIO: {=bool:?}, ENBL_PKT_OP: {=bool:?}, HS_MASTER_CODE_LSB: {=u8:?}, TARGET_ADDR: {=u8:?} }}",
+                self.MASTER_START_CMD(), self.MASTER_TX_CMD(), self.MASTER_RX_CMD(), self
+                .MASTER_RX_LAST(), self.MASTER_STOP_CMD(), self.ENBL_TX_POOL(), self
+                .ENBL_RX_POOL(), self.ENBL_TX_DMA(), self.ENBL_RX_DMA(), self
+                .ENBL_SMBUS_RX_PROTOCOL(), self.ENBL_BUS_RECOVER_CMD(), self
+                .SCL_O_GPIO(), self.SCL_OE_GPIO(), self.SDA_O_GPIO(), self.SDA_OE_GPIO(),
+                self.ENBL_PKT_OP(), self.HS_MASTER_CODE_LSB(), self.TARGET_ADDR()
+            )
+        }
+    }
+    ///Master DMA lengths.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_MASTER_DMA_LEN(pub u32);
+    impl I2C_MASTER_DMA_LEN {
+        ///Bits \[11:0\]: Master transmit buffer length minus 1 in bytes: 0 = 1 byte, 4095 = 4096 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_TX_LEN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Master transmit buffer length minus 1 in bytes: 0 = 1 byte, 4095 = 4096 bytes.
+        #[inline(always)]
+        pub const fn set_DMA_TX_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[15\] (write-only): Write enable for the transmit length of this write, lets you set one length without reading the other.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_TX_LEN_WE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write-only): Write enable for the transmit length of this write, lets you set one length without reading the other.
+        #[inline(always)]
+        pub const fn set_DMA_TX_LEN_WE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[27:16\]: Master receive buffer length minus 1 in bytes: 0 = 1 byte, 4095 = 4096 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_RX_LEN(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Master receive buffer length minus 1 in bytes: 0 = 1 byte, 4095 = 4096 bytes.
+        #[inline(always)]
+        pub const fn set_DMA_RX_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+        ///Bit \[31\] (write-only): Write enable for the receive length of this write. If both enables are 0, both lengths are written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_RX_LEN_WE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write-only): Write enable for the receive length of this write. If both enables are 0, both lengths are written.
+        #[inline(always)]
+        pub const fn set_DMA_RX_LEN_WE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I2C_MASTER_DMA_LEN {
+        #[inline(always)]
+        fn default() -> I2C_MASTER_DMA_LEN {
+            I2C_MASTER_DMA_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_MASTER_DMA_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_MASTER_DMA_LEN")
+                .field("DMA_TX_LEN", &self.DMA_TX_LEN())
+                .field("DMA_TX_LEN_WE", &self.DMA_TX_LEN_WE())
+                .field("DMA_RX_LEN", &self.DMA_RX_LEN())
+                .field("DMA_RX_LEN_WE", &self.DMA_RX_LEN_WE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_MASTER_DMA_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_MASTER_DMA_LEN {{ DMA_TX_LEN: {=u16:?}, DMA_TX_LEN_WE: {=bool:?}, DMA_RX_LEN: {=u16:?}, DMA_RX_LEN_WE: {=bool:?} }}",
+                self.DMA_TX_LEN(), self.DMA_TX_LEN_WE(), self.DMA_RX_LEN(), self
+                .DMA_RX_LEN_WE()
+            )
+        }
+    }
+    ///Master interrupt enables, 1 = enabled. Bit n enables the status bit n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_MASTER_IRQ_CTRL(pub u32);
+    impl I2C_MASTER_IRQ_CTRL {
+        ///Bit \[0\]: Interrupt for: transmit ended with ack.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_TX_ACK_INT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Interrupt for: transmit ended with ack.
+        #[inline(always)]
+        pub const fn set_ENBL_TX_ACK_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Interrupt for: transmit ended with nack.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_TX_NACK_INT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Interrupt for: transmit ended with nack.
+        #[inline(always)]
+        pub const fn set_ENBL_TX_NACK_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt for: receive done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_RX_DONE_INT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt for: receive done.
+        #[inline(always)]
+        pub const fn set_ENBL_RX_DONE_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: Interrupt for: normal stop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_NORMAL_STOP_INT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Interrupt for: normal stop.
+        #[inline(always)]
+        pub const fn set_ENBL_NORMAL_STOP_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Interrupt for: start or stop in an illegal state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_ABN_START_STOP_INT(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Interrupt for: start or stop in an illegal state.
+        #[inline(always)]
+        pub const fn set_ENBL_ABN_START_STOP_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Interrupt for: SCL low time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SCL_TIMEOUT_INT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Interrupt for: SCL low time-out.
+        #[inline(always)]
+        pub const fn set_ENBL_SCL_TIMEOUT_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: Interrupt for: abnormal action happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_ABN_ACTION_INT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Interrupt for: abnormal action happened.
+        #[inline(always)]
+        pub const fn set_ENBL_ABN_ACTION_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[11\]: Interrupt for: abnormal event: an abnormal action, or a release by time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_ABN_EVENT_INT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Interrupt for: abnormal event: an abnormal action, or a release by time-out.
+        #[inline(always)]
+        pub const fn set_ENBL_ABN_EVENT_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Interrupt for: SMBus device alert.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SMBUS_ALERT_INT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Interrupt for: SMBus device alert.
+        #[inline(always)]
+        pub const fn set_ENBL_SMBUS_ALERT_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Interrupt for: bus recovery is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_BUS_RECOVER_DONE_INT(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Interrupt for: bus recovery is done.
+        #[inline(always)]
+        pub const fn set_ENBL_BUS_RECOVER_DONE_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Interrupt for: SDA low time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SDA_TIMEOUT_INT(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Interrupt for: SDA low time-out.
+        #[inline(always)]
+        pub const fn set_ENBL_SDA_TIMEOUT_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Interrupt for: bus recovery failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_BUS_RECOVER_FAIL_INT(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Interrupt for: bus recovery failed.
+        #[inline(always)]
+        pub const fn set_ENBL_BUS_RECOVER_FAIL_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Interrupt for: packet command done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_PKT_CMD_DONE_INT(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Interrupt for: packet command done.
+        #[inline(always)]
+        pub const fn set_ENBL_PKT_CMD_DONE_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Interrupt for: packet command failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_PKT_CMD_FAIL_INT(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Interrupt for: packet command failed.
+        #[inline(always)]
+        pub const fn set_ENBL_PKT_CMD_FAIL_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[20\]: Interrupt for: event done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_EVENT_DONE_INT(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Interrupt for: event done.
+        #[inline(always)]
+        pub const fn set_ENBL_EVENT_DONE_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[24\]: Interrupt for: waiting to receive with no command given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_RX_WAIT_NO_CMD_INT(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Interrupt for: waiting to receive with no command given.
+        #[inline(always)]
+        pub const fn set_ENBL_RX_WAIT_NO_CMD_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Interrupt for: waiting to transmit with no command given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_TX_WAIT_NO_CMD_INT(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Interrupt for: waiting to transmit with no command given.
+        #[inline(always)]
+        pub const fn set_ENBL_TX_WAIT_NO_CMD_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Interrupt for: the bus is idle but the status was not fully cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_BUS_IDLE_UNCLEARED_INT(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Interrupt for: the bus is idle but the status was not fully cleared.
+        #[inline(always)]
+        pub const fn set_ENBL_BUS_IDLE_UNCLEARED_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Interrupt for: bus done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_BUS_DONE_INT(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Interrupt for: bus done.
+        #[inline(always)]
+        pub const fn set_ENBL_BUS_DONE_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[29\]: Interrupt for: the interrupt log holds an entry.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_IRQ_LOG_NOT_EMPTY_INT(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Interrupt for: the interrupt log holds an entry.
+        #[inline(always)]
+        pub const fn set_ENBL_IRQ_LOG_NOT_EMPTY_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for I2C_MASTER_IRQ_CTRL {
+        #[inline(always)]
+        fn default() -> I2C_MASTER_IRQ_CTRL {
+            I2C_MASTER_IRQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_MASTER_IRQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_MASTER_IRQ_CTRL")
+                .field("ENBL_TX_ACK_INT", &self.ENBL_TX_ACK_INT())
+                .field("ENBL_TX_NACK_INT", &self.ENBL_TX_NACK_INT())
+                .field("ENBL_RX_DONE_INT", &self.ENBL_RX_DONE_INT())
+                .field("ENBL_NORMAL_STOP_INT", &self.ENBL_NORMAL_STOP_INT())
+                .field("ENBL_ABN_START_STOP_INT", &self.ENBL_ABN_START_STOP_INT())
+                .field("ENBL_SCL_TIMEOUT_INT", &self.ENBL_SCL_TIMEOUT_INT())
+                .field("ENBL_ABN_ACTION_INT", &self.ENBL_ABN_ACTION_INT())
+                .field("ENBL_ABN_EVENT_INT", &self.ENBL_ABN_EVENT_INT())
+                .field("ENBL_SMBUS_ALERT_INT", &self.ENBL_SMBUS_ALERT_INT())
+                .field("ENBL_BUS_RECOVER_DONE_INT", &self.ENBL_BUS_RECOVER_DONE_INT())
+                .field("ENBL_SDA_TIMEOUT_INT", &self.ENBL_SDA_TIMEOUT_INT())
+                .field("ENBL_BUS_RECOVER_FAIL_INT", &self.ENBL_BUS_RECOVER_FAIL_INT())
+                .field("ENBL_PKT_CMD_DONE_INT", &self.ENBL_PKT_CMD_DONE_INT())
+                .field("ENBL_PKT_CMD_FAIL_INT", &self.ENBL_PKT_CMD_FAIL_INT())
+                .field("ENBL_EVENT_DONE_INT", &self.ENBL_EVENT_DONE_INT())
+                .field("ENBL_RX_WAIT_NO_CMD_INT", &self.ENBL_RX_WAIT_NO_CMD_INT())
+                .field("ENBL_TX_WAIT_NO_CMD_INT", &self.ENBL_TX_WAIT_NO_CMD_INT())
+                .field(
+                    "ENBL_BUS_IDLE_UNCLEARED_INT",
+                    &self.ENBL_BUS_IDLE_UNCLEARED_INT(),
+                )
+                .field("ENBL_BUS_DONE_INT", &self.ENBL_BUS_DONE_INT())
+                .field("ENBL_IRQ_LOG_NOT_EMPTY_INT", &self.ENBL_IRQ_LOG_NOT_EMPTY_INT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_MASTER_IRQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_MASTER_IRQ_CTRL {{ ENBL_TX_ACK_INT: {=bool:?}, ENBL_TX_NACK_INT: {=bool:?}, ENBL_RX_DONE_INT: {=bool:?}, ENBL_NORMAL_STOP_INT: {=bool:?}, ENBL_ABN_START_STOP_INT: {=bool:?}, ENBL_SCL_TIMEOUT_INT: {=bool:?}, ENBL_ABN_ACTION_INT: {=bool:?}, ENBL_ABN_EVENT_INT: {=bool:?}, ENBL_SMBUS_ALERT_INT: {=bool:?}, ENBL_BUS_RECOVER_DONE_INT: {=bool:?}, ENBL_SDA_TIMEOUT_INT: {=bool:?}, ENBL_BUS_RECOVER_FAIL_INT: {=bool:?}, ENBL_PKT_CMD_DONE_INT: {=bool:?}, ENBL_PKT_CMD_FAIL_INT: {=bool:?}, ENBL_EVENT_DONE_INT: {=bool:?}, ENBL_RX_WAIT_NO_CMD_INT: {=bool:?}, ENBL_TX_WAIT_NO_CMD_INT: {=bool:?}, ENBL_BUS_IDLE_UNCLEARED_INT: {=bool:?}, ENBL_BUS_DONE_INT: {=bool:?}, ENBL_IRQ_LOG_NOT_EMPTY_INT: {=bool:?} }}",
+                self.ENBL_TX_ACK_INT(), self.ENBL_TX_NACK_INT(), self.ENBL_RX_DONE_INT(),
+                self.ENBL_NORMAL_STOP_INT(), self.ENBL_ABN_START_STOP_INT(), self
+                .ENBL_SCL_TIMEOUT_INT(), self.ENBL_ABN_ACTION_INT(), self
+                .ENBL_ABN_EVENT_INT(), self.ENBL_SMBUS_ALERT_INT(), self
+                .ENBL_BUS_RECOVER_DONE_INT(), self.ENBL_SDA_TIMEOUT_INT(), self
+                .ENBL_BUS_RECOVER_FAIL_INT(), self.ENBL_PKT_CMD_DONE_INT(), self
+                .ENBL_PKT_CMD_FAIL_INT(), self.ENBL_EVENT_DONE_INT(), self
+                .ENBL_RX_WAIT_NO_CMD_INT(), self.ENBL_TX_WAIT_NO_CMD_INT(), self
+                .ENBL_BUS_IDLE_UNCLEARED_INT(), self.ENBL_BUS_DONE_INT(), self
+                .ENBL_IRQ_LOG_NOT_EMPTY_INT()
+            )
+        }
+    }
+    ///Master interrupt status, write 1 to clear.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_MASTER_IRQ_STATUS(pub u32);
+    impl I2C_MASTER_IRQ_STATUS {
+        ///Bit \[0\] (write 1 to clear): Transmit ended with ACK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ACK_STS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Transmit ended with ACK.
+        #[inline(always)]
+        pub const fn set_TX_ACK_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Transmit ended with NACK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_NACK_STS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Transmit ended with NACK.
+        #[inline(always)]
+        pub const fn set_TX_NACK_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Receive done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE_STS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Receive done.
+        #[inline(always)]
+        pub const fn set_RX_DONE_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Normal Stop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NORMAL_STOP_STS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Normal Stop.
+        #[inline(always)]
+        pub const fn set_NORMAL_STOP_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Start or Stop in an illegal state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_START_STOP_STS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Start or Stop in an illegal state.
+        #[inline(always)]
+        pub const fn set_ABN_START_STOP_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): SCL low time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_TIMEOUT_STS(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): SCL low time-out.
+        #[inline(always)]
+        pub const fn set_SCL_TIMEOUT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Abnormal action happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_ACTION_STS(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Abnormal action happened.
+        #[inline(always)]
+        pub const fn set_ABN_ACTION_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Abnormal event: an abnormal action, or a release by time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_EVENT_STS(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Abnormal event: an abnormal action, or a release by time-out.
+        #[inline(always)]
+        pub const fn set_ABN_EVENT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): SMBus device alert.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMBUS_ALERT_STS(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): SMBus device alert.
+        #[inline(always)]
+        pub const fn set_SMBUS_ALERT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Bus recovery is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_RECOVER_DONE_STS(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Bus recovery is done.
+        #[inline(always)]
+        pub const fn set_BUS_RECOVER_DONE_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): SDA low time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_TIMEOUT_STS(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): SDA low time-out.
+        #[inline(always)]
+        pub const fn set_SDA_TIMEOUT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Bus recovery failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_RECOVER_FAIL_STS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Bus recovery failed.
+        #[inline(always)]
+        pub const fn set_BUS_RECOVER_FAIL_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Packet command done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKT_CMD_DONE_STS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Packet command done.
+        #[inline(always)]
+        pub const fn set_PKT_CMD_DONE_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): Packet command failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKT_CMD_FAIL_STS(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): Packet command failed.
+        #[inline(always)]
+        pub const fn set_PKT_CMD_FAIL_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[20\] (write 1 to clear): Event done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVENT_DONE_STS(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write 1 to clear): Event done.
+        #[inline(always)]
+        pub const fn set_EVENT_DONE_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[24\] (write 1 to clear): Waiting to receive with no command given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_WAIT_NO_CMD_STS(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): Waiting to receive with no command given.
+        #[inline(always)]
+        pub const fn set_RX_WAIT_NO_CMD_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write 1 to clear): Waiting to transmit with no command given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_WAIT_NO_CMD_STS(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write 1 to clear): Waiting to transmit with no command given.
+        #[inline(always)]
+        pub const fn set_TX_WAIT_NO_CMD_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (write 1 to clear): The bus is idle but the status was not fully cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_IDLE_UNCLEARED_STS(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (write 1 to clear): The bus is idle but the status was not fully cleared.
+        #[inline(always)]
+        pub const fn set_BUS_IDLE_UNCLEARED_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (write 1 to clear): Bus done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_DONE_STS(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (write 1 to clear): Bus done.
+        #[inline(always)]
+        pub const fn set_BUS_DONE_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[29\] (write 1 to clear): The interrupt log holds an entry.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_LOG_NOT_EMPTY_STS(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (write 1 to clear): The interrupt log holds an entry.
+        #[inline(always)]
+        pub const fn set_IRQ_LOG_NOT_EMPTY_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for I2C_MASTER_IRQ_STATUS {
+        #[inline(always)]
+        fn default() -> I2C_MASTER_IRQ_STATUS {
+            I2C_MASTER_IRQ_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_MASTER_IRQ_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_MASTER_IRQ_STATUS")
+                .field("TX_ACK_STS", &self.TX_ACK_STS())
+                .field("TX_NACK_STS", &self.TX_NACK_STS())
+                .field("RX_DONE_STS", &self.RX_DONE_STS())
+                .field("NORMAL_STOP_STS", &self.NORMAL_STOP_STS())
+                .field("ABN_START_STOP_STS", &self.ABN_START_STOP_STS())
+                .field("SCL_TIMEOUT_STS", &self.SCL_TIMEOUT_STS())
+                .field("ABN_ACTION_STS", &self.ABN_ACTION_STS())
+                .field("ABN_EVENT_STS", &self.ABN_EVENT_STS())
+                .field("SMBUS_ALERT_STS", &self.SMBUS_ALERT_STS())
+                .field("BUS_RECOVER_DONE_STS", &self.BUS_RECOVER_DONE_STS())
+                .field("SDA_TIMEOUT_STS", &self.SDA_TIMEOUT_STS())
+                .field("BUS_RECOVER_FAIL_STS", &self.BUS_RECOVER_FAIL_STS())
+                .field("PKT_CMD_DONE_STS", &self.PKT_CMD_DONE_STS())
+                .field("PKT_CMD_FAIL_STS", &self.PKT_CMD_FAIL_STS())
+                .field("EVENT_DONE_STS", &self.EVENT_DONE_STS())
+                .field("RX_WAIT_NO_CMD_STS", &self.RX_WAIT_NO_CMD_STS())
+                .field("TX_WAIT_NO_CMD_STS", &self.TX_WAIT_NO_CMD_STS())
+                .field("BUS_IDLE_UNCLEARED_STS", &self.BUS_IDLE_UNCLEARED_STS())
+                .field("BUS_DONE_STS", &self.BUS_DONE_STS())
+                .field("IRQ_LOG_NOT_EMPTY_STS", &self.IRQ_LOG_NOT_EMPTY_STS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_MASTER_IRQ_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_MASTER_IRQ_STATUS {{ TX_ACK_STS: {=bool:?}, TX_NACK_STS: {=bool:?}, RX_DONE_STS: {=bool:?}, NORMAL_STOP_STS: {=bool:?}, ABN_START_STOP_STS: {=bool:?}, SCL_TIMEOUT_STS: {=bool:?}, ABN_ACTION_STS: {=bool:?}, ABN_EVENT_STS: {=bool:?}, SMBUS_ALERT_STS: {=bool:?}, BUS_RECOVER_DONE_STS: {=bool:?}, SDA_TIMEOUT_STS: {=bool:?}, BUS_RECOVER_FAIL_STS: {=bool:?}, PKT_CMD_DONE_STS: {=bool:?}, PKT_CMD_FAIL_STS: {=bool:?}, EVENT_DONE_STS: {=bool:?}, RX_WAIT_NO_CMD_STS: {=bool:?}, TX_WAIT_NO_CMD_STS: {=bool:?}, BUS_IDLE_UNCLEARED_STS: {=bool:?}, BUS_DONE_STS: {=bool:?}, IRQ_LOG_NOT_EMPTY_STS: {=bool:?} }}",
+                self.TX_ACK_STS(), self.TX_NACK_STS(), self.RX_DONE_STS(), self
+                .NORMAL_STOP_STS(), self.ABN_START_STOP_STS(), self.SCL_TIMEOUT_STS(),
+                self.ABN_ACTION_STS(), self.ABN_EVENT_STS(), self.SMBUS_ALERT_STS(), self
+                .BUS_RECOVER_DONE_STS(), self.SDA_TIMEOUT_STS(), self
+                .BUS_RECOVER_FAIL_STS(), self.PKT_CMD_DONE_STS(), self
+                .PKT_CMD_FAIL_STS(), self.EVENT_DONE_STS(), self.RX_WAIT_NO_CMD_STS(),
+                self.TX_WAIT_NO_CMD_STS(), self.BUS_IDLE_UNCLEARED_STS(), self
+                .BUS_DONE_STS(), self.IRQ_LOG_NOT_EMPTY_STS()
+            )
+        }
+    }
+    ///Master command queue entry for the user mode of packet transfers. The document gives no field layout.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_MCMDQ(pub u32);
+    impl I2C_MCMDQ {
+        ///Bits \[31:0\]: Command queue word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MCMDQ(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Command queue word.
+        #[inline(always)]
+        pub const fn set_MCMDQ(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I2C_MCMDQ {
+        #[inline(always)]
+        fn default() -> I2C_MCMDQ {
+            I2C_MCMDQ(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_MCMDQ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_MCMDQ").field("MCMDQ", &self.MCMDQ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_MCMDQ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I2C_MCMDQ {{ MCMDQ: {=u32:?} }}", self.MCMDQ())
+        }
+    }
+    ///Master event log.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_MIRQ_LOG(pub u32);
+    impl I2C_MIRQ_LOG {
+        ///Bit \[0\] (read-only): Stop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STOP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Stop.
+        #[inline(always)]
+        pub const fn set_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Transmit done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Transmit done.
+        #[inline(always)]
+        pub const fn set_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Receive done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Receive done.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Start done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START_DONE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Start done.
+        #[inline(always)]
+        pub const fn set_START_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Master packet done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKT_DONE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Master packet done.
+        #[inline(always)]
+        pub const fn set_PKT_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for I2C_MIRQ_LOG {
+        #[inline(always)]
+        fn default() -> I2C_MIRQ_LOG {
+            I2C_MIRQ_LOG(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_MIRQ_LOG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_MIRQ_LOG")
+                .field("STOP", &self.STOP())
+                .field("TX_DONE", &self.TX_DONE())
+                .field("RX_DONE", &self.RX_DONE())
+                .field("START_DONE", &self.START_DONE())
+                .field("PKT_DONE", &self.PKT_DONE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_MIRQ_LOG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_MIRQ_LOG {{ STOP: {=bool:?}, TX_DONE: {=bool:?}, RX_DONE: {=bool:?}, START_DONE: {=bool:?}, PKT_DONE: {=bool:?} }}",
+                self.STOP(), self.TX_DONE(), self.RX_DONE(), self.START_DONE(), self
+                .PKT_DONE()
+            )
+        }
+    }
+    ///Glitch filter thresholds.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_MISC2(pub u32);
+    impl I2C_MISC2 {
+        ///Bits \[7:0\]: Largest glitch width filtered when the debounce setting is 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEB_TH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Largest glitch width filtered when the debounce setting is 3.
+        #[inline(always)]
+        pub const fn set_DEB_TH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Threshold against unexpected Start and Stop caused by poor AC timing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SP_TH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Threshold against unexpected Start and Stop caused by poor AC timing.
+        #[inline(always)]
+        pub const fn set_SP_TH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for I2C_MISC2 {
+        #[inline(always)]
+        fn default() -> I2C_MISC2 {
+            I2C_MISC2(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_MISC2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_MISC2")
+                .field("DEB_TH", &self.DEB_TH())
+                .field("SP_TH", &self.SP_TH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_MISC2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "I2C_MISC2 {{ DEB_TH: {=u8:?}, SP_TH: {=u8:?} }}", self.DEB_TH(), self
+                .SP_TH()
+            )
+        }
+    }
+    ///Log of slave addresses that matched, for debugging.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_SADDR_LOG(pub u32);
+    impl I2C_SADDR_LOG {
+        ///Bits \[31:0\]: Address log word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SADDR_LOG(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address log word.
+        #[inline(always)]
+        pub const fn set_SADDR_LOG(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I2C_SADDR_LOG {
+        #[inline(always)]
+        fn default() -> I2C_SADDR_LOG {
+            I2C_SADDR_LOG(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_SADDR_LOG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_SADDR_LOG")
+                .field("SADDR_LOG", &self.SADDR_LOG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_SADDR_LOG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I2C_SADDR_LOG {{ SADDR_LOG: {=u32:?} }}", self.SADDR_LOG())
+        }
+    }
+    ///Log of transferred bytes, for debugging.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_SBYTE_LOG(pub u32);
+    impl I2C_SBYTE_LOG {
+        ///Bits \[31:0\]: Byte log word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SBYTE_LOG(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Byte log word.
+        #[inline(always)]
+        pub const fn set_SBYTE_LOG(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I2C_SBYTE_LOG {
+        #[inline(always)]
+        fn default() -> I2C_SBYTE_LOG {
+            I2C_SBYTE_LOG(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_SBYTE_LOG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_SBYTE_LOG")
+                .field("SBYTE_LOG", &self.SBYTE_LOG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_SBYTE_LOG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I2C_SBYTE_LOG {{ SBYTE_LOG: {=u32:?} }}", self.SBYTE_LOG())
+        }
+    }
+    ///Slave event log.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_SIRQ_LOG(pub u32);
+    impl I2C_SIRQ_LOG {
+        ///Bit \[0\] (read-only): Stop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STOP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Stop.
+        #[inline(always)]
+        pub const fn set_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Transmit done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Transmit done.
+        #[inline(always)]
+        pub const fn set_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Receive done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Receive done.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Slave address hit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HIT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Slave address hit.
+        #[inline(always)]
+        pub const fn set_ADDR_HIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Slave packet done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKT_DONE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Slave packet done.
+        #[inline(always)]
+        pub const fn set_PKT_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Slave address answered with NACK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_NACK(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Slave address answered with NACK.
+        #[inline(always)]
+        pub const fn set_ADDR_NACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[15:8\] (read-only): Slave address that matched.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Slave address that matched.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for I2C_SIRQ_LOG {
+        #[inline(always)]
+        fn default() -> I2C_SIRQ_LOG {
+            I2C_SIRQ_LOG(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_SIRQ_LOG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_SIRQ_LOG")
+                .field("STOP", &self.STOP())
+                .field("TX_DONE", &self.TX_DONE())
+                .field("RX_DONE", &self.RX_DONE())
+                .field("ADDR_HIT", &self.ADDR_HIT())
+                .field("PKT_DONE", &self.PKT_DONE())
+                .field("ADDR_NACK", &self.ADDR_NACK())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_SIRQ_LOG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_SIRQ_LOG {{ STOP: {=bool:?}, TX_DONE: {=bool:?}, RX_DONE: {=bool:?}, ADDR_HIT: {=bool:?}, PKT_DONE: {=bool:?}, ADDR_NACK: {=bool:?}, ADDR: {=u8:?} }}",
+                self.STOP(), self.TX_DONE(), self.RX_DONE(), self.ADDR_HIT(), self
+                .PKT_DONE(), self.ADDR_NACK(), self.ADDR()
+            )
+        }
+    }
+    ///Slave addresses 0 to 3, 7 bits each.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_SLAVE_ADDR(pub u32);
+    impl I2C_SLAVE_ADDR {
+        ///Bits \[6:0\]: Slave address 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_ADDR0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Slave address 0.
+        #[inline(always)]
+        pub const fn set_SLAVE_ADDR0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bit \[7\]: 1 = slave address 0 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ADDR0(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = slave address 0 is on.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ADDR0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[14:8\]: Slave address 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_ADDR1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Slave address 1.
+        #[inline(always)]
+        pub const fn set_SLAVE_ADDR1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bit \[15\]: 1 = slave address 1 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ADDR1(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = slave address 1 is on.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ADDR1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[22:16\]: Slave address 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_ADDR2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\]: Slave address 2.
+        #[inline(always)]
+        pub const fn set_SLAVE_ADDR2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bit \[23\]: 1 = slave address 2 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ADDR2(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = slave address 2 is on.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ADDR2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[30:24\]: Slave address 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_ADDR3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\]: Slave address 3.
+        #[inline(always)]
+        pub const fn set_SLAVE_ADDR3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+        ///Bit \[31\]: 1 = slave address 3 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ADDR3(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = slave address 3 is on.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ADDR3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I2C_SLAVE_ADDR {
+        #[inline(always)]
+        fn default() -> I2C_SLAVE_ADDR {
+            I2C_SLAVE_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_SLAVE_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_SLAVE_ADDR")
+                .field("SLAVE_ADDR0", &self.SLAVE_ADDR0())
+                .field("ENBL_SLAVE_ADDR0", &self.ENBL_SLAVE_ADDR0())
+                .field("SLAVE_ADDR1", &self.SLAVE_ADDR1())
+                .field("ENBL_SLAVE_ADDR1", &self.ENBL_SLAVE_ADDR1())
+                .field("SLAVE_ADDR2", &self.SLAVE_ADDR2())
+                .field("ENBL_SLAVE_ADDR2", &self.ENBL_SLAVE_ADDR2())
+                .field("SLAVE_ADDR3", &self.SLAVE_ADDR3())
+                .field("ENBL_SLAVE_ADDR3", &self.ENBL_SLAVE_ADDR3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_SLAVE_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_SLAVE_ADDR {{ SLAVE_ADDR0: {=u8:?}, ENBL_SLAVE_ADDR0: {=bool:?}, SLAVE_ADDR1: {=u8:?}, ENBL_SLAVE_ADDR1: {=bool:?}, SLAVE_ADDR2: {=u8:?}, ENBL_SLAVE_ADDR2: {=bool:?}, SLAVE_ADDR3: {=u8:?}, ENBL_SLAVE_ADDR3: {=bool:?} }}",
+                self.SLAVE_ADDR0(), self.ENBL_SLAVE_ADDR0(), self.SLAVE_ADDR1(), self
+                .ENBL_SLAVE_ADDR1(), self.SLAVE_ADDR2(), self.ENBL_SLAVE_ADDR2(), self
+                .SLAVE_ADDR3(), self.ENBL_SLAVE_ADDR3()
+            )
+        }
+    }
+    ///Slave addresses 4 to 7, 7 bits each.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_SLAVE_ADDR_EXT(pub u32);
+    impl I2C_SLAVE_ADDR_EXT {
+        ///Bits \[6:0\]: Slave address 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_ADDR4(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Slave address 4.
+        #[inline(always)]
+        pub const fn set_SLAVE_ADDR4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bit \[7\]: 1 = slave address 4 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ADDR4(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = slave address 4 is on.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ADDR4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[14:8\]: Slave address 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_ADDR5(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Slave address 5.
+        #[inline(always)]
+        pub const fn set_SLAVE_ADDR5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bit \[15\]: 1 = slave address 5 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ADDR5(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = slave address 5 is on.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ADDR5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[22:16\]: Slave address 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_ADDR6(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\]: Slave address 6.
+        #[inline(always)]
+        pub const fn set_SLAVE_ADDR6(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bit \[23\]: 1 = slave address 6 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ADDR6(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = slave address 6 is on.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ADDR6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[30:24\]: Slave address 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_ADDR7(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\]: Slave address 7.
+        #[inline(always)]
+        pub const fn set_SLAVE_ADDR7(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+        ///Bit \[31\]: 1 = slave address 7 is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ADDR7(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = slave address 7 is on.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ADDR7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I2C_SLAVE_ADDR_EXT {
+        #[inline(always)]
+        fn default() -> I2C_SLAVE_ADDR_EXT {
+            I2C_SLAVE_ADDR_EXT(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_SLAVE_ADDR_EXT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_SLAVE_ADDR_EXT")
+                .field("SLAVE_ADDR4", &self.SLAVE_ADDR4())
+                .field("ENBL_SLAVE_ADDR4", &self.ENBL_SLAVE_ADDR4())
+                .field("SLAVE_ADDR5", &self.SLAVE_ADDR5())
+                .field("ENBL_SLAVE_ADDR5", &self.ENBL_SLAVE_ADDR5())
+                .field("SLAVE_ADDR6", &self.SLAVE_ADDR6())
+                .field("ENBL_SLAVE_ADDR6", &self.ENBL_SLAVE_ADDR6())
+                .field("SLAVE_ADDR7", &self.SLAVE_ADDR7())
+                .field("ENBL_SLAVE_ADDR7", &self.ENBL_SLAVE_ADDR7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_SLAVE_ADDR_EXT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_SLAVE_ADDR_EXT {{ SLAVE_ADDR4: {=u8:?}, ENBL_SLAVE_ADDR4: {=bool:?}, SLAVE_ADDR5: {=u8:?}, ENBL_SLAVE_ADDR5: {=bool:?}, SLAVE_ADDR6: {=u8:?}, ENBL_SLAVE_ADDR6: {=bool:?}, SLAVE_ADDR7: {=u8:?}, ENBL_SLAVE_ADDR7: {=bool:?} }}",
+                self.SLAVE_ADDR4(), self.ENBL_SLAVE_ADDR4(), self.SLAVE_ADDR5(), self
+                .ENBL_SLAVE_ADDR5(), self.SLAVE_ADDR6(), self.ENBL_SLAVE_ADDR6(), self
+                .SLAVE_ADDR7(), self.ENBL_SLAVE_ADDR7()
+            )
+        }
+    }
+    ///Slave commands. Hardware clears each command when it is done.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_SLAVE_CMD(pub u32);
+    impl I2C_SLAVE_CMD {
+        ///Bit \[2\]: Start a slave transmit. Cleared when the buffer is empty or a bus contention was seen.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_TX_CMD(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Start a slave transmit. Cleared when the buffer is empty or a bus contention was seen.
+        #[inline(always)]
+        pub const fn set_SLAVE_TX_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: 0 = a receive goes on with ACK, 1 = it ends with NACK. In pool and DMA mode the NACK follows the last byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_RX_LAST(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 0 = a receive goes on with ACK, 1 = it ends with NACK. In pool and DMA mode the NACK follows the last byte.
+        #[inline(always)]
+        pub const fn set_SLAVE_RX_LAST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: Use the slave transmit DMA buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_TX_DMA(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Use the slave transmit DMA buffer.
+        #[inline(always)]
+        pub const fn set_ENBL_TX_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Use the slave receive DMA buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_RX_DMA(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Use the slave receive DMA buffer.
+        #[inline(always)]
+        pub const fn set_ENBL_RX_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Write 1 to drive the SMBus alert to the bus master. Cleared by hardware after a packet with a matching address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ALERT_SIG(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Write 1 to drive the SMBus alert to the bus master. Cleared by hardware after a packet with a matching address.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ALERT_SIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[16\]: 1 = slave packet mode: the controller runs the commands itself, detects time-outs and interrupts at the end.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_PKT_OP(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = slave packet mode: the controller runs the commands itself, detects time-outs and interrupts at the end.
+        #[inline(always)]
+        pub const fn set_ENBL_PKT_OP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for I2C_SLAVE_CMD {
+        #[inline(always)]
+        fn default() -> I2C_SLAVE_CMD {
+            I2C_SLAVE_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_SLAVE_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_SLAVE_CMD")
+                .field("SLAVE_TX_CMD", &self.SLAVE_TX_CMD())
+                .field("SLAVE_RX_LAST", &self.SLAVE_RX_LAST())
+                .field("ENBL_TX_DMA", &self.ENBL_TX_DMA())
+                .field("ENBL_RX_DMA", &self.ENBL_RX_DMA())
+                .field("ENBL_SLAVE_ALERT_SIG", &self.ENBL_SLAVE_ALERT_SIG())
+                .field("ENBL_PKT_OP", &self.ENBL_PKT_OP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_SLAVE_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_SLAVE_CMD {{ SLAVE_TX_CMD: {=bool:?}, SLAVE_RX_LAST: {=bool:?}, ENBL_TX_DMA: {=bool:?}, ENBL_RX_DMA: {=bool:?}, ENBL_SLAVE_ALERT_SIG: {=bool:?}, ENBL_PKT_OP: {=bool:?} }}",
+                self.SLAVE_TX_CMD(), self.SLAVE_RX_LAST(), self.ENBL_TX_DMA(), self
+                .ENBL_RX_DMA(), self.ENBL_SLAVE_ALERT_SIG(), self.ENBL_PKT_OP()
+            )
+        }
+    }
+    ///Slave DMA lengths.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_SLAVE_DMA_LEN(pub u32);
+    impl I2C_SLAVE_DMA_LEN {
+        ///Bits \[11:0\]: Slave transmit buffer length minus 1 in bytes: 0 = 1 byte, 4095 = 4096 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_TX_LEN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Slave transmit buffer length minus 1 in bytes: 0 = 1 byte, 4095 = 4096 bytes.
+        #[inline(always)]
+        pub const fn set_DMA_TX_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[15\] (write-only): Write enable for the transmit length of this write, lets you set one length without reading the other.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_TX_LEN_WE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write-only): Write enable for the transmit length of this write, lets you set one length without reading the other.
+        #[inline(always)]
+        pub const fn set_DMA_TX_LEN_WE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[27:16\]: Slave receive buffer length minus 1 in bytes: 0 = 1 byte, 4095 = 4096 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_RX_LEN(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Slave receive buffer length minus 1 in bytes: 0 = 1 byte, 4095 = 4096 bytes.
+        #[inline(always)]
+        pub const fn set_DMA_RX_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+        ///Bit \[31\] (write-only): Write enable for the receive length of this write. If both enables are 0, both lengths are written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_RX_LEN_WE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write-only): Write enable for the receive length of this write. If both enables are 0, both lengths are written.
+        #[inline(always)]
+        pub const fn set_DMA_RX_LEN_WE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I2C_SLAVE_DMA_LEN {
+        #[inline(always)]
+        fn default() -> I2C_SLAVE_DMA_LEN {
+            I2C_SLAVE_DMA_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_SLAVE_DMA_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_SLAVE_DMA_LEN")
+                .field("DMA_TX_LEN", &self.DMA_TX_LEN())
+                .field("DMA_TX_LEN_WE", &self.DMA_TX_LEN_WE())
+                .field("DMA_RX_LEN", &self.DMA_RX_LEN())
+                .field("DMA_RX_LEN_WE", &self.DMA_RX_LEN_WE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_SLAVE_DMA_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_SLAVE_DMA_LEN {{ DMA_TX_LEN: {=u16:?}, DMA_TX_LEN_WE: {=bool:?}, DMA_RX_LEN: {=u16:?}, DMA_RX_LEN_WE: {=bool:?} }}",
+                self.DMA_TX_LEN(), self.DMA_TX_LEN_WE(), self.DMA_RX_LEN(), self
+                .DMA_RX_LEN_WE()
+            )
+        }
+    }
+    ///Slave interrupt enables, 1 = enabled. Bit n enables the status bit n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_SLAVE_IRQ_CTRL(pub u32);
+    impl I2C_SLAVE_IRQ_CTRL {
+        ///Bit \[0\]: Interrupt for: transmit ended with ack.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_TX_ACK_INT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Interrupt for: transmit ended with ack.
+        #[inline(always)]
+        pub const fn set_ENBL_TX_ACK_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Interrupt for: transmit ended with nack.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_TX_NACK_INT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Interrupt for: transmit ended with nack.
+        #[inline(always)]
+        pub const fn set_ENBL_TX_NACK_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt for: receive done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_RX_DONE_INT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt for: receive done.
+        #[inline(always)]
+        pub const fn set_ENBL_RX_DONE_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Interrupt for: receive done, ended by answering nack.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_RX_DONE_NACK_INT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Interrupt for: receive done, ended by answering nack.
+        #[inline(always)]
+        pub const fn set_ENBL_RX_DONE_NACK_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Interrupt for: normal stop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_NORMAL_STOP_INT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Interrupt for: normal stop.
+        #[inline(always)]
+        pub const fn set_ENBL_NORMAL_STOP_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Interrupt for: start or stop in an illegal state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_ABN_START_STOP_INT(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Interrupt for: start or stop in an illegal state.
+        #[inline(always)]
+        pub const fn set_ENBL_ABN_START_STOP_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Interrupt for: slave scl low time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SCL_TIMEOUT_INT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Interrupt for: slave scl low time-out.
+        #[inline(always)]
+        pub const fn set_ENBL_SCL_TIMEOUT_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Interrupt for: A slave address matched.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_ADDR_MATCH_INT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Interrupt for: A slave address matched.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_ADDR_MATCH_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Interrupt for: abnormal action happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_ABN_ACTION_INT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Interrupt for: abnormal action happened.
+        #[inline(always)]
+        pub const fn set_ENBL_ABN_ACTION_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[11\]: Interrupt for: abnormal event: an abnormal action, or a release by time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_ABN_EVENT_INT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Interrupt for: abnormal event: an abnormal action, or a release by time-out.
+        #[inline(always)]
+        pub const fn set_ENBL_ABN_EVENT_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[14\]: Interrupt for: slave sda low time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SDA_TIMEOUT_INT(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Interrupt for: slave sda low time-out.
+        #[inline(always)]
+        pub const fn set_ENBL_SDA_TIMEOUT_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Interrupt for: slave stayed inactive too long.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_SLAVE_INACTIVE_TIMEOUT_INT(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Interrupt for: slave stayed inactive too long.
+        #[inline(always)]
+        pub const fn set_ENBL_SLAVE_INACTIVE_TIMEOUT_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Interrupt for: packet command done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_PKT_CMD_DONE_INT(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Interrupt for: packet command done.
+        #[inline(always)]
+        pub const fn set_ENBL_PKT_CMD_DONE_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Interrupt for: packet command failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_PKT_CMD_FAIL_INT(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Interrupt for: packet command failed.
+        #[inline(always)]
+        pub const fn set_ENBL_PKT_CMD_FAIL_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[20\]: Interrupt for: event done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_EVENT_DONE_INT(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Interrupt for: event done.
+        #[inline(always)]
+        pub const fn set_ENBL_EVENT_DONE_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[24\]: Interrupt for: waiting to receive with no command given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_RX_WAIT_NO_CMD_INT(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Interrupt for: waiting to receive with no command given.
+        #[inline(always)]
+        pub const fn set_ENBL_RX_WAIT_NO_CMD_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Interrupt for: waiting to transmit with no command given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_TX_WAIT_NO_CMD_INT(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Interrupt for: waiting to transmit with no command given.
+        #[inline(always)]
+        pub const fn set_ENBL_TX_WAIT_NO_CMD_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Interrupt for: the bus is idle but the status was not fully cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_BUS_IDLE_UNCLEARED_INT(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Interrupt for: the bus is idle but the status was not fully cleared.
+        #[inline(always)]
+        pub const fn set_ENBL_BUS_IDLE_UNCLEARED_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Interrupt for: bus done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_BUS_DONE_INT(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Interrupt for: bus done.
+        #[inline(always)]
+        pub const fn set_ENBL_BUS_DONE_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Interrupt for: more than one slave address matched.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_ADDR_MATCH_MULTI_INT(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Interrupt for: more than one slave address matched.
+        #[inline(always)]
+        pub const fn set_ENBL_ADDR_MATCH_MULTI_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Interrupt for: the interrupt log holds an entry.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENBL_IRQ_LOG_NOT_EMPTY_INT(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Interrupt for: the interrupt log holds an entry.
+        #[inline(always)]
+        pub const fn set_ENBL_IRQ_LOG_NOT_EMPTY_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for I2C_SLAVE_IRQ_CTRL {
+        #[inline(always)]
+        fn default() -> I2C_SLAVE_IRQ_CTRL {
+            I2C_SLAVE_IRQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_SLAVE_IRQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_SLAVE_IRQ_CTRL")
+                .field("ENBL_TX_ACK_INT", &self.ENBL_TX_ACK_INT())
+                .field("ENBL_TX_NACK_INT", &self.ENBL_TX_NACK_INT())
+                .field("ENBL_RX_DONE_INT", &self.ENBL_RX_DONE_INT())
+                .field("ENBL_RX_DONE_NACK_INT", &self.ENBL_RX_DONE_NACK_INT())
+                .field("ENBL_NORMAL_STOP_INT", &self.ENBL_NORMAL_STOP_INT())
+                .field("ENBL_ABN_START_STOP_INT", &self.ENBL_ABN_START_STOP_INT())
+                .field("ENBL_SCL_TIMEOUT_INT", &self.ENBL_SCL_TIMEOUT_INT())
+                .field("ENBL_SLAVE_ADDR_MATCH_INT", &self.ENBL_SLAVE_ADDR_MATCH_INT())
+                .field("ENBL_ABN_ACTION_INT", &self.ENBL_ABN_ACTION_INT())
+                .field("ENBL_ABN_EVENT_INT", &self.ENBL_ABN_EVENT_INT())
+                .field("ENBL_SDA_TIMEOUT_INT", &self.ENBL_SDA_TIMEOUT_INT())
+                .field(
+                    "ENBL_SLAVE_INACTIVE_TIMEOUT_INT",
+                    &self.ENBL_SLAVE_INACTIVE_TIMEOUT_INT(),
+                )
+                .field("ENBL_PKT_CMD_DONE_INT", &self.ENBL_PKT_CMD_DONE_INT())
+                .field("ENBL_PKT_CMD_FAIL_INT", &self.ENBL_PKT_CMD_FAIL_INT())
+                .field("ENBL_EVENT_DONE_INT", &self.ENBL_EVENT_DONE_INT())
+                .field("ENBL_RX_WAIT_NO_CMD_INT", &self.ENBL_RX_WAIT_NO_CMD_INT())
+                .field("ENBL_TX_WAIT_NO_CMD_INT", &self.ENBL_TX_WAIT_NO_CMD_INT())
+                .field(
+                    "ENBL_BUS_IDLE_UNCLEARED_INT",
+                    &self.ENBL_BUS_IDLE_UNCLEARED_INT(),
+                )
+                .field("ENBL_BUS_DONE_INT", &self.ENBL_BUS_DONE_INT())
+                .field("ENBL_ADDR_MATCH_MULTI_INT", &self.ENBL_ADDR_MATCH_MULTI_INT())
+                .field("ENBL_IRQ_LOG_NOT_EMPTY_INT", &self.ENBL_IRQ_LOG_NOT_EMPTY_INT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_SLAVE_IRQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_SLAVE_IRQ_CTRL {{ ENBL_TX_ACK_INT: {=bool:?}, ENBL_TX_NACK_INT: {=bool:?}, ENBL_RX_DONE_INT: {=bool:?}, ENBL_RX_DONE_NACK_INT: {=bool:?}, ENBL_NORMAL_STOP_INT: {=bool:?}, ENBL_ABN_START_STOP_INT: {=bool:?}, ENBL_SCL_TIMEOUT_INT: {=bool:?}, ENBL_SLAVE_ADDR_MATCH_INT: {=bool:?}, ENBL_ABN_ACTION_INT: {=bool:?}, ENBL_ABN_EVENT_INT: {=bool:?}, ENBL_SDA_TIMEOUT_INT: {=bool:?}, ENBL_SLAVE_INACTIVE_TIMEOUT_INT: {=bool:?}, ENBL_PKT_CMD_DONE_INT: {=bool:?}, ENBL_PKT_CMD_FAIL_INT: {=bool:?}, ENBL_EVENT_DONE_INT: {=bool:?}, ENBL_RX_WAIT_NO_CMD_INT: {=bool:?}, ENBL_TX_WAIT_NO_CMD_INT: {=bool:?}, ENBL_BUS_IDLE_UNCLEARED_INT: {=bool:?}, ENBL_BUS_DONE_INT: {=bool:?}, ENBL_ADDR_MATCH_MULTI_INT: {=bool:?}, ENBL_IRQ_LOG_NOT_EMPTY_INT: {=bool:?} }}",
+                self.ENBL_TX_ACK_INT(), self.ENBL_TX_NACK_INT(), self.ENBL_RX_DONE_INT(),
+                self.ENBL_RX_DONE_NACK_INT(), self.ENBL_NORMAL_STOP_INT(), self
+                .ENBL_ABN_START_STOP_INT(), self.ENBL_SCL_TIMEOUT_INT(), self
+                .ENBL_SLAVE_ADDR_MATCH_INT(), self.ENBL_ABN_ACTION_INT(), self
+                .ENBL_ABN_EVENT_INT(), self.ENBL_SDA_TIMEOUT_INT(), self
+                .ENBL_SLAVE_INACTIVE_TIMEOUT_INT(), self.ENBL_PKT_CMD_DONE_INT(), self
+                .ENBL_PKT_CMD_FAIL_INT(), self.ENBL_EVENT_DONE_INT(), self
+                .ENBL_RX_WAIT_NO_CMD_INT(), self.ENBL_TX_WAIT_NO_CMD_INT(), self
+                .ENBL_BUS_IDLE_UNCLEARED_INT(), self.ENBL_BUS_DONE_INT(), self
+                .ENBL_ADDR_MATCH_MULTI_INT(), self.ENBL_IRQ_LOG_NOT_EMPTY_INT()
+            )
+        }
+    }
+    ///Slave interrupt status, write 1 to clear.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_SLAVE_IRQ_STATUS(pub u32);
+    impl I2C_SLAVE_IRQ_STATUS {
+        ///Bit \[0\] (write 1 to clear): Transmit ended with ACK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ACK_STS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Transmit ended with ACK.
+        #[inline(always)]
+        pub const fn set_TX_ACK_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Transmit ended with NACK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_NACK_STS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Transmit ended with NACK.
+        #[inline(always)]
+        pub const fn set_TX_NACK_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Receive done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE_STS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Receive done.
+        #[inline(always)]
+        pub const fn set_RX_DONE_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Receive done, ended by answering NACK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE_NACK_STS(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Receive done, ended by answering NACK.
+        #[inline(always)]
+        pub const fn set_RX_DONE_NACK_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Normal Stop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NORMAL_STOP_STS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Normal Stop.
+        #[inline(always)]
+        pub const fn set_NORMAL_STOP_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Start or Stop in an illegal state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_START_STOP_STS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Start or Stop in an illegal state.
+        #[inline(always)]
+        pub const fn set_ABN_START_STOP_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Slave SCL low time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_TIMEOUT_STS(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Slave SCL low time-out.
+        #[inline(always)]
+        pub const fn set_SCL_TIMEOUT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): A slave address matched.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_ADDR_MATCH_STS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): A slave address matched.
+        #[inline(always)]
+        pub const fn set_SLAVE_ADDR_MATCH_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Abnormal action happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_ACTION_STS(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Abnormal action happened.
+        #[inline(always)]
+        pub const fn set_ABN_ACTION_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Abnormal event: an abnormal action, or a release by time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_EVENT_STS(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Abnormal event: an abnormal action, or a release by time-out.
+        #[inline(always)]
+        pub const fn set_ABN_EVENT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[14\] (write 1 to clear): Slave SDA low time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_TIMEOUT_STS(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): Slave SDA low time-out.
+        #[inline(always)]
+        pub const fn set_SDA_TIMEOUT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Slave stayed inactive too long.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_INACTIVE_TIMEOUT_STS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Slave stayed inactive too long.
+        #[inline(always)]
+        pub const fn set_SLAVE_INACTIVE_TIMEOUT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Packet command done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKT_CMD_DONE_STS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Packet command done.
+        #[inline(always)]
+        pub const fn set_PKT_CMD_DONE_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): Packet command failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PKT_CMD_FAIL_STS(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): Packet command failed.
+        #[inline(always)]
+        pub const fn set_PKT_CMD_FAIL_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[20\] (write 1 to clear): Event done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVENT_DONE_STS(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write 1 to clear): Event done.
+        #[inline(always)]
+        pub const fn set_EVENT_DONE_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[24\] (write 1 to clear): Waiting to receive with no command given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_WAIT_NO_CMD_STS(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): Waiting to receive with no command given.
+        #[inline(always)]
+        pub const fn set_RX_WAIT_NO_CMD_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write 1 to clear): Waiting to transmit with no command given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_WAIT_NO_CMD_STS(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write 1 to clear): Waiting to transmit with no command given.
+        #[inline(always)]
+        pub const fn set_TX_WAIT_NO_CMD_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (write 1 to clear): The bus is idle but the status was not fully cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_IDLE_UNCLEARED_STS(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (write 1 to clear): The bus is idle but the status was not fully cleared.
+        #[inline(always)]
+        pub const fn set_BUS_IDLE_UNCLEARED_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (write 1 to clear): Bus done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_DONE_STS(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (write 1 to clear): Bus done.
+        #[inline(always)]
+        pub const fn set_BUS_DONE_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (write 1 to clear): More than one slave address matched.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_MATCH_MULTI_STS(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (write 1 to clear): More than one slave address matched.
+        #[inline(always)]
+        pub const fn set_ADDR_MATCH_MULTI_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (write 1 to clear): The interrupt log holds an entry.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_LOG_NOT_EMPTY_STS(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (write 1 to clear): The interrupt log holds an entry.
+        #[inline(always)]
+        pub const fn set_IRQ_LOG_NOT_EMPTY_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for I2C_SLAVE_IRQ_STATUS {
+        #[inline(always)]
+        fn default() -> I2C_SLAVE_IRQ_STATUS {
+            I2C_SLAVE_IRQ_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_SLAVE_IRQ_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_SLAVE_IRQ_STATUS")
+                .field("TX_ACK_STS", &self.TX_ACK_STS())
+                .field("TX_NACK_STS", &self.TX_NACK_STS())
+                .field("RX_DONE_STS", &self.RX_DONE_STS())
+                .field("RX_DONE_NACK_STS", &self.RX_DONE_NACK_STS())
+                .field("NORMAL_STOP_STS", &self.NORMAL_STOP_STS())
+                .field("ABN_START_STOP_STS", &self.ABN_START_STOP_STS())
+                .field("SCL_TIMEOUT_STS", &self.SCL_TIMEOUT_STS())
+                .field("SLAVE_ADDR_MATCH_STS", &self.SLAVE_ADDR_MATCH_STS())
+                .field("ABN_ACTION_STS", &self.ABN_ACTION_STS())
+                .field("ABN_EVENT_STS", &self.ABN_EVENT_STS())
+                .field("SDA_TIMEOUT_STS", &self.SDA_TIMEOUT_STS())
+                .field("SLAVE_INACTIVE_TIMEOUT_STS", &self.SLAVE_INACTIVE_TIMEOUT_STS())
+                .field("PKT_CMD_DONE_STS", &self.PKT_CMD_DONE_STS())
+                .field("PKT_CMD_FAIL_STS", &self.PKT_CMD_FAIL_STS())
+                .field("EVENT_DONE_STS", &self.EVENT_DONE_STS())
+                .field("RX_WAIT_NO_CMD_STS", &self.RX_WAIT_NO_CMD_STS())
+                .field("TX_WAIT_NO_CMD_STS", &self.TX_WAIT_NO_CMD_STS())
+                .field("BUS_IDLE_UNCLEARED_STS", &self.BUS_IDLE_UNCLEARED_STS())
+                .field("BUS_DONE_STS", &self.BUS_DONE_STS())
+                .field("ADDR_MATCH_MULTI_STS", &self.ADDR_MATCH_MULTI_STS())
+                .field("IRQ_LOG_NOT_EMPTY_STS", &self.IRQ_LOG_NOT_EMPTY_STS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_SLAVE_IRQ_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_SLAVE_IRQ_STATUS {{ TX_ACK_STS: {=bool:?}, TX_NACK_STS: {=bool:?}, RX_DONE_STS: {=bool:?}, RX_DONE_NACK_STS: {=bool:?}, NORMAL_STOP_STS: {=bool:?}, ABN_START_STOP_STS: {=bool:?}, SCL_TIMEOUT_STS: {=bool:?}, SLAVE_ADDR_MATCH_STS: {=bool:?}, ABN_ACTION_STS: {=bool:?}, ABN_EVENT_STS: {=bool:?}, SDA_TIMEOUT_STS: {=bool:?}, SLAVE_INACTIVE_TIMEOUT_STS: {=bool:?}, PKT_CMD_DONE_STS: {=bool:?}, PKT_CMD_FAIL_STS: {=bool:?}, EVENT_DONE_STS: {=bool:?}, RX_WAIT_NO_CMD_STS: {=bool:?}, TX_WAIT_NO_CMD_STS: {=bool:?}, BUS_IDLE_UNCLEARED_STS: {=bool:?}, BUS_DONE_STS: {=bool:?}, ADDR_MATCH_MULTI_STS: {=bool:?}, IRQ_LOG_NOT_EMPTY_STS: {=bool:?} }}",
+                self.TX_ACK_STS(), self.TX_NACK_STS(), self.RX_DONE_STS(), self
+                .RX_DONE_NACK_STS(), self.NORMAL_STOP_STS(), self.ABN_START_STOP_STS(),
+                self.SCL_TIMEOUT_STS(), self.SLAVE_ADDR_MATCH_STS(), self
+                .ABN_ACTION_STS(), self.ABN_EVENT_STS(), self.SDA_TIMEOUT_STS(), self
+                .SLAVE_INACTIVE_TIMEOUT_STS(), self.PKT_CMD_DONE_STS(), self
+                .PKT_CMD_FAIL_STS(), self.EVENT_DONE_STS(), self.RX_WAIT_NO_CMD_STS(),
+                self.TX_WAIT_NO_CMD_STS(), self.BUS_IDLE_UNCLEARED_STS(), self
+                .BUS_DONE_STS(), self.ADDR_MATCH_MULTI_STS(), self
+                .IRQ_LOG_NOT_EMPTY_STS()
+            )
+        }
+    }
+    ///Byte buffer and line state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_TX_RX_BUF(pub u32);
+    impl I2C_TX_RX_BUF {
+        ///Bits \[7:0\] (read-only): Byte to transmit, valid when DMA is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_BYTE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Byte to transmit, valid when DMA is off.
+        #[inline(always)]
+        pub const fn set_TX_BYTE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Received byte, valid when DMA is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_BYTE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Received byte, valid when DMA is off.
+        #[inline(always)]
+        pub const fn set_RX_BYTE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[16\] (read-only): 1 = the bus is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_BUSY(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): 1 = the bus is busy.
+        #[inline(always)]
+        pub const fn set_BUS_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): Sampled SDA level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_LINE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Sampled SDA level.
+        #[inline(always)]
+        pub const fn set_SDA_LINE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): Sampled SCL level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_LINE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): Sampled SCL level.
+        #[inline(always)]
+        pub const fn set_SCL_LINE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[25\] (read-only): SCL output value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_O(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): SCL output value.
+        #[inline(always)]
+        pub const fn set_SCL_O(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): SCL output enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_OE(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): SCL output enable.
+        #[inline(always)]
+        pub const fn set_SCL_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): SDA output value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_O(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): SDA output value.
+        #[inline(always)]
+        pub const fn set_SDA_O(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): SDA output enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_OE(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): SDA output enable.
+        #[inline(always)]
+        pub const fn set_SDA_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for I2C_TX_RX_BUF {
+        #[inline(always)]
+        fn default() -> I2C_TX_RX_BUF {
+            I2C_TX_RX_BUF(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_TX_RX_BUF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_TX_RX_BUF")
+                .field("TX_BYTE", &self.TX_BYTE())
+                .field("RX_BYTE", &self.RX_BYTE())
+                .field("BUS_BUSY", &self.BUS_BUSY())
+                .field("SDA_LINE", &self.SDA_LINE())
+                .field("SCL_LINE", &self.SCL_LINE())
+                .field("SCL_O", &self.SCL_O())
+                .field("SCL_OE", &self.SCL_OE())
+                .field("SDA_O", &self.SDA_O())
+                .field("SDA_OE", &self.SDA_OE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_TX_RX_BUF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_TX_RX_BUF {{ TX_BYTE: {=u8:?}, RX_BYTE: {=u8:?}, BUS_BUSY: {=bool:?}, SDA_LINE: {=bool:?}, SCL_LINE: {=bool:?}, SCL_O: {=bool:?}, SCL_OE: {=bool:?}, SDA_O: {=bool:?}, SDA_OE: {=bool:?} }}",
+                self.TX_BYTE(), self.RX_BYTE(), self.BUS_BUSY(), self.SDA_LINE(), self
+                .SCL_LINE(), self.SCL_O(), self.SCL_OE(), self.SDA_O(), self.SDA_OE()
+            )
+        }
+    }
+    ///Hardware behaviour switches. Bit 31 down to 10 concern abnormal conditions of the master, others its fail and event handling.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_VERSION_CTL(pub u32);
+    impl I2C_VERSION_CTL {
+        ///Bit \[0\]: Slave packet done by automatic detection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPKG_DONE_AUTO(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Slave packet done by automatic detection.
+        #[inline(always)]
+        pub const fn set_SPKG_DONE_AUTO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Clear the actual lengths when a command starts.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_CLEAR_LEN_ACT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Clear the actual lengths when a command starts.
+        #[inline(always)]
+        pub const fn set_AUTO_CLEAR_LEN_ACT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Use DMA mode instead of pool buffer mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_INSTEAD_OF_POOL(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Use DMA mode instead of pool buffer mode.
+        #[inline(always)]
+        pub const fn set_DMA_INSTEAD_OF_POOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Raise the address hit interrupt by an address hit count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SADDR_HIT_BY_COUNT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Raise the address hit interrupt by an address hit count.
+        #[inline(always)]
+        pub const fn set_SADDR_HIT_BY_COUNT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Report master events in bits 31:24 of the master interrupt status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MORE_MST_EVENTS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Report master events in bits 31:24 of the master interrupt status.
+        #[inline(always)]
+        pub const fn set_MORE_MST_EVENTS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Report more slave events in bits 31:24 of the slave interrupt status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MORE_SLV_EVENTS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Report more slave events in bits 31:24 of the slave interrupt status.
+        #[inline(always)]
+        pub const fn set_MORE_SLV_EVENTS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Use data done for receive done and data ACK for transmit done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_DONE_FOR_RX_DONE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Use data done for receive done and data ACK for transmit done.
+        #[inline(always)]
+        pub const fn set_DATA_DONE_FOR_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Fixed time-out base for the selection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIXED_TIMEOUT_BASE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Fixed time-out base for the selection.
+        #[inline(always)]
+        pub const fn set_FIXED_TIMEOUT_BASE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Lock the bus by the interrupt status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_IOBUS_BY_IRQSTA(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Lock the bus by the interrupt status.
+        #[inline(always)]
+        pub const fn set_LOCK_IOBUS_BY_IRQSTA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[10\]: Send packet done when idle after a packet failure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MPKG_DONE_ON_IDLE_FAIL(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Send packet done when idle after a packet failure.
+        #[inline(always)]
+        pub const fn set_MPKG_DONE_ON_IDLE_FAIL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Automatic Stop on a NACK in the master receive ACK state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_STOP_NACK_MRXACK(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Automatic Stop on a NACK in the master receive ACK state.
+        #[inline(always)]
+        pub const fn set_AUTO_STOP_NACK_MRXACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Fail on an abnormal master Stop or Start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAIL_ON_ABN_MST_SP(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Fail on an abnormal master Stop or Start.
+        #[inline(always)]
+        pub const fn set_FAIL_ON_ABN_MST_SP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Fail on an abnormal slave Stop or Start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAIL_ON_ABN_SLV_SP(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Fail on an abnormal slave Stop or Start.
+        #[inline(always)]
+        pub const fn set_FAIL_ON_ABN_SLV_SP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: AC tolerance for Start and Stop.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AC_TOLERANCE_START_STOP(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: AC tolerance for Start and Stop.
+        #[inline(always)]
+        pub const fn set_AC_TOLERANCE_START_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Treat SDA as invalid when several slaves are detected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INVALID_SDA_MULTI_SLAVE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Treat SDA as invalid when several slaves are detected.
+        #[inline(always)]
+        pub const fn set_INVALID_SDA_MULTI_SLAVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Abnormal master when SCL falls in the bus free time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SCL_FALL_TBUF(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Abnormal master when SCL falls in the bus free time.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SCL_FALL_TBUF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Abnormal master when SDA falls in the bus free time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SDA_FALL_TBUF(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Abnormal master when SDA falls in the bus free time.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SDA_FALL_TBUF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Abnormal master when SCL falls in the start hold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SCL_FALL_MS_HDSTA(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Abnormal master when SCL falls in the start hold.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SCL_FALL_MS_HDSTA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Abnormal master when SDA is low in the data setup.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SDA_LOW_MSR_SUDAT(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Abnormal master when SDA is low in the data setup.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SDA_LOW_MSR_SUDAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Abnormal master when SDA falls in the data setup.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SDA_FALL_MSR_SUDAT(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Abnormal master when SDA falls in the data setup.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SDA_FALL_MSR_SUDAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Abnormal master when SCL falls in the repeated start setup.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SCL_FALL_MSR_SUSTA(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Abnormal master when SCL falls in the repeated start setup.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SCL_FALL_MSR_SUSTA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Abnormal master when SDA is low in the repeated start setup.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SDA_LOW_MSR_SUSTA(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Abnormal master when SDA is low in the repeated start setup.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SDA_LOW_MSR_SUSTA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Abnormal master when SCL falls in the clock high phase.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SCL_FALL_MST_HI(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Abnormal master when SCL falls in the clock high phase.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SCL_FALL_MST_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Abnormal master on an unexpected SDA in the clock high phase.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_BAD_SDA_MST_HI(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Abnormal master on an unexpected SDA in the clock high phase.
+        #[inline(always)]
+        pub const fn set_ABN_MST_BAD_SDA_MST_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Abnormal master on an unexpected SDA in the clock high phase and transmit ACK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_BAD_SDA_MST_HI_TXACK(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Abnormal master on an unexpected SDA in the clock high phase and transmit ACK.
+        #[inline(always)]
+        pub const fn set_ABN_MST_BAD_SDA_MST_HI_TXACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Abnormal master when SCL falls in the packet data setup.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SCL_FALL_MP_SUDAT(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Abnormal master when SCL falls in the packet data setup.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SCL_FALL_MP_SUDAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Abnormal master when SCL is low in the packet start hold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SCL_LOW_MP_HDSTA(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Abnormal master when SCL is low in the packet start hold.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SCL_LOW_MP_HDSTA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Abnormal master when SDA is low in the packet start hold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SDA_LOW_MP_HDSTA(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Abnormal master when SDA is low in the packet start hold.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SDA_LOW_MP_HDSTA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[30\]: Abnormal master when SDA rises while SCL is high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SDA_RISE_SCL_HIGH(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Abnormal master when SDA rises while SCL is high.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SDA_RISE_SCL_HIGH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Abnormal master when SDA falls while SCL is high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABN_MST_SDA_FALL_SCL_HIGH(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Abnormal master when SDA falls while SCL is high.
+        #[inline(always)]
+        pub const fn set_ABN_MST_SDA_FALL_SCL_HIGH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for I2C_VERSION_CTL {
+        #[inline(always)]
+        fn default() -> I2C_VERSION_CTL {
+            I2C_VERSION_CTL(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_VERSION_CTL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_VERSION_CTL")
+                .field("SPKG_DONE_AUTO", &self.SPKG_DONE_AUTO())
+                .field("AUTO_CLEAR_LEN_ACT", &self.AUTO_CLEAR_LEN_ACT())
+                .field("DMA_INSTEAD_OF_POOL", &self.DMA_INSTEAD_OF_POOL())
+                .field("SADDR_HIT_BY_COUNT", &self.SADDR_HIT_BY_COUNT())
+                .field("MORE_MST_EVENTS", &self.MORE_MST_EVENTS())
+                .field("MORE_SLV_EVENTS", &self.MORE_SLV_EVENTS())
+                .field("DATA_DONE_FOR_RX_DONE", &self.DATA_DONE_FOR_RX_DONE())
+                .field("FIXED_TIMEOUT_BASE", &self.FIXED_TIMEOUT_BASE())
+                .field("LOCK_IOBUS_BY_IRQSTA", &self.LOCK_IOBUS_BY_IRQSTA())
+                .field("MPKG_DONE_ON_IDLE_FAIL", &self.MPKG_DONE_ON_IDLE_FAIL())
+                .field("AUTO_STOP_NACK_MRXACK", &self.AUTO_STOP_NACK_MRXACK())
+                .field("FAIL_ON_ABN_MST_SP", &self.FAIL_ON_ABN_MST_SP())
+                .field("FAIL_ON_ABN_SLV_SP", &self.FAIL_ON_ABN_SLV_SP())
+                .field("AC_TOLERANCE_START_STOP", &self.AC_TOLERANCE_START_STOP())
+                .field("INVALID_SDA_MULTI_SLAVE", &self.INVALID_SDA_MULTI_SLAVE())
+                .field("ABN_MST_SCL_FALL_TBUF", &self.ABN_MST_SCL_FALL_TBUF())
+                .field("ABN_MST_SDA_FALL_TBUF", &self.ABN_MST_SDA_FALL_TBUF())
+                .field("ABN_MST_SCL_FALL_MS_HDSTA", &self.ABN_MST_SCL_FALL_MS_HDSTA())
+                .field("ABN_MST_SDA_LOW_MSR_SUDAT", &self.ABN_MST_SDA_LOW_MSR_SUDAT())
+                .field("ABN_MST_SDA_FALL_MSR_SUDAT", &self.ABN_MST_SDA_FALL_MSR_SUDAT())
+                .field("ABN_MST_SCL_FALL_MSR_SUSTA", &self.ABN_MST_SCL_FALL_MSR_SUSTA())
+                .field("ABN_MST_SDA_LOW_MSR_SUSTA", &self.ABN_MST_SDA_LOW_MSR_SUSTA())
+                .field("ABN_MST_SCL_FALL_MST_HI", &self.ABN_MST_SCL_FALL_MST_HI())
+                .field("ABN_MST_BAD_SDA_MST_HI", &self.ABN_MST_BAD_SDA_MST_HI())
+                .field(
+                    "ABN_MST_BAD_SDA_MST_HI_TXACK",
+                    &self.ABN_MST_BAD_SDA_MST_HI_TXACK(),
+                )
+                .field("ABN_MST_SCL_FALL_MP_SUDAT", &self.ABN_MST_SCL_FALL_MP_SUDAT())
+                .field("ABN_MST_SCL_LOW_MP_HDSTA", &self.ABN_MST_SCL_LOW_MP_HDSTA())
+                .field("ABN_MST_SDA_LOW_MP_HDSTA", &self.ABN_MST_SDA_LOW_MP_HDSTA())
+                .field("ABN_MST_SDA_RISE_SCL_HIGH", &self.ABN_MST_SDA_RISE_SCL_HIGH())
+                .field("ABN_MST_SDA_FALL_SCL_HIGH", &self.ABN_MST_SDA_FALL_SCL_HIGH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_VERSION_CTL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "I2C_VERSION_CTL {{ SPKG_DONE_AUTO: {=bool:?}, AUTO_CLEAR_LEN_ACT: {=bool:?}, DMA_INSTEAD_OF_POOL: {=bool:?}, SADDR_HIT_BY_COUNT: {=bool:?}, MORE_MST_EVENTS: {=bool:?}, MORE_SLV_EVENTS: {=bool:?}, DATA_DONE_FOR_RX_DONE: {=bool:?}, FIXED_TIMEOUT_BASE: {=bool:?}, LOCK_IOBUS_BY_IRQSTA: {=bool:?}, MPKG_DONE_ON_IDLE_FAIL: {=bool:?}, AUTO_STOP_NACK_MRXACK: {=bool:?}, FAIL_ON_ABN_MST_SP: {=bool:?}, FAIL_ON_ABN_SLV_SP: {=bool:?}, AC_TOLERANCE_START_STOP: {=bool:?}, INVALID_SDA_MULTI_SLAVE: {=bool:?}, ABN_MST_SCL_FALL_TBUF: {=bool:?}, ABN_MST_SDA_FALL_TBUF: {=bool:?}, ABN_MST_SCL_FALL_MS_HDSTA: {=bool:?}, ABN_MST_SDA_LOW_MSR_SUDAT: {=bool:?}, ABN_MST_SDA_FALL_MSR_SUDAT: {=bool:?}, ABN_MST_SCL_FALL_MSR_SUSTA: {=bool:?}, ABN_MST_SDA_LOW_MSR_SUSTA: {=bool:?}, ABN_MST_SCL_FALL_MST_HI: {=bool:?}, ABN_MST_BAD_SDA_MST_HI: {=bool:?}, ABN_MST_BAD_SDA_MST_HI_TXACK: {=bool:?}, ABN_MST_SCL_FALL_MP_SUDAT: {=bool:?}, ABN_MST_SCL_LOW_MP_HDSTA: {=bool:?}, ABN_MST_SDA_LOW_MP_HDSTA: {=bool:?}, ABN_MST_SDA_RISE_SCL_HIGH: {=bool:?}, ABN_MST_SDA_FALL_SCL_HIGH: {=bool:?} }}",
+                self.SPKG_DONE_AUTO(), self.AUTO_CLEAR_LEN_ACT(), self
+                .DMA_INSTEAD_OF_POOL(), self.SADDR_HIT_BY_COUNT(), self
+                .MORE_MST_EVENTS(), self.MORE_SLV_EVENTS(), self.DATA_DONE_FOR_RX_DONE(),
+                self.FIXED_TIMEOUT_BASE(), self.LOCK_IOBUS_BY_IRQSTA(), self
+                .MPKG_DONE_ON_IDLE_FAIL(), self.AUTO_STOP_NACK_MRXACK(), self
+                .FAIL_ON_ABN_MST_SP(), self.FAIL_ON_ABN_SLV_SP(), self
+                .AC_TOLERANCE_START_STOP(), self.INVALID_SDA_MULTI_SLAVE(), self
+                .ABN_MST_SCL_FALL_TBUF(), self.ABN_MST_SDA_FALL_TBUF(), self
+                .ABN_MST_SCL_FALL_MS_HDSTA(), self.ABN_MST_SDA_LOW_MSR_SUDAT(), self
+                .ABN_MST_SDA_FALL_MSR_SUDAT(), self.ABN_MST_SCL_FALL_MSR_SUSTA(), self
+                .ABN_MST_SDA_LOW_MSR_SUSTA(), self.ABN_MST_SCL_FALL_MST_HI(), self
+                .ABN_MST_BAD_SDA_MST_HI(), self.ABN_MST_BAD_SDA_MST_HI_TXACK(), self
+                .ABN_MST_SCL_FALL_MP_SUDAT(), self.ABN_MST_SCL_LOW_MP_HDSTA(), self
+                .ABN_MST_SDA_LOW_MP_HDSTA(), self.ABN_MST_SDA_RISE_SCL_HIGH(), self
+                .ABN_MST_SDA_FALL_SCL_HIGH()
+            )
+        }
+    }
+    ///Write lock of the device. The document gives no field layout.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct I2C_WLOCK(pub u32);
+    impl I2C_WLOCK {
+        ///Bits \[31:0\]: Lock word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLOCK(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Lock word.
+        #[inline(always)]
+        pub const fn set_WLOCK(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for I2C_WLOCK {
+        #[inline(always)]
+        fn default() -> I2C_WLOCK {
+            I2C_WLOCK(0)
+        }
+    }
+    impl core::fmt::Debug for I2C_WLOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("I2C_WLOCK").field("WLOCK", &self.WLOCK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_WLOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "I2C_WLOCK {{ WLOCK: {=u32:?} }}", self.WLOCK())
+        }
+    }
+    ///Activity mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct I2C_ACT_MODE(u8);
+    impl I2C_ACT_MODE {
+        ///Idle.
+        pub const IDLE: Self = Self(0x0);
+        ///Bus free time.
+        pub const TBUF: Self = Self(0x01);
+        ///Start.
+        pub const ST: Self = Self(0x02);
+        ///Clock low.
+        pub const LOW: Self = Self(0x10);
+        ///Clock high.
+        pub const HIGH: Self = Self(0x20);
+    }
+    impl I2C_ACT_MODE {
+        pub const fn from_bits(val: u8) -> I2C_ACT_MODE {
+            Self(val & 0xff)
+        }
+        pub const fn to_bits(self) -> u8 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for I2C_ACT_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x0 => f.write_str("IDLE"),
+                0x01 => f.write_str("TBUF"),
+                0x02 => f.write_str("ST"),
+                0x10 => f.write_str("LOW"),
+                0x20 => f.write_str("HIGH"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_ACT_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x0 => defmt::write!(f, "IDLE"),
+                0x01 => defmt::write!(f, "TBUF"),
+                0x02 => defmt::write!(f, "ST"),
+                0x10 => defmt::write!(f, "LOW"),
+                0x20 => defmt::write!(f, "HIGH"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u8> for I2C_ACT_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> I2C_ACT_MODE {
+            I2C_ACT_MODE::from_bits(val)
+        }
+    }
+    impl From<I2C_ACT_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: I2C_ACT_MODE) -> u8 {
+            I2C_ACT_MODE::to_bits(val)
+        }
+    }
+    ///Command mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct I2C_CMD_MODE(u8);
+    impl I2C_CMD_MODE {
+        ///Idle.
+        pub const IDLE: Self = Self(0x0);
+        ///Master active.
+        pub const MACTIVE: Self = Self(0x10);
+        ///Master Start.
+        pub const MSTART: Self = Self(0x11);
+        ///Master Stop.
+        pub const MSTOP: Self = Self(0x12);
+        ///Master Repeated Start.
+        pub const MSTARTR: Self = Self(0x13);
+        ///Master transmit data.
+        pub const MTXD: Self = Self(0x14);
+        ///Master receive ACK.
+        pub const MRXACK: Self = Self(0x15);
+        ///Master receive data.
+        pub const MRXD: Self = Self(0x16);
+        ///Master transmit ACK.
+        pub const MTXACK: Self = Self(0x17);
+        ///Bus recovery.
+        pub const RECOVERY: Self = Self(0x1f);
+        ///Slave waiting.
+        pub const SWAIT: Self = Self(0x20);
+        ///Slave Stop.
+        pub const SSTOP: Self = Self(0x22);
+        ///Slave transmit data.
+        pub const STXD: Self = Self(0x24);
+        ///Slave receive ACK.
+        pub const SRXACK: Self = Self(0x25);
+        ///Slave receive data.
+        pub const SRXD: Self = Self(0x26);
+        ///Slave transmit ACK.
+        pub const STXACK: Self = Self(0x27);
+    }
+    impl I2C_CMD_MODE {
+        pub const fn from_bits(val: u8) -> I2C_CMD_MODE {
+            Self(val & 0xff)
+        }
+        pub const fn to_bits(self) -> u8 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for I2C_CMD_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x0 => f.write_str("IDLE"),
+                0x10 => f.write_str("MACTIVE"),
+                0x11 => f.write_str("MSTART"),
+                0x12 => f.write_str("MSTOP"),
+                0x13 => f.write_str("MSTARTR"),
+                0x14 => f.write_str("MTXD"),
+                0x15 => f.write_str("MRXACK"),
+                0x16 => f.write_str("MRXD"),
+                0x17 => f.write_str("MTXACK"),
+                0x1f => f.write_str("RECOVERY"),
+                0x20 => f.write_str("SWAIT"),
+                0x22 => f.write_str("SSTOP"),
+                0x24 => f.write_str("STXD"),
+                0x25 => f.write_str("SRXACK"),
+                0x26 => f.write_str("SRXD"),
+                0x27 => f.write_str("STXACK"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_CMD_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x0 => defmt::write!(f, "IDLE"),
+                0x10 => defmt::write!(f, "MACTIVE"),
+                0x11 => defmt::write!(f, "MSTART"),
+                0x12 => defmt::write!(f, "MSTOP"),
+                0x13 => defmt::write!(f, "MSTARTR"),
+                0x14 => defmt::write!(f, "MTXD"),
+                0x15 => defmt::write!(f, "MRXACK"),
+                0x16 => defmt::write!(f, "MRXD"),
+                0x17 => defmt::write!(f, "MTXACK"),
+                0x1f => defmt::write!(f, "RECOVERY"),
+                0x20 => defmt::write!(f, "SWAIT"),
+                0x22 => defmt::write!(f, "SSTOP"),
+                0x24 => defmt::write!(f, "STXD"),
+                0x25 => defmt::write!(f, "SRXACK"),
+                0x26 => defmt::write!(f, "SRXD"),
+                0x27 => defmt::write!(f, "STXACK"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u8> for I2C_CMD_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> I2C_CMD_MODE {
+            I2C_CMD_MODE::from_bits(val)
+        }
+    }
+    impl From<I2C_CMD_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: I2C_CMD_MODE) -> u8 {
+            I2C_CMD_MODE::to_bits(val)
+        }
+    }
+    ///Debounce length.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum I2C_DEBOUNCE {
+        ///2 clock cycles.
+        T2 = 0x0,
+        ///4 clock cycles.
+        T4 = 0x01,
+        ///8 clock cycles.
+        T8 = 0x02,
+        ///32 clock cycles, set by the debounce threshold in MISC2.
+        T32 = 0x03,
+    }
+    impl I2C_DEBOUNCE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> I2C_DEBOUNCE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for I2C_DEBOUNCE {
+        #[inline(always)]
+        fn from(val: u8) -> I2C_DEBOUNCE {
+            I2C_DEBOUNCE::from_bits(val)
+        }
+    }
+    impl From<I2C_DEBOUNCE> for u8 {
+        #[inline(always)]
+        fn from(val: I2C_DEBOUNCE) -> u8 {
+            I2C_DEBOUNCE::to_bits(val)
+        }
+    }
+    ///Master command sequence state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct I2C_MCMD_SEQ(u8);
+    impl I2C_MCMD_SEQ {
+        ///Idle.
+        pub const IDLE: Self = Self(0x0);
+        ///Preparing.
+        pub const PRE: Self = Self(0x01);
+        ///Start, high speed.
+        pub const SH: Self = Self(0x08);
+        ///Address, high speed.
+        pub const AH: Self = Self(0x09);
+        ///Start, write.
+        pub const SW: Self = Self(0x0a);
+        ///Address, write.
+        pub const AW: Self = Self(0x0b);
+        ///Start, read.
+        pub const SR: Self = Self(0x0c);
+        ///Address, read.
+        pub const AR: Self = Self(0x0d);
+        ///Stop.
+        pub const STOP: Self = Self(0x0f);
+        ///Transmit data.
+        pub const TXD: Self = Self(0x10);
+        ///Receive data.
+        pub const RXD: Self = Self(0x11);
+        ///Waiting.
+        pub const WAIT: Self = Self(0x20);
+        ///Command queue.
+        pub const CMDQ: Self = Self(0x21);
+        ///Done.
+        pub const DONE: Self = Self(0x30);
+        ///Failed.
+        pub const FAIL: Self = Self(0x31);
+        ///Retrying.
+        pub const RETRY: Self = Self(0x38);
+    }
+    impl I2C_MCMD_SEQ {
+        pub const fn from_bits(val: u8) -> I2C_MCMD_SEQ {
+            Self(val & 0xff)
+        }
+        pub const fn to_bits(self) -> u8 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for I2C_MCMD_SEQ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x0 => f.write_str("IDLE"),
+                0x01 => f.write_str("PRE"),
+                0x08 => f.write_str("SH"),
+                0x09 => f.write_str("AH"),
+                0x0a => f.write_str("SW"),
+                0x0b => f.write_str("AW"),
+                0x0c => f.write_str("SR"),
+                0x0d => f.write_str("AR"),
+                0x0f => f.write_str("STOP"),
+                0x10 => f.write_str("TXD"),
+                0x11 => f.write_str("RXD"),
+                0x20 => f.write_str("WAIT"),
+                0x21 => f.write_str("CMDQ"),
+                0x30 => f.write_str("DONE"),
+                0x31 => f.write_str("FAIL"),
+                0x38 => f.write_str("RETRY"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for I2C_MCMD_SEQ {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x0 => defmt::write!(f, "IDLE"),
+                0x01 => defmt::write!(f, "PRE"),
+                0x08 => defmt::write!(f, "SH"),
+                0x09 => defmt::write!(f, "AH"),
+                0x0a => defmt::write!(f, "SW"),
+                0x0b => defmt::write!(f, "AW"),
+                0x0c => defmt::write!(f, "SR"),
+                0x0d => defmt::write!(f, "AR"),
+                0x0f => defmt::write!(f, "STOP"),
+                0x10 => defmt::write!(f, "TXD"),
+                0x11 => defmt::write!(f, "RXD"),
+                0x20 => defmt::write!(f, "WAIT"),
+                0x21 => defmt::write!(f, "CMDQ"),
+                0x30 => defmt::write!(f, "DONE"),
+                0x31 => defmt::write!(f, "FAIL"),
+                0x38 => defmt::write!(f, "RETRY"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u8> for I2C_MCMD_SEQ {
+        #[inline(always)]
+        fn from(val: u8) -> I2C_MCMD_SEQ {
+            I2C_MCMD_SEQ::from_bits(val)
+        }
+    }
+    impl From<I2C_MCMD_SEQ> for u8 {
+        #[inline(always)]
+        fn from(val: I2C_MCMD_SEQ) -> u8 {
+            I2C_MCMD_SEQ::to_bits(val)
         }
     }
 }
