@@ -114,6 +114,14 @@ pub const ADC0: adc_ast2600_v1::ADC = unsafe {
 pub const ADC1: adc_ast2600_v1::ADC = unsafe {
     adc_ast2600_v1::ADC::from_ptr(0x1e6e_9100usize as _)
 };
+///PCIe root complex or bridge
+pub const PCIEH0: pcieh_ast2600_v1::PCIEH = unsafe {
+    pcieh_ast2600_v1::PCIEH::from_ptr(0x1e6e_d000usize as _)
+};
+///PCIe root complex
+pub const PCIEH1: pcieh_ast2600_v1::PCIEH = unsafe {
+    pcieh_ast2600_v1::PCIEH::from_ptr(0x1e6e_d200usize as _)
+};
 ///eSPI controller
 pub const ESPI: espi_ast2600_v1::ESPI = unsafe {
     espi_ast2600_v1::ESPI::from_ptr(0x1e6e_e000usize as _)
@@ -36282,6 +36290,1083 @@ pub mod mmbi_ast2600_v1 {
         #[inline(always)]
         fn from(val: MMBI_TOTAL_SIZE) -> u8 {
             MMBI_TOTAL_SIZE::to_bits(val)
+        }
+    }
+}
+pub mod pcieh_ast2600_v1 {
+    ///PCIe Gen2 x1 controller that acts as the root complex or bridge. Sets what its configuration space reports and shows the link state.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for PCIEH {}
+    unsafe impl Sync for PCIEH {}
+    impl PCIEH {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Device and vendor ID the controller reports. Reset 0x11501A03.
+        #[inline(always)]
+        pub const fn ID(self) -> crate::common::Reg<PCIEH_ID, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Class code and revision the controller reports. Reset 0x06040006.
+        #[inline(always)]
+        pub const fn CLASS_REV(
+            self,
+        ) -> crate::common::Reg<PCIEH_CLASS_REV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Link capability switches. Reset 0xD7040022.
+        #[inline(always)]
+        pub const fn LINK_CAP_CTRL(
+            self,
+        ) -> crate::common::Reg<PCIEH_LINK_CAP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Hot-plug capability bits made visible. Reset 0.
+        #[inline(always)]
+        pub const fn HOTPLUG_CTRL(
+            self,
+        ) -> crate::common::Reg<PCIEH_HOTPLUG_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Miscellaneous control. Reset 0x500464FF.
+        #[inline(always)]
+        pub const fn MISC_CTRL2C(
+            self,
+        ) -> crate::common::Reg<PCIEH_MISC_CTRL2C, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Port type and reset control. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_CTRL(
+            self,
+        ) -> crate::common::Reg<PCIEH_PORT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Miscellaneous control. Reset 0.
+        #[inline(always)]
+        pub const fn MISC_CTRL34(
+            self,
+        ) -> crate::common::Reg<PCIEH_MISC_CTRL34, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Protection key and history of LTSSM state bit 4. Write 0xA8 to the low byte to unlock, any other value locks. Reading gives bit 0 = unlock status and bits 31:1 = bit 4 of the LTSSM state at times 31 to 1 (debug only). Reset 0.
+        #[inline(always)]
+        pub const fn KEY(self) -> crate::common::Reg<PCIEH_KEY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Debug only. Link state history, 8 samples of 4 bits (bits 3:0 of the state) per register. Sample k of register n is the time 24 - 8n + k, so register 0 holds times 24 to 31. Reset 0x55.
+        #[inline(always)]
+        pub const fn LTSSM_HIST(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PCIEH_LTSSM_HIST, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///PHY reset. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_CTRL(
+            self,
+        ) -> crate::common::Reg<PCIEH_PHY_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xbcusize) as _)
+            }
+        }
+        ///Link state. Undefined after reset.
+        #[inline(always)]
+        pub const fn LINK_STATUS(
+            self,
+        ) -> crate::common::Reg<PCIEH_LINK_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Reset pin and bridge numbers. Undefined after reset.
+        #[inline(always)]
+        pub const fn BRIDGE_STATUS(
+            self,
+        ) -> crate::common::Reg<PCIEH_BRIDGE_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///Negotiated link. Valid only while LINK_STATUS.DL_UP is 1. Undefined after reset.
+        #[inline(always)]
+        pub const fn LINK_INFO(
+            self,
+        ) -> crate::common::Reg<PCIEH_LINK_INFO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+    }
+    ///Reset pin and bridge numbers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_BRIDGE_STATUS(pub u32);
+    impl PCIEH_BRIDGE_STATUS {
+        ///Bits \[4:0\]: Bridge device number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BRIDGE_DEV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Bridge device number.
+        #[inline(always)]
+        pub const fn set_BRIDGE_DEV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[12:5\]: Bridge bus number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BRIDGE_BUS(&self) -> u8 {
+            let val = (self.0 >> 5usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[12:5\]: Bridge bus number.
+        #[inline(always)]
+        pub const fn set_BRIDGE_BUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 5usize)) | (((val as u32) & 0xff) << 5usize);
+        }
+        ///Bit \[19\]: Level of the PERST# pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERST(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Level of the PERST# pin.
+        #[inline(always)]
+        pub const fn set_PERST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+    }
+    impl Default for PCIEH_BRIDGE_STATUS {
+        #[inline(always)]
+        fn default() -> PCIEH_BRIDGE_STATUS {
+            PCIEH_BRIDGE_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_BRIDGE_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_BRIDGE_STATUS")
+                .field("BRIDGE_DEV", &self.BRIDGE_DEV())
+                .field("BRIDGE_BUS", &self.BRIDGE_BUS())
+                .field("PERST", &self.PERST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_BRIDGE_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIEH_BRIDGE_STATUS {{ BRIDGE_DEV: {=u8:?}, BRIDGE_BUS: {=u8:?}, PERST: {=bool:?} }}",
+                self.BRIDGE_DEV(), self.BRIDGE_BUS(), self.PERST()
+            )
+        }
+    }
+    ///Class code and revision the controller reports.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_CLASS_REV(pub u32);
+    impl PCIEH_CLASS_REV {
+        ///Bits \[7:0\]: Revision ID. Silicon steppings: 4 = A0, 5 = A1 and A2, 6 = A3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REVISION(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Revision ID. Silicon steppings: 4 = A0, 5 = A1 and A2, 6 = A3.
+        #[inline(always)]
+        pub const fn set_REVISION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:8\]: Class code.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLASS_CODE(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Class code.
+        #[inline(always)]
+        pub const fn set_CLASS_CODE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for PCIEH_CLASS_REV {
+        #[inline(always)]
+        fn default() -> PCIEH_CLASS_REV {
+            PCIEH_CLASS_REV(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_CLASS_REV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_CLASS_REV")
+                .field("REVISION", &self.REVISION())
+                .field("CLASS_CODE", &self.CLASS_CODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_CLASS_REV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PCIEH_CLASS_REV {{ REVISION: {=u8:?}, CLASS_CODE: {=u32:?} }}", self
+                .REVISION(), self.CLASS_CODE()
+            )
+        }
+    }
+    ///Hot-plug capability bits made visible.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_HOTPLUG_CTRL(pub u32);
+    impl PCIEH_HOTPLUG_CTRL {
+        ///Bit \[0\]: Make the attention button present bit accessible.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ATTN_BUTTON(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Make the attention button present bit accessible.
+        #[inline(always)]
+        pub const fn set_ATTN_BUTTON(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[5\]: Make the hot-plug surprise bit accessible.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HP_SURPRISE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Make the hot-plug surprise bit accessible.
+        #[inline(always)]
+        pub const fn set_HP_SURPRISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Make the hot-plug capable bit accessible.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HP_CAPABLE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Make the hot-plug capable bit accessible.
+        #[inline(always)]
+        pub const fn set_HP_CAPABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for PCIEH_HOTPLUG_CTRL {
+        #[inline(always)]
+        fn default() -> PCIEH_HOTPLUG_CTRL {
+            PCIEH_HOTPLUG_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_HOTPLUG_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_HOTPLUG_CTRL")
+                .field("ATTN_BUTTON", &self.ATTN_BUTTON())
+                .field("HP_SURPRISE", &self.HP_SURPRISE())
+                .field("HP_CAPABLE", &self.HP_CAPABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_HOTPLUG_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIEH_HOTPLUG_CTRL {{ ATTN_BUTTON: {=bool:?}, HP_SURPRISE: {=bool:?}, HP_CAPABLE: {=bool:?} }}",
+                self.ATTN_BUTTON(), self.HP_SURPRISE(), self.HP_CAPABLE()
+            )
+        }
+    }
+    ///Device and vendor ID the controller reports.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_ID(pub u32);
+    impl PCIEH_ID {
+        ///Bits \[15:0\]: Vendor ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VENDOR_ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Vendor ID.
+        #[inline(always)]
+        pub const fn set_VENDOR_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Device ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEVICE_ID(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Device ID.
+        #[inline(always)]
+        pub const fn set_DEVICE_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for PCIEH_ID {
+        #[inline(always)]
+        fn default() -> PCIEH_ID {
+            PCIEH_ID(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_ID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_ID")
+                .field("VENDOR_ID", &self.VENDOR_ID())
+                .field("DEVICE_ID", &self.DEVICE_ID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_ID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PCIEH_ID {{ VENDOR_ID: {=u16:?}, DEVICE_ID: {=u16:?} }}", self
+                .VENDOR_ID(), self.DEVICE_ID()
+            )
+        }
+    }
+    ///Protection key and history of LTSSM state bit 4. Write 0xA8 to the low byte to unlock, any other value locks. Reading gives bit 0 = unlock status and bits 31:1 = bit 4 of the LTSSM state at times 31 to 1 (debug only).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_KEY(pub u32);
+    impl PCIEH_KEY {
+        ///Bits \[7:0\]: Key. Reads return the unlock status in bit 0 and debug history in bits 7:1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Key. Reads return the unlock status in bit 0 and debug history in bits 7:1.
+        #[inline(always)]
+        pub const fn set_KEY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:8\] (read-only): Debug only. Bit n is bit 4 of the link state at time n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LTSSM4_HIST(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\] (read-only): Debug only. Bit n is bit 4 of the link state at time n.
+        #[inline(always)]
+        pub const fn set_LTSSM4_HIST(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for PCIEH_KEY {
+        #[inline(always)]
+        fn default() -> PCIEH_KEY {
+            PCIEH_KEY(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_KEY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_KEY")
+                .field("KEY", &self.KEY())
+                .field("LTSSM4_HIST", &self.LTSSM4_HIST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_KEY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PCIEH_KEY {{ KEY: {=u8:?}, LTSSM4_HIST: {=u32:?} }}", self.KEY(),
+                self.LTSSM4_HIST()
+            )
+        }
+    }
+    ///Link capability switches.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_LINK_CAP_CTRL(pub u32);
+    impl PCIEH_LINK_CAP_CTRL {
+        ///Bit \[4\]: Show data link layer link active reporting as supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DLL_ACTIVE_REPORT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Show data link layer link active reporting as supported.
+        #[inline(always)]
+        pub const fn set_DLL_ACTIVE_REPORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[25:24\]: Power management states shown in the link capabilities.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASPM_SUPPORT(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[25:24\]: Power management states shown in the link capabilities.
+        #[inline(always)]
+        pub const fn set_ASPM_SUPPORT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 24usize)) | (((val as u32) & 0x03) << 24usize);
+        }
+    }
+    impl Default for PCIEH_LINK_CAP_CTRL {
+        #[inline(always)]
+        fn default() -> PCIEH_LINK_CAP_CTRL {
+            PCIEH_LINK_CAP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_LINK_CAP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_LINK_CAP_CTRL")
+                .field("DLL_ACTIVE_REPORT", &self.DLL_ACTIVE_REPORT())
+                .field("ASPM_SUPPORT", &self.ASPM_SUPPORT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_LINK_CAP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIEH_LINK_CAP_CTRL {{ DLL_ACTIVE_REPORT: {=bool:?}, ASPM_SUPPORT: {=u8:?} }}",
+                self.DLL_ACTIVE_REPORT(), self.ASPM_SUPPORT()
+            )
+        }
+    }
+    ///Negotiated link. Valid only while LINK_STATUS.DL_UP is 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_LINK_INFO(pub u32);
+    impl PCIEH_LINK_INFO {
+        ///Bit \[16\]: The link speed is 2.5 GT/s.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED_2_5G(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: The link speed is 2.5 GT/s.
+        #[inline(always)]
+        pub const fn set_SPEED_2_5G(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: The link speed is 5.0 GT/s.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED_5G(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: The link speed is 5.0 GT/s.
+        #[inline(always)]
+        pub const fn set_SPEED_5G(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[20\]: The link width is x1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WIDTH_X1(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: The link width is x1.
+        #[inline(always)]
+        pub const fn set_WIDTH_X1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for PCIEH_LINK_INFO {
+        #[inline(always)]
+        fn default() -> PCIEH_LINK_INFO {
+            PCIEH_LINK_INFO(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_LINK_INFO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_LINK_INFO")
+                .field("SPEED_2_5G", &self.SPEED_2_5G())
+                .field("SPEED_5G", &self.SPEED_5G())
+                .field("WIDTH_X1", &self.WIDTH_X1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_LINK_INFO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIEH_LINK_INFO {{ SPEED_2_5G: {=bool:?}, SPEED_5G: {=bool:?}, WIDTH_X1: {=bool:?} }}",
+                self.SPEED_2_5G(), self.SPEED_5G(), self.WIDTH_X1()
+            )
+        }
+    }
+    ///Link state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_LINK_STATUS(pub u32);
+    impl PCIEH_LINK_STATUS {
+        ///Bit \[5\]: The data link layer is up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DL_UP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: The data link layer is up.
+        #[inline(always)]
+        pub const fn set_DL_UP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[12:8\]: Current link training state. Debug only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LTSSM(&self) -> PCIEH_LTSSM {
+            let val = (self.0 >> 8usize) & 0x1f;
+            PCIEH_LTSSM::from_bits(val as u8)
+        }
+        ///Bits \[12:8\]: Current link training state. Debug only.
+        #[inline(always)]
+        pub const fn set_LTSSM(&mut self, val: PCIEH_LTSSM) {
+            self.0 = (self.0 & !(0x1f << 8usize))
+                | (((val.to_bits() as u32) & 0x1f) << 8usize);
+        }
+    }
+    impl Default for PCIEH_LINK_STATUS {
+        #[inline(always)]
+        fn default() -> PCIEH_LINK_STATUS {
+            PCIEH_LINK_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_LINK_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_LINK_STATUS")
+                .field("DL_UP", &self.DL_UP())
+                .field("LTSSM", &self.LTSSM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_LINK_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PCIEH_LINK_STATUS {{ DL_UP: {=bool:?}, LTSSM: {:?} }}", self.DL_UP(),
+                self.LTSSM()
+            )
+        }
+    }
+    ///Debug only. Link state history, 8 samples of 4 bits (bits 3:0 of the state) per register. Sample k of register n is the time 24 - 8n + k, so register 0 holds times 24 to 31.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_LTSSM_HIST(pub u32);
+    impl PCIEH_LTSSM_HIST {
+        ///Bits \[3:0\] (read-only): Link state at time 24 - 8n + 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAMPLE0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Link state at time 24 - 8n + 0.
+        #[inline(always)]
+        pub const fn set_SAMPLE0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): Link state at time 24 - 8n + 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAMPLE1(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): Link state at time 24 - 8n + 1.
+        #[inline(always)]
+        pub const fn set_SAMPLE1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\] (read-only): Link state at time 24 - 8n + 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAMPLE2(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\] (read-only): Link state at time 24 - 8n + 2.
+        #[inline(always)]
+        pub const fn set_SAMPLE2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\] (read-only): Link state at time 24 - 8n + 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAMPLE3(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Link state at time 24 - 8n + 3.
+        #[inline(always)]
+        pub const fn set_SAMPLE3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\] (read-only): Link state at time 24 - 8n + 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAMPLE4(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\] (read-only): Link state at time 24 - 8n + 4.
+        #[inline(always)]
+        pub const fn set_SAMPLE4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\] (read-only): Link state at time 24 - 8n + 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAMPLE5(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\] (read-only): Link state at time 24 - 8n + 5.
+        #[inline(always)]
+        pub const fn set_SAMPLE5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[27:24\] (read-only): Link state at time 24 - 8n + 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAMPLE6(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\] (read-only): Link state at time 24 - 8n + 6.
+        #[inline(always)]
+        pub const fn set_SAMPLE6(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[31:28\] (read-only): Link state at time 24 - 8n + 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAMPLE7(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\] (read-only): Link state at time 24 - 8n + 7.
+        #[inline(always)]
+        pub const fn set_SAMPLE7(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for PCIEH_LTSSM_HIST {
+        #[inline(always)]
+        fn default() -> PCIEH_LTSSM_HIST {
+            PCIEH_LTSSM_HIST(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_LTSSM_HIST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_LTSSM_HIST")
+                .field("SAMPLE0", &self.SAMPLE0())
+                .field("SAMPLE1", &self.SAMPLE1())
+                .field("SAMPLE2", &self.SAMPLE2())
+                .field("SAMPLE3", &self.SAMPLE3())
+                .field("SAMPLE4", &self.SAMPLE4())
+                .field("SAMPLE5", &self.SAMPLE5())
+                .field("SAMPLE6", &self.SAMPLE6())
+                .field("SAMPLE7", &self.SAMPLE7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_LTSSM_HIST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIEH_LTSSM_HIST {{ SAMPLE0: {=u8:?}, SAMPLE1: {=u8:?}, SAMPLE2: {=u8:?}, SAMPLE3: {=u8:?}, SAMPLE4: {=u8:?}, SAMPLE5: {=u8:?}, SAMPLE6: {=u8:?}, SAMPLE7: {=u8:?} }}",
+                self.SAMPLE0(), self.SAMPLE1(), self.SAMPLE2(), self.SAMPLE3(), self
+                .SAMPLE4(), self.SAMPLE5(), self.SAMPLE6(), self.SAMPLE7()
+            )
+        }
+    }
+    ///Miscellaneous control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_MISC_CTRL2C(pub u32);
+    impl PCIEH_MISC_CTRL2C {
+        ///Bit \[8\]: Select 3.5 dB de-emphasis. Root complex only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEEMPH_3P5DB(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Select 3.5 dB de-emphasis. Root complex only.
+        #[inline(always)]
+        pub const fn set_DEEMPH_3P5DB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for PCIEH_MISC_CTRL2C {
+        #[inline(always)]
+        fn default() -> PCIEH_MISC_CTRL2C {
+            PCIEH_MISC_CTRL2C(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_MISC_CTRL2C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_MISC_CTRL2C")
+                .field("DEEMPH_3P5DB", &self.DEEMPH_3P5DB())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_MISC_CTRL2C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PCIEH_MISC_CTRL2C {{ DEEMPH_3P5DB: {=bool:?} }}", self.DEEMPH_3P5DB()
+            )
+        }
+    }
+    ///Miscellaneous control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_MISC_CTRL34(pub u32);
+    impl PCIEH_MISC_CTRL34 {
+        ///Bit \[26\]: Limit the link to Gen1 speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GEN1_ONLY(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Limit the link to Gen1 speed.
+        #[inline(always)]
+        pub const fn set_GEN1_ONLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for PCIEH_MISC_CTRL34 {
+        #[inline(always)]
+        fn default() -> PCIEH_MISC_CTRL34 {
+            PCIEH_MISC_CTRL34(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_MISC_CTRL34 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_MISC_CTRL34")
+                .field("GEN1_ONLY", &self.GEN1_ONLY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_MISC_CTRL34 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PCIEH_MISC_CTRL34 {{ GEN1_ONLY: {=bool:?} }}", self.GEN1_ONLY()
+            )
+        }
+    }
+    ///PHY reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_PHY_CTRL(pub u32);
+    impl PCIEH_PHY_CTRL {
+        ///Bits \[1:0\]: Reset of the PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_RESET(&self) -> PCIEH_PHY_RESET {
+            let val = (self.0 >> 0usize) & 0x03;
+            PCIEH_PHY_RESET::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Reset of the PHY.
+        #[inline(always)]
+        pub const fn set_PHY_RESET(&mut self, val: PCIEH_PHY_RESET) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for PCIEH_PHY_CTRL {
+        #[inline(always)]
+        fn default() -> PCIEH_PHY_CTRL {
+            PCIEH_PHY_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_PHY_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_PHY_CTRL")
+                .field("PHY_RESET", &self.PHY_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_PHY_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PCIEH_PHY_CTRL {{ PHY_RESET: {:?} }}", self.PHY_RESET())
+        }
+    }
+    ///Port type and reset control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PCIEH_PORT_CTRL(pub u32);
+    impl PCIEH_PORT_CTRL {
+        ///Bit \[1\]: Report that the root complex has a slot.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLOT_IMPL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Report that the root complex has a slot.
+        #[inline(always)]
+        pub const fn set_SLOT_IMPL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[5:4\]: Port type. Other values are reserved.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_TYPE(&self) -> PCIEH_PORT_TYPE {
+            let val = (self.0 >> 4usize) & 0x03;
+            PCIEH_PORT_TYPE::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Port type. Other values are reserved.
+        #[inline(always)]
+        pub const fn set_PORT_TYPE(&mut self, val: PCIEH_PORT_TYPE) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[20\]: Do not reset the root complex synchronously when the link goes from up to down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_RC_SYNC_RST(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Do not reset the root complex synchronously when the link goes from up to down.
+        #[inline(always)]
+        pub const fn set_DIS_RC_SYNC_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for PCIEH_PORT_CTRL {
+        #[inline(always)]
+        fn default() -> PCIEH_PORT_CTRL {
+            PCIEH_PORT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PCIEH_PORT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PCIEH_PORT_CTRL")
+                .field("SLOT_IMPL", &self.SLOT_IMPL())
+                .field("PORT_TYPE", &self.PORT_TYPE())
+                .field("DIS_RC_SYNC_RST", &self.DIS_RC_SYNC_RST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PCIEH_PORT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PCIEH_PORT_CTRL {{ SLOT_IMPL: {=bool:?}, PORT_TYPE: {:?}, DIS_RC_SYNC_RST: {=bool:?} }}",
+                self.SLOT_IMPL(), self.PORT_TYPE(), self.DIS_RC_SYNC_RST()
+            )
+        }
+    }
+    ///Link training and status state machine state.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PCIEH_LTSSM {
+        ///detect quiet.
+        DETECT_QUIET = 0x0,
+        ///detect active.
+        DETECT_ACTIVE = 0x01,
+        ///polling active.
+        POLLING_ACTIVE = 0x02,
+        ///polling compliance.
+        POLLING_COMPLIANCE = 0x03,
+        ///polling config.
+        POLLING_CONFIG = 0x04,
+        _RESERVED_5 = 0x05,
+        ///config link width start.
+        CONFIG_LINK_WIDTH_START = 0x06,
+        ///config link accept.
+        CONFIG_LINK_ACCEPT = 0x07,
+        ///config lane num accept.
+        CONFIG_LANE_NUM_ACCEPT = 0x08,
+        ///config lane num wait.
+        CONFIG_LANE_NUM_WAIT = 0x09,
+        ///config complete.
+        CONFIG_COMPLETE = 0x0a,
+        ///config idle.
+        CONFIG_IDLE = 0x0b,
+        ///recovery rcv lock.
+        RECOVERY_RCV_LOCK = 0x0c,
+        ///recovery rcv config.
+        RECOVERY_RCV_CONFIG = 0x0d,
+        ///recovery idle.
+        RECOVERY_IDLE = 0x0e,
+        ///l0.
+        L0 = 0x0f,
+        ///disable.
+        DISABLE = 0x10,
+        ///loopback entry.
+        LOOPBACK_ENTRY = 0x11,
+        ///loopback active.
+        LOOPBACK_ACTIVE = 0x12,
+        ///loopback exit.
+        LOOPBACK_EXIT = 0x13,
+        ///hot reset.
+        HOT_RESET = 0x14,
+        ///l0s.
+        L0S = 0x15,
+        ///l1 entry.
+        L1_ENTRY = 0x16,
+        ///l1 idle.
+        L1_IDLE = 0x17,
+        ///l2 idle.
+        L2_IDLE = 0x18,
+        ///l2 transmit wake.
+        L2_TRANSMIT_WAKE = 0x19,
+        ///recovery speed.
+        RECOVERY_SPEED = 0x1a,
+        _RESERVED_1b = 0x1b,
+        _RESERVED_1c = 0x1c,
+        _RESERVED_1d = 0x1d,
+        _RESERVED_1e = 0x1e,
+        _RESERVED_1f = 0x1f,
+    }
+    impl PCIEH_LTSSM {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PCIEH_LTSSM {
+            unsafe { core::mem::transmute(val & 0x1f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PCIEH_LTSSM {
+        #[inline(always)]
+        fn from(val: u8) -> PCIEH_LTSSM {
+            PCIEH_LTSSM::from_bits(val)
+        }
+    }
+    impl From<PCIEH_LTSSM> for u8 {
+        #[inline(always)]
+        fn from(val: PCIEH_LTSSM) -> u8 {
+            PCIEH_LTSSM::to_bits(val)
+        }
+    }
+    ///PHY reset.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PCIEH_PHY_RESET {
+        ///Normal operation.
+        NORMAL = 0x0,
+        _RESERVED_1 = 0x01,
+        ///Hold the PHY in reset.
+        RESET = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl PCIEH_PHY_RESET {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PCIEH_PHY_RESET {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PCIEH_PHY_RESET {
+        #[inline(always)]
+        fn from(val: u8) -> PCIEH_PHY_RESET {
+            PCIEH_PHY_RESET::from_bits(val)
+        }
+    }
+    impl From<PCIEH_PHY_RESET> for u8 {
+        #[inline(always)]
+        fn from(val: PCIEH_PHY_RESET) -> u8 {
+            PCIEH_PHY_RESET::to_bits(val)
+        }
+    }
+    ///Port type.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PCIEH_PORT_TYPE {
+        ///Bridge.
+        BRIDGE = 0x0,
+        _RESERVED_1 = 0x01,
+        _RESERVED_2 = 0x02,
+        ///Root port.
+        ROOT_PORT = 0x03,
+    }
+    impl PCIEH_PORT_TYPE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PCIEH_PORT_TYPE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PCIEH_PORT_TYPE {
+        #[inline(always)]
+        fn from(val: u8) -> PCIEH_PORT_TYPE {
+            PCIEH_PORT_TYPE::from_bits(val)
+        }
+    }
+    impl From<PCIEH_PORT_TYPE> for u8 {
+        #[inline(always)]
+        fn from(val: PCIEH_PORT_TYPE) -> u8 {
+            PCIEH_PORT_TYPE::to_bits(val)
         }
     }
 }

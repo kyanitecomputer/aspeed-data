@@ -259,4 +259,14 @@ peripherals:
     address: 0x1E6EF000
     description: "Battery backed SRAM"
 
+  - name:    PCIEH0
+    block:   pcieh_ast2600_v1::PCIEH
+    address: 0x1E6ED000
+    description: "PCIe root complex or bridge"
+
+  - name:    PCIEH1
+    block:   pcieh_ast2600_v1::PCIEH
+    address: 0x1E6ED200
+    description: "PCIe root complex"
+
 interrupts: []
