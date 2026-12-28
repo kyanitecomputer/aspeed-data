@@ -499,4 +499,14 @@ peripherals:
     address: 0x1E789A00
     description: "Mailbox over PCIe"
 
+  - name:    I2C
+    block:   i2c_ast2600_v1::I2C_GLOBAL
+    address: 0x1E78A000
+    description: "I2C controllers 1 to 16"
+
+  - name:    I2CS
+    block:   i2c_ast2600_v1::I2CS_GLOBAL
+    address: 0x1E7A8000
+    description: "Secure I2C controllers, global registers"
+
 interrupts: []
