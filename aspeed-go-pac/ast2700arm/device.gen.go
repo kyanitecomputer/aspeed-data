@@ -173,6 +173,8 @@ const (
 	SDHCIBase = 0x14080000
 	// eMMC host controller
 	EMMCBase = 0x12090000
+	// eMMC boot controller
+	EMMCBootBase = 0x12c0b000
 )
 
 // Interrupt numbers.
