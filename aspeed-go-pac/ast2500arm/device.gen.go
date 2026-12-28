@@ -93,6 +93,8 @@ const (
 	XDMABase = 0x1e6e7000
 	// MCTP over PCIe
 	MCTPBase = 0x1e6e8000
+	// Analog to digital converter with 16 channels
+	ADCBase = 0x1e6e9000
 )
 
 // Interrupt numbers.

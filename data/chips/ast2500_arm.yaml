@@ -247,6 +247,11 @@ peripherals:
     address: 0x1E6E8000
     description: "MCTP over PCIe"
 
+  - name:    ADC
+    block:   adc_ast2500_v1::ADC
+    address: 0x1E6E9000
+    description: "Analog to digital converter with 16 channels"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

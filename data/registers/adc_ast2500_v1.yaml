@@ -1,0 +1,549 @@
+# AST2500 ADC at 0x1E6E9000: one engine with 16 channels. Results have 10 bits.
+
+block/ADC:
+  description: >
+    10-bit analog to digital converter with 16 channels, a result register per
+    channel pair and two bounds per channel.
+  items:
+    - name: CTRL
+      description: >
+        Engine control. Reset 0.
+      byte_offset: 0x0
+      fieldset: ADC_CTRL
+
+    - name: INTR
+      description: >
+        Interrupt enables and flags, one bit per channel. Reset 0.
+      byte_offset: 0x4
+      fieldset: ADC_INTR
+
+    - name: VGA_DETECT_CTRL
+      description: >
+        Clock divider and enable of the VGA detection. Reset 0x0000000F.
+      byte_offset: 0x8
+      fieldset: ADC_VGA_DETECT_CTRL
+
+    - name: CLK_CTRL
+      description: >
+        Clock dividers. Reset 0x0000000F.
+      byte_offset: 0xc
+      fieldset: ADC_CLK_CTRL
+
+    - name: DATA
+      description: >
+        Results of channel pair 2n and 2n+1. Reset 0.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x10
+      fieldset: DATA_PAIR
+
+    - name: BOUND
+      description: >
+        Bounds of channel n. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x30
+      fieldset: BOUND
+
+    - name: HYST
+      description: >
+        Hysteresis control and second bounds of channel n. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x70
+      fieldset: HYST
+
+    - name: INTR_SRC
+      description: >
+        Which processor gets the interrupt of each channel. Reset 0.
+      byte_offset: 0xc0
+      fieldset: ADC_INTR_SRC
+
+    - name: COMP_TRIM
+      description: >
+        Compensation and trimming. Reset 0.
+      byte_offset: 0xc4
+      fieldset: ADC_COMP_TRIM
+
+fieldset/DATA_PAIR:
+  description: >
+    Results of two channels.
+  fields:
+    - name: EVEN
+      description: >
+        Bits [9:0]: Result of the even channel, 10 bits.
+      bit_offset: 0
+      bit_size: 10
+    - name: ODD
+      description: >
+        Bits [25:16]: Result of the odd channel, 10 bits.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/BOUND:
+  description: >
+    Bounds of one channel.
+  fields:
+    - name: LOWER
+      description: >
+        Bits [9:0]: Lower bound. The channel reports an interrupt below it.
+      bit_offset: 0
+      bit_size: 10
+    - name: UPPER
+      description: >
+        Bits [25:16]: Upper bound. The channel reports an interrupt above it.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/HYST:
+  description: >
+    Hysteresis and second bounds of one channel.
+  fields:
+    - name: LOWER
+      description: >
+        Bits [9:0]: Lower bound used for hysteresis.
+      bit_offset: 0
+      bit_size: 10
+    - name: UPPER
+      description: >
+        Bits [25:16]: Upper bound used for hysteresis.
+      bit_offset: 16
+      bit_size: 10
+    - name: HYST_EN
+      description: >
+        Bit [31]: Enable hysteresis.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/ADC_CTRL:
+  description: >
+    Engine control.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Engine enable.
+      bit_offset: 0
+      bit_size: 1
+    - name: MODE
+      description: >
+        Bits [3:1]: Operation mode.
+      bit_offset: 1
+      bit_size: 3
+      enum: ADC_MODE
+    - name: COMP_MODE
+      description: >
+        Bit [4]: Compensation sensing mode, used when measuring the offset by
+        hand.
+      bit_offset: 4
+      bit_size: 1
+    - name: AUTO_COMP
+      description: >
+        Bit [5]: Start the automatic compensation measurement by writing 1. It
+        reads 0 when it is done.
+      bit_offset: 5
+      bit_size: 1
+    - name: INIT_DONE
+      description: >
+        Bit [8] (read-only): Set when the start-up sequence is complete.
+      bit_offset: 8
+      bit_size: 1
+    - name: CH_EN0
+      description: >
+        Bit [16]: Scan channel 0.
+      bit_offset: 16
+      bit_size: 1
+    - name: CH_EN1
+      description: >
+        Bit [17]: Scan channel 1.
+      bit_offset: 17
+      bit_size: 1
+    - name: CH_EN2
+      description: >
+        Bit [18]: Scan channel 2.
+      bit_offset: 18
+      bit_size: 1
+    - name: CH_EN3
+      description: >
+        Bit [19]: Scan channel 3.
+      bit_offset: 19
+      bit_size: 1
+    - name: CH_EN4
+      description: >
+        Bit [20]: Scan channel 4.
+      bit_offset: 20
+      bit_size: 1
+    - name: CH_EN5
+      description: >
+        Bit [21]: Scan channel 5.
+      bit_offset: 21
+      bit_size: 1
+    - name: CH_EN6
+      description: >
+        Bit [22]: Scan channel 6.
+      bit_offset: 22
+      bit_size: 1
+    - name: CH_EN7
+      description: >
+        Bit [23]: Scan channel 7.
+      bit_offset: 23
+      bit_size: 1
+    - name: CH_EN8
+      description: >
+        Bit [24]: Scan channel 8.
+      bit_offset: 24
+      bit_size: 1
+    - name: CH_EN9
+      description: >
+        Bit [25]: Scan channel 9.
+      bit_offset: 25
+      bit_size: 1
+    - name: CH_EN10
+      description: >
+        Bit [26]: Scan channel 10.
+      bit_offset: 26
+      bit_size: 1
+    - name: CH_EN11
+      description: >
+        Bit [27]: Scan channel 11.
+      bit_offset: 27
+      bit_size: 1
+    - name: CH_EN12
+      description: >
+        Bit [28]: Scan channel 12.
+      bit_offset: 28
+      bit_size: 1
+    - name: CH_EN13
+      description: >
+        Bit [29]: Scan channel 13.
+      bit_offset: 29
+      bit_size: 1
+    - name: CH_EN14
+      description: >
+        Bit [30]: Scan channel 14.
+      bit_offset: 30
+      bit_size: 1
+    - name: CH_EN15
+      description: >
+        Bit [31]: Scan channel 15.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/ADC_INTR:
+  description: >
+    Interrupt enables and flags, one bit per channel.
+  fields:
+    - name: INTR_STATUS0
+      description: >
+        Bit [0] (write 1 to clear): Channel 0 left its bounds.
+      bit_offset: 0
+      bit_size: 1
+    - name: INTR_STATUS1
+      description: >
+        Bit [1] (write 1 to clear): Channel 1 left its bounds.
+      bit_offset: 1
+      bit_size: 1
+    - name: INTR_STATUS2
+      description: >
+        Bit [2] (write 1 to clear): Channel 2 left its bounds.
+      bit_offset: 2
+      bit_size: 1
+    - name: INTR_STATUS3
+      description: >
+        Bit [3] (write 1 to clear): Channel 3 left its bounds.
+      bit_offset: 3
+      bit_size: 1
+    - name: INTR_STATUS4
+      description: >
+        Bit [4] (write 1 to clear): Channel 4 left its bounds.
+      bit_offset: 4
+      bit_size: 1
+    - name: INTR_STATUS5
+      description: >
+        Bit [5] (write 1 to clear): Channel 5 left its bounds.
+      bit_offset: 5
+      bit_size: 1
+    - name: INTR_STATUS6
+      description: >
+        Bit [6] (write 1 to clear): Channel 6 left its bounds.
+      bit_offset: 6
+      bit_size: 1
+    - name: INTR_STATUS7
+      description: >
+        Bit [7] (write 1 to clear): Channel 7 left its bounds.
+      bit_offset: 7
+      bit_size: 1
+    - name: INTR_STATUS8
+      description: >
+        Bit [8] (write 1 to clear): Channel 8 left its bounds.
+      bit_offset: 8
+      bit_size: 1
+    - name: INTR_STATUS9
+      description: >
+        Bit [9] (write 1 to clear): Channel 9 left its bounds.
+      bit_offset: 9
+      bit_size: 1
+    - name: INTR_STATUS10
+      description: >
+        Bit [10] (write 1 to clear): Channel 10 left its bounds.
+      bit_offset: 10
+      bit_size: 1
+    - name: INTR_STATUS11
+      description: >
+        Bit [11] (write 1 to clear): Channel 11 left its bounds.
+      bit_offset: 11
+      bit_size: 1
+    - name: INTR_STATUS12
+      description: >
+        Bit [12] (write 1 to clear): Channel 12 left its bounds.
+      bit_offset: 12
+      bit_size: 1
+    - name: INTR_STATUS13
+      description: >
+        Bit [13] (write 1 to clear): Channel 13 left its bounds.
+      bit_offset: 13
+      bit_size: 1
+    - name: INTR_STATUS14
+      description: >
+        Bit [14] (write 1 to clear): Channel 14 left its bounds.
+      bit_offset: 14
+      bit_size: 1
+    - name: INTR_STATUS15
+      description: >
+        Bit [15] (write 1 to clear): Channel 15 left its bounds.
+      bit_offset: 15
+      bit_size: 1
+    - name: INTR_EN0
+      description: >
+        Bit [16]: Interrupt enable of channel 0.
+      bit_offset: 16
+      bit_size: 1
+    - name: INTR_EN1
+      description: >
+        Bit [17]: Interrupt enable of channel 1.
+      bit_offset: 17
+      bit_size: 1
+    - name: INTR_EN2
+      description: >
+        Bit [18]: Interrupt enable of channel 2.
+      bit_offset: 18
+      bit_size: 1
+    - name: INTR_EN3
+      description: >
+        Bit [19]: Interrupt enable of channel 3.
+      bit_offset: 19
+      bit_size: 1
+    - name: INTR_EN4
+      description: >
+        Bit [20]: Interrupt enable of channel 4.
+      bit_offset: 20
+      bit_size: 1
+    - name: INTR_EN5
+      description: >
+        Bit [21]: Interrupt enable of channel 5.
+      bit_offset: 21
+      bit_size: 1
+    - name: INTR_EN6
+      description: >
+        Bit [22]: Interrupt enable of channel 6.
+      bit_offset: 22
+      bit_size: 1
+    - name: INTR_EN7
+      description: >
+        Bit [23]: Interrupt enable of channel 7.
+      bit_offset: 23
+      bit_size: 1
+    - name: INTR_EN8
+      description: >
+        Bit [24]: Interrupt enable of channel 8.
+      bit_offset: 24
+      bit_size: 1
+    - name: INTR_EN9
+      description: >
+        Bit [25]: Interrupt enable of channel 9.
+      bit_offset: 25
+      bit_size: 1
+    - name: INTR_EN10
+      description: >
+        Bit [26]: Interrupt enable of channel 10.
+      bit_offset: 26
+      bit_size: 1
+    - name: INTR_EN11
+      description: >
+        Bit [27]: Interrupt enable of channel 11.
+      bit_offset: 27
+      bit_size: 1
+    - name: INTR_EN12
+      description: >
+        Bit [28]: Interrupt enable of channel 12.
+      bit_offset: 28
+      bit_size: 1
+    - name: INTR_EN13
+      description: >
+        Bit [29]: Interrupt enable of channel 13.
+      bit_offset: 29
+      bit_size: 1
+    - name: INTR_EN14
+      description: >
+        Bit [30]: Interrupt enable of channel 14.
+      bit_offset: 30
+      bit_size: 1
+    - name: INTR_EN15
+      description: >
+        Bit [31]: Interrupt enable of channel 15.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/ADC_VGA_DETECT_CTRL:
+  description: >
+    Clock divider and enable of the VGA detection.
+  fields:
+    - name: DIV
+      description: >
+        Bits [9:0]: Clock period for VGA detection is the PCLK period times 2
+        times (DIV + 1).
+      bit_offset: 0
+      bit_size: 10
+    - name: VGA_DETECT_EN
+      description: >
+        Bit [16]: Enable VGA detection.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/ADC_CLK_CTRL:
+  description: >
+    Clock dividers.
+  fields:
+    - name: DIV
+      description: >
+        Bits [9:0]: Divider of the ADC clock. The ADC clock period is the PCLK
+        period times 2 times (PRE_DIV + 1) times (DIV + 1). Keep the ADC clock
+        below 6 MHz. One conversion takes 12 ADC clocks.
+      bit_offset: 0
+      bit_size: 10
+    - name: PRE_DIV
+      description: >
+        Bits [31:17]: Pre-divider of the ADC clock.
+      bit_offset: 17
+      bit_size: 15
+
+fieldset/ADC_INTR_SRC:
+  description: >
+    Which processor gets the interrupt of each channel.
+  fields:
+    - name: SRC0
+      description: >
+        Bit [0]: Channel 0 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 0
+      bit_size: 1
+    - name: SRC1
+      description: >
+        Bit [1]: Channel 1 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 1
+      bit_size: 1
+    - name: SRC2
+      description: >
+        Bit [2]: Channel 2 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 2
+      bit_size: 1
+    - name: SRC3
+      description: >
+        Bit [3]: Channel 3 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 3
+      bit_size: 1
+    - name: SRC4
+      description: >
+        Bit [4]: Channel 4 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 4
+      bit_size: 1
+    - name: SRC5
+      description: >
+        Bit [5]: Channel 5 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 5
+      bit_size: 1
+    - name: SRC6
+      description: >
+        Bit [6]: Channel 6 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 6
+      bit_size: 1
+    - name: SRC7
+      description: >
+        Bit [7]: Channel 7 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 7
+      bit_size: 1
+    - name: SRC8
+      description: >
+        Bit [8]: Channel 8 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 8
+      bit_size: 1
+    - name: SRC9
+      description: >
+        Bit [9]: Channel 9 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 9
+      bit_size: 1
+    - name: SRC10
+      description: >
+        Bit [10]: Channel 10 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 10
+      bit_size: 1
+    - name: SRC11
+      description: >
+        Bit [11]: Channel 11 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 11
+      bit_size: 1
+    - name: SRC12
+      description: >
+        Bit [12]: Channel 12 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 12
+      bit_size: 1
+    - name: SRC13
+      description: >
+        Bit [13]: Channel 13 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 13
+      bit_size: 1
+    - name: SRC14
+      description: >
+        Bit [14]: Channel 14 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 14
+      bit_size: 1
+    - name: SRC15
+      description: >
+        Bit [15]: Channel 15 interrupt goes to: 0 = coprocessor, 1 = ARM core.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/ADC_COMP_TRIM:
+  description: >
+    Compensation and trimming.
+  fields:
+    - name: TRIM
+      description: >
+        Bits [3:0]: Trimming value.
+      bit_offset: 0
+      bit_size: 4
+    - name: COMP_VALUE
+      description: >
+        Bits [25:16] (read-only): Result of the compensation measurement. The
+        correction to add to every reading is 0x200 minus this value.
+      bit_offset: 16
+      bit_size: 10
+
+enum/ADC_MODE:
+  description: >
+    Operation mode. Other values are not defined.
+  bit_size: 3
+  variants:
+    - name: POWER_DOWN
+      description: >
+        Power down.
+      value: 0
+    - name: STANDBY
+      description: >
+        Standby.
+      value: 1
+    - name: NORMAL
+      description: >
+        Normal conversion.
+      value: 7
