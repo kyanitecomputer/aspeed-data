@@ -379,9 +379,17 @@ pub enum Interrupt {
     ///233 - Third output of the INTC1 of a second external AST1700, 1
     AST1700B_INTC1_41 = 233,
 }
+///USB 3.2 PHY of port A
+pub const USB3PHYA: usb3phy_ast2700_v1::USB3PHY = unsafe {
+    usb3phy_ast2700_v1::USB3PHY::from_ptr(0x1201_0000usize as _)
+};
 ///USB 2.0 virtual hub of port A, host 1
 pub const VHUBA1: vhub_ast2700_v1::VHUB = unsafe {
     vhub_ast2700_v1::VHUB::from_ptr(0x1201_1000usize as _)
+};
+///USB 3.2 PHY of port B
+pub const USB3PHYB: usb3phy_ast2700_v1::USB3PHY = unsafe {
+    usb3phy_ast2700_v1::USB3PHY::from_ptr(0x1202_0000usize as _)
 };
 ///USB 2.0 virtual hub of port B, host 1
 pub const VHUBB1: vhub_ast2700_v1::VHUB = unsafe {
@@ -56853,6 +56861,431 @@ pub mod spipf_ast2700_v1 {
         #[inline(always)]
         fn from(val: SPIPF_WIDTH) -> u8 {
             SPIPF_WIDTH::to_bits(val)
+        }
+    }
+}
+pub mod usb3phy_ast2700_v1 {
+    ///USB 3.2 PHY control.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USB3PHY {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for USB3PHY {}
+    unsafe impl Sync for USB3PHY {}
+    impl USB3PHY {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Indirect access to PHY registers, and start-up of the PHY. Reset 0x2000.
+        #[inline(always)]
+        pub const fn ACCESS_CTRL(
+            self,
+        ) -> crate::common::Reg<USB3PHY_ACCESS_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Data of the indirect access. Reset 0.
+        #[inline(always)]
+        pub const fn ACCESS_DATA(
+            self,
+        ) -> crate::common::Reg<USB3PHY_ACCESS_DATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///PCS configuration inputs, low part. Reset 0x200.
+        #[inline(always)]
+        pub const fn PCS_CTRL1(
+            self,
+        ) -> crate::common::Reg<USB3PHY_PCS_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///PCS configuration inputs 63 to 32. Reset 0.
+        #[inline(always)]
+        pub const fn PCS_CTRL2(
+            self,
+        ) -> crate::common::Reg<USB3PHY_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Protocol settings 31 to 0. Reset 0.
+        #[inline(always)]
+        pub const fn PCS_PROTO0(
+            self,
+        ) -> crate::common::Reg<USB3PHY_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Protocol settings 63 to 32. Reset 0.
+        #[inline(always)]
+        pub const fn PCS_PROTO1(
+            self,
+        ) -> crate::common::Reg<USB3PHY_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Protocol settings 95 to 64. Reset 0x01800000.
+        #[inline(always)]
+        pub const fn PCS_PROTO2(
+            self,
+        ) -> crate::common::Reg<USB3PHY_PCS_PROTO2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Protocol settings 127 to 96. Reset 0.
+        #[inline(always)]
+        pub const fn PCS_PROTO3(
+            self,
+        ) -> crate::common::Reg<USB3PHY_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+    }
+    ///Indirect access to PHY registers, and start-up of the PHY.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USB3PHY_ACCESS_CTRL(pub u32);
+    impl USB3PHY_ACCESS_CTRL {
+        ///Bit \[6\]: Set it after the RAM contents have been loaded.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAM_LOAD_DONE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Set it after the RAM contents have been loaded.
+        #[inline(always)]
+        pub const fn set_RAM_LOAD_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Skip the RAM: tuning and calibration then use fixed values built into the PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAM_BYPASS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Skip the RAM: tuning and calibration then use fixed values built into the PHY.
+        #[inline(always)]
+        pub const fn set_RAM_BYPASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[13\]: Write 1 to run the access. Reads 0 while it runs and 1 when done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXEC(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Write 1 to run the access. Reads 0 while it runs and 1 when done.
+        #[inline(always)]
+        pub const fn set_EXEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Access type: 0 = read, 1 = write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Access type: 0 = read, 1 = write.
+        #[inline(always)]
+        pub const fn set_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): The boot code has set up the RAM of the PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAM_INIT_DONE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): The boot code has set up the RAM of the PHY.
+        #[inline(always)]
+        pub const fn set_RAM_INIT_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[31:16\]: Address of the PHY register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Address of the PHY register.
+        #[inline(always)]
+        pub const fn set_REG_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for USB3PHY_ACCESS_CTRL {
+        #[inline(always)]
+        fn default() -> USB3PHY_ACCESS_CTRL {
+            USB3PHY_ACCESS_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for USB3PHY_ACCESS_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USB3PHY_ACCESS_CTRL")
+                .field("RAM_LOAD_DONE", &self.RAM_LOAD_DONE())
+                .field("RAM_BYPASS", &self.RAM_BYPASS())
+                .field("EXEC", &self.EXEC())
+                .field("WRITE", &self.WRITE())
+                .field("RAM_INIT_DONE", &self.RAM_INIT_DONE())
+                .field("REG_ADDR", &self.REG_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USB3PHY_ACCESS_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USB3PHY_ACCESS_CTRL {{ RAM_LOAD_DONE: {=bool:?}, RAM_BYPASS: {=bool:?}, EXEC: {=bool:?}, WRITE: {=bool:?}, RAM_INIT_DONE: {=bool:?}, REG_ADDR: {=u16:?} }}",
+                self.RAM_LOAD_DONE(), self.RAM_BYPASS(), self.EXEC(), self.WRITE(), self
+                .RAM_INIT_DONE(), self.REG_ADDR()
+            )
+        }
+    }
+    ///Data of the indirect access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USB3PHY_ACCESS_DATA(pub u32);
+    impl USB3PHY_ACCESS_DATA {
+        ///Bits \[15:0\]: Data to write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_DATA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Data to write.
+        #[inline(always)]
+        pub const fn set_WRITE_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\] (read-only): Data of the last read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_DATA(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Data of the last read.
+        #[inline(always)]
+        pub const fn set_READ_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for USB3PHY_ACCESS_DATA {
+        #[inline(always)]
+        fn default() -> USB3PHY_ACCESS_DATA {
+            USB3PHY_ACCESS_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for USB3PHY_ACCESS_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USB3PHY_ACCESS_DATA")
+                .field("WRITE_DATA", &self.WRITE_DATA())
+                .field("READ_DATA", &self.READ_DATA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USB3PHY_ACCESS_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "USB3PHY_ACCESS_DATA {{ WRITE_DATA: {=u16:?}, READ_DATA: {=u16:?} }}",
+                self.WRITE_DATA(), self.READ_DATA()
+            )
+        }
+    }
+    ///PCS configuration inputs, low part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USB3PHY_PCS_CTRL1(pub u32);
+    impl USB3PHY_PCS_CTRL1 {
+        ///Bits \[8:0\]: Configuration inputs 8 to 0 of the PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XCFGI_8_0(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[8:0\]: Configuration inputs 8 to 0 of the PHY.
+        #[inline(always)]
+        pub const fn set_XCFGI_8_0(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 0usize))
+                | (((val as u32) & 0x01ff) << 0usize);
+        }
+        ///Bit \[9\]: Source of the PCS settings: 0 = built-in defaults, 1 = the protocol registers PCS_PROTO0 to PCS_PROTO3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROTO_SEL(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Source of the PCS settings: 0 = built-in defaults, 1 = the protocol registers PCS_PROTO0 to PCS_PROTO3.
+        #[inline(always)]
+        pub const fn set_PROTO_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[31:10\]: Configuration inputs 31 to 10 of the PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XCFGI_31_10(&self) -> u32 {
+            let val = (self.0 >> 10usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[31:10\]: Configuration inputs 31 to 10 of the PHY.
+        #[inline(always)]
+        pub const fn set_XCFGI_31_10(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 10usize))
+                | (((val as u32) & 0x003f_ffff) << 10usize);
+        }
+    }
+    impl Default for USB3PHY_PCS_CTRL1 {
+        #[inline(always)]
+        fn default() -> USB3PHY_PCS_CTRL1 {
+            USB3PHY_PCS_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for USB3PHY_PCS_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USB3PHY_PCS_CTRL1")
+                .field("XCFGI_8_0", &self.XCFGI_8_0())
+                .field("PROTO_SEL", &self.PROTO_SEL())
+                .field("XCFGI_31_10", &self.XCFGI_31_10())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USB3PHY_PCS_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USB3PHY_PCS_CTRL1 {{ XCFGI_8_0: {=u16:?}, PROTO_SEL: {=bool:?}, XCFGI_31_10: {=u32:?} }}",
+                self.XCFGI_8_0(), self.PROTO_SEL(), self.XCFGI_31_10()
+            )
+        }
+    }
+    ///Protocol settings 95 to 64.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USB3PHY_PCS_PROTO2(pub u32);
+    impl USB3PHY_PCS_PROTO2 {
+        ///Bits \[22:0\]: Protocol settings 86 to 64.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCFGI_86_64(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x007f_ffff;
+            val as u32
+        }
+        ///Bits \[22:0\]: Protocol settings 86 to 64.
+        #[inline(always)]
+        pub const fn set_PCFGI_86_64(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x007f_ffff << 0usize))
+                | (((val as u32) & 0x007f_ffff) << 0usize);
+        }
+        ///Bits \[25:23\]: External receiver loss of signal threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_LOS_THRESHOLD(&self) -> u8 {
+            let val = (self.0 >> 23usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[25:23\]: External receiver loss of signal threshold.
+        #[inline(always)]
+        pub const fn set_RX_LOS_THRESHOLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 23usize)) | (((val as u32) & 0x07) << 23usize);
+        }
+        ///Bits \[31:26\]: Protocol settings 95 to 90.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCFGI_95_90(&self) -> u8 {
+            let val = (self.0 >> 26usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[31:26\]: Protocol settings 95 to 90.
+        #[inline(always)]
+        pub const fn set_PCFGI_95_90(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 26usize)) | (((val as u32) & 0x3f) << 26usize);
+        }
+    }
+    impl Default for USB3PHY_PCS_PROTO2 {
+        #[inline(always)]
+        fn default() -> USB3PHY_PCS_PROTO2 {
+            USB3PHY_PCS_PROTO2(0)
+        }
+    }
+    impl core::fmt::Debug for USB3PHY_PCS_PROTO2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USB3PHY_PCS_PROTO2")
+                .field("PCFGI_86_64", &self.PCFGI_86_64())
+                .field("RX_LOS_THRESHOLD", &self.RX_LOS_THRESHOLD())
+                .field("PCFGI_95_90", &self.PCFGI_95_90())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USB3PHY_PCS_PROTO2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USB3PHY_PCS_PROTO2 {{ PCFGI_86_64: {=u32:?}, RX_LOS_THRESHOLD: {=u8:?}, PCFGI_95_90: {=u8:?} }}",
+                self.PCFGI_86_64(), self.RX_LOS_THRESHOLD(), self.PCFGI_95_90()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USB3PHY_VALUE32(pub u32);
+    impl USB3PHY_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for USB3PHY_VALUE32 {
+        #[inline(always)]
+        fn default() -> USB3PHY_VALUE32 {
+            USB3PHY_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for USB3PHY_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USB3PHY_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USB3PHY_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "USB3PHY_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }
