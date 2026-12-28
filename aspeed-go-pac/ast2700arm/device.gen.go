@@ -105,6 +105,10 @@ const (
 	SECBase = 0x12c1f000
 	// DRAM HMAC monitor
 	SECHMACBase = 0x12c1f000
+	// JTAG master of the CPU die
+	JTAG0Base = 0x12c20000
+	// JTAG master of the I/O die
+	JTAG1Base = 0x14c09000
 )
 
 // Interrupt numbers.
