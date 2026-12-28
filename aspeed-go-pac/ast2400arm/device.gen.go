@@ -31,6 +31,8 @@ const (
 	UART4Base = 0x1e78f000
 	// AHB bus controller
 	AHBCBase = 0x1e600000
+	// Memory integrity check
+	MicBase = 0x1e640000
 )
 
 // Interrupt numbers.

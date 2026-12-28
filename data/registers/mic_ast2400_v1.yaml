@@ -1,0 +1,259 @@
+# AST2400 memory integrity check controller at 0x1E640000: scans DRAM page by page, keeps a 32-bit checksum per 4 KiB page and raises an interrupt when a page changed.
+# Two address modes, selected with FEATURE.DRAM_512M: 256 MiB (default) and 512 MiB. A few registers lay out their bits in two ways. Where a field is
+# only valid in one mode, or its meaning changes, the description says so.
+# Memory formats (not registers): the control buffer holds 2 bits per page, the checksum buffer one 32-bit value per page.
+# Page control bits: 0 = skip the page, 1 = read the page (ECC only), 2 = read, always store the checksum (debug), 3 = read, check against the stored checksum and report errors.
+
+block/MIC:
+  description: >
+    Memory integrity check controller.
+  items:
+    - name: CTRL_BASE
+      description: >
+        Base address of the control buffer, 8-byte aligned, address bits 28:3.
+        The buffer holds 2 bits per page. Undefined after reset.
+      byte_offset: 0x0
+      fieldset: MIC_CTRL_BASE
+
+    - name: SUM_BASE
+      description: >
+        Base address of the checksum buffer, 8-byte aligned, address bits
+        28:3. The buffer holds one 32-bit checksum per page and must be
+        cleared to 0 before the first run. Undefined after reset.
+      byte_offset: 0x4
+      fieldset: MIC_SUM_BASE
+
+    - name: RATE
+      description: >
+        Scan speed. A larger value is slower. Undefined after reset.
+      byte_offset: 0x8
+      fieldset: MIC_RATE
+
+    - name: PAGES
+      description: >
+        Number of pages to check, counted from page 0 at address 0, in 4 KiB
+        pages. Must be a multiple of 16 minus 1 (15, 31, 47, ...). Undefined
+        after reset.
+      byte_offset: 0xc
+      fieldset: MIC_PAGES
+
+    - name: STOP_PAGE
+      description: >
+        Stop one page and optionally store a tag in its checksum. Writing
+        makes the engine skip the page when it reaches it. If the tag is not
+        0, the engine writes the tag, placed above the page number bits, into
+        the checksum of that page. The page number must not exceed the page
+        count. Undefined after reset.
+      byte_offset: 0x10
+      fieldset: MIC_STOP_PAGE
+
+    - name: STATUS
+      description: >
+        Error flags and interrupt enables. Reset 0.
+      byte_offset: 0x14
+      fieldset: MIC_STATUS
+
+    - name: FIRST_PAGE
+      description: >
+        First page error. Undefined after reset.
+      byte_offset: 0x18
+      fieldset: MIC_FIRST_PAGE
+
+    - name: SECOND_PAGE
+      description: >
+        Second page error, recorded when a first error is still pending.
+        Undefined after reset.
+      byte_offset: 0x1c
+      fieldset: MIC_SECOND_PAGE
+
+    - name: FEATURE
+      description: >
+        Address mode. Reset 0.
+      byte_offset: 0x20
+      fieldset: MIC_FEATURE
+
+    - name: CTRL
+      description: >
+        Engine enable for 512 MiB mode. Reset 0.
+      byte_offset: 0x24
+      fieldset: MIC_CTRL
+
+fieldset/MIC_CTRL_BASE:
+  description: >
+    Base address of the control buffer, 8-byte aligned, address bits 28:3. The
+    buffer holds 2 bits per page.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [28:3]: Address bits 28:3.
+      bit_offset: 3
+      bit_size: 26
+
+fieldset/MIC_SUM_BASE:
+  description: >
+    Base address of the checksum buffer, 8-byte aligned, address bits 28:3.
+    The buffer holds one 32-bit checksum per page and must be cleared to 0
+    before the first run.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [28:3]: Address bits 28:3.
+      bit_offset: 3
+      bit_size: 26
+
+fieldset/MIC_RATE:
+  description: >
+    Scan speed. A larger value is slower.
+  fields:
+    - name: RATE
+      description: >
+        Bits [15:0]: Speed setting.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/MIC_PAGES:
+  description: >
+    Number of pages to check, counted from page 0 at address 0, in 4 KiB
+    pages. Must be a multiple of 16 minus 1 (15, 31, 47, ...).
+  fields:
+    - name: COUNT
+      description: >
+        Bits [27:12]: Page count bits 15:0.
+      bit_offset: 12
+      bit_size: 16
+    - name: ENABLE
+      description: >
+        Bit [28]: 256 MiB mode: 0 = engine reset, 1 = running. Prepare both
+        buffers and all other registers first. In 512 MiB mode this bit is
+        page count bit 16 and the enable is in CTRL.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/MIC_STOP_PAGE:
+  description: >
+    Stop one page and optionally store a tag in its checksum. Writing makes
+    the engine skip the page when it reaches it. If the tag is not 0, the
+    engine writes the tag, placed above the page number bits, into the
+    checksum of that page. The page number must not exceed the page count.
+  fields:
+    - name: PAGE
+      description: >
+        Bits [15:0]: Page number bits 15:0.
+      bit_offset: 0
+      bit_size: 16
+    - name: PAGE_OR_TAG
+      description: >
+        Bit [16]: 256 MiB mode: tag bit 0. 512 MiB mode: page number bit 16.
+      bit_offset: 16
+      bit_size: 1
+    - name: TAG_HIGH
+      description: >
+        Bits [31:17]: Tag bits in both modes. 256 MiB mode: tag bits 15:1. 512
+        MiB mode: tag bits 14:0.
+      bit_offset: 17
+      bit_size: 15
+
+fieldset/MIC_STATUS:
+  description: >
+    Error flags and interrupt enables.
+  fields:
+    - name: PAGE
+      description: >
+        Bits [15:0] (read-only): Page the engine is working on, bits 15:0.
+      bit_offset: 0
+      bit_size: 16
+    - name: INT_MASK_256M
+      description: >
+        Bits [17:16]: 256 MiB mode interrupt enables: bit 17 = raise interrupt
+        on a second page error, bit 16 = raise interrupt on a first page
+        error. In 512 MiB mode bit 16 is bit 16 of the current page number and
+        read only.
+      bit_offset: 16
+      bit_size: 2
+    - name: INT_MASK_512M
+      description: >
+        Bits [27:26]: 512 MiB mode interrupt enables: bit 27 = raise interrupt
+        on a second page error, bit 26 = raise interrupt on a first page
+        error.
+      bit_offset: 26
+      bit_size: 2
+    - name: FIRST_ERR
+      description: >
+        Bit [28] (read-only): Same as FIRST_PAGE.ERR.
+      bit_offset: 28
+      bit_size: 1
+    - name: SECOND_ERR
+      description: >
+        Bit [29] (read-only): Same as SECOND_PAGE.ERR.
+      bit_offset: 29
+      bit_size: 1
+    - name: LOST_ERR
+      description: >
+        Bit [30] (read-only): 1 = a lost page error was detected.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/MIC_FIRST_PAGE:
+  description: >
+    First page error.
+  fields:
+    - name: PAGE
+      description: >
+        Bits [16:0] (read-only): Page number of the error (256 MiB mode uses
+        bits 15:0).
+      bit_offset: 0
+      bit_size: 17
+    - name: ERR
+      description: >
+        Bit [28] (write 1 to clear): A page failed its check. Write 1 to
+        clear.
+      bit_offset: 28
+      bit_size: 1
+    - name: LOST_ERR
+      description: >
+        Bit [30] (read-only): Mirror of STATUS.LOST_ERR.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/MIC_SECOND_PAGE:
+  description: >
+    Second page error, recorded when a first error is still pending.
+  fields:
+    - name: PAGE
+      description: >
+        Bits [16:0] (read-only): Page number of the error (256 MiB mode uses
+        bits 15:0).
+      bit_offset: 0
+      bit_size: 17
+    - name: ERR
+      description: >
+        Bit [29] (write 1 to clear): A second page failed its check. Write 1
+        to clear.
+      bit_offset: 29
+      bit_size: 1
+    - name: LOST_ERR
+      description: >
+        Bit [30] (read-only): Mirror of STATUS.LOST_ERR.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/MIC_FEATURE:
+  description: >
+    Address mode.
+  fields:
+    - name: DRAM_512M
+      description: >
+        Bit [31]: 0 = 256 MiB mode, 1 = 512 MiB mode.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/MIC_CTRL:
+  description: >
+    Engine enable for 512 MiB mode.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [31]: 512 MiB mode: 0 = engine reset, 1 = running. Prepare both
+        buffers and all other registers first.
+      bit_offset: 31
+      bit_size: 1

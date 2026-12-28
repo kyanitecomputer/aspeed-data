@@ -97,6 +97,11 @@ peripherals:
     address: 0x1E600000
     description: "AHB bus controller"
 
+  - name:    MIC
+    block:   mic_ast2500_v1::MIC
+    address: 0x1E640000
+    description: "Memory integrity check"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
