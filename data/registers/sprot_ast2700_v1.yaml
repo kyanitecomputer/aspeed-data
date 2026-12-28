@@ -1,0 +1,501 @@
+# AST2700 SPI protection block (SPROT), one per flash controller at +0x800: FMC 0x1400_0800, SPI0 0x1401_0800,
+# SPI1 0x1402_0800, SPI2 0x1403_0800.
+#
+# The block guards up to 16 address regions of the flash window. Eight groups of bus masters are defined in SID_GROUP by master
+# ID. Each region says in REGION_CTRL which groups may read or write, and in REGION_RANGE where it is. A region is on when its
+# size is not 0. Addresses and sizes count in units of 2^UNIT bytes, UNIT is read from CFG.
+# Setup: read CFG, set SID_GROUP, set REGION_CTRL, set REGION_RANGE, then set WLOCK bits to freeze them until reset.
+
+block/SPROT:
+  description: >
+    SPI flash protection: 16 address regions with read and write rights per
+    group of bus masters.
+  items:
+    - name: CFG
+      description: >
+        Parameters of the protection. Reset 0x00000002.
+      byte_offset: 0x0
+      access: Read
+      fieldset: SPROT_CFG
+
+    - name: WLOCK
+      description: >
+        Write locks. A bit can only be set, only a reset clears it. Reset 0.
+      byte_offset: 0xc
+      fieldset: SPROT_WLOCK
+
+    - name: SID_GROUP
+      description: >
+        Master IDs of the groups. Register n holds groups 4n to 4n+3. A master
+        whose ID is in no group belongs to group 7. Reset 0.
+      array:
+        len: 2
+        stride: 0x4
+      byte_offset: 0x10
+      fieldset: SPROT_SID_GROUP
+
+    - name: REGION_CTRL
+      description: >
+        Access rights of a region. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x80
+      fieldset: SPROT_REGION_CTRL
+
+    - name: REGION_RANGE
+      description: >
+        Start and size of a region, in units of 2^UNIT bytes. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0xc0
+      fieldset: SPROT_REGION_RANGE
+
+fieldset/SPROT_CFG:
+  description: >
+    Parameters of the protection.
+  fields:
+    - name: UNIT
+      description: >
+        Bits [7:0]: Address and size unit of the regions is 2^UNIT bytes.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/SPROT_WLOCK:
+  description: >
+    Write locks. A bit can only be set, only a reset clears it.
+  fields:
+    - name: WLOCK_SID_GROUP
+      description: >
+        Bit [0]: Locks SID_GROUP.
+      bit_offset: 0
+      bit_size: 1
+    - name: WLOCK_REGIONS
+      description: >
+        Bit [1]: Locks REGION_CTRL and REGION_RANGE.
+      bit_offset: 1
+      bit_size: 1
+    - name: WLOCK_OTHER
+      description: >
+        Bits [3:2]: Further lock bits; their targets are not named.
+      bit_offset: 2
+      bit_size: 2
+
+fieldset/SPROT_SID_GROUP:
+  description: >
+    Master IDs of the groups. Register n holds groups 4n to 4n+3. A master
+    whose ID is in no group belongs to group 7.
+  fields:
+    - name: ID0
+      description: >
+        Bits [7:0]: Master ID of group 4n.
+      bit_offset: 0
+      bit_size: 8
+      enum: SPROT_MASTER_ID
+    - name: ID1
+      description: >
+        Bits [15:8]: Master ID of group 4n+1.
+      bit_offset: 8
+      bit_size: 8
+      enum: SPROT_MASTER_ID
+    - name: ID2
+      description: >
+        Bits [23:16]: Master ID of group 4n+2.
+      bit_offset: 16
+      bit_size: 8
+      enum: SPROT_MASTER_ID
+    - name: ID3
+      description: >
+        Bits [31:24]: Master ID of group 4n+3.
+      bit_offset: 24
+      bit_size: 8
+      enum: SPROT_MASTER_ID
+
+fieldset/SPROT_REGION_CTRL:
+  description: >
+    Access rights of a region.
+  fields:
+    - name: WRITE_ENABLE
+      description: >
+        Bits [7:0]: Bit n lets group n write the region.
+      bit_offset: 0
+      bit_size: 8
+    - name: READ_ENABLE
+      description: >
+        Bits [15:8]: Bit n lets group n read the region.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SPROT_REGION_RANGE:
+  description: >
+    Start and size of a region, in units of 2^UNIT bytes.
+  fields:
+    - name: START
+      description: >
+        Bits [15:0]: Start address of the region.
+      bit_offset: 0
+      bit_size: 16
+    - name: SIZE
+      description: >
+        Bits [31:16]: Size of the region. 0 turns the region off.
+      bit_offset: 16
+      bit_size: 16
+
+enum/SPROT_MASTER_ID:
+  description: >
+    Bus master IDs. Add 0x80 for the secure variant of an ID.
+  bit_size: 8
+  variants:
+    - name: ARM_W
+      description: >
+        ARM W, not secure.
+      value: 0
+    - name: ARM_R
+      description: >
+        ARM R, not secure.
+      value: 1
+    - name: SSP_I
+      description: >
+        SSP I, not secure.
+      value: 2
+    - name: SSP_D
+      description: >
+        SSP D, not secure.
+      value: 3
+    - name: SSP_S
+      description: >
+        SSP S, not secure.
+      value: 4
+    - name: SLI_CPU
+      description: >
+        SLI CPU, not secure.
+      value: 5
+    - name: AHBC_CPU
+      description: >
+        AHBC CPU, not secure.
+      value: 6
+    - name: SBDMA
+      description: >
+        SBDMA, not secure.
+      value: 7
+    - name: UDBG
+      description: >
+        UDBG, not secure.
+      value: 8
+    - name: P80H
+      description: >
+        P80H, not secure.
+      value: 9
+    - name: DPMCU
+      description: >
+        DPMCU, not secure.
+      value: 10
+    - name: TSP_S
+      description: >
+        TSP S, not secure.
+      value: 11
+    - name: EB
+      description: >
+        EB, not secure.
+      value: 12
+    - name: WDT
+      description: >
+        WDT, not secure.
+      value: 13
+    - name: UDMA
+      description: >
+        UDMA, not secure.
+      value: 14
+    - name: USB3
+      description: >
+        USB3, not secure.
+      value: 15
+    - name: MCU0I
+      description: >
+        MCU0I, not secure.
+      value: 32
+    - name: MCU0D
+      description: >
+        MCU0D, not secure.
+      value: 33
+    - name: MCU1I
+      description: >
+        MCU1I, not secure.
+      value: 34
+    - name: MCU1D
+      description: >
+        MCU1D, not secure.
+      value: 35
+    - name: FMC
+      description: >
+        FMC, not secure.
+      value: 36
+    - name: SLI_IO
+      description: >
+        SLI IO, not secure.
+      value: 37
+    - name: AHBC_IO
+      description: >
+        AHBC IO, not secure.
+      value: 38
+    - name: SPI0
+      description: >
+        SPI0, not secure.
+      value: 39
+    - name: SPI1
+      description: >
+        SPI1, not secure.
+      value: 40
+    - name: SPI2
+      description: >
+        SPI2, not secure.
+      value: 41
+    - name: ESPI0
+      description: >
+        ESPI0, not secure.
+      value: 42
+    - name: ESPI1
+      description: >
+        ESPI1, not secure.
+      value: 43
+    - name: LPC0
+      description: >
+        LPC0, not secure.
+      value: 44
+    - name: LPC1
+      description: >
+        LPC1, not secure.
+      value: 45
+    - name: P80H_0
+      description: >
+        P80H 0, not secure.
+      value: 46
+    - name: P80H_1
+      description: >
+        P80H 1, not secure.
+      value: 47
+    - name: UDBG_IO
+      description: >
+        UDBG IO, not secure.
+      value: 48
+    - name: WDT_IO
+      description: >
+        WDT IO, not secure.
+      value: 49
+    - name: I2C
+      description: >
+        I2C, not secure.
+      value: 50
+    - name: H2AS1
+      description: >
+        H2AS1, not secure.
+      value: 51
+    - name: H2AS2
+      description: >
+        H2AS2, not secure.
+      value: 52
+    - name: UDMA_IO
+      description: >
+        UDMA IO, not secure.
+      value: 53
+    - name: INTC_IO
+      description: >
+        INTC IO, not secure.
+      value: 54
+    - name: LTPI0
+      description: >
+        LTPI0, not secure.
+      value: 55
+    - name: LTPI1
+      description: >
+        LTPI1, not secure.
+      value: 56
+    - name: ACE
+      description: >
+        ACE, not secure.
+      value: 57
+    - name: UUARTA
+      description: >
+        UUARTA, not secure.
+      value: 58
+    - name: UUARTB
+      description: >
+        UUARTB, not secure.
+      value: 59
+    - name: ARM_W_SECURE
+      description: >
+        ARM W, secure.
+      value: 128
+    - name: ARM_R_SECURE
+      description: >
+        ARM R, secure.
+      value: 129
+    - name: SSP_I_SECURE
+      description: >
+        SSP I, secure.
+      value: 130
+    - name: SSP_D_SECURE
+      description: >
+        SSP D, secure.
+      value: 131
+    - name: SSP_S_SECURE
+      description: >
+        SSP S, secure.
+      value: 132
+    - name: SLI_CPU_SECURE
+      description: >
+        SLI CPU, secure.
+      value: 133
+    - name: AHBC_CPU_SECURE
+      description: >
+        AHBC CPU, secure.
+      value: 134
+    - name: SBDMA_SECURE
+      description: >
+        SBDMA, secure.
+      value: 135
+    - name: UDBG_SECURE
+      description: >
+        UDBG, secure.
+      value: 136
+    - name: P80H_SECURE
+      description: >
+        P80H, secure.
+      value: 137
+    - name: DPMCU_SECURE
+      description: >
+        DPMCU, secure.
+      value: 138
+    - name: TSP_S_SECURE
+      description: >
+        TSP S, secure.
+      value: 139
+    - name: EB_SECURE
+      description: >
+        EB, secure.
+      value: 140
+    - name: WDT_SECURE
+      description: >
+        WDT, secure.
+      value: 141
+    - name: UDMA_SECURE
+      description: >
+        UDMA, secure.
+      value: 142
+    - name: USB3_SECURE
+      description: >
+        USB3, secure.
+      value: 143
+    - name: MCU0I_SECURE
+      description: >
+        MCU0I, secure.
+      value: 160
+    - name: MCU0D_SECURE
+      description: >
+        MCU0D, secure.
+      value: 161
+    - name: MCU1I_SECURE
+      description: >
+        MCU1I, secure.
+      value: 162
+    - name: MCU1D_SECURE
+      description: >
+        MCU1D, secure.
+      value: 163
+    - name: FMC_SECURE
+      description: >
+        FMC, secure.
+      value: 164
+    - name: SLI_IO_SECURE
+      description: >
+        SLI IO, secure.
+      value: 165
+    - name: AHBC_IO_SECURE
+      description: >
+        AHBC IO, secure.
+      value: 166
+    - name: SPI0_SECURE
+      description: >
+        SPI0, secure.
+      value: 167
+    - name: SPI1_SECURE
+      description: >
+        SPI1, secure.
+      value: 168
+    - name: SPI2_SECURE
+      description: >
+        SPI2, secure.
+      value: 169
+    - name: ESPI0_SECURE
+      description: >
+        ESPI0, secure.
+      value: 170
+    - name: ESPI1_SECURE
+      description: >
+        ESPI1, secure.
+      value: 171
+    - name: LPC0_SECURE
+      description: >
+        LPC0, secure.
+      value: 172
+    - name: LPC1_SECURE
+      description: >
+        LPC1, secure.
+      value: 173
+    - name: P80H_0_SECURE
+      description: >
+        P80H 0, secure.
+      value: 174
+    - name: P80H_1_SECURE
+      description: >
+        P80H 1, secure.
+      value: 175
+    - name: UDBG_IO_SECURE
+      description: >
+        UDBG IO, secure.
+      value: 176
+    - name: WDT_IO_SECURE
+      description: >
+        WDT IO, secure.
+      value: 177
+    - name: I2C_SECURE
+      description: >
+        I2C, secure.
+      value: 178
+    - name: H2AS1_SECURE
+      description: >
+        H2AS1, secure.
+      value: 179
+    - name: H2AS2_SECURE
+      description: >
+        H2AS2, secure.
+      value: 180
+    - name: UDMA_IO_SECURE
+      description: >
+        UDMA IO, secure.
+      value: 181
+    - name: INTC_IO_SECURE
+      description: >
+        INTC IO, secure.
+      value: 182
+    - name: LTPI0_SECURE
+      description: >
+        LTPI0, secure.
+      value: 183
+    - name: LTPI1_SECURE
+      description: >
+        LTPI1, secure.
+      value: 184
+    - name: ACE_SECURE
+      description: >
+        ACE, secure.
+      value: 185
+    - name: UUARTA_SECURE
+      description: >
+        UUARTA, secure.
+      value: 186
+    - name: UUARTB_SECURE
+      description: >
+        UUARTB, secure.
+      value: 187

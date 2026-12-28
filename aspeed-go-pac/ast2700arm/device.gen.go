@@ -125,6 +125,14 @@ const (
 	ADC1Base = 0x14c00100
 	// System control unit of the I/O die
 	SCU1Base = 0x14c02000
+	// Access filter of the boot flash
+	FMCProtBase = 0x14000800
+	// Access filter of SPI 0
+	SPI0ProtBase = 0x14010800
+	// Access filter of SPI 1
+	SPI1ProtBase = 0x14020800
+	// Access filter of SPI 2
+	SPI2ProtBase = 0x14030800
 )
 
 // Interrupt numbers.

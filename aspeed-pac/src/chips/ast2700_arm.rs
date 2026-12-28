@@ -519,17 +519,33 @@ pub const FMC: spi_ast2700_v1::SPI = unsafe {
 pub const FMC_FILTER: spipf_ast2700_v1::SPIPF = unsafe {
     spipf_ast2700_v1::SPIPF::from_ptr(0x1400_0400usize as _)
 };
+///Access filter of the boot flash
+pub const FMC_PROT: sprot_ast2700_v1::SPROT = unsafe {
+    sprot_ast2700_v1::SPROT::from_ptr(0x1400_0800usize as _)
+};
 ///SPI flash controller 0
 pub const SPI0: spi_ast2700_v1::SPI = unsafe {
     spi_ast2700_v1::SPI::from_ptr(0x1401_0000usize as _)
+};
+///Access filter of SPI 0
+pub const SPI0_PROT: sprot_ast2700_v1::SPROT = unsafe {
+    sprot_ast2700_v1::SPROT::from_ptr(0x1401_0800usize as _)
 };
 ///SPI flash controller 1
 pub const SPI1: spi_ast2700_v1::SPI = unsafe {
     spi_ast2700_v1::SPI::from_ptr(0x1402_0000usize as _)
 };
+///Access filter of SPI 1
+pub const SPI1_PROT: sprot_ast2700_v1::SPROT = unsafe {
+    sprot_ast2700_v1::SPROT::from_ptr(0x1402_0800usize as _)
+};
 ///SPI flash controller 2
 pub const SPI2: spi_ast2700_v1::SPI = unsafe {
     spi_ast2700_v1::SPI::from_ptr(0x1403_0000usize as _)
+};
+///Access filter of SPI 2
+pub const SPI2_PROT: sprot_ast2700_v1::SPROT = unsafe {
+    sprot_ast2700_v1::SPROT::from_ptr(0x1403_0800usize as _)
 };
 ///MDIO controllers 0 to 2
 pub const MDIO: mdio_ast2700_v1::MDIO = unsafe {
@@ -114367,6 +114383,762 @@ pub mod spipf_ast2700_v1 {
         #[inline(always)]
         fn from(val: SPIPF_WIDTH) -> u8 {
             SPIPF_WIDTH::to_bits(val)
+        }
+    }
+}
+pub mod sprot_ast2700_v1 {
+    ///SPI flash protection: 16 address regions with read and write rights per group of bus masters.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPROT {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SPROT {}
+    unsafe impl Sync for SPROT {}
+    impl SPROT {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Parameters of the protection. Reset 0x00000002.
+        #[inline(always)]
+        pub const fn CFG(self) -> crate::common::Reg<SPROT_CFG, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Write locks. A bit can only be set, only a reset clears it. Reset 0.
+        #[inline(always)]
+        pub const fn WLOCK(self) -> crate::common::Reg<SPROT_WLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Master IDs of the groups. Register n holds groups 4n to 4n+3. A master whose ID is in no group belongs to group 7. Reset 0.
+        #[inline(always)]
+        pub const fn SID_GROUP(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SPROT_SID_GROUP, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Access rights of a region. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SPROT_REGION_CTRL, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Start and size of a region, in units of 2^UNIT bytes. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_RANGE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SPROT_REGION_RANGE, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xc0usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Parameters of the protection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPROT_CFG(pub u32);
+    impl SPROT_CFG {
+        ///Bits \[7:0\]: Address and size unit of the regions is 2^UNIT bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UNIT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address and size unit of the regions is 2^UNIT bytes.
+        #[inline(always)]
+        pub const fn set_UNIT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for SPROT_CFG {
+        #[inline(always)]
+        fn default() -> SPROT_CFG {
+            SPROT_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for SPROT_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPROT_CFG").field("UNIT", &self.UNIT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPROT_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SPROT_CFG {{ UNIT: {=u8:?} }}", self.UNIT())
+        }
+    }
+    ///Access rights of a region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPROT_REGION_CTRL(pub u32);
+    impl SPROT_REGION_CTRL {
+        ///Bits \[7:0\]: Bit n lets group n write the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_ENABLE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Bit n lets group n write the region.
+        #[inline(always)]
+        pub const fn set_WRITE_ENABLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Bit n lets group n read the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_ENABLE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Bit n lets group n read the region.
+        #[inline(always)]
+        pub const fn set_READ_ENABLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SPROT_REGION_CTRL {
+        #[inline(always)]
+        fn default() -> SPROT_REGION_CTRL {
+            SPROT_REGION_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SPROT_REGION_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPROT_REGION_CTRL")
+                .field("WRITE_ENABLE", &self.WRITE_ENABLE())
+                .field("READ_ENABLE", &self.READ_ENABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPROT_REGION_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPROT_REGION_CTRL {{ WRITE_ENABLE: {=u8:?}, READ_ENABLE: {=u8:?} }}",
+                self.WRITE_ENABLE(), self.READ_ENABLE()
+            )
+        }
+    }
+    ///Start and size of a region, in units of 2^UNIT bytes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPROT_REGION_RANGE(pub u32);
+    impl SPROT_REGION_RANGE {
+        ///Bits \[15:0\]: Start address of the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Start address of the region.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Size of the region. 0 turns the region off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Size of the region. 0 turns the region off.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SPROT_REGION_RANGE {
+        #[inline(always)]
+        fn default() -> SPROT_REGION_RANGE {
+            SPROT_REGION_RANGE(0)
+        }
+    }
+    impl core::fmt::Debug for SPROT_REGION_RANGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPROT_REGION_RANGE")
+                .field("START", &self.START())
+                .field("SIZE", &self.SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPROT_REGION_RANGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPROT_REGION_RANGE {{ START: {=u16:?}, SIZE: {=u16:?} }}", self
+                .START(), self.SIZE()
+            )
+        }
+    }
+    ///Master IDs of the groups. Register n holds groups 4n to 4n+3. A master whose ID is in no group belongs to group 7.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPROT_SID_GROUP(pub u32);
+    impl SPROT_SID_GROUP {
+        ///Bits \[7:0\]: Master ID of group 4n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID0(&self) -> SPROT_MASTER_ID {
+            let val = (self.0 >> 0usize) & 0xff;
+            SPROT_MASTER_ID::from_bits(val as u8)
+        }
+        ///Bits \[7:0\]: Master ID of group 4n.
+        #[inline(always)]
+        pub const fn set_ID0(&mut self, val: SPROT_MASTER_ID) {
+            self.0 = (self.0 & !(0xff << 0usize))
+                | (((val.to_bits() as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Master ID of group 4n+1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID1(&self) -> SPROT_MASTER_ID {
+            let val = (self.0 >> 8usize) & 0xff;
+            SPROT_MASTER_ID::from_bits(val as u8)
+        }
+        ///Bits \[15:8\]: Master ID of group 4n+1.
+        #[inline(always)]
+        pub const fn set_ID1(&mut self, val: SPROT_MASTER_ID) {
+            self.0 = (self.0 & !(0xff << 8usize))
+                | (((val.to_bits() as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Master ID of group 4n+2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID2(&self) -> SPROT_MASTER_ID {
+            let val = (self.0 >> 16usize) & 0xff;
+            SPROT_MASTER_ID::from_bits(val as u8)
+        }
+        ///Bits \[23:16\]: Master ID of group 4n+2.
+        #[inline(always)]
+        pub const fn set_ID2(&mut self, val: SPROT_MASTER_ID) {
+            self.0 = (self.0 & !(0xff << 16usize))
+                | (((val.to_bits() as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Master ID of group 4n+3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID3(&self) -> SPROT_MASTER_ID {
+            let val = (self.0 >> 24usize) & 0xff;
+            SPROT_MASTER_ID::from_bits(val as u8)
+        }
+        ///Bits \[31:24\]: Master ID of group 4n+3.
+        #[inline(always)]
+        pub const fn set_ID3(&mut self, val: SPROT_MASTER_ID) {
+            self.0 = (self.0 & !(0xff << 24usize))
+                | (((val.to_bits() as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SPROT_SID_GROUP {
+        #[inline(always)]
+        fn default() -> SPROT_SID_GROUP {
+            SPROT_SID_GROUP(0)
+        }
+    }
+    impl core::fmt::Debug for SPROT_SID_GROUP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPROT_SID_GROUP")
+                .field("ID0", &self.ID0())
+                .field("ID1", &self.ID1())
+                .field("ID2", &self.ID2())
+                .field("ID3", &self.ID3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPROT_SID_GROUP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPROT_SID_GROUP {{ ID0: {:?}, ID1: {:?}, ID2: {:?}, ID3: {:?} }}",
+                self.ID0(), self.ID1(), self.ID2(), self.ID3()
+            )
+        }
+    }
+    ///Write locks. A bit can only be set, only a reset clears it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPROT_WLOCK(pub u32);
+    impl SPROT_WLOCK {
+        ///Bit \[0\]: Locks SID_GROUP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLOCK_SID_GROUP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Locks SID_GROUP.
+        #[inline(always)]
+        pub const fn set_WLOCK_SID_GROUP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Locks REGION_CTRL and REGION_RANGE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLOCK_REGIONS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Locks REGION_CTRL and REGION_RANGE.
+        #[inline(always)]
+        pub const fn set_WLOCK_REGIONS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Further lock bits; their targets are not named.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLOCK_OTHER(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Further lock bits; their targets are not named.
+        #[inline(always)]
+        pub const fn set_WLOCK_OTHER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+    }
+    impl Default for SPROT_WLOCK {
+        #[inline(always)]
+        fn default() -> SPROT_WLOCK {
+            SPROT_WLOCK(0)
+        }
+    }
+    impl core::fmt::Debug for SPROT_WLOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPROT_WLOCK")
+                .field("WLOCK_SID_GROUP", &self.WLOCK_SID_GROUP())
+                .field("WLOCK_REGIONS", &self.WLOCK_REGIONS())
+                .field("WLOCK_OTHER", &self.WLOCK_OTHER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPROT_WLOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPROT_WLOCK {{ WLOCK_SID_GROUP: {=bool:?}, WLOCK_REGIONS: {=bool:?}, WLOCK_OTHER: {=u8:?} }}",
+                self.WLOCK_SID_GROUP(), self.WLOCK_REGIONS(), self.WLOCK_OTHER()
+            )
+        }
+    }
+    ///Bus master IDs. Add 0x80 for the secure variant of an ID.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct SPROT_MASTER_ID(u8);
+    impl SPROT_MASTER_ID {
+        ///ARM W, not secure.
+        pub const ARM_W: Self = Self(0x0);
+        ///ARM R, not secure.
+        pub const ARM_R: Self = Self(0x01);
+        ///SSP I, not secure.
+        pub const SSP_I: Self = Self(0x02);
+        ///SSP D, not secure.
+        pub const SSP_D: Self = Self(0x03);
+        ///SSP S, not secure.
+        pub const SSP_S: Self = Self(0x04);
+        ///SLI CPU, not secure.
+        pub const SLI_CPU: Self = Self(0x05);
+        ///AHBC CPU, not secure.
+        pub const AHBC_CPU: Self = Self(0x06);
+        ///SBDMA, not secure.
+        pub const SBDMA: Self = Self(0x07);
+        ///UDBG, not secure.
+        pub const UDBG: Self = Self(0x08);
+        ///P80H, not secure.
+        pub const P80H: Self = Self(0x09);
+        ///DPMCU, not secure.
+        pub const DPMCU: Self = Self(0x0a);
+        ///TSP S, not secure.
+        pub const TSP_S: Self = Self(0x0b);
+        ///EB, not secure.
+        pub const EB: Self = Self(0x0c);
+        ///WDT, not secure.
+        pub const WDT: Self = Self(0x0d);
+        ///UDMA, not secure.
+        pub const UDMA: Self = Self(0x0e);
+        ///USB3, not secure.
+        pub const USB3: Self = Self(0x0f);
+        ///MCU0I, not secure.
+        pub const MCU0I: Self = Self(0x20);
+        ///MCU0D, not secure.
+        pub const MCU0D: Self = Self(0x21);
+        ///MCU1I, not secure.
+        pub const MCU1I: Self = Self(0x22);
+        ///MCU1D, not secure.
+        pub const MCU1D: Self = Self(0x23);
+        ///FMC, not secure.
+        pub const FMC: Self = Self(0x24);
+        ///SLI IO, not secure.
+        pub const SLI_IO: Self = Self(0x25);
+        ///AHBC IO, not secure.
+        pub const AHBC_IO: Self = Self(0x26);
+        ///SPI0, not secure.
+        pub const SPI0: Self = Self(0x27);
+        ///SPI1, not secure.
+        pub const SPI1: Self = Self(0x28);
+        ///SPI2, not secure.
+        pub const SPI2: Self = Self(0x29);
+        ///ESPI0, not secure.
+        pub const ESPI0: Self = Self(0x2a);
+        ///ESPI1, not secure.
+        pub const ESPI1: Self = Self(0x2b);
+        ///LPC0, not secure.
+        pub const LPC0: Self = Self(0x2c);
+        ///LPC1, not secure.
+        pub const LPC1: Self = Self(0x2d);
+        ///P80H 0, not secure.
+        pub const P80H_0: Self = Self(0x2e);
+        ///P80H 1, not secure.
+        pub const P80H_1: Self = Self(0x2f);
+        ///UDBG IO, not secure.
+        pub const UDBG_IO: Self = Self(0x30);
+        ///WDT IO, not secure.
+        pub const WDT_IO: Self = Self(0x31);
+        ///I2C, not secure.
+        pub const I2C: Self = Self(0x32);
+        ///H2AS1, not secure.
+        pub const H2AS1: Self = Self(0x33);
+        ///H2AS2, not secure.
+        pub const H2AS2: Self = Self(0x34);
+        ///UDMA IO, not secure.
+        pub const UDMA_IO: Self = Self(0x35);
+        ///INTC IO, not secure.
+        pub const INTC_IO: Self = Self(0x36);
+        ///LTPI0, not secure.
+        pub const LTPI0: Self = Self(0x37);
+        ///LTPI1, not secure.
+        pub const LTPI1: Self = Self(0x38);
+        ///ACE, not secure.
+        pub const ACE: Self = Self(0x39);
+        ///UUARTA, not secure.
+        pub const UUARTA: Self = Self(0x3a);
+        ///UUARTB, not secure.
+        pub const UUARTB: Self = Self(0x3b);
+        ///ARM W, secure.
+        pub const ARM_W_SECURE: Self = Self(0x80);
+        ///ARM R, secure.
+        pub const ARM_R_SECURE: Self = Self(0x81);
+        ///SSP I, secure.
+        pub const SSP_I_SECURE: Self = Self(0x82);
+        ///SSP D, secure.
+        pub const SSP_D_SECURE: Self = Self(0x83);
+        ///SSP S, secure.
+        pub const SSP_S_SECURE: Self = Self(0x84);
+        ///SLI CPU, secure.
+        pub const SLI_CPU_SECURE: Self = Self(0x85);
+        ///AHBC CPU, secure.
+        pub const AHBC_CPU_SECURE: Self = Self(0x86);
+        ///SBDMA, secure.
+        pub const SBDMA_SECURE: Self = Self(0x87);
+        ///UDBG, secure.
+        pub const UDBG_SECURE: Self = Self(0x88);
+        ///P80H, secure.
+        pub const P80H_SECURE: Self = Self(0x89);
+        ///DPMCU, secure.
+        pub const DPMCU_SECURE: Self = Self(0x8a);
+        ///TSP S, secure.
+        pub const TSP_S_SECURE: Self = Self(0x8b);
+        ///EB, secure.
+        pub const EB_SECURE: Self = Self(0x8c);
+        ///WDT, secure.
+        pub const WDT_SECURE: Self = Self(0x8d);
+        ///UDMA, secure.
+        pub const UDMA_SECURE: Self = Self(0x8e);
+        ///USB3, secure.
+        pub const USB3_SECURE: Self = Self(0x8f);
+        ///MCU0I, secure.
+        pub const MCU0I_SECURE: Self = Self(0xa0);
+        ///MCU0D, secure.
+        pub const MCU0D_SECURE: Self = Self(0xa1);
+        ///MCU1I, secure.
+        pub const MCU1I_SECURE: Self = Self(0xa2);
+        ///MCU1D, secure.
+        pub const MCU1D_SECURE: Self = Self(0xa3);
+        ///FMC, secure.
+        pub const FMC_SECURE: Self = Self(0xa4);
+        ///SLI IO, secure.
+        pub const SLI_IO_SECURE: Self = Self(0xa5);
+        ///AHBC IO, secure.
+        pub const AHBC_IO_SECURE: Self = Self(0xa6);
+        ///SPI0, secure.
+        pub const SPI0_SECURE: Self = Self(0xa7);
+        ///SPI1, secure.
+        pub const SPI1_SECURE: Self = Self(0xa8);
+        ///SPI2, secure.
+        pub const SPI2_SECURE: Self = Self(0xa9);
+        ///ESPI0, secure.
+        pub const ESPI0_SECURE: Self = Self(0xaa);
+        ///ESPI1, secure.
+        pub const ESPI1_SECURE: Self = Self(0xab);
+        ///LPC0, secure.
+        pub const LPC0_SECURE: Self = Self(0xac);
+        ///LPC1, secure.
+        pub const LPC1_SECURE: Self = Self(0xad);
+        ///P80H 0, secure.
+        pub const P80H_0_SECURE: Self = Self(0xae);
+        ///P80H 1, secure.
+        pub const P80H_1_SECURE: Self = Self(0xaf);
+        ///UDBG IO, secure.
+        pub const UDBG_IO_SECURE: Self = Self(0xb0);
+        ///WDT IO, secure.
+        pub const WDT_IO_SECURE: Self = Self(0xb1);
+        ///I2C, secure.
+        pub const I2C_SECURE: Self = Self(0xb2);
+        ///H2AS1, secure.
+        pub const H2AS1_SECURE: Self = Self(0xb3);
+        ///H2AS2, secure.
+        pub const H2AS2_SECURE: Self = Self(0xb4);
+        ///UDMA IO, secure.
+        pub const UDMA_IO_SECURE: Self = Self(0xb5);
+        ///INTC IO, secure.
+        pub const INTC_IO_SECURE: Self = Self(0xb6);
+        ///LTPI0, secure.
+        pub const LTPI0_SECURE: Self = Self(0xb7);
+        ///LTPI1, secure.
+        pub const LTPI1_SECURE: Self = Self(0xb8);
+        ///ACE, secure.
+        pub const ACE_SECURE: Self = Self(0xb9);
+        ///UUARTA, secure.
+        pub const UUARTA_SECURE: Self = Self(0xba);
+        ///UUARTB, secure.
+        pub const UUARTB_SECURE: Self = Self(0xbb);
+    }
+    impl SPROT_MASTER_ID {
+        pub const fn from_bits(val: u8) -> SPROT_MASTER_ID {
+            Self(val & 0xff)
+        }
+        pub const fn to_bits(self) -> u8 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for SPROT_MASTER_ID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x0 => f.write_str("ARM_W"),
+                0x01 => f.write_str("ARM_R"),
+                0x02 => f.write_str("SSP_I"),
+                0x03 => f.write_str("SSP_D"),
+                0x04 => f.write_str("SSP_S"),
+                0x05 => f.write_str("SLI_CPU"),
+                0x06 => f.write_str("AHBC_CPU"),
+                0x07 => f.write_str("SBDMA"),
+                0x08 => f.write_str("UDBG"),
+                0x09 => f.write_str("P80H"),
+                0x0a => f.write_str("DPMCU"),
+                0x0b => f.write_str("TSP_S"),
+                0x0c => f.write_str("EB"),
+                0x0d => f.write_str("WDT"),
+                0x0e => f.write_str("UDMA"),
+                0x0f => f.write_str("USB3"),
+                0x20 => f.write_str("MCU0I"),
+                0x21 => f.write_str("MCU0D"),
+                0x22 => f.write_str("MCU1I"),
+                0x23 => f.write_str("MCU1D"),
+                0x24 => f.write_str("FMC"),
+                0x25 => f.write_str("SLI_IO"),
+                0x26 => f.write_str("AHBC_IO"),
+                0x27 => f.write_str("SPI0"),
+                0x28 => f.write_str("SPI1"),
+                0x29 => f.write_str("SPI2"),
+                0x2a => f.write_str("ESPI0"),
+                0x2b => f.write_str("ESPI1"),
+                0x2c => f.write_str("LPC0"),
+                0x2d => f.write_str("LPC1"),
+                0x2e => f.write_str("P80H_0"),
+                0x2f => f.write_str("P80H_1"),
+                0x30 => f.write_str("UDBG_IO"),
+                0x31 => f.write_str("WDT_IO"),
+                0x32 => f.write_str("I2C"),
+                0x33 => f.write_str("H2AS1"),
+                0x34 => f.write_str("H2AS2"),
+                0x35 => f.write_str("UDMA_IO"),
+                0x36 => f.write_str("INTC_IO"),
+                0x37 => f.write_str("LTPI0"),
+                0x38 => f.write_str("LTPI1"),
+                0x39 => f.write_str("ACE"),
+                0x3a => f.write_str("UUARTA"),
+                0x3b => f.write_str("UUARTB"),
+                0x80 => f.write_str("ARM_W_SECURE"),
+                0x81 => f.write_str("ARM_R_SECURE"),
+                0x82 => f.write_str("SSP_I_SECURE"),
+                0x83 => f.write_str("SSP_D_SECURE"),
+                0x84 => f.write_str("SSP_S_SECURE"),
+                0x85 => f.write_str("SLI_CPU_SECURE"),
+                0x86 => f.write_str("AHBC_CPU_SECURE"),
+                0x87 => f.write_str("SBDMA_SECURE"),
+                0x88 => f.write_str("UDBG_SECURE"),
+                0x89 => f.write_str("P80H_SECURE"),
+                0x8a => f.write_str("DPMCU_SECURE"),
+                0x8b => f.write_str("TSP_S_SECURE"),
+                0x8c => f.write_str("EB_SECURE"),
+                0x8d => f.write_str("WDT_SECURE"),
+                0x8e => f.write_str("UDMA_SECURE"),
+                0x8f => f.write_str("USB3_SECURE"),
+                0xa0 => f.write_str("MCU0I_SECURE"),
+                0xa1 => f.write_str("MCU0D_SECURE"),
+                0xa2 => f.write_str("MCU1I_SECURE"),
+                0xa3 => f.write_str("MCU1D_SECURE"),
+                0xa4 => f.write_str("FMC_SECURE"),
+                0xa5 => f.write_str("SLI_IO_SECURE"),
+                0xa6 => f.write_str("AHBC_IO_SECURE"),
+                0xa7 => f.write_str("SPI0_SECURE"),
+                0xa8 => f.write_str("SPI1_SECURE"),
+                0xa9 => f.write_str("SPI2_SECURE"),
+                0xaa => f.write_str("ESPI0_SECURE"),
+                0xab => f.write_str("ESPI1_SECURE"),
+                0xac => f.write_str("LPC0_SECURE"),
+                0xad => f.write_str("LPC1_SECURE"),
+                0xae => f.write_str("P80H_0_SECURE"),
+                0xaf => f.write_str("P80H_1_SECURE"),
+                0xb0 => f.write_str("UDBG_IO_SECURE"),
+                0xb1 => f.write_str("WDT_IO_SECURE"),
+                0xb2 => f.write_str("I2C_SECURE"),
+                0xb3 => f.write_str("H2AS1_SECURE"),
+                0xb4 => f.write_str("H2AS2_SECURE"),
+                0xb5 => f.write_str("UDMA_IO_SECURE"),
+                0xb6 => f.write_str("INTC_IO_SECURE"),
+                0xb7 => f.write_str("LTPI0_SECURE"),
+                0xb8 => f.write_str("LTPI1_SECURE"),
+                0xb9 => f.write_str("ACE_SECURE"),
+                0xba => f.write_str("UUARTA_SECURE"),
+                0xbb => f.write_str("UUARTB_SECURE"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPROT_MASTER_ID {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x0 => defmt::write!(f, "ARM_W"),
+                0x01 => defmt::write!(f, "ARM_R"),
+                0x02 => defmt::write!(f, "SSP_I"),
+                0x03 => defmt::write!(f, "SSP_D"),
+                0x04 => defmt::write!(f, "SSP_S"),
+                0x05 => defmt::write!(f, "SLI_CPU"),
+                0x06 => defmt::write!(f, "AHBC_CPU"),
+                0x07 => defmt::write!(f, "SBDMA"),
+                0x08 => defmt::write!(f, "UDBG"),
+                0x09 => defmt::write!(f, "P80H"),
+                0x0a => defmt::write!(f, "DPMCU"),
+                0x0b => defmt::write!(f, "TSP_S"),
+                0x0c => defmt::write!(f, "EB"),
+                0x0d => defmt::write!(f, "WDT"),
+                0x0e => defmt::write!(f, "UDMA"),
+                0x0f => defmt::write!(f, "USB3"),
+                0x20 => defmt::write!(f, "MCU0I"),
+                0x21 => defmt::write!(f, "MCU0D"),
+                0x22 => defmt::write!(f, "MCU1I"),
+                0x23 => defmt::write!(f, "MCU1D"),
+                0x24 => defmt::write!(f, "FMC"),
+                0x25 => defmt::write!(f, "SLI_IO"),
+                0x26 => defmt::write!(f, "AHBC_IO"),
+                0x27 => defmt::write!(f, "SPI0"),
+                0x28 => defmt::write!(f, "SPI1"),
+                0x29 => defmt::write!(f, "SPI2"),
+                0x2a => defmt::write!(f, "ESPI0"),
+                0x2b => defmt::write!(f, "ESPI1"),
+                0x2c => defmt::write!(f, "LPC0"),
+                0x2d => defmt::write!(f, "LPC1"),
+                0x2e => defmt::write!(f, "P80H_0"),
+                0x2f => defmt::write!(f, "P80H_1"),
+                0x30 => defmt::write!(f, "UDBG_IO"),
+                0x31 => defmt::write!(f, "WDT_IO"),
+                0x32 => defmt::write!(f, "I2C"),
+                0x33 => defmt::write!(f, "H2AS1"),
+                0x34 => defmt::write!(f, "H2AS2"),
+                0x35 => defmt::write!(f, "UDMA_IO"),
+                0x36 => defmt::write!(f, "INTC_IO"),
+                0x37 => defmt::write!(f, "LTPI0"),
+                0x38 => defmt::write!(f, "LTPI1"),
+                0x39 => defmt::write!(f, "ACE"),
+                0x3a => defmt::write!(f, "UUARTA"),
+                0x3b => defmt::write!(f, "UUARTB"),
+                0x80 => defmt::write!(f, "ARM_W_SECURE"),
+                0x81 => defmt::write!(f, "ARM_R_SECURE"),
+                0x82 => defmt::write!(f, "SSP_I_SECURE"),
+                0x83 => defmt::write!(f, "SSP_D_SECURE"),
+                0x84 => defmt::write!(f, "SSP_S_SECURE"),
+                0x85 => defmt::write!(f, "SLI_CPU_SECURE"),
+                0x86 => defmt::write!(f, "AHBC_CPU_SECURE"),
+                0x87 => defmt::write!(f, "SBDMA_SECURE"),
+                0x88 => defmt::write!(f, "UDBG_SECURE"),
+                0x89 => defmt::write!(f, "P80H_SECURE"),
+                0x8a => defmt::write!(f, "DPMCU_SECURE"),
+                0x8b => defmt::write!(f, "TSP_S_SECURE"),
+                0x8c => defmt::write!(f, "EB_SECURE"),
+                0x8d => defmt::write!(f, "WDT_SECURE"),
+                0x8e => defmt::write!(f, "UDMA_SECURE"),
+                0x8f => defmt::write!(f, "USB3_SECURE"),
+                0xa0 => defmt::write!(f, "MCU0I_SECURE"),
+                0xa1 => defmt::write!(f, "MCU0D_SECURE"),
+                0xa2 => defmt::write!(f, "MCU1I_SECURE"),
+                0xa3 => defmt::write!(f, "MCU1D_SECURE"),
+                0xa4 => defmt::write!(f, "FMC_SECURE"),
+                0xa5 => defmt::write!(f, "SLI_IO_SECURE"),
+                0xa6 => defmt::write!(f, "AHBC_IO_SECURE"),
+                0xa7 => defmt::write!(f, "SPI0_SECURE"),
+                0xa8 => defmt::write!(f, "SPI1_SECURE"),
+                0xa9 => defmt::write!(f, "SPI2_SECURE"),
+                0xaa => defmt::write!(f, "ESPI0_SECURE"),
+                0xab => defmt::write!(f, "ESPI1_SECURE"),
+                0xac => defmt::write!(f, "LPC0_SECURE"),
+                0xad => defmt::write!(f, "LPC1_SECURE"),
+                0xae => defmt::write!(f, "P80H_0_SECURE"),
+                0xaf => defmt::write!(f, "P80H_1_SECURE"),
+                0xb0 => defmt::write!(f, "UDBG_IO_SECURE"),
+                0xb1 => defmt::write!(f, "WDT_IO_SECURE"),
+                0xb2 => defmt::write!(f, "I2C_SECURE"),
+                0xb3 => defmt::write!(f, "H2AS1_SECURE"),
+                0xb4 => defmt::write!(f, "H2AS2_SECURE"),
+                0xb5 => defmt::write!(f, "UDMA_IO_SECURE"),
+                0xb6 => defmt::write!(f, "INTC_IO_SECURE"),
+                0xb7 => defmt::write!(f, "LTPI0_SECURE"),
+                0xb8 => defmt::write!(f, "LTPI1_SECURE"),
+                0xb9 => defmt::write!(f, "ACE_SECURE"),
+                0xba => defmt::write!(f, "UUARTA_SECURE"),
+                0xbb => defmt::write!(f, "UUARTB_SECURE"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u8> for SPROT_MASTER_ID {
+        #[inline(always)]
+        fn from(val: u8) -> SPROT_MASTER_ID {
+            SPROT_MASTER_ID::from_bits(val)
+        }
+    }
+    impl From<SPROT_MASTER_ID> for u8 {
+        #[inline(always)]
+        fn from(val: SPROT_MASTER_ID) -> u8 {
+            SPROT_MASTER_ID::to_bits(val)
         }
     }
 }
