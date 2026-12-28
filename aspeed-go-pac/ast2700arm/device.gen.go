@@ -17,6 +17,14 @@ const (
 	Darb2Base = 0x12c01200
 	// Arbiter of DRAM port 4, 4 masters
 	Darb3Base = 0x12c01300
+	// Boot flash controller
+	FMCBase = 0x14000000
+	// SPI flash controller 0
+	SPI0Base = 0x14010000
+	// SPI flash controller 1
+	SPI1Base = 0x14020000
+	// SPI flash controller 2
+	SPI2Base = 0x14030000
 )
 
 // Interrupt numbers.
