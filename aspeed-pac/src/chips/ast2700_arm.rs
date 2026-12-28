@@ -691,6 +691,10 @@ pub const GSRAM: gsram_ast2700_v1::GSRAM = unsafe {
 pub const GSRAM_PROT: sram_sprot_ast2700_v1::SRAM_SPROT = unsafe {
     sram_sprot_ast2700_v1::SRAM_SPROT::from_ptr(0x14c0_a300usize as _)
 };
+///GPIO of the I/O die
+pub const GPIO1: gpio_ast2700_v1::GPIO = unsafe {
+    gpio_ast2700_v1::GPIO::from_ptr(0x14c0_b000usize as _)
+};
 ///Interrupt controller of the I/O die
 pub const INTC1: intcg_ast2700_v1::INTC1G = unsafe {
     intcg_ast2700_v1::INTC1G::from_ptr(0x14c1_8000usize as _)
@@ -27145,6 +27149,2240 @@ pub mod gfx_ast2700_v1 {
         #[inline(always)]
         fn from(val: GFX_COLOR) -> u8 {
             GFX_COLOR::to_bits(val)
+        }
+    }
+}
+pub mod gpio_ast2700_v1 {
+    ///Parallel GPIO: 216 pins with one control register each, interrupt summary, access privileges and interrupt routing.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for GPIO {}
+    unsafe impl Sync for GPIO {}
+    impl GPIO {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Debounce timers 0 to 2, chosen by DEBOUNCE_SEL of a pin. A pin input is sampled every timer value times the PCLK period, and a change shows up after at most twice that time. Reset 0.
+        #[inline(always)]
+        pub const fn DEBOUNCE_TIME(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_DEBOUNCE_TIME, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Division of PCLK for the blink counters. Reset 0.
+        #[inline(always)]
+        pub const fn BLINK_DIV(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_DIV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Clock source and enable of the three blink counters. Reset 0.
+        #[inline(always)]
+        pub const fn BLINK_CTRL(
+            self,
+        ) -> crate::common::Reg<GPIO_BLINK_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Blink counters 1 to 3: element 0 is counter 1. Reset 0.
+        #[inline(always)]
+        pub const fn BLINK_COUNT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_BLINK_COUNT, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x14usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Send the data of port 80h writes to the pins of a group, one bit per group. Reset 0.
+        #[inline(always)]
+        pub const fn PORT80_EN(
+            self,
+        ) -> crate::common::Reg<GPIO_PORT80_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Write protection of the setup registers and reset source of the protection bits. Reset 0.
+        #[inline(always)]
+        pub const fn WRITE_PROT(
+            self,
+        ) -> crate::common::Reg<GPIO_WRITE_PROT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Interrupt pending of the pins, 32 pins per register: bit b of element k is pin 32 * k + b. The last register covers only pins 192 to 215 (bits 23:0). Clear it in the control register of the pin. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_VALUE32, crate::common::R> {
+            assert!(n < 7usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Control of one pin: element n is pin n, in the order A0 to A7, B0 to B7 and so on up to AA7. Reset 0.
+        #[inline(always)]
+        pub const fn PIN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_PIN, crate::common::RW> {
+            assert!(n < 216usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0180usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Identity of the bus masters 0 to 3. Example master IDs: 0x00 and 0x01 are the Cortex-A35 cores, 0x04 is the SSP, 0x0B is the TSP. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_CTRL1(
+            self,
+        ) -> crate::common::Reg<GPIO_MASTER1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0800usize) as _)
+            }
+        }
+        ///Identity of the bus masters 4 to 6. Reset 0x3F3F3F3F.
+        #[inline(always)]
+        pub const fn MASTER_CTRL2(
+            self,
+        ) -> crate::common::Reg<GPIO_MASTER2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0804usize) as _)
+            }
+        }
+        ///Privileges for the registers at 0x000 to 0x03C. Reset 0xFFFF.
+        #[inline(always)]
+        pub const fn GLOBAL_PRIV(
+            self,
+        ) -> crate::common::Reg<GPIO_GLOBAL_PRIV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0808usize) as _)
+            }
+        }
+        ///Write privilege of the pin registers, four pins per register. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn WR_PRIV_PIN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_PRIV, crate::common::RW> {
+            assert!(n < 54usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0810usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Read privilege of the pin registers, four pins per register. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn RD_PRIV_PIN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_PRIV, crate::common::RW> {
+            assert!(n < 54usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0910usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Where the interrupt of each pin goes, four pins per register. Reset 0x1F1F1F1F.
+        #[inline(always)]
+        pub const fn INT_TARGET(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_INT_TARGET, crate::common::RW> {
+            assert!(n < 54usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0a10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Write privilege reset tolerance, 32 pins per register in the pin order of INT_STATUS: 0 = the privilege is reset by a watchdog reset, 1 = it is kept. The last register covers only pins 192 to 215. Reset 0.
+        #[inline(always)]
+        pub const fn WR_PRIV_TOL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_VALUE32, crate::common::RW> {
+            assert!(n < 7usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0b10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Read privilege reset tolerance, 32 pins per register in the pin order of INT_STATUS: 0 = the privilege is reset by a watchdog reset, 1 = it is kept. The last register covers only pins 192 to 215. Reset 0.
+        #[inline(always)]
+        pub const fn RD_PRIV_TOL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_VALUE32, crate::common::RW> {
+            assert!(n < 7usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0c10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Write protection of the write privilege of each pin, 32 pins per register in the pin order of INT_STATUS. The last register covers only pins 192 to 215. Reset 0.
+        #[inline(always)]
+        pub const fn WR_PRIV_WP(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_VALUE32, crate::common::RW> {
+            assert!(n < 7usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0d10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Write protection of the read privilege of each pin, 32 pins per register in the pin order of INT_STATUS. The last register covers only pins 192 to 215. Reset 0.
+        #[inline(always)]
+        pub const fn RD_PRIV_WP(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<GPIO_VALUE32, crate::common::RW> {
+            assert!(n < 7usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0e10usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Timing of a blink counter, in cycles of its source clock.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_COUNT(pub u32);
+    impl GPIO_BLINK_COUNT {
+        ///Bits \[15:0\]: Cycles of the high level, minus one: 0 = 1 cycle, n = n + 1 cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HIGH_CYCLES(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Cycles of the high level, minus one: 0 = 1 cycle, n = n + 1 cycles.
+        #[inline(always)]
+        pub const fn set_HIGH_CYCLES(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Cycles of the low level, minus one: 0 = 1 cycle, n = n + 1 cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOW_CYCLES(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Cycles of the low level, minus one: 0 = 1 cycle, n = n + 1 cycles.
+        #[inline(always)]
+        pub const fn set_LOW_CYCLES(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for GPIO_BLINK_COUNT {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_COUNT {
+            GPIO_BLINK_COUNT(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_COUNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_COUNT")
+                .field("HIGH_CYCLES", &self.HIGH_CYCLES())
+                .field("LOW_CYCLES", &self.LOW_CYCLES())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_COUNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPIO_BLINK_COUNT {{ HIGH_CYCLES: {=u16:?}, LOW_CYCLES: {=u16:?} }}",
+                self.HIGH_CYCLES(), self.LOW_CYCLES()
+            )
+        }
+    }
+    ///Clock source and enable of the three blink counters.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_CTRL(pub u32);
+    impl GPIO_BLINK_CTRL {
+        ///Bit \[0\]: Enable blink counter 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNTER1_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable blink counter 1.
+        #[inline(always)]
+        pub const fn set_COUNTER1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Clock of blink counter 1: 0 = PCLK divided as set in BLINK_DIV, 1 = 1 MHz clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNTER1_CLK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Clock of blink counter 1: 0 = PCLK divided as set in BLINK_DIV, 1 = 1 MHz clock.
+        #[inline(always)]
+        pub const fn set_COUNTER1_CLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Enable blink counter 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNTER2_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable blink counter 2.
+        #[inline(always)]
+        pub const fn set_COUNTER2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Clock of blink counter 2: 0 = PCLK divided as set in BLINK_DIV, 1 = 1 MHz clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNTER2_CLK(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Clock of blink counter 2: 0 = PCLK divided as set in BLINK_DIV, 1 = 1 MHz clock.
+        #[inline(always)]
+        pub const fn set_COUNTER2_CLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[8\]: Enable blink counter 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNTER3_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Enable blink counter 3.
+        #[inline(always)]
+        pub const fn set_COUNTER3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Clock of blink counter 3: 0 = PCLK divided as set in BLINK_DIV, 1 = 1 MHz clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNTER3_CLK(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Clock of blink counter 3: 0 = PCLK divided as set in BLINK_DIV, 1 = 1 MHz clock.
+        #[inline(always)]
+        pub const fn set_COUNTER3_CLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for GPIO_BLINK_CTRL {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_CTRL {
+            GPIO_BLINK_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_CTRL")
+                .field("COUNTER1_EN", &self.COUNTER1_EN())
+                .field("COUNTER1_CLK", &self.COUNTER1_CLK())
+                .field("COUNTER2_EN", &self.COUNTER2_EN())
+                .field("COUNTER2_CLK", &self.COUNTER2_CLK())
+                .field("COUNTER3_EN", &self.COUNTER3_EN())
+                .field("COUNTER3_CLK", &self.COUNTER3_CLK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_BLINK_CTRL {{ COUNTER1_EN: {=bool:?}, COUNTER1_CLK: {=bool:?}, COUNTER2_EN: {=bool:?}, COUNTER2_CLK: {=bool:?}, COUNTER3_EN: {=bool:?}, COUNTER3_CLK: {=bool:?} }}",
+                self.COUNTER1_EN(), self.COUNTER1_CLK(), self.COUNTER2_EN(), self
+                .COUNTER2_CLK(), self.COUNTER3_EN(), self.COUNTER3_CLK()
+            )
+        }
+    }
+    ///Division of PCLK for the blink counters.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_BLINK_DIV(pub u32);
+    impl GPIO_BLINK_DIV {
+        ///Bits \[23:0\]: Source clock of the counters is PCLK divided by VALUE + 1. Only used by counters that take PCLK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\]: Source clock of the counters is PCLK divided by VALUE + 1. Only used by counters that take PCLK.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for GPIO_BLINK_DIV {
+        #[inline(always)]
+        fn default() -> GPIO_BLINK_DIV {
+            GPIO_BLINK_DIV(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_BLINK_DIV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_BLINK_DIV").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_BLINK_DIV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GPIO_BLINK_DIV {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Debounce timers 0 to 2, chosen by DEBOUNCE_SEL of a pin. A pin input is sampled every timer value times the PCLK period, and a change shows up after at most twice that time.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_DEBOUNCE_TIME(pub u32);
+    impl GPIO_DEBOUNCE_TIME {
+        ///Bits \[23:0\]: Timer value in PCLK periods.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\]: Timer value in PCLK periods.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for GPIO_DEBOUNCE_TIME {
+        #[inline(always)]
+        fn default() -> GPIO_DEBOUNCE_TIME {
+            GPIO_DEBOUNCE_TIME(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_DEBOUNCE_TIME {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_DEBOUNCE_TIME").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_DEBOUNCE_TIME {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GPIO_DEBOUNCE_TIME {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Privileges for the registers at 0x000 to 0x03C.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_GLOBAL_PRIV(pub u32);
+    impl GPIO_GLOBAL_PRIV {
+        ///Bits \[7:0\]: Write privilege: bit n (n = 0 to 6) gives master n access, bit 7 gives all other masters access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_PRIV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Write privilege: bit n (n = 0 to 6) gives master n access, bit 7 gives all other masters access.
+        #[inline(always)]
+        pub const fn set_WR_PRIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Read privilege: bit n (n = 0 to 6) gives master n access, bit 7 gives all other masters access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_PRIV(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Read privilege: bit n (n = 0 to 6) gives master n access, bit 7 gives all other masters access.
+        #[inline(always)]
+        pub const fn set_RD_PRIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[24\]: Write protection of the write privilege bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_PRIV_WP(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Write protection of the write privilege bits.
+        #[inline(always)]
+        pub const fn set_WR_PRIV_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Write protection of the read privilege bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_PRIV_WP(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Write protection of the read privilege bits.
+        #[inline(always)]
+        pub const fn set_RD_PRIV_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for GPIO_GLOBAL_PRIV {
+        #[inline(always)]
+        fn default() -> GPIO_GLOBAL_PRIV {
+            GPIO_GLOBAL_PRIV(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_GLOBAL_PRIV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_GLOBAL_PRIV")
+                .field("WR_PRIV", &self.WR_PRIV())
+                .field("RD_PRIV", &self.RD_PRIV())
+                .field("WR_PRIV_WP", &self.WR_PRIV_WP())
+                .field("RD_PRIV_WP", &self.RD_PRIV_WP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_GLOBAL_PRIV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_GLOBAL_PRIV {{ WR_PRIV: {=u8:?}, RD_PRIV: {=u8:?}, WR_PRIV_WP: {=bool:?}, RD_PRIV_WP: {=bool:?} }}",
+                self.WR_PRIV(), self.RD_PRIV(), self.WR_PRIV_WP(), self.RD_PRIV_WP()
+            )
+        }
+    }
+    ///Interrupt routing of four pins.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_INT_TARGET(pub u32);
+    impl GPIO_INT_TARGET {
+        ///Bit \[0\]: Send the interrupt of the pin to INT#130 input 18.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN0_TO_INT130_18(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Send the interrupt of the pin to INT#130 input 18.
+        #[inline(always)]
+        pub const fn set_PIN0_TO_INT130_18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Send the interrupt of the pin to INT#130 input 19.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN0_TO_INT130_19(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Send the interrupt of the pin to INT#130 input 19.
+        #[inline(always)]
+        pub const fn set_PIN0_TO_INT130_19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Send the interrupt of the pin to INT#130 input 20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN0_TO_INT130_20(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Send the interrupt of the pin to INT#130 input 20.
+        #[inline(always)]
+        pub const fn set_PIN0_TO_INT130_20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Send the interrupt of the pin to SIO0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN0_TO_SIO0(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Send the interrupt of the pin to SIO0.
+        #[inline(always)]
+        pub const fn set_PIN0_TO_SIO0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Send the interrupt of the pin to SIO1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN0_TO_SIO1(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Send the interrupt of the pin to SIO1.
+        #[inline(always)]
+        pub const fn set_PIN0_TO_SIO1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[6\]: Reset tolerance of the routing: 0 = reset by a watchdog reset, 1 = kept.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN0_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Reset tolerance of the routing: 0 = reset by a watchdog reset, 1 = kept.
+        #[inline(always)]
+        pub const fn set_PIN0_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Write 1 to lock the routing of the pin. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN0_WP(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to lock the routing of the pin. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PIN0_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Send the interrupt of the pin to INT#130 input 18.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN1_TO_INT130_18(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Send the interrupt of the pin to INT#130 input 18.
+        #[inline(always)]
+        pub const fn set_PIN1_TO_INT130_18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Send the interrupt of the pin to INT#130 input 19.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN1_TO_INT130_19(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Send the interrupt of the pin to INT#130 input 19.
+        #[inline(always)]
+        pub const fn set_PIN1_TO_INT130_19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Send the interrupt of the pin to INT#130 input 20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN1_TO_INT130_20(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Send the interrupt of the pin to INT#130 input 20.
+        #[inline(always)]
+        pub const fn set_PIN1_TO_INT130_20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Send the interrupt of the pin to SIO0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN1_TO_SIO0(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Send the interrupt of the pin to SIO0.
+        #[inline(always)]
+        pub const fn set_PIN1_TO_SIO0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Send the interrupt of the pin to SIO1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN1_TO_SIO1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Send the interrupt of the pin to SIO1.
+        #[inline(always)]
+        pub const fn set_PIN1_TO_SIO1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[14\]: Reset tolerance of the routing: 0 = reset by a watchdog reset, 1 = kept.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN1_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Reset tolerance of the routing: 0 = reset by a watchdog reset, 1 = kept.
+        #[inline(always)]
+        pub const fn set_PIN1_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Write 1 to lock the routing of the pin. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN1_WP(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to lock the routing of the pin. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PIN1_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Send the interrupt of the pin to INT#130 input 18.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN2_TO_INT130_18(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Send the interrupt of the pin to INT#130 input 18.
+        #[inline(always)]
+        pub const fn set_PIN2_TO_INT130_18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Send the interrupt of the pin to INT#130 input 19.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN2_TO_INT130_19(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Send the interrupt of the pin to INT#130 input 19.
+        #[inline(always)]
+        pub const fn set_PIN2_TO_INT130_19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Send the interrupt of the pin to INT#130 input 20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN2_TO_INT130_20(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Send the interrupt of the pin to INT#130 input 20.
+        #[inline(always)]
+        pub const fn set_PIN2_TO_INT130_20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Send the interrupt of the pin to SIO0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN2_TO_SIO0(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Send the interrupt of the pin to SIO0.
+        #[inline(always)]
+        pub const fn set_PIN2_TO_SIO0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Send the interrupt of the pin to SIO1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN2_TO_SIO1(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Send the interrupt of the pin to SIO1.
+        #[inline(always)]
+        pub const fn set_PIN2_TO_SIO1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[22\]: Reset tolerance of the routing: 0 = reset by a watchdog reset, 1 = kept.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN2_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Reset tolerance of the routing: 0 = reset by a watchdog reset, 1 = kept.
+        #[inline(always)]
+        pub const fn set_PIN2_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Write 1 to lock the routing of the pin. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN2_WP(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Write 1 to lock the routing of the pin. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PIN2_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Send the interrupt of the pin to INT#130 input 18.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN3_TO_INT130_18(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Send the interrupt of the pin to INT#130 input 18.
+        #[inline(always)]
+        pub const fn set_PIN3_TO_INT130_18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Send the interrupt of the pin to INT#130 input 19.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN3_TO_INT130_19(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Send the interrupt of the pin to INT#130 input 19.
+        #[inline(always)]
+        pub const fn set_PIN3_TO_INT130_19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Send the interrupt of the pin to INT#130 input 20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN3_TO_INT130_20(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Send the interrupt of the pin to INT#130 input 20.
+        #[inline(always)]
+        pub const fn set_PIN3_TO_INT130_20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Send the interrupt of the pin to SIO0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN3_TO_SIO0(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Send the interrupt of the pin to SIO0.
+        #[inline(always)]
+        pub const fn set_PIN3_TO_SIO0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Send the interrupt of the pin to SIO1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN3_TO_SIO1(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Send the interrupt of the pin to SIO1.
+        #[inline(always)]
+        pub const fn set_PIN3_TO_SIO1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[30\]: Reset tolerance of the routing: 0 = reset by a watchdog reset, 1 = kept.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN3_RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Reset tolerance of the routing: 0 = reset by a watchdog reset, 1 = kept.
+        #[inline(always)]
+        pub const fn set_PIN3_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Write 1 to lock the routing of the pin. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN3_WP(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to lock the routing of the pin. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PIN3_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GPIO_INT_TARGET {
+        #[inline(always)]
+        fn default() -> GPIO_INT_TARGET {
+            GPIO_INT_TARGET(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_INT_TARGET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_INT_TARGET")
+                .field("PIN0_TO_INT130_18", &self.PIN0_TO_INT130_18())
+                .field("PIN0_TO_INT130_19", &self.PIN0_TO_INT130_19())
+                .field("PIN0_TO_INT130_20", &self.PIN0_TO_INT130_20())
+                .field("PIN0_TO_SIO0", &self.PIN0_TO_SIO0())
+                .field("PIN0_TO_SIO1", &self.PIN0_TO_SIO1())
+                .field("PIN0_RESET_TOL", &self.PIN0_RESET_TOL())
+                .field("PIN0_WP", &self.PIN0_WP())
+                .field("PIN1_TO_INT130_18", &self.PIN1_TO_INT130_18())
+                .field("PIN1_TO_INT130_19", &self.PIN1_TO_INT130_19())
+                .field("PIN1_TO_INT130_20", &self.PIN1_TO_INT130_20())
+                .field("PIN1_TO_SIO0", &self.PIN1_TO_SIO0())
+                .field("PIN1_TO_SIO1", &self.PIN1_TO_SIO1())
+                .field("PIN1_RESET_TOL", &self.PIN1_RESET_TOL())
+                .field("PIN1_WP", &self.PIN1_WP())
+                .field("PIN2_TO_INT130_18", &self.PIN2_TO_INT130_18())
+                .field("PIN2_TO_INT130_19", &self.PIN2_TO_INT130_19())
+                .field("PIN2_TO_INT130_20", &self.PIN2_TO_INT130_20())
+                .field("PIN2_TO_SIO0", &self.PIN2_TO_SIO0())
+                .field("PIN2_TO_SIO1", &self.PIN2_TO_SIO1())
+                .field("PIN2_RESET_TOL", &self.PIN2_RESET_TOL())
+                .field("PIN2_WP", &self.PIN2_WP())
+                .field("PIN3_TO_INT130_18", &self.PIN3_TO_INT130_18())
+                .field("PIN3_TO_INT130_19", &self.PIN3_TO_INT130_19())
+                .field("PIN3_TO_INT130_20", &self.PIN3_TO_INT130_20())
+                .field("PIN3_TO_SIO0", &self.PIN3_TO_SIO0())
+                .field("PIN3_TO_SIO1", &self.PIN3_TO_SIO1())
+                .field("PIN3_RESET_TOL", &self.PIN3_RESET_TOL())
+                .field("PIN3_WP", &self.PIN3_WP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_INT_TARGET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_INT_TARGET {{ PIN0_TO_INT130_18: {=bool:?}, PIN0_TO_INT130_19: {=bool:?}, PIN0_TO_INT130_20: {=bool:?}, PIN0_TO_SIO0: {=bool:?}, PIN0_TO_SIO1: {=bool:?}, PIN0_RESET_TOL: {=bool:?}, PIN0_WP: {=bool:?}, PIN1_TO_INT130_18: {=bool:?}, PIN1_TO_INT130_19: {=bool:?}, PIN1_TO_INT130_20: {=bool:?}, PIN1_TO_SIO0: {=bool:?}, PIN1_TO_SIO1: {=bool:?}, PIN1_RESET_TOL: {=bool:?}, PIN1_WP: {=bool:?}, PIN2_TO_INT130_18: {=bool:?}, PIN2_TO_INT130_19: {=bool:?}, PIN2_TO_INT130_20: {=bool:?}, PIN2_TO_SIO0: {=bool:?}, PIN2_TO_SIO1: {=bool:?}, PIN2_RESET_TOL: {=bool:?}, PIN2_WP: {=bool:?}, PIN3_TO_INT130_18: {=bool:?}, PIN3_TO_INT130_19: {=bool:?}, PIN3_TO_INT130_20: {=bool:?}, PIN3_TO_SIO0: {=bool:?}, PIN3_TO_SIO1: {=bool:?}, PIN3_RESET_TOL: {=bool:?}, PIN3_WP: {=bool:?} }}",
+                self.PIN0_TO_INT130_18(), self.PIN0_TO_INT130_19(), self
+                .PIN0_TO_INT130_20(), self.PIN0_TO_SIO0(), self.PIN0_TO_SIO1(), self
+                .PIN0_RESET_TOL(), self.PIN0_WP(), self.PIN1_TO_INT130_18(), self
+                .PIN1_TO_INT130_19(), self.PIN1_TO_INT130_20(), self.PIN1_TO_SIO0(), self
+                .PIN1_TO_SIO1(), self.PIN1_RESET_TOL(), self.PIN1_WP(), self
+                .PIN2_TO_INT130_18(), self.PIN2_TO_INT130_19(), self.PIN2_TO_INT130_20(),
+                self.PIN2_TO_SIO0(), self.PIN2_TO_SIO1(), self.PIN2_RESET_TOL(), self
+                .PIN2_WP(), self.PIN3_TO_INT130_18(), self.PIN3_TO_INT130_19(), self
+                .PIN3_TO_INT130_20(), self.PIN3_TO_SIO0(), self.PIN3_TO_SIO1(), self
+                .PIN3_RESET_TOL(), self.PIN3_WP()
+            )
+        }
+    }
+    ///Master IDs and security of bus masters 0 to 3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_MASTER1(pub u32);
+    impl GPIO_MASTER1 {
+        ///Bits \[6:0\]: Bus ID of master 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M0_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Bus ID of master 0.
+        #[inline(always)]
+        pub const fn set_M0_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bit \[7\]: Master 0: 0 = non-secure, 1 = secure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M0_SECURE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Master 0: 0 = non-secure, 1 = secure.
+        #[inline(always)]
+        pub const fn set_M0_SECURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[14:8\]: Bus ID of master 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M1_ID(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Bus ID of master 1.
+        #[inline(always)]
+        pub const fn set_M1_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bit \[15\]: Master 1: 0 = non-secure, 1 = secure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M1_SECURE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Master 1: 0 = non-secure, 1 = secure.
+        #[inline(always)]
+        pub const fn set_M1_SECURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[22:16\]: Bus ID of master 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M2_ID(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\]: Bus ID of master 2.
+        #[inline(always)]
+        pub const fn set_M2_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bit \[23\]: Master 2: 0 = non-secure, 1 = secure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M2_SECURE(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Master 2: 0 = non-secure, 1 = secure.
+        #[inline(always)]
+        pub const fn set_M2_SECURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[30:24\]: Bus ID of master 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M3_ID(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\]: Bus ID of master 3.
+        #[inline(always)]
+        pub const fn set_M3_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+        ///Bit \[31\]: Master 3: 0 = non-secure, 1 = secure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M3_SECURE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Master 3: 0 = non-secure, 1 = secure.
+        #[inline(always)]
+        pub const fn set_M3_SECURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GPIO_MASTER1 {
+        #[inline(always)]
+        fn default() -> GPIO_MASTER1 {
+            GPIO_MASTER1(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_MASTER1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_MASTER1")
+                .field("M0_ID", &self.M0_ID())
+                .field("M0_SECURE", &self.M0_SECURE())
+                .field("M1_ID", &self.M1_ID())
+                .field("M1_SECURE", &self.M1_SECURE())
+                .field("M2_ID", &self.M2_ID())
+                .field("M2_SECURE", &self.M2_SECURE())
+                .field("M3_ID", &self.M3_ID())
+                .field("M3_SECURE", &self.M3_SECURE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_MASTER1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_MASTER1 {{ M0_ID: {=u8:?}, M0_SECURE: {=bool:?}, M1_ID: {=u8:?}, M1_SECURE: {=bool:?}, M2_ID: {=u8:?}, M2_SECURE: {=bool:?}, M3_ID: {=u8:?}, M3_SECURE: {=bool:?} }}",
+                self.M0_ID(), self.M0_SECURE(), self.M1_ID(), self.M1_SECURE(), self
+                .M2_ID(), self.M2_SECURE(), self.M3_ID(), self.M3_SECURE()
+            )
+        }
+    }
+    ///Master IDs and security of bus masters 4 to 6, and write protection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_MASTER2(pub u32);
+    impl GPIO_MASTER2 {
+        ///Bits \[6:0\]: Bus ID of master 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M4_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Bus ID of master 4.
+        #[inline(always)]
+        pub const fn set_M4_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bit \[7\]: Master 4: 0 = non-secure, 1 = secure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M4_SECURE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Master 4: 0 = non-secure, 1 = secure.
+        #[inline(always)]
+        pub const fn set_M4_SECURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[14:8\]: Bus ID of master 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M5_ID(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Bus ID of master 5.
+        #[inline(always)]
+        pub const fn set_M5_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bit \[15\]: Master 5: 0 = non-secure, 1 = secure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M5_SECURE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Master 5: 0 = non-secure, 1 = secure.
+        #[inline(always)]
+        pub const fn set_M5_SECURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[22:16\]: Bus ID of master 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M6_ID(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\]: Bus ID of master 6.
+        #[inline(always)]
+        pub const fn set_M6_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bit \[23\]: Master 6: 0 = non-secure, 1 = secure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn M6_SECURE(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Master 6: 0 = non-secure, 1 = secure.
+        #[inline(always)]
+        pub const fn set_M6_SECURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[31\]: Write 1 to lock MASTER_CTRL1 and MASTER_CTRL2. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WP(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to lock MASTER_CTRL1 and MASTER_CTRL2. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for GPIO_MASTER2 {
+        #[inline(always)]
+        fn default() -> GPIO_MASTER2 {
+            GPIO_MASTER2(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_MASTER2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_MASTER2")
+                .field("M4_ID", &self.M4_ID())
+                .field("M4_SECURE", &self.M4_SECURE())
+                .field("M5_ID", &self.M5_ID())
+                .field("M5_SECURE", &self.M5_SECURE())
+                .field("M6_ID", &self.M6_ID())
+                .field("M6_SECURE", &self.M6_SECURE())
+                .field("WP", &self.WP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_MASTER2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_MASTER2 {{ M4_ID: {=u8:?}, M4_SECURE: {=bool:?}, M5_ID: {=u8:?}, M5_SECURE: {=bool:?}, M6_ID: {=u8:?}, M6_SECURE: {=bool:?}, WP: {=bool:?} }}",
+                self.M4_ID(), self.M4_SECURE(), self.M5_ID(), self.M5_SECURE(), self
+                .M6_ID(), self.M6_SECURE(), self.WP()
+            )
+        }
+    }
+    ///Control of one pin.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_PIN(pub u32);
+    impl GPIO_PIN {
+        ///Bit \[0\]: Output level, driven when DIR is 1. Reads back the last value written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Output level, driven when DIR is 1. Reads back the last value written.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Direction: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Direction: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_DIR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt enable.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Interrupt mode bit 0: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_TYPE0(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Interrupt mode bit 0: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_INT_TYPE0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Interrupt mode bit 1: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_TYPE1(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Interrupt mode bit 1: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_INT_TYPE1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Interrupt mode bit 2: 1 = both edges, 0 = INT_TYPE1 and INT_TYPE0 decide.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_TYPE2(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Interrupt mode bit 2: 1 = both edges, 0 = INT_TYPE1 and INT_TYPE0 decide.
+        #[inline(always)]
+        pub const fn set_INT_TYPE2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Reset tolerance: 0 = DATA and DIR are reset by a watchdog or external reset, 1 = they keep their value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Reset tolerance: 0 = DATA and DIR are reset by a watchdog or external reset, 1 = they keep their value.
+        #[inline(always)]
+        pub const fn set_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bits \[8:7\]: Debounce timer for the input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEBOUNCE_SEL(&self) -> GpioDebounceSel {
+            let val = (self.0 >> 7usize) & 0x03;
+            GpioDebounceSel::from_bits(val as u8)
+        }
+        ///Bits \[8:7\]: Debounce timer for the input.
+        #[inline(always)]
+        pub const fn set_DEBOUNCE_SEL(&mut self, val: GpioDebounceSel) {
+            self.0 = (self.0 & !(0x03 << 7usize))
+                | (((val.to_bits() as u32) & 0x03) << 7usize);
+        }
+        ///Bit \[9\]: Hold PIN_STATE: 0 = PIN_STATE follows the pin, 1 = PIN_STATE keeps its value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INPUT_MASK(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Hold PIN_STATE: 0 = PIN_STATE follows the pin, 1 = PIN_STATE keeps its value.
+        #[inline(always)]
+        pub const fn set_INPUT_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[11:10\]: Blink counter that drives the pin when it is an output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLINK_SEL(&self) -> GpioBlinkSel {
+            let val = (self.0 >> 10usize) & 0x03;
+            GpioBlinkSel::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: Blink counter that drives the pin when it is an output.
+        #[inline(always)]
+        pub const fn set_BLINK_SEL(&mut self, val: GpioBlinkSel) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bit \[12\] (write 1 to clear): 1 = interrupt pending. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_STATUS(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): 1 = interrupt pending. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_INT_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN_STATE(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Level on the pin.
+        #[inline(always)]
+        pub const fn set_PIN_STATE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for GPIO_PIN {
+        #[inline(always)]
+        fn default() -> GPIO_PIN {
+            GPIO_PIN(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_PIN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_PIN")
+                .field("DATA", &self.DATA())
+                .field("DIR", &self.DIR())
+                .field("INT_EN", &self.INT_EN())
+                .field("INT_TYPE0", &self.INT_TYPE0())
+                .field("INT_TYPE1", &self.INT_TYPE1())
+                .field("INT_TYPE2", &self.INT_TYPE2())
+                .field("RESET_TOL", &self.RESET_TOL())
+                .field("DEBOUNCE_SEL", &self.DEBOUNCE_SEL())
+                .field("INPUT_MASK", &self.INPUT_MASK())
+                .field("BLINK_SEL", &self.BLINK_SEL())
+                .field("INT_STATUS", &self.INT_STATUS())
+                .field("PIN_STATE", &self.PIN_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_PIN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_PIN {{ DATA: {=bool:?}, DIR: {=bool:?}, INT_EN: {=bool:?}, INT_TYPE0: {=bool:?}, INT_TYPE1: {=bool:?}, INT_TYPE2: {=bool:?}, RESET_TOL: {=bool:?}, DEBOUNCE_SEL: {:?}, INPUT_MASK: {=bool:?}, BLINK_SEL: {:?}, INT_STATUS: {=bool:?}, PIN_STATE: {=bool:?} }}",
+                self.DATA(), self.DIR(), self.INT_EN(), self.INT_TYPE0(), self
+                .INT_TYPE1(), self.INT_TYPE2(), self.RESET_TOL(), self.DEBOUNCE_SEL(),
+                self.INPUT_MASK(), self.BLINK_SEL(), self.INT_STATUS(), self.PIN_STATE()
+            )
+        }
+    }
+    ///Send the data of port 80h writes to the pins of a group, one bit per group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_PORT80_EN(pub u32);
+    impl GPIO_PORT80_EN {
+        ///Bit \[0\]: Group A gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_A(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Group A gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_A(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Group B gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_B(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Group B gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Group C gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_C(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Group C gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Group D gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_D(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Group D gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Group E gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_E(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Group E gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Group F gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_F(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Group F gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_F(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Group G gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_G(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Group G gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_G(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Group H gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_H(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Group H gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_H(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Group I gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_I(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Group I gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_I(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Group J gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_J(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Group J gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_J(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Group K gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_K(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Group K gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_K(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Group L gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_L(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Group L gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_L(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Group M gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_M(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Group M gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_M(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Group N gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_N(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Group N gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Group O gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_O(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Group O gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_O(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Group P gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_P(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Group P gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_P(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Group Q gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_Q(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Group Q gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_Q(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Group R gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_R(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Group R gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_R(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Group S gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_S(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Group S gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_S(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Group T gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_T(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Group T gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_T(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Group U gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_U(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Group U gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_U(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Group V gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_V(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Group V gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_V(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Group W gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_W(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Group W gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_W(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Group X gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_X(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Group X gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_X(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Group Y gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_Y(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Group Y gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_Y(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Group Z gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_Z(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Group Z gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_Z(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Group AA gets the port 80h data as output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_AA(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Group AA gets the port 80h data as output.
+        #[inline(always)]
+        pub const fn set_GROUP_AA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for GPIO_PORT80_EN {
+        #[inline(always)]
+        fn default() -> GPIO_PORT80_EN {
+            GPIO_PORT80_EN(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_PORT80_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_PORT80_EN")
+                .field("GROUP_A", &self.GROUP_A())
+                .field("GROUP_B", &self.GROUP_B())
+                .field("GROUP_C", &self.GROUP_C())
+                .field("GROUP_D", &self.GROUP_D())
+                .field("GROUP_E", &self.GROUP_E())
+                .field("GROUP_F", &self.GROUP_F())
+                .field("GROUP_G", &self.GROUP_G())
+                .field("GROUP_H", &self.GROUP_H())
+                .field("GROUP_I", &self.GROUP_I())
+                .field("GROUP_J", &self.GROUP_J())
+                .field("GROUP_K", &self.GROUP_K())
+                .field("GROUP_L", &self.GROUP_L())
+                .field("GROUP_M", &self.GROUP_M())
+                .field("GROUP_N", &self.GROUP_N())
+                .field("GROUP_O", &self.GROUP_O())
+                .field("GROUP_P", &self.GROUP_P())
+                .field("GROUP_Q", &self.GROUP_Q())
+                .field("GROUP_R", &self.GROUP_R())
+                .field("GROUP_S", &self.GROUP_S())
+                .field("GROUP_T", &self.GROUP_T())
+                .field("GROUP_U", &self.GROUP_U())
+                .field("GROUP_V", &self.GROUP_V())
+                .field("GROUP_W", &self.GROUP_W())
+                .field("GROUP_X", &self.GROUP_X())
+                .field("GROUP_Y", &self.GROUP_Y())
+                .field("GROUP_Z", &self.GROUP_Z())
+                .field("GROUP_AA", &self.GROUP_AA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_PORT80_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_PORT80_EN {{ GROUP_A: {=bool:?}, GROUP_B: {=bool:?}, GROUP_C: {=bool:?}, GROUP_D: {=bool:?}, GROUP_E: {=bool:?}, GROUP_F: {=bool:?}, GROUP_G: {=bool:?}, GROUP_H: {=bool:?}, GROUP_I: {=bool:?}, GROUP_J: {=bool:?}, GROUP_K: {=bool:?}, GROUP_L: {=bool:?}, GROUP_M: {=bool:?}, GROUP_N: {=bool:?}, GROUP_O: {=bool:?}, GROUP_P: {=bool:?}, GROUP_Q: {=bool:?}, GROUP_R: {=bool:?}, GROUP_S: {=bool:?}, GROUP_T: {=bool:?}, GROUP_U: {=bool:?}, GROUP_V: {=bool:?}, GROUP_W: {=bool:?}, GROUP_X: {=bool:?}, GROUP_Y: {=bool:?}, GROUP_Z: {=bool:?}, GROUP_AA: {=bool:?} }}",
+                self.GROUP_A(), self.GROUP_B(), self.GROUP_C(), self.GROUP_D(), self
+                .GROUP_E(), self.GROUP_F(), self.GROUP_G(), self.GROUP_H(), self
+                .GROUP_I(), self.GROUP_J(), self.GROUP_K(), self.GROUP_L(), self
+                .GROUP_M(), self.GROUP_N(), self.GROUP_O(), self.GROUP_P(), self
+                .GROUP_Q(), self.GROUP_R(), self.GROUP_S(), self.GROUP_T(), self
+                .GROUP_U(), self.GROUP_V(), self.GROUP_W(), self.GROUP_X(), self
+                .GROUP_Y(), self.GROUP_Z(), self.GROUP_AA()
+            )
+        }
+    }
+    ///Privilege masks of four pins. Bit n of a byte (n = 0 to 6) gives master n access, bit 7 gives all other masters access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_PRIV(pub u32);
+    impl GPIO_PRIV {
+        ///Bits \[7:0\]: Privilege mask of pin 0 of the register (the pin number is 4 * (index mod 2) + 0, in group index / 2).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Privilege mask of pin 0 of the register (the pin number is 4 * (index mod 2) + 0, in group index / 2).
+        #[inline(always)]
+        pub const fn set_PIN0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Privilege mask of pin 1 of the register (the pin number is 4 * (index mod 2) + 1, in group index / 2).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Privilege mask of pin 1 of the register (the pin number is 4 * (index mod 2) + 1, in group index / 2).
+        #[inline(always)]
+        pub const fn set_PIN1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Privilege mask of pin 2 of the register (the pin number is 4 * (index mod 2) + 2, in group index / 2).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Privilege mask of pin 2 of the register (the pin number is 4 * (index mod 2) + 2, in group index / 2).
+        #[inline(always)]
+        pub const fn set_PIN2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Privilege mask of pin 3 of the register (the pin number is 4 * (index mod 2) + 3, in group index / 2).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Privilege mask of pin 3 of the register (the pin number is 4 * (index mod 2) + 3, in group index / 2).
+        #[inline(always)]
+        pub const fn set_PIN3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for GPIO_PRIV {
+        #[inline(always)]
+        fn default() -> GPIO_PRIV {
+            GPIO_PRIV(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_PRIV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_PRIV")
+                .field("PIN0", &self.PIN0())
+                .field("PIN1", &self.PIN1())
+                .field("PIN2", &self.PIN2())
+                .field("PIN3", &self.PIN3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_PRIV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_PRIV {{ PIN0: {=u8:?}, PIN1: {=u8:?}, PIN2: {=u8:?}, PIN3: {=u8:?} }}",
+                self.PIN0(), self.PIN1(), self.PIN2(), self.PIN3()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_VALUE32(pub u32);
+    impl GPIO_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for GPIO_VALUE32 {
+        #[inline(always)]
+        fn default() -> GPIO_VALUE32 {
+            GPIO_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GPIO_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Write protection of the setup registers and reset source of the protection bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPIO_WRITE_PROT(pub u32);
+    impl GPIO_WRITE_PROT {
+        ///Bit \[0\]: Write 1 to lock DEBOUNCE_TIME\[0\]. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to lock DEBOUNCE_TIME\[0\]. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to lock DEBOUNCE_TIME\[1\]. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to lock DEBOUNCE_TIME\[1\]. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to lock DEBOUNCE_TIME\[2\]. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to lock DEBOUNCE_TIME\[2\]. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to lock BLINK_DIV. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to lock BLINK_DIV. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to lock BLINK_CTRL. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to lock BLINK_CTRL. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to lock BLINK_COUNT\[0\]. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to lock BLINK_COUNT\[0\]. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to lock BLINK_COUNT\[1\]. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to lock BLINK_COUNT\[1\]. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Write 1 to lock BLINK_COUNT\[2\]. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to lock BLINK_COUNT\[2\]. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Write 1 to lock PORT80_EN. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to lock PORT80_EN. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[15\]: Write 1 to lock the PROTn_RESET bits in this register. Software cannot clear it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT_RESET_WP(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to lock the PROTn_RESET bits in this register. Software cannot clear it.
+        #[inline(always)]
+        pub const fn set_PROT_RESET_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Reset tolerance of PROT0, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT0_RESET(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Reset tolerance of PROT0, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT0_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Reset tolerance of PROT1, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT1_RESET(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Reset tolerance of PROT1, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT1_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Reset tolerance of PROT2, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT2_RESET(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Reset tolerance of PROT2, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT2_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Reset tolerance of PROT3, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT3_RESET(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Reset tolerance of PROT3, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT3_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Reset tolerance of PROT4, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT4_RESET(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Reset tolerance of PROT4, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT4_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Reset tolerance of PROT5, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT5_RESET(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Reset tolerance of PROT5, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT5_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Reset tolerance of PROT6, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT6_RESET(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Reset tolerance of PROT6, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT6_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Reset tolerance of PROT7, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT7_RESET(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Reset tolerance of PROT7, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT7_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Reset tolerance of PROT8, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROT8_RESET(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Reset tolerance of PROT8, the reset it concerns: 0 = SRST#, 1 = watchdog reset.
+        #[inline(always)]
+        pub const fn set_PROT8_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for GPIO_WRITE_PROT {
+        #[inline(always)]
+        fn default() -> GPIO_WRITE_PROT {
+            GPIO_WRITE_PROT(0)
+        }
+    }
+    impl core::fmt::Debug for GPIO_WRITE_PROT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPIO_WRITE_PROT")
+                .field("PROT0", &self.PROT0())
+                .field("PROT1", &self.PROT1())
+                .field("PROT2", &self.PROT2())
+                .field("PROT3", &self.PROT3())
+                .field("PROT4", &self.PROT4())
+                .field("PROT5", &self.PROT5())
+                .field("PROT6", &self.PROT6())
+                .field("PROT7", &self.PROT7())
+                .field("PROT8", &self.PROT8())
+                .field("PROT_RESET_WP", &self.PROT_RESET_WP())
+                .field("PROT0_RESET", &self.PROT0_RESET())
+                .field("PROT1_RESET", &self.PROT1_RESET())
+                .field("PROT2_RESET", &self.PROT2_RESET())
+                .field("PROT3_RESET", &self.PROT3_RESET())
+                .field("PROT4_RESET", &self.PROT4_RESET())
+                .field("PROT5_RESET", &self.PROT5_RESET())
+                .field("PROT6_RESET", &self.PROT6_RESET())
+                .field("PROT7_RESET", &self.PROT7_RESET())
+                .field("PROT8_RESET", &self.PROT8_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPIO_WRITE_PROT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPIO_WRITE_PROT {{ PROT0: {=bool:?}, PROT1: {=bool:?}, PROT2: {=bool:?}, PROT3: {=bool:?}, PROT4: {=bool:?}, PROT5: {=bool:?}, PROT6: {=bool:?}, PROT7: {=bool:?}, PROT8: {=bool:?}, PROT_RESET_WP: {=bool:?}, PROT0_RESET: {=bool:?}, PROT1_RESET: {=bool:?}, PROT2_RESET: {=bool:?}, PROT3_RESET: {=bool:?}, PROT4_RESET: {=bool:?}, PROT5_RESET: {=bool:?}, PROT6_RESET: {=bool:?}, PROT7_RESET: {=bool:?}, PROT8_RESET: {=bool:?} }}",
+                self.PROT0(), self.PROT1(), self.PROT2(), self.PROT3(), self.PROT4(),
+                self.PROT5(), self.PROT6(), self.PROT7(), self.PROT8(), self
+                .PROT_RESET_WP(), self.PROT0_RESET(), self.PROT1_RESET(), self
+                .PROT2_RESET(), self.PROT3_RESET(), self.PROT4_RESET(), self
+                .PROT5_RESET(), self.PROT6_RESET(), self.PROT7_RESET(), self
+                .PROT8_RESET()
+            )
+        }
+    }
+    ///Blink counter choice.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GpioBlinkSel {
+        ///No blinking.
+        OFF = 0x0,
+        ///Blink counter 1.
+        COUNTER1 = 0x01,
+        ///Blink counter 2.
+        COUNTER2 = 0x02,
+        ///Blink counter 3.
+        COUNTER3 = 0x03,
+    }
+    impl GpioBlinkSel {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GpioBlinkSel {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GpioBlinkSel {
+        #[inline(always)]
+        fn from(val: u8) -> GpioBlinkSel {
+            GpioBlinkSel::from_bits(val)
+        }
+    }
+    impl From<GpioBlinkSel> for u8 {
+        #[inline(always)]
+        fn from(val: GpioBlinkSel) -> u8 {
+            GpioBlinkSel::to_bits(val)
+        }
+    }
+    ///Debounce timer choice. The timers are the registers of DEBOUNCE_TIME.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum GpioDebounceSel {
+        ///No debounce.
+        NONE = 0x0,
+        ///Timer in DEBOUNCE_TIME\[1\].
+        TIMER1 = 0x01,
+        ///Timer in DEBOUNCE_TIME\[0\].
+        TIMER0 = 0x02,
+        ///Timer in DEBOUNCE_TIME\[2\].
+        TIMER2 = 0x03,
+    }
+    impl GpioDebounceSel {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> GpioDebounceSel {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for GpioDebounceSel {
+        #[inline(always)]
+        fn from(val: u8) -> GpioDebounceSel {
+            GpioDebounceSel::from_bits(val)
+        }
+    }
+    impl From<GpioDebounceSel> for u8 {
+        #[inline(always)]
+        fn from(val: GpioDebounceSel) -> u8 {
+            GpioDebounceSel::to_bits(val)
         }
     }
 }
