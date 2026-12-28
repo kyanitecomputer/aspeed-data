@@ -176,12 +176,12 @@ func (p *SdmcAst2400V1SDMC) WriteINTCTRL(val uint32) {
     reg.Write(uint32(p.Base)+0x0050, uint32(val))
 }
 
-// ReadECCRANGE reads ECC Protection Address Range Register (MCR54). Init = 0. [28:20]: the highest protected address, in MiB.  Firmware reserves another 1/8 of the range for the ECC data.
+// ReadECCRANGE reads ECC Protection Address Range Register (MCR54). Init = 0. [28:20]: the highest protected address, in MiB; the MiB it names is protected too, so a range of n MiB from the start of DRAM is n - 1. Firmware reserves another 1/8 of the range for the ECC data.
 func (p *SdmcAst2400V1SDMC) ReadECCRANGE() uint32 {
     return uint32(reg.Read(uint32(p.Base) + 0x0054))
 }
 
-// WriteECCRANGE writes ECC Protection Address Range Register (MCR54). Init = 0. [28:20]: the highest protected address, in MiB.  Firmware reserves another 1/8 of the range for the ECC data.
+// WriteECCRANGE writes ECC Protection Address Range Register (MCR54). Init = 0. [28:20]: the highest protected address, in MiB; the MiB it names is protected too, so a range of n MiB from the start of DRAM is n - 1. Firmware reserves another 1/8 of the range for the ECC data.
 func (p *SdmcAst2400V1SDMC) WriteECCRANGE(val uint32) {
     reg.Write(uint32(p.Base)+0x0054, uint32(val))
 }

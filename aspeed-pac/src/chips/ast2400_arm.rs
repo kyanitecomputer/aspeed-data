@@ -2,7 +2,7 @@
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
-//!Peripheral access API (generated using chiptool v0.1.0 (711c987 2026-11-08))
+//!Peripheral access API (generated using chiptool v0.1.0 (d47e84e 2026-12-28))
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Interrupt {}
@@ -18,7 +18,7 @@ pub const SDMC: sdmc_ast2400_v1::SDMC = unsafe {
 pub const SCU: scu_ast2400_v1::SCU = unsafe {
     scu_ast2400_v1::SCU::from_ptr(0x1e6e_2000usize as _)
 };
-///ColdFire coprocessor control (SCU100-SCU118)
+///ColdFire coprocessor control (SCU100-SCU118), AST2400 only: absent on the AST1250
 pub const COPROC: coproc_v2::COPROC = unsafe {
     coproc_v2::COPROC::from_ptr(0x1e6e_2100usize as _)
 };
@@ -468,7 +468,7 @@ pub mod fmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
             }
         }
-        ///Interrupt Control and Status Register (FMC08). Init = 0.
+        ///Interrupt Control and Status Register (FMC08). Init = 0. The status bits are cleared by writing 1, so a modify() also acknowledges what is pending.
         #[inline(always)]
         pub const fn IRQ_CTRL(
             self,
@@ -543,7 +543,7 @@ pub mod fmc_ast2400_v1 {
         #[inline(always)]
         pub const fn DMA_LEN(
             self,
-        ) -> crate::common::Reg<FMC_VALUE32, crate::common::RW> {
+        ) -> crate::common::Reg<FMC_DMA_LEN, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
             }
@@ -780,7 +780,7 @@ pub mod fmc_ast2400_v1 {
             )
         }
     }
-    ///CEx Control Register (FMC10-FMC20), SPI flash interface. Bit 31 reserved (keep 0); bit 4 selects clock mode 0 or 3. NOR and NAND chip selects use other layouts, not modelled here.
+    ///CEx Control Register (FMC10-FMC20), SPI flash interface. Bit 31 reserved (keep 0). NOR and NAND chip selects use other layouts, not modelled here.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_CE_N_CTRL(pub u32);
@@ -820,6 +820,18 @@ pub mod fmc_ast2400_v1 {
         #[inline(always)]
         pub const fn set_DUAL_DATA_IN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///FMC10\[4\]: SPI clock mode. 0 = mode 0; 1 = mode 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLOCK_MODE_3(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///FMC10\[4\]: SPI clock mode. 0 = mode 0; 1 = mode 3.
+        #[inline(always)]
+        pub const fn set_CLOCK_MODE_3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
         ///FMC10\[5\]: 0 = MSB first (default); 1 = LSB first.
         #[must_use]
@@ -954,6 +966,7 @@ pub mod fmc_ast2400_v1 {
                 .field("CMD_MODE", &self.CMD_MODE())
                 .field("CE_STOP", &self.CE_STOP())
                 .field("DUAL_DATA_IN", &self.DUAL_DATA_IN())
+                .field("CLOCK_MODE_3", &self.CLOCK_MODE_3())
                 .field("BIT_ORDER", &self.BIT_ORDER())
                 .field("DUMMY_CYCLES_LO", &self.DUMMY_CYCLES_LO())
                 .field("CLK_FREQ_SEL", &self.CLK_FREQ_SEL())
@@ -972,11 +985,12 @@ pub mod fmc_ast2400_v1 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "FMC_CE_N_CTRL {{ CMD_MODE: {=u8:?}, CE_STOP: {=bool:?}, DUAL_DATA_IN: {=bool:?}, BIT_ORDER: {=bool:?}, DUMMY_CYCLES_LO: {=u8:?}, CLK_FREQ_SEL: {=u8:?}, DISABLE_CMD_MERGE: {=bool:?}, CLK_DIV4: {=bool:?}, DUMMY_CYCLES_HI: {=bool:?}, DUMMY_CMD_OUT: {=bool:?}, SPI_CMD: {=u8:?}, CE_INACTIVE: {=u8:?}, IO_MODE: {=u8:?} }}",
-                self.CMD_MODE(), self.CE_STOP(), self.DUAL_DATA_IN(), self.BIT_ORDER(),
-                self.DUMMY_CYCLES_LO(), self.CLK_FREQ_SEL(), self.DISABLE_CMD_MERGE(),
-                self.CLK_DIV4(), self.DUMMY_CYCLES_HI(), self.DUMMY_CMD_OUT(), self
-                .SPI_CMD(), self.CE_INACTIVE(), self.IO_MODE()
+                "FMC_CE_N_CTRL {{ CMD_MODE: {=u8:?}, CE_STOP: {=bool:?}, DUAL_DATA_IN: {=bool:?}, CLOCK_MODE_3: {=bool:?}, BIT_ORDER: {=bool:?}, DUMMY_CYCLES_LO: {=u8:?}, CLK_FREQ_SEL: {=u8:?}, DISABLE_CMD_MERGE: {=bool:?}, CLK_DIV4: {=bool:?}, DUMMY_CYCLES_HI: {=bool:?}, DUMMY_CMD_OUT: {=bool:?}, SPI_CMD: {=u8:?}, CE_INACTIVE: {=u8:?}, IO_MODE: {=u8:?} }}",
+                self.CMD_MODE(), self.CE_STOP(), self.DUAL_DATA_IN(), self
+                .CLOCK_MODE_3(), self.BIT_ORDER(), self.DUMMY_CYCLES_LO(), self
+                .CLK_FREQ_SEL(), self.DISABLE_CMD_MERGE(), self.CLK_DIV4(), self
+                .DUMMY_CYCLES_HI(), self.DUMMY_CMD_OUT(), self.SPI_CMD(), self
+                .CE_INACTIVE(), self.IO_MODE()
             )
         }
     }
@@ -1259,6 +1273,42 @@ pub mod fmc_ast2400_v1 {
                 self.DMA_EN(), self.DMA_WRITE(), self.CHECKSUM_ONLY(), self.CALIB_MODE(),
                 self.CALIB_CLK_FREQ(), self.CALIB_DELAY()
             )
+        }
+    }
+    ///DMA Length Register (FMC8C). Bits \[1:0\], \[31:25\] reserved.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FMC_DMA_LEN(pub u32);
+    impl FMC_DMA_LEN {
+        ///FMC8C\[24:2\]: DMA length in 4-byte words, minus one. 0 = 4 bytes; 0x7F_FFFF = 32 MB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x007f_ffff;
+            val as u32
+        }
+        ///FMC8C\[24:2\]: DMA length in 4-byte words, minus one. 0 = 4 bytes; 0x7F_FFFF = 32 MB.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x007f_ffff << 2usize))
+                | (((val as u32) & 0x007f_ffff) << 2usize);
+        }
+    }
+    impl Default for FMC_DMA_LEN {
+        #[inline(always)]
+        fn default() -> FMC_DMA_LEN {
+            FMC_DMA_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for FMC_DMA_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FMC_DMA_LEN").field("LEN", &self.LEN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FMC_DMA_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FMC_DMA_LEN {{ LEN: {=u32:?} }}", self.LEN())
         }
     }
     ///SPI Dummy Cycle Data Register (FMC54).
@@ -2107,14 +2157,14 @@ pub mod scu_ast2400_v1 {
         pub const fn set_POWER_DOWN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
-        ///SCU20\[17\]: M-PLL bypass mode: the output is CLKIN.
+        ///SCU20\[17\]: M-PLL bypass mode: the output is CLKIN. Set together with POWER_DOWN after reset; do not rely on the output then.
         #[must_use]
         #[inline(always)]
         pub const fn BYPASS(&self) -> bool {
             let val = (self.0 >> 17usize) & 0x01;
             val != 0
         }
-        ///SCU20\[17\]: M-PLL bypass mode: the output is CLKIN.
+        ///SCU20\[17\]: M-PLL bypass mode: the output is CLKIN. Set together with POWER_DOWN after reset; do not rely on the output then.
         #[inline(always)]
         pub const fn set_BYPASS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
@@ -2554,7 +2604,7 @@ pub mod sdmc_ast2400_v1 {
         #[inline(always)]
         pub const fn PAGE_MISS_MASK(
             self,
-        ) -> crate::common::Reg<SDMC_REQ_MASK, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_PAGE_MISS_MASK, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
             }
@@ -2581,7 +2631,7 @@ pub mod sdmc_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
             }
         }
-        ///ECC Protection Address Range Register (MCR54). Init = 0. \[28:20\]: the highest protected address, in MiB. Firmware reserves another 1/8 of the range for the ECC data.
+        ///ECC Protection Address Range Register (MCR54). Init = 0. \[28:20\]: the highest protected address, in MiB; the MiB it names is protected too, so a range of n MiB from the start of DRAM is n - 1. Firmware reserves another 1/8 of the range for the ECC data.
         #[inline(always)]
         pub const fn ECC_RANGE(
             self,
@@ -2666,7 +2716,7 @@ pub mod sdmc_ast2400_v1 {
         #[inline(always)]
         pub const fn DQ_DELAY_LO(
             self,
-        ) -> crate::common::Reg<SDMC_DQ_DELAY, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_DQ_DELAY_LO, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
             }
@@ -2675,7 +2725,7 @@ pub mod sdmc_ast2400_v1 {
         #[inline(always)]
         pub const fn DQ_DELAY_HI(
             self,
-        ) -> crate::common::Reg<SDMC_DQ_DELAY, crate::common::RW> {
+        ) -> crate::common::Reg<SDMC_DQ_DELAY_HI, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
             }
@@ -3738,11 +3788,51 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///DQ Input Delay Calibration Control (MCR80, MCR84).
+    ///DQ Input Delay Calibration Control #2 (MCR84). Bits \[31:24\] reserved.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct SDMC_DQ_DELAY(pub u32);
-    impl SDMC_DQ_DELAY {
+    pub struct SDMC_DQ_DELAY_HI(pub u32);
+    impl SDMC_DQ_DELAY_HI {
+        ///23:0\]: Eight 3-bit DQ input delay fine tunes, DQ8 at \[2:0\]. 0..3 = +0..+3; 4..7 = -4..-1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FINE_TUNE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///23:0\]: Eight 3-bit DQ input delay fine tunes, DQ8 at \[2:0\]. 0..3 = +0..+3; 4..7 = -4..-1.
+        #[inline(always)]
+        pub const fn set_FINE_TUNE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for SDMC_DQ_DELAY_HI {
+        #[inline(always)]
+        fn default() -> SDMC_DQ_DELAY_HI {
+            SDMC_DQ_DELAY_HI(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_DQ_DELAY_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_DQ_DELAY_HI")
+                .field("FINE_TUNE", &self.FINE_TUNE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_DQ_DELAY_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDMC_DQ_DELAY_HI {{ FINE_TUNE: {=u32:?} }}", self.FINE_TUNE()
+            )
+        }
+    }
+    ///DQ Input Delay Calibration Control
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_DQ_DELAY_LO(pub u32);
+    impl SDMC_DQ_DELAY_LO {
         ///23:0\]: Eight 3-bit DQ input delay fine tunes, the lowest DQ at \[2:0\]. 0..3 = +0..+3; 4..7 = -4..-1.
         #[must_use]
         #[inline(always)]
@@ -3756,64 +3846,64 @@ pub mod sdmc_ast2400_v1 {
             self.0 = (self.0 & !(0x00ff_ffff << 0usize))
                 | (((val as u32) & 0x00ff_ffff) << 0usize);
         }
-        ///28:24\] (read-only, MCR80): Current delay value.
+        ///28:24\] (read-only): Current delay value.
         #[must_use]
         #[inline(always)]
         pub const fn DELAY(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0x1f;
             val as u8
         }
-        ///28:24\] (read-only, MCR80): Current delay value.
+        ///28:24\] (read-only): Current delay value.
         #[inline(always)]
         pub const fn set_DELAY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
         }
-        ///29\] (read-only, MCR80): Ring count done.
+        ///29\] (read-only): Ring count done.
         #[must_use]
         #[inline(always)]
         pub const fn RING_DONE(&self) -> bool {
             let val = (self.0 >> 29usize) & 0x01;
             val != 0
         }
-        ///29\] (read-only, MCR80): Ring count done.
+        ///29\] (read-only): Ring count done.
         #[inline(always)]
         pub const fn set_RING_DONE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
         }
-        ///30\] (read-only, MCR80): Auto calibration locked.
+        ///30\] (read-only): Auto calibration locked.
         #[must_use]
         #[inline(always)]
         pub const fn LOCKED(&self) -> bool {
             let val = (self.0 >> 30usize) & 0x01;
             val != 0
         }
-        ///30\] (read-only, MCR80): Auto calibration locked.
+        ///30\] (read-only): Auto calibration locked.
         #[inline(always)]
         pub const fn set_LOCKED(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
         }
-        ///31\] (read-only, MCR80): CK duty count done.
+        ///31\] (read-only): CK duty count done.
         #[must_use]
         #[inline(always)]
         pub const fn CK_DUTY_DONE(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
-        ///31\] (read-only, MCR80): CK duty count done.
+        ///31\] (read-only): CK duty count done.
         #[inline(always)]
         pub const fn set_CK_DUTY_DONE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
         }
     }
-    impl Default for SDMC_DQ_DELAY {
+    impl Default for SDMC_DQ_DELAY_LO {
         #[inline(always)]
-        fn default() -> SDMC_DQ_DELAY {
-            SDMC_DQ_DELAY(0)
+        fn default() -> SDMC_DQ_DELAY_LO {
+            SDMC_DQ_DELAY_LO(0)
         }
     }
-    impl core::fmt::Debug for SDMC_DQ_DELAY {
+    impl core::fmt::Debug for SDMC_DQ_DELAY_LO {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("SDMC_DQ_DELAY")
+            f.debug_struct("SDMC_DQ_DELAY_LO")
                 .field("FINE_TUNE", &self.FINE_TUNE())
                 .field("DELAY", &self.DELAY())
                 .field("RING_DONE", &self.RING_DONE())
@@ -3823,11 +3913,11 @@ pub mod sdmc_ast2400_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for SDMC_DQ_DELAY {
+    impl defmt::Format for SDMC_DQ_DELAY_LO {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "SDMC_DQ_DELAY {{ FINE_TUNE: {=u32:?}, DELAY: {=u8:?}, RING_DONE: {=bool:?}, LOCKED: {=bool:?}, CK_DUTY_DONE: {=bool:?} }}",
+                "SDMC_DQ_DELAY_LO {{ FINE_TUNE: {=u32:?}, DELAY: {=u8:?}, RING_DONE: {=bool:?}, LOCKED: {=bool:?}, CK_DUTY_DONE: {=bool:?} }}",
                 self.FINE_TUNE(), self.DELAY(), self.RING_DONE(), self.LOCKED(), self
                 .CK_DUTY_DONE()
             )
@@ -4263,6 +4353,60 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
+    ///Page Miss Latency Mask Register (MCR38).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SDMC_PAGE_MISS_MASK(pub u32);
+    impl SDMC_PAGE_MISS_MASK {
+        ///MCR38\[2:0\]: Page miss latency threshold.
+        #[must_use]
+        #[inline(always)]
+        pub const fn THRESHOLD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///MCR38\[2:0\]: Page miss latency threshold.
+        #[inline(always)]
+        pub const fn set_THRESHOLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///MCR38\[31:3\]: Bit n masks REQn once the page miss counter passes THRESHOLD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x1fff_ffff;
+            val as u32
+        }
+        ///MCR38\[31:3\]: Bit n masks REQn once the page miss counter passes THRESHOLD.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x1fff_ffff << 3usize))
+                | (((val as u32) & 0x1fff_ffff) << 3usize);
+        }
+    }
+    impl Default for SDMC_PAGE_MISS_MASK {
+        #[inline(always)]
+        fn default() -> SDMC_PAGE_MISS_MASK {
+            SDMC_PAGE_MISS_MASK(0)
+        }
+    }
+    impl core::fmt::Debug for SDMC_PAGE_MISS_MASK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SDMC_PAGE_MISS_MASK")
+                .field("THRESHOLD", &self.THRESHOLD())
+                .field("MASK", &self.MASK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SDMC_PAGE_MISS_MASK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SDMC_PAGE_MISS_MASK {{ THRESHOLD: {=u8:?}, MASK: {=u32:?} }}", self
+                .THRESHOLD(), self.MASK()
+            )
+        }
+    }
     ///Power Control Register (MCR34). Bits \[27:17\] reserved.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
@@ -4688,19 +4832,19 @@ pub mod sdmc_ast2400_v1 {
             )
         }
     }
-    ///One bit per DRAM request (MCR08, MCR38).
+    ///One bit per DRAM request (MCR08).
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SDMC_REQ_MASK(pub u32);
     impl SDMC_REQ_MASK {
-        ///Bit n stands for REQn (MCR38 is shifted by 3).
+        ///Bit n stands for REQn.
         #[must_use]
         #[inline(always)]
         pub const fn MASK(&self) -> u32 {
             let val = (self.0 >> 0usize) & 0xffff_ffff;
             val as u32
         }
-        ///Bit n stands for REQn (MCR38 is shifted by 3).
+        ///Bit n stands for REQn.
         #[inline(always)]
         pub const fn set_MASK(&mut self, val: u32) {
             self.0 = (self.0 & !(0xffff_ffff << 0usize))
@@ -5562,14 +5706,14 @@ pub mod timer_ast2400_v1 {
         pub const fn set_T8_SEQ_OUT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///TMC34\[10\]: Timer 3 sequence pulse start counting. While 0 the counter holds the RELOAD value; when set it decrements, and on reaching 0 the output toggles and this bit clears itself.
+        ///TMC34\[10\]: Timer 3 sequence pulse start counting. While 0 the counter holds the RELOAD value; when set it decrements, and on reaching 0 the output toggles and this bit clears itself. A modify() of the register can set it again if timer 3 ends meanwhile.
         #[must_use]
         #[inline(always)]
         pub const fn T3_SEQ_START(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///TMC34\[10\]: Timer 3 sequence pulse start counting. While 0 the counter holds the RELOAD value; when set it decrements, and on reaching 0 the output toggles and this bit clears itself.
+        ///TMC34\[10\]: Timer 3 sequence pulse start counting. While 0 the counter holds the RELOAD value; when set it decrements, and on reaching 0 the output toggles and this bit clears itself. A modify() of the register can set it again if timer 3 ends meanwhile.
         #[inline(always)]
         pub const fn set_T3_SEQ_START(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
@@ -5754,7 +5898,7 @@ pub mod timer_ast2400_v1 {
     }
 }
 pub mod uart_v1 {
-    ///16550-compatible UART register block. Base address: UART11 at 0x7E79_0500 (CM3 view). All registers at 4-byte stride; only bits \[7:0\] carry data.
+    ///16550-compatible UART register block. All registers at 4-byte stride; only bits \[7:0\] carry data. RBR_THR and FCR_IIR are different registers for reads and writes: compose the value to write, never modify() them.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct UART {
         ptr: *mut u8,
@@ -6729,14 +6873,14 @@ pub mod wdt_ast2400_v1 {
         pub const fn set_WDT_INTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///WDT0C\[3\]: External signal enable after timeout (an active-high pulse on the WDTRST pin, ended only by SRST#).
+        ///WDT0C\[3\]: External signal enable after timeout (an active-high pulse on the WDTRST pin, RESET_WIDTH long; of the resets only SRST# ends it early).
         #[must_use]
         #[inline(always)]
         pub const fn WDT_EXT(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///WDT0C\[3\]: External signal enable after timeout (an active-high pulse on the WDTRST pin, ended only by SRST#).
+        ///WDT0C\[3\]: External signal enable after timeout (an active-high pulse on the WDTRST pin, RESET_WIDTH long; of the resets only SRST# ends it early).
         #[inline(always)]
         pub const fn set_WDT_EXT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);

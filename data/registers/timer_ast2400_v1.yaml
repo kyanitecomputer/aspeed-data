@@ -255,7 +255,8 @@ fieldset/TMC_CTRL2:
       description: >
         TMC34[10]: Timer 3 sequence pulse start counting.  While 0 the
         counter holds the RELOAD value; when set it decrements, and on
-        reaching 0 the output toggles and this bit clears itself.
+        reaching 0 the output toggles and this bit clears itself.  A
+        modify() of the register can set it again if timer 3 ends meanwhile.
       bit_offset: 10
       bit_size: 1
     - name: T4_SEQ_START

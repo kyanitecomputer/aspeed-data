@@ -125,7 +125,7 @@ block/SDMC:
         Bits [31:3]: bit n + 3 masks REQn once the page miss counter passes
         the threshold in bits [2:0].
       byte_offset: 0x38
-      fieldset: SDMC_REQ_MASK
+      fieldset: SDMC_PAGE_MISS_MASK
 
     - name: MAX_GRANT
       description: >
@@ -146,8 +146,9 @@ block/SDMC:
     - name: ECC_RANGE
       description: >
         ECC Protection Address Range Register (MCR54). Init = 0.
-        [28:20]: the highest protected address, in MiB.  Firmware reserves
-        another 1/8 of the range for the ECC data.
+        [28:20]: the highest protected address, in MiB; the MiB it names is
+        protected too, so a range of n MiB from the start of DRAM is n - 1.
+        Firmware reserves another 1/8 of the range for the ECC data.
       byte_offset: 0x54
       fieldset: SDMC_VALUE32
 
@@ -215,14 +216,14 @@ block/SDMC:
         [3n+2:3n]); 0..3 = +0..+3, 4..7 = -4..-1.  Bit 31 (read-only): the
         CK duty counter finished.
       byte_offset: 0x80
-      fieldset: SDMC_DQ_DELAY
+      fieldset: SDMC_DQ_DELAY_LO
 
     - name: DQ_DELAY_HI
       description: >
         DQ Input Delay Calibration Control #2 (MCR84). Init = 0.
         [23:0]: DQ8-DQ15 input delay fine tune, as DQ_DELAY_LO.
       byte_offset: 0x84
-      fieldset: SDMC_DQ_DELAY
+      fieldset: SDMC_DQ_DELAY_HI
 
     - name: DQ_DELAY_RING
       description: >
@@ -311,12 +312,26 @@ fieldset/SDMC_CONFIG:
       bit_size: 1
 
 fieldset/SDMC_REQ_MASK:
-  description: One bit per DRAM request (MCR08, MCR38).
+  description: One bit per DRAM request (MCR08).
   fields:
     - name: MASK
-      description: Bit n stands for REQn (MCR38 is shifted by 3).
+      description: Bit n stands for REQn.
       bit_offset: 0
       bit_size: 32
+
+fieldset/SDMC_PAGE_MISS_MASK:
+  description: Page Miss Latency Mask Register (MCR38).
+  fields:
+    - name: THRESHOLD
+      description: "MCR38[2:0]: Page miss latency threshold."
+      bit_offset: 0
+      bit_size: 3
+    - name: MASK
+      description: >
+        MCR38[31:3]: Bit n masks REQn once the page miss counter passes
+        THRESHOLD.
+      bit_offset: 3
+      bit_size: 29
 
 fieldset/SDMC_REFRESH:
   description: Refresh Timing Register (MCR0C).
@@ -880,8 +895,8 @@ fieldset/SDMC_TEST_CTRL:
       bit_offset: 16
       bit_size: 16
 
-fieldset/SDMC_DQ_DELAY:
-  description: DQ Input Delay Calibration Control (MCR80, MCR84).
+fieldset/SDMC_DQ_DELAY_LO:
+  description: DQ Input Delay Calibration Control #1 (MCR80).
   fields:
     - name: FINE_TUNE
       description: >
@@ -890,21 +905,32 @@ fieldset/SDMC_DQ_DELAY:
       bit_offset: 0
       bit_size: 24
     - name: DELAY
-      description: "[28:24] (read-only, MCR80): Current delay value."
+      description: "[28:24] (read-only): Current delay value."
       bit_offset: 24
       bit_size: 5
     - name: RING_DONE
-      description: "[29] (read-only, MCR80): Ring count done."
+      description: "[29] (read-only): Ring count done."
       bit_offset: 29
       bit_size: 1
     - name: LOCKED
-      description: "[30] (read-only, MCR80): Auto calibration locked."
+      description: "[30] (read-only): Auto calibration locked."
       bit_offset: 30
       bit_size: 1
     - name: CK_DUTY_DONE
-      description: "[31] (read-only, MCR80): CK duty count done."
+      description: "[31] (read-only): CK duty count done."
       bit_offset: 31
       bit_size: 1
+
+fieldset/SDMC_DQ_DELAY_HI:
+  description: >
+    DQ Input Delay Calibration Control #2 (MCR84).  Bits [31:24] reserved.
+  fields:
+    - name: FINE_TUNE
+      description: >
+        [23:0]: Eight 3-bit DQ input delay fine tunes, DQ8 at [2:0].
+        0..3 = +0..+3; 4..7 = -4..-1.
+      bit_offset: 0
+      bit_size: 24
 
 fieldset/SDMC_CK_DUTY:
   description: CK Duty Counter Value (MCR8C).

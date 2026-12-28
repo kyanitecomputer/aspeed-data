@@ -35,7 +35,10 @@ block/FMC:
       fieldset: FMC_CE_CTRL
 
     - name: IRQ_CTRL
-      description: Interrupt Control and Status Register (FMC08). Init = 0.
+      description: >
+        Interrupt Control and Status Register (FMC08). Init = 0.
+        The status bits are cleared by writing 1, so a modify() also
+        acknowledges what is pending.
       byte_offset: 0x08
       fieldset: FMC_IRQ_CTRL
 
@@ -93,7 +96,7 @@ block/FMC:
         DMA Length Register (FMC8C). Bits [24:2]: 0 = 4 bytes,
         0x7F_FFFF = 32 MB.  Counts down to 0 while the DMA runs.
       byte_offset: 0x8C
-      fieldset: FMC_VALUE32
+      fieldset: FMC_DMA_LEN
 
     - name: DMA_CHECKSUM
       description: >
@@ -112,6 +115,16 @@ block/FMC:
       fieldset: FMC_READ_TIMING
 
 # ── Fieldsets ──────────────────────────────────────────────────────────────────
+
+fieldset/FMC_DMA_LEN:
+  description: DMA Length Register (FMC8C).  Bits [1:0], [31:25] reserved.
+  fields:
+    - name: LEN
+      description: >
+        FMC8C[24:2]: DMA length in 4-byte words, minus one. 0 = 4 bytes;
+        0x7F_FFFF = 32 MB.
+      bit_offset: 2
+      bit_size: 23
 
 fieldset/FMC_VALUE32:
   description: Plain 32-bit value.
@@ -290,7 +303,7 @@ fieldset/FMC_IRQ_CTRL:
 fieldset/FMC_CE_N_CTRL:
   description: >
     CEx Control Register (FMC10-FMC20), SPI flash interface.
-    Bit 31 reserved (keep 0); bit 4 selects clock mode 0 or 3.  NOR and
+    Bit 31 reserved (keep 0).  NOR and
     NAND chip selects use other layouts, not modelled here.
   fields:
     - name: CMD_MODE
@@ -309,6 +322,10 @@ fieldset/FMC_CE_N_CTRL:
       description: >
         FMC10[3]: Enable dual data input mode. Valid only when IO_MODE = 0.
       bit_offset: 3
+      bit_size: 1
+    - name: CLOCK_MODE_3
+      description: "FMC10[4]: SPI clock mode. 0 = mode 0; 1 = mode 3."
+      bit_offset: 4
       bit_size: 1
     - name: BIT_ORDER
       description: "FMC10[5]: 0 = MSB first (default); 1 = LSB first."

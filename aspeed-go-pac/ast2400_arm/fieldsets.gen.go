@@ -91,7 +91,7 @@ const (
     FmcAst2400V1FMCCECTRLCE4DIV2Msk = 0x1 << 12
 )
 
-// fmc_ast2400_v1::FMC_CE_N_CTRL CEx Control Register (FMC10-FMC20), SPI flash interface. Bit 31 reserved (keep 0); bit 4 selects clock mode 0 or 3.  NOR and NAND chip selects use other layouts, not modelled here.
+// fmc_ast2400_v1::FMC_CE_N_CTRL CEx Control Register (FMC10-FMC20), SPI flash interface. Bit 31 reserved (keep 0).  NOR and NAND chip selects use other layouts, not modelled here.
 const (
     // CMDMODE FMC10[1:0]: Command mode. 00 = normal read (03h); 01 = read command; 10 = write command; 11 = user mode.
     FmcAst2400V1FMCCENCTRLCMDMODEPos = 0
@@ -102,6 +102,9 @@ const (
     // DUALDATAIN FMC10[3]: Enable dual data input mode. Valid only when IO_MODE = 0.
     FmcAst2400V1FMCCENCTRLDUALDATAINPos = 3
     FmcAst2400V1FMCCENCTRLDUALDATAINMsk = 0x1 << 3
+    // CLOCKMODE3 FMC10[4]: SPI clock mode. 0 = mode 0; 1 = mode 3.
+    FmcAst2400V1FMCCENCTRLCLOCKMODE3Pos = 4
+    FmcAst2400V1FMCCENCTRLCLOCKMODE3Msk = 0x1 << 4
     // BITORDER FMC10[5]: 0 = MSB first (default); 1 = LSB first.
     FmcAst2400V1FMCCENCTRLBITORDERPos = 5
     FmcAst2400V1FMCCENCTRLBITORDERMsk = 0x1 << 5
@@ -191,6 +194,13 @@ const (
     // CALIBDELAY FMC80[11:8]: SPI read data input delay for calibration (encoding as FMC94).
     FmcAst2400V1FMCDMACTRLCALIBDELAYPos = 8
     FmcAst2400V1FMCDMACTRLCALIBDELAYMsk = 0xf << 8
+)
+
+// fmc_ast2400_v1::FMC_DMA_LEN DMA Length Register (FMC8C).  Bits [1:0], [31:25] reserved.
+const (
+    // LEN FMC8C[24:2]: DMA length in 4-byte words, minus one. 0 = 4 bytes; 0x7F_FFFF = 32 MB.
+    FmcAst2400V1FMCDMALENLENPos = 2
+    FmcAst2400V1FMCDMALENLENMsk = 0x7fffff << 2
 )
 
 // fmc_ast2400_v1::FMC_DUMMY_DATA SPI Dummy Cycle Data Register (FMC54).
@@ -360,7 +370,7 @@ const (
     // POWERDOWN SCU20[16]: Turn off the M-PLL (power down, output 0).
     ScuAst2400V1SCUMPLLPOWERDOWNPos = 16
     ScuAst2400V1SCUMPLLPOWERDOWNMsk = 0x1 << 16
-    // BYPASS SCU20[17]: M-PLL bypass mode: the output is CLKIN.
+    // BYPASS SCU20[17]: M-PLL bypass mode: the output is CLKIN.  Set together with POWER_DOWN after reset; do not rely on the output then.
     ScuAst2400V1SCUMPLLBYPASSPos = 17
     ScuAst2400V1SCUMPLLBYPASSMsk = 0x1 << 17
 )
@@ -634,23 +644,30 @@ const (
     SdmcAst2400V1SDMCDLLCTRL2DLL2SADJ1Msk = 0xff << 24
 )
 
-// sdmc_ast2400_v1::SDMC_DQ_DELAY DQ Input Delay Calibration Control (MCR80, MCR84).
+// sdmc_ast2400_v1::SDMC_DQ_DELAY_HI DQ Input Delay Calibration Control #2 (MCR84).  Bits [31:24] reserved.
+const (
+    // FINETUNE [23:0]: Eight 3-bit DQ input delay fine tunes, DQ8 at [2:0]. 0..3 = +0..+3; 4..7 = -4..-1.
+    SdmcAst2400V1SDMCDQDELAYHIFINETUNEPos = 0
+    SdmcAst2400V1SDMCDQDELAYHIFINETUNEMsk = 0xffffff << 0
+)
+
+// sdmc_ast2400_v1::SDMC_DQ_DELAY_LO DQ Input Delay Calibration Control
 const (
     // FINETUNE [23:0]: Eight 3-bit DQ input delay fine tunes, the lowest DQ at [2:0].  0..3 = +0..+3; 4..7 = -4..-1.
-    SdmcAst2400V1SDMCDQDELAYFINETUNEPos = 0
-    SdmcAst2400V1SDMCDQDELAYFINETUNEMsk = 0xffffff << 0
-    // DELAY [28:24] (read-only, MCR80): Current delay value.
-    SdmcAst2400V1SDMCDQDELAYDELAYPos = 24
-    SdmcAst2400V1SDMCDQDELAYDELAYMsk = 0x1f << 24
-    // RINGDONE [29] (read-only, MCR80): Ring count done.
-    SdmcAst2400V1SDMCDQDELAYRINGDONEPos = 29
-    SdmcAst2400V1SDMCDQDELAYRINGDONEMsk = 0x1 << 29
-    // LOCKED [30] (read-only, MCR80): Auto calibration locked.
-    SdmcAst2400V1SDMCDQDELAYLOCKEDPos = 30
-    SdmcAst2400V1SDMCDQDELAYLOCKEDMsk = 0x1 << 30
-    // CKDUTYDONE [31] (read-only, MCR80): CK duty count done.
-    SdmcAst2400V1SDMCDQDELAYCKDUTYDONEPos = 31
-    SdmcAst2400V1SDMCDQDELAYCKDUTYDONEMsk = 0x1 << 31
+    SdmcAst2400V1SDMCDQDELAYLOFINETUNEPos = 0
+    SdmcAst2400V1SDMCDQDELAYLOFINETUNEMsk = 0xffffff << 0
+    // DELAY [28:24] (read-only): Current delay value.
+    SdmcAst2400V1SDMCDQDELAYLODELAYPos = 24
+    SdmcAst2400V1SDMCDQDELAYLODELAYMsk = 0x1f << 24
+    // RINGDONE [29] (read-only): Ring count done.
+    SdmcAst2400V1SDMCDQDELAYLORINGDONEPos = 29
+    SdmcAst2400V1SDMCDQDELAYLORINGDONEMsk = 0x1 << 29
+    // LOCKED [30] (read-only): Auto calibration locked.
+    SdmcAst2400V1SDMCDQDELAYLOLOCKEDPos = 30
+    SdmcAst2400V1SDMCDQDELAYLOLOCKEDMsk = 0x1 << 30
+    // CKDUTYDONE [31] (read-only): CK duty count done.
+    SdmcAst2400V1SDMCDQDELAYLOCKDUTYDONEPos = 31
+    SdmcAst2400V1SDMCDQDELAYLOCKDUTYDONEMsk = 0x1 << 31
 )
 
 // sdmc_ast2400_v1::SDMC_INT_CTRL Interrupt Control/Status Register (MCR50).
@@ -739,6 +756,16 @@ const (
     // REG MCR28[2:1]: Mode register. 0 = MRS (MR0); 1 = EMRS (MR1); 2 = EMRS2 (MR2); 3 = EMRS3 (MR3).
     SdmcAst2400V1SDMCMRSCTRLREGPos = 1
     SdmcAst2400V1SDMCMRSCTRLREGMsk = 0x3 << 1
+)
+
+// sdmc_ast2400_v1::SDMC_PAGE_MISS_MASK Page Miss Latency Mask Register (MCR38).
+const (
+    // THRESHOLD MCR38[2:0]: Page miss latency threshold.
+    SdmcAst2400V1SDMCPAGEMISSMASKTHRESHOLDPos = 0
+    SdmcAst2400V1SDMCPAGEMISSMASKTHRESHOLDMsk = 0x7 << 0
+    // MASK MCR38[31:3]: Bit n masks REQn once the page miss counter passes THRESHOLD.
+    SdmcAst2400V1SDMCPAGEMISSMASKMASKPos = 3
+    SdmcAst2400V1SDMCPAGEMISSMASKMASKMsk = 0x1fffffff << 3
 )
 
 // sdmc_ast2400_v1::SDMC_POWER_CTRL Power Control Register (MCR34).  Bits [27:17] reserved.
@@ -831,9 +858,9 @@ const (
     SdmcAst2400V1SDMCREFRESHZQCSEXIT128Msk = 0x1 << 31
 )
 
-// sdmc_ast2400_v1::SDMC_REQ_MASK One bit per DRAM request (MCR08, MCR38).
+// sdmc_ast2400_v1::SDMC_REQ_MASK One bit per DRAM request (MCR08).
 const (
-    // MASK Bit n stands for REQn (MCR38 is shifted by 3).
+    // MASK Bit n stands for REQn.
     SdmcAst2400V1SDMCREQMASKMASKPos = 0
     SdmcAst2400V1SDMCREQMASKMASKMsk = 0xffffffff << 0
 )
@@ -997,7 +1024,7 @@ const (
     // T8SEQOUTEN TMC34[7]: Timer 8 sequence pulse output enable.
     TimerAst2400V1TMCCTRL2T8SEQOUTENPos = 7
     TimerAst2400V1TMCCTRL2T8SEQOUTENMsk = 0x1 << 7
-    // T3SEQSTART TMC34[10]: Timer 3 sequence pulse start counting.  While 0 the counter holds the RELOAD value; when set it decrements, and on reaching 0 the output toggles and this bit clears itself.
+    // T3SEQSTART TMC34[10]: Timer 3 sequence pulse start counting.  While 0 the counter holds the RELOAD value; when set it decrements, and on reaching 0 the output toggles and this bit clears itself.  A modify() of the register can set it again if timer 3 ends meanwhile.
     TimerAst2400V1TMCCTRL2T3SEQSTARTPos = 10
     TimerAst2400V1TMCCTRL2T3SEQSTARTMsk = 0x1 << 10
     // T4SEQSTART TMC34[11]: Timer 4 sequence pulse start counting.
@@ -1208,7 +1235,7 @@ const (
     // WDTINTR WDT0C[2]: Interrupt after timeout.
     WdtAst2400V1WDTCTRLWDTINTRPos = 2
     WdtAst2400V1WDTCTRLWDTINTRMsk = 0x1 << 2
-    // WDTEXT WDT0C[3]: External signal enable after timeout (an active-high pulse on the WDTRST pin, ended only by SRST#).
+    // WDTEXT WDT0C[3]: External signal enable after timeout (an active-high pulse on the WDTRST pin, RESET_WIDTH long; of the resets only SRST# ends it early).
     WdtAst2400V1WDTCTRLWDTEXTPos = 3
     WdtAst2400V1WDTCTRLWDTEXTMsk = 0x1 << 3
     // CLK1MHZ WDT0C[4]: Clock select for WDT counter. 0 = PCLK; 1 = 1 MHz.

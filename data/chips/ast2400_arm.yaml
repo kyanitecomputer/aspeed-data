@@ -16,7 +16,8 @@
 # Interrupts: VIC, driven by the firmware itself (arch: bare).  Not
 #      modelled yet.
 #
-# UARTs reuse uart_v1 (16550, 4-byte stride).  The UART clock is 24 MHz.
+# UARTs reuse uart_v1 (16550, 4-byte stride).  The UART clock is 24 MHz, or
+# 24 MHz / 13 with SCU2C[12].
 
 name:   AST2400_ARM
 family: ast24xx
@@ -47,7 +48,7 @@ peripherals:
   - name:    COPROC
     block:   coproc_v2::COPROC
     address: 0x1E6E2100
-    description: "ColdFire coprocessor control (SCU100-SCU118)"
+    description: "ColdFire coprocessor control (SCU100-SCU118), AST2400 only: absent on the AST1250"
 
   - name:    TIMER
     block:   timer_ast2400_v1::TIMER

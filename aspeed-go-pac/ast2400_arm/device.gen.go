@@ -10,7 +10,7 @@ const (
     SDMC_BASE = 0x1e6e0000
     // SCU_BASE System control unit (SCU)
     SCU_BASE = 0x1e6e2000
-    // COPROC_BASE ColdFire coprocessor control (SCU100-SCU118)
+    // COPROC_BASE ColdFire coprocessor control (SCU100-SCU118), AST2400 only: absent on the AST1250
     COPROC_BASE = 0x1e6e2100
     // TIMER_BASE Timer controller (TMC), 8 timers
     TIMER_BASE = 0x1e782000

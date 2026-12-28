@@ -137,7 +137,8 @@ fieldset/COPROC_SEG_BASE:
     - name: BASE
       description: >
         BMC target base address bits [31:20] (1 MB-aligned).
-        Example: to map ColdFire segment to BMC 0x1E780000, set BASE = 0x1E7.
+        Example: BASE = 0x1E7 maps the segment to BMC 0x1E70_0000, where
+        0x1E78_0000 is at offset 0x8_0000.
       bit_offset: 20
       bit_size: 12
 
