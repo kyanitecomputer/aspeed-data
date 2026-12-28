@@ -1836,7 +1836,7 @@ func (v SCUClkSel) D1clkSel() uint8 { return uint8(v >> 8 & 0x7) }
 // WithD1clkSel returns v with another D1clkSel.
 func (v SCUClkSel) WithD1clkSel(x uint8) SCUClkSel { return v&^(0x7<<8) | SCUClkSel(x)&0x7<<8 }
 
-// EMMCFromMpll returns bit [11]: Source of the eMMC clock: 0 = H-PLL / 2, 1 = M-PLL.
+// EMMCFromMpll returns bit [11]: eMMC clock comes from 0 = half of the H-PLL, 1 = the M-PLL.
 func (v SCUClkSel) EMMCFromMpll() bool { return v&(1<<11) != 0 }
 
 // WithEMMCFromMpll returns v with another EMMCFromMpll.
@@ -3423,7 +3423,7 @@ func (v SCUDebugCtrl) WithPCIETraceDis(on bool) SCUDebugCtrl {
 	return v &^ (1 << 5)
 }
 
-// PCIERcDis returns bit [6]: Use of the PCIe device port as a root complex.
+// PCIERcDis returns bit [6]: The PCIe port of the device cannot become a root complex.
 func (v SCUDebugCtrl) PCIERcDis() bool { return v&(1<<6) != 0 }
 
 // WithPCIERcDis returns v with another PCIERcDis.
@@ -6474,7 +6474,7 @@ func (v SCUHwstrap2) WithFwspiAddrClear(on bool) SCUHwstrap2 {
 	return v &^ (1 << 9)
 }
 
-// FwspiAddrDetect returns bit [10]: Find out at boot if the boot SPI flash is in 3-byte or 4-byte address mode. With a flash of known size and mode set FWSPI_SIZE instead.
+// FwspiAddrDetect returns bit [10]: Probe the address mode (3 or 4 bytes) of the boot SPI flash at boot. With a flash of known size and mode set FWSPI_SIZE instead.
 func (v SCUHwstrap2) FwspiAddrDetect() bool { return v&(1<<10) != 0 }
 
 // WithFwspiAddrDetect returns v with another FwspiAddrDetect.
@@ -6590,7 +6590,7 @@ func (v SCUHwstrap2) WithHspiAuxEn(on bool) SCUHwstrap2 {
 	return v &^ (1 << 27)
 }
 
-// GPIOPassEn returns bit [28]: Pass GPIOP0 to GPIOP1, GPIOP2 to GPIOP3 and GPIOP4 to GPIOP5 from power-on.
+// GPIOPassEn returns bit [28]: Pass-through of the pairs GPIOP0/P1, GPIOP2/P3 and GPIOP4/P5 is on from power-on.
 func (v SCUHwstrap2) GPIOPassEn() bool { return v&(1<<28) != 0 }
 
 // WithGPIOPassEn returns v with another GPIOPassEn.

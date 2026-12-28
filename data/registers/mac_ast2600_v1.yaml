@@ -1076,8 +1076,8 @@ fieldset/MAC_FCR:
     - name: FC_THR
       description: >
         Bits [15:9]: Free space in the receive FIFO in units of 256 bytes, as
-        FC_HTHR_SEL says. Below the low threshold a pause frame is sent, above
-        the high one a frame that ends the pause.
+        FC_HTHR_SEL says. Less than the low threshold starts a pause at the
+        sender, more than the high one ends it.
       bit_offset: 9
       bit_size: 7
     - name: PAUSE_TIME
