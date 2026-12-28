@@ -284,4 +284,9 @@ peripherals:
     address: 0x1E700000
     description: "Video engine"
 
+  - name:    SRAM_CTRL
+    block:   sram_ast2600_v1::SRAM
+    address: 0x1E720000
+    description: "Write protection of the SRAM"
+
 interrupts: []
