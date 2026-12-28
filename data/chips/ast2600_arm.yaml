@@ -479,4 +479,9 @@ peripherals:
     address: 0x1E788800
     description: "Virtual UART 2 over PCIe, BMC side"
 
+  - name:    LPC
+    block:   lpc_ast2600_v1::LPC
+    address: 0x1E789000
+    description: "LPC controller"
+
 interrupts: []
