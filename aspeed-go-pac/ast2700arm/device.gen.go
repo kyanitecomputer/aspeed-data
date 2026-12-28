@@ -203,6 +203,14 @@ const (
 	SLI1Base = 0x14c1e000
 	// DisplayPort transmitter
 	DPBase = 0x12c0a000
+	// VGA packer of the CPU die
+	VGAPackerCPUBase = 0x12c1d000
+	// VGA retimer of the CPU die
+	VGARetimerCPUBase = 0x12c1d100
+	// VGA packer of the I/O die
+	VGAPackerIOBase = 0x14c3a000
+	// VGA retimer of the I/O die
+	VGARetimerIOBase = 0x14c3a100
 )
 
 // Interrupt numbers.
