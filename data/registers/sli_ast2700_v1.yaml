@@ -1,703 +1,2424 @@
-# AST2700 SLI (Serial Link Interface) — CPU-die ↔ IO-die interconnect.
-#
-# Each SLI instance (SLI0 / SLI1) contains three independent sub-channels:
-#
-#   Channel  Offset  Protocol          Lanes
-#   ───────  ──────  ────────────────  ─────
-#   SLIM     +0x000  MBUS (memory)     4
-#   SLIH     +0x200  AHB               2
-#   SLIV     +0x400  Video             2
-#
-# Hardware instances (BootMCU view):
-#   SLI0_SLIM  0x12C17000  CPU-die MBUS downstream
-#   SLI0_SLIH  0x12C17200  CPU-die AHB downstream
-#   SLI0_SLIV  0x12C17400  CPU-die Video downstream
-#   SLI1_SLIM  0x14C1E000  IO-die MBUS upstream
-#   SLI1_SLIH  0x14C1E200  IO-die AHB upstream
-#   SLI1_SLIV  0x14C1E400  IO-die Video upstream
-#
-# All three sub-channels share the same register layout (this block).
-# SLIM additionally uses MARB_FUNC_I at 0x060 and CTRL_IV for its TX
-# pad delays; SLIH/SLIV pack TX1/TX0 into CTRL_III alongside RX1/RX0.
-#
-# Init sequence:
-#   1. init_f(): Calibrate SLIH and SLIM downstream (SLI0) — run on BootMCU.
-#   2. init_r(): Wait for IO-die ready, restore AHB timeouts, calibrate SLIV.
-#
-#         aspeed-rs embassy-aspeed/src/sli.rs (hardware-verified on AST2750-A1)
+# AST2700 SLI: link between the CPU die and the I/O die. One controller on each die, with three channels:
+# SLIM carries memory bus traffic (offset 0x000), SLIH carries AHB traffic (0x200), SLIV carries video (0x400).
+# Each channel has its own PHY lanes, delay settings, interrupts and a small built-in control packet protocol.
+# The two dies differ in the order of the delay fields and in some extra registers, so there is one block per die.
+# CPU die at 0x12C17000, I/O die at 0x14C1E000. Delay fields: UP is the lane towards the CPU die, DN the lane towards the I/O die.
 
-block/SLI_CHANNEL:
+block/SLI_CPU:
   description: >
-    AST2700 SLI sub-channel register block.
-    Shared layout used by SLIM (MBUS), SLIH (AHB), and SLIV (Video).
-    Each SLI instance has three sub-channels at offsets 0x000, 0x200, 0x400.
+    Link controller of the CPU die, channels SLIM, SLIH and SLIV. Base
+    0x12C17000 as the CPU cores see it.
   items:
-    - name: CTRL_I
+    - name: SLIM_CTRL_I
       description: >
-        Control register I.
-        Contains main operational control bits: reset trigger, bus clear,
-        TX/RX clear, TX mode, PHY LAH selection, clock-change behaviour,
-        and suspend control.
-      byte_offset: 0x00
-      fieldset: CTRL_I
+        Control of the memory bus channel: reset, clearing, error handling.
+        Reset 0x20.
+      byte_offset: 0x0
+      fieldset: SLIM_CTRL_I
 
-    - name: CTRL_II
+    - name: SLIM_CTRL_II
       description: >
-        Control register II.
-        Contains SLIV TX enter-suspend wait count (bits [15:14]).
-        Other bits are reserved.
-      byte_offset: 0x04
-      fieldset: CTRL_II
+        Timing of the channel and control packets sent by software. Reset 2.
+      byte_offset: 0x4
+      fieldset: SLIM_CTRL_II
 
-    - name: CTRL_III
+    - name: SLIM_CTRL_III
       description: >
-        Control register III — clock selects and pad delays (first set).
-        [31:28] = engine clock select (SLI_CLK_SEL).
-        [27:24] = PHY TX clock select (SLI_PHYCLK_SEL).
-        For SLIH/SLIV: [23:18]=PAD_DLY_TX1, [17:12]=PAD_DLY_TX0,
-                       [11:6]=PAD_DLY_RX1, [5:0]=PAD_DLY_RX0.
-        For SLIM:      [23:18]=PAD_DLY_RX3, [17:12]=PAD_DLY_RX2,
-                       [11:6]=PAD_DLY_RX1, [5:0]=PAD_DLY_RX0
-                       (TX delays are in CTRL_IV).
-      byte_offset: 0x08
-      fieldset: CTRL_III
+        Receive data lane delays. Reset 0.
+      byte_offset: 0x8
+      fieldset: SLIM_RX_DLY_CPU
 
-    - name: CTRL_IV
+    - name: SLIM_CTRL_IV
       description: >
-        Control register IV — SLIM TX pad delays.
-        [23:18]=PAD_DLY_TX3, [17:12]=PAD_DLY_TX2,
-        [11:6]=PAD_DLY_TX1, [5:0]=PAD_DLY_TX0.
-        Only meaningful for SLIM; not used on SLIH or SLIV.
-      byte_offset: 0x0C
-      fieldset: CTRL_IV
+        Transmit data lane delays. Reset 0.
+      byte_offset: 0xc
+      fieldset: SLIM_TX_DLY_CPU
 
-    - name: INTR_EN
+    - name: SLIM_INTR_EN
       description: >
-        Interrupt enable register.
-        Each bit enables the corresponding interrupt in INTR_STATUS.
-        Write 1 to enable, 0 to mask.
+        Interrupt enables. Reset 0.
       byte_offset: 0x10
-      fieldset: INTR
+      fieldset: SLIM_CPU_IRQ_EN
 
-    - name: INTR_STATUS
+    - name: SLIM_INTR_STATUS
       description: >
-        Interrupt status register.
-        Bits are set by hardware events and cleared by writing 1.
-        Write 0xFFFFF to clear all pending interrupts.
+        Interrupt status, write 1 to clear. Reset 0.
       byte_offset: 0x14
-      fieldset: INTR
+      fieldset: SLIM_CPU_IRQ_STA
 
-    - name: REGW_DATA
-      description: Register-write control packet data register.
+    - name: SLIM_REGW_DATA
+      description: >
+        Data of a register write control packet. Sent when SLIM_CTRL_II
+        selects a write. Reset 0.
       byte_offset: 0x18
+      fieldset: SLI_CPU_VALUE32
 
-    - name: PAD_CTRL
-      description: SLIH pad configuration register; reserved on SLIM/SLIV.
-      byte_offset: 0x1C
-      fieldset: PAD_CTRL
-
-    - name: REGR_DATA
-      description: Register-read control packet data register.
+    - name: SLIM_REGR_DATA
+      description: >
+        Data returned by a register read control packet. Reset 0.
       byte_offset: 0x20
       access: Read
+      fieldset: SLI_CPU_VALUE32
 
-    - name: STATUS
-      description: PHY status and packet-ID tracking register.
+    - name: SLIM_STATUS
+      description: >
+        PHY state and the IDs of the last control and error packets. Reset 0.
       byte_offset: 0x30
       access: Read
-      fieldset: STATUS
+      fieldset: SLI_STATUS
 
-    - name: STATUS_I
-      description: Controller debug status register I.
+    - name: SLIM_STATUS_I
+      description: >
+        Debug: idle flags and state machines of the controller. Reset 0.
       byte_offset: 0x34
       access: Read
+      fieldset: SLI_CPU_VALUE32
 
-    - name: STATUS_II
-      description: Controller debug status register II.
+    - name: SLIM_STATUS_II
+      description: >
+        Debug: FIFO levels of the memory bus. Reset 0.
       byte_offset: 0x38
       access: Read
+      fieldset: SLI_CPU_VALUE32
 
-    - name: STATUS_III
-      description: Controller debug status register III.
-      byte_offset: 0x3C
-      access: Read
-
-    - name: SYNC_REC_I
-      description: RX PHY sync record register I.
+    - name: SLIM_SYNC_REC_I
+      description: >
+        Debug: record of the receive PHY sync, part 1. Reset 0.
       byte_offset: 0x50
       access: Read
+      fieldset: SLI_CPU_VALUE32
 
-    - name: SYNC_REC_II
-      description: RX PHY sync record register II.
+    - name: SLIM_SYNC_REC_II
+      description: >
+        Debug: record of the receive PHY sync, part 2. Reset 0.
       byte_offset: 0x54
       access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIH_CTRL_I
+      description: >
+        Control of the AHB channel: reset, clearing, error handling, speed
+        down. Reset 0x20.
+      byte_offset: 0x200
+      fieldset: SLIH_CTRL_I
+
+    - name: SLIH_CTRL_II
+      description: >
+        Timing of the channel and control packets sent by software. Reset 2.
+      byte_offset: 0x204
+      fieldset: SLIH_CTRL_II
+
+    - name: SLIH_CTRL_III
+      description: >
+        Clock selection and receive data lane delays. Reset 0.
+      byte_offset: 0x208
+      fieldset: SLIH_DLY_CPU
+
+    - name: SLIH_CTRL_IV
+      description: >
+        Clock lane delays. Reset 0.
+      byte_offset: 0x20c
+      fieldset: SLIH_CTRL_IV
+
+    - name: SLIH_INTR_EN
+      description: >
+        Interrupt enables. Reset 0.
+      byte_offset: 0x210
+      fieldset: SLIH_IRQ_EN
+
+    - name: SLIH_INTR_STATUS
+      description: >
+        Interrupt status, write 1 to clear. Reset 0.
+      byte_offset: 0x214
+      fieldset: SLIH_IRQ_STA
+
+    - name: SLIH_PAD_CTRL
+      description: >
+        Pad settings of the link, shared by all channels. Reset 0x403C3036.
+      byte_offset: 0x21c
+      fieldset: SLIH_PAD_CTRL_CPU
+
+    - name: SLIH_STATUS
+      description: >
+        PHY state and the IDs of the last control and error packets. Reset 0.
+      byte_offset: 0x230
+      access: Read
+      fieldset: SLI_STATUS
+
+    - name: SLIH_STATUS_I
+      description: >
+        Debug: idle flags and state machines of the controller. Reset 0.
+      byte_offset: 0x234
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIH_STATUS_II
+      description: >
+        Debug: FIFO levels of the AHB master and slave. Reset 0.
+      byte_offset: 0x238
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIH_STATUS_III
+      description: >
+        Debug: FIFO levels and counters of the AHB slave. Reset 0.
+      byte_offset: 0x23c
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIH_SYNC_REC_I
+      description: >
+        Debug: record of the receive PHY sync, part 1. Reset 0.
+      byte_offset: 0x250
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIH_SYNC_REC_II
+      description: >
+        Debug: record of the receive PHY sync, part 2. Reset 0.
+      byte_offset: 0x254
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_CTRL_I
+      description: >
+        Control of the video channel: reset, clearing, mode, error handling.
+        Reset 0xC020.
+      byte_offset: 0x400
+      fieldset: SLIV_CTRL_I_CPU
+
+    - name: SLIV_CTRL_II
+      description: >
+        Timing of the channel and control packets sent by software. Reset 2.
+      byte_offset: 0x404
+      fieldset: SLIV_CTRL_II
+
+    - name: SLIV_CTRL_III
+      description: >
+        Receive data lane delays. Reset 0.
+      byte_offset: 0x408
+      fieldset: SLIV_DLY_CPU
+
+    - name: SLIV_INTR_EN
+      description: >
+        Interrupt enables. Reset 0.
+      byte_offset: 0x410
+      fieldset: SLIV_IRQ_EN
+
+    - name: SLIV_INTR_STATUS
+      description: >
+        Interrupt status, write 1 to clear. Reset 0.
+      byte_offset: 0x414
+      fieldset: SLIV_IRQ_STA
+
+    - name: SLIV_REGW_DATA
+      description: >
+        Data of a register write control packet. Sent when SLIV_CTRL_II
+        selects a write. Reset 0.
+      byte_offset: 0x418
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_STATUS
+      description: >
+        PHY state and the IDs of the last control and error packets. Reset 0.
+      byte_offset: 0x430
+      access: Read
+      fieldset: SLI_STATUS
+
+    - name: SLIV_STATUS_I
+      description: >
+        Debug: idle flags and state machines of the controller. Reset 0.
+      byte_offset: 0x434
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_STATUS_II
+      description: >
+        Debug: ID of the last received packet in bits 7:0. Reset 0.
+      byte_offset: 0x438
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_STATUS_III
+      description: >
+        Debug: FIFO levels of the video channel. Reset 0.
+      byte_offset: 0x43c
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_SYNC_REC_I
+      description: >
+        Debug: record of the receive PHY sync, part 1. Reset 0.
+      byte_offset: 0x450
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_SYNC_REC_II
+      description: >
+        Debug: record of the receive PHY sync, part 2. Reset 0.
+      byte_offset: 0x454
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+block/SLI_IO:
+  description: >
+    Link controller of the I/O die, channels SLIM, SLIH and SLIV. Base
+    0x14C1E000 as the CPU cores see it.
+  items:
+    - name: SLIM_CTRL_I
+      description: >
+        Control of the memory bus channel: reset, clearing, error handling.
+        Reset 0x20.
+      byte_offset: 0x0
+      fieldset: SLIM_CTRL_I
+
+    - name: SLIM_CTRL_II
+      description: >
+        Timing of the channel and control packets sent by software. Reset 2.
+      byte_offset: 0x4
+      fieldset: SLIM_CTRL_II
+
+    - name: SLIM_CTRL_III
+      description: >
+        Receive data lane delays. Reset 0.
+      byte_offset: 0x8
+      fieldset: SLIM_RX_DLY_IO
+
+    - name: SLIM_CTRL_IV
+      description: >
+        Transmit data lane delays. Reset 0.
+      byte_offset: 0xc
+      fieldset: SLIM_TX_DLY_IO
+
+    - name: SLIM_INTR_EN
+      description: >
+        Interrupt enables. Reset 0.
+      byte_offset: 0x10
+      fieldset: SLIM_IO_IRQ_EN
+
+    - name: SLIM_INTR_STATUS
+      description: >
+        Interrupt status, write 1 to clear. Reset 0.
+      byte_offset: 0x14
+      fieldset: SLIM_IO_IRQ_STA
+
+    - name: SLIM_REGW_DATA
+      description: >
+        Data of a register write control packet. Sent when SLIM_CTRL_II
+        selects a write. Reset 0.
+      byte_offset: 0x18
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIM_REGR_DATA
+      description: >
+        Data returned by a register read control packet. Reset 0.
+      byte_offset: 0x20
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIM_STATUS
+      description: >
+        PHY state and the IDs of the last control and error packets. Reset 0.
+      byte_offset: 0x30
+      access: Read
+      fieldset: SLI_STATUS
+
+    - name: SLIM_STATUS_I
+      description: >
+        Debug: idle flags and state machines of the controller. Reset 0.
+      byte_offset: 0x34
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIM_STATUS_II
+      description: >
+        Debug: FIFO levels of the memory bus. Reset 0.
+      byte_offset: 0x38
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIM_STATUS_III
+      description: >
+        Debug: FIFO levels and counters of the memory bus. Reset 0.
+      byte_offset: 0x3c
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIM_SYNC_REC_I
+      description: >
+        Debug: record of the receive PHY sync, part 1. Reset 0.
+      byte_offset: 0x50
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIM_SYNC_REC_II
+      description: >
+        Debug: record of the receive PHY sync, part 2. Reset 0.
+      byte_offset: 0x54
+      access: Read
+      fieldset: SLI_CPU_VALUE32
 
     - name: MARB_FUNC_I
       description: >
-        SLIM master arbitration function register I.
-        Controls the SLI master arbitration logic for the MBUS channel.
-        Only meaningful on SLIM (offset 0x000); reserved on SLIH/SLIV.
+        Memory bus arbiter priorities. Reset 0.
       byte_offset: 0x60
-      fieldset: MARB_FUNC_I
+      fieldset: SLIM_MARB_FUNC_I
 
     - name: MARB_FUNC_II
-      description: SLIM master arbitration grant register 0; SLIM-only.
+      description: >
+        Number of commands that the arbiter grants to each master, part 1.
+        Reset 0.
       byte_offset: 0x64
-      fieldset: MARB_GRANT
+      fieldset: SLIM_MARB_GRANT_0
 
     - name: MARB_FUNC_III
-      description: SLIM master arbitration grant register 1; SLIM-only.
+      description: >
+        Number of commands that the arbiter grants to each master, part 2.
+        Reset 0.
       byte_offset: 0x68
-      fieldset: MARB_GRANT
+      fieldset: SLIM_MARB_GRANT_1
 
     - name: MARB_IRQ
-      description: SLIM master arbitration interrupt enable/status register.
+      description: >
+        Interrupt of the memory bus arbiter. Reset 0.
       byte_offset: 0x70
-      fieldset: MARB_IRQ
+      fieldset: SLIM_MARB_IRQ
 
     - name: MARB_STATUS
-      description: SLIM master arbitration debug status register.
+      description: >
+        Debug: state of the memory bus arbiter. Reset 0.
       byte_offset: 0x74
       access: Read
+      fieldset: SLI_CPU_VALUE32
 
-# ── Fieldsets ──────────────────────────────────────────────────────────────────
+    - name: SLIH_CTRL_I
+      description: >
+        Control of the AHB channel: reset, clearing, error handling, speed
+        down. Reset 0x20.
+      byte_offset: 0x200
+      fieldset: SLIH_CTRL_I
 
-fieldset/CTRL_I:
-  description: SLI channel control register I.
+    - name: SLIH_CTRL_II
+      description: >
+        Timing of the channel and control packets sent by software. Reset 2.
+      byte_offset: 0x204
+      fieldset: SLIH_CTRL_II
+
+    - name: SLIH_CTRL_III
+      description: >
+        Clock selection and receive data lane delays. Reset 0.
+      byte_offset: 0x208
+      fieldset: SLIH_DLY_IO
+
+    - name: SLIH_CTRL_IV
+      description: >
+        Clock lane delays. Reset 0.
+      byte_offset: 0x20c
+      fieldset: SLIH_CTRL_IV
+
+    - name: SLIH_INTR_EN
+      description: >
+        Interrupt enables. Reset 0.
+      byte_offset: 0x210
+      fieldset: SLIH_IRQ_EN
+
+    - name: SLIH_INTR_STATUS
+      description: >
+        Interrupt status, write 1 to clear. Reset 0.
+      byte_offset: 0x214
+      fieldset: SLIH_IRQ_STA
+
+    - name: SLIH_PAD_CTRL
+      description: >
+        Pad settings of the link, shared by all channels. Reset 0x004D0000.
+      byte_offset: 0x21c
+      fieldset: SLIH_PAD_CTRL_IO
+
+    - name: SLIH_STATUS
+      description: >
+        PHY state and the IDs of the last control and error packets. Reset 0.
+      byte_offset: 0x230
+      access: Read
+      fieldset: SLI_STATUS
+
+    - name: SLIH_STATUS_I
+      description: >
+        Debug: idle flags and state machines of the controller. Reset 0.
+      byte_offset: 0x234
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIH_STATUS_II
+      description: >
+        Debug: FIFO levels of the AHB master and slave. Reset 0.
+      byte_offset: 0x238
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIH_STATUS_III
+      description: >
+        Debug: FIFO levels and counters of the AHB slave. Reset 0.
+      byte_offset: 0x23c
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIH_SYNC_REC_I
+      description: >
+        Debug: record of the receive PHY sync, part 1. Reset 0.
+      byte_offset: 0x250
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIH_SYNC_REC_II
+      description: >
+        Debug: record of the receive PHY sync, part 2. Reset 0.
+      byte_offset: 0x254
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_CTRL_I
+      description: >
+        Control of the video channel: reset, clearing, mode, error handling.
+        Reset 0xC020.
+      byte_offset: 0x400
+      fieldset: SLIV_CTRL_I_IO
+
+    - name: SLIV_CTRL_II
+      description: >
+        Timing of the channel and control packets sent by software. Reset 2.
+      byte_offset: 0x404
+      fieldset: SLIV_CTRL_II
+
+    - name: SLIV_CTRL_III
+      description: >
+        Receive data lane delays. Reset 0.
+      byte_offset: 0x408
+      fieldset: SLIV_DLY_IO
+
+    - name: SLIV_INTR_EN
+      description: >
+        Interrupt enables. Reset 0.
+      byte_offset: 0x410
+      fieldset: SLIV_IRQ_EN
+
+    - name: SLIV_INTR_STATUS
+      description: >
+        Interrupt status, write 1 to clear. Reset 0.
+      byte_offset: 0x414
+      fieldset: SLIV_IRQ_STA
+
+    - name: SLIV_REGW_DATA
+      description: >
+        Data of a register write control packet. Sent when SLIV_CTRL_II
+        selects a write. Reset 0.
+      byte_offset: 0x418
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_STATUS
+      description: >
+        PHY state and the IDs of the last control and error packets. Reset 0.
+      byte_offset: 0x430
+      access: Read
+      fieldset: SLI_STATUS
+
+    - name: SLIV_STATUS_I
+      description: >
+        Debug: idle flags and state machines of the controller. Reset 0.
+      byte_offset: 0x434
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_STATUS_II
+      description: >
+        Debug: ID of the last received packet in bits 7:0. Reset 0.
+      byte_offset: 0x438
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_STATUS_III
+      description: >
+        Debug: FIFO levels of the video channel. Reset 0.
+      byte_offset: 0x43c
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_SYNC_REC_I
+      description: >
+        Debug: record of the receive PHY sync, part 1. Reset 0.
+      byte_offset: 0x450
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+    - name: SLIV_SYNC_REC_II
+      description: >
+        Debug: record of the receive PHY sync, part 2. Reset 0.
+      byte_offset: 0x454
+      access: Read
+      fieldset: SLI_CPU_VALUE32
+
+fieldset/SLI_CPU_VALUE32:
+  description: A plain 32-bit value.
   fields:
-    - name: ALL_IN_SUSPEND
-      description: >
-        All-channels-in-suspend indicator (read-only).
-        1 = all TX and RX paths are in the suspend (idle) state.
-      bit_offset: 28
-      bit_size: 1
-
-    - name: AUTO_CLR_OFF_DAT
-      description: >
-        Disable auto-clear on data pad delay change.
-        0 = hardware auto-clears the link when PAD_DLY_RX/TX is changed
-            (default — ensures clean transition).
-        1 = no auto-clear; software must manually clear and restart.
-      bit_offset: 23
-      bit_size: 1
-
-    - name: AUTO_CLR_OFF_CLK
-      description: >
-        Disable auto-clear on clock pad delay change.
-        0 = hardware auto-clears the link when CLK delay changes.
-        1 = no auto-clear.
-      bit_offset: 22
-      bit_size: 1
-
-    - name: SP_DOWN_PERIOD
-      description: >
-        Speed-down period control.
-        Sets the time the link stays at reduced speed during transitions.
-      bit_offset: 20
-      bit_size: 2
-
-    - name: NO_RST_TXCLK_CHG
-      description: >
-        Suppress link reset when TX clock is changed.
-        0 = link is reset on clock change (default).
-        1 = no reset; use when changing clock while link is running.
-      bit_offset: 17
-      bit_size: 1
-
-    - name: RAW_CTRL
-      description: SLIV raw control source selection; only meaningful on CPU-die SLIV.
-      bit_offset: 16
-      bit_size: 1
-
-    - name: RAW_MODE
-      description: >
-        SLIV raw data mode (SLIV only).
-        1 = SLIV video channel operates in raw data pass-through mode.
-        Ignored on SLIM and SLIH.
-      bit_offset: 15
-      bit_size: 1
-
-    - name: TX_MODE
-      description: >
-        TX mode enable.
-        1 = enable the TX transmitter block.
-      bit_offset: 14
-      bit_size: 1
-
-    - name: RX_PHY_LAH_SEL_REV
-      description: >
-        RX PHY latch-ahead select — reverse polarity.
-        Selects reversed LAH sampling edge on the RX PHY.
-      bit_offset: 13
-      bit_size: 1
-
-    - name: RX_PHY_LAH_SEL_NEG
-      description: >
-        RX PHY latch-ahead select — negative edge.
-        Selects negative-edge LAH sampling on the RX PHY.
-        Set to 1 on IO-die SLIM at 1 GHz PHY clock (A1 silicon).
-      bit_offset: 12
-      bit_size: 1
-
-    - name: AUTO_SEND_TRN_OFF
-      description: >
-        Disable automatic training packet send.
-        1 = suppress automatic TX training packet generation.
-        Set during calibration to allow manual control.
-      bit_offset: 8
-      bit_size: 1
-
-    - name: AUTO_SEND_ACK_OFF
-      description: Disable automatic ACK response packets.
-      bit_offset: 9
-      bit_size: 1
-
-    - name: ERR_HANDLER_OFF
-      description: Disable SLI protocol error handler.
-      bit_offset: 10
-      bit_size: 1
-
-    - name: AUTO_SPEEDDOWN_OFF
-      description: Disable SLIH automatic TX speed-down behaviour.
-      bit_offset: 11
-      bit_size: 1
-
-    - name: CLEAR_BUS
-      description: >
-        Clear bus state (write 1 to trigger, self-clearing).
-        Flushes pending transactions and resets the link state machine.
-        Wait for TX/RX suspend before issuing.
-      bit_offset: 6
-      bit_size: 1
-
-    - name: TRANS_EN
-      description: >
-        Transmission enable.
-        1 = enable the SLI link data transmission.
-      bit_offset: 5
-      bit_size: 1
-
-    - name: SW_RESET
-      description: Software reset control bit.
-      bit_offset: 4
-      bit_size: 1
-
-    - name: PRST_TRIGGER
-      description: Software reset configurable register trigger.
-      bit_offset: 3
-      bit_size: 1
-
-    - name: CLEAR_RX
-      description: >
-        Clear RX FIFO (write 1, self-clearing).
-        Discards any data in the receive path.
-      bit_offset: 2
-      bit_size: 1
-
-    - name: CLEAR_TX
-      description: >
-        Clear TX FIFO (write 1, self-clearing).
-        Discards any data in the transmit path.
-      bit_offset: 1
-      bit_size: 1
-
-    - name: RESET_TRIGGER
-      description: >
-        SLI link reset trigger (write 1, self-clearing).
-        Resets the entire SLI sub-channel state machine.
-        Issue before beginning calibration.
-      bit_offset: 0
-      bit_size: 1
-
-fieldset/CTRL_II:
-  description: SLI channel control register II.
-  fields:
-    - name: REG_READ_ADDR
-      description: Built-in protocol register-read address; SLIM only.
-      bit_offset: 24
-      bit_size: 8
-
-    - name: REG_WRITE_ADDR
-      description: Built-in protocol register-write address; SLIM/SLIV.
-      bit_offset: 16
-      bit_size: 8
-
-    - name: SLIV_TX_ENT_SUSPEND
-      description: >
-        SLIV TX enter-suspend wait count.
-        Number of cycles the TX waits before entering suspend state.
-        Set to 0b11 (maximum) for reliable suspend handshake on SLIV.
-        Only meaningful for the SLIV sub-channel.
-      bit_offset: 14
-      bit_size: 2
-
-    - name: TX_TRAIN_MASK_PERIOD
-      description: Mask period for sending train packets after TX/RX suspend.
-      bit_offset: 12
-      bit_size: 2
-
-    - name: TX_SYNC_MASK_PERIOD
-      description: TX sync mask period for speed-difference tolerance.
-      bit_offset: 10
-      bit_size: 2
-
-    - name: NO_TRAFFIC_PERIOD
-      description: No-traffic connection-check period selection.
-      bit_offset: 8
-      bit_size: 2
-
-    - name: REG_TX_CTRLPKT_FORM
-      description: Built-in protocol control-packet format.
-      bit_offset: 4
-      bit_size: 3
-
-    - name: TX_CTRLQ_EMPTY
-      description: TX control-packet queue empty status.
-      bit_offset: 2
-      bit_size: 1
-
-    - name: TX_CTRLQ_AVBL
-      description: TX control-packet queue availability status.
-      bit_offset: 1
-      bit_size: 1
-
-    - name: TX_CTRLQ_KICK
-      description: Push one built-in protocol packet into the TX control queue.
-      bit_offset: 0
-      bit_size: 1
-
-fieldset/CTRL_III:
-  description: >
-    SLI channel control register III.
-    Contains engine clock select, PHY clock select, and pad delays.
-    Pad delay field meaning differs between SLIM and SLIH/SLIV — see
-    register description.
-  fields:
-    - name: CLK_SEL
-      description: >
-        Engine clock frequency select.
-        Controls the SLI engine (logic) clock.
-      bit_offset: 28
-      bit_size: 4
-      enumm: ClkSel
-
-    - name: PHYCLK_SEL
-      description: >
-        PHY TX clock frequency select.
-        Controls the SLI PHY serializer/deserializer clock.
-      bit_offset: 24
-      bit_size: 4
-      enumm: PhyClkSel
-
-    - name: PAD_DLY_3
-      description: >
-        Pad delay for lane 3 / TX lane 1 (6-bit value, 0–63).
-        SLIH/SLIV: TX lane 1 (PAD_DLY_TX1).
-        SLIM:      RX lane 3 (PAD_DLY_RX3).
-      bit_offset: 18
-      bit_size: 6
-
-    - name: PAD_DLY_2
-      description: >
-        Pad delay for lane 2 / TX lane 0 (6-bit value, 0–63).
-        SLIH/SLIV: TX lane 0 (PAD_DLY_TX0).
-        SLIM:      RX lane 2 (PAD_DLY_RX2).
-      bit_offset: 12
-      bit_size: 6
-
-    - name: PAD_DLY_1
-      description: >
-        Pad delay for RX lane 1 (6-bit value, 0–63).
-        Used on all sub-channels (SLIM/SLIH/SLIV).
-      bit_offset: 6
-      bit_size: 6
-
-    - name: PAD_DLY_0
-      description: >
-        Pad delay for RX lane 0 (6-bit value, 0–63).
-        Used on all sub-channels (SLIM/SLIH/SLIV).
-      bit_offset: 0
-      bit_size: 6
-
-fieldset/CTRL_IV:
-  description: >
-    SLI channel control register IV.
-    SLIM TX pad delays — 4 lanes of 6 bits each.
-    Not used on SLIH or SLIV.
-  fields:
-    - name: PAD_DLY_TX3
-      description: SLIM TX pad delay for lane 3 (6-bit, 0–63).
-      bit_offset: 18
-      bit_size: 6
-
-    - name: PAD_DLY_TX2
-      description: SLIM TX pad delay for lane 2 (6-bit, 0–63).
-      bit_offset: 12
-      bit_size: 6
-
-    - name: PAD_DLY_TX1
-      description: SLIM TX pad delay for lane 1 (6-bit, 0–63).
-      bit_offset: 6
-      bit_size: 6
-
-    - name: PAD_DLY_TX0
-      description: SLIM TX pad delay for lane 0 (6-bit, 0–63).
-      bit_offset: 0
-      bit_size: 6
-
-fieldset/INTR:
-  description: >
-    SLI interrupt status / enable bits.
-    Used by both INTR_EN and INTR_STATUS with the same bit positions.
-    In INTR_STATUS: bits are set by hardware and cleared by writing 1.
-    In INTR_EN: write 1 to enable the corresponding INTR_STATUS bit.
-  fields:
-    - name: TX_PHY_FIFO_UNDERFLOW
-      bit_offset: 25
-      bit_size: 1
-
-    - name: RX_PHY_FIFO_OVERFLOW
-      bit_offset: 24
-      bit_size: 1
-
-    - name: MBID_LOSS
-      description: SLIM CPU-die MBID loss interrupt.
-      bit_offset: 18
-      bit_size: 1
-
-    - name: ACK_SYS_ERR
-      description: ACK response reported system error.
-      bit_offset: 17
-      bit_size: 1
-
-    - name: BUS_READ_FIFO_OVERFLOW
-      bit_offset: 16
-      bit_size: 1
-
-    - name: RX_SYNC
-      description: RX synchronisation achieved (link training complete).
-      bit_offset: 15
-      bit_size: 1
-
-    - name: REG_READ_FAILED
-      bit_offset: 14
-      bit_size: 1
-
-    - name: RX_ERR
-      description: >
-        RX data error detected.
-        Indicates a receive-side protocol error. Link must be reset.
-      bit_offset: 13
-      bit_size: 1
-
-    - name: RX_NACK
-      description: >
-        RX NACK received from remote peer.
-        Indicates the remote end rejected a transaction.
-      bit_offset: 12
-      bit_size: 1
-
-    - name: RX_ACK_PKT
-      bit_offset: 11
-      bit_size: 1
-
-    - name: RX_TRAIN_PKT
-      description: RX training packet received during calibration.
-      bit_offset: 10
-      bit_size: 1
-
-    - name: REG_WRITE_DONE
-      bit_offset: 9
-      bit_size: 1
-
-    - name: REG_READ_DONE
-      bit_offset: 8
-      bit_size: 1
-
-    - name: TX_TRAINS_DONE
-      bit_offset: 7
-      bit_size: 1
-
-    - name: RX_DISCONN
-      description: >
-        RX disconnection detected.
-        Remote peer stopped transmitting.
-      bit_offset: 6
-      bit_size: 1
-
-    - name: RX_FIFO_OVERFLOW
-      bit_offset: 5
-      bit_size: 1
-
-    - name: TX_SUSPEND
-      description: >
-        TX has entered suspend state.
-        Set after CLEAR_BUS or link idle; cleared automatically on restart.
-        Used together with RX_SUSPEND to confirm a clean idle state.
-      bit_offset: 4
-      bit_size: 1
-
-    - name: TX_TRAIN
-      description: TX is actively sending training packets.
-      bit_offset: 3
-      bit_size: 1
-
-    - name: TX_IDLE
-      description: TX is idle (no pending transactions).
-      bit_offset: 2
-      bit_size: 1
-
-    - name: RX_SUSPEND
-      description: >
-        RX has entered suspend state.
-        Poll together with TX_SUSPEND to confirm both sides are suspended
-        before issuing CLEAR_BUS or changing pad delays.
-      bit_offset: 1
-      bit_size: 1
-
-    - name: RX_IDLE
-      description: RX is idle (no incoming data).
-      bit_offset: 0
-      bit_size: 1
-
-fieldset/MARB_FUNC_I:
-  description: >
-    SLIM master arbitration function register I.
-    Controls arbitration policy for the MBUS (SLIM) channel.
-    Only meaningful on the SLIM sub-channel (offset 0x000).
-  fields:
-    - name: ULTRA
-      description: Fixed-priority ultra request bitmap for IO-die MBUS masters.
-      bit_offset: 8
-      bit_size: 15
-
-    - name: RR_DBG
-      description: Round-robin debug arbitration mode.
-      bit_offset: 1
-      bit_size: 1
-
-    - name: RR
-      description: >
-        Round-robin arbitration enable.
-        1 = use round-robin among MBUS masters.
-        0 = priority arbitration (default).
-      bit_offset: 0
-      bit_size: 1
-
-fieldset/PAD_CTRL:
-  description: SLIH pad control register.
-  fields:
-    - name: DRVP
-      bit_offset: 0
-      bit_size: 3
-    - name: DRVN
-      bit_offset: 3
-      bit_size: 3
-    - name: ODTP
-      bit_offset: 6
-      bit_size: 3
-    - name: ODTN
-      bit_offset: 9
-      bit_size: 3
-    - name: VDDON
-      bit_offset: 12
-      bit_size: 1
-    - name: PWROFFN
-      bit_offset: 13
-      bit_size: 1
-    - name: INTPWD
-      bit_offset: 14
-      bit_size: 1
-    - name: PGEN
-      bit_offset: 15
-      bit_size: 1
-    - name: PDIO
-      bit_offset: 16
-      bit_size: 4
-    - name: PUIO
-      bit_offset: 20
-      bit_size: 4
-    - name: VREFADJ
-      bit_offset: 24
-      bit_size: 7
-
-fieldset/STATUS:
-  description: SLI PHY status and packet-ID tracking register.
-  fields:
-    - name: PHY_STATUS
-      bit_offset: 0
-      bit_size: 8
-    - name: RX_ERR_ID
-      bit_offset: 8
-      bit_size: 8
-    - name: RX_CTRL_ID
-      bit_offset: 16
-      bit_size: 8
-
-fieldset/MARB_GRANT:
-  description: MBUS arbiter grant configuration register.
-  fields:
-    - name: GRANT
+    - name: VALUE
+      description: The register value.
       bit_offset: 0
       bit_size: 32
 
-fieldset/MARB_IRQ:
-  description: MBUS arbiter interrupt enable/status register.
+fieldset/SLIM_CPU_IRQ_EN:
+  description: >
+    Interrupt enables of SLIM: 1 = enabled.
+  fields:
+    - name: RX_IDLE
+      description: >
+        Bit [0]: Receive lane is in the idle state.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_SUSPEND
+      description: >
+        Bit [1]: Receive lane is in the suspend state.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_IDLE
+      description: >
+        Bit [2]: Transmit lane is in the idle state.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_TRAIN
+      description: >
+        Bit [3]: Transmit lane is in the training state.
+      bit_offset: 3
+      bit_size: 1
+    - name: TX_SUSPEND
+      description: >
+        Bit [4]: Transmit lane is in the suspend state.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_FIFO_OVERFLOW
+      description: >
+        Bit [5]: Overflow of the transaction receive FIFO, packets are lost.
+      bit_offset: 5
+      bit_size: 1
+    - name: RX_DISCONN
+      description: >
+        Bit [6]: Receive lane lost its link, a new link up is needed.
+      bit_offset: 6
+      bit_size: 1
+    - name: TX_TRAINS_DONE
+      description: >
+        Bit [7]: Transmitter finished sending training packets.
+      bit_offset: 7
+      bit_size: 1
+    - name: REG_READ_DONE
+      description: >
+        Bit [8]: A register read through control packets is done.
+      bit_offset: 8
+      bit_size: 1
+    - name: REG_WRITE_DONE
+      description: >
+        Bit [9]: A register write through control packets is done.
+      bit_offset: 9
+      bit_size: 1
+    - name: RX_TRAIN_PKT
+      description: >
+        Bit [10]: Training packet received.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_ACK_PKT
+      description: >
+        Bit [11]: Acknowledge packet received.
+      bit_offset: 11
+      bit_size: 1
+    - name: RX_ERR
+      description: >
+        Bit [13]: Error packet received.
+      bit_offset: 13
+      bit_size: 1
+    - name: REG_READ_FAILED
+      description: >
+        Bit [14]: A register read through control packets failed.
+      bit_offset: 14
+      bit_size: 1
+    - name: RX_SYNC
+      description: >
+        Bit [15]: Sync data received while the serial PHY links up.
+      bit_offset: 15
+      bit_size: 1
+    - name: BUS_READ_FIFO_OVERFLOW
+      description: >
+        Bit [16]: Overflow of the bus read FIFO.
+      bit_offset: 16
+      bit_size: 1
+    - name: ACK_SYS_ERR
+      description: >
+        Bit [17]: A system error came back in an acknowledge.
+      bit_offset: 17
+      bit_size: 1
+    - name: MBID_LOSS
+      description: >
+        Bit [18]: Memory bus ID lost.
+      bit_offset: 18
+      bit_size: 1
+    - name: RX_PHY_FIFO_OVERFLOW
+      description: >
+        Bit [24]: Overflow of the receive PHY FIFO.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_PHY_FIFO_UNDERFLOW
+      description: >
+        Bit [25]: Underflow of the transmit PHY FIFO.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/SLIM_CPU_IRQ_STA:
+  description: >
+    Interrupt status of SLIM, same bits as the enables.
+  fields:
+    - name: RX_IDLE
+      description: >
+        Bit [0] (write 1 to clear): Receive lane is in the idle state.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_SUSPEND
+      description: >
+        Bit [1] (write 1 to clear): Receive lane is in the suspend state.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_IDLE
+      description: >
+        Bit [2] (write 1 to clear): Transmit lane is in the idle state.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_TRAIN
+      description: >
+        Bit [3] (write 1 to clear): Transmit lane is in the training state.
+      bit_offset: 3
+      bit_size: 1
+    - name: TX_SUSPEND
+      description: >
+        Bit [4] (write 1 to clear): Transmit lane is in the suspend state.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_FIFO_OVERFLOW
+      description: >
+        Bit [5] (write 1 to clear): Overflow of the transaction receive FIFO,
+        packets are lost.
+      bit_offset: 5
+      bit_size: 1
+    - name: RX_DISCONN
+      description: >
+        Bit [6] (write 1 to clear): Receive lane lost its link, a new link up
+        is needed.
+      bit_offset: 6
+      bit_size: 1
+    - name: TX_TRAINS_DONE
+      description: >
+        Bit [7] (write 1 to clear): Transmitter finished sending training
+        packets.
+      bit_offset: 7
+      bit_size: 1
+    - name: REG_READ_DONE
+      description: >
+        Bit [8] (write 1 to clear): A register read through control packets is
+        done.
+      bit_offset: 8
+      bit_size: 1
+    - name: REG_WRITE_DONE
+      description: >
+        Bit [9] (write 1 to clear): A register write through control packets
+        is done.
+      bit_offset: 9
+      bit_size: 1
+    - name: RX_TRAIN_PKT
+      description: >
+        Bit [10] (write 1 to clear): Training packet received.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_ACK_PKT
+      description: >
+        Bit [11] (write 1 to clear): Acknowledge packet received.
+      bit_offset: 11
+      bit_size: 1
+    - name: RX_ERR
+      description: >
+        Bit [13] (write 1 to clear): Error packet received.
+      bit_offset: 13
+      bit_size: 1
+    - name: REG_READ_FAILED
+      description: >
+        Bit [14] (write 1 to clear): A register read through control packets
+        failed.
+      bit_offset: 14
+      bit_size: 1
+    - name: RX_SYNC
+      description: >
+        Bit [15] (write 1 to clear): Sync data received while the serial PHY
+        links up.
+      bit_offset: 15
+      bit_size: 1
+    - name: BUS_READ_FIFO_OVERFLOW
+      description: >
+        Bit [16] (write 1 to clear): Overflow of the bus read FIFO.
+      bit_offset: 16
+      bit_size: 1
+    - name: ACK_SYS_ERR
+      description: >
+        Bit [17] (write 1 to clear): A system error came back in an
+        acknowledge.
+      bit_offset: 17
+      bit_size: 1
+    - name: MBID_LOSS
+      description: >
+        Bit [18] (write 1 to clear): Memory bus ID lost.
+      bit_offset: 18
+      bit_size: 1
+    - name: RX_PHY_FIFO_OVERFLOW
+      description: >
+        Bit [24] (write 1 to clear): Overflow of the receive PHY FIFO.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_PHY_FIFO_UNDERFLOW
+      description: >
+        Bit [25] (write 1 to clear): Underflow of the transmit PHY FIFO.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/SLIM_IO_IRQ_EN:
+  description: >
+    Interrupt enables of SLIM: 1 = enabled.
+  fields:
+    - name: RX_IDLE
+      description: >
+        Bit [0]: Receive lane is in the idle state.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_SUSPEND
+      description: >
+        Bit [1]: Receive lane is in the suspend state.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_IDLE
+      description: >
+        Bit [2]: Transmit lane is in the idle state.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_TRAIN
+      description: >
+        Bit [3]: Transmit lane is in the training state.
+      bit_offset: 3
+      bit_size: 1
+    - name: TX_SUSPEND
+      description: >
+        Bit [4]: Transmit lane is in the suspend state.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_FIFO_OVERFLOW
+      description: >
+        Bit [5]: Overflow of the transaction receive FIFO, packets are lost.
+      bit_offset: 5
+      bit_size: 1
+    - name: RX_DISCONN
+      description: >
+        Bit [6]: Receive lane lost its link, a new link up is needed.
+      bit_offset: 6
+      bit_size: 1
+    - name: TX_TRAINS_DONE
+      description: >
+        Bit [7]: Transmitter finished sending training packets.
+      bit_offset: 7
+      bit_size: 1
+    - name: REG_READ_DONE
+      description: >
+        Bit [8]: A register read through control packets is done.
+      bit_offset: 8
+      bit_size: 1
+    - name: REG_WRITE_DONE
+      description: >
+        Bit [9]: A register write through control packets is done.
+      bit_offset: 9
+      bit_size: 1
+    - name: RX_TRAIN_PKT
+      description: >
+        Bit [10]: Training packet received.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_ACK_PKT
+      description: >
+        Bit [11]: Acknowledge packet received.
+      bit_offset: 11
+      bit_size: 1
+    - name: RX_ERR
+      description: >
+        Bit [13]: Error packet received.
+      bit_offset: 13
+      bit_size: 1
+    - name: REG_READ_FAILED
+      description: >
+        Bit [14]: A register read through control packets failed.
+      bit_offset: 14
+      bit_size: 1
+    - name: RX_SYNC
+      description: >
+        Bit [15]: Sync data received while the serial PHY links up.
+      bit_offset: 15
+      bit_size: 1
+    - name: RX_PHY_FIFO_OVERFLOW
+      description: >
+        Bit [24]: Overflow of the receive PHY FIFO.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_PHY_FIFO_UNDERFLOW
+      description: >
+        Bit [25]: Underflow of the transmit PHY FIFO.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/SLIM_IO_IRQ_STA:
+  description: >
+    Interrupt status of SLIM, same bits as the enables.
+  fields:
+    - name: RX_IDLE
+      description: >
+        Bit [0] (write 1 to clear): Receive lane is in the idle state.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_SUSPEND
+      description: >
+        Bit [1] (write 1 to clear): Receive lane is in the suspend state.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_IDLE
+      description: >
+        Bit [2] (write 1 to clear): Transmit lane is in the idle state.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_TRAIN
+      description: >
+        Bit [3] (write 1 to clear): Transmit lane is in the training state.
+      bit_offset: 3
+      bit_size: 1
+    - name: TX_SUSPEND
+      description: >
+        Bit [4] (write 1 to clear): Transmit lane is in the suspend state.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_FIFO_OVERFLOW
+      description: >
+        Bit [5] (write 1 to clear): Overflow of the transaction receive FIFO,
+        packets are lost.
+      bit_offset: 5
+      bit_size: 1
+    - name: RX_DISCONN
+      description: >
+        Bit [6] (write 1 to clear): Receive lane lost its link, a new link up
+        is needed.
+      bit_offset: 6
+      bit_size: 1
+    - name: TX_TRAINS_DONE
+      description: >
+        Bit [7] (write 1 to clear): Transmitter finished sending training
+        packets.
+      bit_offset: 7
+      bit_size: 1
+    - name: REG_READ_DONE
+      description: >
+        Bit [8] (write 1 to clear): A register read through control packets is
+        done.
+      bit_offset: 8
+      bit_size: 1
+    - name: REG_WRITE_DONE
+      description: >
+        Bit [9] (write 1 to clear): A register write through control packets
+        is done.
+      bit_offset: 9
+      bit_size: 1
+    - name: RX_TRAIN_PKT
+      description: >
+        Bit [10] (write 1 to clear): Training packet received.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_ACK_PKT
+      description: >
+        Bit [11] (write 1 to clear): Acknowledge packet received.
+      bit_offset: 11
+      bit_size: 1
+    - name: RX_ERR
+      description: >
+        Bit [13] (write 1 to clear): Error packet received.
+      bit_offset: 13
+      bit_size: 1
+    - name: REG_READ_FAILED
+      description: >
+        Bit [14] (write 1 to clear): A register read through control packets
+        failed.
+      bit_offset: 14
+      bit_size: 1
+    - name: RX_SYNC
+      description: >
+        Bit [15] (write 1 to clear): Sync data received while the serial PHY
+        links up.
+      bit_offset: 15
+      bit_size: 1
+    - name: RX_PHY_FIFO_OVERFLOW
+      description: >
+        Bit [24] (write 1 to clear): Overflow of the receive PHY FIFO.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_PHY_FIFO_UNDERFLOW
+      description: >
+        Bit [25] (write 1 to clear): Underflow of the transmit PHY FIFO.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/SLIH_IRQ_EN:
+  description: >
+    Interrupt enables of SLIH: 1 = enabled.
+  fields:
+    - name: RX_IDLE
+      description: >
+        Bit [0]: Receive lane is in the idle state.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_SUSPEND
+      description: >
+        Bit [1]: Receive lane is in the suspend state.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_IDLE
+      description: >
+        Bit [2]: Transmit lane is in the idle state.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_TRAIN
+      description: >
+        Bit [3]: Transmit lane is in the training state.
+      bit_offset: 3
+      bit_size: 1
+    - name: TX_SUSPEND
+      description: >
+        Bit [4]: Transmit lane is in the suspend state.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_FIFO_OVERFLOW
+      description: >
+        Bit [5]: Overflow of the transaction receive FIFO, packets are lost.
+      bit_offset: 5
+      bit_size: 1
+    - name: RX_DISCONN
+      description: >
+        Bit [6]: Receive lane lost its link, a new link up is needed.
+      bit_offset: 6
+      bit_size: 1
+    - name: TX_TRAINS_DONE
+      description: >
+        Bit [7]: Transmitter finished sending training packets.
+      bit_offset: 7
+      bit_size: 1
+    - name: REG_READ_DONE
+      description: >
+        Bit [8]: A register read through control packets is done.
+      bit_offset: 8
+      bit_size: 1
+    - name: REG_WRITE_DONE
+      description: >
+        Bit [9]: A register write through control packets is done.
+      bit_offset: 9
+      bit_size: 1
+    - name: RX_TRAIN_PKT
+      description: >
+        Bit [10]: Training packet received.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_ACK_PKT
+      description: >
+        Bit [11]: Acknowledge packet received.
+      bit_offset: 11
+      bit_size: 1
+    - name: RX_ERR
+      description: >
+        Bit [13]: Error packet received.
+      bit_offset: 13
+      bit_size: 1
+    - name: REG_READ_FAILED
+      description: >
+        Bit [14]: A register read through control packets failed.
+      bit_offset: 14
+      bit_size: 1
+    - name: RX_SYNC
+      description: >
+        Bit [15]: Sync data received while the serial PHY links up.
+      bit_offset: 15
+      bit_size: 1
+    - name: RX_PHY_FIFO_OVERFLOW
+      description: >
+        Bit [24]: Overflow of the receive PHY FIFO.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_PHY_FIFO_UNDERFLOW
+      description: >
+        Bit [25]: Underflow of the transmit PHY FIFO.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/SLIH_IRQ_STA:
+  description: >
+    Interrupt status of SLIH, same bits as the enables.
+  fields:
+    - name: RX_IDLE
+      description: >
+        Bit [0] (write 1 to clear): Receive lane is in the idle state.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_SUSPEND
+      description: >
+        Bit [1] (write 1 to clear): Receive lane is in the suspend state.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_IDLE
+      description: >
+        Bit [2] (write 1 to clear): Transmit lane is in the idle state.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_TRAIN
+      description: >
+        Bit [3] (write 1 to clear): Transmit lane is in the training state.
+      bit_offset: 3
+      bit_size: 1
+    - name: TX_SUSPEND
+      description: >
+        Bit [4] (write 1 to clear): Transmit lane is in the suspend state.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_FIFO_OVERFLOW
+      description: >
+        Bit [5] (write 1 to clear): Overflow of the transaction receive FIFO,
+        packets are lost.
+      bit_offset: 5
+      bit_size: 1
+    - name: RX_DISCONN
+      description: >
+        Bit [6] (write 1 to clear): Receive lane lost its link, a new link up
+        is needed.
+      bit_offset: 6
+      bit_size: 1
+    - name: TX_TRAINS_DONE
+      description: >
+        Bit [7] (write 1 to clear): Transmitter finished sending training
+        packets.
+      bit_offset: 7
+      bit_size: 1
+    - name: REG_READ_DONE
+      description: >
+        Bit [8] (write 1 to clear): A register read through control packets is
+        done.
+      bit_offset: 8
+      bit_size: 1
+    - name: REG_WRITE_DONE
+      description: >
+        Bit [9] (write 1 to clear): A register write through control packets
+        is done.
+      bit_offset: 9
+      bit_size: 1
+    - name: RX_TRAIN_PKT
+      description: >
+        Bit [10] (write 1 to clear): Training packet received.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_ACK_PKT
+      description: >
+        Bit [11] (write 1 to clear): Acknowledge packet received.
+      bit_offset: 11
+      bit_size: 1
+    - name: RX_ERR
+      description: >
+        Bit [13] (write 1 to clear): Error packet received.
+      bit_offset: 13
+      bit_size: 1
+    - name: REG_READ_FAILED
+      description: >
+        Bit [14] (write 1 to clear): A register read through control packets
+        failed.
+      bit_offset: 14
+      bit_size: 1
+    - name: RX_SYNC
+      description: >
+        Bit [15] (write 1 to clear): Sync data received while the serial PHY
+        links up.
+      bit_offset: 15
+      bit_size: 1
+    - name: RX_PHY_FIFO_OVERFLOW
+      description: >
+        Bit [24] (write 1 to clear): Overflow of the receive PHY FIFO.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_PHY_FIFO_UNDERFLOW
+      description: >
+        Bit [25] (write 1 to clear): Underflow of the transmit PHY FIFO.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/SLIV_IRQ_EN:
+  description: >
+    Interrupt enables of SLIV: 1 = enabled.
+  fields:
+    - name: RX_IDLE
+      description: >
+        Bit [0]: Receive lane is in the idle state.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_SUSPEND
+      description: >
+        Bit [1]: Receive lane is in the suspend state.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_IDLE
+      description: >
+        Bit [2]: Transmit lane is in the idle state.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_TRAIN
+      description: >
+        Bit [3]: Transmit lane is in the training state.
+      bit_offset: 3
+      bit_size: 1
+    - name: TX_SUSPEND
+      description: >
+        Bit [4]: Transmit lane is in the suspend state.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_FIFO_OVERFLOW
+      description: >
+        Bit [5]: Overflow of the transaction receive FIFO, packets are lost.
+      bit_offset: 5
+      bit_size: 1
+    - name: RX_DISCONN
+      description: >
+        Bit [6]: Receive lane lost its link, a new link up is needed.
+      bit_offset: 6
+      bit_size: 1
+    - name: TX_TRAINS_DONE
+      description: >
+        Bit [7]: Transmitter finished sending training packets.
+      bit_offset: 7
+      bit_size: 1
+    - name: REG_READ_DONE
+      description: >
+        Bit [8]: A register read through control packets is done.
+      bit_offset: 8
+      bit_size: 1
+    - name: REG_WRITE_DONE
+      description: >
+        Bit [9]: A register write through control packets is done.
+      bit_offset: 9
+      bit_size: 1
+    - name: RX_TRAIN_PKT
+      description: >
+        Bit [10]: Training packet received.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_ACK_PKT
+      description: >
+        Bit [11]: Acknowledge packet received.
+      bit_offset: 11
+      bit_size: 1
+    - name: RX_ERR
+      description: >
+        Bit [13]: Error packet received.
+      bit_offset: 13
+      bit_size: 1
+    - name: REG_READ_FAILED
+      description: >
+        Bit [14]: A register read through control packets failed.
+      bit_offset: 14
+      bit_size: 1
+    - name: RX_SYNC
+      description: >
+        Bit [15]: Sync data received while the serial PHY links up.
+      bit_offset: 15
+      bit_size: 1
+    - name: BUS_READ_FIFO_OVERFLOW
+      description: >
+        Bit [16]: Overflow of the bus read FIFO.
+      bit_offset: 16
+      bit_size: 1
+    - name: RX_PHY_FIFO_OVERFLOW
+      description: >
+        Bit [24]: Overflow of the receive PHY FIFO.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_PHY_FIFO_UNDERFLOW
+      description: >
+        Bit [25]: Underflow of the transmit PHY FIFO.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/SLIV_IRQ_STA:
+  description: >
+    Interrupt status of SLIV, same bits as the enables.
+  fields:
+    - name: RX_IDLE
+      description: >
+        Bit [0] (write 1 to clear): Receive lane is in the idle state.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_SUSPEND
+      description: >
+        Bit [1] (write 1 to clear): Receive lane is in the suspend state.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_IDLE
+      description: >
+        Bit [2] (write 1 to clear): Transmit lane is in the idle state.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_TRAIN
+      description: >
+        Bit [3] (write 1 to clear): Transmit lane is in the training state.
+      bit_offset: 3
+      bit_size: 1
+    - name: TX_SUSPEND
+      description: >
+        Bit [4] (write 1 to clear): Transmit lane is in the suspend state.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_FIFO_OVERFLOW
+      description: >
+        Bit [5] (write 1 to clear): Overflow of the transaction receive FIFO,
+        packets are lost.
+      bit_offset: 5
+      bit_size: 1
+    - name: RX_DISCONN
+      description: >
+        Bit [6] (write 1 to clear): Receive lane lost its link, a new link up
+        is needed.
+      bit_offset: 6
+      bit_size: 1
+    - name: TX_TRAINS_DONE
+      description: >
+        Bit [7] (write 1 to clear): Transmitter finished sending training
+        packets.
+      bit_offset: 7
+      bit_size: 1
+    - name: REG_READ_DONE
+      description: >
+        Bit [8] (write 1 to clear): A register read through control packets is
+        done.
+      bit_offset: 8
+      bit_size: 1
+    - name: REG_WRITE_DONE
+      description: >
+        Bit [9] (write 1 to clear): A register write through control packets
+        is done.
+      bit_offset: 9
+      bit_size: 1
+    - name: RX_TRAIN_PKT
+      description: >
+        Bit [10] (write 1 to clear): Training packet received.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_ACK_PKT
+      description: >
+        Bit [11] (write 1 to clear): Acknowledge packet received.
+      bit_offset: 11
+      bit_size: 1
+    - name: RX_ERR
+      description: >
+        Bit [13] (write 1 to clear): Error packet received.
+      bit_offset: 13
+      bit_size: 1
+    - name: REG_READ_FAILED
+      description: >
+        Bit [14] (write 1 to clear): A register read through control packets
+        failed.
+      bit_offset: 14
+      bit_size: 1
+    - name: RX_SYNC
+      description: >
+        Bit [15] (write 1 to clear): Sync data received while the serial PHY
+        links up.
+      bit_offset: 15
+      bit_size: 1
+    - name: BUS_READ_FIFO_OVERFLOW
+      description: >
+        Bit [16] (write 1 to clear): Overflow of the bus read FIFO.
+      bit_offset: 16
+      bit_size: 1
+    - name: RX_PHY_FIFO_OVERFLOW
+      description: >
+        Bit [24] (write 1 to clear): Overflow of the receive PHY FIFO.
+      bit_offset: 24
+      bit_size: 1
+    - name: TX_PHY_FIFO_UNDERFLOW
+      description: >
+        Bit [25] (write 1 to clear): Underflow of the transmit PHY FIFO.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/SLIH_PAD_CTRL_CPU:
+  description: >
+    Pad settings of the CPU die.
+  fields:
+    - name: DRVP
+      description: >
+        Bits [2:0]: Drive strength P, 6 at reset.
+      bit_offset: 0
+      bit_size: 3
+    - name: DRVN
+      description: >
+        Bits [5:3]: Drive strength N, 6 at reset.
+      bit_offset: 3
+      bit_size: 3
+    - name: ODTP
+      description: >
+        Bits [8:6]: On-die termination P, 0 at reset.
+      bit_offset: 6
+      bit_size: 3
+    - name: ODTN
+      description: >
+        Bits [11:9]: On-die termination N, 0 at reset.
+      bit_offset: 9
+      bit_size: 3
+    - name: VDDON
+      description: >
+        Bit [12]: VDD on.
+      bit_offset: 12
+      bit_size: 1
+    - name: PWROFFN
+      description: >
+        Bit [13]: Power off, active low.
+      bit_offset: 13
+      bit_size: 1
+    - name: INTPWD
+      description: >
+        Bit [14]: Internal power down.
+      bit_offset: 14
+      bit_size: 1
+    - name: PGEN
+      description: >
+        Bit [15]: PG enable.
+      bit_offset: 15
+      bit_size: 1
+    - name: PDIO
+      description: >
+        Bits [19:16]: Pull-down strength, 0xC at reset.
+      bit_offset: 16
+      bit_size: 4
+    - name: PUIO
+      description: >
+        Bits [23:20]: Pull-up strength, 3 at reset.
+      bit_offset: 20
+      bit_size: 4
+    - name: VREF_ADJ
+      description: >
+        Bits [30:24]: Reference voltage adjust, 0x40 at reset.
+      bit_offset: 24
+      bit_size: 7
+
+fieldset/SLIH_PAD_CTRL_IO:
+  description: >
+    Pad settings of the I/O die.
+  fields:
+    - name: PDIO
+      description: >
+        Bits [19:16]: Pull-down strength, 0xD at reset.
+      bit_offset: 16
+      bit_size: 4
+    - name: PUIO
+      description: >
+        Bits [23:20]: Pull-up strength, 4 at reset.
+      bit_offset: 20
+      bit_size: 4
+    - name: ODT
+      description: >
+        Bits [26:24]: On-die termination, 0 at reset.
+      bit_offset: 24
+      bit_size: 3
+    - name: DRV
+      description: >
+        Bits [28:27]: Drive strength, 0 at reset.
+      bit_offset: 27
+      bit_size: 2
+
+fieldset/SLIM_RX_DLY_CPU:
+  description: >
+    Receive data delays of SLIM, CPU die.
+  fields:
+    - name: RX_DLY_UP0
+      description: >
+        Bits [5:0]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 0
+      bit_size: 6
+    - name: RX_DLY_UP1
+      description: >
+        Bits [11:6]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 6
+      bit_size: 6
+    - name: RX_DLY_UP2
+      description: >
+        Bits [17:12]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 12
+      bit_size: 6
+    - name: RX_DLY_UP3
+      description: >
+        Bits [23:18]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 18
+      bit_size: 6
+
+fieldset/SLIM_RX_DLY_IO:
+  description: >
+    Receive data delays of SLIM, I/O die.
+  fields:
+    - name: RX_DLY_DN0
+      description: >
+        Bits [4:0]: Delay stages, 0 to 0x1F.
+      bit_offset: 0
+      bit_size: 5
+    - name: RX_DLY_DN1
+      description: >
+        Bits [10:6]: Delay stages, 0 to 0x1F.
+      bit_offset: 6
+      bit_size: 5
+    - name: RX_DLY_DN2
+      description: >
+        Bits [16:12]: Delay stages, 0 to 0x1F.
+      bit_offset: 12
+      bit_size: 5
+    - name: RX_DLY_DN3
+      description: >
+        Bits [22:18]: Delay stages, 0 to 0x1F.
+      bit_offset: 18
+      bit_size: 5
+
+fieldset/SLIM_TX_DLY_CPU:
+  description: >
+    Transmit data delays of SLIM, CPU die.
+  fields:
+    - name: TX_DLY_DN0
+      description: >
+        Bits [5:0]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 0
+      bit_size: 6
+    - name: TX_DLY_DN1
+      description: >
+        Bits [11:6]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 6
+      bit_size: 6
+    - name: TX_DLY_DN2
+      description: >
+        Bits [17:12]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 12
+      bit_size: 6
+    - name: TX_DLY_DN3
+      description: >
+        Bits [23:18]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 18
+      bit_size: 6
+
+fieldset/SLIM_TX_DLY_IO:
+  description: >
+    Transmit data delays of SLIM, I/O die.
+  fields:
+    - name: TX_DLY_UP0
+      description: >
+        Bits [4:0]: Delay stages, 0 to 0x1F.
+      bit_offset: 0
+      bit_size: 5
+    - name: TX_DLY_UP1
+      description: >
+        Bits [10:6]: Delay stages, 0 to 0x1F.
+      bit_offset: 6
+      bit_size: 5
+    - name: TX_DLY_UP2
+      description: >
+        Bits [16:12]: Delay stages, 0 to 0x1F.
+      bit_offset: 12
+      bit_size: 5
+    - name: TX_DLY_UP3
+      description: >
+        Bits [22:18]: Delay stages, 0 to 0x1F.
+      bit_offset: 18
+      bit_size: 5
+
+fieldset/SLIH_DLY_CPU:
+  description: >
+    Clocks and receive data delays of SLIH, CPU die.
+  fields:
+    - name: RX_DLY_UP4
+      description: >
+        Bits [5:0]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 0
+      bit_size: 6
+    - name: RX_DLY_UP5
+      description: >
+        Bits [11:6]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 6
+      bit_size: 6
+    - name: RX_DLY_DN4
+      description: >
+        Bits [17:12]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 12
+      bit_size: 6
+    - name: RX_DLY_DN5
+      description: >
+        Bits [23:18]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 18
+      bit_size: 6
+    - name: TXCLK_SEL
+      description: >
+        Bits [27:24]: Transmit clock of the link.
+      bit_offset: 24
+      bit_size: 4
+      enum: SLI_TXCLK_SEL
+    - name: CLK_SEL
+      description: >
+        Bits [31:28]: Engine clock of SLIM and SLIH. The SLIV engine clock on
+        the CPU die is set in the system controller, on the I/O die it is a
+        third of the downstream link clock.
+      bit_offset: 28
+      bit_size: 4
+      enum: SLI_CLK_SEL
+
+fieldset/SLIH_DLY_IO:
+  description: >
+    Clocks and receive data delays of SLIH, I/O die.
+  fields:
+    - name: RX_DLY_DN4
+      description: >
+        Bits [4:0]: Delay stages, 0 to 0x1F.
+      bit_offset: 0
+      bit_size: 5
+    - name: RX_DLY_DN5
+      description: >
+        Bits [10:6]: Delay stages, 0 to 0x1F.
+      bit_offset: 6
+      bit_size: 5
+    - name: RX_DLY_UP4
+      description: >
+        Bits [16:12]: Delay stages, 0 to 0x1F.
+      bit_offset: 12
+      bit_size: 5
+    - name: RX_DLY_UP5
+      description: >
+        Bits [22:18]: Delay stages, 0 to 0x1F.
+      bit_offset: 18
+      bit_size: 5
+    - name: TXCLK_SEL
+      description: >
+        Bits [27:24]: Transmit clock of the link.
+      bit_offset: 24
+      bit_size: 4
+      enum: SLI_TXCLK_SEL
+    - name: CLK_SEL
+      description: >
+        Bits [31:28]: Engine clock of SLIM and SLIH. The SLIV engine clock on
+        the CPU die is set in the system controller, on the I/O die it is a
+        third of the downstream link clock.
+      bit_offset: 28
+      bit_size: 4
+      enum: SLI_CLK_SEL
+
+fieldset/SLIV_DLY_CPU:
+  description: >
+    Receive data delays of SLIV, CPU die.
+  fields:
+    - name: RX_DLY_US0
+      description: >
+        Bits [5:0]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 0
+      bit_size: 6
+    - name: RX_DLY_US1
+      description: >
+        Bits [11:6]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 6
+      bit_size: 6
+    - name: RX_DLY_DS0
+      description: >
+        Bits [17:12]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 12
+      bit_size: 6
+    - name: RX_DLY_DS1
+      description: >
+        Bits [23:18]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the
+        lane.
+      bit_offset: 18
+      bit_size: 6
+
+fieldset/SLIV_DLY_IO:
+  description: >
+    Receive data delays of SLIV, I/O die.
+  fields:
+    - name: RX_DLY_DS0
+      description: >
+        Bits [4:0]: Delay stages, 0 to 0x1F.
+      bit_offset: 0
+      bit_size: 5
+    - name: RX_DLY_DS1
+      description: >
+        Bits [10:6]: Delay stages, 0 to 0x1F.
+      bit_offset: 6
+      bit_size: 5
+    - name: RX_DLY_US0
+      description: >
+        Bits [16:12]: Delay stages, 0 to 0x1F.
+      bit_offset: 12
+      bit_size: 5
+    - name: RX_DLY_US1
+      description: >
+        Bits [22:18]: Delay stages, 0 to 0x1F.
+      bit_offset: 18
+      bit_size: 5
+
+fieldset/SLI_STATUS:
+  description: >
+    Link PHY state and packet IDs.
+  fields:
+    - name: RX_PHY
+      description: >
+        Bits [3:0] (read-only): Receive PHY state. Bit 3 set means the sync is
+        complete.
+      bit_offset: 0
+      bit_size: 4
+    - name: TX_PHY
+      description: >
+        Bits [7:4] (read-only): Transmit PHY state, bit 7 sync FIFO request,
+        bit 6 PHY FIFO request, bit 5 clear, bit 4 reset released.
+      bit_offset: 4
+      bit_size: 4
+    - name: RX_ERR_ID
+      description: >
+        Bits [15:8] (read-only): ID of the last error packet received.
+      bit_offset: 8
+      bit_size: 8
+    - name: RX_CTRL_ID
+      description: >
+        Bits [23:16] (read-only): ID of the last control packet received.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/SLIM_CTRL_I:
+  description: >
+    Control of the memory bus channel.
+  fields:
+    - name: RESET_TRIGGER
+      description: >
+        Bit [0]: Write 1 to reset the channel.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLEAR_TX
+      description: >
+        Bit [1]: Write 1 to clear the transmit side.
+      bit_offset: 1
+      bit_size: 1
+    - name: CLEAR_RX
+      description: >
+        Bit [2]: Write 1 to clear the receive side.
+      bit_offset: 2
+      bit_size: 1
+    - name: PRST_TRIGGER
+      description: >
+        Bit [3]: Write 1 to reset the configurable registers.
+      bit_offset: 3
+      bit_size: 1
+    - name: SW_RESET
+      description: >
+        Bit [4]: 1 = hold the channel in software reset.
+      bit_offset: 4
+      bit_size: 1
+    - name: CLEAR_BUS
+      description: >
+        Bit [6]: Write 1 to clear the bus. On the I/O die this also clears the
+        memory bus arbitration.
+      bit_offset: 6
+      bit_size: 1
+    - name: AUTO_SEND_TRN_OFF
+      description: >
+        Bit [8]: 0 = training packets are sent automatically, 1 = not.
+      bit_offset: 8
+      bit_size: 1
+    - name: AUTO_SEND_ACK_OFF
+      description: >
+        Bit [9]: 0 = acknowledge packets are sent automatically, 1 = not.
+      bit_offset: 9
+      bit_size: 1
+    - name: ERR_HANDLER_OFF
+      description: >
+        Bit [10]: 0 = error handler on, 1 = off.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_PHY_LAH_SEL_NEG
+      description: >
+        Bit [12]: Receive PHY: negative edge in advance.
+      bit_offset: 12
+      bit_size: 1
+    - name: RX_PHY_LAH_SEL_REV
+      description: >
+        Bit [13]: Receive PHY: latch with the reversed clock.
+      bit_offset: 13
+      bit_size: 1
+    - name: NO_RST_TXCLK_CHG
+      description: >
+        Bit [16]: 0 = the channel resets when the transmit clock changes, 1 =
+        it does not.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/SLIM_CTRL_II:
+  description: >
+    Timing and control packets of SLIM.
+  fields:
+    - name: TX_CTRLQ_KICK
+      description: >
+        Bit [0]: Write 1 to push one control packet into the queue.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_CTRLQ_AVBL
+      description: >
+        Bit [1] (read-only): 1 = at least one place is free in the control
+        packet queue.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_CTRLQ_EMPTY
+      description: >
+        Bit [2] (read-only): 1 = the control packet queue is empty (four
+        places free).
+      bit_offset: 2
+      bit_size: 1
+    - name: REG_TX_CTRLPKT_FORM
+      description: >
+        Bits [6:4]: Packet that SLIM_CTRL_II bit 0 sends: 0 = train, 1 =
+        acknowledge, 2 = register read, 3 = register write.
+      bit_offset: 4
+      bit_size: 3
+    - name: NO_TRAFFIC_PERIOD
+      description: >
+        Bits [9:8]: Without payload traffic, the pattern is sent and the
+        connection is checked: 0 = 16 us, 1 = 8 us, 2 = 4 us, 3 = 32 us. The
+        no-traffic interrupt comes at twice that time.
+      bit_offset: 8
+      bit_size: 2
+    - name: TX_SYNC_MASK_PERIOD
+      description: >
+        Bits [11:10]: Wait that avoids a wrong sync when transmit and receive
+        speeds differ much, at 500 MHz: 0 = 2 us, 1 = 1 us, 2 = 3 us, 3 = 4
+        us.
+      bit_offset: 10
+      bit_size: 2
+    - name: TX_TRAIN_MASK_PERIOD
+      description: >
+        Bits [13:12]: Wait before sending a training packet when both lanes
+        are suspended, at a 500 MHz engine clock: 0 = 1 us, 1 = 0.5 us, 2 =
+        1.5 us, 3 = 2 us.
+      bit_offset: 12
+      bit_size: 2
+    - name: REG_WRITE_ADDR
+      description: >
+        Bits [23:16]: Address of a register write sent with the built-in
+        protocol. The data is in SLIM_REGW_DATA.
+      bit_offset: 16
+      bit_size: 8
+    - name: REG_READ_ADDR
+      description: >
+        Bits [31:24]: Address of a register read sent with the built-in
+        protocol. The data comes back in SLIM_REGR_DATA.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SLIH_CTRL_I:
+  description: >
+    Control of the AHB channel.
+  fields:
+    - name: RESET_TRIGGER
+      description: >
+        Bit [0]: Write 1 to reset the channel.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLEAR_TX
+      description: >
+        Bit [1]: Write 1 to clear the transmit side.
+      bit_offset: 1
+      bit_size: 1
+    - name: CLEAR_RX
+      description: >
+        Bit [2]: Write 1 to clear the receive side.
+      bit_offset: 2
+      bit_size: 1
+    - name: PRST_TRIGGER
+      description: >
+        Bit [3]: Write 1 to reset the configurable registers.
+      bit_offset: 3
+      bit_size: 1
+    - name: SW_RESET
+      description: >
+        Bit [4]: 1 = hold the channel in software reset.
+      bit_offset: 4
+      bit_size: 1
+    - name: CLEAR_BUS
+      description: >
+        Bit [6]: Write 1 to clear the bus. On the I/O die this also clears the
+        memory bus arbitration.
+      bit_offset: 6
+      bit_size: 1
+    - name: AUTO_SEND_TRN_OFF
+      description: >
+        Bit [8]: 0 = training packets are sent automatically, 1 = not.
+      bit_offset: 8
+      bit_size: 1
+    - name: AUTO_SEND_ACK_OFF
+      description: >
+        Bit [9]: 0 = acknowledge packets are sent automatically, 1 = not.
+      bit_offset: 9
+      bit_size: 1
+    - name: ERR_HANDLER_OFF
+      description: >
+        Bit [10]: 0 = error handler on, 1 = off.
+      bit_offset: 10
+      bit_size: 1
+    - name: AUTO_SPEEDDOWN_OFF
+      description: >
+        Bit [11]: 0 = the transmitter slows down by itself, 1 = it does not.
+      bit_offset: 11
+      bit_size: 1
+    - name: RX_PHY_LAH_SEL_NEG
+      description: >
+        Bit [12]: Receive PHY: negative edge in advance.
+      bit_offset: 12
+      bit_size: 1
+    - name: RX_PHY_LAH_SEL_REV
+      description: >
+        Bit [13]: Receive PHY: latch with the reversed clock.
+      bit_offset: 13
+      bit_size: 1
+    - name: NO_RST_TXCLK_CHG
+      description: >
+        Bit [17]: 0 = the channel resets when the transmit clock changes, 1 =
+        it does not.
+      bit_offset: 17
+      bit_size: 1
+    - name: SPEED_DOWN_PERIOD
+      description: >
+        Bits [21:20]: Time without reaching suspend after which the transmit
+        clock drops to 25 MHz: 0 = 20 us, 1 = 10 us, 2 = 40 us, 3 = 80 us.
+      bit_offset: 20
+      bit_size: 2
+    - name: CLK_PDLYCHG_CLR_OFF
+      description: >
+        Bit [22]: 0 = the transmitter clears itself when a clock pad delay
+        changes, 1 = it does not.
+      bit_offset: 22
+      bit_size: 1
+    - name: DAT_PDLYCHG_CLR_OFF
+      description: >
+        Bit [23]: 0 = the transmitter clears itself when a data pad delay
+        changes, 1 = it does not.
+      bit_offset: 23
+      bit_size: 1
+    - name: ALL_IN_SUSPEND
+      description: >
+        Bit [28] (read-only): 1 = all of SLIH, SLIM and SLIV are in the
+        suspend state.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/SLIH_CTRL_II:
+  description: >
+    Timing and control packets of SLIH.
+  fields:
+    - name: TX_CTRLQ_KICK
+      description: >
+        Bit [0]: Write 1 to push one control packet into the queue.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_CTRLQ_AVBL
+      description: >
+        Bit [1] (read-only): 1 = at least one place is free in the control
+        packet queue.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_CTRLQ_EMPTY
+      description: >
+        Bit [2] (read-only): 1 = the control packet queue is empty (four
+        places free).
+      bit_offset: 2
+      bit_size: 1
+    - name: REG_TX_CTRLPKT_FORM
+      description: >
+        Bits [6:4]: Packet that bit 0 sends: 0 = train, 1 = acknowledge.
+      bit_offset: 4
+      bit_size: 3
+    - name: NO_TRAFFIC_PERIOD
+      description: >
+        Bits [9:8]: Without payload traffic, the pattern is sent and the
+        connection is checked: 0 = 16 us, 1 = 8 us, 2 = 4 us, 3 = 32 us. The
+        no-traffic interrupt comes at twice that time.
+      bit_offset: 8
+      bit_size: 2
+    - name: TX_SYNC_MASK_PERIOD
+      description: >
+        Bits [11:10]: Wait that avoids a wrong sync when transmit and receive
+        speeds differ much, at 500 MHz: 0 = 2 us, 1 = 1 us, 2 = 3 us, 3 = 4
+        us.
+      bit_offset: 10
+      bit_size: 2
+    - name: TX_TRAIN_MASK_PERIOD
+      description: >
+        Bits [13:12]: Wait before sending a training packet when both lanes
+        are suspended, at a 500 MHz engine clock: 0 = 1 us, 1 = 0.5 us, 2 =
+        1.5 us, 3 = 2 us.
+      bit_offset: 12
+      bit_size: 2
+
+fieldset/SLIH_CTRL_IV:
+  description: >
+    Clock lane delays of the link.
+  fields:
+    - name: RX_CLK_DLY
+      description: >
+        Bits [5:0]: Receive clock delay stages. Bit 5 inverts the clock, the
+        rest is the delay.
+      bit_offset: 0
+      bit_size: 6
+    - name: TX_CLK_DLY
+      description: >
+        Bits [11:6]: Transmit clock delay stages. Bit 11 inverts the clock,
+        the rest is the delay.
+      bit_offset: 6
+      bit_size: 6
+    - name: TX_CLK_RING_EN
+      description: >
+        Bit [24]: Transmit PHY clock ring enable.
+      bit_offset: 24
+      bit_size: 1
+    - name: RX_CLK_RING_EN
+      description: >
+        Bit [25]: Receive PHY clock ring enable.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/SLIV_CTRL_I_CPU:
+  description: >
+    Control of the video channel, CPU die.
+  fields:
+    - name: RESET_TRIGGER
+      description: >
+        Bit [0]: Write 1 to reset the channel.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLEAR_TX
+      description: >
+        Bit [1]: Write 1 to clear the transmit side.
+      bit_offset: 1
+      bit_size: 1
+    - name: CLEAR_RX
+      description: >
+        Bit [2]: Write 1 to clear the receive side.
+      bit_offset: 2
+      bit_size: 1
+    - name: PRST_TRIGGER
+      description: >
+        Bit [3]: Write 1 to reset the configurable registers.
+      bit_offset: 3
+      bit_size: 1
+    - name: SW_RESET
+      description: >
+        Bit [4]: 1 = hold the channel in software reset.
+      bit_offset: 4
+      bit_size: 1
+    - name: CLEAR_BUS
+      description: >
+        Bit [6]: Write 1 to clear the bus.
+      bit_offset: 6
+      bit_size: 1
+    - name: AUTO_SEND_TRN_OFF
+      description: >
+        Bit [8]: 0 = training packets are sent automatically, 1 = not.
+      bit_offset: 8
+      bit_size: 1
+    - name: AUTO_SEND_ACK_OFF
+      description: >
+        Bit [9]: 0 = acknowledge packets are sent automatically, 1 = not.
+      bit_offset: 9
+      bit_size: 1
+    - name: ERR_HANDLER_OFF
+      description: >
+        Bit [10]: 0 = error handler on, 1 = off.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_PHY_LAH_SEL_NEG
+      description: >
+        Bit [12]: Receive PHY: negative edge in advance.
+      bit_offset: 12
+      bit_size: 1
+    - name: RX_PHY_LAH_SEL_REV
+      description: >
+        Bit [13]: Receive PHY: latch with the reversed clock.
+      bit_offset: 13
+      bit_size: 1
+    - name: TX_MODE
+      description: >
+        Bit [14]: 0 = receive mode, 1 = transmit mode.
+      bit_offset: 14
+      bit_size: 1
+    - name: RAW_MODE
+      description: >
+        Bit [15]: 0 = 16 bit codec, 1 = 24 bit raw data.
+      bit_offset: 15
+      bit_size: 1
+    - name: RAW_CTRL
+      description: >
+        Bit [16]: 0 = raw mode comes from the VGA link control, 1 = from SLIV
+        itself.
+      bit_offset: 16
+      bit_size: 1
+    - name: NO_RST_TXCLK_CHG
+      description: >
+        Bit [17]: 0 = the channel resets when the transmit clock changes, 1 =
+        it does not.
+      bit_offset: 17
+      bit_size: 1
+
+fieldset/SLIV_CTRL_I_IO:
+  description: >
+    Control of the video channel, I/O die.
+  fields:
+    - name: RESET_TRIGGER
+      description: >
+        Bit [0]: Write 1 to reset the channel.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLEAR_TX
+      description: >
+        Bit [1]: Write 1 to clear the transmit side.
+      bit_offset: 1
+      bit_size: 1
+    - name: CLEAR_RX
+      description: >
+        Bit [2]: Write 1 to clear the receive side.
+      bit_offset: 2
+      bit_size: 1
+    - name: PRST_TRIGGER
+      description: >
+        Bit [3]: Write 1 to reset the configurable registers.
+      bit_offset: 3
+      bit_size: 1
+    - name: SW_RESET
+      description: >
+        Bit [4]: 1 = hold the channel in software reset.
+      bit_offset: 4
+      bit_size: 1
+    - name: CLEAR_BUS
+      description: >
+        Bit [6]: Write 1 to clear the bus.
+      bit_offset: 6
+      bit_size: 1
+    - name: AUTO_SEND_TRN_OFF
+      description: >
+        Bit [8]: 0 = training packets are sent automatically, 1 = not.
+      bit_offset: 8
+      bit_size: 1
+    - name: AUTO_SEND_ACK_OFF
+      description: >
+        Bit [9]: 0 = acknowledge packets are sent automatically, 1 = not.
+      bit_offset: 9
+      bit_size: 1
+    - name: ERR_HANDLER_OFF
+      description: >
+        Bit [10]: 0 = error handler on, 1 = off.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_PHY_LAH_SEL_NEG
+      description: >
+        Bit [12]: Receive PHY: negative edge in advance.
+      bit_offset: 12
+      bit_size: 1
+    - name: RX_PHY_LAH_SEL_REV
+      description: >
+        Bit [13]: Receive PHY: latch with the reversed clock.
+      bit_offset: 13
+      bit_size: 1
+    - name: TX_MODE
+      description: >
+        Bit [14]: 0 = receive mode, 1 = transmit mode.
+      bit_offset: 14
+      bit_size: 1
+    - name: RAW_MODE
+      description: >
+        Bit [15]: 0 = 16 bit codec, 1 = 24 bit raw data.
+      bit_offset: 15
+      bit_size: 1
+    - name: NO_RST_TXCLK_CHG
+      description: >
+        Bit [17]: 0 = the channel resets when the transmit clock changes, 1 =
+        it does not.
+      bit_offset: 17
+      bit_size: 1
+
+fieldset/SLIV_CTRL_II:
+  description: >
+    Timing and control packets of SLIV.
+  fields:
+    - name: TX_CTRLQ_KICK
+      description: >
+        Bit [0]: Write 1 to push one control packet into the queue.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_CTRLQ_AVBL
+      description: >
+        Bit [1] (read-only): 1 = at least one place is free in the control
+        packet queue.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_CTRLQ_EMPTY
+      description: >
+        Bit [2] (read-only): 1 = the control packet queue is empty (four
+        places free).
+      bit_offset: 2
+      bit_size: 1
+    - name: REG_TX_CTRLPKT_FORM
+      description: >
+        Bits [6:4]: Packet that bit 0 sends: 0 = train, 1 = acknowledge, 2 =
+        register read, 3 = register write.
+      bit_offset: 4
+      bit_size: 3
+    - name: NO_TRAFFIC_PERIOD
+      description: >
+        Bits [9:8]: Without payload traffic, the pattern is sent and the
+        connection is checked: 0 = 24 us, 1 = 12 us, 2 = 6 us, 3 = 48 us. The
+        no-traffic interrupt comes at twice that time.
+      bit_offset: 8
+      bit_size: 2
+    - name: TX_SYNC_MASK_PERIOD
+      description: >
+        Bits [11:10]: Wait that avoids a wrong sync when transmit and receive
+        speeds differ much, at 333 MHz: 0 = 3 us, 1 = 1.5 us, 2 = 4.5 us, 3 =
+        6 us.
+      bit_offset: 10
+      bit_size: 2
+    - name: TX_TRAIN_MASK_PERIOD
+      description: >
+        Bits [13:12]: Wait before sending a training packet when both lanes
+        are suspended, at 333 MHz: 0 = 1.5 us, 1 = 0.75 us, 2 = 2.25 us, 3 = 3
+        us.
+      bit_offset: 12
+      bit_size: 2
+    - name: TX_ENTER_SUSPEND_PERIOD
+      description: >
+        Bits [15:14]: Time after which the transmitter goes to suspend by
+        itself, at a 333 MHz engine clock: 0 = 0.76 us, 1 = 0.38 us, 2 = 1.5
+        us, 3 = 3 us.
+      bit_offset: 14
+      bit_size: 2
+    - name: REG_WRITE_ADDR
+      description: >
+        Bits [23:16]: Address of a register write sent with the built-in
+        protocol. The data is in SLIV_REGW_DATA.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/SLIM_MARB_FUNC_I:
+  description: >
+    Arbiter priorities of the memory bus on the I/O die.
+  fields:
+    - name: RR
+      description: >
+        Bit [0]: 1 = round robin, 0 = fixed priority. Without round robin some
+        masters can starve.
+      bit_offset: 0
+      bit_size: 1
+    - name: RR_DBG
+      description: >
+        Bit [1]: Fixed priority debug mode of the arbiter, this reduces
+        performance.
+      bit_offset: 1
+      bit_size: 1
+    - name: ULTRA
+      description: >
+        Bits [22:8]: Ultra request of each master. Bits 8 to 22 are i2c, i2c
+        filter, SDIO, SPI flash, SM34, T2M, E2M3, H2M2, I3C, MAC0, MAC1, MAC2,
+        FSI, MCTP and LTPI. In fixed priority mode the highest bit wins.
+      bit_offset: 8
+      bit_size: 15
+
+fieldset/SLIM_MARB_GRANT_0:
+  description: >
+    Grant size for each master, 4 bits each.
+  fields:
+    - name: I2C
+      description: >
+        Bits [3:0]: Commands granted at a time for i2c. For all masters: 0 = 1
+        command, 1 = 2, 2 = 4, 3 = 6, 0xF = up to 30.
+      bit_offset: 0
+      bit_size: 4
+    - name: I2C_FILTER
+      description: >
+        Bits [7:4]: Commands granted at a time for i2c filter.
+      bit_offset: 4
+      bit_size: 4
+    - name: SDIO
+      description: >
+        Bits [11:8]: Commands granted at a time for SDIO.
+      bit_offset: 8
+      bit_size: 4
+    - name: SPIF
+      description: >
+        Bits [15:12]: Commands granted at a time for SPI flash.
+      bit_offset: 12
+      bit_size: 4
+    - name: E2M3
+      description: >
+        Bits [27:24]: Commands granted at a time for E2M3.
+      bit_offset: 24
+      bit_size: 4
+    - name: H2M2
+      description: >
+        Bits [31:28]: Commands granted at a time for H2M2.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/SLIM_MARB_GRANT_1:
+  description: >
+    Grant size for each master, 4 bits each.
+  fields:
+    - name: I3C
+      description: >
+        Bits [3:0]: Commands granted at a time for I3C. Values as in
+        MARB_FUNC_II.
+      bit_offset: 0
+      bit_size: 4
+    - name: MAC0
+      description: >
+        Bits [7:4]: Commands granted at a time for MAC0.
+      bit_offset: 4
+      bit_size: 4
+    - name: MAC1
+      description: >
+        Bits [11:8]: Commands granted at a time for MAC1.
+      bit_offset: 8
+      bit_size: 4
+    - name: MAC2
+      description: >
+        Bits [15:12]: Commands granted at a time for MAC2.
+      bit_offset: 12
+      bit_size: 4
+    - name: FSI
+      description: >
+        Bits [19:16]: Commands granted at a time for FSI.
+      bit_offset: 16
+      bit_size: 4
+    - name: MCTP
+      description: >
+        Bits [23:20]: Commands granted at a time for MCTP.
+      bit_offset: 20
+      bit_size: 4
+    - name: LTPI
+      description: >
+        Bits [27:24]: Commands granted at a time for LTPI.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/SLIM_MARB_IRQ:
+  description: >
+    Interrupt of the memory bus arbiter.
   fields:
     - name: STATUS
+      description: >
+        Bits [1:0] (write 1 to clear): Both bits tell that a write response
+        was missed.
       bit_offset: 0
       bit_size: 2
     - name: ENABLE
+      description: >
+        Bits [17:16]: Enables for the status bits 1:0.
       bit_offset: 16
       bit_size: 2
 
-# ── Enumerations ───────────────────────────────────────────────────────────────
-
-enum/ClkSel:
-  description: SLI engine clock frequency (CTRL_III.CLK_SEL).
+enum/SLI_CLK_SEL:
+  description: >
+    Engine clock of SLIM and SLIH. It must not be lower than a quarter of the
+    transmit clock.
   bit_size: 4
   variants:
     - name: CLK_25M
-      description: 25 MHz (oscillator, no PLL).
+      description: >
+        25 MHz.
       value: 0
     - name: CLK_800M
-      description: 800 MHz.
+      description: >
+        800 MHz from MPLL, not supported.
       value: 1
     - name: CLK_400M
-      description: 400 MHz.
+      description: >
+        400 MHz from MPLL.
       value: 2
     - name: CLK_200M
-      description: 200 MHz.
+      description: >
+        200 MHz from MPLL.
       value: 3
+    - name: CLK_HPLL_HI
+      description: >
+        Not supported (2 GHz from HPLL on the CPU die, 1 GHz on the I/O die).
+      value: 4
+    - name: CLK_1G
+      description: >
+        1 GHz from HPLL, not supported.
+      value: 5
     - name: CLK_500M
-      description: 500 MHz (target engine clock for AST2750-A1).
+      description: >
+        500 MHz from HPLL, the recommended value.
       value: 6
     - name: CLK_250M
-      description: 250 MHz.
+      description: >
+        250 MHz from HPLL.
       value: 7
 
-enum/PhyClkSel:
-  description: SLI PHY TX clock frequency (CTRL_III.PHYCLK_SEL).
+enum/SLI_TXCLK_SEL:
+  description: >
+    Transmit clock of the link. Raise the engine clock first. Changing it
+    resets the transmit PHY and controller.
   bit_size: 4
   variants:
     - name: PHYCLK_25M
-      description: 25 MHz.
+      description: >
+        25 MHz.
       value: 0
     - name: PHYCLK_800M
-      description: 800 MHz.
+      description: >
+        800 MHz from MPLL.
       value: 1
     - name: PHYCLK_400M
-      description: 400 MHz.
+      description: >
+        400 MHz from MPLL.
       value: 2
     - name: PHYCLK_200M
-      description: 200 MHz.
+      description: >
+        200 MHz from MPLL.
       value: 3
+    - name: PHYCLK_HPLL_HI
+      description: >
+        Not supported (2 GHz from HPLL on the CPU die, 1 GHz on the I/O die).
+      value: 4
     - name: PHYCLK_1G
-      description: 1 GHz (target PHY clock for AST2750-A1 DCSCM).
+      description: >
+        1 GHz from HPLL, the upper limit.
       value: 5
     - name: PHYCLK_500M
-      description: 500 MHz.
+      description: >
+        500 MHz from HPLL.
       value: 6
     - name: PHYCLK_250M
-      description: 250 MHz.
+      description: >
+        250 MHz from HPLL.
       value: 7

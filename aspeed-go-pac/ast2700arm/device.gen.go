@@ -197,6 +197,10 @@ const (
 	DPMCUDmemBase = 0x11000000
 	// Registers of the DisplayPort microcontroller
 	DPMCURegBase = 0x11010000
+	// CPU die end of the link between the dies
+	SLI0Base = 0x12c17000
+	// I/O die end of the link between the dies
+	SLI1Base = 0x14c1e000
 )
 
 // Interrupt numbers.

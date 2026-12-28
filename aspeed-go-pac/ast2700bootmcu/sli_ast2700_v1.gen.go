@@ -4,881 +4,3544 @@ package ast2700bootmcu
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// SLIChannel: AST2700 SLI sub-channel register block. Shared layout used by SLIM (MBUS), SLIH (AHB), and SLIV (Video). Each SLI instance has three sub-channels at offsets 0x000, 0x200, 0x400.
-type SLIChannel struct {
+// SLICPU: Link controller of the CPU die, channels SLIM, SLIH and SLIV. Base 0x12C17000 as the CPU cores see it.
+type SLICPU struct {
 	Base uintptr
 }
 
-// ReadCtrlI reads CTRL_I: Control register I. Contains main operational control bits: reset trigger, bus clear, TX/RX clear, TX mode, PHY LAH selection, clock-change behaviour, and suspend control.
-func (p SLIChannel) ReadCtrlI() CtrlI { return CtrlI(reg.Read32(p.Base)) }
+// ReadSlimCtrlI reads SLIM_CTRL_I: Control of the memory bus channel: reset, clearing, error handling. Reset 0x20.
+func (p SLICPU) ReadSlimCtrlI() SlimCtrlI { return SlimCtrlI(reg.Read32(p.Base)) }
 
-// WriteCtrlI writes CTRL_I.
-func (p SLIChannel) WriteCtrlI(v CtrlI) { reg.Write32(p.Base, uint32(v)) }
+// WriteSlimCtrlI writes SLIM_CTRL_I.
+func (p SLICPU) WriteSlimCtrlI(v SlimCtrlI) { reg.Write32(p.Base, uint32(v)) }
 
-// ReadCtrlIi reads CTRL_II: Control register II. Contains SLIV TX enter-suspend wait count (bits [15:14]). Other bits are reserved.
-func (p SLIChannel) ReadCtrlIi() CtrlIi { return CtrlIi(reg.Read32(p.Base + 0x4)) }
+// ReadSlimCtrlIi reads SLIM_CTRL_II: Timing of the channel and control packets sent by software. Reset 2.
+func (p SLICPU) ReadSlimCtrlIi() SlimCtrlIi { return SlimCtrlIi(reg.Read32(p.Base + 0x4)) }
 
-// WriteCtrlIi writes CTRL_II.
-func (p SLIChannel) WriteCtrlIi(v CtrlIi) { reg.Write32(p.Base+0x4, uint32(v)) }
+// WriteSlimCtrlIi writes SLIM_CTRL_II.
+func (p SLICPU) WriteSlimCtrlIi(v SlimCtrlIi) { reg.Write32(p.Base+0x4, uint32(v)) }
 
-// ReadCtrlIii reads CTRL_III: Control register III — clock selects and pad delays (first set). [31:28] = engine clock select (SLI_CLK_SEL). [27:24] = PHY TX clock select (SLI_PHYCLK_SEL). For SLIH/SLIV: [23:18]=PAD_DLY_TX1, [17:12]=PAD_DLY_TX0,
-// [11:6]=PAD_DLY_RX1, [5:0]=PAD_DLY_RX0.
-// For SLIM:      [23:18]=PAD_DLY_RX3, [17:12]=PAD_DLY_RX2,
-// [11:6]=PAD_DLY_RX1, [5:0]=PAD_DLY_RX0
-// (TX delays are in CTRL_IV).
-func (p SLIChannel) ReadCtrlIii() CtrlIii { return CtrlIii(reg.Read32(p.Base + 0x8)) }
+// ReadSlimCtrlIii reads SLIM_CTRL_III: Receive data lane delays. Reset 0.
+func (p SLICPU) ReadSlimCtrlIii() SlimRXDlyCPU { return SlimRXDlyCPU(reg.Read32(p.Base + 0x8)) }
 
-// WriteCtrlIii writes CTRL_III.
-func (p SLIChannel) WriteCtrlIii(v CtrlIii) { reg.Write32(p.Base+0x8, uint32(v)) }
+// WriteSlimCtrlIii writes SLIM_CTRL_III.
+func (p SLICPU) WriteSlimCtrlIii(v SlimRXDlyCPU) { reg.Write32(p.Base+0x8, uint32(v)) }
 
-// ReadCtrlIv reads CTRL_IV: Control register IV — SLIM TX pad delays. [23:18]=PAD_DLY_TX3, [17:12]=PAD_DLY_TX2, [11:6]=PAD_DLY_TX1, [5:0]=PAD_DLY_TX0. Only meaningful for SLIM; not used on SLIH or SLIV.
-func (p SLIChannel) ReadCtrlIv() CtrlIv { return CtrlIv(reg.Read32(p.Base + 0xc)) }
+// ReadSlimCtrlIv reads SLIM_CTRL_IV: Transmit data lane delays. Reset 0.
+func (p SLICPU) ReadSlimCtrlIv() SlimTXDlyCPU { return SlimTXDlyCPU(reg.Read32(p.Base + 0xc)) }
 
-// WriteCtrlIv writes CTRL_IV.
-func (p SLIChannel) WriteCtrlIv(v CtrlIv) { reg.Write32(p.Base+0xc, uint32(v)) }
+// WriteSlimCtrlIv writes SLIM_CTRL_IV.
+func (p SLICPU) WriteSlimCtrlIv(v SlimTXDlyCPU) { reg.Write32(p.Base+0xc, uint32(v)) }
 
-// ReadIntrEn reads INTR_EN: Interrupt enable register. Each bit enables the corresponding interrupt in INTR_STATUS. Write 1 to enable, 0 to mask.
-func (p SLIChannel) ReadIntrEn() SLIIntr { return SLIIntr(reg.Read32(p.Base + 0x10)) }
+// ReadSlimIntrEn reads SLIM_INTR_EN: Interrupt enables. Reset 0.
+func (p SLICPU) ReadSlimIntrEn() SlimCPUIRQEn { return SlimCPUIRQEn(reg.Read32(p.Base + 0x10)) }
 
-// WriteIntrEn writes INTR_EN.
-func (p SLIChannel) WriteIntrEn(v SLIIntr) { reg.Write32(p.Base+0x10, uint32(v)) }
+// WriteSlimIntrEn writes SLIM_INTR_EN.
+func (p SLICPU) WriteSlimIntrEn(v SlimCPUIRQEn) { reg.Write32(p.Base+0x10, uint32(v)) }
 
-// ReadIntrStatus reads INTR_STATUS: Interrupt status register. Bits are set by hardware events and cleared by writing 1. Write 0xFFFFF to clear all pending interrupts.
-func (p SLIChannel) ReadIntrStatus() SLIIntr { return SLIIntr(reg.Read32(p.Base + 0x14)) }
+// ReadSlimIntrStatus reads SLIM_INTR_STATUS: Interrupt status, write 1 to clear. Reset 0.
+func (p SLICPU) ReadSlimIntrStatus() SlimCPUIRQSta { return SlimCPUIRQSta(reg.Read32(p.Base + 0x14)) }
 
-// WriteIntrStatus writes INTR_STATUS.
-func (p SLIChannel) WriteIntrStatus(v SLIIntr) { reg.Write32(p.Base+0x14, uint32(v)) }
+// WriteSlimIntrStatus writes SLIM_INTR_STATUS.
+func (p SLICPU) WriteSlimIntrStatus(v SlimCPUIRQSta) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadRegwData reads REGW_DATA: Register-write control packet data register.
-func (p SLIChannel) ReadRegwData() uint32 { return reg.Read32(p.Base + 0x18) }
+// ReadSlimRegwData reads SLIM_REGW_DATA: Data of a register write control packet. Sent when SLIM_CTRL_II selects a write. Reset 0.
+func (p SLICPU) ReadSlimRegwData() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x18)) }
 
-// WriteRegwData writes REGW_DATA.
-func (p SLIChannel) WriteRegwData(v uint32) { reg.Write32(p.Base+0x18, v) }
+// WriteSlimRegwData writes SLIM_REGW_DATA.
+func (p SLICPU) WriteSlimRegwData(v SLICPUValue32) { reg.Write32(p.Base+0x18, uint32(v)) }
 
-// ReadPadCtrl reads PAD_CTRL: SLIH pad configuration register; reserved on SLIM/SLIV.
-func (p SLIChannel) ReadPadCtrl() PadCtrl { return PadCtrl(reg.Read32(p.Base + 0x1c)) }
+// ReadSlimRegrData reads SLIM_REGR_DATA: Data returned by a register read control packet. Reset 0.
+func (p SLICPU) ReadSlimRegrData() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x20)) }
 
-// WritePadCtrl writes PAD_CTRL.
-func (p SLIChannel) WritePadCtrl(v PadCtrl) { reg.Write32(p.Base+0x1c, uint32(v)) }
+// ReadSlimStatus reads SLIM_STATUS: PHY state and the IDs of the last control and error packets. Reset 0.
+func (p SLICPU) ReadSlimStatus() SLIStatus { return SLIStatus(reg.Read32(p.Base + 0x30)) }
 
-// ReadRegrData reads REGR_DATA: Register-read control packet data register.
-func (p SLIChannel) ReadRegrData() uint32 { return reg.Read32(p.Base + 0x20) }
+// ReadSlimStatusI reads SLIM_STATUS_I: Debug: idle flags and state machines of the controller. Reset 0.
+func (p SLICPU) ReadSlimStatusI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x34)) }
 
-// ReadStatus reads STATUS: PHY status and packet-ID tracking register.
-func (p SLIChannel) ReadStatus() Status { return Status(reg.Read32(p.Base + 0x30)) }
+// ReadSlimStatusIi reads SLIM_STATUS_II: Debug: FIFO levels of the memory bus. Reset 0.
+func (p SLICPU) ReadSlimStatusIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x38)) }
 
-// ReadStatusI reads STATUS_I: Controller debug status register I.
-func (p SLIChannel) ReadStatusI() uint32 { return reg.Read32(p.Base + 0x34) }
+// ReadSlimSyncRecI reads SLIM_SYNC_REC_I: Debug: record of the receive PHY sync, part 1. Reset 0.
+func (p SLICPU) ReadSlimSyncRecI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x50)) }
 
-// ReadStatusIi reads STATUS_II: Controller debug status register II.
-func (p SLIChannel) ReadStatusIi() uint32 { return reg.Read32(p.Base + 0x38) }
+// ReadSlimSyncRecIi reads SLIM_SYNC_REC_II: Debug: record of the receive PHY sync, part 2. Reset 0.
+func (p SLICPU) ReadSlimSyncRecIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x54)) }
 
-// ReadStatusIii reads STATUS_III: Controller debug status register III.
-func (p SLIChannel) ReadStatusIii() uint32 { return reg.Read32(p.Base + 0x3c) }
+// ReadSlihCtrlI reads SLIH_CTRL_I: Control of the AHB channel: reset, clearing, error handling, speed down. Reset 0x20.
+func (p SLICPU) ReadSlihCtrlI() SlihCtrlI { return SlihCtrlI(reg.Read32(p.Base + 0x200)) }
 
-// ReadSyncRecI reads SYNC_REC_I: RX PHY sync record register I.
-func (p SLIChannel) ReadSyncRecI() uint32 { return reg.Read32(p.Base + 0x50) }
+// WriteSlihCtrlI writes SLIH_CTRL_I.
+func (p SLICPU) WriteSlihCtrlI(v SlihCtrlI) { reg.Write32(p.Base+0x200, uint32(v)) }
 
-// ReadSyncRecIi reads SYNC_REC_II: RX PHY sync record register II.
-func (p SLIChannel) ReadSyncRecIi() uint32 { return reg.Read32(p.Base + 0x54) }
+// ReadSlihCtrlIi reads SLIH_CTRL_II: Timing of the channel and control packets sent by software. Reset 2.
+func (p SLICPU) ReadSlihCtrlIi() SlihCtrlIi { return SlihCtrlIi(reg.Read32(p.Base + 0x204)) }
 
-// ReadMarbFuncI reads MARB_FUNC_I: SLIM master arbitration function register I. Controls the SLI master arbitration logic for the MBUS channel. Only meaningful on SLIM (offset 0x000); reserved on SLIH/SLIV.
-func (p SLIChannel) ReadMarbFuncI() MarbFuncI { return MarbFuncI(reg.Read32(p.Base + 0x60)) }
+// WriteSlihCtrlIi writes SLIH_CTRL_II.
+func (p SLICPU) WriteSlihCtrlIi(v SlihCtrlIi) { reg.Write32(p.Base+0x204, uint32(v)) }
+
+// ReadSlihCtrlIii reads SLIH_CTRL_III: Clock selection and receive data lane delays. Reset 0.
+func (p SLICPU) ReadSlihCtrlIii() SlihDlyCPU { return SlihDlyCPU(reg.Read32(p.Base + 0x208)) }
+
+// WriteSlihCtrlIii writes SLIH_CTRL_III.
+func (p SLICPU) WriteSlihCtrlIii(v SlihDlyCPU) { reg.Write32(p.Base+0x208, uint32(v)) }
+
+// ReadSlihCtrlIv reads SLIH_CTRL_IV: Clock lane delays. Reset 0.
+func (p SLICPU) ReadSlihCtrlIv() SlihCtrlIv { return SlihCtrlIv(reg.Read32(p.Base + 0x20c)) }
+
+// WriteSlihCtrlIv writes SLIH_CTRL_IV.
+func (p SLICPU) WriteSlihCtrlIv(v SlihCtrlIv) { reg.Write32(p.Base+0x20c, uint32(v)) }
+
+// ReadSlihIntrEn reads SLIH_INTR_EN: Interrupt enables. Reset 0.
+func (p SLICPU) ReadSlihIntrEn() SlihIRQEn { return SlihIRQEn(reg.Read32(p.Base + 0x210)) }
+
+// WriteSlihIntrEn writes SLIH_INTR_EN.
+func (p SLICPU) WriteSlihIntrEn(v SlihIRQEn) { reg.Write32(p.Base+0x210, uint32(v)) }
+
+// ReadSlihIntrStatus reads SLIH_INTR_STATUS: Interrupt status, write 1 to clear. Reset 0.
+func (p SLICPU) ReadSlihIntrStatus() SlihIRQSta { return SlihIRQSta(reg.Read32(p.Base + 0x214)) }
+
+// WriteSlihIntrStatus writes SLIH_INTR_STATUS.
+func (p SLICPU) WriteSlihIntrStatus(v SlihIRQSta) { reg.Write32(p.Base+0x214, uint32(v)) }
+
+// ReadSlihPadCtrl reads SLIH_PAD_CTRL: Pad settings of the link, shared by all channels. Reset 0x403C3036.
+func (p SLICPU) ReadSlihPadCtrl() SlihPadCtrlCPU { return SlihPadCtrlCPU(reg.Read32(p.Base + 0x21c)) }
+
+// WriteSlihPadCtrl writes SLIH_PAD_CTRL.
+func (p SLICPU) WriteSlihPadCtrl(v SlihPadCtrlCPU) { reg.Write32(p.Base+0x21c, uint32(v)) }
+
+// ReadSlihStatus reads SLIH_STATUS: PHY state and the IDs of the last control and error packets. Reset 0.
+func (p SLICPU) ReadSlihStatus() SLIStatus { return SLIStatus(reg.Read32(p.Base + 0x230)) }
+
+// ReadSlihStatusI reads SLIH_STATUS_I: Debug: idle flags and state machines of the controller. Reset 0.
+func (p SLICPU) ReadSlihStatusI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x234)) }
+
+// ReadSlihStatusIi reads SLIH_STATUS_II: Debug: FIFO levels of the AHB master and slave. Reset 0.
+func (p SLICPU) ReadSlihStatusIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x238)) }
+
+// ReadSlihStatusIii reads SLIH_STATUS_III: Debug: FIFO levels and counters of the AHB slave. Reset 0.
+func (p SLICPU) ReadSlihStatusIii() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x23c)) }
+
+// ReadSlihSyncRecI reads SLIH_SYNC_REC_I: Debug: record of the receive PHY sync, part 1. Reset 0.
+func (p SLICPU) ReadSlihSyncRecI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x250)) }
+
+// ReadSlihSyncRecIi reads SLIH_SYNC_REC_II: Debug: record of the receive PHY sync, part 2. Reset 0.
+func (p SLICPU) ReadSlihSyncRecIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x254)) }
+
+// ReadSlivCtrlI reads SLIV_CTRL_I: Control of the video channel: reset, clearing, mode, error handling. Reset 0xC020.
+func (p SLICPU) ReadSlivCtrlI() SlivCtrlICPU { return SlivCtrlICPU(reg.Read32(p.Base + 0x400)) }
+
+// WriteSlivCtrlI writes SLIV_CTRL_I.
+func (p SLICPU) WriteSlivCtrlI(v SlivCtrlICPU) { reg.Write32(p.Base+0x400, uint32(v)) }
+
+// ReadSlivCtrlIi reads SLIV_CTRL_II: Timing of the channel and control packets sent by software. Reset 2.
+func (p SLICPU) ReadSlivCtrlIi() SlivCtrlIi { return SlivCtrlIi(reg.Read32(p.Base + 0x404)) }
+
+// WriteSlivCtrlIi writes SLIV_CTRL_II.
+func (p SLICPU) WriteSlivCtrlIi(v SlivCtrlIi) { reg.Write32(p.Base+0x404, uint32(v)) }
+
+// ReadSlivCtrlIii reads SLIV_CTRL_III: Receive data lane delays. Reset 0.
+func (p SLICPU) ReadSlivCtrlIii() SlivDlyCPU { return SlivDlyCPU(reg.Read32(p.Base + 0x408)) }
+
+// WriteSlivCtrlIii writes SLIV_CTRL_III.
+func (p SLICPU) WriteSlivCtrlIii(v SlivDlyCPU) { reg.Write32(p.Base+0x408, uint32(v)) }
+
+// ReadSlivIntrEn reads SLIV_INTR_EN: Interrupt enables. Reset 0.
+func (p SLICPU) ReadSlivIntrEn() SlivIRQEn { return SlivIRQEn(reg.Read32(p.Base + 0x410)) }
+
+// WriteSlivIntrEn writes SLIV_INTR_EN.
+func (p SLICPU) WriteSlivIntrEn(v SlivIRQEn) { reg.Write32(p.Base+0x410, uint32(v)) }
+
+// ReadSlivIntrStatus reads SLIV_INTR_STATUS: Interrupt status, write 1 to clear. Reset 0.
+func (p SLICPU) ReadSlivIntrStatus() SlivIRQSta { return SlivIRQSta(reg.Read32(p.Base + 0x414)) }
+
+// WriteSlivIntrStatus writes SLIV_INTR_STATUS.
+func (p SLICPU) WriteSlivIntrStatus(v SlivIRQSta) { reg.Write32(p.Base+0x414, uint32(v)) }
+
+// ReadSlivRegwData reads SLIV_REGW_DATA: Data of a register write control packet. Sent when SLIV_CTRL_II selects a write. Reset 0.
+func (p SLICPU) ReadSlivRegwData() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x418)) }
+
+// WriteSlivRegwData writes SLIV_REGW_DATA.
+func (p SLICPU) WriteSlivRegwData(v SLICPUValue32) { reg.Write32(p.Base+0x418, uint32(v)) }
+
+// ReadSlivStatus reads SLIV_STATUS: PHY state and the IDs of the last control and error packets. Reset 0.
+func (p SLICPU) ReadSlivStatus() SLIStatus { return SLIStatus(reg.Read32(p.Base + 0x430)) }
+
+// ReadSlivStatusI reads SLIV_STATUS_I: Debug: idle flags and state machines of the controller. Reset 0.
+func (p SLICPU) ReadSlivStatusI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x434)) }
+
+// ReadSlivStatusIi reads SLIV_STATUS_II: Debug: ID of the last received packet in bits 7:0. Reset 0.
+func (p SLICPU) ReadSlivStatusIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x438)) }
+
+// ReadSlivStatusIii reads SLIV_STATUS_III: Debug: FIFO levels of the video channel. Reset 0.
+func (p SLICPU) ReadSlivStatusIii() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x43c)) }
+
+// ReadSlivSyncRecI reads SLIV_SYNC_REC_I: Debug: record of the receive PHY sync, part 1. Reset 0.
+func (p SLICPU) ReadSlivSyncRecI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x450)) }
+
+// ReadSlivSyncRecIi reads SLIV_SYNC_REC_II: Debug: record of the receive PHY sync, part 2. Reset 0.
+func (p SLICPU) ReadSlivSyncRecIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x454)) }
+
+// SLIIO: Link controller of the I/O die, channels SLIM, SLIH and SLIV. Base 0x14C1E000 as the CPU cores see it.
+type SLIIO struct {
+	Base uintptr
+}
+
+// ReadSlimCtrlI reads SLIM_CTRL_I: Control of the memory bus channel: reset, clearing, error handling. Reset 0x20.
+func (p SLIIO) ReadSlimCtrlI() SlimCtrlI { return SlimCtrlI(reg.Read32(p.Base)) }
+
+// WriteSlimCtrlI writes SLIM_CTRL_I.
+func (p SLIIO) WriteSlimCtrlI(v SlimCtrlI) { reg.Write32(p.Base, uint32(v)) }
+
+// ReadSlimCtrlIi reads SLIM_CTRL_II: Timing of the channel and control packets sent by software. Reset 2.
+func (p SLIIO) ReadSlimCtrlIi() SlimCtrlIi { return SlimCtrlIi(reg.Read32(p.Base + 0x4)) }
+
+// WriteSlimCtrlIi writes SLIM_CTRL_II.
+func (p SLIIO) WriteSlimCtrlIi(v SlimCtrlIi) { reg.Write32(p.Base+0x4, uint32(v)) }
+
+// ReadSlimCtrlIii reads SLIM_CTRL_III: Receive data lane delays. Reset 0.
+func (p SLIIO) ReadSlimCtrlIii() SlimRXDlyIO { return SlimRXDlyIO(reg.Read32(p.Base + 0x8)) }
+
+// WriteSlimCtrlIii writes SLIM_CTRL_III.
+func (p SLIIO) WriteSlimCtrlIii(v SlimRXDlyIO) { reg.Write32(p.Base+0x8, uint32(v)) }
+
+// ReadSlimCtrlIv reads SLIM_CTRL_IV: Transmit data lane delays. Reset 0.
+func (p SLIIO) ReadSlimCtrlIv() SlimTXDlyIO { return SlimTXDlyIO(reg.Read32(p.Base + 0xc)) }
+
+// WriteSlimCtrlIv writes SLIM_CTRL_IV.
+func (p SLIIO) WriteSlimCtrlIv(v SlimTXDlyIO) { reg.Write32(p.Base+0xc, uint32(v)) }
+
+// ReadSlimIntrEn reads SLIM_INTR_EN: Interrupt enables. Reset 0.
+func (p SLIIO) ReadSlimIntrEn() SlimIOIRQEn { return SlimIOIRQEn(reg.Read32(p.Base + 0x10)) }
+
+// WriteSlimIntrEn writes SLIM_INTR_EN.
+func (p SLIIO) WriteSlimIntrEn(v SlimIOIRQEn) { reg.Write32(p.Base+0x10, uint32(v)) }
+
+// ReadSlimIntrStatus reads SLIM_INTR_STATUS: Interrupt status, write 1 to clear. Reset 0.
+func (p SLIIO) ReadSlimIntrStatus() SlimIOIRQSta { return SlimIOIRQSta(reg.Read32(p.Base + 0x14)) }
+
+// WriteSlimIntrStatus writes SLIM_INTR_STATUS.
+func (p SLIIO) WriteSlimIntrStatus(v SlimIOIRQSta) { reg.Write32(p.Base+0x14, uint32(v)) }
+
+// ReadSlimRegwData reads SLIM_REGW_DATA: Data of a register write control packet. Sent when SLIM_CTRL_II selects a write. Reset 0.
+func (p SLIIO) ReadSlimRegwData() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x18)) }
+
+// WriteSlimRegwData writes SLIM_REGW_DATA.
+func (p SLIIO) WriteSlimRegwData(v SLICPUValue32) { reg.Write32(p.Base+0x18, uint32(v)) }
+
+// ReadSlimRegrData reads SLIM_REGR_DATA: Data returned by a register read control packet. Reset 0.
+func (p SLIIO) ReadSlimRegrData() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x20)) }
+
+// ReadSlimStatus reads SLIM_STATUS: PHY state and the IDs of the last control and error packets. Reset 0.
+func (p SLIIO) ReadSlimStatus() SLIStatus { return SLIStatus(reg.Read32(p.Base + 0x30)) }
+
+// ReadSlimStatusI reads SLIM_STATUS_I: Debug: idle flags and state machines of the controller. Reset 0.
+func (p SLIIO) ReadSlimStatusI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x34)) }
+
+// ReadSlimStatusIi reads SLIM_STATUS_II: Debug: FIFO levels of the memory bus. Reset 0.
+func (p SLIIO) ReadSlimStatusIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x38)) }
+
+// ReadSlimStatusIii reads SLIM_STATUS_III: Debug: FIFO levels and counters of the memory bus. Reset 0.
+func (p SLIIO) ReadSlimStatusIii() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x3c)) }
+
+// ReadSlimSyncRecI reads SLIM_SYNC_REC_I: Debug: record of the receive PHY sync, part 1. Reset 0.
+func (p SLIIO) ReadSlimSyncRecI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x50)) }
+
+// ReadSlimSyncRecIi reads SLIM_SYNC_REC_II: Debug: record of the receive PHY sync, part 2. Reset 0.
+func (p SLIIO) ReadSlimSyncRecIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x54)) }
+
+// ReadMarbFuncI reads MARB_FUNC_I: Memory bus arbiter priorities. Reset 0.
+func (p SLIIO) ReadMarbFuncI() SlimMarbFuncI { return SlimMarbFuncI(reg.Read32(p.Base + 0x60)) }
 
 // WriteMarbFuncI writes MARB_FUNC_I.
-func (p SLIChannel) WriteMarbFuncI(v MarbFuncI) { reg.Write32(p.Base+0x60, uint32(v)) }
+func (p SLIIO) WriteMarbFuncI(v SlimMarbFuncI) { reg.Write32(p.Base+0x60, uint32(v)) }
 
-// ReadMarbFuncIi reads MARB_FUNC_II: SLIM master arbitration grant register 0; SLIM-only.
-func (p SLIChannel) ReadMarbFuncIi() MarbGrant { return MarbGrant(reg.Read32(p.Base + 0x64)) }
+// ReadMarbFuncIi reads MARB_FUNC_II: Number of commands that the arbiter grants to each master, part 1. Reset 0.
+func (p SLIIO) ReadMarbFuncIi() SlimMarbGrant0 { return SlimMarbGrant0(reg.Read32(p.Base + 0x64)) }
 
 // WriteMarbFuncIi writes MARB_FUNC_II.
-func (p SLIChannel) WriteMarbFuncIi(v MarbGrant) { reg.Write32(p.Base+0x64, uint32(v)) }
+func (p SLIIO) WriteMarbFuncIi(v SlimMarbGrant0) { reg.Write32(p.Base+0x64, uint32(v)) }
 
-// ReadMarbFuncIii reads MARB_FUNC_III: SLIM master arbitration grant register 1; SLIM-only.
-func (p SLIChannel) ReadMarbFuncIii() MarbGrant { return MarbGrant(reg.Read32(p.Base + 0x68)) }
+// ReadMarbFuncIii reads MARB_FUNC_III: Number of commands that the arbiter grants to each master, part 2. Reset 0.
+func (p SLIIO) ReadMarbFuncIii() SlimMarbGrant1 { return SlimMarbGrant1(reg.Read32(p.Base + 0x68)) }
 
 // WriteMarbFuncIii writes MARB_FUNC_III.
-func (p SLIChannel) WriteMarbFuncIii(v MarbGrant) { reg.Write32(p.Base+0x68, uint32(v)) }
+func (p SLIIO) WriteMarbFuncIii(v SlimMarbGrant1) { reg.Write32(p.Base+0x68, uint32(v)) }
 
-// ReadMarbIRQ reads MARB_IRQ: SLIM master arbitration interrupt enable/status register.
-func (p SLIChannel) ReadMarbIRQ() MarbIRQ { return MarbIRQ(reg.Read32(p.Base + 0x70)) }
+// ReadMarbIRQ reads MARB_IRQ: Interrupt of the memory bus arbiter. Reset 0.
+func (p SLIIO) ReadMarbIRQ() SlimMarbIRQ { return SlimMarbIRQ(reg.Read32(p.Base + 0x70)) }
 
 // WriteMarbIRQ writes MARB_IRQ.
-func (p SLIChannel) WriteMarbIRQ(v MarbIRQ) { reg.Write32(p.Base+0x70, uint32(v)) }
+func (p SLIIO) WriteMarbIRQ(v SlimMarbIRQ) { reg.Write32(p.Base+0x70, uint32(v)) }
 
-// ReadMarbStatus reads MARB_STATUS: SLIM master arbitration debug status register.
-func (p SLIChannel) ReadMarbStatus() uint32 { return reg.Read32(p.Base + 0x74) }
+// ReadMarbStatus reads MARB_STATUS: Debug: state of the memory bus arbiter. Reset 0.
+func (p SLIIO) ReadMarbStatus() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x74)) }
 
-// CtrlI: SLI channel control register I.
-type CtrlI uint32
+// ReadSlihCtrlI reads SLIH_CTRL_I: Control of the AHB channel: reset, clearing, error handling, speed down. Reset 0x20.
+func (p SLIIO) ReadSlihCtrlI() SlihCtrlI { return SlihCtrlI(reg.Read32(p.Base + 0x200)) }
 
-// ResetTrigger returns RESET_TRIGGER: SLI link reset trigger (write 1, self-clearing). Resets the entire SLI sub-channel state machine. Issue before beginning calibration.
-func (v CtrlI) ResetTrigger() bool { return v&1 != 0 }
+// WriteSlihCtrlI writes SLIH_CTRL_I.
+func (p SLIIO) WriteSlihCtrlI(v SlihCtrlI) { reg.Write32(p.Base+0x200, uint32(v)) }
+
+// ReadSlihCtrlIi reads SLIH_CTRL_II: Timing of the channel and control packets sent by software. Reset 2.
+func (p SLIIO) ReadSlihCtrlIi() SlihCtrlIi { return SlihCtrlIi(reg.Read32(p.Base + 0x204)) }
+
+// WriteSlihCtrlIi writes SLIH_CTRL_II.
+func (p SLIIO) WriteSlihCtrlIi(v SlihCtrlIi) { reg.Write32(p.Base+0x204, uint32(v)) }
+
+// ReadSlihCtrlIii reads SLIH_CTRL_III: Clock selection and receive data lane delays. Reset 0.
+func (p SLIIO) ReadSlihCtrlIii() SlihDlyIO { return SlihDlyIO(reg.Read32(p.Base + 0x208)) }
+
+// WriteSlihCtrlIii writes SLIH_CTRL_III.
+func (p SLIIO) WriteSlihCtrlIii(v SlihDlyIO) { reg.Write32(p.Base+0x208, uint32(v)) }
+
+// ReadSlihCtrlIv reads SLIH_CTRL_IV: Clock lane delays. Reset 0.
+func (p SLIIO) ReadSlihCtrlIv() SlihCtrlIv { return SlihCtrlIv(reg.Read32(p.Base + 0x20c)) }
+
+// WriteSlihCtrlIv writes SLIH_CTRL_IV.
+func (p SLIIO) WriteSlihCtrlIv(v SlihCtrlIv) { reg.Write32(p.Base+0x20c, uint32(v)) }
+
+// ReadSlihIntrEn reads SLIH_INTR_EN: Interrupt enables. Reset 0.
+func (p SLIIO) ReadSlihIntrEn() SlihIRQEn { return SlihIRQEn(reg.Read32(p.Base + 0x210)) }
+
+// WriteSlihIntrEn writes SLIH_INTR_EN.
+func (p SLIIO) WriteSlihIntrEn(v SlihIRQEn) { reg.Write32(p.Base+0x210, uint32(v)) }
+
+// ReadSlihIntrStatus reads SLIH_INTR_STATUS: Interrupt status, write 1 to clear. Reset 0.
+func (p SLIIO) ReadSlihIntrStatus() SlihIRQSta { return SlihIRQSta(reg.Read32(p.Base + 0x214)) }
+
+// WriteSlihIntrStatus writes SLIH_INTR_STATUS.
+func (p SLIIO) WriteSlihIntrStatus(v SlihIRQSta) { reg.Write32(p.Base+0x214, uint32(v)) }
+
+// ReadSlihPadCtrl reads SLIH_PAD_CTRL: Pad settings of the link, shared by all channels. Reset 0x004D0000.
+func (p SLIIO) ReadSlihPadCtrl() SlihPadCtrlIO { return SlihPadCtrlIO(reg.Read32(p.Base + 0x21c)) }
+
+// WriteSlihPadCtrl writes SLIH_PAD_CTRL.
+func (p SLIIO) WriteSlihPadCtrl(v SlihPadCtrlIO) { reg.Write32(p.Base+0x21c, uint32(v)) }
+
+// ReadSlihStatus reads SLIH_STATUS: PHY state and the IDs of the last control and error packets. Reset 0.
+func (p SLIIO) ReadSlihStatus() SLIStatus { return SLIStatus(reg.Read32(p.Base + 0x230)) }
+
+// ReadSlihStatusI reads SLIH_STATUS_I: Debug: idle flags and state machines of the controller. Reset 0.
+func (p SLIIO) ReadSlihStatusI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x234)) }
+
+// ReadSlihStatusIi reads SLIH_STATUS_II: Debug: FIFO levels of the AHB master and slave. Reset 0.
+func (p SLIIO) ReadSlihStatusIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x238)) }
+
+// ReadSlihStatusIii reads SLIH_STATUS_III: Debug: FIFO levels and counters of the AHB slave. Reset 0.
+func (p SLIIO) ReadSlihStatusIii() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x23c)) }
+
+// ReadSlihSyncRecI reads SLIH_SYNC_REC_I: Debug: record of the receive PHY sync, part 1. Reset 0.
+func (p SLIIO) ReadSlihSyncRecI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x250)) }
+
+// ReadSlihSyncRecIi reads SLIH_SYNC_REC_II: Debug: record of the receive PHY sync, part 2. Reset 0.
+func (p SLIIO) ReadSlihSyncRecIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x254)) }
+
+// ReadSlivCtrlI reads SLIV_CTRL_I: Control of the video channel: reset, clearing, mode, error handling. Reset 0xC020.
+func (p SLIIO) ReadSlivCtrlI() SlivCtrlIIO { return SlivCtrlIIO(reg.Read32(p.Base + 0x400)) }
+
+// WriteSlivCtrlI writes SLIV_CTRL_I.
+func (p SLIIO) WriteSlivCtrlI(v SlivCtrlIIO) { reg.Write32(p.Base+0x400, uint32(v)) }
+
+// ReadSlivCtrlIi reads SLIV_CTRL_II: Timing of the channel and control packets sent by software. Reset 2.
+func (p SLIIO) ReadSlivCtrlIi() SlivCtrlIi { return SlivCtrlIi(reg.Read32(p.Base + 0x404)) }
+
+// WriteSlivCtrlIi writes SLIV_CTRL_II.
+func (p SLIIO) WriteSlivCtrlIi(v SlivCtrlIi) { reg.Write32(p.Base+0x404, uint32(v)) }
+
+// ReadSlivCtrlIii reads SLIV_CTRL_III: Receive data lane delays. Reset 0.
+func (p SLIIO) ReadSlivCtrlIii() SlivDlyIO { return SlivDlyIO(reg.Read32(p.Base + 0x408)) }
+
+// WriteSlivCtrlIii writes SLIV_CTRL_III.
+func (p SLIIO) WriteSlivCtrlIii(v SlivDlyIO) { reg.Write32(p.Base+0x408, uint32(v)) }
+
+// ReadSlivIntrEn reads SLIV_INTR_EN: Interrupt enables. Reset 0.
+func (p SLIIO) ReadSlivIntrEn() SlivIRQEn { return SlivIRQEn(reg.Read32(p.Base + 0x410)) }
+
+// WriteSlivIntrEn writes SLIV_INTR_EN.
+func (p SLIIO) WriteSlivIntrEn(v SlivIRQEn) { reg.Write32(p.Base+0x410, uint32(v)) }
+
+// ReadSlivIntrStatus reads SLIV_INTR_STATUS: Interrupt status, write 1 to clear. Reset 0.
+func (p SLIIO) ReadSlivIntrStatus() SlivIRQSta { return SlivIRQSta(reg.Read32(p.Base + 0x414)) }
+
+// WriteSlivIntrStatus writes SLIV_INTR_STATUS.
+func (p SLIIO) WriteSlivIntrStatus(v SlivIRQSta) { reg.Write32(p.Base+0x414, uint32(v)) }
+
+// ReadSlivRegwData reads SLIV_REGW_DATA: Data of a register write control packet. Sent when SLIV_CTRL_II selects a write. Reset 0.
+func (p SLIIO) ReadSlivRegwData() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x418)) }
+
+// WriteSlivRegwData writes SLIV_REGW_DATA.
+func (p SLIIO) WriteSlivRegwData(v SLICPUValue32) { reg.Write32(p.Base+0x418, uint32(v)) }
+
+// ReadSlivStatus reads SLIV_STATUS: PHY state and the IDs of the last control and error packets. Reset 0.
+func (p SLIIO) ReadSlivStatus() SLIStatus { return SLIStatus(reg.Read32(p.Base + 0x430)) }
+
+// ReadSlivStatusI reads SLIV_STATUS_I: Debug: idle flags and state machines of the controller. Reset 0.
+func (p SLIIO) ReadSlivStatusI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x434)) }
+
+// ReadSlivStatusIi reads SLIV_STATUS_II: Debug: ID of the last received packet in bits 7:0. Reset 0.
+func (p SLIIO) ReadSlivStatusIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x438)) }
+
+// ReadSlivStatusIii reads SLIV_STATUS_III: Debug: FIFO levels of the video channel. Reset 0.
+func (p SLIIO) ReadSlivStatusIii() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x43c)) }
+
+// ReadSlivSyncRecI reads SLIV_SYNC_REC_I: Debug: record of the receive PHY sync, part 1. Reset 0.
+func (p SLIIO) ReadSlivSyncRecI() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x450)) }
+
+// ReadSlivSyncRecIi reads SLIV_SYNC_REC_II: Debug: record of the receive PHY sync, part 2. Reset 0.
+func (p SLIIO) ReadSlivSyncRecIi() SLICPUValue32 { return SLICPUValue32(reg.Read32(p.Base + 0x454)) }
+
+// SlihCtrlI: Control of the AHB channel.
+type SlihCtrlI uint32
+
+// ResetTrigger returns bit [0]: Write 1 to reset the channel.
+func (v SlihCtrlI) ResetTrigger() bool { return v&1 != 0 }
 
 // WithResetTrigger returns v with another ResetTrigger.
-func (v CtrlI) WithResetTrigger(on bool) CtrlI {
+func (v SlihCtrlI) WithResetTrigger(on bool) SlihCtrlI {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// ClearTX returns CLEAR_TX: Clear TX FIFO (write 1, self-clearing). Discards any data in the transmit path.
-func (v CtrlI) ClearTX() bool { return v&(1<<1) != 0 }
+// ClearTX returns bit [1]: Write 1 to clear the transmit side.
+func (v SlihCtrlI) ClearTX() bool { return v&(1<<1) != 0 }
 
 // WithClearTX returns v with another ClearTX.
-func (v CtrlI) WithClearTX(on bool) CtrlI {
+func (v SlihCtrlI) WithClearTX(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// ClearRX returns CLEAR_RX: Clear RX FIFO (write 1, self-clearing). Discards any data in the receive path.
-func (v CtrlI) ClearRX() bool { return v&(1<<2) != 0 }
+// ClearRX returns bit [2]: Write 1 to clear the receive side.
+func (v SlihCtrlI) ClearRX() bool { return v&(1<<2) != 0 }
 
 // WithClearRX returns v with another ClearRX.
-func (v CtrlI) WithClearRX(on bool) CtrlI {
+func (v SlihCtrlI) WithClearRX(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<2
 	}
 	return v &^ (1 << 2)
 }
 
-// PrstTrigger returns PRST_TRIGGER: Software reset configurable register trigger.
-func (v CtrlI) PrstTrigger() bool { return v&(1<<3) != 0 }
+// PrstTrigger returns bit [3]: Write 1 to reset the configurable registers.
+func (v SlihCtrlI) PrstTrigger() bool { return v&(1<<3) != 0 }
 
 // WithPrstTrigger returns v with another PrstTrigger.
-func (v CtrlI) WithPrstTrigger(on bool) CtrlI {
+func (v SlihCtrlI) WithPrstTrigger(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<3
 	}
 	return v &^ (1 << 3)
 }
 
-// SwReset returns SW_RESET: Software reset control bit.
-func (v CtrlI) SwReset() bool { return v&(1<<4) != 0 }
+// SwReset returns bit [4]: 1 = hold the channel in software reset.
+func (v SlihCtrlI) SwReset() bool { return v&(1<<4) != 0 }
 
 // WithSwReset returns v with another SwReset.
-func (v CtrlI) WithSwReset(on bool) CtrlI {
+func (v SlihCtrlI) WithSwReset(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<4
 	}
 	return v &^ (1 << 4)
 }
 
-// TransEn returns TRANS_EN: Transmission enable. 1 = enable the SLI link data transmission.
-func (v CtrlI) TransEn() bool { return v&(1<<5) != 0 }
-
-// WithTransEn returns v with another TransEn.
-func (v CtrlI) WithTransEn(on bool) CtrlI {
-	if on {
-		return v | 1<<5
-	}
-	return v &^ (1 << 5)
-}
-
-// ClearBus returns CLEAR_BUS: Clear bus state (write 1 to trigger, self-clearing). Flushes pending transactions and resets the link state machine. Wait for TX/RX suspend before issuing.
-func (v CtrlI) ClearBus() bool { return v&(1<<6) != 0 }
+// ClearBus returns bit [6]: Write 1 to clear the bus. On the I/O die this also clears the memory bus arbitration.
+func (v SlihCtrlI) ClearBus() bool { return v&(1<<6) != 0 }
 
 // WithClearBus returns v with another ClearBus.
-func (v CtrlI) WithClearBus(on bool) CtrlI {
+func (v SlihCtrlI) WithClearBus(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<6
 	}
 	return v &^ (1 << 6)
 }
 
-// AutoSendTrnOff returns AUTO_SEND_TRN_OFF: Disable automatic training packet send. 1 = suppress automatic TX training packet generation. Set during calibration to allow manual control.
-func (v CtrlI) AutoSendTrnOff() bool { return v&(1<<8) != 0 }
+// AutoSendTrnOff returns bit [8]: 0 = training packets are sent automatically, 1 = not.
+func (v SlihCtrlI) AutoSendTrnOff() bool { return v&(1<<8) != 0 }
 
 // WithAutoSendTrnOff returns v with another AutoSendTrnOff.
-func (v CtrlI) WithAutoSendTrnOff(on bool) CtrlI {
+func (v SlihCtrlI) WithAutoSendTrnOff(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<8
 	}
 	return v &^ (1 << 8)
 }
 
-// AutoSendAckOff returns AUTO_SEND_ACK_OFF: Disable automatic ACK response packets.
-func (v CtrlI) AutoSendAckOff() bool { return v&(1<<9) != 0 }
+// AutoSendAckOff returns bit [9]: 0 = acknowledge packets are sent automatically, 1 = not.
+func (v SlihCtrlI) AutoSendAckOff() bool { return v&(1<<9) != 0 }
 
 // WithAutoSendAckOff returns v with another AutoSendAckOff.
-func (v CtrlI) WithAutoSendAckOff(on bool) CtrlI {
+func (v SlihCtrlI) WithAutoSendAckOff(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<9
 	}
 	return v &^ (1 << 9)
 }
 
-// ErrHandlerOff returns ERR_HANDLER_OFF: Disable SLI protocol error handler.
-func (v CtrlI) ErrHandlerOff() bool { return v&(1<<10) != 0 }
+// ErrHandlerOff returns bit [10]: 0 = error handler on, 1 = off.
+func (v SlihCtrlI) ErrHandlerOff() bool { return v&(1<<10) != 0 }
 
 // WithErrHandlerOff returns v with another ErrHandlerOff.
-func (v CtrlI) WithErrHandlerOff(on bool) CtrlI {
+func (v SlihCtrlI) WithErrHandlerOff(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<10
 	}
 	return v &^ (1 << 10)
 }
 
-// AutoSpeeddownOff returns AUTO_SPEEDDOWN_OFF: Disable SLIH automatic TX speed-down behaviour.
-func (v CtrlI) AutoSpeeddownOff() bool { return v&(1<<11) != 0 }
+// AutoSpeeddownOff returns bit [11]: 0 = the transmitter slows down by itself, 1 = it does not.
+func (v SlihCtrlI) AutoSpeeddownOff() bool { return v&(1<<11) != 0 }
 
 // WithAutoSpeeddownOff returns v with another AutoSpeeddownOff.
-func (v CtrlI) WithAutoSpeeddownOff(on bool) CtrlI {
+func (v SlihCtrlI) WithAutoSpeeddownOff(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<11
 	}
 	return v &^ (1 << 11)
 }
 
-// RXPHYLahSelNeg returns RX_PHY_LAH_SEL_NEG: RX PHY latch-ahead select — negative edge. Selects negative-edge LAH sampling on the RX PHY. Set to 1 on IO-die SLIM at 1 GHz PHY clock (A1 silicon).
-func (v CtrlI) RXPHYLahSelNeg() bool { return v&(1<<12) != 0 }
+// RXPHYLahSelNeg returns bit [12]: Receive PHY: negative edge in advance.
+func (v SlihCtrlI) RXPHYLahSelNeg() bool { return v&(1<<12) != 0 }
 
 // WithRXPHYLahSelNeg returns v with another RXPHYLahSelNeg.
-func (v CtrlI) WithRXPHYLahSelNeg(on bool) CtrlI {
+func (v SlihCtrlI) WithRXPHYLahSelNeg(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<12
 	}
 	return v &^ (1 << 12)
 }
 
-// RXPHYLahSelRev returns RX_PHY_LAH_SEL_REV: RX PHY latch-ahead select — reverse polarity. Selects reversed LAH sampling edge on the RX PHY.
-func (v CtrlI) RXPHYLahSelRev() bool { return v&(1<<13) != 0 }
+// RXPHYLahSelRev returns bit [13]: Receive PHY: latch with the reversed clock.
+func (v SlihCtrlI) RXPHYLahSelRev() bool { return v&(1<<13) != 0 }
 
 // WithRXPHYLahSelRev returns v with another RXPHYLahSelRev.
-func (v CtrlI) WithRXPHYLahSelRev(on bool) CtrlI {
+func (v SlihCtrlI) WithRXPHYLahSelRev(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<13
 	}
 	return v &^ (1 << 13)
 }
 
-// TXMode returns TX_MODE: TX mode enable. 1 = enable the TX transmitter block.
-func (v CtrlI) TXMode() bool { return v&(1<<14) != 0 }
-
-// WithTXMode returns v with another TXMode.
-func (v CtrlI) WithTXMode(on bool) CtrlI {
-	if on {
-		return v | 1<<14
-	}
-	return v &^ (1 << 14)
-}
-
-// RawMode returns RAW_MODE: SLIV raw data mode (SLIV only). 1 = SLIV video channel operates in raw data pass-through mode. Ignored on SLIM and SLIH.
-func (v CtrlI) RawMode() bool { return v&(1<<15) != 0 }
-
-// WithRawMode returns v with another RawMode.
-func (v CtrlI) WithRawMode(on bool) CtrlI {
-	if on {
-		return v | 1<<15
-	}
-	return v &^ (1 << 15)
-}
-
-// RawCtrl returns RAW_CTRL: SLIV raw control source selection; only meaningful on CPU-die SLIV.
-func (v CtrlI) RawCtrl() bool { return v&(1<<16) != 0 }
-
-// WithRawCtrl returns v with another RawCtrl.
-func (v CtrlI) WithRawCtrl(on bool) CtrlI {
-	if on {
-		return v | 1<<16
-	}
-	return v &^ (1 << 16)
-}
-
-// NoRstTxclkChg returns NO_RST_TXCLK_CHG: Suppress link reset when TX clock is changed. 0 = link is reset on clock change (default). 1 = no reset; use when changing clock while link is running.
-func (v CtrlI) NoRstTxclkChg() bool { return v&(1<<17) != 0 }
+// NoRstTxclkChg returns bit [17]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
+func (v SlihCtrlI) NoRstTxclkChg() bool { return v&(1<<17) != 0 }
 
 // WithNoRstTxclkChg returns v with another NoRstTxclkChg.
-func (v CtrlI) WithNoRstTxclkChg(on bool) CtrlI {
+func (v SlihCtrlI) WithNoRstTxclkChg(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<17
 	}
 	return v &^ (1 << 17)
 }
 
-// SpDownPeriod returns SP_DOWN_PERIOD: Speed-down period control. Sets the time the link stays at reduced speed during transitions.
-func (v CtrlI) SpDownPeriod() uint8 { return uint8(v >> 20 & 0x3) }
+// SpeedDownPeriod returns bits [21:20]: Time without reaching suspend after which the transmit clock drops to 25 MHz: 0 = 20 us, 1 = 10 us, 2 = 40 us, 3 = 80 us.
+func (v SlihCtrlI) SpeedDownPeriod() uint8 { return uint8(v >> 20 & 0x3) }
 
-// WithSpDownPeriod returns v with another SpDownPeriod.
-func (v CtrlI) WithSpDownPeriod(x uint8) CtrlI { return v&^(0x3<<20) | CtrlI(x)&0x3<<20 }
+// WithSpeedDownPeriod returns v with another SpeedDownPeriod.
+func (v SlihCtrlI) WithSpeedDownPeriod(x uint8) SlihCtrlI { return v&^(0x3<<20) | SlihCtrlI(x)&0x3<<20 }
 
-// AutoClrOffClk returns AUTO_CLR_OFF_CLK: Disable auto-clear on clock pad delay change. 0 = hardware auto-clears the link when CLK delay changes. 1 = no auto-clear.
-func (v CtrlI) AutoClrOffClk() bool { return v&(1<<22) != 0 }
+// ClkPdlychgClrOff returns bit [22]: 0 = the transmitter clears itself when a clock pad delay changes, 1 = it does not.
+func (v SlihCtrlI) ClkPdlychgClrOff() bool { return v&(1<<22) != 0 }
 
-// WithAutoClrOffClk returns v with another AutoClrOffClk.
-func (v CtrlI) WithAutoClrOffClk(on bool) CtrlI {
+// WithClkPdlychgClrOff returns v with another ClkPdlychgClrOff.
+func (v SlihCtrlI) WithClkPdlychgClrOff(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<22
 	}
 	return v &^ (1 << 22)
 }
 
-// AutoClrOffDat returns AUTO_CLR_OFF_DAT: Disable auto-clear on data pad delay change. 0 = hardware auto-clears the link when PAD_DLY_RX/TX is changed
-// (default — ensures clean transition).
-// 1 = no auto-clear; software must manually clear and restart.
-func (v CtrlI) AutoClrOffDat() bool { return v&(1<<23) != 0 }
+// DatPdlychgClrOff returns bit [23]: 0 = the transmitter clears itself when a data pad delay changes, 1 = it does not.
+func (v SlihCtrlI) DatPdlychgClrOff() bool { return v&(1<<23) != 0 }
 
-// WithAutoClrOffDat returns v with another AutoClrOffDat.
-func (v CtrlI) WithAutoClrOffDat(on bool) CtrlI {
+// WithDatPdlychgClrOff returns v with another DatPdlychgClrOff.
+func (v SlihCtrlI) WithDatPdlychgClrOff(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<23
 	}
 	return v &^ (1 << 23)
 }
 
-// AllInSuspend returns ALL_IN_SUSPEND: All-channels-in-suspend indicator (read-only). 1 = all TX and RX paths are in the suspend (idle) state.
-func (v CtrlI) AllInSuspend() bool { return v&(1<<28) != 0 }
+// AllInSuspend returns bit [28] (read-only): 1 = all of SLIH, SLIM and SLIV are in the suspend state.
+func (v SlihCtrlI) AllInSuspend() bool { return v&(1<<28) != 0 }
 
 // WithAllInSuspend returns v with another AllInSuspend.
-func (v CtrlI) WithAllInSuspend(on bool) CtrlI {
+func (v SlihCtrlI) WithAllInSuspend(on bool) SlihCtrlI {
 	if on {
 		return v | 1<<28
 	}
 	return v &^ (1 << 28)
 }
 
-// CtrlIi: SLI channel control register II.
-type CtrlIi uint32
+// SlihCtrlIi: Timing and control packets of SLIH.
+type SlihCtrlIi uint32
 
-// TXCtrlqKick returns TX_CTRLQ_KICK: Push one built-in protocol packet into the TX control queue.
-func (v CtrlIi) TXCtrlqKick() bool { return v&1 != 0 }
+// TXCtrlqKick returns bit [0]: Write 1 to push one control packet into the queue.
+func (v SlihCtrlIi) TXCtrlqKick() bool { return v&1 != 0 }
 
 // WithTXCtrlqKick returns v with another TXCtrlqKick.
-func (v CtrlIi) WithTXCtrlqKick(on bool) CtrlIi {
+func (v SlihCtrlIi) WithTXCtrlqKick(on bool) SlihCtrlIi {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// TXCtrlqAvbl returns TX_CTRLQ_AVBL: TX control-packet queue availability status.
-func (v CtrlIi) TXCtrlqAvbl() bool { return v&(1<<1) != 0 }
+// TXCtrlqAvbl returns bit [1] (read-only): 1 = at least one place is free in the control packet queue.
+func (v SlihCtrlIi) TXCtrlqAvbl() bool { return v&(1<<1) != 0 }
 
 // WithTXCtrlqAvbl returns v with another TXCtrlqAvbl.
-func (v CtrlIi) WithTXCtrlqAvbl(on bool) CtrlIi {
+func (v SlihCtrlIi) WithTXCtrlqAvbl(on bool) SlihCtrlIi {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// TXCtrlqEmpty returns TX_CTRLQ_EMPTY: TX control-packet queue empty status.
-func (v CtrlIi) TXCtrlqEmpty() bool { return v&(1<<2) != 0 }
+// TXCtrlqEmpty returns bit [2] (read-only): 1 = the control packet queue is empty (four places free).
+func (v SlihCtrlIi) TXCtrlqEmpty() bool { return v&(1<<2) != 0 }
 
 // WithTXCtrlqEmpty returns v with another TXCtrlqEmpty.
-func (v CtrlIi) WithTXCtrlqEmpty(on bool) CtrlIi {
+func (v SlihCtrlIi) WithTXCtrlqEmpty(on bool) SlihCtrlIi {
 	if on {
 		return v | 1<<2
 	}
 	return v &^ (1 << 2)
 }
 
-// RegTXCtrlpktForm returns REG_TX_CTRLPKT_FORM: Built-in protocol control-packet format.
-func (v CtrlIi) RegTXCtrlpktForm() uint8 { return uint8(v >> 4 & 0x7) }
+// RegTXCtrlpktForm returns bits [6:4]: Packet that bit 0 sends: 0 = train, 1 = acknowledge.
+func (v SlihCtrlIi) RegTXCtrlpktForm() uint8 { return uint8(v >> 4 & 0x7) }
 
 // WithRegTXCtrlpktForm returns v with another RegTXCtrlpktForm.
-func (v CtrlIi) WithRegTXCtrlpktForm(x uint8) CtrlIi { return v&^(0x7<<4) | CtrlIi(x)&0x7<<4 }
+func (v SlihCtrlIi) WithRegTXCtrlpktForm(x uint8) SlihCtrlIi {
+	return v&^(0x7<<4) | SlihCtrlIi(x)&0x7<<4
+}
 
-// NoTrafficPeriod returns NO_TRAFFIC_PERIOD: No-traffic connection-check period selection.
-func (v CtrlIi) NoTrafficPeriod() uint8 { return uint8(v >> 8 & 0x3) }
+// NoTrafficPeriod returns bits [9:8]: Without payload traffic, the pattern is sent and the connection is checked: 0 = 16 us, 1 = 8 us, 2 = 4 us, 3 = 32 us. The no-traffic interrupt comes at twice that time.
+func (v SlihCtrlIi) NoTrafficPeriod() uint8 { return uint8(v >> 8 & 0x3) }
 
 // WithNoTrafficPeriod returns v with another NoTrafficPeriod.
-func (v CtrlIi) WithNoTrafficPeriod(x uint8) CtrlIi { return v&^(0x3<<8) | CtrlIi(x)&0x3<<8 }
+func (v SlihCtrlIi) WithNoTrafficPeriod(x uint8) SlihCtrlIi {
+	return v&^(0x3<<8) | SlihCtrlIi(x)&0x3<<8
+}
 
-// TXSyncMaskPeriod returns TX_SYNC_MASK_PERIOD: TX sync mask period for speed-difference tolerance.
-func (v CtrlIi) TXSyncMaskPeriod() uint8 { return uint8(v >> 10 & 0x3) }
+// TXSyncMaskPeriod returns bits [11:10]: Wait that avoids a wrong sync when transmit and receive speeds differ much, at 500 MHz: 0 = 2 us, 1 = 1 us, 2 = 3 us, 3 = 4 us.
+func (v SlihCtrlIi) TXSyncMaskPeriod() uint8 { return uint8(v >> 10 & 0x3) }
 
 // WithTXSyncMaskPeriod returns v with another TXSyncMaskPeriod.
-func (v CtrlIi) WithTXSyncMaskPeriod(x uint8) CtrlIi { return v&^(0x3<<10) | CtrlIi(x)&0x3<<10 }
+func (v SlihCtrlIi) WithTXSyncMaskPeriod(x uint8) SlihCtrlIi {
+	return v&^(0x3<<10) | SlihCtrlIi(x)&0x3<<10
+}
 
-// TXTrainMaskPeriod returns TX_TRAIN_MASK_PERIOD: Mask period for sending train packets after TX/RX suspend.
-func (v CtrlIi) TXTrainMaskPeriod() uint8 { return uint8(v >> 12 & 0x3) }
+// TXTrainMaskPeriod returns bits [13:12]: Wait before sending a training packet when both lanes are suspended, at a 500 MHz engine clock: 0 = 1 us, 1 = 0.5 us, 2 = 1.5 us, 3 = 2 us.
+func (v SlihCtrlIi) TXTrainMaskPeriod() uint8 { return uint8(v >> 12 & 0x3) }
 
 // WithTXTrainMaskPeriod returns v with another TXTrainMaskPeriod.
-func (v CtrlIi) WithTXTrainMaskPeriod(x uint8) CtrlIi { return v&^(0x3<<12) | CtrlIi(x)&0x3<<12 }
-
-// SlivTXEntSuspend returns SLIV_TX_ENT_SUSPEND: SLIV TX enter-suspend wait count. Number of cycles the TX waits before entering suspend state. Set to 0b11 (maximum) for reliable suspend handshake on SLIV. Only meaningful for the SLIV sub-channel.
-func (v CtrlIi) SlivTXEntSuspend() uint8 { return uint8(v >> 14 & 0x3) }
-
-// WithSlivTXEntSuspend returns v with another SlivTXEntSuspend.
-func (v CtrlIi) WithSlivTXEntSuspend(x uint8) CtrlIi { return v&^(0x3<<14) | CtrlIi(x)&0x3<<14 }
-
-// RegWriteAddr returns REG_WRITE_ADDR: Built-in protocol register-write address; SLIM/SLIV.
-func (v CtrlIi) RegWriteAddr() uint8 { return uint8(v >> 16 & 0xff) }
-
-// WithRegWriteAddr returns v with another RegWriteAddr.
-func (v CtrlIi) WithRegWriteAddr(x uint8) CtrlIi { return v&^(0xff<<16) | CtrlIi(x)&0xff<<16 }
-
-// RegReadAddr returns REG_READ_ADDR: Built-in protocol register-read address; SLIM only.
-func (v CtrlIi) RegReadAddr() uint8 { return uint8(v >> 24 & 0xff) }
-
-// WithRegReadAddr returns v with another RegReadAddr.
-func (v CtrlIi) WithRegReadAddr(x uint8) CtrlIi { return v&^(0xff<<24) | CtrlIi(x)&0xff<<24 }
-
-// CtrlIii: SLI channel control register III. Contains engine clock select, PHY clock select, and pad delays. Pad delay field meaning differs between SLIM and SLIH/SLIV — see register description.
-type CtrlIii uint32
-
-// PadDly0 returns PAD_DLY_0: Pad delay for RX lane 0 (6-bit value, 0–63). Used on all sub-channels (SLIM/SLIH/SLIV).
-func (v CtrlIii) PadDly0() uint8 { return uint8(v & 0x3f) }
-
-// WithPadDly0 returns v with another PadDly0.
-func (v CtrlIii) WithPadDly0(x uint8) CtrlIii { return v&^0x3f | CtrlIii(x)&0x3f }
-
-// PadDly1 returns PAD_DLY_1: Pad delay for RX lane 1 (6-bit value, 0–63). Used on all sub-channels (SLIM/SLIH/SLIV).
-func (v CtrlIii) PadDly1() uint8 { return uint8(v >> 6 & 0x3f) }
-
-// WithPadDly1 returns v with another PadDly1.
-func (v CtrlIii) WithPadDly1(x uint8) CtrlIii { return v&^(0x3f<<6) | CtrlIii(x)&0x3f<<6 }
-
-// PadDly2 returns PAD_DLY_2: Pad delay for lane 2 / TX lane 0 (6-bit value, 0–63). SLIH/SLIV: TX lane 0 (PAD_DLY_TX0). SLIM:      RX lane 2 (PAD_DLY_RX2).
-func (v CtrlIii) PadDly2() uint8 { return uint8(v >> 12 & 0x3f) }
-
-// WithPadDly2 returns v with another PadDly2.
-func (v CtrlIii) WithPadDly2(x uint8) CtrlIii { return v&^(0x3f<<12) | CtrlIii(x)&0x3f<<12 }
-
-// PadDly3 returns PAD_DLY_3: Pad delay for lane 3 / TX lane 1 (6-bit value, 0–63). SLIH/SLIV: TX lane 1 (PAD_DLY_TX1). SLIM:      RX lane 3 (PAD_DLY_RX3).
-func (v CtrlIii) PadDly3() uint8 { return uint8(v >> 18 & 0x3f) }
-
-// WithPadDly3 returns v with another PadDly3.
-func (v CtrlIii) WithPadDly3(x uint8) CtrlIii { return v&^(0x3f<<18) | CtrlIii(x)&0x3f<<18 }
-
-// PhyclkSel returns PHYCLK_SEL: PHY TX clock frequency select. Controls the SLI PHY serializer/deserializer clock.
-func (v CtrlIii) PhyclkSel() uint8 { return uint8(v >> 24 & 0xf) }
-
-// WithPhyclkSel returns v with another PhyclkSel.
-func (v CtrlIii) WithPhyclkSel(x uint8) CtrlIii { return v&^(0xf<<24) | CtrlIii(x)&0xf<<24 }
-
-// ClkSel returns CLK_SEL: Engine clock frequency select. Controls the SLI engine (logic) clock.
-func (v CtrlIii) ClkSel() uint8 { return uint8(v >> 28 & 0xf) }
-
-// WithClkSel returns v with another ClkSel.
-func (v CtrlIii) WithClkSel(x uint8) CtrlIii { return v&^(0xf<<28) | CtrlIii(x)&0xf<<28 }
-
-// CtrlIv: SLI channel control register IV. SLIM TX pad delays — 4 lanes of 6 bits each. Not used on SLIH or SLIV.
-type CtrlIv uint32
-
-// PadDlyTX0 returns PAD_DLY_TX0: SLIM TX pad delay for lane 0 (6-bit, 0–63).
-func (v CtrlIv) PadDlyTX0() uint8 { return uint8(v & 0x3f) }
-
-// WithPadDlyTX0 returns v with another PadDlyTX0.
-func (v CtrlIv) WithPadDlyTX0(x uint8) CtrlIv { return v&^0x3f | CtrlIv(x)&0x3f }
-
-// PadDlyTX1 returns PAD_DLY_TX1: SLIM TX pad delay for lane 1 (6-bit, 0–63).
-func (v CtrlIv) PadDlyTX1() uint8 { return uint8(v >> 6 & 0x3f) }
-
-// WithPadDlyTX1 returns v with another PadDlyTX1.
-func (v CtrlIv) WithPadDlyTX1(x uint8) CtrlIv { return v&^(0x3f<<6) | CtrlIv(x)&0x3f<<6 }
-
-// PadDlyTX2 returns PAD_DLY_TX2: SLIM TX pad delay for lane 2 (6-bit, 0–63).
-func (v CtrlIv) PadDlyTX2() uint8 { return uint8(v >> 12 & 0x3f) }
-
-// WithPadDlyTX2 returns v with another PadDlyTX2.
-func (v CtrlIv) WithPadDlyTX2(x uint8) CtrlIv { return v&^(0x3f<<12) | CtrlIv(x)&0x3f<<12 }
-
-// PadDlyTX3 returns PAD_DLY_TX3: SLIM TX pad delay for lane 3 (6-bit, 0–63).
-func (v CtrlIv) PadDlyTX3() uint8 { return uint8(v >> 18 & 0x3f) }
-
-// WithPadDlyTX3 returns v with another PadDlyTX3.
-func (v CtrlIv) WithPadDlyTX3(x uint8) CtrlIv { return v&^(0x3f<<18) | CtrlIv(x)&0x3f<<18 }
-
-// SLIIntr: SLI interrupt status / enable bits. Used by both INTR_EN and INTR_STATUS with the same bit positions. In INTR_STATUS: bits are set by hardware and cleared by writing 1. In INTR_EN: write 1 to enable the corresponding INTR_STATUS bit.
-type SLIIntr uint32
-
-// RXIdle returns RX_IDLE: RX is idle (no incoming data).
-func (v SLIIntr) RXIdle() bool { return v&1 != 0 }
-
-// WithRXIdle returns v with another RXIdle.
-func (v SLIIntr) WithRXIdle(on bool) SLIIntr {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
+func (v SlihCtrlIi) WithTXTrainMaskPeriod(x uint8) SlihCtrlIi {
+	return v&^(0x3<<12) | SlihCtrlIi(x)&0x3<<12
 }
 
-// RXSuspend returns RX_SUSPEND: RX has entered suspend state. Poll together with TX_SUSPEND to confirm both sides are suspended before issuing CLEAR_BUS or changing pad delays.
-func (v SLIIntr) RXSuspend() bool { return v&(1<<1) != 0 }
+// SlihCtrlIv: Clock lane delays of the link.
+type SlihCtrlIv uint32
 
-// WithRXSuspend returns v with another RXSuspend.
-func (v SLIIntr) WithRXSuspend(on bool) SLIIntr {
-	if on {
-		return v | 1<<1
-	}
-	return v &^ (1 << 1)
-}
+// RXClkDly returns bits [5:0]: Receive clock delay stages. Bit 5 inverts the clock, the rest is the delay.
+func (v SlihCtrlIv) RXClkDly() uint8 { return uint8(v & 0x3f) }
 
-// TXIdle returns TX_IDLE: TX is idle (no pending transactions).
-func (v SLIIntr) TXIdle() bool { return v&(1<<2) != 0 }
+// WithRXClkDly returns v with another RXClkDly.
+func (v SlihCtrlIv) WithRXClkDly(x uint8) SlihCtrlIv { return v&^0x3f | SlihCtrlIv(x)&0x3f }
 
-// WithTXIdle returns v with another TXIdle.
-func (v SLIIntr) WithTXIdle(on bool) SLIIntr {
-	if on {
-		return v | 1<<2
-	}
-	return v &^ (1 << 2)
-}
+// TXClkDly returns bits [11:6]: Transmit clock delay stages. Bit 11 inverts the clock, the rest is the delay.
+func (v SlihCtrlIv) TXClkDly() uint8 { return uint8(v >> 6 & 0x3f) }
 
-// TXTrain returns TX_TRAIN: TX is actively sending training packets.
-func (v SLIIntr) TXTrain() bool { return v&(1<<3) != 0 }
+// WithTXClkDly returns v with another TXClkDly.
+func (v SlihCtrlIv) WithTXClkDly(x uint8) SlihCtrlIv { return v&^(0x3f<<6) | SlihCtrlIv(x)&0x3f<<6 }
 
-// WithTXTrain returns v with another TXTrain.
-func (v SLIIntr) WithTXTrain(on bool) SLIIntr {
-	if on {
-		return v | 1<<3
-	}
-	return v &^ (1 << 3)
-}
+// TXClkRingEn returns bit [24]: Transmit PHY clock ring enable.
+func (v SlihCtrlIv) TXClkRingEn() bool { return v&(1<<24) != 0 }
 
-// TXSuspend returns TX_SUSPEND: TX has entered suspend state. Set after CLEAR_BUS or link idle; cleared automatically on restart. Used together with RX_SUSPEND to confirm a clean idle state.
-func (v SLIIntr) TXSuspend() bool { return v&(1<<4) != 0 }
-
-// WithTXSuspend returns v with another TXSuspend.
-func (v SLIIntr) WithTXSuspend(on bool) SLIIntr {
-	if on {
-		return v | 1<<4
-	}
-	return v &^ (1 << 4)
-}
-
-// RXFIFOOverflow returns RX_FIFO_OVERFLOW.
-func (v SLIIntr) RXFIFOOverflow() bool { return v&(1<<5) != 0 }
-
-// WithRXFIFOOverflow returns v with another RXFIFOOverflow.
-func (v SLIIntr) WithRXFIFOOverflow(on bool) SLIIntr {
-	if on {
-		return v | 1<<5
-	}
-	return v &^ (1 << 5)
-}
-
-// RXDisconn returns RX_DISCONN: RX disconnection detected. Remote peer stopped transmitting.
-func (v SLIIntr) RXDisconn() bool { return v&(1<<6) != 0 }
-
-// WithRXDisconn returns v with another RXDisconn.
-func (v SLIIntr) WithRXDisconn(on bool) SLIIntr {
-	if on {
-		return v | 1<<6
-	}
-	return v &^ (1 << 6)
-}
-
-// TXTrainsDone returns TX_TRAINS_DONE.
-func (v SLIIntr) TXTrainsDone() bool { return v&(1<<7) != 0 }
-
-// WithTXTrainsDone returns v with another TXTrainsDone.
-func (v SLIIntr) WithTXTrainsDone(on bool) SLIIntr {
-	if on {
-		return v | 1<<7
-	}
-	return v &^ (1 << 7)
-}
-
-// RegReadDone returns REG_READ_DONE.
-func (v SLIIntr) RegReadDone() bool { return v&(1<<8) != 0 }
-
-// WithRegReadDone returns v with another RegReadDone.
-func (v SLIIntr) WithRegReadDone(on bool) SLIIntr {
-	if on {
-		return v | 1<<8
-	}
-	return v &^ (1 << 8)
-}
-
-// RegWriteDone returns REG_WRITE_DONE.
-func (v SLIIntr) RegWriteDone() bool { return v&(1<<9) != 0 }
-
-// WithRegWriteDone returns v with another RegWriteDone.
-func (v SLIIntr) WithRegWriteDone(on bool) SLIIntr {
-	if on {
-		return v | 1<<9
-	}
-	return v &^ (1 << 9)
-}
-
-// RXTrainPkt returns RX_TRAIN_PKT: RX training packet received during calibration.
-func (v SLIIntr) RXTrainPkt() bool { return v&(1<<10) != 0 }
-
-// WithRXTrainPkt returns v with another RXTrainPkt.
-func (v SLIIntr) WithRXTrainPkt(on bool) SLIIntr {
-	if on {
-		return v | 1<<10
-	}
-	return v &^ (1 << 10)
-}
-
-// RXAckPkt returns RX_ACK_PKT.
-func (v SLIIntr) RXAckPkt() bool { return v&(1<<11) != 0 }
-
-// WithRXAckPkt returns v with another RXAckPkt.
-func (v SLIIntr) WithRXAckPkt(on bool) SLIIntr {
-	if on {
-		return v | 1<<11
-	}
-	return v &^ (1 << 11)
-}
-
-// RXNack returns RX_NACK: RX NACK received from remote peer. Indicates the remote end rejected a transaction.
-func (v SLIIntr) RXNack() bool { return v&(1<<12) != 0 }
-
-// WithRXNack returns v with another RXNack.
-func (v SLIIntr) WithRXNack(on bool) SLIIntr {
-	if on {
-		return v | 1<<12
-	}
-	return v &^ (1 << 12)
-}
-
-// RXErr returns RX_ERR: RX data error detected. Indicates a receive-side protocol error. Link must be reset.
-func (v SLIIntr) RXErr() bool { return v&(1<<13) != 0 }
-
-// WithRXErr returns v with another RXErr.
-func (v SLIIntr) WithRXErr(on bool) SLIIntr {
-	if on {
-		return v | 1<<13
-	}
-	return v &^ (1 << 13)
-}
-
-// RegReadFailed returns REG_READ_FAILED.
-func (v SLIIntr) RegReadFailed() bool { return v&(1<<14) != 0 }
-
-// WithRegReadFailed returns v with another RegReadFailed.
-func (v SLIIntr) WithRegReadFailed(on bool) SLIIntr {
-	if on {
-		return v | 1<<14
-	}
-	return v &^ (1 << 14)
-}
-
-// RXSync returns RX_SYNC: RX synchronisation achieved (link training complete).
-func (v SLIIntr) RXSync() bool { return v&(1<<15) != 0 }
-
-// WithRXSync returns v with another RXSync.
-func (v SLIIntr) WithRXSync(on bool) SLIIntr {
-	if on {
-		return v | 1<<15
-	}
-	return v &^ (1 << 15)
-}
-
-// BusReadFIFOOverflow returns BUS_READ_FIFO_OVERFLOW.
-func (v SLIIntr) BusReadFIFOOverflow() bool { return v&(1<<16) != 0 }
-
-// WithBusReadFIFOOverflow returns v with another BusReadFIFOOverflow.
-func (v SLIIntr) WithBusReadFIFOOverflow(on bool) SLIIntr {
-	if on {
-		return v | 1<<16
-	}
-	return v &^ (1 << 16)
-}
-
-// AckSysErr returns ACK_SYS_ERR: ACK response reported system error.
-func (v SLIIntr) AckSysErr() bool { return v&(1<<17) != 0 }
-
-// WithAckSysErr returns v with another AckSysErr.
-func (v SLIIntr) WithAckSysErr(on bool) SLIIntr {
-	if on {
-		return v | 1<<17
-	}
-	return v &^ (1 << 17)
-}
-
-// MbidLoss returns MBID_LOSS: SLIM CPU-die MBID loss interrupt.
-func (v SLIIntr) MbidLoss() bool { return v&(1<<18) != 0 }
-
-// WithMbidLoss returns v with another MbidLoss.
-func (v SLIIntr) WithMbidLoss(on bool) SLIIntr {
-	if on {
-		return v | 1<<18
-	}
-	return v &^ (1 << 18)
-}
-
-// RXPHYFIFOOverflow returns RX_PHY_FIFO_OVERFLOW.
-func (v SLIIntr) RXPHYFIFOOverflow() bool { return v&(1<<24) != 0 }
-
-// WithRXPHYFIFOOverflow returns v with another RXPHYFIFOOverflow.
-func (v SLIIntr) WithRXPHYFIFOOverflow(on bool) SLIIntr {
+// WithTXClkRingEn returns v with another TXClkRingEn.
+func (v SlihCtrlIv) WithTXClkRingEn(on bool) SlihCtrlIv {
 	if on {
 		return v | 1<<24
 	}
 	return v &^ (1 << 24)
 }
 
-// TXPHYFIFOUnderflow returns TX_PHY_FIFO_UNDERFLOW.
-func (v SLIIntr) TXPHYFIFOUnderflow() bool { return v&(1<<25) != 0 }
+// RXClkRingEn returns bit [25]: Receive PHY clock ring enable.
+func (v SlihCtrlIv) RXClkRingEn() bool { return v&(1<<25) != 0 }
 
-// WithTXPHYFIFOUnderflow returns v with another TXPHYFIFOUnderflow.
-func (v SLIIntr) WithTXPHYFIFOUnderflow(on bool) SLIIntr {
+// WithRXClkRingEn returns v with another RXClkRingEn.
+func (v SlihCtrlIv) WithRXClkRingEn(on bool) SlihCtrlIv {
 	if on {
 		return v | 1<<25
 	}
 	return v &^ (1 << 25)
 }
 
-// MarbFuncI: SLIM master arbitration function register I. Controls arbitration policy for the MBUS (SLIM) channel. Only meaningful on the SLIM sub-channel (offset 0x000).
-type MarbFuncI uint32
+// SlihDlyCPU: Clocks and receive data delays of SLIH, CPU die.
+type SlihDlyCPU uint32
 
-// Rr returns RR: Round-robin arbitration enable. 1 = use round-robin among MBUS masters. 0 = priority arbitration (default).
-func (v MarbFuncI) Rr() bool { return v&1 != 0 }
+// RXDlyUp4 returns bits [5:0]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlihDlyCPU) RXDlyUp4() uint8 { return uint8(v & 0x3f) }
 
-// WithRr returns v with another Rr.
-func (v MarbFuncI) WithRr(on bool) MarbFuncI {
+// WithRXDlyUp4 returns v with another RXDlyUp4.
+func (v SlihDlyCPU) WithRXDlyUp4(x uint8) SlihDlyCPU { return v&^0x3f | SlihDlyCPU(x)&0x3f }
+
+// RXDlyUp5 returns bits [11:6]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlihDlyCPU) RXDlyUp5() uint8 { return uint8(v >> 6 & 0x3f) }
+
+// WithRXDlyUp5 returns v with another RXDlyUp5.
+func (v SlihDlyCPU) WithRXDlyUp5(x uint8) SlihDlyCPU { return v&^(0x3f<<6) | SlihDlyCPU(x)&0x3f<<6 }
+
+// RXDlyDn4 returns bits [17:12]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlihDlyCPU) RXDlyDn4() uint8 { return uint8(v >> 12 & 0x3f) }
+
+// WithRXDlyDn4 returns v with another RXDlyDn4.
+func (v SlihDlyCPU) WithRXDlyDn4(x uint8) SlihDlyCPU { return v&^(0x3f<<12) | SlihDlyCPU(x)&0x3f<<12 }
+
+// RXDlyDn5 returns bits [23:18]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlihDlyCPU) RXDlyDn5() uint8 { return uint8(v >> 18 & 0x3f) }
+
+// WithRXDlyDn5 returns v with another RXDlyDn5.
+func (v SlihDlyCPU) WithRXDlyDn5(x uint8) SlihDlyCPU { return v&^(0x3f<<18) | SlihDlyCPU(x)&0x3f<<18 }
+
+// TxclkSel returns bits [27:24]: Transmit clock of the link.
+func (v SlihDlyCPU) TxclkSel() SLITxclkSel { return SLITxclkSel(v >> 24 & 0xf) }
+
+// WithTxclkSel returns v with another TxclkSel.
+func (v SlihDlyCPU) WithTxclkSel(x SLITxclkSel) SlihDlyCPU {
+	return v&^(0xf<<24) | SlihDlyCPU(x)&0xf<<24
+}
+
+// ClkSel returns bits [31:28]: Engine clock of SLIM and SLIH. The SLIV engine clock on the CPU die is set in the system controller, on the I/O die it is a third of the downstream link clock.
+func (v SlihDlyCPU) ClkSel() SLIClkSel { return SLIClkSel(v >> 28 & 0xf) }
+
+// WithClkSel returns v with another ClkSel.
+func (v SlihDlyCPU) WithClkSel(x SLIClkSel) SlihDlyCPU { return v&^(0xf<<28) | SlihDlyCPU(x)&0xf<<28 }
+
+// SlihDlyIO: Clocks and receive data delays of SLIH, I/O die.
+type SlihDlyIO uint32
+
+// RXDlyDn4 returns bits [4:0]: Delay stages, 0 to 0x1F.
+func (v SlihDlyIO) RXDlyDn4() uint8 { return uint8(v & 0x1f) }
+
+// WithRXDlyDn4 returns v with another RXDlyDn4.
+func (v SlihDlyIO) WithRXDlyDn4(x uint8) SlihDlyIO { return v&^0x1f | SlihDlyIO(x)&0x1f }
+
+// RXDlyDn5 returns bits [10:6]: Delay stages, 0 to 0x1F.
+func (v SlihDlyIO) RXDlyDn5() uint8 { return uint8(v >> 6 & 0x1f) }
+
+// WithRXDlyDn5 returns v with another RXDlyDn5.
+func (v SlihDlyIO) WithRXDlyDn5(x uint8) SlihDlyIO { return v&^(0x1f<<6) | SlihDlyIO(x)&0x1f<<6 }
+
+// RXDlyUp4 returns bits [16:12]: Delay stages, 0 to 0x1F.
+func (v SlihDlyIO) RXDlyUp4() uint8 { return uint8(v >> 12 & 0x1f) }
+
+// WithRXDlyUp4 returns v with another RXDlyUp4.
+func (v SlihDlyIO) WithRXDlyUp4(x uint8) SlihDlyIO { return v&^(0x1f<<12) | SlihDlyIO(x)&0x1f<<12 }
+
+// RXDlyUp5 returns bits [22:18]: Delay stages, 0 to 0x1F.
+func (v SlihDlyIO) RXDlyUp5() uint8 { return uint8(v >> 18 & 0x1f) }
+
+// WithRXDlyUp5 returns v with another RXDlyUp5.
+func (v SlihDlyIO) WithRXDlyUp5(x uint8) SlihDlyIO { return v&^(0x1f<<18) | SlihDlyIO(x)&0x1f<<18 }
+
+// TxclkSel returns bits [27:24]: Transmit clock of the link.
+func (v SlihDlyIO) TxclkSel() SLITxclkSel { return SLITxclkSel(v >> 24 & 0xf) }
+
+// WithTxclkSel returns v with another TxclkSel.
+func (v SlihDlyIO) WithTxclkSel(x SLITxclkSel) SlihDlyIO { return v&^(0xf<<24) | SlihDlyIO(x)&0xf<<24 }
+
+// ClkSel returns bits [31:28]: Engine clock of SLIM and SLIH. The SLIV engine clock on the CPU die is set in the system controller, on the I/O die it is a third of the downstream link clock.
+func (v SlihDlyIO) ClkSel() SLIClkSel { return SLIClkSel(v >> 28 & 0xf) }
+
+// WithClkSel returns v with another ClkSel.
+func (v SlihDlyIO) WithClkSel(x SLIClkSel) SlihDlyIO { return v&^(0xf<<28) | SlihDlyIO(x)&0xf<<28 }
+
+// SlihIRQEn: Interrupt enables of SLIH: 1 = enabled.
+type SlihIRQEn uint32
+
+// RXIdle returns bit [0]: Receive lane is in the idle state.
+func (v SlihIRQEn) RXIdle() bool { return v&1 != 0 }
+
+// WithRXIdle returns v with another RXIdle.
+func (v SlihIRQEn) WithRXIdle(on bool) SlihIRQEn {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// RrDbg returns RR_DBG: Round-robin debug arbitration mode.
-func (v MarbFuncI) RrDbg() bool { return v&(1<<1) != 0 }
+// RXSuspend returns bit [1]: Receive lane is in the suspend state.
+func (v SlihIRQEn) RXSuspend() bool { return v&(1<<1) != 0 }
 
-// WithRrDbg returns v with another RrDbg.
-func (v MarbFuncI) WithRrDbg(on bool) MarbFuncI {
+// WithRXSuspend returns v with another RXSuspend.
+func (v SlihIRQEn) WithRXSuspend(on bool) SlihIRQEn {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// Ultra returns ULTRA: Fixed-priority ultra request bitmap for IO-die MBUS masters.
-func (v MarbFuncI) Ultra() uint16 { return uint16(v >> 8 & 0x7fff) }
+// TXIdle returns bit [2]: Transmit lane is in the idle state.
+func (v SlihIRQEn) TXIdle() bool { return v&(1<<2) != 0 }
 
-// WithUltra returns v with another Ultra.
-func (v MarbFuncI) WithUltra(x uint16) MarbFuncI { return v&^(0x7fff<<8) | MarbFuncI(x)&0x7fff<<8 }
-
-// MarbGrant: MBUS arbiter grant configuration register.
-type MarbGrant uint32
-
-// Grant returns GRANT.
-func (v MarbGrant) Grant() uint32 { return uint32(v) }
-
-// WithGrant returns v with another Grant.
-func (v MarbGrant) WithGrant(x uint32) MarbGrant { return MarbGrant(x) }
-
-// MarbIRQ: MBUS arbiter interrupt enable/status register.
-type MarbIRQ uint32
-
-// Status returns STATUS.
-func (v MarbIRQ) Status() uint8 { return uint8(v & 0x3) }
-
-// WithStatus returns v with another Status.
-func (v MarbIRQ) WithStatus(x uint8) MarbIRQ { return v&^0x3 | MarbIRQ(x)&0x3 }
-
-// Enable returns ENABLE.
-func (v MarbIRQ) Enable() uint8 { return uint8(v >> 16 & 0x3) }
-
-// WithEnable returns v with another Enable.
-func (v MarbIRQ) WithEnable(x uint8) MarbIRQ { return v&^(0x3<<16) | MarbIRQ(x)&0x3<<16 }
-
-// PadCtrl: SLIH pad control register.
-type PadCtrl uint32
-
-// Drvp returns DRVP.
-func (v PadCtrl) Drvp() uint8 { return uint8(v & 0x7) }
-
-// WithDrvp returns v with another Drvp.
-func (v PadCtrl) WithDrvp(x uint8) PadCtrl { return v&^0x7 | PadCtrl(x)&0x7 }
-
-// Drvn returns DRVN.
-func (v PadCtrl) Drvn() uint8 { return uint8(v >> 3 & 0x7) }
-
-// WithDrvn returns v with another Drvn.
-func (v PadCtrl) WithDrvn(x uint8) PadCtrl { return v&^(0x7<<3) | PadCtrl(x)&0x7<<3 }
-
-// Odtp returns ODTP.
-func (v PadCtrl) Odtp() uint8 { return uint8(v >> 6 & 0x7) }
-
-// WithOdtp returns v with another Odtp.
-func (v PadCtrl) WithOdtp(x uint8) PadCtrl { return v&^(0x7<<6) | PadCtrl(x)&0x7<<6 }
-
-// Odtn returns ODTN.
-func (v PadCtrl) Odtn() uint8 { return uint8(v >> 9 & 0x7) }
-
-// WithOdtn returns v with another Odtn.
-func (v PadCtrl) WithOdtn(x uint8) PadCtrl { return v&^(0x7<<9) | PadCtrl(x)&0x7<<9 }
-
-// Vddon returns VDDON.
-func (v PadCtrl) Vddon() bool { return v&(1<<12) != 0 }
-
-// WithVddon returns v with another Vddon.
-func (v PadCtrl) WithVddon(on bool) PadCtrl {
+// WithTXIdle returns v with another TXIdle.
+func (v SlihIRQEn) WithTXIdle(on bool) SlihIRQEn {
 	if on {
-		return v | 1<<12
+		return v | 1<<2
 	}
-	return v &^ (1 << 12)
+	return v &^ (1 << 2)
 }
 
-// Pwroffn returns PWROFFN.
-func (v PadCtrl) Pwroffn() bool { return v&(1<<13) != 0 }
+// TXTrain returns bit [3]: Transmit lane is in the training state.
+func (v SlihIRQEn) TXTrain() bool { return v&(1<<3) != 0 }
 
-// WithPwroffn returns v with another Pwroffn.
-func (v PadCtrl) WithPwroffn(on bool) PadCtrl {
+// WithTXTrain returns v with another TXTrain.
+func (v SlihIRQEn) WithTXTrain(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// TXSuspend returns bit [4]: Transmit lane is in the suspend state.
+func (v SlihIRQEn) TXSuspend() bool { return v&(1<<4) != 0 }
+
+// WithTXSuspend returns v with another TXSuspend.
+func (v SlihIRQEn) WithTXSuspend(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RXFIFOOverflow returns bit [5]: Overflow of the transaction receive FIFO, packets are lost.
+func (v SlihIRQEn) RXFIFOOverflow() bool { return v&(1<<5) != 0 }
+
+// WithRXFIFOOverflow returns v with another RXFIFOOverflow.
+func (v SlihIRQEn) WithRXFIFOOverflow(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RXDisconn returns bit [6]: Receive lane lost its link, a new link up is needed.
+func (v SlihIRQEn) RXDisconn() bool { return v&(1<<6) != 0 }
+
+// WithRXDisconn returns v with another RXDisconn.
+func (v SlihIRQEn) WithRXDisconn(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TXTrainsDone returns bit [7]: Transmitter finished sending training packets.
+func (v SlihIRQEn) TXTrainsDone() bool { return v&(1<<7) != 0 }
+
+// WithTXTrainsDone returns v with another TXTrainsDone.
+func (v SlihIRQEn) WithTXTrainsDone(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// RegReadDone returns bit [8]: A register read through control packets is done.
+func (v SlihIRQEn) RegReadDone() bool { return v&(1<<8) != 0 }
+
+// WithRegReadDone returns v with another RegReadDone.
+func (v SlihIRQEn) WithRegReadDone(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RegWriteDone returns bit [9]: A register write through control packets is done.
+func (v SlihIRQEn) RegWriteDone() bool { return v&(1<<9) != 0 }
+
+// WithRegWriteDone returns v with another RegWriteDone.
+func (v SlihIRQEn) WithRegWriteDone(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// RXTrainPkt returns bit [10]: Training packet received.
+func (v SlihIRQEn) RXTrainPkt() bool { return v&(1<<10) != 0 }
+
+// WithRXTrainPkt returns v with another RXTrainPkt.
+func (v SlihIRQEn) WithRXTrainPkt(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXAckPkt returns bit [11]: Acknowledge packet received.
+func (v SlihIRQEn) RXAckPkt() bool { return v&(1<<11) != 0 }
+
+// WithRXAckPkt returns v with another RXAckPkt.
+func (v SlihIRQEn) WithRXAckPkt(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// RXErr returns bit [13]: Error packet received.
+func (v SlihIRQEn) RXErr() bool { return v&(1<<13) != 0 }
+
+// WithRXErr returns v with another RXErr.
+func (v SlihIRQEn) WithRXErr(on bool) SlihIRQEn {
 	if on {
 		return v | 1<<13
 	}
 	return v &^ (1 << 13)
 }
 
-// Intpwd returns INTPWD.
-func (v PadCtrl) Intpwd() bool { return v&(1<<14) != 0 }
+// RegReadFailed returns bit [14]: A register read through control packets failed.
+func (v SlihIRQEn) RegReadFailed() bool { return v&(1<<14) != 0 }
 
-// WithIntpwd returns v with another Intpwd.
-func (v PadCtrl) WithIntpwd(on bool) PadCtrl {
+// WithRegReadFailed returns v with another RegReadFailed.
+func (v SlihIRQEn) WithRegReadFailed(on bool) SlihIRQEn {
 	if on {
 		return v | 1<<14
 	}
 	return v &^ (1 << 14)
 }
 
-// Pgen returns PGEN.
-func (v PadCtrl) Pgen() bool { return v&(1<<15) != 0 }
+// RXSync returns bit [15]: Sync data received while the serial PHY links up.
+func (v SlihIRQEn) RXSync() bool { return v&(1<<15) != 0 }
 
-// WithPgen returns v with another Pgen.
-func (v PadCtrl) WithPgen(on bool) PadCtrl {
+// WithRXSync returns v with another RXSync.
+func (v SlihIRQEn) WithRXSync(on bool) SlihIRQEn {
 	if on {
 		return v | 1<<15
 	}
 	return v &^ (1 << 15)
 }
 
-// Pdio returns PDIO.
-func (v PadCtrl) Pdio() uint8 { return uint8(v >> 16 & 0xf) }
+// RXPHYFIFOOverflow returns bit [24]: Overflow of the receive PHY FIFO.
+func (v SlihIRQEn) RXPHYFIFOOverflow() bool { return v&(1<<24) != 0 }
+
+// WithRXPHYFIFOOverflow returns v with another RXPHYFIFOOverflow.
+func (v SlihIRQEn) WithRXPHYFIFOOverflow(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TXPHYFIFOUnderflow returns bit [25]: Underflow of the transmit PHY FIFO.
+func (v SlihIRQEn) TXPHYFIFOUnderflow() bool { return v&(1<<25) != 0 }
+
+// WithTXPHYFIFOUnderflow returns v with another TXPHYFIFOUnderflow.
+func (v SlihIRQEn) WithTXPHYFIFOUnderflow(on bool) SlihIRQEn {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SlihIRQSta: Interrupt status of SLIH, same bits as the enables.
+type SlihIRQSta uint32
+
+// RXIdle returns bit [0] (write 1 to clear): Receive lane is in the idle state.
+func (v SlihIRQSta) RXIdle() bool { return v&1 != 0 }
+
+// WithRXIdle returns v with another RXIdle.
+func (v SlihIRQSta) WithRXIdle(on bool) SlihIRQSta {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RXSuspend returns bit [1] (write 1 to clear): Receive lane is in the suspend state.
+func (v SlihIRQSta) RXSuspend() bool { return v&(1<<1) != 0 }
+
+// WithRXSuspend returns v with another RXSuspend.
+func (v SlihIRQSta) WithRXSuspend(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TXIdle returns bit [2] (write 1 to clear): Transmit lane is in the idle state.
+func (v SlihIRQSta) TXIdle() bool { return v&(1<<2) != 0 }
+
+// WithTXIdle returns v with another TXIdle.
+func (v SlihIRQSta) WithTXIdle(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// TXTrain returns bit [3] (write 1 to clear): Transmit lane is in the training state.
+func (v SlihIRQSta) TXTrain() bool { return v&(1<<3) != 0 }
+
+// WithTXTrain returns v with another TXTrain.
+func (v SlihIRQSta) WithTXTrain(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// TXSuspend returns bit [4] (write 1 to clear): Transmit lane is in the suspend state.
+func (v SlihIRQSta) TXSuspend() bool { return v&(1<<4) != 0 }
+
+// WithTXSuspend returns v with another TXSuspend.
+func (v SlihIRQSta) WithTXSuspend(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RXFIFOOverflow returns bit [5] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+func (v SlihIRQSta) RXFIFOOverflow() bool { return v&(1<<5) != 0 }
+
+// WithRXFIFOOverflow returns v with another RXFIFOOverflow.
+func (v SlihIRQSta) WithRXFIFOOverflow(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RXDisconn returns bit [6] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+func (v SlihIRQSta) RXDisconn() bool { return v&(1<<6) != 0 }
+
+// WithRXDisconn returns v with another RXDisconn.
+func (v SlihIRQSta) WithRXDisconn(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TXTrainsDone returns bit [7] (write 1 to clear): Transmitter finished sending training packets.
+func (v SlihIRQSta) TXTrainsDone() bool { return v&(1<<7) != 0 }
+
+// WithTXTrainsDone returns v with another TXTrainsDone.
+func (v SlihIRQSta) WithTXTrainsDone(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// RegReadDone returns bit [8] (write 1 to clear): A register read through control packets is done.
+func (v SlihIRQSta) RegReadDone() bool { return v&(1<<8) != 0 }
+
+// WithRegReadDone returns v with another RegReadDone.
+func (v SlihIRQSta) WithRegReadDone(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RegWriteDone returns bit [9] (write 1 to clear): A register write through control packets is done.
+func (v SlihIRQSta) RegWriteDone() bool { return v&(1<<9) != 0 }
+
+// WithRegWriteDone returns v with another RegWriteDone.
+func (v SlihIRQSta) WithRegWriteDone(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// RXTrainPkt returns bit [10] (write 1 to clear): Training packet received.
+func (v SlihIRQSta) RXTrainPkt() bool { return v&(1<<10) != 0 }
+
+// WithRXTrainPkt returns v with another RXTrainPkt.
+func (v SlihIRQSta) WithRXTrainPkt(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXAckPkt returns bit [11] (write 1 to clear): Acknowledge packet received.
+func (v SlihIRQSta) RXAckPkt() bool { return v&(1<<11) != 0 }
+
+// WithRXAckPkt returns v with another RXAckPkt.
+func (v SlihIRQSta) WithRXAckPkt(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// RXErr returns bit [13] (write 1 to clear): Error packet received.
+func (v SlihIRQSta) RXErr() bool { return v&(1<<13) != 0 }
+
+// WithRXErr returns v with another RXErr.
+func (v SlihIRQSta) WithRXErr(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RegReadFailed returns bit [14] (write 1 to clear): A register read through control packets failed.
+func (v SlihIRQSta) RegReadFailed() bool { return v&(1<<14) != 0 }
+
+// WithRegReadFailed returns v with another RegReadFailed.
+func (v SlihIRQSta) WithRegReadFailed(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RXSync returns bit [15] (write 1 to clear): Sync data received while the serial PHY links up.
+func (v SlihIRQSta) RXSync() bool { return v&(1<<15) != 0 }
+
+// WithRXSync returns v with another RXSync.
+func (v SlihIRQSta) WithRXSync(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// RXPHYFIFOOverflow returns bit [24] (write 1 to clear): Overflow of the receive PHY FIFO.
+func (v SlihIRQSta) RXPHYFIFOOverflow() bool { return v&(1<<24) != 0 }
+
+// WithRXPHYFIFOOverflow returns v with another RXPHYFIFOOverflow.
+func (v SlihIRQSta) WithRXPHYFIFOOverflow(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TXPHYFIFOUnderflow returns bit [25] (write 1 to clear): Underflow of the transmit PHY FIFO.
+func (v SlihIRQSta) TXPHYFIFOUnderflow() bool { return v&(1<<25) != 0 }
+
+// WithTXPHYFIFOUnderflow returns v with another TXPHYFIFOUnderflow.
+func (v SlihIRQSta) WithTXPHYFIFOUnderflow(on bool) SlihIRQSta {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SlihPadCtrlCPU: Pad settings of the CPU die.
+type SlihPadCtrlCPU uint32
+
+// Drvp returns bits [2:0]: Drive strength P, 6 at reset.
+func (v SlihPadCtrlCPU) Drvp() uint8 { return uint8(v & 0x7) }
+
+// WithDrvp returns v with another Drvp.
+func (v SlihPadCtrlCPU) WithDrvp(x uint8) SlihPadCtrlCPU { return v&^0x7 | SlihPadCtrlCPU(x)&0x7 }
+
+// Drvn returns bits [5:3]: Drive strength N, 6 at reset.
+func (v SlihPadCtrlCPU) Drvn() uint8 { return uint8(v >> 3 & 0x7) }
+
+// WithDrvn returns v with another Drvn.
+func (v SlihPadCtrlCPU) WithDrvn(x uint8) SlihPadCtrlCPU {
+	return v&^(0x7<<3) | SlihPadCtrlCPU(x)&0x7<<3
+}
+
+// Odtp returns bits [8:6]: On-die termination P, 0 at reset.
+func (v SlihPadCtrlCPU) Odtp() uint8 { return uint8(v >> 6 & 0x7) }
+
+// WithOdtp returns v with another Odtp.
+func (v SlihPadCtrlCPU) WithOdtp(x uint8) SlihPadCtrlCPU {
+	return v&^(0x7<<6) | SlihPadCtrlCPU(x)&0x7<<6
+}
+
+// Odtn returns bits [11:9]: On-die termination N, 0 at reset.
+func (v SlihPadCtrlCPU) Odtn() uint8 { return uint8(v >> 9 & 0x7) }
+
+// WithOdtn returns v with another Odtn.
+func (v SlihPadCtrlCPU) WithOdtn(x uint8) SlihPadCtrlCPU {
+	return v&^(0x7<<9) | SlihPadCtrlCPU(x)&0x7<<9
+}
+
+// Vddon returns bit [12]: VDD on.
+func (v SlihPadCtrlCPU) Vddon() bool { return v&(1<<12) != 0 }
+
+// WithVddon returns v with another Vddon.
+func (v SlihPadCtrlCPU) WithVddon(on bool) SlihPadCtrlCPU {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Pwroffn returns bit [13]: Power off, active low.
+func (v SlihPadCtrlCPU) Pwroffn() bool { return v&(1<<13) != 0 }
+
+// WithPwroffn returns v with another Pwroffn.
+func (v SlihPadCtrlCPU) WithPwroffn(on bool) SlihPadCtrlCPU {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Intpwd returns bit [14]: Internal power down.
+func (v SlihPadCtrlCPU) Intpwd() bool { return v&(1<<14) != 0 }
+
+// WithIntpwd returns v with another Intpwd.
+func (v SlihPadCtrlCPU) WithIntpwd(on bool) SlihPadCtrlCPU {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Pgen returns bit [15]: PG enable.
+func (v SlihPadCtrlCPU) Pgen() bool { return v&(1<<15) != 0 }
+
+// WithPgen returns v with another Pgen.
+func (v SlihPadCtrlCPU) WithPgen(on bool) SlihPadCtrlCPU {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Pdio returns bits [19:16]: Pull-down strength, 0xC at reset.
+func (v SlihPadCtrlCPU) Pdio() uint8 { return uint8(v >> 16 & 0xf) }
 
 // WithPdio returns v with another Pdio.
-func (v PadCtrl) WithPdio(x uint8) PadCtrl { return v&^(0xf<<16) | PadCtrl(x)&0xf<<16 }
+func (v SlihPadCtrlCPU) WithPdio(x uint8) SlihPadCtrlCPU {
+	return v&^(0xf<<16) | SlihPadCtrlCPU(x)&0xf<<16
+}
 
-// Puio returns PUIO.
-func (v PadCtrl) Puio() uint8 { return uint8(v >> 20 & 0xf) }
+// Puio returns bits [23:20]: Pull-up strength, 3 at reset.
+func (v SlihPadCtrlCPU) Puio() uint8 { return uint8(v >> 20 & 0xf) }
 
 // WithPuio returns v with another Puio.
-func (v PadCtrl) WithPuio(x uint8) PadCtrl { return v&^(0xf<<20) | PadCtrl(x)&0xf<<20 }
+func (v SlihPadCtrlCPU) WithPuio(x uint8) SlihPadCtrlCPU {
+	return v&^(0xf<<20) | SlihPadCtrlCPU(x)&0xf<<20
+}
 
-// Vrefadj returns VREFADJ.
-func (v PadCtrl) Vrefadj() uint8 { return uint8(v >> 24 & 0x7f) }
+// VrefAdj returns bits [30:24]: Reference voltage adjust, 0x40 at reset.
+func (v SlihPadCtrlCPU) VrefAdj() uint8 { return uint8(v >> 24 & 0x7f) }
 
-// WithVrefadj returns v with another Vrefadj.
-func (v PadCtrl) WithVrefadj(x uint8) PadCtrl { return v&^(0x7f<<24) | PadCtrl(x)&0x7f<<24 }
+// WithVrefAdj returns v with another VrefAdj.
+func (v SlihPadCtrlCPU) WithVrefAdj(x uint8) SlihPadCtrlCPU {
+	return v&^(0x7f<<24) | SlihPadCtrlCPU(x)&0x7f<<24
+}
 
-// Status: SLI PHY status and packet-ID tracking register.
-type Status uint32
+// SlihPadCtrlIO: Pad settings of the I/O die.
+type SlihPadCtrlIO uint32
 
-// PHYStatus returns PHY_STATUS.
-func (v Status) PHYStatus() uint8 { return uint8(v & 0xff) }
+// Pdio returns bits [19:16]: Pull-down strength, 0xD at reset.
+func (v SlihPadCtrlIO) Pdio() uint8 { return uint8(v >> 16 & 0xf) }
 
-// WithPHYStatus returns v with another PHYStatus.
-func (v Status) WithPHYStatus(x uint8) Status { return v&^0xff | Status(x)&0xff }
+// WithPdio returns v with another Pdio.
+func (v SlihPadCtrlIO) WithPdio(x uint8) SlihPadCtrlIO {
+	return v&^(0xf<<16) | SlihPadCtrlIO(x)&0xf<<16
+}
 
-// RXErrID returns RX_ERR_ID.
-func (v Status) RXErrID() uint8 { return uint8(v >> 8 & 0xff) }
+// Puio returns bits [23:20]: Pull-up strength, 4 at reset.
+func (v SlihPadCtrlIO) Puio() uint8 { return uint8(v >> 20 & 0xf) }
+
+// WithPuio returns v with another Puio.
+func (v SlihPadCtrlIO) WithPuio(x uint8) SlihPadCtrlIO {
+	return v&^(0xf<<20) | SlihPadCtrlIO(x)&0xf<<20
+}
+
+// Odt returns bits [26:24]: On-die termination, 0 at reset.
+func (v SlihPadCtrlIO) Odt() uint8 { return uint8(v >> 24 & 0x7) }
+
+// WithOdt returns v with another Odt.
+func (v SlihPadCtrlIO) WithOdt(x uint8) SlihPadCtrlIO { return v&^(0x7<<24) | SlihPadCtrlIO(x)&0x7<<24 }
+
+// Drv returns bits [28:27]: Drive strength, 0 at reset.
+func (v SlihPadCtrlIO) Drv() uint8 { return uint8(v >> 27 & 0x3) }
+
+// WithDrv returns v with another Drv.
+func (v SlihPadCtrlIO) WithDrv(x uint8) SlihPadCtrlIO { return v&^(0x3<<27) | SlihPadCtrlIO(x)&0x3<<27 }
+
+// SlimCPUIRQEn: Interrupt enables of SLIM: 1 = enabled.
+type SlimCPUIRQEn uint32
+
+// RXIdle returns bit [0]: Receive lane is in the idle state.
+func (v SlimCPUIRQEn) RXIdle() bool { return v&1 != 0 }
+
+// WithRXIdle returns v with another RXIdle.
+func (v SlimCPUIRQEn) WithRXIdle(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RXSuspend returns bit [1]: Receive lane is in the suspend state.
+func (v SlimCPUIRQEn) RXSuspend() bool { return v&(1<<1) != 0 }
+
+// WithRXSuspend returns v with another RXSuspend.
+func (v SlimCPUIRQEn) WithRXSuspend(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TXIdle returns bit [2]: Transmit lane is in the idle state.
+func (v SlimCPUIRQEn) TXIdle() bool { return v&(1<<2) != 0 }
+
+// WithTXIdle returns v with another TXIdle.
+func (v SlimCPUIRQEn) WithTXIdle(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// TXTrain returns bit [3]: Transmit lane is in the training state.
+func (v SlimCPUIRQEn) TXTrain() bool { return v&(1<<3) != 0 }
+
+// WithTXTrain returns v with another TXTrain.
+func (v SlimCPUIRQEn) WithTXTrain(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// TXSuspend returns bit [4]: Transmit lane is in the suspend state.
+func (v SlimCPUIRQEn) TXSuspend() bool { return v&(1<<4) != 0 }
+
+// WithTXSuspend returns v with another TXSuspend.
+func (v SlimCPUIRQEn) WithTXSuspend(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RXFIFOOverflow returns bit [5]: Overflow of the transaction receive FIFO, packets are lost.
+func (v SlimCPUIRQEn) RXFIFOOverflow() bool { return v&(1<<5) != 0 }
+
+// WithRXFIFOOverflow returns v with another RXFIFOOverflow.
+func (v SlimCPUIRQEn) WithRXFIFOOverflow(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RXDisconn returns bit [6]: Receive lane lost its link, a new link up is needed.
+func (v SlimCPUIRQEn) RXDisconn() bool { return v&(1<<6) != 0 }
+
+// WithRXDisconn returns v with another RXDisconn.
+func (v SlimCPUIRQEn) WithRXDisconn(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TXTrainsDone returns bit [7]: Transmitter finished sending training packets.
+func (v SlimCPUIRQEn) TXTrainsDone() bool { return v&(1<<7) != 0 }
+
+// WithTXTrainsDone returns v with another TXTrainsDone.
+func (v SlimCPUIRQEn) WithTXTrainsDone(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// RegReadDone returns bit [8]: A register read through control packets is done.
+func (v SlimCPUIRQEn) RegReadDone() bool { return v&(1<<8) != 0 }
+
+// WithRegReadDone returns v with another RegReadDone.
+func (v SlimCPUIRQEn) WithRegReadDone(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RegWriteDone returns bit [9]: A register write through control packets is done.
+func (v SlimCPUIRQEn) RegWriteDone() bool { return v&(1<<9) != 0 }
+
+// WithRegWriteDone returns v with another RegWriteDone.
+func (v SlimCPUIRQEn) WithRegWriteDone(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// RXTrainPkt returns bit [10]: Training packet received.
+func (v SlimCPUIRQEn) RXTrainPkt() bool { return v&(1<<10) != 0 }
+
+// WithRXTrainPkt returns v with another RXTrainPkt.
+func (v SlimCPUIRQEn) WithRXTrainPkt(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXAckPkt returns bit [11]: Acknowledge packet received.
+func (v SlimCPUIRQEn) RXAckPkt() bool { return v&(1<<11) != 0 }
+
+// WithRXAckPkt returns v with another RXAckPkt.
+func (v SlimCPUIRQEn) WithRXAckPkt(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// RXErr returns bit [13]: Error packet received.
+func (v SlimCPUIRQEn) RXErr() bool { return v&(1<<13) != 0 }
+
+// WithRXErr returns v with another RXErr.
+func (v SlimCPUIRQEn) WithRXErr(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RegReadFailed returns bit [14]: A register read through control packets failed.
+func (v SlimCPUIRQEn) RegReadFailed() bool { return v&(1<<14) != 0 }
+
+// WithRegReadFailed returns v with another RegReadFailed.
+func (v SlimCPUIRQEn) WithRegReadFailed(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RXSync returns bit [15]: Sync data received while the serial PHY links up.
+func (v SlimCPUIRQEn) RXSync() bool { return v&(1<<15) != 0 }
+
+// WithRXSync returns v with another RXSync.
+func (v SlimCPUIRQEn) WithRXSync(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// BusReadFIFOOverflow returns bit [16]: Overflow of the bus read FIFO.
+func (v SlimCPUIRQEn) BusReadFIFOOverflow() bool { return v&(1<<16) != 0 }
+
+// WithBusReadFIFOOverflow returns v with another BusReadFIFOOverflow.
+func (v SlimCPUIRQEn) WithBusReadFIFOOverflow(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// AckSysErr returns bit [17]: A system error came back in an acknowledge.
+func (v SlimCPUIRQEn) AckSysErr() bool { return v&(1<<17) != 0 }
+
+// WithAckSysErr returns v with another AckSysErr.
+func (v SlimCPUIRQEn) WithAckSysErr(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// MbidLoss returns bit [18]: Memory bus ID lost.
+func (v SlimCPUIRQEn) MbidLoss() bool { return v&(1<<18) != 0 }
+
+// WithMbidLoss returns v with another MbidLoss.
+func (v SlimCPUIRQEn) WithMbidLoss(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// RXPHYFIFOOverflow returns bit [24]: Overflow of the receive PHY FIFO.
+func (v SlimCPUIRQEn) RXPHYFIFOOverflow() bool { return v&(1<<24) != 0 }
+
+// WithRXPHYFIFOOverflow returns v with another RXPHYFIFOOverflow.
+func (v SlimCPUIRQEn) WithRXPHYFIFOOverflow(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TXPHYFIFOUnderflow returns bit [25]: Underflow of the transmit PHY FIFO.
+func (v SlimCPUIRQEn) TXPHYFIFOUnderflow() bool { return v&(1<<25) != 0 }
+
+// WithTXPHYFIFOUnderflow returns v with another TXPHYFIFOUnderflow.
+func (v SlimCPUIRQEn) WithTXPHYFIFOUnderflow(on bool) SlimCPUIRQEn {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SlimCPUIRQSta: Interrupt status of SLIM, same bits as the enables.
+type SlimCPUIRQSta uint32
+
+// RXIdle returns bit [0] (write 1 to clear): Receive lane is in the idle state.
+func (v SlimCPUIRQSta) RXIdle() bool { return v&1 != 0 }
+
+// WithRXIdle returns v with another RXIdle.
+func (v SlimCPUIRQSta) WithRXIdle(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RXSuspend returns bit [1] (write 1 to clear): Receive lane is in the suspend state.
+func (v SlimCPUIRQSta) RXSuspend() bool { return v&(1<<1) != 0 }
+
+// WithRXSuspend returns v with another RXSuspend.
+func (v SlimCPUIRQSta) WithRXSuspend(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TXIdle returns bit [2] (write 1 to clear): Transmit lane is in the idle state.
+func (v SlimCPUIRQSta) TXIdle() bool { return v&(1<<2) != 0 }
+
+// WithTXIdle returns v with another TXIdle.
+func (v SlimCPUIRQSta) WithTXIdle(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// TXTrain returns bit [3] (write 1 to clear): Transmit lane is in the training state.
+func (v SlimCPUIRQSta) TXTrain() bool { return v&(1<<3) != 0 }
+
+// WithTXTrain returns v with another TXTrain.
+func (v SlimCPUIRQSta) WithTXTrain(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// TXSuspend returns bit [4] (write 1 to clear): Transmit lane is in the suspend state.
+func (v SlimCPUIRQSta) TXSuspend() bool { return v&(1<<4) != 0 }
+
+// WithTXSuspend returns v with another TXSuspend.
+func (v SlimCPUIRQSta) WithTXSuspend(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RXFIFOOverflow returns bit [5] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+func (v SlimCPUIRQSta) RXFIFOOverflow() bool { return v&(1<<5) != 0 }
+
+// WithRXFIFOOverflow returns v with another RXFIFOOverflow.
+func (v SlimCPUIRQSta) WithRXFIFOOverflow(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RXDisconn returns bit [6] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+func (v SlimCPUIRQSta) RXDisconn() bool { return v&(1<<6) != 0 }
+
+// WithRXDisconn returns v with another RXDisconn.
+func (v SlimCPUIRQSta) WithRXDisconn(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TXTrainsDone returns bit [7] (write 1 to clear): Transmitter finished sending training packets.
+func (v SlimCPUIRQSta) TXTrainsDone() bool { return v&(1<<7) != 0 }
+
+// WithTXTrainsDone returns v with another TXTrainsDone.
+func (v SlimCPUIRQSta) WithTXTrainsDone(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// RegReadDone returns bit [8] (write 1 to clear): A register read through control packets is done.
+func (v SlimCPUIRQSta) RegReadDone() bool { return v&(1<<8) != 0 }
+
+// WithRegReadDone returns v with another RegReadDone.
+func (v SlimCPUIRQSta) WithRegReadDone(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RegWriteDone returns bit [9] (write 1 to clear): A register write through control packets is done.
+func (v SlimCPUIRQSta) RegWriteDone() bool { return v&(1<<9) != 0 }
+
+// WithRegWriteDone returns v with another RegWriteDone.
+func (v SlimCPUIRQSta) WithRegWriteDone(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// RXTrainPkt returns bit [10] (write 1 to clear): Training packet received.
+func (v SlimCPUIRQSta) RXTrainPkt() bool { return v&(1<<10) != 0 }
+
+// WithRXTrainPkt returns v with another RXTrainPkt.
+func (v SlimCPUIRQSta) WithRXTrainPkt(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXAckPkt returns bit [11] (write 1 to clear): Acknowledge packet received.
+func (v SlimCPUIRQSta) RXAckPkt() bool { return v&(1<<11) != 0 }
+
+// WithRXAckPkt returns v with another RXAckPkt.
+func (v SlimCPUIRQSta) WithRXAckPkt(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// RXErr returns bit [13] (write 1 to clear): Error packet received.
+func (v SlimCPUIRQSta) RXErr() bool { return v&(1<<13) != 0 }
+
+// WithRXErr returns v with another RXErr.
+func (v SlimCPUIRQSta) WithRXErr(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RegReadFailed returns bit [14] (write 1 to clear): A register read through control packets failed.
+func (v SlimCPUIRQSta) RegReadFailed() bool { return v&(1<<14) != 0 }
+
+// WithRegReadFailed returns v with another RegReadFailed.
+func (v SlimCPUIRQSta) WithRegReadFailed(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RXSync returns bit [15] (write 1 to clear): Sync data received while the serial PHY links up.
+func (v SlimCPUIRQSta) RXSync() bool { return v&(1<<15) != 0 }
+
+// WithRXSync returns v with another RXSync.
+func (v SlimCPUIRQSta) WithRXSync(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// BusReadFIFOOverflow returns bit [16] (write 1 to clear): Overflow of the bus read FIFO.
+func (v SlimCPUIRQSta) BusReadFIFOOverflow() bool { return v&(1<<16) != 0 }
+
+// WithBusReadFIFOOverflow returns v with another BusReadFIFOOverflow.
+func (v SlimCPUIRQSta) WithBusReadFIFOOverflow(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// AckSysErr returns bit [17] (write 1 to clear): A system error came back in an acknowledge.
+func (v SlimCPUIRQSta) AckSysErr() bool { return v&(1<<17) != 0 }
+
+// WithAckSysErr returns v with another AckSysErr.
+func (v SlimCPUIRQSta) WithAckSysErr(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// MbidLoss returns bit [18] (write 1 to clear): Memory bus ID lost.
+func (v SlimCPUIRQSta) MbidLoss() bool { return v&(1<<18) != 0 }
+
+// WithMbidLoss returns v with another MbidLoss.
+func (v SlimCPUIRQSta) WithMbidLoss(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// RXPHYFIFOOverflow returns bit [24] (write 1 to clear): Overflow of the receive PHY FIFO.
+func (v SlimCPUIRQSta) RXPHYFIFOOverflow() bool { return v&(1<<24) != 0 }
+
+// WithRXPHYFIFOOverflow returns v with another RXPHYFIFOOverflow.
+func (v SlimCPUIRQSta) WithRXPHYFIFOOverflow(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TXPHYFIFOUnderflow returns bit [25] (write 1 to clear): Underflow of the transmit PHY FIFO.
+func (v SlimCPUIRQSta) TXPHYFIFOUnderflow() bool { return v&(1<<25) != 0 }
+
+// WithTXPHYFIFOUnderflow returns v with another TXPHYFIFOUnderflow.
+func (v SlimCPUIRQSta) WithTXPHYFIFOUnderflow(on bool) SlimCPUIRQSta {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SlimCtrlI: Control of the memory bus channel.
+type SlimCtrlI uint32
+
+// ResetTrigger returns bit [0]: Write 1 to reset the channel.
+func (v SlimCtrlI) ResetTrigger() bool { return v&1 != 0 }
+
+// WithResetTrigger returns v with another ResetTrigger.
+func (v SlimCtrlI) WithResetTrigger(on bool) SlimCtrlI {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// ClearTX returns bit [1]: Write 1 to clear the transmit side.
+func (v SlimCtrlI) ClearTX() bool { return v&(1<<1) != 0 }
+
+// WithClearTX returns v with another ClearTX.
+func (v SlimCtrlI) WithClearTX(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// ClearRX returns bit [2]: Write 1 to clear the receive side.
+func (v SlimCtrlI) ClearRX() bool { return v&(1<<2) != 0 }
+
+// WithClearRX returns v with another ClearRX.
+func (v SlimCtrlI) WithClearRX(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PrstTrigger returns bit [3]: Write 1 to reset the configurable registers.
+func (v SlimCtrlI) PrstTrigger() bool { return v&(1<<3) != 0 }
+
+// WithPrstTrigger returns v with another PrstTrigger.
+func (v SlimCtrlI) WithPrstTrigger(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SwReset returns bit [4]: 1 = hold the channel in software reset.
+func (v SlimCtrlI) SwReset() bool { return v&(1<<4) != 0 }
+
+// WithSwReset returns v with another SwReset.
+func (v SlimCtrlI) WithSwReset(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// ClearBus returns bit [6]: Write 1 to clear the bus. On the I/O die this also clears the memory bus arbitration.
+func (v SlimCtrlI) ClearBus() bool { return v&(1<<6) != 0 }
+
+// WithClearBus returns v with another ClearBus.
+func (v SlimCtrlI) WithClearBus(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// AutoSendTrnOff returns bit [8]: 0 = training packets are sent automatically, 1 = not.
+func (v SlimCtrlI) AutoSendTrnOff() bool { return v&(1<<8) != 0 }
+
+// WithAutoSendTrnOff returns v with another AutoSendTrnOff.
+func (v SlimCtrlI) WithAutoSendTrnOff(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// AutoSendAckOff returns bit [9]: 0 = acknowledge packets are sent automatically, 1 = not.
+func (v SlimCtrlI) AutoSendAckOff() bool { return v&(1<<9) != 0 }
+
+// WithAutoSendAckOff returns v with another AutoSendAckOff.
+func (v SlimCtrlI) WithAutoSendAckOff(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// ErrHandlerOff returns bit [10]: 0 = error handler on, 1 = off.
+func (v SlimCtrlI) ErrHandlerOff() bool { return v&(1<<10) != 0 }
+
+// WithErrHandlerOff returns v with another ErrHandlerOff.
+func (v SlimCtrlI) WithErrHandlerOff(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXPHYLahSelNeg returns bit [12]: Receive PHY: negative edge in advance.
+func (v SlimCtrlI) RXPHYLahSelNeg() bool { return v&(1<<12) != 0 }
+
+// WithRXPHYLahSelNeg returns v with another RXPHYLahSelNeg.
+func (v SlimCtrlI) WithRXPHYLahSelNeg(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// RXPHYLahSelRev returns bit [13]: Receive PHY: latch with the reversed clock.
+func (v SlimCtrlI) RXPHYLahSelRev() bool { return v&(1<<13) != 0 }
+
+// WithRXPHYLahSelRev returns v with another RXPHYLahSelRev.
+func (v SlimCtrlI) WithRXPHYLahSelRev(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// NoRstTxclkChg returns bit [16]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
+func (v SlimCtrlI) NoRstTxclkChg() bool { return v&(1<<16) != 0 }
+
+// WithNoRstTxclkChg returns v with another NoRstTxclkChg.
+func (v SlimCtrlI) WithNoRstTxclkChg(on bool) SlimCtrlI {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// SlimCtrlIi: Timing and control packets of SLIM.
+type SlimCtrlIi uint32
+
+// TXCtrlqKick returns bit [0]: Write 1 to push one control packet into the queue.
+func (v SlimCtrlIi) TXCtrlqKick() bool { return v&1 != 0 }
+
+// WithTXCtrlqKick returns v with another TXCtrlqKick.
+func (v SlimCtrlIi) WithTXCtrlqKick(on bool) SlimCtrlIi {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// TXCtrlqAvbl returns bit [1] (read-only): 1 = at least one place is free in the control packet queue.
+func (v SlimCtrlIi) TXCtrlqAvbl() bool { return v&(1<<1) != 0 }
+
+// WithTXCtrlqAvbl returns v with another TXCtrlqAvbl.
+func (v SlimCtrlIi) WithTXCtrlqAvbl(on bool) SlimCtrlIi {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TXCtrlqEmpty returns bit [2] (read-only): 1 = the control packet queue is empty (four places free).
+func (v SlimCtrlIi) TXCtrlqEmpty() bool { return v&(1<<2) != 0 }
+
+// WithTXCtrlqEmpty returns v with another TXCtrlqEmpty.
+func (v SlimCtrlIi) WithTXCtrlqEmpty(on bool) SlimCtrlIi {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// RegTXCtrlpktForm returns bits [6:4]: Packet that SLIM_CTRL_II bit 0 sends: 0 = train, 1 = acknowledge, 2 = register read, 3 = register write.
+func (v SlimCtrlIi) RegTXCtrlpktForm() uint8 { return uint8(v >> 4 & 0x7) }
+
+// WithRegTXCtrlpktForm returns v with another RegTXCtrlpktForm.
+func (v SlimCtrlIi) WithRegTXCtrlpktForm(x uint8) SlimCtrlIi {
+	return v&^(0x7<<4) | SlimCtrlIi(x)&0x7<<4
+}
+
+// NoTrafficPeriod returns bits [9:8]: Without payload traffic, the pattern is sent and the connection is checked: 0 = 16 us, 1 = 8 us, 2 = 4 us, 3 = 32 us. The no-traffic interrupt comes at twice that time.
+func (v SlimCtrlIi) NoTrafficPeriod() uint8 { return uint8(v >> 8 & 0x3) }
+
+// WithNoTrafficPeriod returns v with another NoTrafficPeriod.
+func (v SlimCtrlIi) WithNoTrafficPeriod(x uint8) SlimCtrlIi {
+	return v&^(0x3<<8) | SlimCtrlIi(x)&0x3<<8
+}
+
+// TXSyncMaskPeriod returns bits [11:10]: Wait that avoids a wrong sync when transmit and receive speeds differ much, at 500 MHz: 0 = 2 us, 1 = 1 us, 2 = 3 us, 3 = 4 us.
+func (v SlimCtrlIi) TXSyncMaskPeriod() uint8 { return uint8(v >> 10 & 0x3) }
+
+// WithTXSyncMaskPeriod returns v with another TXSyncMaskPeriod.
+func (v SlimCtrlIi) WithTXSyncMaskPeriod(x uint8) SlimCtrlIi {
+	return v&^(0x3<<10) | SlimCtrlIi(x)&0x3<<10
+}
+
+// TXTrainMaskPeriod returns bits [13:12]: Wait before sending a training packet when both lanes are suspended, at a 500 MHz engine clock: 0 = 1 us, 1 = 0.5 us, 2 = 1.5 us, 3 = 2 us.
+func (v SlimCtrlIi) TXTrainMaskPeriod() uint8 { return uint8(v >> 12 & 0x3) }
+
+// WithTXTrainMaskPeriod returns v with another TXTrainMaskPeriod.
+func (v SlimCtrlIi) WithTXTrainMaskPeriod(x uint8) SlimCtrlIi {
+	return v&^(0x3<<12) | SlimCtrlIi(x)&0x3<<12
+}
+
+// RegWriteAddr returns bits [23:16]: Address of a register write sent with the built-in protocol. The data is in SLIM_REGW_DATA.
+func (v SlimCtrlIi) RegWriteAddr() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithRegWriteAddr returns v with another RegWriteAddr.
+func (v SlimCtrlIi) WithRegWriteAddr(x uint8) SlimCtrlIi {
+	return v&^(0xff<<16) | SlimCtrlIi(x)&0xff<<16
+}
+
+// RegReadAddr returns bits [31:24]: Address of a register read sent with the built-in protocol. The data comes back in SLIM_REGR_DATA.
+func (v SlimCtrlIi) RegReadAddr() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithRegReadAddr returns v with another RegReadAddr.
+func (v SlimCtrlIi) WithRegReadAddr(x uint8) SlimCtrlIi {
+	return v&^(0xff<<24) | SlimCtrlIi(x)&0xff<<24
+}
+
+// SlimIOIRQEn: Interrupt enables of SLIM: 1 = enabled.
+type SlimIOIRQEn uint32
+
+// RXIdle returns bit [0]: Receive lane is in the idle state.
+func (v SlimIOIRQEn) RXIdle() bool { return v&1 != 0 }
+
+// WithRXIdle returns v with another RXIdle.
+func (v SlimIOIRQEn) WithRXIdle(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RXSuspend returns bit [1]: Receive lane is in the suspend state.
+func (v SlimIOIRQEn) RXSuspend() bool { return v&(1<<1) != 0 }
+
+// WithRXSuspend returns v with another RXSuspend.
+func (v SlimIOIRQEn) WithRXSuspend(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TXIdle returns bit [2]: Transmit lane is in the idle state.
+func (v SlimIOIRQEn) TXIdle() bool { return v&(1<<2) != 0 }
+
+// WithTXIdle returns v with another TXIdle.
+func (v SlimIOIRQEn) WithTXIdle(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// TXTrain returns bit [3]: Transmit lane is in the training state.
+func (v SlimIOIRQEn) TXTrain() bool { return v&(1<<3) != 0 }
+
+// WithTXTrain returns v with another TXTrain.
+func (v SlimIOIRQEn) WithTXTrain(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// TXSuspend returns bit [4]: Transmit lane is in the suspend state.
+func (v SlimIOIRQEn) TXSuspend() bool { return v&(1<<4) != 0 }
+
+// WithTXSuspend returns v with another TXSuspend.
+func (v SlimIOIRQEn) WithTXSuspend(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RXFIFOOverflow returns bit [5]: Overflow of the transaction receive FIFO, packets are lost.
+func (v SlimIOIRQEn) RXFIFOOverflow() bool { return v&(1<<5) != 0 }
+
+// WithRXFIFOOverflow returns v with another RXFIFOOverflow.
+func (v SlimIOIRQEn) WithRXFIFOOverflow(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RXDisconn returns bit [6]: Receive lane lost its link, a new link up is needed.
+func (v SlimIOIRQEn) RXDisconn() bool { return v&(1<<6) != 0 }
+
+// WithRXDisconn returns v with another RXDisconn.
+func (v SlimIOIRQEn) WithRXDisconn(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TXTrainsDone returns bit [7]: Transmitter finished sending training packets.
+func (v SlimIOIRQEn) TXTrainsDone() bool { return v&(1<<7) != 0 }
+
+// WithTXTrainsDone returns v with another TXTrainsDone.
+func (v SlimIOIRQEn) WithTXTrainsDone(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// RegReadDone returns bit [8]: A register read through control packets is done.
+func (v SlimIOIRQEn) RegReadDone() bool { return v&(1<<8) != 0 }
+
+// WithRegReadDone returns v with another RegReadDone.
+func (v SlimIOIRQEn) WithRegReadDone(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RegWriteDone returns bit [9]: A register write through control packets is done.
+func (v SlimIOIRQEn) RegWriteDone() bool { return v&(1<<9) != 0 }
+
+// WithRegWriteDone returns v with another RegWriteDone.
+func (v SlimIOIRQEn) WithRegWriteDone(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// RXTrainPkt returns bit [10]: Training packet received.
+func (v SlimIOIRQEn) RXTrainPkt() bool { return v&(1<<10) != 0 }
+
+// WithRXTrainPkt returns v with another RXTrainPkt.
+func (v SlimIOIRQEn) WithRXTrainPkt(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXAckPkt returns bit [11]: Acknowledge packet received.
+func (v SlimIOIRQEn) RXAckPkt() bool { return v&(1<<11) != 0 }
+
+// WithRXAckPkt returns v with another RXAckPkt.
+func (v SlimIOIRQEn) WithRXAckPkt(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// RXErr returns bit [13]: Error packet received.
+func (v SlimIOIRQEn) RXErr() bool { return v&(1<<13) != 0 }
+
+// WithRXErr returns v with another RXErr.
+func (v SlimIOIRQEn) WithRXErr(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RegReadFailed returns bit [14]: A register read through control packets failed.
+func (v SlimIOIRQEn) RegReadFailed() bool { return v&(1<<14) != 0 }
+
+// WithRegReadFailed returns v with another RegReadFailed.
+func (v SlimIOIRQEn) WithRegReadFailed(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RXSync returns bit [15]: Sync data received while the serial PHY links up.
+func (v SlimIOIRQEn) RXSync() bool { return v&(1<<15) != 0 }
+
+// WithRXSync returns v with another RXSync.
+func (v SlimIOIRQEn) WithRXSync(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// RXPHYFIFOOverflow returns bit [24]: Overflow of the receive PHY FIFO.
+func (v SlimIOIRQEn) RXPHYFIFOOverflow() bool { return v&(1<<24) != 0 }
+
+// WithRXPHYFIFOOverflow returns v with another RXPHYFIFOOverflow.
+func (v SlimIOIRQEn) WithRXPHYFIFOOverflow(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TXPHYFIFOUnderflow returns bit [25]: Underflow of the transmit PHY FIFO.
+func (v SlimIOIRQEn) TXPHYFIFOUnderflow() bool { return v&(1<<25) != 0 }
+
+// WithTXPHYFIFOUnderflow returns v with another TXPHYFIFOUnderflow.
+func (v SlimIOIRQEn) WithTXPHYFIFOUnderflow(on bool) SlimIOIRQEn {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SlimIOIRQSta: Interrupt status of SLIM, same bits as the enables.
+type SlimIOIRQSta uint32
+
+// RXIdle returns bit [0] (write 1 to clear): Receive lane is in the idle state.
+func (v SlimIOIRQSta) RXIdle() bool { return v&1 != 0 }
+
+// WithRXIdle returns v with another RXIdle.
+func (v SlimIOIRQSta) WithRXIdle(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RXSuspend returns bit [1] (write 1 to clear): Receive lane is in the suspend state.
+func (v SlimIOIRQSta) RXSuspend() bool { return v&(1<<1) != 0 }
+
+// WithRXSuspend returns v with another RXSuspend.
+func (v SlimIOIRQSta) WithRXSuspend(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TXIdle returns bit [2] (write 1 to clear): Transmit lane is in the idle state.
+func (v SlimIOIRQSta) TXIdle() bool { return v&(1<<2) != 0 }
+
+// WithTXIdle returns v with another TXIdle.
+func (v SlimIOIRQSta) WithTXIdle(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// TXTrain returns bit [3] (write 1 to clear): Transmit lane is in the training state.
+func (v SlimIOIRQSta) TXTrain() bool { return v&(1<<3) != 0 }
+
+// WithTXTrain returns v with another TXTrain.
+func (v SlimIOIRQSta) WithTXTrain(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// TXSuspend returns bit [4] (write 1 to clear): Transmit lane is in the suspend state.
+func (v SlimIOIRQSta) TXSuspend() bool { return v&(1<<4) != 0 }
+
+// WithTXSuspend returns v with another TXSuspend.
+func (v SlimIOIRQSta) WithTXSuspend(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RXFIFOOverflow returns bit [5] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+func (v SlimIOIRQSta) RXFIFOOverflow() bool { return v&(1<<5) != 0 }
+
+// WithRXFIFOOverflow returns v with another RXFIFOOverflow.
+func (v SlimIOIRQSta) WithRXFIFOOverflow(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RXDisconn returns bit [6] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+func (v SlimIOIRQSta) RXDisconn() bool { return v&(1<<6) != 0 }
+
+// WithRXDisconn returns v with another RXDisconn.
+func (v SlimIOIRQSta) WithRXDisconn(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TXTrainsDone returns bit [7] (write 1 to clear): Transmitter finished sending training packets.
+func (v SlimIOIRQSta) TXTrainsDone() bool { return v&(1<<7) != 0 }
+
+// WithTXTrainsDone returns v with another TXTrainsDone.
+func (v SlimIOIRQSta) WithTXTrainsDone(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// RegReadDone returns bit [8] (write 1 to clear): A register read through control packets is done.
+func (v SlimIOIRQSta) RegReadDone() bool { return v&(1<<8) != 0 }
+
+// WithRegReadDone returns v with another RegReadDone.
+func (v SlimIOIRQSta) WithRegReadDone(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RegWriteDone returns bit [9] (write 1 to clear): A register write through control packets is done.
+func (v SlimIOIRQSta) RegWriteDone() bool { return v&(1<<9) != 0 }
+
+// WithRegWriteDone returns v with another RegWriteDone.
+func (v SlimIOIRQSta) WithRegWriteDone(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// RXTrainPkt returns bit [10] (write 1 to clear): Training packet received.
+func (v SlimIOIRQSta) RXTrainPkt() bool { return v&(1<<10) != 0 }
+
+// WithRXTrainPkt returns v with another RXTrainPkt.
+func (v SlimIOIRQSta) WithRXTrainPkt(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXAckPkt returns bit [11] (write 1 to clear): Acknowledge packet received.
+func (v SlimIOIRQSta) RXAckPkt() bool { return v&(1<<11) != 0 }
+
+// WithRXAckPkt returns v with another RXAckPkt.
+func (v SlimIOIRQSta) WithRXAckPkt(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// RXErr returns bit [13] (write 1 to clear): Error packet received.
+func (v SlimIOIRQSta) RXErr() bool { return v&(1<<13) != 0 }
+
+// WithRXErr returns v with another RXErr.
+func (v SlimIOIRQSta) WithRXErr(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RegReadFailed returns bit [14] (write 1 to clear): A register read through control packets failed.
+func (v SlimIOIRQSta) RegReadFailed() bool { return v&(1<<14) != 0 }
+
+// WithRegReadFailed returns v with another RegReadFailed.
+func (v SlimIOIRQSta) WithRegReadFailed(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RXSync returns bit [15] (write 1 to clear): Sync data received while the serial PHY links up.
+func (v SlimIOIRQSta) RXSync() bool { return v&(1<<15) != 0 }
+
+// WithRXSync returns v with another RXSync.
+func (v SlimIOIRQSta) WithRXSync(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// RXPHYFIFOOverflow returns bit [24] (write 1 to clear): Overflow of the receive PHY FIFO.
+func (v SlimIOIRQSta) RXPHYFIFOOverflow() bool { return v&(1<<24) != 0 }
+
+// WithRXPHYFIFOOverflow returns v with another RXPHYFIFOOverflow.
+func (v SlimIOIRQSta) WithRXPHYFIFOOverflow(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TXPHYFIFOUnderflow returns bit [25] (write 1 to clear): Underflow of the transmit PHY FIFO.
+func (v SlimIOIRQSta) TXPHYFIFOUnderflow() bool { return v&(1<<25) != 0 }
+
+// WithTXPHYFIFOUnderflow returns v with another TXPHYFIFOUnderflow.
+func (v SlimIOIRQSta) WithTXPHYFIFOUnderflow(on bool) SlimIOIRQSta {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SlimMarbFuncI: Arbiter priorities of the memory bus on the I/O die.
+type SlimMarbFuncI uint32
+
+// Rr returns bit [0]: 1 = round robin, 0 = fixed priority. Without round robin some masters can starve.
+func (v SlimMarbFuncI) Rr() bool { return v&1 != 0 }
+
+// WithRr returns v with another Rr.
+func (v SlimMarbFuncI) WithRr(on bool) SlimMarbFuncI {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RrDbg returns bit [1]: Fixed priority debug mode of the arbiter, this reduces performance.
+func (v SlimMarbFuncI) RrDbg() bool { return v&(1<<1) != 0 }
+
+// WithRrDbg returns v with another RrDbg.
+func (v SlimMarbFuncI) WithRrDbg(on bool) SlimMarbFuncI {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Ultra returns bits [22:8]: Ultra request of each master. Bits 8 to 22 are i2c, i2c filter, SDIO, SPI flash, SM34, T2M, E2M3, H2M2, I3C, MAC0, MAC1, MAC2, FSI, MCTP and LTPI. In fixed priority mode the highest bit wins.
+func (v SlimMarbFuncI) Ultra() uint16 { return uint16(v >> 8 & 0x7fff) }
+
+// WithUltra returns v with another Ultra.
+func (v SlimMarbFuncI) WithUltra(x uint16) SlimMarbFuncI {
+	return v&^(0x7fff<<8) | SlimMarbFuncI(x)&0x7fff<<8
+}
+
+// SlimMarbGrant0: Grant size for each master, 4 bits each.
+type SlimMarbGrant0 uint32
+
+// I2C returns bits [3:0]: Commands granted at a time for i2c. For all masters: 0 = 1 command, 1 = 2, 2 = 4, 3 = 6, 0xF = up to 30.
+func (v SlimMarbGrant0) I2C() uint8 { return uint8(v & 0xf) }
+
+// WithI2C returns v with another I2C.
+func (v SlimMarbGrant0) WithI2C(x uint8) SlimMarbGrant0 { return v&^0xf | SlimMarbGrant0(x)&0xf }
+
+// I2CFilter returns bits [7:4]: Commands granted at a time for i2c filter.
+func (v SlimMarbGrant0) I2CFilter() uint8 { return uint8(v >> 4 & 0xf) }
+
+// WithI2CFilter returns v with another I2CFilter.
+func (v SlimMarbGrant0) WithI2CFilter(x uint8) SlimMarbGrant0 {
+	return v&^(0xf<<4) | SlimMarbGrant0(x)&0xf<<4
+}
+
+// Sdio returns bits [11:8]: Commands granted at a time for SDIO.
+func (v SlimMarbGrant0) Sdio() uint8 { return uint8(v >> 8 & 0xf) }
+
+// WithSdio returns v with another Sdio.
+func (v SlimMarbGrant0) WithSdio(x uint8) SlimMarbGrant0 {
+	return v&^(0xf<<8) | SlimMarbGrant0(x)&0xf<<8
+}
+
+// Spif returns bits [15:12]: Commands granted at a time for SPI flash.
+func (v SlimMarbGrant0) Spif() uint8 { return uint8(v >> 12 & 0xf) }
+
+// WithSpif returns v with another Spif.
+func (v SlimMarbGrant0) WithSpif(x uint8) SlimMarbGrant0 {
+	return v&^(0xf<<12) | SlimMarbGrant0(x)&0xf<<12
+}
+
+// E2m3 returns bits [27:24]: Commands granted at a time for E2M3.
+func (v SlimMarbGrant0) E2m3() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithE2m3 returns v with another E2m3.
+func (v SlimMarbGrant0) WithE2m3(x uint8) SlimMarbGrant0 {
+	return v&^(0xf<<24) | SlimMarbGrant0(x)&0xf<<24
+}
+
+// H2m2 returns bits [31:28]: Commands granted at a time for H2M2.
+func (v SlimMarbGrant0) H2m2() uint8 { return uint8(v >> 28 & 0xf) }
+
+// WithH2m2 returns v with another H2m2.
+func (v SlimMarbGrant0) WithH2m2(x uint8) SlimMarbGrant0 {
+	return v&^(0xf<<28) | SlimMarbGrant0(x)&0xf<<28
+}
+
+// SlimMarbGrant1: Grant size for each master, 4 bits each.
+type SlimMarbGrant1 uint32
+
+// I3C returns bits [3:0]: Commands granted at a time for I3C. Values as in MARB_FUNC_II.
+func (v SlimMarbGrant1) I3C() uint8 { return uint8(v & 0xf) }
+
+// WithI3C returns v with another I3C.
+func (v SlimMarbGrant1) WithI3C(x uint8) SlimMarbGrant1 { return v&^0xf | SlimMarbGrant1(x)&0xf }
+
+// MAC0 returns bits [7:4]: Commands granted at a time for MAC0.
+func (v SlimMarbGrant1) MAC0() uint8 { return uint8(v >> 4 & 0xf) }
+
+// WithMAC0 returns v with another MAC0.
+func (v SlimMarbGrant1) WithMAC0(x uint8) SlimMarbGrant1 {
+	return v&^(0xf<<4) | SlimMarbGrant1(x)&0xf<<4
+}
+
+// MAC1 returns bits [11:8]: Commands granted at a time for MAC1.
+func (v SlimMarbGrant1) MAC1() uint8 { return uint8(v >> 8 & 0xf) }
+
+// WithMAC1 returns v with another MAC1.
+func (v SlimMarbGrant1) WithMAC1(x uint8) SlimMarbGrant1 {
+	return v&^(0xf<<8) | SlimMarbGrant1(x)&0xf<<8
+}
+
+// MAC2 returns bits [15:12]: Commands granted at a time for MAC2.
+func (v SlimMarbGrant1) MAC2() uint8 { return uint8(v >> 12 & 0xf) }
+
+// WithMAC2 returns v with another MAC2.
+func (v SlimMarbGrant1) WithMAC2(x uint8) SlimMarbGrant1 {
+	return v&^(0xf<<12) | SlimMarbGrant1(x)&0xf<<12
+}
+
+// FSI returns bits [19:16]: Commands granted at a time for FSI.
+func (v SlimMarbGrant1) FSI() uint8 { return uint8(v >> 16 & 0xf) }
+
+// WithFSI returns v with another FSI.
+func (v SlimMarbGrant1) WithFSI(x uint8) SlimMarbGrant1 {
+	return v&^(0xf<<16) | SlimMarbGrant1(x)&0xf<<16
+}
+
+// MCTP returns bits [23:20]: Commands granted at a time for MCTP.
+func (v SlimMarbGrant1) MCTP() uint8 { return uint8(v >> 20 & 0xf) }
+
+// WithMCTP returns v with another MCTP.
+func (v SlimMarbGrant1) WithMCTP(x uint8) SlimMarbGrant1 {
+	return v&^(0xf<<20) | SlimMarbGrant1(x)&0xf<<20
+}
+
+// Ltpi returns bits [27:24]: Commands granted at a time for LTPI.
+func (v SlimMarbGrant1) Ltpi() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithLtpi returns v with another Ltpi.
+func (v SlimMarbGrant1) WithLtpi(x uint8) SlimMarbGrant1 {
+	return v&^(0xf<<24) | SlimMarbGrant1(x)&0xf<<24
+}
+
+// SlimMarbIRQ: Interrupt of the memory bus arbiter.
+type SlimMarbIRQ uint32
+
+// Status returns bits [1:0] (write 1 to clear): Both bits tell that a write response was missed.
+func (v SlimMarbIRQ) Status() uint8 { return uint8(v & 0x3) }
+
+// WithStatus returns v with another Status.
+func (v SlimMarbIRQ) WithStatus(x uint8) SlimMarbIRQ { return v&^0x3 | SlimMarbIRQ(x)&0x3 }
+
+// Enable returns bits [17:16]: Enables for the status bits 1:0.
+func (v SlimMarbIRQ) Enable() uint8 { return uint8(v >> 16 & 0x3) }
+
+// WithEnable returns v with another Enable.
+func (v SlimMarbIRQ) WithEnable(x uint8) SlimMarbIRQ { return v&^(0x3<<16) | SlimMarbIRQ(x)&0x3<<16 }
+
+// SlimRXDlyCPU: Receive data delays of SLIM, CPU die.
+type SlimRXDlyCPU uint32
+
+// RXDlyUp0 returns bits [5:0]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlimRXDlyCPU) RXDlyUp0() uint8 { return uint8(v & 0x3f) }
+
+// WithRXDlyUp0 returns v with another RXDlyUp0.
+func (v SlimRXDlyCPU) WithRXDlyUp0(x uint8) SlimRXDlyCPU { return v&^0x3f | SlimRXDlyCPU(x)&0x3f }
+
+// RXDlyUp1 returns bits [11:6]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlimRXDlyCPU) RXDlyUp1() uint8 { return uint8(v >> 6 & 0x3f) }
+
+// WithRXDlyUp1 returns v with another RXDlyUp1.
+func (v SlimRXDlyCPU) WithRXDlyUp1(x uint8) SlimRXDlyCPU {
+	return v&^(0x3f<<6) | SlimRXDlyCPU(x)&0x3f<<6
+}
+
+// RXDlyUp2 returns bits [17:12]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlimRXDlyCPU) RXDlyUp2() uint8 { return uint8(v >> 12 & 0x3f) }
+
+// WithRXDlyUp2 returns v with another RXDlyUp2.
+func (v SlimRXDlyCPU) WithRXDlyUp2(x uint8) SlimRXDlyCPU {
+	return v&^(0x3f<<12) | SlimRXDlyCPU(x)&0x3f<<12
+}
+
+// RXDlyUp3 returns bits [23:18]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlimRXDlyCPU) RXDlyUp3() uint8 { return uint8(v >> 18 & 0x3f) }
+
+// WithRXDlyUp3 returns v with another RXDlyUp3.
+func (v SlimRXDlyCPU) WithRXDlyUp3(x uint8) SlimRXDlyCPU {
+	return v&^(0x3f<<18) | SlimRXDlyCPU(x)&0x3f<<18
+}
+
+// SlimRXDlyIO: Receive data delays of SLIM, I/O die.
+type SlimRXDlyIO uint32
+
+// RXDlyDn0 returns bits [4:0]: Delay stages, 0 to 0x1F.
+func (v SlimRXDlyIO) RXDlyDn0() uint8 { return uint8(v & 0x1f) }
+
+// WithRXDlyDn0 returns v with another RXDlyDn0.
+func (v SlimRXDlyIO) WithRXDlyDn0(x uint8) SlimRXDlyIO { return v&^0x1f | SlimRXDlyIO(x)&0x1f }
+
+// RXDlyDn1 returns bits [10:6]: Delay stages, 0 to 0x1F.
+func (v SlimRXDlyIO) RXDlyDn1() uint8 { return uint8(v >> 6 & 0x1f) }
+
+// WithRXDlyDn1 returns v with another RXDlyDn1.
+func (v SlimRXDlyIO) WithRXDlyDn1(x uint8) SlimRXDlyIO { return v&^(0x1f<<6) | SlimRXDlyIO(x)&0x1f<<6 }
+
+// RXDlyDn2 returns bits [16:12]: Delay stages, 0 to 0x1F.
+func (v SlimRXDlyIO) RXDlyDn2() uint8 { return uint8(v >> 12 & 0x1f) }
+
+// WithRXDlyDn2 returns v with another RXDlyDn2.
+func (v SlimRXDlyIO) WithRXDlyDn2(x uint8) SlimRXDlyIO {
+	return v&^(0x1f<<12) | SlimRXDlyIO(x)&0x1f<<12
+}
+
+// RXDlyDn3 returns bits [22:18]: Delay stages, 0 to 0x1F.
+func (v SlimRXDlyIO) RXDlyDn3() uint8 { return uint8(v >> 18 & 0x1f) }
+
+// WithRXDlyDn3 returns v with another RXDlyDn3.
+func (v SlimRXDlyIO) WithRXDlyDn3(x uint8) SlimRXDlyIO {
+	return v&^(0x1f<<18) | SlimRXDlyIO(x)&0x1f<<18
+}
+
+// SlimTXDlyCPU: Transmit data delays of SLIM, CPU die.
+type SlimTXDlyCPU uint32
+
+// TXDlyDn0 returns bits [5:0]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlimTXDlyCPU) TXDlyDn0() uint8 { return uint8(v & 0x3f) }
+
+// WithTXDlyDn0 returns v with another TXDlyDn0.
+func (v SlimTXDlyCPU) WithTXDlyDn0(x uint8) SlimTXDlyCPU { return v&^0x3f | SlimTXDlyCPU(x)&0x3f }
+
+// TXDlyDn1 returns bits [11:6]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlimTXDlyCPU) TXDlyDn1() uint8 { return uint8(v >> 6 & 0x3f) }
+
+// WithTXDlyDn1 returns v with another TXDlyDn1.
+func (v SlimTXDlyCPU) WithTXDlyDn1(x uint8) SlimTXDlyCPU {
+	return v&^(0x3f<<6) | SlimTXDlyCPU(x)&0x3f<<6
+}
+
+// TXDlyDn2 returns bits [17:12]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlimTXDlyCPU) TXDlyDn2() uint8 { return uint8(v >> 12 & 0x3f) }
+
+// WithTXDlyDn2 returns v with another TXDlyDn2.
+func (v SlimTXDlyCPU) WithTXDlyDn2(x uint8) SlimTXDlyCPU {
+	return v&^(0x3f<<12) | SlimTXDlyCPU(x)&0x3f<<12
+}
+
+// TXDlyDn3 returns bits [23:18]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlimTXDlyCPU) TXDlyDn3() uint8 { return uint8(v >> 18 & 0x3f) }
+
+// WithTXDlyDn3 returns v with another TXDlyDn3.
+func (v SlimTXDlyCPU) WithTXDlyDn3(x uint8) SlimTXDlyCPU {
+	return v&^(0x3f<<18) | SlimTXDlyCPU(x)&0x3f<<18
+}
+
+// SlimTXDlyIO: Transmit data delays of SLIM, I/O die.
+type SlimTXDlyIO uint32
+
+// TXDlyUp0 returns bits [4:0]: Delay stages, 0 to 0x1F.
+func (v SlimTXDlyIO) TXDlyUp0() uint8 { return uint8(v & 0x1f) }
+
+// WithTXDlyUp0 returns v with another TXDlyUp0.
+func (v SlimTXDlyIO) WithTXDlyUp0(x uint8) SlimTXDlyIO { return v&^0x1f | SlimTXDlyIO(x)&0x1f }
+
+// TXDlyUp1 returns bits [10:6]: Delay stages, 0 to 0x1F.
+func (v SlimTXDlyIO) TXDlyUp1() uint8 { return uint8(v >> 6 & 0x1f) }
+
+// WithTXDlyUp1 returns v with another TXDlyUp1.
+func (v SlimTXDlyIO) WithTXDlyUp1(x uint8) SlimTXDlyIO { return v&^(0x1f<<6) | SlimTXDlyIO(x)&0x1f<<6 }
+
+// TXDlyUp2 returns bits [16:12]: Delay stages, 0 to 0x1F.
+func (v SlimTXDlyIO) TXDlyUp2() uint8 { return uint8(v >> 12 & 0x1f) }
+
+// WithTXDlyUp2 returns v with another TXDlyUp2.
+func (v SlimTXDlyIO) WithTXDlyUp2(x uint8) SlimTXDlyIO {
+	return v&^(0x1f<<12) | SlimTXDlyIO(x)&0x1f<<12
+}
+
+// TXDlyUp3 returns bits [22:18]: Delay stages, 0 to 0x1F.
+func (v SlimTXDlyIO) TXDlyUp3() uint8 { return uint8(v >> 18 & 0x1f) }
+
+// WithTXDlyUp3 returns v with another TXDlyUp3.
+func (v SlimTXDlyIO) WithTXDlyUp3(x uint8) SlimTXDlyIO {
+	return v&^(0x1f<<18) | SlimTXDlyIO(x)&0x1f<<18
+}
+
+// SlivCtrlIi: Timing and control packets of SLIV.
+type SlivCtrlIi uint32
+
+// TXCtrlqKick returns bit [0]: Write 1 to push one control packet into the queue.
+func (v SlivCtrlIi) TXCtrlqKick() bool { return v&1 != 0 }
+
+// WithTXCtrlqKick returns v with another TXCtrlqKick.
+func (v SlivCtrlIi) WithTXCtrlqKick(on bool) SlivCtrlIi {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// TXCtrlqAvbl returns bit [1] (read-only): 1 = at least one place is free in the control packet queue.
+func (v SlivCtrlIi) TXCtrlqAvbl() bool { return v&(1<<1) != 0 }
+
+// WithTXCtrlqAvbl returns v with another TXCtrlqAvbl.
+func (v SlivCtrlIi) WithTXCtrlqAvbl(on bool) SlivCtrlIi {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TXCtrlqEmpty returns bit [2] (read-only): 1 = the control packet queue is empty (four places free).
+func (v SlivCtrlIi) TXCtrlqEmpty() bool { return v&(1<<2) != 0 }
+
+// WithTXCtrlqEmpty returns v with another TXCtrlqEmpty.
+func (v SlivCtrlIi) WithTXCtrlqEmpty(on bool) SlivCtrlIi {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// RegTXCtrlpktForm returns bits [6:4]: Packet that bit 0 sends: 0 = train, 1 = acknowledge, 2 = register read, 3 = register write.
+func (v SlivCtrlIi) RegTXCtrlpktForm() uint8 { return uint8(v >> 4 & 0x7) }
+
+// WithRegTXCtrlpktForm returns v with another RegTXCtrlpktForm.
+func (v SlivCtrlIi) WithRegTXCtrlpktForm(x uint8) SlivCtrlIi {
+	return v&^(0x7<<4) | SlivCtrlIi(x)&0x7<<4
+}
+
+// NoTrafficPeriod returns bits [9:8]: Without payload traffic, the pattern is sent and the connection is checked: 0 = 24 us, 1 = 12 us, 2 = 6 us, 3 = 48 us. The no-traffic interrupt comes at twice that time.
+func (v SlivCtrlIi) NoTrafficPeriod() uint8 { return uint8(v >> 8 & 0x3) }
+
+// WithNoTrafficPeriod returns v with another NoTrafficPeriod.
+func (v SlivCtrlIi) WithNoTrafficPeriod(x uint8) SlivCtrlIi {
+	return v&^(0x3<<8) | SlivCtrlIi(x)&0x3<<8
+}
+
+// TXSyncMaskPeriod returns bits [11:10]: Wait that avoids a wrong sync when transmit and receive speeds differ much, at 333 MHz: 0 = 3 us, 1 = 1.5 us, 2 = 4.5 us, 3 = 6 us.
+func (v SlivCtrlIi) TXSyncMaskPeriod() uint8 { return uint8(v >> 10 & 0x3) }
+
+// WithTXSyncMaskPeriod returns v with another TXSyncMaskPeriod.
+func (v SlivCtrlIi) WithTXSyncMaskPeriod(x uint8) SlivCtrlIi {
+	return v&^(0x3<<10) | SlivCtrlIi(x)&0x3<<10
+}
+
+// TXTrainMaskPeriod returns bits [13:12]: Wait before sending a training packet when both lanes are suspended, at 333 MHz: 0 = 1.5 us, 1 = 0.75 us, 2 = 2.25 us, 3 = 3 us.
+func (v SlivCtrlIi) TXTrainMaskPeriod() uint8 { return uint8(v >> 12 & 0x3) }
+
+// WithTXTrainMaskPeriod returns v with another TXTrainMaskPeriod.
+func (v SlivCtrlIi) WithTXTrainMaskPeriod(x uint8) SlivCtrlIi {
+	return v&^(0x3<<12) | SlivCtrlIi(x)&0x3<<12
+}
+
+// TXEnterSuspendPeriod returns bits [15:14]: Time after which the transmitter goes to suspend by itself, at a 333 MHz engine clock: 0 = 0.76 us, 1 = 0.38 us, 2 = 1.5 us, 3 = 3 us.
+func (v SlivCtrlIi) TXEnterSuspendPeriod() uint8 { return uint8(v >> 14 & 0x3) }
+
+// WithTXEnterSuspendPeriod returns v with another TXEnterSuspendPeriod.
+func (v SlivCtrlIi) WithTXEnterSuspendPeriod(x uint8) SlivCtrlIi {
+	return v&^(0x3<<14) | SlivCtrlIi(x)&0x3<<14
+}
+
+// RegWriteAddr returns bits [23:16]: Address of a register write sent with the built-in protocol. The data is in SLIV_REGW_DATA.
+func (v SlivCtrlIi) RegWriteAddr() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithRegWriteAddr returns v with another RegWriteAddr.
+func (v SlivCtrlIi) WithRegWriteAddr(x uint8) SlivCtrlIi {
+	return v&^(0xff<<16) | SlivCtrlIi(x)&0xff<<16
+}
+
+// SlivCtrlICPU: Control of the video channel, CPU die.
+type SlivCtrlICPU uint32
+
+// ResetTrigger returns bit [0]: Write 1 to reset the channel.
+func (v SlivCtrlICPU) ResetTrigger() bool { return v&1 != 0 }
+
+// WithResetTrigger returns v with another ResetTrigger.
+func (v SlivCtrlICPU) WithResetTrigger(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// ClearTX returns bit [1]: Write 1 to clear the transmit side.
+func (v SlivCtrlICPU) ClearTX() bool { return v&(1<<1) != 0 }
+
+// WithClearTX returns v with another ClearTX.
+func (v SlivCtrlICPU) WithClearTX(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// ClearRX returns bit [2]: Write 1 to clear the receive side.
+func (v SlivCtrlICPU) ClearRX() bool { return v&(1<<2) != 0 }
+
+// WithClearRX returns v with another ClearRX.
+func (v SlivCtrlICPU) WithClearRX(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PrstTrigger returns bit [3]: Write 1 to reset the configurable registers.
+func (v SlivCtrlICPU) PrstTrigger() bool { return v&(1<<3) != 0 }
+
+// WithPrstTrigger returns v with another PrstTrigger.
+func (v SlivCtrlICPU) WithPrstTrigger(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SwReset returns bit [4]: 1 = hold the channel in software reset.
+func (v SlivCtrlICPU) SwReset() bool { return v&(1<<4) != 0 }
+
+// WithSwReset returns v with another SwReset.
+func (v SlivCtrlICPU) WithSwReset(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// ClearBus returns bit [6]: Write 1 to clear the bus.
+func (v SlivCtrlICPU) ClearBus() bool { return v&(1<<6) != 0 }
+
+// WithClearBus returns v with another ClearBus.
+func (v SlivCtrlICPU) WithClearBus(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// AutoSendTrnOff returns bit [8]: 0 = training packets are sent automatically, 1 = not.
+func (v SlivCtrlICPU) AutoSendTrnOff() bool { return v&(1<<8) != 0 }
+
+// WithAutoSendTrnOff returns v with another AutoSendTrnOff.
+func (v SlivCtrlICPU) WithAutoSendTrnOff(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// AutoSendAckOff returns bit [9]: 0 = acknowledge packets are sent automatically, 1 = not.
+func (v SlivCtrlICPU) AutoSendAckOff() bool { return v&(1<<9) != 0 }
+
+// WithAutoSendAckOff returns v with another AutoSendAckOff.
+func (v SlivCtrlICPU) WithAutoSendAckOff(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// ErrHandlerOff returns bit [10]: 0 = error handler on, 1 = off.
+func (v SlivCtrlICPU) ErrHandlerOff() bool { return v&(1<<10) != 0 }
+
+// WithErrHandlerOff returns v with another ErrHandlerOff.
+func (v SlivCtrlICPU) WithErrHandlerOff(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXPHYLahSelNeg returns bit [12]: Receive PHY: negative edge in advance.
+func (v SlivCtrlICPU) RXPHYLahSelNeg() bool { return v&(1<<12) != 0 }
+
+// WithRXPHYLahSelNeg returns v with another RXPHYLahSelNeg.
+func (v SlivCtrlICPU) WithRXPHYLahSelNeg(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// RXPHYLahSelRev returns bit [13]: Receive PHY: latch with the reversed clock.
+func (v SlivCtrlICPU) RXPHYLahSelRev() bool { return v&(1<<13) != 0 }
+
+// WithRXPHYLahSelRev returns v with another RXPHYLahSelRev.
+func (v SlivCtrlICPU) WithRXPHYLahSelRev(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// TXMode returns bit [14]: 0 = receive mode, 1 = transmit mode.
+func (v SlivCtrlICPU) TXMode() bool { return v&(1<<14) != 0 }
+
+// WithTXMode returns v with another TXMode.
+func (v SlivCtrlICPU) WithTXMode(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RawMode returns bit [15]: 0 = 16 bit codec, 1 = 24 bit raw data.
+func (v SlivCtrlICPU) RawMode() bool { return v&(1<<15) != 0 }
+
+// WithRawMode returns v with another RawMode.
+func (v SlivCtrlICPU) WithRawMode(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// RawCtrl returns bit [16]: 0 = raw mode comes from the VGA link control, 1 = from SLIV itself.
+func (v SlivCtrlICPU) RawCtrl() bool { return v&(1<<16) != 0 }
+
+// WithRawCtrl returns v with another RawCtrl.
+func (v SlivCtrlICPU) WithRawCtrl(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// NoRstTxclkChg returns bit [17]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
+func (v SlivCtrlICPU) NoRstTxclkChg() bool { return v&(1<<17) != 0 }
+
+// WithNoRstTxclkChg returns v with another NoRstTxclkChg.
+func (v SlivCtrlICPU) WithNoRstTxclkChg(on bool) SlivCtrlICPU {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// SlivCtrlIIO: Control of the video channel, I/O die.
+type SlivCtrlIIO uint32
+
+// ResetTrigger returns bit [0]: Write 1 to reset the channel.
+func (v SlivCtrlIIO) ResetTrigger() bool { return v&1 != 0 }
+
+// WithResetTrigger returns v with another ResetTrigger.
+func (v SlivCtrlIIO) WithResetTrigger(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// ClearTX returns bit [1]: Write 1 to clear the transmit side.
+func (v SlivCtrlIIO) ClearTX() bool { return v&(1<<1) != 0 }
+
+// WithClearTX returns v with another ClearTX.
+func (v SlivCtrlIIO) WithClearTX(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// ClearRX returns bit [2]: Write 1 to clear the receive side.
+func (v SlivCtrlIIO) ClearRX() bool { return v&(1<<2) != 0 }
+
+// WithClearRX returns v with another ClearRX.
+func (v SlivCtrlIIO) WithClearRX(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PrstTrigger returns bit [3]: Write 1 to reset the configurable registers.
+func (v SlivCtrlIIO) PrstTrigger() bool { return v&(1<<3) != 0 }
+
+// WithPrstTrigger returns v with another PrstTrigger.
+func (v SlivCtrlIIO) WithPrstTrigger(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SwReset returns bit [4]: 1 = hold the channel in software reset.
+func (v SlivCtrlIIO) SwReset() bool { return v&(1<<4) != 0 }
+
+// WithSwReset returns v with another SwReset.
+func (v SlivCtrlIIO) WithSwReset(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// ClearBus returns bit [6]: Write 1 to clear the bus.
+func (v SlivCtrlIIO) ClearBus() bool { return v&(1<<6) != 0 }
+
+// WithClearBus returns v with another ClearBus.
+func (v SlivCtrlIIO) WithClearBus(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// AutoSendTrnOff returns bit [8]: 0 = training packets are sent automatically, 1 = not.
+func (v SlivCtrlIIO) AutoSendTrnOff() bool { return v&(1<<8) != 0 }
+
+// WithAutoSendTrnOff returns v with another AutoSendTrnOff.
+func (v SlivCtrlIIO) WithAutoSendTrnOff(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// AutoSendAckOff returns bit [9]: 0 = acknowledge packets are sent automatically, 1 = not.
+func (v SlivCtrlIIO) AutoSendAckOff() bool { return v&(1<<9) != 0 }
+
+// WithAutoSendAckOff returns v with another AutoSendAckOff.
+func (v SlivCtrlIIO) WithAutoSendAckOff(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// ErrHandlerOff returns bit [10]: 0 = error handler on, 1 = off.
+func (v SlivCtrlIIO) ErrHandlerOff() bool { return v&(1<<10) != 0 }
+
+// WithErrHandlerOff returns v with another ErrHandlerOff.
+func (v SlivCtrlIIO) WithErrHandlerOff(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXPHYLahSelNeg returns bit [12]: Receive PHY: negative edge in advance.
+func (v SlivCtrlIIO) RXPHYLahSelNeg() bool { return v&(1<<12) != 0 }
+
+// WithRXPHYLahSelNeg returns v with another RXPHYLahSelNeg.
+func (v SlivCtrlIIO) WithRXPHYLahSelNeg(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// RXPHYLahSelRev returns bit [13]: Receive PHY: latch with the reversed clock.
+func (v SlivCtrlIIO) RXPHYLahSelRev() bool { return v&(1<<13) != 0 }
+
+// WithRXPHYLahSelRev returns v with another RXPHYLahSelRev.
+func (v SlivCtrlIIO) WithRXPHYLahSelRev(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// TXMode returns bit [14]: 0 = receive mode, 1 = transmit mode.
+func (v SlivCtrlIIO) TXMode() bool { return v&(1<<14) != 0 }
+
+// WithTXMode returns v with another TXMode.
+func (v SlivCtrlIIO) WithTXMode(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RawMode returns bit [15]: 0 = 16 bit codec, 1 = 24 bit raw data.
+func (v SlivCtrlIIO) RawMode() bool { return v&(1<<15) != 0 }
+
+// WithRawMode returns v with another RawMode.
+func (v SlivCtrlIIO) WithRawMode(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// NoRstTxclkChg returns bit [17]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
+func (v SlivCtrlIIO) NoRstTxclkChg() bool { return v&(1<<17) != 0 }
+
+// WithNoRstTxclkChg returns v with another NoRstTxclkChg.
+func (v SlivCtrlIIO) WithNoRstTxclkChg(on bool) SlivCtrlIIO {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// SlivDlyCPU: Receive data delays of SLIV, CPU die.
+type SlivDlyCPU uint32
+
+// RXDlyUs0 returns bits [5:0]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlivDlyCPU) RXDlyUs0() uint8 { return uint8(v & 0x3f) }
+
+// WithRXDlyUs0 returns v with another RXDlyUs0.
+func (v SlivDlyCPU) WithRXDlyUs0(x uint8) SlivDlyCPU { return v&^0x3f | SlivDlyCPU(x)&0x3f }
+
+// RXDlyUs1 returns bits [11:6]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlivDlyCPU) RXDlyUs1() uint8 { return uint8(v >> 6 & 0x3f) }
+
+// WithRXDlyUs1 returns v with another RXDlyUs1.
+func (v SlivDlyCPU) WithRXDlyUs1(x uint8) SlivDlyCPU { return v&^(0x3f<<6) | SlivDlyCPU(x)&0x3f<<6 }
+
+// RXDlyDs0 returns bits [17:12]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlivDlyCPU) RXDlyDs0() uint8 { return uint8(v >> 12 & 0x3f) }
+
+// WithRXDlyDs0 returns v with another RXDlyDs0.
+func (v SlivDlyCPU) WithRXDlyDs0(x uint8) SlivDlyCPU { return v&^(0x3f<<12) | SlivDlyCPU(x)&0x3f<<12 }
+
+// RXDlyDs1 returns bits [23:18]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+func (v SlivDlyCPU) RXDlyDs1() uint8 { return uint8(v >> 18 & 0x3f) }
+
+// WithRXDlyDs1 returns v with another RXDlyDs1.
+func (v SlivDlyCPU) WithRXDlyDs1(x uint8) SlivDlyCPU { return v&^(0x3f<<18) | SlivDlyCPU(x)&0x3f<<18 }
+
+// SlivDlyIO: Receive data delays of SLIV, I/O die.
+type SlivDlyIO uint32
+
+// RXDlyDs0 returns bits [4:0]: Delay stages, 0 to 0x1F.
+func (v SlivDlyIO) RXDlyDs0() uint8 { return uint8(v & 0x1f) }
+
+// WithRXDlyDs0 returns v with another RXDlyDs0.
+func (v SlivDlyIO) WithRXDlyDs0(x uint8) SlivDlyIO { return v&^0x1f | SlivDlyIO(x)&0x1f }
+
+// RXDlyDs1 returns bits [10:6]: Delay stages, 0 to 0x1F.
+func (v SlivDlyIO) RXDlyDs1() uint8 { return uint8(v >> 6 & 0x1f) }
+
+// WithRXDlyDs1 returns v with another RXDlyDs1.
+func (v SlivDlyIO) WithRXDlyDs1(x uint8) SlivDlyIO { return v&^(0x1f<<6) | SlivDlyIO(x)&0x1f<<6 }
+
+// RXDlyUs0 returns bits [16:12]: Delay stages, 0 to 0x1F.
+func (v SlivDlyIO) RXDlyUs0() uint8 { return uint8(v >> 12 & 0x1f) }
+
+// WithRXDlyUs0 returns v with another RXDlyUs0.
+func (v SlivDlyIO) WithRXDlyUs0(x uint8) SlivDlyIO { return v&^(0x1f<<12) | SlivDlyIO(x)&0x1f<<12 }
+
+// RXDlyUs1 returns bits [22:18]: Delay stages, 0 to 0x1F.
+func (v SlivDlyIO) RXDlyUs1() uint8 { return uint8(v >> 18 & 0x1f) }
+
+// WithRXDlyUs1 returns v with another RXDlyUs1.
+func (v SlivDlyIO) WithRXDlyUs1(x uint8) SlivDlyIO { return v&^(0x1f<<18) | SlivDlyIO(x)&0x1f<<18 }
+
+// SlivIRQEn: Interrupt enables of SLIV: 1 = enabled.
+type SlivIRQEn uint32
+
+// RXIdle returns bit [0]: Receive lane is in the idle state.
+func (v SlivIRQEn) RXIdle() bool { return v&1 != 0 }
+
+// WithRXIdle returns v with another RXIdle.
+func (v SlivIRQEn) WithRXIdle(on bool) SlivIRQEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RXSuspend returns bit [1]: Receive lane is in the suspend state.
+func (v SlivIRQEn) RXSuspend() bool { return v&(1<<1) != 0 }
+
+// WithRXSuspend returns v with another RXSuspend.
+func (v SlivIRQEn) WithRXSuspend(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TXIdle returns bit [2]: Transmit lane is in the idle state.
+func (v SlivIRQEn) TXIdle() bool { return v&(1<<2) != 0 }
+
+// WithTXIdle returns v with another TXIdle.
+func (v SlivIRQEn) WithTXIdle(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// TXTrain returns bit [3]: Transmit lane is in the training state.
+func (v SlivIRQEn) TXTrain() bool { return v&(1<<3) != 0 }
+
+// WithTXTrain returns v with another TXTrain.
+func (v SlivIRQEn) WithTXTrain(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// TXSuspend returns bit [4]: Transmit lane is in the suspend state.
+func (v SlivIRQEn) TXSuspend() bool { return v&(1<<4) != 0 }
+
+// WithTXSuspend returns v with another TXSuspend.
+func (v SlivIRQEn) WithTXSuspend(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RXFIFOOverflow returns bit [5]: Overflow of the transaction receive FIFO, packets are lost.
+func (v SlivIRQEn) RXFIFOOverflow() bool { return v&(1<<5) != 0 }
+
+// WithRXFIFOOverflow returns v with another RXFIFOOverflow.
+func (v SlivIRQEn) WithRXFIFOOverflow(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RXDisconn returns bit [6]: Receive lane lost its link, a new link up is needed.
+func (v SlivIRQEn) RXDisconn() bool { return v&(1<<6) != 0 }
+
+// WithRXDisconn returns v with another RXDisconn.
+func (v SlivIRQEn) WithRXDisconn(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TXTrainsDone returns bit [7]: Transmitter finished sending training packets.
+func (v SlivIRQEn) TXTrainsDone() bool { return v&(1<<7) != 0 }
+
+// WithTXTrainsDone returns v with another TXTrainsDone.
+func (v SlivIRQEn) WithTXTrainsDone(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// RegReadDone returns bit [8]: A register read through control packets is done.
+func (v SlivIRQEn) RegReadDone() bool { return v&(1<<8) != 0 }
+
+// WithRegReadDone returns v with another RegReadDone.
+func (v SlivIRQEn) WithRegReadDone(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RegWriteDone returns bit [9]: A register write through control packets is done.
+func (v SlivIRQEn) RegWriteDone() bool { return v&(1<<9) != 0 }
+
+// WithRegWriteDone returns v with another RegWriteDone.
+func (v SlivIRQEn) WithRegWriteDone(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// RXTrainPkt returns bit [10]: Training packet received.
+func (v SlivIRQEn) RXTrainPkt() bool { return v&(1<<10) != 0 }
+
+// WithRXTrainPkt returns v with another RXTrainPkt.
+func (v SlivIRQEn) WithRXTrainPkt(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXAckPkt returns bit [11]: Acknowledge packet received.
+func (v SlivIRQEn) RXAckPkt() bool { return v&(1<<11) != 0 }
+
+// WithRXAckPkt returns v with another RXAckPkt.
+func (v SlivIRQEn) WithRXAckPkt(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// RXErr returns bit [13]: Error packet received.
+func (v SlivIRQEn) RXErr() bool { return v&(1<<13) != 0 }
+
+// WithRXErr returns v with another RXErr.
+func (v SlivIRQEn) WithRXErr(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RegReadFailed returns bit [14]: A register read through control packets failed.
+func (v SlivIRQEn) RegReadFailed() bool { return v&(1<<14) != 0 }
+
+// WithRegReadFailed returns v with another RegReadFailed.
+func (v SlivIRQEn) WithRegReadFailed(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RXSync returns bit [15]: Sync data received while the serial PHY links up.
+func (v SlivIRQEn) RXSync() bool { return v&(1<<15) != 0 }
+
+// WithRXSync returns v with another RXSync.
+func (v SlivIRQEn) WithRXSync(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// BusReadFIFOOverflow returns bit [16]: Overflow of the bus read FIFO.
+func (v SlivIRQEn) BusReadFIFOOverflow() bool { return v&(1<<16) != 0 }
+
+// WithBusReadFIFOOverflow returns v with another BusReadFIFOOverflow.
+func (v SlivIRQEn) WithBusReadFIFOOverflow(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// RXPHYFIFOOverflow returns bit [24]: Overflow of the receive PHY FIFO.
+func (v SlivIRQEn) RXPHYFIFOOverflow() bool { return v&(1<<24) != 0 }
+
+// WithRXPHYFIFOOverflow returns v with another RXPHYFIFOOverflow.
+func (v SlivIRQEn) WithRXPHYFIFOOverflow(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TXPHYFIFOUnderflow returns bit [25]: Underflow of the transmit PHY FIFO.
+func (v SlivIRQEn) TXPHYFIFOUnderflow() bool { return v&(1<<25) != 0 }
+
+// WithTXPHYFIFOUnderflow returns v with another TXPHYFIFOUnderflow.
+func (v SlivIRQEn) WithTXPHYFIFOUnderflow(on bool) SlivIRQEn {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SlivIRQSta: Interrupt status of SLIV, same bits as the enables.
+type SlivIRQSta uint32
+
+// RXIdle returns bit [0] (write 1 to clear): Receive lane is in the idle state.
+func (v SlivIRQSta) RXIdle() bool { return v&1 != 0 }
+
+// WithRXIdle returns v with another RXIdle.
+func (v SlivIRQSta) WithRXIdle(on bool) SlivIRQSta {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RXSuspend returns bit [1] (write 1 to clear): Receive lane is in the suspend state.
+func (v SlivIRQSta) RXSuspend() bool { return v&(1<<1) != 0 }
+
+// WithRXSuspend returns v with another RXSuspend.
+func (v SlivIRQSta) WithRXSuspend(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TXIdle returns bit [2] (write 1 to clear): Transmit lane is in the idle state.
+func (v SlivIRQSta) TXIdle() bool { return v&(1<<2) != 0 }
+
+// WithTXIdle returns v with another TXIdle.
+func (v SlivIRQSta) WithTXIdle(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// TXTrain returns bit [3] (write 1 to clear): Transmit lane is in the training state.
+func (v SlivIRQSta) TXTrain() bool { return v&(1<<3) != 0 }
+
+// WithTXTrain returns v with another TXTrain.
+func (v SlivIRQSta) WithTXTrain(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// TXSuspend returns bit [4] (write 1 to clear): Transmit lane is in the suspend state.
+func (v SlivIRQSta) TXSuspend() bool { return v&(1<<4) != 0 }
+
+// WithTXSuspend returns v with another TXSuspend.
+func (v SlivIRQSta) WithTXSuspend(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RXFIFOOverflow returns bit [5] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+func (v SlivIRQSta) RXFIFOOverflow() bool { return v&(1<<5) != 0 }
+
+// WithRXFIFOOverflow returns v with another RXFIFOOverflow.
+func (v SlivIRQSta) WithRXFIFOOverflow(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RXDisconn returns bit [6] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+func (v SlivIRQSta) RXDisconn() bool { return v&(1<<6) != 0 }
+
+// WithRXDisconn returns v with another RXDisconn.
+func (v SlivIRQSta) WithRXDisconn(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// TXTrainsDone returns bit [7] (write 1 to clear): Transmitter finished sending training packets.
+func (v SlivIRQSta) TXTrainsDone() bool { return v&(1<<7) != 0 }
+
+// WithTXTrainsDone returns v with another TXTrainsDone.
+func (v SlivIRQSta) WithTXTrainsDone(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// RegReadDone returns bit [8] (write 1 to clear): A register read through control packets is done.
+func (v SlivIRQSta) RegReadDone() bool { return v&(1<<8) != 0 }
+
+// WithRegReadDone returns v with another RegReadDone.
+func (v SlivIRQSta) WithRegReadDone(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RegWriteDone returns bit [9] (write 1 to clear): A register write through control packets is done.
+func (v SlivIRQSta) RegWriteDone() bool { return v&(1<<9) != 0 }
+
+// WithRegWriteDone returns v with another RegWriteDone.
+func (v SlivIRQSta) WithRegWriteDone(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// RXTrainPkt returns bit [10] (write 1 to clear): Training packet received.
+func (v SlivIRQSta) RXTrainPkt() bool { return v&(1<<10) != 0 }
+
+// WithRXTrainPkt returns v with another RXTrainPkt.
+func (v SlivIRQSta) WithRXTrainPkt(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// RXAckPkt returns bit [11] (write 1 to clear): Acknowledge packet received.
+func (v SlivIRQSta) RXAckPkt() bool { return v&(1<<11) != 0 }
+
+// WithRXAckPkt returns v with another RXAckPkt.
+func (v SlivIRQSta) WithRXAckPkt(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// RXErr returns bit [13] (write 1 to clear): Error packet received.
+func (v SlivIRQSta) RXErr() bool { return v&(1<<13) != 0 }
+
+// WithRXErr returns v with another RXErr.
+func (v SlivIRQSta) WithRXErr(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RegReadFailed returns bit [14] (write 1 to clear): A register read through control packets failed.
+func (v SlivIRQSta) RegReadFailed() bool { return v&(1<<14) != 0 }
+
+// WithRegReadFailed returns v with another RegReadFailed.
+func (v SlivIRQSta) WithRegReadFailed(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RXSync returns bit [15] (write 1 to clear): Sync data received while the serial PHY links up.
+func (v SlivIRQSta) RXSync() bool { return v&(1<<15) != 0 }
+
+// WithRXSync returns v with another RXSync.
+func (v SlivIRQSta) WithRXSync(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// BusReadFIFOOverflow returns bit [16] (write 1 to clear): Overflow of the bus read FIFO.
+func (v SlivIRQSta) BusReadFIFOOverflow() bool { return v&(1<<16) != 0 }
+
+// WithBusReadFIFOOverflow returns v with another BusReadFIFOOverflow.
+func (v SlivIRQSta) WithBusReadFIFOOverflow(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// RXPHYFIFOOverflow returns bit [24] (write 1 to clear): Overflow of the receive PHY FIFO.
+func (v SlivIRQSta) RXPHYFIFOOverflow() bool { return v&(1<<24) != 0 }
+
+// WithRXPHYFIFOOverflow returns v with another RXPHYFIFOOverflow.
+func (v SlivIRQSta) WithRXPHYFIFOOverflow(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TXPHYFIFOUnderflow returns bit [25] (write 1 to clear): Underflow of the transmit PHY FIFO.
+func (v SlivIRQSta) TXPHYFIFOUnderflow() bool { return v&(1<<25) != 0 }
+
+// WithTXPHYFIFOUnderflow returns v with another TXPHYFIFOUnderflow.
+func (v SlivIRQSta) WithTXPHYFIFOUnderflow(on bool) SlivIRQSta {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SLICPUValue32: A plain 32-bit value.
+type SLICPUValue32 uint32
+
+// Value returns VALUE: The register value.
+func (v SLICPUValue32) Value() uint32 { return uint32(v) }
+
+// WithValue returns v with another Value.
+func (v SLICPUValue32) WithValue(x uint32) SLICPUValue32 { return SLICPUValue32(x) }
+
+// SLIStatus: Link PHY state and packet IDs.
+type SLIStatus uint32
+
+// RXPHY returns bits [3:0] (read-only): Receive PHY state. Bit 3 set means the sync is complete.
+func (v SLIStatus) RXPHY() uint8 { return uint8(v & 0xf) }
+
+// WithRXPHY returns v with another RXPHY.
+func (v SLIStatus) WithRXPHY(x uint8) SLIStatus { return v&^0xf | SLIStatus(x)&0xf }
+
+// TXPHY returns bits [7:4] (read-only): Transmit PHY state, bit 7 sync FIFO request, bit 6 PHY FIFO request, bit 5 clear, bit 4 reset released.
+func (v SLIStatus) TXPHY() uint8 { return uint8(v >> 4 & 0xf) }
+
+// WithTXPHY returns v with another TXPHY.
+func (v SLIStatus) WithTXPHY(x uint8) SLIStatus { return v&^(0xf<<4) | SLIStatus(x)&0xf<<4 }
+
+// RXErrID returns bits [15:8] (read-only): ID of the last error packet received.
+func (v SLIStatus) RXErrID() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithRXErrID returns v with another RXErrID.
-func (v Status) WithRXErrID(x uint8) Status { return v&^(0xff<<8) | Status(x)&0xff<<8 }
+func (v SLIStatus) WithRXErrID(x uint8) SLIStatus { return v&^(0xff<<8) | SLIStatus(x)&0xff<<8 }
 
-// RXCtrlID returns RX_CTRL_ID.
-func (v Status) RXCtrlID() uint8 { return uint8(v >> 16 & 0xff) }
+// RXCtrlID returns bits [23:16] (read-only): ID of the last control packet received.
+func (v SLIStatus) RXCtrlID() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithRXCtrlID returns v with another RXCtrlID.
-func (v Status) WithRXCtrlID(x uint8) Status { return v&^(0xff<<16) | Status(x)&0xff<<16 }
+func (v SLIStatus) WithRXCtrlID(x uint8) SLIStatus { return v&^(0xff<<16) | SLIStatus(x)&0xff<<16 }
+
+// SLIClkSel: Engine clock of SLIM and SLIH. It must not be lower than a quarter of the transmit clock.
+type SLIClkSel uint8
+
+const (
+	// 25 MHz.
+	SLIClkSelClk25m SLIClkSel = 0
+	// 800 MHz from MPLL, not supported.
+	SLIClkSelClk800m SLIClkSel = 1
+	// 400 MHz from MPLL.
+	SLIClkSelClk400m SLIClkSel = 2
+	// 200 MHz from MPLL.
+	SLIClkSelClk200m SLIClkSel = 3
+	// Not supported (2 GHz from HPLL on the CPU die, 1 GHz on the I/O die).
+	SLIClkSelClkHpllHi SLIClkSel = 4
+	// 1 GHz from HPLL, not supported.
+	SLIClkSelClk1g SLIClkSel = 5
+	// 500 MHz from HPLL, the recommended value.
+	SLIClkSelClk500m SLIClkSel = 6
+	// 250 MHz from HPLL.
+	SLIClkSelClk250m SLIClkSel = 7
+)
+
+// SLITxclkSel: Transmit clock of the link. Raise the engine clock first. Changing it resets the transmit PHY and controller.
+type SLITxclkSel uint8
+
+const (
+	// 25 MHz.
+	SLITxclkSelPhyclk25m SLITxclkSel = 0
+	// 800 MHz from MPLL.
+	SLITxclkSelPhyclk800m SLITxclkSel = 1
+	// 400 MHz from MPLL.
+	SLITxclkSelPhyclk400m SLITxclkSel = 2
+	// 200 MHz from MPLL.
+	SLITxclkSelPhyclk200m SLITxclkSel = 3
+	// Not supported (2 GHz from HPLL on the CPU die, 1 GHz on the I/O die).
+	SLITxclkSelPhyclkHpllHi SLITxclkSel = 4
+	// 1 GHz from HPLL, the upper limit.
+	SLITxclkSelPhyclk1g SLITxclkSel = 5
+	// 500 MHz from HPLL.
+	SLITxclkSelPhyclk500m SLITxclkSel = 6
+	// 250 MHz from HPLL.
+	SLITxclkSelPhyclk250m SLITxclkSel = 7
+)

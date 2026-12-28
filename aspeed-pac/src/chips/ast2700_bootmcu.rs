@@ -90184,14 +90184,14 @@ pub mod sdrammc_ast2700_v1 {
     }
 }
 pub mod sli_ast2700_v1 {
-    ///AST2700 SLI sub-channel register block. Shared layout used by SLIM (MBUS), SLIH (AHB), and SLIV (Video). Each SLI instance has three sub-channels at offsets 0x000, 0x200, 0x400.
+    ///Link controller of the CPU die, channels SLIM, SLIH and SLIV. Base 0x12C17000 as the CPU cores see it.
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct SLI_CHANNEL {
+    pub struct SLI_CPU {
         ptr: *mut u8,
     }
-    unsafe impl Send for SLI_CHANNEL {}
-    unsafe impl Sync for SLI_CHANNEL {}
-    impl SLI_CHANNEL {
+    unsafe impl Send for SLI_CPU {}
+    unsafe impl Sync for SLI_CPU {}
+    impl SLI_CPU {
         #[inline(always)]
         pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
             Self { ptr: ptr as _ }
@@ -90200,424 +90200,982 @@ pub mod sli_ast2700_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///Control register I. Contains main operational control bits: reset trigger, bus clear, TX/RX clear, TX mode, PHY LAH selection, clock-change behaviour, and suspend control.
+        ///Control of the memory bus channel: reset, clearing, error handling. Reset 0x20.
         #[inline(always)]
-        pub const fn CTRL_I(self) -> crate::common::Reg<CTRL_I, crate::common::RW> {
+        pub const fn SLIM_CTRL_I(
+            self,
+        ) -> crate::common::Reg<SLIM_CTRL_I, crate::common::RW> {
             unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
         }
-        ///Control register II. Contains SLIV TX enter-suspend wait count (bits \[15:14\]). Other bits are reserved.
+        ///Timing of the channel and control packets sent by software. Reset 2.
         #[inline(always)]
-        pub const fn CTRL_II(self) -> crate::common::Reg<CTRL_II, crate::common::RW> {
+        pub const fn SLIM_CTRL_II(
+            self,
+        ) -> crate::common::Reg<SLIM_CTRL_II, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
             }
         }
-        ///Control register III — clock selects and pad delays (first set). \[31:28\] = engine clock select (SLI_CLK_SEL). \[27:24\] = PHY TX clock select (SLI_PHYCLK_SEL). For SLIH/SLIV: \[23:18\]=PAD_DLY_TX1, \[17:12\]=PAD_DLY_TX0, \[11:6\]=PAD_DLY_RX1, \[5:0\]=PAD_DLY_RX0. For SLIM: \[23:18\]=PAD_DLY_RX3, \[17:12\]=PAD_DLY_RX2, \[11:6\]=PAD_DLY_RX1, \[5:0\]=PAD_DLY_RX0 (TX delays are in CTRL_IV).
+        ///Receive data lane delays. Reset 0.
         #[inline(always)]
-        pub const fn CTRL_III(self) -> crate::common::Reg<CTRL_III, crate::common::RW> {
+        pub const fn SLIM_CTRL_III(
+            self,
+        ) -> crate::common::Reg<SLIM_RX_DLY_CPU, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
             }
         }
-        ///Control register IV — SLIM TX pad delays. \[23:18\]=PAD_DLY_TX3, \[17:12\]=PAD_DLY_TX2, \[11:6\]=PAD_DLY_TX1, \[5:0\]=PAD_DLY_TX0. Only meaningful for SLIM; not used on SLIH or SLIV.
+        ///Transmit data lane delays. Reset 0.
         #[inline(always)]
-        pub const fn CTRL_IV(self) -> crate::common::Reg<CTRL_IV, crate::common::RW> {
+        pub const fn SLIM_CTRL_IV(
+            self,
+        ) -> crate::common::Reg<SLIM_TX_DLY_CPU, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
             }
         }
-        ///Interrupt enable register. Each bit enables the corresponding interrupt in INTR_STATUS. Write 1 to enable, 0 to mask.
+        ///Interrupt enables. Reset 0.
         #[inline(always)]
-        pub const fn INTR_EN(self) -> crate::common::Reg<INTR, crate::common::RW> {
+        pub const fn SLIM_INTR_EN(
+            self,
+        ) -> crate::common::Reg<SLIM_CPU_IRQ_EN, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
             }
         }
-        ///Interrupt status register. Bits are set by hardware events and cleared by writing 1. Write 0xFFFFF to clear all pending interrupts.
+        ///Interrupt status, write 1 to clear. Reset 0.
         #[inline(always)]
-        pub const fn INTR_STATUS(self) -> crate::common::Reg<INTR, crate::common::RW> {
+        pub const fn SLIM_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<SLIM_CPU_IRQ_STA, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }
         }
-        ///Register-write control packet data register.
+        ///Data of a register write control packet. Sent when SLIM_CTRL_II selects a write. Reset 0.
         #[inline(always)]
-        pub const fn REGW_DATA(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn SLIM_REGW_DATA(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
             }
         }
-        ///SLIH pad configuration register; reserved on SLIM/SLIV.
+        ///Data returned by a register read control packet. Reset 0.
         #[inline(always)]
-        pub const fn PAD_CTRL(self) -> crate::common::Reg<PAD_CTRL, crate::common::RW> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
-            }
-        }
-        ///Register-read control packet data register.
-        #[inline(always)]
-        pub const fn REGR_DATA(self) -> crate::common::Reg<u32, crate::common::R> {
+        pub const fn SLIM_REGR_DATA(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
             }
         }
-        ///PHY status and packet-ID tracking register.
+        ///PHY state and the IDs of the last control and error packets. Reset 0.
         #[inline(always)]
-        pub const fn STATUS(self) -> crate::common::Reg<STATUS, crate::common::R> {
+        pub const fn SLIM_STATUS(
+            self,
+        ) -> crate::common::Reg<SLI_STATUS, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
             }
         }
-        ///Controller debug status register I.
+        ///Debug: idle flags and state machines of the controller. Reset 0.
         #[inline(always)]
-        pub const fn STATUS_I(self) -> crate::common::Reg<u32, crate::common::R> {
+        pub const fn SLIM_STATUS_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
             }
         }
-        ///Controller debug status register II.
+        ///Debug: FIFO levels of the memory bus. Reset 0.
         #[inline(always)]
-        pub const fn STATUS_II(self) -> crate::common::Reg<u32, crate::common::R> {
+        pub const fn SLIM_STATUS_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
             }
         }
-        ///Controller debug status register III.
+        ///Debug: record of the receive PHY sync, part 1. Reset 0.
         #[inline(always)]
-        pub const fn STATUS_III(self) -> crate::common::Reg<u32, crate::common::R> {
-            unsafe {
-                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
-            }
-        }
-        ///RX PHY sync record register I.
-        #[inline(always)]
-        pub const fn SYNC_REC_I(self) -> crate::common::Reg<u32, crate::common::R> {
+        pub const fn SLIM_SYNC_REC_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
             }
         }
-        ///RX PHY sync record register II.
+        ///Debug: record of the receive PHY sync, part 2. Reset 0.
         #[inline(always)]
-        pub const fn SYNC_REC_II(self) -> crate::common::Reg<u32, crate::common::R> {
+        pub const fn SLIM_SYNC_REC_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
             }
         }
-        ///SLIM master arbitration function register I. Controls the SLI master arbitration logic for the MBUS channel. Only meaningful on SLIM (offset 0x000); reserved on SLIH/SLIV.
+        ///Control of the AHB channel: reset, clearing, error handling, speed down. Reset 0x20.
+        #[inline(always)]
+        pub const fn SLIH_CTRL_I(
+            self,
+        ) -> crate::common::Reg<SLIH_CTRL_I, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0200usize) as _)
+            }
+        }
+        ///Timing of the channel and control packets sent by software. Reset 2.
+        #[inline(always)]
+        pub const fn SLIH_CTRL_II(
+            self,
+        ) -> crate::common::Reg<SLIH_CTRL_II, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0204usize) as _)
+            }
+        }
+        ///Clock selection and receive data lane delays. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_CTRL_III(
+            self,
+        ) -> crate::common::Reg<SLIH_DLY_CPU, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0208usize) as _)
+            }
+        }
+        ///Clock lane delays. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_CTRL_IV(
+            self,
+        ) -> crate::common::Reg<SLIH_CTRL_IV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x020cusize) as _)
+            }
+        }
+        ///Interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_INTR_EN(
+            self,
+        ) -> crate::common::Reg<SLIH_IRQ_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0210usize) as _)
+            }
+        }
+        ///Interrupt status, write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<SLIH_IRQ_STA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0214usize) as _)
+            }
+        }
+        ///Pad settings of the link, shared by all channels. Reset 0x403C3036.
+        #[inline(always)]
+        pub const fn SLIH_PAD_CTRL(
+            self,
+        ) -> crate::common::Reg<SLIH_PAD_CTRL_CPU, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x021cusize) as _)
+            }
+        }
+        ///PHY state and the IDs of the last control and error packets. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_STATUS(
+            self,
+        ) -> crate::common::Reg<SLI_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0230usize) as _)
+            }
+        }
+        ///Debug: idle flags and state machines of the controller. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_STATUS_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0234usize) as _)
+            }
+        }
+        ///Debug: FIFO levels of the AHB master and slave. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_STATUS_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0238usize) as _)
+            }
+        }
+        ///Debug: FIFO levels and counters of the AHB slave. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_STATUS_III(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x023cusize) as _)
+            }
+        }
+        ///Debug: record of the receive PHY sync, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_SYNC_REC_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0250usize) as _)
+            }
+        }
+        ///Debug: record of the receive PHY sync, part 2. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_SYNC_REC_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0254usize) as _)
+            }
+        }
+        ///Control of the video channel: reset, clearing, mode, error handling. Reset 0xC020.
+        #[inline(always)]
+        pub const fn SLIV_CTRL_I(
+            self,
+        ) -> crate::common::Reg<SLIV_CTRL_I_CPU, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0400usize) as _)
+            }
+        }
+        ///Timing of the channel and control packets sent by software. Reset 2.
+        #[inline(always)]
+        pub const fn SLIV_CTRL_II(
+            self,
+        ) -> crate::common::Reg<SLIV_CTRL_II, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0404usize) as _)
+            }
+        }
+        ///Receive data lane delays. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_CTRL_III(
+            self,
+        ) -> crate::common::Reg<SLIV_DLY_CPU, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0408usize) as _)
+            }
+        }
+        ///Interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_INTR_EN(
+            self,
+        ) -> crate::common::Reg<SLIV_IRQ_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0410usize) as _)
+            }
+        }
+        ///Interrupt status, write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<SLIV_IRQ_STA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0414usize) as _)
+            }
+        }
+        ///Data of a register write control packet. Sent when SLIV_CTRL_II selects a write. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_REGW_DATA(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0418usize) as _)
+            }
+        }
+        ///PHY state and the IDs of the last control and error packets. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_STATUS(
+            self,
+        ) -> crate::common::Reg<SLI_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0430usize) as _)
+            }
+        }
+        ///Debug: idle flags and state machines of the controller. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_STATUS_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0434usize) as _)
+            }
+        }
+        ///Debug: ID of the last received packet in bits 7:0. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_STATUS_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0438usize) as _)
+            }
+        }
+        ///Debug: FIFO levels of the video channel. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_STATUS_III(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x043cusize) as _)
+            }
+        }
+        ///Debug: record of the receive PHY sync, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_SYNC_REC_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0450usize) as _)
+            }
+        }
+        ///Debug: record of the receive PHY sync, part 2. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_SYNC_REC_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0454usize) as _)
+            }
+        }
+    }
+    ///Link controller of the I/O die, channels SLIM, SLIH and SLIV. Base 0x14C1E000 as the CPU cores see it.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_IO {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SLI_IO {}
+    unsafe impl Sync for SLI_IO {}
+    impl SLI_IO {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Control of the memory bus channel: reset, clearing, error handling. Reset 0x20.
+        #[inline(always)]
+        pub const fn SLIM_CTRL_I(
+            self,
+        ) -> crate::common::Reg<SLIM_CTRL_I, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Timing of the channel and control packets sent by software. Reset 2.
+        #[inline(always)]
+        pub const fn SLIM_CTRL_II(
+            self,
+        ) -> crate::common::Reg<SLIM_CTRL_II, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Receive data lane delays. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_CTRL_III(
+            self,
+        ) -> crate::common::Reg<SLIM_RX_DLY_IO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Transmit data lane delays. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_CTRL_IV(
+            self,
+        ) -> crate::common::Reg<SLIM_TX_DLY_IO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_INTR_EN(
+            self,
+        ) -> crate::common::Reg<SLIM_IO_IRQ_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Interrupt status, write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<SLIM_IO_IRQ_STA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Data of a register write control packet. Sent when SLIM_CTRL_II selects a write. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_REGW_DATA(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Data returned by a register read control packet. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_REGR_DATA(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///PHY state and the IDs of the last control and error packets. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_STATUS(
+            self,
+        ) -> crate::common::Reg<SLI_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Debug: idle flags and state machines of the controller. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_STATUS_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Debug: FIFO levels of the memory bus. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_STATUS_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Debug: FIFO levels and counters of the memory bus. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_STATUS_III(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Debug: record of the receive PHY sync, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_SYNC_REC_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Debug: record of the receive PHY sync, part 2. Reset 0.
+        #[inline(always)]
+        pub const fn SLIM_SYNC_REC_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Memory bus arbiter priorities. Reset 0.
         #[inline(always)]
         pub const fn MARB_FUNC_I(
             self,
-        ) -> crate::common::Reg<MARB_FUNC_I, crate::common::RW> {
+        ) -> crate::common::Reg<SLIM_MARB_FUNC_I, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
             }
         }
-        ///SLIM master arbitration grant register 0; SLIM-only.
+        ///Number of commands that the arbiter grants to each master, part 1. Reset 0.
         #[inline(always)]
         pub const fn MARB_FUNC_II(
             self,
-        ) -> crate::common::Reg<MARB_GRANT, crate::common::RW> {
+        ) -> crate::common::Reg<SLIM_MARB_GRANT_0, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
             }
         }
-        ///SLIM master arbitration grant register 1; SLIM-only.
+        ///Number of commands that the arbiter grants to each master, part 2. Reset 0.
         #[inline(always)]
         pub const fn MARB_FUNC_III(
             self,
-        ) -> crate::common::Reg<MARB_GRANT, crate::common::RW> {
+        ) -> crate::common::Reg<SLIM_MARB_GRANT_1, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
             }
         }
-        ///SLIM master arbitration interrupt enable/status register.
+        ///Interrupt of the memory bus arbiter. Reset 0.
         #[inline(always)]
-        pub const fn MARB_IRQ(self) -> crate::common::Reg<MARB_IRQ, crate::common::RW> {
+        pub const fn MARB_IRQ(
+            self,
+        ) -> crate::common::Reg<SLIM_MARB_IRQ, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
             }
         }
-        ///SLIM master arbitration debug status register.
+        ///Debug: state of the memory bus arbiter. Reset 0.
         #[inline(always)]
-        pub const fn MARB_STATUS(self) -> crate::common::Reg<u32, crate::common::R> {
+        pub const fn MARB_STATUS(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
             }
         }
+        ///Control of the AHB channel: reset, clearing, error handling, speed down. Reset 0x20.
+        #[inline(always)]
+        pub const fn SLIH_CTRL_I(
+            self,
+        ) -> crate::common::Reg<SLIH_CTRL_I, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0200usize) as _)
+            }
+        }
+        ///Timing of the channel and control packets sent by software. Reset 2.
+        #[inline(always)]
+        pub const fn SLIH_CTRL_II(
+            self,
+        ) -> crate::common::Reg<SLIH_CTRL_II, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0204usize) as _)
+            }
+        }
+        ///Clock selection and receive data lane delays. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_CTRL_III(
+            self,
+        ) -> crate::common::Reg<SLIH_DLY_IO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0208usize) as _)
+            }
+        }
+        ///Clock lane delays. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_CTRL_IV(
+            self,
+        ) -> crate::common::Reg<SLIH_CTRL_IV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x020cusize) as _)
+            }
+        }
+        ///Interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_INTR_EN(
+            self,
+        ) -> crate::common::Reg<SLIH_IRQ_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0210usize) as _)
+            }
+        }
+        ///Interrupt status, write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<SLIH_IRQ_STA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0214usize) as _)
+            }
+        }
+        ///Pad settings of the link, shared by all channels. Reset 0x004D0000.
+        #[inline(always)]
+        pub const fn SLIH_PAD_CTRL(
+            self,
+        ) -> crate::common::Reg<SLIH_PAD_CTRL_IO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x021cusize) as _)
+            }
+        }
+        ///PHY state and the IDs of the last control and error packets. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_STATUS(
+            self,
+        ) -> crate::common::Reg<SLI_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0230usize) as _)
+            }
+        }
+        ///Debug: idle flags and state machines of the controller. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_STATUS_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0234usize) as _)
+            }
+        }
+        ///Debug: FIFO levels of the AHB master and slave. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_STATUS_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0238usize) as _)
+            }
+        }
+        ///Debug: FIFO levels and counters of the AHB slave. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_STATUS_III(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x023cusize) as _)
+            }
+        }
+        ///Debug: record of the receive PHY sync, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_SYNC_REC_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0250usize) as _)
+            }
+        }
+        ///Debug: record of the receive PHY sync, part 2. Reset 0.
+        #[inline(always)]
+        pub const fn SLIH_SYNC_REC_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0254usize) as _)
+            }
+        }
+        ///Control of the video channel: reset, clearing, mode, error handling. Reset 0xC020.
+        #[inline(always)]
+        pub const fn SLIV_CTRL_I(
+            self,
+        ) -> crate::common::Reg<SLIV_CTRL_I_IO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0400usize) as _)
+            }
+        }
+        ///Timing of the channel and control packets sent by software. Reset 2.
+        #[inline(always)]
+        pub const fn SLIV_CTRL_II(
+            self,
+        ) -> crate::common::Reg<SLIV_CTRL_II, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0404usize) as _)
+            }
+        }
+        ///Receive data lane delays. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_CTRL_III(
+            self,
+        ) -> crate::common::Reg<SLIV_DLY_IO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0408usize) as _)
+            }
+        }
+        ///Interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_INTR_EN(
+            self,
+        ) -> crate::common::Reg<SLIV_IRQ_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0410usize) as _)
+            }
+        }
+        ///Interrupt status, write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<SLIV_IRQ_STA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0414usize) as _)
+            }
+        }
+        ///Data of a register write control packet. Sent when SLIV_CTRL_II selects a write. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_REGW_DATA(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0418usize) as _)
+            }
+        }
+        ///PHY state and the IDs of the last control and error packets. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_STATUS(
+            self,
+        ) -> crate::common::Reg<SLI_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0430usize) as _)
+            }
+        }
+        ///Debug: idle flags and state machines of the controller. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_STATUS_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0434usize) as _)
+            }
+        }
+        ///Debug: ID of the last received packet in bits 7:0. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_STATUS_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0438usize) as _)
+            }
+        }
+        ///Debug: FIFO levels of the video channel. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_STATUS_III(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x043cusize) as _)
+            }
+        }
+        ///Debug: record of the receive PHY sync, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_SYNC_REC_I(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0450usize) as _)
+            }
+        }
+        ///Debug: record of the receive PHY sync, part 2. Reset 0.
+        #[inline(always)]
+        pub const fn SLIV_SYNC_REC_II(
+            self,
+        ) -> crate::common::Reg<SLI_CPU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0454usize) as _)
+            }
+        }
     }
-    ///SLI channel control register I.
+    ///Control of the AHB channel.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct CTRL_I(pub u32);
-    impl CTRL_I {
-        ///SLI link reset trigger (write 1, self-clearing). Resets the entire SLI sub-channel state machine. Issue before beginning calibration.
+    pub struct SLIH_CTRL_I(pub u32);
+    impl SLIH_CTRL_I {
+        ///Bit \[0\]: Write 1 to reset the channel.
         #[must_use]
         #[inline(always)]
         pub const fn RESET_TRIGGER(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///SLI link reset trigger (write 1, self-clearing). Resets the entire SLI sub-channel state machine. Issue before beginning calibration.
+        ///Bit \[0\]: Write 1 to reset the channel.
         #[inline(always)]
         pub const fn set_RESET_TRIGGER(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///Clear TX FIFO (write 1, self-clearing). Discards any data in the transmit path.
+        ///Bit \[1\]: Write 1 to clear the transmit side.
         #[must_use]
         #[inline(always)]
         pub const fn CLEAR_TX(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///Clear TX FIFO (write 1, self-clearing). Discards any data in the transmit path.
+        ///Bit \[1\]: Write 1 to clear the transmit side.
         #[inline(always)]
         pub const fn set_CLEAR_TX(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///Clear RX FIFO (write 1, self-clearing). Discards any data in the receive path.
+        ///Bit \[2\]: Write 1 to clear the receive side.
         #[must_use]
         #[inline(always)]
         pub const fn CLEAR_RX(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///Clear RX FIFO (write 1, self-clearing). Discards any data in the receive path.
+        ///Bit \[2\]: Write 1 to clear the receive side.
         #[inline(always)]
         pub const fn set_CLEAR_RX(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///Software reset configurable register trigger.
+        ///Bit \[3\]: Write 1 to reset the configurable registers.
         #[must_use]
         #[inline(always)]
         pub const fn PRST_TRIGGER(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///Software reset configurable register trigger.
+        ///Bit \[3\]: Write 1 to reset the configurable registers.
         #[inline(always)]
         pub const fn set_PRST_TRIGGER(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
-        ///Software reset control bit.
+        ///Bit \[4\]: 1 = hold the channel in software reset.
         #[must_use]
         #[inline(always)]
         pub const fn SW_RESET(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///Software reset control bit.
+        ///Bit \[4\]: 1 = hold the channel in software reset.
         #[inline(always)]
         pub const fn set_SW_RESET(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///Transmission enable. 1 = enable the SLI link data transmission.
-        #[must_use]
-        #[inline(always)]
-        pub const fn TRANS_EN(&self) -> bool {
-            let val = (self.0 >> 5usize) & 0x01;
-            val != 0
-        }
-        ///Transmission enable. 1 = enable the SLI link data transmission.
-        #[inline(always)]
-        pub const fn set_TRANS_EN(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
-        }
-        ///Clear bus state (write 1 to trigger, self-clearing). Flushes pending transactions and resets the link state machine. Wait for TX/RX suspend before issuing.
+        ///Bit \[6\]: Write 1 to clear the bus. On the I/O die this also clears the memory bus arbitration.
         #[must_use]
         #[inline(always)]
         pub const fn CLEAR_BUS(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///Clear bus state (write 1 to trigger, self-clearing). Flushes pending transactions and resets the link state machine. Wait for TX/RX suspend before issuing.
+        ///Bit \[6\]: Write 1 to clear the bus. On the I/O die this also clears the memory bus arbitration.
         #[inline(always)]
         pub const fn set_CLEAR_BUS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///Disable automatic training packet send. 1 = suppress automatic TX training packet generation. Set during calibration to allow manual control.
+        ///Bit \[8\]: 0 = training packets are sent automatically, 1 = not.
         #[must_use]
         #[inline(always)]
         pub const fn AUTO_SEND_TRN_OFF(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
-        ///Disable automatic training packet send. 1 = suppress automatic TX training packet generation. Set during calibration to allow manual control.
+        ///Bit \[8\]: 0 = training packets are sent automatically, 1 = not.
         #[inline(always)]
         pub const fn set_AUTO_SEND_TRN_OFF(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///Disable automatic ACK response packets.
+        ///Bit \[9\]: 0 = acknowledge packets are sent automatically, 1 = not.
         #[must_use]
         #[inline(always)]
         pub const fn AUTO_SEND_ACK_OFF(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
-        ///Disable automatic ACK response packets.
+        ///Bit \[9\]: 0 = acknowledge packets are sent automatically, 1 = not.
         #[inline(always)]
         pub const fn set_AUTO_SEND_ACK_OFF(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///Disable SLI protocol error handler.
+        ///Bit \[10\]: 0 = error handler on, 1 = off.
         #[must_use]
         #[inline(always)]
         pub const fn ERR_HANDLER_OFF(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///Disable SLI protocol error handler.
+        ///Bit \[10\]: 0 = error handler on, 1 = off.
         #[inline(always)]
         pub const fn set_ERR_HANDLER_OFF(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
         }
-        ///Disable SLIH automatic TX speed-down behaviour.
+        ///Bit \[11\]: 0 = the transmitter slows down by itself, 1 = it does not.
         #[must_use]
         #[inline(always)]
         pub const fn AUTO_SPEEDDOWN_OFF(&self) -> bool {
             let val = (self.0 >> 11usize) & 0x01;
             val != 0
         }
-        ///Disable SLIH automatic TX speed-down behaviour.
+        ///Bit \[11\]: 0 = the transmitter slows down by itself, 1 = it does not.
         #[inline(always)]
         pub const fn set_AUTO_SPEEDDOWN_OFF(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
         }
-        ///RX PHY latch-ahead select — negative edge. Selects negative-edge LAH sampling on the RX PHY. Set to 1 on IO-die SLIM at 1 GHz PHY clock (A1 silicon).
+        ///Bit \[12\]: Receive PHY: negative edge in advance.
         #[must_use]
         #[inline(always)]
         pub const fn RX_PHY_LAH_SEL_NEG(&self) -> bool {
             let val = (self.0 >> 12usize) & 0x01;
             val != 0
         }
-        ///RX PHY latch-ahead select — negative edge. Selects negative-edge LAH sampling on the RX PHY. Set to 1 on IO-die SLIM at 1 GHz PHY clock (A1 silicon).
+        ///Bit \[12\]: Receive PHY: negative edge in advance.
         #[inline(always)]
         pub const fn set_RX_PHY_LAH_SEL_NEG(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
         }
-        ///RX PHY latch-ahead select — reverse polarity. Selects reversed LAH sampling edge on the RX PHY.
+        ///Bit \[13\]: Receive PHY: latch with the reversed clock.
         #[must_use]
         #[inline(always)]
         pub const fn RX_PHY_LAH_SEL_REV(&self) -> bool {
             let val = (self.0 >> 13usize) & 0x01;
             val != 0
         }
-        ///RX PHY latch-ahead select — reverse polarity. Selects reversed LAH sampling edge on the RX PHY.
+        ///Bit \[13\]: Receive PHY: latch with the reversed clock.
         #[inline(always)]
         pub const fn set_RX_PHY_LAH_SEL_REV(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
         }
-        ///TX mode enable. 1 = enable the TX transmitter block.
-        #[must_use]
-        #[inline(always)]
-        pub const fn TX_MODE(&self) -> bool {
-            let val = (self.0 >> 14usize) & 0x01;
-            val != 0
-        }
-        ///TX mode enable. 1 = enable the TX transmitter block.
-        #[inline(always)]
-        pub const fn set_TX_MODE(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
-        }
-        ///SLIV raw data mode (SLIV only). 1 = SLIV video channel operates in raw data pass-through mode. Ignored on SLIM and SLIH.
-        #[must_use]
-        #[inline(always)]
-        pub const fn RAW_MODE(&self) -> bool {
-            let val = (self.0 >> 15usize) & 0x01;
-            val != 0
-        }
-        ///SLIV raw data mode (SLIV only). 1 = SLIV video channel operates in raw data pass-through mode. Ignored on SLIM and SLIH.
-        #[inline(always)]
-        pub const fn set_RAW_MODE(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
-        }
-        ///SLIV raw control source selection; only meaningful on CPU-die SLIV.
-        #[must_use]
-        #[inline(always)]
-        pub const fn RAW_CTRL(&self) -> bool {
-            let val = (self.0 >> 16usize) & 0x01;
-            val != 0
-        }
-        ///SLIV raw control source selection; only meaningful on CPU-die SLIV.
-        #[inline(always)]
-        pub const fn set_RAW_CTRL(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
-        }
-        ///Suppress link reset when TX clock is changed. 0 = link is reset on clock change (default). 1 = no reset; use when changing clock while link is running.
+        ///Bit \[17\]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
         #[must_use]
         #[inline(always)]
         pub const fn NO_RST_TXCLK_CHG(&self) -> bool {
             let val = (self.0 >> 17usize) & 0x01;
             val != 0
         }
-        ///Suppress link reset when TX clock is changed. 0 = link is reset on clock change (default). 1 = no reset; use when changing clock while link is running.
+        ///Bit \[17\]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
         #[inline(always)]
         pub const fn set_NO_RST_TXCLK_CHG(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
         }
-        ///Speed-down period control. Sets the time the link stays at reduced speed during transitions.
+        ///Bits \[21:20\]: Time without reaching suspend after which the transmit clock drops to 25 MHz: 0 = 20 us, 1 = 10 us, 2 = 40 us, 3 = 80 us.
         #[must_use]
         #[inline(always)]
-        pub const fn SP_DOWN_PERIOD(&self) -> u8 {
+        pub const fn SPEED_DOWN_PERIOD(&self) -> u8 {
             let val = (self.0 >> 20usize) & 0x03;
             val as u8
         }
-        ///Speed-down period control. Sets the time the link stays at reduced speed during transitions.
+        ///Bits \[21:20\]: Time without reaching suspend after which the transmit clock drops to 25 MHz: 0 = 20 us, 1 = 10 us, 2 = 40 us, 3 = 80 us.
         #[inline(always)]
-        pub const fn set_SP_DOWN_PERIOD(&mut self, val: u8) {
+        pub const fn set_SPEED_DOWN_PERIOD(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 20usize)) | (((val as u32) & 0x03) << 20usize);
         }
-        ///Disable auto-clear on clock pad delay change. 0 = hardware auto-clears the link when CLK delay changes. 1 = no auto-clear.
+        ///Bit \[22\]: 0 = the transmitter clears itself when a clock pad delay changes, 1 = it does not.
         #[must_use]
         #[inline(always)]
-        pub const fn AUTO_CLR_OFF_CLK(&self) -> bool {
+        pub const fn CLK_PDLYCHG_CLR_OFF(&self) -> bool {
             let val = (self.0 >> 22usize) & 0x01;
             val != 0
         }
-        ///Disable auto-clear on clock pad delay change. 0 = hardware auto-clears the link when CLK delay changes. 1 = no auto-clear.
+        ///Bit \[22\]: 0 = the transmitter clears itself when a clock pad delay changes, 1 = it does not.
         #[inline(always)]
-        pub const fn set_AUTO_CLR_OFF_CLK(&mut self, val: bool) {
+        pub const fn set_CLK_PDLYCHG_CLR_OFF(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
         }
-        ///Disable auto-clear on data pad delay change. 0 = hardware auto-clears the link when PAD_DLY_RX/TX is changed (default — ensures clean transition). 1 = no auto-clear; software must manually clear and restart.
+        ///Bit \[23\]: 0 = the transmitter clears itself when a data pad delay changes, 1 = it does not.
         #[must_use]
         #[inline(always)]
-        pub const fn AUTO_CLR_OFF_DAT(&self) -> bool {
+        pub const fn DAT_PDLYCHG_CLR_OFF(&self) -> bool {
             let val = (self.0 >> 23usize) & 0x01;
             val != 0
         }
-        ///Disable auto-clear on data pad delay change. 0 = hardware auto-clears the link when PAD_DLY_RX/TX is changed (default — ensures clean transition). 1 = no auto-clear; software must manually clear and restart.
+        ///Bit \[23\]: 0 = the transmitter clears itself when a data pad delay changes, 1 = it does not.
         #[inline(always)]
-        pub const fn set_AUTO_CLR_OFF_DAT(&mut self, val: bool) {
+        pub const fn set_DAT_PDLYCHG_CLR_OFF(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
         }
-        ///All-channels-in-suspend indicator (read-only). 1 = all TX and RX paths are in the suspend (idle) state.
+        ///Bit \[28\] (read-only): 1 = all of SLIH, SLIM and SLIV are in the suspend state.
         #[must_use]
         #[inline(always)]
         pub const fn ALL_IN_SUSPEND(&self) -> bool {
             let val = (self.0 >> 28usize) & 0x01;
             val != 0
         }
-        ///All-channels-in-suspend indicator (read-only). 1 = all TX and RX paths are in the suspend (idle) state.
+        ///Bit \[28\] (read-only): 1 = all of SLIH, SLIM and SLIV are in the suspend state.
         #[inline(always)]
         pub const fn set_ALL_IN_SUSPEND(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
         }
     }
-    impl Default for CTRL_I {
+    impl Default for SLIH_CTRL_I {
         #[inline(always)]
-        fn default() -> CTRL_I {
-            CTRL_I(0)
+        fn default() -> SLIH_CTRL_I {
+            SLIH_CTRL_I(0)
         }
     }
-    impl core::fmt::Debug for CTRL_I {
+    impl core::fmt::Debug for SLIH_CTRL_I {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("CTRL_I")
+            f.debug_struct("SLIH_CTRL_I")
                 .field("RESET_TRIGGER", &self.RESET_TRIGGER())
                 .field("CLEAR_TX", &self.CLEAR_TX())
                 .field("CLEAR_RX", &self.CLEAR_RX())
                 .field("PRST_TRIGGER", &self.PRST_TRIGGER())
                 .field("SW_RESET", &self.SW_RESET())
-                .field("TRANS_EN", &self.TRANS_EN())
                 .field("CLEAR_BUS", &self.CLEAR_BUS())
                 .field("AUTO_SEND_TRN_OFF", &self.AUTO_SEND_TRN_OFF())
                 .field("AUTO_SEND_ACK_OFF", &self.AUTO_SEND_ACK_OFF())
@@ -90625,168 +91183,129 @@ pub mod sli_ast2700_v1 {
                 .field("AUTO_SPEEDDOWN_OFF", &self.AUTO_SPEEDDOWN_OFF())
                 .field("RX_PHY_LAH_SEL_NEG", &self.RX_PHY_LAH_SEL_NEG())
                 .field("RX_PHY_LAH_SEL_REV", &self.RX_PHY_LAH_SEL_REV())
-                .field("TX_MODE", &self.TX_MODE())
-                .field("RAW_MODE", &self.RAW_MODE())
-                .field("RAW_CTRL", &self.RAW_CTRL())
                 .field("NO_RST_TXCLK_CHG", &self.NO_RST_TXCLK_CHG())
-                .field("SP_DOWN_PERIOD", &self.SP_DOWN_PERIOD())
-                .field("AUTO_CLR_OFF_CLK", &self.AUTO_CLR_OFF_CLK())
-                .field("AUTO_CLR_OFF_DAT", &self.AUTO_CLR_OFF_DAT())
+                .field("SPEED_DOWN_PERIOD", &self.SPEED_DOWN_PERIOD())
+                .field("CLK_PDLYCHG_CLR_OFF", &self.CLK_PDLYCHG_CLR_OFF())
+                .field("DAT_PDLYCHG_CLR_OFF", &self.DAT_PDLYCHG_CLR_OFF())
                 .field("ALL_IN_SUSPEND", &self.ALL_IN_SUSPEND())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for CTRL_I {
+    impl defmt::Format for SLIH_CTRL_I {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "CTRL_I {{ RESET_TRIGGER: {=bool:?}, CLEAR_TX: {=bool:?}, CLEAR_RX: {=bool:?}, PRST_TRIGGER: {=bool:?}, SW_RESET: {=bool:?}, TRANS_EN: {=bool:?}, CLEAR_BUS: {=bool:?}, AUTO_SEND_TRN_OFF: {=bool:?}, AUTO_SEND_ACK_OFF: {=bool:?}, ERR_HANDLER_OFF: {=bool:?}, AUTO_SPEEDDOWN_OFF: {=bool:?}, RX_PHY_LAH_SEL_NEG: {=bool:?}, RX_PHY_LAH_SEL_REV: {=bool:?}, TX_MODE: {=bool:?}, RAW_MODE: {=bool:?}, RAW_CTRL: {=bool:?}, NO_RST_TXCLK_CHG: {=bool:?}, SP_DOWN_PERIOD: {=u8:?}, AUTO_CLR_OFF_CLK: {=bool:?}, AUTO_CLR_OFF_DAT: {=bool:?}, ALL_IN_SUSPEND: {=bool:?} }}",
+                "SLIH_CTRL_I {{ RESET_TRIGGER: {=bool:?}, CLEAR_TX: {=bool:?}, CLEAR_RX: {=bool:?}, PRST_TRIGGER: {=bool:?}, SW_RESET: {=bool:?}, CLEAR_BUS: {=bool:?}, AUTO_SEND_TRN_OFF: {=bool:?}, AUTO_SEND_ACK_OFF: {=bool:?}, ERR_HANDLER_OFF: {=bool:?}, AUTO_SPEEDDOWN_OFF: {=bool:?}, RX_PHY_LAH_SEL_NEG: {=bool:?}, RX_PHY_LAH_SEL_REV: {=bool:?}, NO_RST_TXCLK_CHG: {=bool:?}, SPEED_DOWN_PERIOD: {=u8:?}, CLK_PDLYCHG_CLR_OFF: {=bool:?}, DAT_PDLYCHG_CLR_OFF: {=bool:?}, ALL_IN_SUSPEND: {=bool:?} }}",
                 self.RESET_TRIGGER(), self.CLEAR_TX(), self.CLEAR_RX(), self
-                .PRST_TRIGGER(), self.SW_RESET(), self.TRANS_EN(), self.CLEAR_BUS(), self
+                .PRST_TRIGGER(), self.SW_RESET(), self.CLEAR_BUS(), self
                 .AUTO_SEND_TRN_OFF(), self.AUTO_SEND_ACK_OFF(), self.ERR_HANDLER_OFF(),
                 self.AUTO_SPEEDDOWN_OFF(), self.RX_PHY_LAH_SEL_NEG(), self
-                .RX_PHY_LAH_SEL_REV(), self.TX_MODE(), self.RAW_MODE(), self.RAW_CTRL(),
-                self.NO_RST_TXCLK_CHG(), self.SP_DOWN_PERIOD(), self.AUTO_CLR_OFF_CLK(),
-                self.AUTO_CLR_OFF_DAT(), self.ALL_IN_SUSPEND()
+                .RX_PHY_LAH_SEL_REV(), self.NO_RST_TXCLK_CHG(), self.SPEED_DOWN_PERIOD(),
+                self.CLK_PDLYCHG_CLR_OFF(), self.DAT_PDLYCHG_CLR_OFF(), self
+                .ALL_IN_SUSPEND()
             )
         }
     }
-    ///SLI channel control register II.
+    ///Timing and control packets of SLIH.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct CTRL_II(pub u32);
-    impl CTRL_II {
-        ///Push one built-in protocol packet into the TX control queue.
+    pub struct SLIH_CTRL_II(pub u32);
+    impl SLIH_CTRL_II {
+        ///Bit \[0\]: Write 1 to push one control packet into the queue.
         #[must_use]
         #[inline(always)]
         pub const fn TX_CTRLQ_KICK(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///Push one built-in protocol packet into the TX control queue.
+        ///Bit \[0\]: Write 1 to push one control packet into the queue.
         #[inline(always)]
         pub const fn set_TX_CTRLQ_KICK(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///TX control-packet queue availability status.
+        ///Bit \[1\] (read-only): 1 = at least one place is free in the control packet queue.
         #[must_use]
         #[inline(always)]
         pub const fn TX_CTRLQ_AVBL(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///TX control-packet queue availability status.
+        ///Bit \[1\] (read-only): 1 = at least one place is free in the control packet queue.
         #[inline(always)]
         pub const fn set_TX_CTRLQ_AVBL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///TX control-packet queue empty status.
+        ///Bit \[2\] (read-only): 1 = the control packet queue is empty (four places free).
         #[must_use]
         #[inline(always)]
         pub const fn TX_CTRLQ_EMPTY(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///TX control-packet queue empty status.
+        ///Bit \[2\] (read-only): 1 = the control packet queue is empty (four places free).
         #[inline(always)]
         pub const fn set_TX_CTRLQ_EMPTY(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///Built-in protocol control-packet format.
+        ///Bits \[6:4\]: Packet that bit 0 sends: 0 = train, 1 = acknowledge.
         #[must_use]
         #[inline(always)]
         pub const fn REG_TX_CTRLPKT_FORM(&self) -> u8 {
             let val = (self.0 >> 4usize) & 0x07;
             val as u8
         }
-        ///Built-in protocol control-packet format.
+        ///Bits \[6:4\]: Packet that bit 0 sends: 0 = train, 1 = acknowledge.
         #[inline(always)]
         pub const fn set_REG_TX_CTRLPKT_FORM(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
         }
-        ///No-traffic connection-check period selection.
+        ///Bits \[9:8\]: Without payload traffic, the pattern is sent and the connection is checked: 0 = 16 us, 1 = 8 us, 2 = 4 us, 3 = 32 us. The no-traffic interrupt comes at twice that time.
         #[must_use]
         #[inline(always)]
         pub const fn NO_TRAFFIC_PERIOD(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x03;
             val as u8
         }
-        ///No-traffic connection-check period selection.
+        ///Bits \[9:8\]: Without payload traffic, the pattern is sent and the connection is checked: 0 = 16 us, 1 = 8 us, 2 = 4 us, 3 = 32 us. The no-traffic interrupt comes at twice that time.
         #[inline(always)]
         pub const fn set_NO_TRAFFIC_PERIOD(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
         }
-        ///TX sync mask period for speed-difference tolerance.
+        ///Bits \[11:10\]: Wait that avoids a wrong sync when transmit and receive speeds differ much, at 500 MHz: 0 = 2 us, 1 = 1 us, 2 = 3 us, 3 = 4 us.
         #[must_use]
         #[inline(always)]
         pub const fn TX_SYNC_MASK_PERIOD(&self) -> u8 {
             let val = (self.0 >> 10usize) & 0x03;
             val as u8
         }
-        ///TX sync mask period for speed-difference tolerance.
+        ///Bits \[11:10\]: Wait that avoids a wrong sync when transmit and receive speeds differ much, at 500 MHz: 0 = 2 us, 1 = 1 us, 2 = 3 us, 3 = 4 us.
         #[inline(always)]
         pub const fn set_TX_SYNC_MASK_PERIOD(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
         }
-        ///Mask period for sending train packets after TX/RX suspend.
+        ///Bits \[13:12\]: Wait before sending a training packet when both lanes are suspended, at a 500 MHz engine clock: 0 = 1 us, 1 = 0.5 us, 2 = 1.5 us, 3 = 2 us.
         #[must_use]
         #[inline(always)]
         pub const fn TX_TRAIN_MASK_PERIOD(&self) -> u8 {
             let val = (self.0 >> 12usize) & 0x03;
             val as u8
         }
-        ///Mask period for sending train packets after TX/RX suspend.
+        ///Bits \[13:12\]: Wait before sending a training packet when both lanes are suspended, at a 500 MHz engine clock: 0 = 1 us, 1 = 0.5 us, 2 = 1.5 us, 3 = 2 us.
         #[inline(always)]
         pub const fn set_TX_TRAIN_MASK_PERIOD(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
         }
-        ///SLIV TX enter-suspend wait count. Number of cycles the TX waits before entering suspend state. Set to 0b11 (maximum) for reliable suspend handshake on SLIV. Only meaningful for the SLIV sub-channel.
-        #[must_use]
+    }
+    impl Default for SLIH_CTRL_II {
         #[inline(always)]
-        pub const fn SLIV_TX_ENT_SUSPEND(&self) -> u8 {
-            let val = (self.0 >> 14usize) & 0x03;
-            val as u8
-        }
-        ///SLIV TX enter-suspend wait count. Number of cycles the TX waits before entering suspend state. Set to 0b11 (maximum) for reliable suspend handshake on SLIV. Only meaningful for the SLIV sub-channel.
-        #[inline(always)]
-        pub const fn set_SLIV_TX_ENT_SUSPEND(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
-        }
-        ///Built-in protocol register-write address; SLIM/SLIV.
-        #[must_use]
-        #[inline(always)]
-        pub const fn REG_WRITE_ADDR(&self) -> u8 {
-            let val = (self.0 >> 16usize) & 0xff;
-            val as u8
-        }
-        ///Built-in protocol register-write address; SLIM/SLIV.
-        #[inline(always)]
-        pub const fn set_REG_WRITE_ADDR(&mut self, val: u8) {
-            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
-        }
-        ///Built-in protocol register-read address; SLIM only.
-        #[must_use]
-        #[inline(always)]
-        pub const fn REG_READ_ADDR(&self) -> u8 {
-            let val = (self.0 >> 24usize) & 0xff;
-            val as u8
-        }
-        ///Built-in protocol register-read address; SLIM only.
-        #[inline(always)]
-        pub const fn set_REG_READ_ADDR(&mut self, val: u8) {
-            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        fn default() -> SLIH_CTRL_II {
+            SLIH_CTRL_II(0)
         }
     }
-    impl Default for CTRL_II {
-        #[inline(always)]
-        fn default() -> CTRL_II {
-            CTRL_II(0)
-        }
-    }
-    impl core::fmt::Debug for CTRL_II {
+    impl core::fmt::Debug for SLIH_CTRL_II {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("CTRL_II")
+            f.debug_struct("SLIH_CTRL_II")
                 .field("TX_CTRLQ_KICK", &self.TX_CTRLQ_KICK())
                 .field("TX_CTRLQ_AVBL", &self.TX_CTRLQ_AVBL())
                 .field("TX_CTRLQ_EMPTY", &self.TX_CTRLQ_EMPTY())
@@ -90794,462 +91313,539 @@ pub mod sli_ast2700_v1 {
                 .field("NO_TRAFFIC_PERIOD", &self.NO_TRAFFIC_PERIOD())
                 .field("TX_SYNC_MASK_PERIOD", &self.TX_SYNC_MASK_PERIOD())
                 .field("TX_TRAIN_MASK_PERIOD", &self.TX_TRAIN_MASK_PERIOD())
-                .field("SLIV_TX_ENT_SUSPEND", &self.SLIV_TX_ENT_SUSPEND())
-                .field("REG_WRITE_ADDR", &self.REG_WRITE_ADDR())
-                .field("REG_READ_ADDR", &self.REG_READ_ADDR())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for CTRL_II {
+    impl defmt::Format for SLIH_CTRL_II {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "CTRL_II {{ TX_CTRLQ_KICK: {=bool:?}, TX_CTRLQ_AVBL: {=bool:?}, TX_CTRLQ_EMPTY: {=bool:?}, REG_TX_CTRLPKT_FORM: {=u8:?}, NO_TRAFFIC_PERIOD: {=u8:?}, TX_SYNC_MASK_PERIOD: {=u8:?}, TX_TRAIN_MASK_PERIOD: {=u8:?}, SLIV_TX_ENT_SUSPEND: {=u8:?}, REG_WRITE_ADDR: {=u8:?}, REG_READ_ADDR: {=u8:?} }}",
+                "SLIH_CTRL_II {{ TX_CTRLQ_KICK: {=bool:?}, TX_CTRLQ_AVBL: {=bool:?}, TX_CTRLQ_EMPTY: {=bool:?}, REG_TX_CTRLPKT_FORM: {=u8:?}, NO_TRAFFIC_PERIOD: {=u8:?}, TX_SYNC_MASK_PERIOD: {=u8:?}, TX_TRAIN_MASK_PERIOD: {=u8:?} }}",
                 self.TX_CTRLQ_KICK(), self.TX_CTRLQ_AVBL(), self.TX_CTRLQ_EMPTY(), self
                 .REG_TX_CTRLPKT_FORM(), self.NO_TRAFFIC_PERIOD(), self
-                .TX_SYNC_MASK_PERIOD(), self.TX_TRAIN_MASK_PERIOD(), self
-                .SLIV_TX_ENT_SUSPEND(), self.REG_WRITE_ADDR(), self.REG_READ_ADDR()
+                .TX_SYNC_MASK_PERIOD(), self.TX_TRAIN_MASK_PERIOD()
             )
         }
     }
-    ///SLI channel control register III. Contains engine clock select, PHY clock select, and pad delays. Pad delay field meaning differs between SLIM and SLIH/SLIV — see register description.
+    ///Clock lane delays of the link.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct CTRL_III(pub u32);
-    impl CTRL_III {
-        ///Pad delay for RX lane 0 (6-bit value, 0–63). Used on all sub-channels (SLIM/SLIH/SLIV).
+    pub struct SLIH_CTRL_IV(pub u32);
+    impl SLIH_CTRL_IV {
+        ///Bits \[5:0\]: Receive clock delay stages. Bit 5 inverts the clock, the rest is the delay.
         #[must_use]
         #[inline(always)]
-        pub const fn PAD_DLY_0(&self) -> u8 {
+        pub const fn RX_CLK_DLY(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x3f;
             val as u8
         }
-        ///Pad delay for RX lane 0 (6-bit value, 0–63). Used on all sub-channels (SLIM/SLIH/SLIV).
+        ///Bits \[5:0\]: Receive clock delay stages. Bit 5 inverts the clock, the rest is the delay.
         #[inline(always)]
-        pub const fn set_PAD_DLY_0(&mut self, val: u8) {
+        pub const fn set_RX_CLK_DLY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
         }
-        ///Pad delay for RX lane 1 (6-bit value, 0–63). Used on all sub-channels (SLIM/SLIH/SLIV).
+        ///Bits \[11:6\]: Transmit clock delay stages. Bit 11 inverts the clock, the rest is the delay.
         #[must_use]
         #[inline(always)]
-        pub const fn PAD_DLY_1(&self) -> u8 {
+        pub const fn TX_CLK_DLY(&self) -> u8 {
             let val = (self.0 >> 6usize) & 0x3f;
             val as u8
         }
-        ///Pad delay for RX lane 1 (6-bit value, 0–63). Used on all sub-channels (SLIM/SLIH/SLIV).
+        ///Bits \[11:6\]: Transmit clock delay stages. Bit 11 inverts the clock, the rest is the delay.
         #[inline(always)]
-        pub const fn set_PAD_DLY_1(&mut self, val: u8) {
+        pub const fn set_TX_CLK_DLY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 6usize)) | (((val as u32) & 0x3f) << 6usize);
         }
-        ///Pad delay for lane 2 / TX lane 0 (6-bit value, 0–63). SLIH/SLIV: TX lane 0 (PAD_DLY_TX0). SLIM: RX lane 2 (PAD_DLY_RX2).
+        ///Bit \[24\]: Transmit PHY clock ring enable.
         #[must_use]
         #[inline(always)]
-        pub const fn PAD_DLY_2(&self) -> u8 {
+        pub const fn TX_CLK_RING_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Transmit PHY clock ring enable.
+        #[inline(always)]
+        pub const fn set_TX_CLK_RING_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Receive PHY clock ring enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_CLK_RING_EN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Receive PHY clock ring enable.
+        #[inline(always)]
+        pub const fn set_RX_CLK_RING_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for SLIH_CTRL_IV {
+        #[inline(always)]
+        fn default() -> SLIH_CTRL_IV {
+            SLIH_CTRL_IV(0)
+        }
+    }
+    impl core::fmt::Debug for SLIH_CTRL_IV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIH_CTRL_IV")
+                .field("RX_CLK_DLY", &self.RX_CLK_DLY())
+                .field("TX_CLK_DLY", &self.TX_CLK_DLY())
+                .field("TX_CLK_RING_EN", &self.TX_CLK_RING_EN())
+                .field("RX_CLK_RING_EN", &self.RX_CLK_RING_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIH_CTRL_IV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIH_CTRL_IV {{ RX_CLK_DLY: {=u8:?}, TX_CLK_DLY: {=u8:?}, TX_CLK_RING_EN: {=bool:?}, RX_CLK_RING_EN: {=bool:?} }}",
+                self.RX_CLK_DLY(), self.TX_CLK_DLY(), self.TX_CLK_RING_EN(), self
+                .RX_CLK_RING_EN()
+            )
+        }
+    }
+    ///Clocks and receive data delays of SLIH, CPU die.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIH_DLY_CPU(pub u32);
+    impl SLIH_DLY_CPU {
+        ///Bits \[5:0\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_UP4(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[inline(always)]
+        pub const fn set_RX_DLY_UP4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[11:6\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_UP5(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[11:6\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[inline(always)]
+        pub const fn set_RX_DLY_UP5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 6usize)) | (((val as u32) & 0x3f) << 6usize);
+        }
+        ///Bits \[17:12\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_DN4(&self) -> u8 {
             let val = (self.0 >> 12usize) & 0x3f;
             val as u8
         }
-        ///Pad delay for lane 2 / TX lane 0 (6-bit value, 0–63). SLIH/SLIV: TX lane 0 (PAD_DLY_TX0). SLIM: RX lane 2 (PAD_DLY_RX2).
+        ///Bits \[17:12\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[inline(always)]
-        pub const fn set_PAD_DLY_2(&mut self, val: u8) {
+        pub const fn set_RX_DLY_DN4(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 12usize)) | (((val as u32) & 0x3f) << 12usize);
         }
-        ///Pad delay for lane 3 / TX lane 1 (6-bit value, 0–63). SLIH/SLIV: TX lane 1 (PAD_DLY_TX1). SLIM: RX lane 3 (PAD_DLY_RX3).
+        ///Bits \[23:18\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[must_use]
         #[inline(always)]
-        pub const fn PAD_DLY_3(&self) -> u8 {
+        pub const fn RX_DLY_DN5(&self) -> u8 {
             let val = (self.0 >> 18usize) & 0x3f;
             val as u8
         }
-        ///Pad delay for lane 3 / TX lane 1 (6-bit value, 0–63). SLIH/SLIV: TX lane 1 (PAD_DLY_TX1). SLIM: RX lane 3 (PAD_DLY_RX3).
+        ///Bits \[23:18\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[inline(always)]
-        pub const fn set_PAD_DLY_3(&mut self, val: u8) {
+        pub const fn set_RX_DLY_DN5(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 18usize)) | (((val as u32) & 0x3f) << 18usize);
         }
-        ///PHY TX clock frequency select. Controls the SLI PHY serializer/deserializer clock.
+        ///Bits \[27:24\]: Transmit clock of the link.
         #[must_use]
         #[inline(always)]
-        pub const fn PHYCLK_SEL(&self) -> u8 {
+        pub const fn TXCLK_SEL(&self) -> SLI_TXCLK_SEL {
             let val = (self.0 >> 24usize) & 0x0f;
-            val as u8
+            SLI_TXCLK_SEL::from_bits(val as u8)
         }
-        ///PHY TX clock frequency select. Controls the SLI PHY serializer/deserializer clock.
+        ///Bits \[27:24\]: Transmit clock of the link.
         #[inline(always)]
-        pub const fn set_PHYCLK_SEL(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        pub const fn set_TXCLK_SEL(&mut self, val: SLI_TXCLK_SEL) {
+            self.0 = (self.0 & !(0x0f << 24usize))
+                | (((val.to_bits() as u32) & 0x0f) << 24usize);
         }
-        ///Engine clock frequency select. Controls the SLI engine (logic) clock.
+        ///Bits \[31:28\]: Engine clock of SLIM and SLIH. The SLIV engine clock on the CPU die is set in the system controller, on the I/O die it is a third of the downstream link clock.
         #[must_use]
         #[inline(always)]
-        pub const fn CLK_SEL(&self) -> u8 {
+        pub const fn CLK_SEL(&self) -> SLI_CLK_SEL {
             let val = (self.0 >> 28usize) & 0x0f;
-            val as u8
+            SLI_CLK_SEL::from_bits(val as u8)
         }
-        ///Engine clock frequency select. Controls the SLI engine (logic) clock.
+        ///Bits \[31:28\]: Engine clock of SLIM and SLIH. The SLIV engine clock on the CPU die is set in the system controller, on the I/O die it is a third of the downstream link clock.
         #[inline(always)]
-        pub const fn set_CLK_SEL(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        pub const fn set_CLK_SEL(&mut self, val: SLI_CLK_SEL) {
+            self.0 = (self.0 & !(0x0f << 28usize))
+                | (((val.to_bits() as u32) & 0x0f) << 28usize);
         }
     }
-    impl Default for CTRL_III {
+    impl Default for SLIH_DLY_CPU {
         #[inline(always)]
-        fn default() -> CTRL_III {
-            CTRL_III(0)
+        fn default() -> SLIH_DLY_CPU {
+            SLIH_DLY_CPU(0)
         }
     }
-    impl core::fmt::Debug for CTRL_III {
+    impl core::fmt::Debug for SLIH_DLY_CPU {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("CTRL_III")
-                .field("PAD_DLY_0", &self.PAD_DLY_0())
-                .field("PAD_DLY_1", &self.PAD_DLY_1())
-                .field("PAD_DLY_2", &self.PAD_DLY_2())
-                .field("PAD_DLY_3", &self.PAD_DLY_3())
-                .field("PHYCLK_SEL", &self.PHYCLK_SEL())
+            f.debug_struct("SLIH_DLY_CPU")
+                .field("RX_DLY_UP4", &self.RX_DLY_UP4())
+                .field("RX_DLY_UP5", &self.RX_DLY_UP5())
+                .field("RX_DLY_DN4", &self.RX_DLY_DN4())
+                .field("RX_DLY_DN5", &self.RX_DLY_DN5())
+                .field("TXCLK_SEL", &self.TXCLK_SEL())
                 .field("CLK_SEL", &self.CLK_SEL())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for CTRL_III {
+    impl defmt::Format for SLIH_DLY_CPU {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "CTRL_III {{ PAD_DLY_0: {=u8:?}, PAD_DLY_1: {=u8:?}, PAD_DLY_2: {=u8:?}, PAD_DLY_3: {=u8:?}, PHYCLK_SEL: {=u8:?}, CLK_SEL: {=u8:?} }}",
-                self.PAD_DLY_0(), self.PAD_DLY_1(), self.PAD_DLY_2(), self.PAD_DLY_3(),
-                self.PHYCLK_SEL(), self.CLK_SEL()
+                "SLIH_DLY_CPU {{ RX_DLY_UP4: {=u8:?}, RX_DLY_UP5: {=u8:?}, RX_DLY_DN4: {=u8:?}, RX_DLY_DN5: {=u8:?}, TXCLK_SEL: {:?}, CLK_SEL: {:?} }}",
+                self.RX_DLY_UP4(), self.RX_DLY_UP5(), self.RX_DLY_DN4(), self
+                .RX_DLY_DN5(), self.TXCLK_SEL(), self.CLK_SEL()
             )
         }
     }
-    ///SLI channel control register IV. SLIM TX pad delays — 4 lanes of 6 bits each. Not used on SLIH or SLIV.
+    ///Clocks and receive data delays of SLIH, I/O die.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct CTRL_IV(pub u32);
-    impl CTRL_IV {
-        ///SLIM TX pad delay for lane 0 (6-bit, 0–63).
+    pub struct SLIH_DLY_IO(pub u32);
+    impl SLIH_DLY_IO {
+        ///Bits \[4:0\]: Delay stages, 0 to 0x1F.
         #[must_use]
         #[inline(always)]
-        pub const fn PAD_DLY_TX0(&self) -> u8 {
-            let val = (self.0 >> 0usize) & 0x3f;
+        pub const fn RX_DLY_DN4(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
             val as u8
         }
-        ///SLIM TX pad delay for lane 0 (6-bit, 0–63).
+        ///Bits \[4:0\]: Delay stages, 0 to 0x1F.
         #[inline(always)]
-        pub const fn set_PAD_DLY_TX0(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        pub const fn set_RX_DLY_DN4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
         }
-        ///SLIM TX pad delay for lane 1 (6-bit, 0–63).
+        ///Bits \[10:6\]: Delay stages, 0 to 0x1F.
         #[must_use]
         #[inline(always)]
-        pub const fn PAD_DLY_TX1(&self) -> u8 {
-            let val = (self.0 >> 6usize) & 0x3f;
+        pub const fn RX_DLY_DN5(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x1f;
             val as u8
         }
-        ///SLIM TX pad delay for lane 1 (6-bit, 0–63).
+        ///Bits \[10:6\]: Delay stages, 0 to 0x1F.
         #[inline(always)]
-        pub const fn set_PAD_DLY_TX1(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x3f << 6usize)) | (((val as u32) & 0x3f) << 6usize);
+        pub const fn set_RX_DLY_DN5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 6usize)) | (((val as u32) & 0x1f) << 6usize);
         }
-        ///SLIM TX pad delay for lane 2 (6-bit, 0–63).
+        ///Bits \[16:12\]: Delay stages, 0 to 0x1F.
         #[must_use]
         #[inline(always)]
-        pub const fn PAD_DLY_TX2(&self) -> u8 {
-            let val = (self.0 >> 12usize) & 0x3f;
+        pub const fn RX_DLY_UP4(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x1f;
             val as u8
         }
-        ///SLIM TX pad delay for lane 2 (6-bit, 0–63).
+        ///Bits \[16:12\]: Delay stages, 0 to 0x1F.
         #[inline(always)]
-        pub const fn set_PAD_DLY_TX2(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x3f << 12usize)) | (((val as u32) & 0x3f) << 12usize);
+        pub const fn set_RX_DLY_UP4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 12usize)) | (((val as u32) & 0x1f) << 12usize);
         }
-        ///SLIM TX pad delay for lane 3 (6-bit, 0–63).
+        ///Bits \[22:18\]: Delay stages, 0 to 0x1F.
         #[must_use]
         #[inline(always)]
-        pub const fn PAD_DLY_TX3(&self) -> u8 {
-            let val = (self.0 >> 18usize) & 0x3f;
+        pub const fn RX_DLY_UP5(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x1f;
             val as u8
         }
-        ///SLIM TX pad delay for lane 3 (6-bit, 0–63).
+        ///Bits \[22:18\]: Delay stages, 0 to 0x1F.
         #[inline(always)]
-        pub const fn set_PAD_DLY_TX3(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x3f << 18usize)) | (((val as u32) & 0x3f) << 18usize);
+        pub const fn set_RX_DLY_UP5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 18usize)) | (((val as u32) & 0x1f) << 18usize);
+        }
+        ///Bits \[27:24\]: Transmit clock of the link.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXCLK_SEL(&self) -> SLI_TXCLK_SEL {
+            let val = (self.0 >> 24usize) & 0x0f;
+            SLI_TXCLK_SEL::from_bits(val as u8)
+        }
+        ///Bits \[27:24\]: Transmit clock of the link.
+        #[inline(always)]
+        pub const fn set_TXCLK_SEL(&mut self, val: SLI_TXCLK_SEL) {
+            self.0 = (self.0 & !(0x0f << 24usize))
+                | (((val.to_bits() as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[31:28\]: Engine clock of SLIM and SLIH. The SLIV engine clock on the CPU die is set in the system controller, on the I/O die it is a third of the downstream link clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_SEL(&self) -> SLI_CLK_SEL {
+            let val = (self.0 >> 28usize) & 0x0f;
+            SLI_CLK_SEL::from_bits(val as u8)
+        }
+        ///Bits \[31:28\]: Engine clock of SLIM and SLIH. The SLIV engine clock on the CPU die is set in the system controller, on the I/O die it is a third of the downstream link clock.
+        #[inline(always)]
+        pub const fn set_CLK_SEL(&mut self, val: SLI_CLK_SEL) {
+            self.0 = (self.0 & !(0x0f << 28usize))
+                | (((val.to_bits() as u32) & 0x0f) << 28usize);
         }
     }
-    impl Default for CTRL_IV {
+    impl Default for SLIH_DLY_IO {
         #[inline(always)]
-        fn default() -> CTRL_IV {
-            CTRL_IV(0)
+        fn default() -> SLIH_DLY_IO {
+            SLIH_DLY_IO(0)
         }
     }
-    impl core::fmt::Debug for CTRL_IV {
+    impl core::fmt::Debug for SLIH_DLY_IO {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("CTRL_IV")
-                .field("PAD_DLY_TX0", &self.PAD_DLY_TX0())
-                .field("PAD_DLY_TX1", &self.PAD_DLY_TX1())
-                .field("PAD_DLY_TX2", &self.PAD_DLY_TX2())
-                .field("PAD_DLY_TX3", &self.PAD_DLY_TX3())
+            f.debug_struct("SLIH_DLY_IO")
+                .field("RX_DLY_DN4", &self.RX_DLY_DN4())
+                .field("RX_DLY_DN5", &self.RX_DLY_DN5())
+                .field("RX_DLY_UP4", &self.RX_DLY_UP4())
+                .field("RX_DLY_UP5", &self.RX_DLY_UP5())
+                .field("TXCLK_SEL", &self.TXCLK_SEL())
+                .field("CLK_SEL", &self.CLK_SEL())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for CTRL_IV {
+    impl defmt::Format for SLIH_DLY_IO {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "CTRL_IV {{ PAD_DLY_TX0: {=u8:?}, PAD_DLY_TX1: {=u8:?}, PAD_DLY_TX2: {=u8:?}, PAD_DLY_TX3: {=u8:?} }}",
-                self.PAD_DLY_TX0(), self.PAD_DLY_TX1(), self.PAD_DLY_TX2(), self
-                .PAD_DLY_TX3()
+                "SLIH_DLY_IO {{ RX_DLY_DN4: {=u8:?}, RX_DLY_DN5: {=u8:?}, RX_DLY_UP4: {=u8:?}, RX_DLY_UP5: {=u8:?}, TXCLK_SEL: {:?}, CLK_SEL: {:?} }}",
+                self.RX_DLY_DN4(), self.RX_DLY_DN5(), self.RX_DLY_UP4(), self
+                .RX_DLY_UP5(), self.TXCLK_SEL(), self.CLK_SEL()
             )
         }
     }
-    ///SLI interrupt status / enable bits. Used by both INTR_EN and INTR_STATUS with the same bit positions. In INTR_STATUS: bits are set by hardware and cleared by writing 1. In INTR_EN: write 1 to enable the corresponding INTR_STATUS bit.
+    ///Interrupt enables of SLIH: 1 = enabled.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct INTR(pub u32);
-    impl INTR {
-        ///RX is idle (no incoming data).
+    pub struct SLIH_IRQ_EN(pub u32);
+    impl SLIH_IRQ_EN {
+        ///Bit \[0\]: Receive lane is in the idle state.
         #[must_use]
         #[inline(always)]
         pub const fn RX_IDLE(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///RX is idle (no incoming data).
+        ///Bit \[0\]: Receive lane is in the idle state.
         #[inline(always)]
         pub const fn set_RX_IDLE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///RX has entered suspend state. Poll together with TX_SUSPEND to confirm both sides are suspended before issuing CLEAR_BUS or changing pad delays.
+        ///Bit \[1\]: Receive lane is in the suspend state.
         #[must_use]
         #[inline(always)]
         pub const fn RX_SUSPEND(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///RX has entered suspend state. Poll together with TX_SUSPEND to confirm both sides are suspended before issuing CLEAR_BUS or changing pad delays.
+        ///Bit \[1\]: Receive lane is in the suspend state.
         #[inline(always)]
         pub const fn set_RX_SUSPEND(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///TX is idle (no pending transactions).
+        ///Bit \[2\]: Transmit lane is in the idle state.
         #[must_use]
         #[inline(always)]
         pub const fn TX_IDLE(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///TX is idle (no pending transactions).
+        ///Bit \[2\]: Transmit lane is in the idle state.
         #[inline(always)]
         pub const fn set_TX_IDLE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///TX is actively sending training packets.
+        ///Bit \[3\]: Transmit lane is in the training state.
         #[must_use]
         #[inline(always)]
         pub const fn TX_TRAIN(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///TX is actively sending training packets.
+        ///Bit \[3\]: Transmit lane is in the training state.
         #[inline(always)]
         pub const fn set_TX_TRAIN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
-        ///TX has entered suspend state. Set after CLEAR_BUS or link idle; cleared automatically on restart. Used together with RX_SUSPEND to confirm a clean idle state.
+        ///Bit \[4\]: Transmit lane is in the suspend state.
         #[must_use]
         #[inline(always)]
         pub const fn TX_SUSPEND(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///TX has entered suspend state. Set after CLEAR_BUS or link idle; cleared automatically on restart. Used together with RX_SUSPEND to confirm a clean idle state.
+        ///Bit \[4\]: Transmit lane is in the suspend state.
         #[inline(always)]
         pub const fn set_TX_SUSPEND(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
+        ///Bit \[5\]: Overflow of the transaction receive FIFO, packets are lost.
         #[must_use]
         #[inline(always)]
         pub const fn RX_FIFO_OVERFLOW(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
+        ///Bit \[5\]: Overflow of the transaction receive FIFO, packets are lost.
         #[inline(always)]
         pub const fn set_RX_FIFO_OVERFLOW(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///RX disconnection detected. Remote peer stopped transmitting.
+        ///Bit \[6\]: Receive lane lost its link, a new link up is needed.
         #[must_use]
         #[inline(always)]
         pub const fn RX_DISCONN(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///RX disconnection detected. Remote peer stopped transmitting.
+        ///Bit \[6\]: Receive lane lost its link, a new link up is needed.
         #[inline(always)]
         pub const fn set_RX_DISCONN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
+        ///Bit \[7\]: Transmitter finished sending training packets.
         #[must_use]
         #[inline(always)]
         pub const fn TX_TRAINS_DONE(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
+        ///Bit \[7\]: Transmitter finished sending training packets.
         #[inline(always)]
         pub const fn set_TX_TRAINS_DONE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
+        ///Bit \[8\]: A register read through control packets is done.
         #[must_use]
         #[inline(always)]
         pub const fn REG_READ_DONE(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
+        ///Bit \[8\]: A register read through control packets is done.
         #[inline(always)]
         pub const fn set_REG_READ_DONE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
+        ///Bit \[9\]: A register write through control packets is done.
         #[must_use]
         #[inline(always)]
         pub const fn REG_WRITE_DONE(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
+        ///Bit \[9\]: A register write through control packets is done.
         #[inline(always)]
         pub const fn set_REG_WRITE_DONE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///RX training packet received during calibration.
+        ///Bit \[10\]: Training packet received.
         #[must_use]
         #[inline(always)]
         pub const fn RX_TRAIN_PKT(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///RX training packet received during calibration.
+        ///Bit \[10\]: Training packet received.
         #[inline(always)]
         pub const fn set_RX_TRAIN_PKT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
         }
+        ///Bit \[11\]: Acknowledge packet received.
         #[must_use]
         #[inline(always)]
         pub const fn RX_ACK_PKT(&self) -> bool {
             let val = (self.0 >> 11usize) & 0x01;
             val != 0
         }
+        ///Bit \[11\]: Acknowledge packet received.
         #[inline(always)]
         pub const fn set_RX_ACK_PKT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
         }
-        ///RX NACK received from remote peer. Indicates the remote end rejected a transaction.
-        #[must_use]
-        #[inline(always)]
-        pub const fn RX_NACK(&self) -> bool {
-            let val = (self.0 >> 12usize) & 0x01;
-            val != 0
-        }
-        ///RX NACK received from remote peer. Indicates the remote end rejected a transaction.
-        #[inline(always)]
-        pub const fn set_RX_NACK(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
-        }
-        ///RX data error detected. Indicates a receive-side protocol error. Link must be reset.
+        ///Bit \[13\]: Error packet received.
         #[must_use]
         #[inline(always)]
         pub const fn RX_ERR(&self) -> bool {
             let val = (self.0 >> 13usize) & 0x01;
             val != 0
         }
-        ///RX data error detected. Indicates a receive-side protocol error. Link must be reset.
+        ///Bit \[13\]: Error packet received.
         #[inline(always)]
         pub const fn set_RX_ERR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
         }
+        ///Bit \[14\]: A register read through control packets failed.
         #[must_use]
         #[inline(always)]
         pub const fn REG_READ_FAILED(&self) -> bool {
             let val = (self.0 >> 14usize) & 0x01;
             val != 0
         }
+        ///Bit \[14\]: A register read through control packets failed.
         #[inline(always)]
         pub const fn set_REG_READ_FAILED(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
         }
-        ///RX synchronisation achieved (link training complete).
+        ///Bit \[15\]: Sync data received while the serial PHY links up.
         #[must_use]
         #[inline(always)]
         pub const fn RX_SYNC(&self) -> bool {
             let val = (self.0 >> 15usize) & 0x01;
             val != 0
         }
-        ///RX synchronisation achieved (link training complete).
+        ///Bit \[15\]: Sync data received while the serial PHY links up.
         #[inline(always)]
         pub const fn set_RX_SYNC(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
         }
-        #[must_use]
-        #[inline(always)]
-        pub const fn BUS_READ_FIFO_OVERFLOW(&self) -> bool {
-            let val = (self.0 >> 16usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_BUS_READ_FIFO_OVERFLOW(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
-        }
-        ///ACK response reported system error.
-        #[must_use]
-        #[inline(always)]
-        pub const fn ACK_SYS_ERR(&self) -> bool {
-            let val = (self.0 >> 17usize) & 0x01;
-            val != 0
-        }
-        ///ACK response reported system error.
-        #[inline(always)]
-        pub const fn set_ACK_SYS_ERR(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
-        }
-        ///SLIM CPU-die MBID loss interrupt.
-        #[must_use]
-        #[inline(always)]
-        pub const fn MBID_LOSS(&self) -> bool {
-            let val = (self.0 >> 18usize) & 0x01;
-            val != 0
-        }
-        ///SLIM CPU-die MBID loss interrupt.
-        #[inline(always)]
-        pub const fn set_MBID_LOSS(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
-        }
+        ///Bit \[24\]: Overflow of the receive PHY FIFO.
         #[must_use]
         #[inline(always)]
         pub const fn RX_PHY_FIFO_OVERFLOW(&self) -> bool {
             let val = (self.0 >> 24usize) & 0x01;
             val != 0
         }
+        ///Bit \[24\]: Overflow of the receive PHY FIFO.
         #[inline(always)]
         pub const fn set_RX_PHY_FIFO_OVERFLOW(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
         }
+        ///Bit \[25\]: Underflow of the transmit PHY FIFO.
         #[must_use]
         #[inline(always)]
         pub const fn TX_PHY_FIFO_UNDERFLOW(&self) -> bool {
             let val = (self.0 >> 25usize) & 0x01;
             val != 0
         }
+        ///Bit \[25\]: Underflow of the transmit PHY FIFO.
         #[inline(always)]
         pub const fn set_TX_PHY_FIFO_UNDERFLOW(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
         }
     }
-    impl Default for INTR {
+    impl Default for SLIH_IRQ_EN {
         #[inline(always)]
-        fn default() -> INTR {
-            INTR(0)
+        fn default() -> SLIH_IRQ_EN {
+            SLIH_IRQ_EN(0)
         }
     }
-    impl core::fmt::Debug for INTR {
+    impl core::fmt::Debug for SLIH_IRQ_EN {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("INTR")
+            f.debug_struct("SLIH_IRQ_EN")
                 .field("RX_IDLE", &self.RX_IDLE())
                 .field("RX_SUSPEND", &self.RX_SUSPEND())
                 .field("TX_IDLE", &self.TX_IDLE())
@@ -91262,7 +91858,803 @@ pub mod sli_ast2700_v1 {
                 .field("REG_WRITE_DONE", &self.REG_WRITE_DONE())
                 .field("RX_TRAIN_PKT", &self.RX_TRAIN_PKT())
                 .field("RX_ACK_PKT", &self.RX_ACK_PKT())
-                .field("RX_NACK", &self.RX_NACK())
+                .field("RX_ERR", &self.RX_ERR())
+                .field("REG_READ_FAILED", &self.REG_READ_FAILED())
+                .field("RX_SYNC", &self.RX_SYNC())
+                .field("RX_PHY_FIFO_OVERFLOW", &self.RX_PHY_FIFO_OVERFLOW())
+                .field("TX_PHY_FIFO_UNDERFLOW", &self.TX_PHY_FIFO_UNDERFLOW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIH_IRQ_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIH_IRQ_EN {{ RX_IDLE: {=bool:?}, RX_SUSPEND: {=bool:?}, TX_IDLE: {=bool:?}, TX_TRAIN: {=bool:?}, TX_SUSPEND: {=bool:?}, RX_FIFO_OVERFLOW: {=bool:?}, RX_DISCONN: {=bool:?}, TX_TRAINS_DONE: {=bool:?}, REG_READ_DONE: {=bool:?}, REG_WRITE_DONE: {=bool:?}, RX_TRAIN_PKT: {=bool:?}, RX_ACK_PKT: {=bool:?}, RX_ERR: {=bool:?}, REG_READ_FAILED: {=bool:?}, RX_SYNC: {=bool:?}, RX_PHY_FIFO_OVERFLOW: {=bool:?}, TX_PHY_FIFO_UNDERFLOW: {=bool:?} }}",
+                self.RX_IDLE(), self.RX_SUSPEND(), self.TX_IDLE(), self.TX_TRAIN(), self
+                .TX_SUSPEND(), self.RX_FIFO_OVERFLOW(), self.RX_DISCONN(), self
+                .TX_TRAINS_DONE(), self.REG_READ_DONE(), self.REG_WRITE_DONE(), self
+                .RX_TRAIN_PKT(), self.RX_ACK_PKT(), self.RX_ERR(), self
+                .REG_READ_FAILED(), self.RX_SYNC(), self.RX_PHY_FIFO_OVERFLOW(), self
+                .TX_PHY_FIFO_UNDERFLOW()
+            )
+        }
+    }
+    ///Interrupt status of SLIH, same bits as the enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIH_IRQ_STA(pub u32);
+    impl SLIH_IRQ_STA {
+        ///Bit \[0\] (write 1 to clear): Receive lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Receive lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_RX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Receive lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Receive lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_RX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Transmit lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Transmit lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Transmit lane is in the training state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAIN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Transmit lane is in the training state.
+        #[inline(always)]
+        pub const fn set_TX_TRAIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Transmit lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Transmit lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_TX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+        #[inline(always)]
+        pub const fn set_RX_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DISCONN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+        #[inline(always)]
+        pub const fn set_RX_DISCONN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Transmitter finished sending training packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAINS_DONE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Transmitter finished sending training packets.
+        #[inline(always)]
+        pub const fn set_TX_TRAINS_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): A register read through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): A register read through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_READ_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): A register write through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_WRITE_DONE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): A register write through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_WRITE_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Training packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TRAIN_PKT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Training packet received.
+        #[inline(always)]
+        pub const fn set_RX_TRAIN_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Acknowledge packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ACK_PKT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Acknowledge packet received.
+        #[inline(always)]
+        pub const fn set_RX_ACK_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Error packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ERR(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Error packet received.
+        #[inline(always)]
+        pub const fn set_RX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): A register read through control packets failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_FAILED(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): A register read through control packets failed.
+        #[inline(always)]
+        pub const fn set_REG_READ_FAILED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Sync data received while the serial PHY links up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SYNC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Sync data received while the serial PHY links up.
+        #[inline(always)]
+        pub const fn set_RX_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[24\] (write 1 to clear): Overflow of the receive PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): Overflow of the receive PHY FIFO.
+        #[inline(always)]
+        pub const fn set_RX_PHY_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write 1 to clear): Underflow of the transmit PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY_FIFO_UNDERFLOW(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write 1 to clear): Underflow of the transmit PHY FIFO.
+        #[inline(always)]
+        pub const fn set_TX_PHY_FIFO_UNDERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for SLIH_IRQ_STA {
+        #[inline(always)]
+        fn default() -> SLIH_IRQ_STA {
+            SLIH_IRQ_STA(0)
+        }
+    }
+    impl core::fmt::Debug for SLIH_IRQ_STA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIH_IRQ_STA")
+                .field("RX_IDLE", &self.RX_IDLE())
+                .field("RX_SUSPEND", &self.RX_SUSPEND())
+                .field("TX_IDLE", &self.TX_IDLE())
+                .field("TX_TRAIN", &self.TX_TRAIN())
+                .field("TX_SUSPEND", &self.TX_SUSPEND())
+                .field("RX_FIFO_OVERFLOW", &self.RX_FIFO_OVERFLOW())
+                .field("RX_DISCONN", &self.RX_DISCONN())
+                .field("TX_TRAINS_DONE", &self.TX_TRAINS_DONE())
+                .field("REG_READ_DONE", &self.REG_READ_DONE())
+                .field("REG_WRITE_DONE", &self.REG_WRITE_DONE())
+                .field("RX_TRAIN_PKT", &self.RX_TRAIN_PKT())
+                .field("RX_ACK_PKT", &self.RX_ACK_PKT())
+                .field("RX_ERR", &self.RX_ERR())
+                .field("REG_READ_FAILED", &self.REG_READ_FAILED())
+                .field("RX_SYNC", &self.RX_SYNC())
+                .field("RX_PHY_FIFO_OVERFLOW", &self.RX_PHY_FIFO_OVERFLOW())
+                .field("TX_PHY_FIFO_UNDERFLOW", &self.TX_PHY_FIFO_UNDERFLOW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIH_IRQ_STA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIH_IRQ_STA {{ RX_IDLE: {=bool:?}, RX_SUSPEND: {=bool:?}, TX_IDLE: {=bool:?}, TX_TRAIN: {=bool:?}, TX_SUSPEND: {=bool:?}, RX_FIFO_OVERFLOW: {=bool:?}, RX_DISCONN: {=bool:?}, TX_TRAINS_DONE: {=bool:?}, REG_READ_DONE: {=bool:?}, REG_WRITE_DONE: {=bool:?}, RX_TRAIN_PKT: {=bool:?}, RX_ACK_PKT: {=bool:?}, RX_ERR: {=bool:?}, REG_READ_FAILED: {=bool:?}, RX_SYNC: {=bool:?}, RX_PHY_FIFO_OVERFLOW: {=bool:?}, TX_PHY_FIFO_UNDERFLOW: {=bool:?} }}",
+                self.RX_IDLE(), self.RX_SUSPEND(), self.TX_IDLE(), self.TX_TRAIN(), self
+                .TX_SUSPEND(), self.RX_FIFO_OVERFLOW(), self.RX_DISCONN(), self
+                .TX_TRAINS_DONE(), self.REG_READ_DONE(), self.REG_WRITE_DONE(), self
+                .RX_TRAIN_PKT(), self.RX_ACK_PKT(), self.RX_ERR(), self
+                .REG_READ_FAILED(), self.RX_SYNC(), self.RX_PHY_FIFO_OVERFLOW(), self
+                .TX_PHY_FIFO_UNDERFLOW()
+            )
+        }
+    }
+    ///Pad settings of the CPU die.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIH_PAD_CTRL_CPU(pub u32);
+    impl SLIH_PAD_CTRL_CPU {
+        ///Bits \[2:0\]: Drive strength P, 6 at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRVP(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Drive strength P, 6 at reset.
+        #[inline(always)]
+        pub const fn set_DRVP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[5:3\]: Drive strength N, 6 at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRVN(&self) -> u8 {
+            let val = (self.0 >> 3usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[5:3\]: Drive strength N, 6 at reset.
+        #[inline(always)]
+        pub const fn set_DRVN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 3usize)) | (((val as u32) & 0x07) << 3usize);
+        }
+        ///Bits \[8:6\]: On-die termination P, 0 at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODTP(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[8:6\]: On-die termination P, 0 at reset.
+        #[inline(always)]
+        pub const fn set_ODTP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 6usize)) | (((val as u32) & 0x07) << 6usize);
+        }
+        ///Bits \[11:9\]: On-die termination N, 0 at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODTN(&self) -> u8 {
+            let val = (self.0 >> 9usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[11:9\]: On-die termination N, 0 at reset.
+        #[inline(always)]
+        pub const fn set_ODTN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 9usize)) | (((val as u32) & 0x07) << 9usize);
+        }
+        ///Bit \[12\]: VDD on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VDDON(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: VDD on.
+        #[inline(always)]
+        pub const fn set_VDDON(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Power off, active low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWROFFN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Power off, active low.
+        #[inline(always)]
+        pub const fn set_PWROFFN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Internal power down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTPWD(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Internal power down.
+        #[inline(always)]
+        pub const fn set_INTPWD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: PG enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PGEN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: PG enable.
+        #[inline(always)]
+        pub const fn set_PGEN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[19:16\]: Pull-down strength, 0xC at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PDIO(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Pull-down strength, 0xC at reset.
+        #[inline(always)]
+        pub const fn set_PDIO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Pull-up strength, 3 at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PUIO(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Pull-up strength, 3 at reset.
+        #[inline(always)]
+        pub const fn set_PUIO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[30:24\]: Reference voltage adjust, 0x40 at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VREF_ADJ(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\]: Reference voltage adjust, 0x40 at reset.
+        #[inline(always)]
+        pub const fn set_VREF_ADJ(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+    }
+    impl Default for SLIH_PAD_CTRL_CPU {
+        #[inline(always)]
+        fn default() -> SLIH_PAD_CTRL_CPU {
+            SLIH_PAD_CTRL_CPU(0)
+        }
+    }
+    impl core::fmt::Debug for SLIH_PAD_CTRL_CPU {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIH_PAD_CTRL_CPU")
+                .field("DRVP", &self.DRVP())
+                .field("DRVN", &self.DRVN())
+                .field("ODTP", &self.ODTP())
+                .field("ODTN", &self.ODTN())
+                .field("VDDON", &self.VDDON())
+                .field("PWROFFN", &self.PWROFFN())
+                .field("INTPWD", &self.INTPWD())
+                .field("PGEN", &self.PGEN())
+                .field("PDIO", &self.PDIO())
+                .field("PUIO", &self.PUIO())
+                .field("VREF_ADJ", &self.VREF_ADJ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIH_PAD_CTRL_CPU {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIH_PAD_CTRL_CPU {{ DRVP: {=u8:?}, DRVN: {=u8:?}, ODTP: {=u8:?}, ODTN: {=u8:?}, VDDON: {=bool:?}, PWROFFN: {=bool:?}, INTPWD: {=bool:?}, PGEN: {=bool:?}, PDIO: {=u8:?}, PUIO: {=u8:?}, VREF_ADJ: {=u8:?} }}",
+                self.DRVP(), self.DRVN(), self.ODTP(), self.ODTN(), self.VDDON(), self
+                .PWROFFN(), self.INTPWD(), self.PGEN(), self.PDIO(), self.PUIO(), self
+                .VREF_ADJ()
+            )
+        }
+    }
+    ///Pad settings of the I/O die.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIH_PAD_CTRL_IO(pub u32);
+    impl SLIH_PAD_CTRL_IO {
+        ///Bits \[19:16\]: Pull-down strength, 0xD at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PDIO(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Pull-down strength, 0xD at reset.
+        #[inline(always)]
+        pub const fn set_PDIO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Pull-up strength, 4 at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PUIO(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Pull-up strength, 4 at reset.
+        #[inline(always)]
+        pub const fn set_PUIO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[26:24\]: On-die termination, 0 at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODT(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[26:24\]: On-die termination, 0 at reset.
+        #[inline(always)]
+        pub const fn set_ODT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 24usize)) | (((val as u32) & 0x07) << 24usize);
+        }
+        ///Bits \[28:27\]: Drive strength, 0 at reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRV(&self) -> u8 {
+            let val = (self.0 >> 27usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[28:27\]: Drive strength, 0 at reset.
+        #[inline(always)]
+        pub const fn set_DRV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 27usize)) | (((val as u32) & 0x03) << 27usize);
+        }
+    }
+    impl Default for SLIH_PAD_CTRL_IO {
+        #[inline(always)]
+        fn default() -> SLIH_PAD_CTRL_IO {
+            SLIH_PAD_CTRL_IO(0)
+        }
+    }
+    impl core::fmt::Debug for SLIH_PAD_CTRL_IO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIH_PAD_CTRL_IO")
+                .field("PDIO", &self.PDIO())
+                .field("PUIO", &self.PUIO())
+                .field("ODT", &self.ODT())
+                .field("DRV", &self.DRV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIH_PAD_CTRL_IO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIH_PAD_CTRL_IO {{ PDIO: {=u8:?}, PUIO: {=u8:?}, ODT: {=u8:?}, DRV: {=u8:?} }}",
+                self.PDIO(), self.PUIO(), self.ODT(), self.DRV()
+            )
+        }
+    }
+    ///Interrupt enables of SLIM: 1 = enabled.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIM_CPU_IRQ_EN(pub u32);
+    impl SLIM_CPU_IRQ_EN {
+        ///Bit \[0\]: Receive lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Receive lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_RX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Receive lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Receive lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_RX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Transmit lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Transmit lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Transmit lane is in the training state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAIN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Transmit lane is in the training state.
+        #[inline(always)]
+        pub const fn set_TX_TRAIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Transmit lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Transmit lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_TX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Overflow of the transaction receive FIFO, packets are lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Overflow of the transaction receive FIFO, packets are lost.
+        #[inline(always)]
+        pub const fn set_RX_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Receive lane lost its link, a new link up is needed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DISCONN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Receive lane lost its link, a new link up is needed.
+        #[inline(always)]
+        pub const fn set_RX_DISCONN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Transmitter finished sending training packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAINS_DONE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Transmitter finished sending training packets.
+        #[inline(always)]
+        pub const fn set_TX_TRAINS_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: A register read through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: A register read through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_READ_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: A register write through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_WRITE_DONE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: A register write through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_WRITE_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Training packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TRAIN_PKT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Training packet received.
+        #[inline(always)]
+        pub const fn set_RX_TRAIN_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Acknowledge packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ACK_PKT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Acknowledge packet received.
+        #[inline(always)]
+        pub const fn set_RX_ACK_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[13\]: Error packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ERR(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Error packet received.
+        #[inline(always)]
+        pub const fn set_RX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: A register read through control packets failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_FAILED(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: A register read through control packets failed.
+        #[inline(always)]
+        pub const fn set_REG_READ_FAILED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Sync data received while the serial PHY links up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SYNC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Sync data received while the serial PHY links up.
+        #[inline(always)]
+        pub const fn set_RX_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Overflow of the bus read FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_READ_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Overflow of the bus read FIFO.
+        #[inline(always)]
+        pub const fn set_BUS_READ_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: A system error came back in an acknowledge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACK_SYS_ERR(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: A system error came back in an acknowledge.
+        #[inline(always)]
+        pub const fn set_ACK_SYS_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Memory bus ID lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBID_LOSS(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Memory bus ID lost.
+        #[inline(always)]
+        pub const fn set_MBID_LOSS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[24\]: Overflow of the receive PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Overflow of the receive PHY FIFO.
+        #[inline(always)]
+        pub const fn set_RX_PHY_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Underflow of the transmit PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY_FIFO_UNDERFLOW(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Underflow of the transmit PHY FIFO.
+        #[inline(always)]
+        pub const fn set_TX_PHY_FIFO_UNDERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for SLIM_CPU_IRQ_EN {
+        #[inline(always)]
+        fn default() -> SLIM_CPU_IRQ_EN {
+            SLIM_CPU_IRQ_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SLIM_CPU_IRQ_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIM_CPU_IRQ_EN")
+                .field("RX_IDLE", &self.RX_IDLE())
+                .field("RX_SUSPEND", &self.RX_SUSPEND())
+                .field("TX_IDLE", &self.TX_IDLE())
+                .field("TX_TRAIN", &self.TX_TRAIN())
+                .field("TX_SUSPEND", &self.TX_SUSPEND())
+                .field("RX_FIFO_OVERFLOW", &self.RX_FIFO_OVERFLOW())
+                .field("RX_DISCONN", &self.RX_DISCONN())
+                .field("TX_TRAINS_DONE", &self.TX_TRAINS_DONE())
+                .field("REG_READ_DONE", &self.REG_READ_DONE())
+                .field("REG_WRITE_DONE", &self.REG_WRITE_DONE())
+                .field("RX_TRAIN_PKT", &self.RX_TRAIN_PKT())
+                .field("RX_ACK_PKT", &self.RX_ACK_PKT())
                 .field("RX_ERR", &self.RX_ERR())
                 .field("REG_READ_FAILED", &self.REG_READ_FAILED())
                 .field("RX_SYNC", &self.RX_SYNC())
@@ -91275,73 +92667,1211 @@ pub mod sli_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for INTR {
+    impl defmt::Format for SLIM_CPU_IRQ_EN {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "INTR {{ RX_IDLE: {=bool:?}, RX_SUSPEND: {=bool:?}, TX_IDLE: {=bool:?}, TX_TRAIN: {=bool:?}, TX_SUSPEND: {=bool:?}, RX_FIFO_OVERFLOW: {=bool:?}, RX_DISCONN: {=bool:?}, TX_TRAINS_DONE: {=bool:?}, REG_READ_DONE: {=bool:?}, REG_WRITE_DONE: {=bool:?}, RX_TRAIN_PKT: {=bool:?}, RX_ACK_PKT: {=bool:?}, RX_NACK: {=bool:?}, RX_ERR: {=bool:?}, REG_READ_FAILED: {=bool:?}, RX_SYNC: {=bool:?}, BUS_READ_FIFO_OVERFLOW: {=bool:?}, ACK_SYS_ERR: {=bool:?}, MBID_LOSS: {=bool:?}, RX_PHY_FIFO_OVERFLOW: {=bool:?}, TX_PHY_FIFO_UNDERFLOW: {=bool:?} }}",
+                "SLIM_CPU_IRQ_EN {{ RX_IDLE: {=bool:?}, RX_SUSPEND: {=bool:?}, TX_IDLE: {=bool:?}, TX_TRAIN: {=bool:?}, TX_SUSPEND: {=bool:?}, RX_FIFO_OVERFLOW: {=bool:?}, RX_DISCONN: {=bool:?}, TX_TRAINS_DONE: {=bool:?}, REG_READ_DONE: {=bool:?}, REG_WRITE_DONE: {=bool:?}, RX_TRAIN_PKT: {=bool:?}, RX_ACK_PKT: {=bool:?}, RX_ERR: {=bool:?}, REG_READ_FAILED: {=bool:?}, RX_SYNC: {=bool:?}, BUS_READ_FIFO_OVERFLOW: {=bool:?}, ACK_SYS_ERR: {=bool:?}, MBID_LOSS: {=bool:?}, RX_PHY_FIFO_OVERFLOW: {=bool:?}, TX_PHY_FIFO_UNDERFLOW: {=bool:?} }}",
                 self.RX_IDLE(), self.RX_SUSPEND(), self.TX_IDLE(), self.TX_TRAIN(), self
                 .TX_SUSPEND(), self.RX_FIFO_OVERFLOW(), self.RX_DISCONN(), self
                 .TX_TRAINS_DONE(), self.REG_READ_DONE(), self.REG_WRITE_DONE(), self
-                .RX_TRAIN_PKT(), self.RX_ACK_PKT(), self.RX_NACK(), self.RX_ERR(), self
+                .RX_TRAIN_PKT(), self.RX_ACK_PKT(), self.RX_ERR(), self
                 .REG_READ_FAILED(), self.RX_SYNC(), self.BUS_READ_FIFO_OVERFLOW(), self
                 .ACK_SYS_ERR(), self.MBID_LOSS(), self.RX_PHY_FIFO_OVERFLOW(), self
                 .TX_PHY_FIFO_UNDERFLOW()
             )
         }
     }
-    ///SLIM master arbitration function register I. Controls arbitration policy for the MBUS (SLIM) channel. Only meaningful on the SLIM sub-channel (offset 0x000).
+    ///Interrupt status of SLIM, same bits as the enables.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MARB_FUNC_I(pub u32);
-    impl MARB_FUNC_I {
-        ///Round-robin arbitration enable. 1 = use round-robin among MBUS masters. 0 = priority arbitration (default).
+    pub struct SLIM_CPU_IRQ_STA(pub u32);
+    impl SLIM_CPU_IRQ_STA {
+        ///Bit \[0\] (write 1 to clear): Receive lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Receive lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_RX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Receive lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Receive lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_RX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Transmit lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Transmit lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Transmit lane is in the training state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAIN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Transmit lane is in the training state.
+        #[inline(always)]
+        pub const fn set_TX_TRAIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Transmit lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Transmit lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_TX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+        #[inline(always)]
+        pub const fn set_RX_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DISCONN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+        #[inline(always)]
+        pub const fn set_RX_DISCONN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Transmitter finished sending training packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAINS_DONE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Transmitter finished sending training packets.
+        #[inline(always)]
+        pub const fn set_TX_TRAINS_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): A register read through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): A register read through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_READ_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): A register write through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_WRITE_DONE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): A register write through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_WRITE_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Training packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TRAIN_PKT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Training packet received.
+        #[inline(always)]
+        pub const fn set_RX_TRAIN_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Acknowledge packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ACK_PKT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Acknowledge packet received.
+        #[inline(always)]
+        pub const fn set_RX_ACK_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Error packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ERR(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Error packet received.
+        #[inline(always)]
+        pub const fn set_RX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): A register read through control packets failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_FAILED(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): A register read through control packets failed.
+        #[inline(always)]
+        pub const fn set_REG_READ_FAILED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Sync data received while the serial PHY links up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SYNC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Sync data received while the serial PHY links up.
+        #[inline(always)]
+        pub const fn set_RX_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Overflow of the bus read FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_READ_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Overflow of the bus read FIFO.
+        #[inline(always)]
+        pub const fn set_BUS_READ_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): A system error came back in an acknowledge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACK_SYS_ERR(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): A system error came back in an acknowledge.
+        #[inline(always)]
+        pub const fn set_ACK_SYS_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): Memory bus ID lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBID_LOSS(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): Memory bus ID lost.
+        #[inline(always)]
+        pub const fn set_MBID_LOSS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[24\] (write 1 to clear): Overflow of the receive PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): Overflow of the receive PHY FIFO.
+        #[inline(always)]
+        pub const fn set_RX_PHY_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write 1 to clear): Underflow of the transmit PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY_FIFO_UNDERFLOW(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write 1 to clear): Underflow of the transmit PHY FIFO.
+        #[inline(always)]
+        pub const fn set_TX_PHY_FIFO_UNDERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for SLIM_CPU_IRQ_STA {
+        #[inline(always)]
+        fn default() -> SLIM_CPU_IRQ_STA {
+            SLIM_CPU_IRQ_STA(0)
+        }
+    }
+    impl core::fmt::Debug for SLIM_CPU_IRQ_STA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIM_CPU_IRQ_STA")
+                .field("RX_IDLE", &self.RX_IDLE())
+                .field("RX_SUSPEND", &self.RX_SUSPEND())
+                .field("TX_IDLE", &self.TX_IDLE())
+                .field("TX_TRAIN", &self.TX_TRAIN())
+                .field("TX_SUSPEND", &self.TX_SUSPEND())
+                .field("RX_FIFO_OVERFLOW", &self.RX_FIFO_OVERFLOW())
+                .field("RX_DISCONN", &self.RX_DISCONN())
+                .field("TX_TRAINS_DONE", &self.TX_TRAINS_DONE())
+                .field("REG_READ_DONE", &self.REG_READ_DONE())
+                .field("REG_WRITE_DONE", &self.REG_WRITE_DONE())
+                .field("RX_TRAIN_PKT", &self.RX_TRAIN_PKT())
+                .field("RX_ACK_PKT", &self.RX_ACK_PKT())
+                .field("RX_ERR", &self.RX_ERR())
+                .field("REG_READ_FAILED", &self.REG_READ_FAILED())
+                .field("RX_SYNC", &self.RX_SYNC())
+                .field("BUS_READ_FIFO_OVERFLOW", &self.BUS_READ_FIFO_OVERFLOW())
+                .field("ACK_SYS_ERR", &self.ACK_SYS_ERR())
+                .field("MBID_LOSS", &self.MBID_LOSS())
+                .field("RX_PHY_FIFO_OVERFLOW", &self.RX_PHY_FIFO_OVERFLOW())
+                .field("TX_PHY_FIFO_UNDERFLOW", &self.TX_PHY_FIFO_UNDERFLOW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIM_CPU_IRQ_STA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIM_CPU_IRQ_STA {{ RX_IDLE: {=bool:?}, RX_SUSPEND: {=bool:?}, TX_IDLE: {=bool:?}, TX_TRAIN: {=bool:?}, TX_SUSPEND: {=bool:?}, RX_FIFO_OVERFLOW: {=bool:?}, RX_DISCONN: {=bool:?}, TX_TRAINS_DONE: {=bool:?}, REG_READ_DONE: {=bool:?}, REG_WRITE_DONE: {=bool:?}, RX_TRAIN_PKT: {=bool:?}, RX_ACK_PKT: {=bool:?}, RX_ERR: {=bool:?}, REG_READ_FAILED: {=bool:?}, RX_SYNC: {=bool:?}, BUS_READ_FIFO_OVERFLOW: {=bool:?}, ACK_SYS_ERR: {=bool:?}, MBID_LOSS: {=bool:?}, RX_PHY_FIFO_OVERFLOW: {=bool:?}, TX_PHY_FIFO_UNDERFLOW: {=bool:?} }}",
+                self.RX_IDLE(), self.RX_SUSPEND(), self.TX_IDLE(), self.TX_TRAIN(), self
+                .TX_SUSPEND(), self.RX_FIFO_OVERFLOW(), self.RX_DISCONN(), self
+                .TX_TRAINS_DONE(), self.REG_READ_DONE(), self.REG_WRITE_DONE(), self
+                .RX_TRAIN_PKT(), self.RX_ACK_PKT(), self.RX_ERR(), self
+                .REG_READ_FAILED(), self.RX_SYNC(), self.BUS_READ_FIFO_OVERFLOW(), self
+                .ACK_SYS_ERR(), self.MBID_LOSS(), self.RX_PHY_FIFO_OVERFLOW(), self
+                .TX_PHY_FIFO_UNDERFLOW()
+            )
+        }
+    }
+    ///Control of the memory bus channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIM_CTRL_I(pub u32);
+    impl SLIM_CTRL_I {
+        ///Bit \[0\]: Write 1 to reset the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to reset the channel.
+        #[inline(always)]
+        pub const fn set_RESET_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to clear the transmit side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_TX(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to clear the transmit side.
+        #[inline(always)]
+        pub const fn set_CLEAR_TX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to clear the receive side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_RX(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to clear the receive side.
+        #[inline(always)]
+        pub const fn set_CLEAR_RX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to reset the configurable registers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRST_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to reset the configurable registers.
+        #[inline(always)]
+        pub const fn set_PRST_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = hold the channel in software reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_RESET(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = hold the channel in software reset.
+        #[inline(always)]
+        pub const fn set_SW_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[6\]: Write 1 to clear the bus. On the I/O die this also clears the memory bus arbitration.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_BUS(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to clear the bus. On the I/O die this also clears the memory bus arbitration.
+        #[inline(always)]
+        pub const fn set_CLEAR_BUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: 0 = training packets are sent automatically, 1 = not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SEND_TRN_OFF(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 0 = training packets are sent automatically, 1 = not.
+        #[inline(always)]
+        pub const fn set_AUTO_SEND_TRN_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 0 = acknowledge packets are sent automatically, 1 = not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SEND_ACK_OFF(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 0 = acknowledge packets are sent automatically, 1 = not.
+        #[inline(always)]
+        pub const fn set_AUTO_SEND_ACK_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 0 = error handler on, 1 = off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_HANDLER_OFF(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 0 = error handler on, 1 = off.
+        #[inline(always)]
+        pub const fn set_ERR_HANDLER_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[12\]: Receive PHY: negative edge in advance.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_LAH_SEL_NEG(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Receive PHY: negative edge in advance.
+        #[inline(always)]
+        pub const fn set_RX_PHY_LAH_SEL_NEG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Receive PHY: latch with the reversed clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_LAH_SEL_REV(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Receive PHY: latch with the reversed clock.
+        #[inline(always)]
+        pub const fn set_RX_PHY_LAH_SEL_REV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[16\]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_RST_TXCLK_CHG(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
+        #[inline(always)]
+        pub const fn set_NO_RST_TXCLK_CHG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for SLIM_CTRL_I {
+        #[inline(always)]
+        fn default() -> SLIM_CTRL_I {
+            SLIM_CTRL_I(0)
+        }
+    }
+    impl core::fmt::Debug for SLIM_CTRL_I {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIM_CTRL_I")
+                .field("RESET_TRIGGER", &self.RESET_TRIGGER())
+                .field("CLEAR_TX", &self.CLEAR_TX())
+                .field("CLEAR_RX", &self.CLEAR_RX())
+                .field("PRST_TRIGGER", &self.PRST_TRIGGER())
+                .field("SW_RESET", &self.SW_RESET())
+                .field("CLEAR_BUS", &self.CLEAR_BUS())
+                .field("AUTO_SEND_TRN_OFF", &self.AUTO_SEND_TRN_OFF())
+                .field("AUTO_SEND_ACK_OFF", &self.AUTO_SEND_ACK_OFF())
+                .field("ERR_HANDLER_OFF", &self.ERR_HANDLER_OFF())
+                .field("RX_PHY_LAH_SEL_NEG", &self.RX_PHY_LAH_SEL_NEG())
+                .field("RX_PHY_LAH_SEL_REV", &self.RX_PHY_LAH_SEL_REV())
+                .field("NO_RST_TXCLK_CHG", &self.NO_RST_TXCLK_CHG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIM_CTRL_I {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIM_CTRL_I {{ RESET_TRIGGER: {=bool:?}, CLEAR_TX: {=bool:?}, CLEAR_RX: {=bool:?}, PRST_TRIGGER: {=bool:?}, SW_RESET: {=bool:?}, CLEAR_BUS: {=bool:?}, AUTO_SEND_TRN_OFF: {=bool:?}, AUTO_SEND_ACK_OFF: {=bool:?}, ERR_HANDLER_OFF: {=bool:?}, RX_PHY_LAH_SEL_NEG: {=bool:?}, RX_PHY_LAH_SEL_REV: {=bool:?}, NO_RST_TXCLK_CHG: {=bool:?} }}",
+                self.RESET_TRIGGER(), self.CLEAR_TX(), self.CLEAR_RX(), self
+                .PRST_TRIGGER(), self.SW_RESET(), self.CLEAR_BUS(), self
+                .AUTO_SEND_TRN_OFF(), self.AUTO_SEND_ACK_OFF(), self.ERR_HANDLER_OFF(),
+                self.RX_PHY_LAH_SEL_NEG(), self.RX_PHY_LAH_SEL_REV(), self
+                .NO_RST_TXCLK_CHG()
+            )
+        }
+    }
+    ///Timing and control packets of SLIM.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIM_CTRL_II(pub u32);
+    impl SLIM_CTRL_II {
+        ///Bit \[0\]: Write 1 to push one control packet into the queue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CTRLQ_KICK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to push one control packet into the queue.
+        #[inline(always)]
+        pub const fn set_TX_CTRLQ_KICK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 1 = at least one place is free in the control packet queue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CTRLQ_AVBL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 1 = at least one place is free in the control packet queue.
+        #[inline(always)]
+        pub const fn set_TX_CTRLQ_AVBL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): 1 = the control packet queue is empty (four places free).
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CTRLQ_EMPTY(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): 1 = the control packet queue is empty (four places free).
+        #[inline(always)]
+        pub const fn set_TX_CTRLQ_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[6:4\]: Packet that SLIM_CTRL_II bit 0 sends: 0 = train, 1 = acknowledge, 2 = register read, 3 = register write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_TX_CTRLPKT_FORM(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\]: Packet that SLIM_CTRL_II bit 0 sends: 0 = train, 1 = acknowledge, 2 = register read, 3 = register write.
+        #[inline(always)]
+        pub const fn set_REG_TX_CTRLPKT_FORM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[9:8\]: Without payload traffic, the pattern is sent and the connection is checked: 0 = 16 us, 1 = 8 us, 2 = 4 us, 3 = 32 us. The no-traffic interrupt comes at twice that time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_TRAFFIC_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Without payload traffic, the pattern is sent and the connection is checked: 0 = 16 us, 1 = 8 us, 2 = 4 us, 3 = 32 us. The no-traffic interrupt comes at twice that time.
+        #[inline(always)]
+        pub const fn set_NO_TRAFFIC_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Wait that avoids a wrong sync when transmit and receive speeds differ much, at 500 MHz: 0 = 2 us, 1 = 1 us, 2 = 3 us, 3 = 4 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SYNC_MASK_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\]: Wait that avoids a wrong sync when transmit and receive speeds differ much, at 500 MHz: 0 = 2 us, 1 = 1 us, 2 = 3 us, 3 = 4 us.
+        #[inline(always)]
+        pub const fn set_TX_SYNC_MASK_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[13:12\]: Wait before sending a training packet when both lanes are suspended, at a 500 MHz engine clock: 0 = 1 us, 1 = 0.5 us, 2 = 1.5 us, 3 = 2 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAIN_MASK_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[13:12\]: Wait before sending a training packet when both lanes are suspended, at a 500 MHz engine clock: 0 = 1 us, 1 = 0.5 us, 2 = 1.5 us, 3 = 2 us.
+        #[inline(always)]
+        pub const fn set_TX_TRAIN_MASK_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
+        }
+        ///Bits \[23:16\]: Address of a register write sent with the built-in protocol. The data is in SLIM_REGW_DATA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_WRITE_ADDR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Address of a register write sent with the built-in protocol. The data is in SLIM_REGW_DATA.
+        #[inline(always)]
+        pub const fn set_REG_WRITE_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Address of a register read sent with the built-in protocol. The data comes back in SLIM_REGR_DATA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_ADDR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Address of a register read sent with the built-in protocol. The data comes back in SLIM_REGR_DATA.
+        #[inline(always)]
+        pub const fn set_REG_READ_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SLIM_CTRL_II {
+        #[inline(always)]
+        fn default() -> SLIM_CTRL_II {
+            SLIM_CTRL_II(0)
+        }
+    }
+    impl core::fmt::Debug for SLIM_CTRL_II {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIM_CTRL_II")
+                .field("TX_CTRLQ_KICK", &self.TX_CTRLQ_KICK())
+                .field("TX_CTRLQ_AVBL", &self.TX_CTRLQ_AVBL())
+                .field("TX_CTRLQ_EMPTY", &self.TX_CTRLQ_EMPTY())
+                .field("REG_TX_CTRLPKT_FORM", &self.REG_TX_CTRLPKT_FORM())
+                .field("NO_TRAFFIC_PERIOD", &self.NO_TRAFFIC_PERIOD())
+                .field("TX_SYNC_MASK_PERIOD", &self.TX_SYNC_MASK_PERIOD())
+                .field("TX_TRAIN_MASK_PERIOD", &self.TX_TRAIN_MASK_PERIOD())
+                .field("REG_WRITE_ADDR", &self.REG_WRITE_ADDR())
+                .field("REG_READ_ADDR", &self.REG_READ_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIM_CTRL_II {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIM_CTRL_II {{ TX_CTRLQ_KICK: {=bool:?}, TX_CTRLQ_AVBL: {=bool:?}, TX_CTRLQ_EMPTY: {=bool:?}, REG_TX_CTRLPKT_FORM: {=u8:?}, NO_TRAFFIC_PERIOD: {=u8:?}, TX_SYNC_MASK_PERIOD: {=u8:?}, TX_TRAIN_MASK_PERIOD: {=u8:?}, REG_WRITE_ADDR: {=u8:?}, REG_READ_ADDR: {=u8:?} }}",
+                self.TX_CTRLQ_KICK(), self.TX_CTRLQ_AVBL(), self.TX_CTRLQ_EMPTY(), self
+                .REG_TX_CTRLPKT_FORM(), self.NO_TRAFFIC_PERIOD(), self
+                .TX_SYNC_MASK_PERIOD(), self.TX_TRAIN_MASK_PERIOD(), self
+                .REG_WRITE_ADDR(), self.REG_READ_ADDR()
+            )
+        }
+    }
+    ///Interrupt enables of SLIM: 1 = enabled.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIM_IO_IRQ_EN(pub u32);
+    impl SLIM_IO_IRQ_EN {
+        ///Bit \[0\]: Receive lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Receive lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_RX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Receive lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Receive lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_RX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Transmit lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Transmit lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Transmit lane is in the training state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAIN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Transmit lane is in the training state.
+        #[inline(always)]
+        pub const fn set_TX_TRAIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Transmit lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Transmit lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_TX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Overflow of the transaction receive FIFO, packets are lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Overflow of the transaction receive FIFO, packets are lost.
+        #[inline(always)]
+        pub const fn set_RX_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Receive lane lost its link, a new link up is needed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DISCONN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Receive lane lost its link, a new link up is needed.
+        #[inline(always)]
+        pub const fn set_RX_DISCONN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Transmitter finished sending training packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAINS_DONE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Transmitter finished sending training packets.
+        #[inline(always)]
+        pub const fn set_TX_TRAINS_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: A register read through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: A register read through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_READ_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: A register write through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_WRITE_DONE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: A register write through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_WRITE_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Training packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TRAIN_PKT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Training packet received.
+        #[inline(always)]
+        pub const fn set_RX_TRAIN_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Acknowledge packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ACK_PKT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Acknowledge packet received.
+        #[inline(always)]
+        pub const fn set_RX_ACK_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[13\]: Error packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ERR(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Error packet received.
+        #[inline(always)]
+        pub const fn set_RX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: A register read through control packets failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_FAILED(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: A register read through control packets failed.
+        #[inline(always)]
+        pub const fn set_REG_READ_FAILED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Sync data received while the serial PHY links up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SYNC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Sync data received while the serial PHY links up.
+        #[inline(always)]
+        pub const fn set_RX_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[24\]: Overflow of the receive PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Overflow of the receive PHY FIFO.
+        #[inline(always)]
+        pub const fn set_RX_PHY_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Underflow of the transmit PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY_FIFO_UNDERFLOW(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Underflow of the transmit PHY FIFO.
+        #[inline(always)]
+        pub const fn set_TX_PHY_FIFO_UNDERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for SLIM_IO_IRQ_EN {
+        #[inline(always)]
+        fn default() -> SLIM_IO_IRQ_EN {
+            SLIM_IO_IRQ_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SLIM_IO_IRQ_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIM_IO_IRQ_EN")
+                .field("RX_IDLE", &self.RX_IDLE())
+                .field("RX_SUSPEND", &self.RX_SUSPEND())
+                .field("TX_IDLE", &self.TX_IDLE())
+                .field("TX_TRAIN", &self.TX_TRAIN())
+                .field("TX_SUSPEND", &self.TX_SUSPEND())
+                .field("RX_FIFO_OVERFLOW", &self.RX_FIFO_OVERFLOW())
+                .field("RX_DISCONN", &self.RX_DISCONN())
+                .field("TX_TRAINS_DONE", &self.TX_TRAINS_DONE())
+                .field("REG_READ_DONE", &self.REG_READ_DONE())
+                .field("REG_WRITE_DONE", &self.REG_WRITE_DONE())
+                .field("RX_TRAIN_PKT", &self.RX_TRAIN_PKT())
+                .field("RX_ACK_PKT", &self.RX_ACK_PKT())
+                .field("RX_ERR", &self.RX_ERR())
+                .field("REG_READ_FAILED", &self.REG_READ_FAILED())
+                .field("RX_SYNC", &self.RX_SYNC())
+                .field("RX_PHY_FIFO_OVERFLOW", &self.RX_PHY_FIFO_OVERFLOW())
+                .field("TX_PHY_FIFO_UNDERFLOW", &self.TX_PHY_FIFO_UNDERFLOW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIM_IO_IRQ_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIM_IO_IRQ_EN {{ RX_IDLE: {=bool:?}, RX_SUSPEND: {=bool:?}, TX_IDLE: {=bool:?}, TX_TRAIN: {=bool:?}, TX_SUSPEND: {=bool:?}, RX_FIFO_OVERFLOW: {=bool:?}, RX_DISCONN: {=bool:?}, TX_TRAINS_DONE: {=bool:?}, REG_READ_DONE: {=bool:?}, REG_WRITE_DONE: {=bool:?}, RX_TRAIN_PKT: {=bool:?}, RX_ACK_PKT: {=bool:?}, RX_ERR: {=bool:?}, REG_READ_FAILED: {=bool:?}, RX_SYNC: {=bool:?}, RX_PHY_FIFO_OVERFLOW: {=bool:?}, TX_PHY_FIFO_UNDERFLOW: {=bool:?} }}",
+                self.RX_IDLE(), self.RX_SUSPEND(), self.TX_IDLE(), self.TX_TRAIN(), self
+                .TX_SUSPEND(), self.RX_FIFO_OVERFLOW(), self.RX_DISCONN(), self
+                .TX_TRAINS_DONE(), self.REG_READ_DONE(), self.REG_WRITE_DONE(), self
+                .RX_TRAIN_PKT(), self.RX_ACK_PKT(), self.RX_ERR(), self
+                .REG_READ_FAILED(), self.RX_SYNC(), self.RX_PHY_FIFO_OVERFLOW(), self
+                .TX_PHY_FIFO_UNDERFLOW()
+            )
+        }
+    }
+    ///Interrupt status of SLIM, same bits as the enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIM_IO_IRQ_STA(pub u32);
+    impl SLIM_IO_IRQ_STA {
+        ///Bit \[0\] (write 1 to clear): Receive lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Receive lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_RX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Receive lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Receive lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_RX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Transmit lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Transmit lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Transmit lane is in the training state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAIN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Transmit lane is in the training state.
+        #[inline(always)]
+        pub const fn set_TX_TRAIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Transmit lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Transmit lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_TX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+        #[inline(always)]
+        pub const fn set_RX_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DISCONN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+        #[inline(always)]
+        pub const fn set_RX_DISCONN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Transmitter finished sending training packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAINS_DONE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Transmitter finished sending training packets.
+        #[inline(always)]
+        pub const fn set_TX_TRAINS_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): A register read through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): A register read through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_READ_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): A register write through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_WRITE_DONE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): A register write through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_WRITE_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Training packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TRAIN_PKT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Training packet received.
+        #[inline(always)]
+        pub const fn set_RX_TRAIN_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Acknowledge packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ACK_PKT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Acknowledge packet received.
+        #[inline(always)]
+        pub const fn set_RX_ACK_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Error packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ERR(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Error packet received.
+        #[inline(always)]
+        pub const fn set_RX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): A register read through control packets failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_FAILED(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): A register read through control packets failed.
+        #[inline(always)]
+        pub const fn set_REG_READ_FAILED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Sync data received while the serial PHY links up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SYNC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Sync data received while the serial PHY links up.
+        #[inline(always)]
+        pub const fn set_RX_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[24\] (write 1 to clear): Overflow of the receive PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): Overflow of the receive PHY FIFO.
+        #[inline(always)]
+        pub const fn set_RX_PHY_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write 1 to clear): Underflow of the transmit PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY_FIFO_UNDERFLOW(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write 1 to clear): Underflow of the transmit PHY FIFO.
+        #[inline(always)]
+        pub const fn set_TX_PHY_FIFO_UNDERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for SLIM_IO_IRQ_STA {
+        #[inline(always)]
+        fn default() -> SLIM_IO_IRQ_STA {
+            SLIM_IO_IRQ_STA(0)
+        }
+    }
+    impl core::fmt::Debug for SLIM_IO_IRQ_STA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIM_IO_IRQ_STA")
+                .field("RX_IDLE", &self.RX_IDLE())
+                .field("RX_SUSPEND", &self.RX_SUSPEND())
+                .field("TX_IDLE", &self.TX_IDLE())
+                .field("TX_TRAIN", &self.TX_TRAIN())
+                .field("TX_SUSPEND", &self.TX_SUSPEND())
+                .field("RX_FIFO_OVERFLOW", &self.RX_FIFO_OVERFLOW())
+                .field("RX_DISCONN", &self.RX_DISCONN())
+                .field("TX_TRAINS_DONE", &self.TX_TRAINS_DONE())
+                .field("REG_READ_DONE", &self.REG_READ_DONE())
+                .field("REG_WRITE_DONE", &self.REG_WRITE_DONE())
+                .field("RX_TRAIN_PKT", &self.RX_TRAIN_PKT())
+                .field("RX_ACK_PKT", &self.RX_ACK_PKT())
+                .field("RX_ERR", &self.RX_ERR())
+                .field("REG_READ_FAILED", &self.REG_READ_FAILED())
+                .field("RX_SYNC", &self.RX_SYNC())
+                .field("RX_PHY_FIFO_OVERFLOW", &self.RX_PHY_FIFO_OVERFLOW())
+                .field("TX_PHY_FIFO_UNDERFLOW", &self.TX_PHY_FIFO_UNDERFLOW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIM_IO_IRQ_STA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIM_IO_IRQ_STA {{ RX_IDLE: {=bool:?}, RX_SUSPEND: {=bool:?}, TX_IDLE: {=bool:?}, TX_TRAIN: {=bool:?}, TX_SUSPEND: {=bool:?}, RX_FIFO_OVERFLOW: {=bool:?}, RX_DISCONN: {=bool:?}, TX_TRAINS_DONE: {=bool:?}, REG_READ_DONE: {=bool:?}, REG_WRITE_DONE: {=bool:?}, RX_TRAIN_PKT: {=bool:?}, RX_ACK_PKT: {=bool:?}, RX_ERR: {=bool:?}, REG_READ_FAILED: {=bool:?}, RX_SYNC: {=bool:?}, RX_PHY_FIFO_OVERFLOW: {=bool:?}, TX_PHY_FIFO_UNDERFLOW: {=bool:?} }}",
+                self.RX_IDLE(), self.RX_SUSPEND(), self.TX_IDLE(), self.TX_TRAIN(), self
+                .TX_SUSPEND(), self.RX_FIFO_OVERFLOW(), self.RX_DISCONN(), self
+                .TX_TRAINS_DONE(), self.REG_READ_DONE(), self.REG_WRITE_DONE(), self
+                .RX_TRAIN_PKT(), self.RX_ACK_PKT(), self.RX_ERR(), self
+                .REG_READ_FAILED(), self.RX_SYNC(), self.RX_PHY_FIFO_OVERFLOW(), self
+                .TX_PHY_FIFO_UNDERFLOW()
+            )
+        }
+    }
+    ///Arbiter priorities of the memory bus on the I/O die.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIM_MARB_FUNC_I(pub u32);
+    impl SLIM_MARB_FUNC_I {
+        ///Bit \[0\]: 1 = round robin, 0 = fixed priority. Without round robin some masters can starve.
         #[must_use]
         #[inline(always)]
         pub const fn RR(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///Round-robin arbitration enable. 1 = use round-robin among MBUS masters. 0 = priority arbitration (default).
+        ///Bit \[0\]: 1 = round robin, 0 = fixed priority. Without round robin some masters can starve.
         #[inline(always)]
         pub const fn set_RR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///Round-robin debug arbitration mode.
+        ///Bit \[1\]: Fixed priority debug mode of the arbiter, this reduces performance.
         #[must_use]
         #[inline(always)]
         pub const fn RR_DBG(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///Round-robin debug arbitration mode.
+        ///Bit \[1\]: Fixed priority debug mode of the arbiter, this reduces performance.
         #[inline(always)]
         pub const fn set_RR_DBG(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///Fixed-priority ultra request bitmap for IO-die MBUS masters.
+        ///Bits \[22:8\]: Ultra request of each master. Bits 8 to 22 are i2c, i2c filter, SDIO, SPI flash, SM34, T2M, E2M3, H2M2, I3C, MAC0, MAC1, MAC2, FSI, MCTP and LTPI. In fixed priority mode the highest bit wins.
         #[must_use]
         #[inline(always)]
         pub const fn ULTRA(&self) -> u16 {
             let val = (self.0 >> 8usize) & 0x7fff;
             val as u16
         }
-        ///Fixed-priority ultra request bitmap for IO-die MBUS masters.
+        ///Bits \[22:8\]: Ultra request of each master. Bits 8 to 22 are i2c, i2c filter, SDIO, SPI flash, SM34, T2M, E2M3, H2M2, I3C, MAC0, MAC1, MAC2, FSI, MCTP and LTPI. In fixed priority mode the highest bit wins.
         #[inline(always)]
         pub const fn set_ULTRA(&mut self, val: u16) {
             self.0 = (self.0 & !(0x7fff << 8usize))
                 | (((val as u32) & 0x7fff) << 8usize);
         }
     }
-    impl Default for MARB_FUNC_I {
+    impl Default for SLIM_MARB_FUNC_I {
         #[inline(always)]
-        fn default() -> MARB_FUNC_I {
-            MARB_FUNC_I(0)
+        fn default() -> SLIM_MARB_FUNC_I {
+            SLIM_MARB_FUNC_I(0)
         }
     }
-    impl core::fmt::Debug for MARB_FUNC_I {
+    impl core::fmt::Debug for SLIM_MARB_FUNC_I {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MARB_FUNC_I")
+            f.debug_struct("SLIM_MARB_FUNC_I")
                 .field("RR", &self.RR())
                 .field("RR_DBG", &self.RR_DBG())
                 .field("ULTRA", &self.ULTRA())
@@ -91349,327 +93879,2040 @@ pub mod sli_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MARB_FUNC_I {
+    impl defmt::Format for SLIM_MARB_FUNC_I {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "MARB_FUNC_I {{ RR: {=bool:?}, RR_DBG: {=bool:?}, ULTRA: {=u16:?} }}",
+                f,
+                "SLIM_MARB_FUNC_I {{ RR: {=bool:?}, RR_DBG: {=bool:?}, ULTRA: {=u16:?} }}",
                 self.RR(), self.RR_DBG(), self.ULTRA()
             )
         }
     }
-    ///MBUS arbiter grant configuration register.
+    ///Grant size for each master, 4 bits each.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MARB_GRANT(pub u32);
-    impl MARB_GRANT {
+    pub struct SLIM_MARB_GRANT_0(pub u32);
+    impl SLIM_MARB_GRANT_0 {
+        ///Bits \[3:0\]: Commands granted at a time for i2c. For all masters: 0 = 1 command, 1 = 2, 2 = 4, 3 = 6, 0xF = up to 30.
         #[must_use]
         #[inline(always)]
-        pub const fn GRANT(&self) -> u32 {
-            let val = (self.0 >> 0usize) & 0xffff_ffff;
-            val as u32
+        pub const fn I2C(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
         }
+        ///Bits \[3:0\]: Commands granted at a time for i2c. For all masters: 0 = 1 command, 1 = 2, 2 = 4, 3 = 6, 0xF = up to 30.
         #[inline(always)]
-        pub const fn set_GRANT(&mut self, val: u32) {
-            self.0 = (self.0 & !(0xffff_ffff << 0usize))
-                | (((val as u32) & 0xffff_ffff) << 0usize);
+        pub const fn set_I2C(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Commands granted at a time for i2c filter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_FILTER(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Commands granted at a time for i2c filter.
+        #[inline(always)]
+        pub const fn set_I2C_FILTER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\]: Commands granted at a time for SDIO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDIO(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Commands granted at a time for SDIO.
+        #[inline(always)]
+        pub const fn set_SDIO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: Commands granted at a time for SPI flash.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPIF(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Commands granted at a time for SPI flash.
+        #[inline(always)]
+        pub const fn set_SPIF(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[27:24\]: Commands granted at a time for E2M3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn E2M3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Commands granted at a time for E2M3.
+        #[inline(always)]
+        pub const fn set_E2M3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[31:28\]: Commands granted at a time for H2M2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H2M2(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\]: Commands granted at a time for H2M2.
+        #[inline(always)]
+        pub const fn set_H2M2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
         }
     }
-    impl Default for MARB_GRANT {
+    impl Default for SLIM_MARB_GRANT_0 {
         #[inline(always)]
-        fn default() -> MARB_GRANT {
-            MARB_GRANT(0)
+        fn default() -> SLIM_MARB_GRANT_0 {
+            SLIM_MARB_GRANT_0(0)
         }
     }
-    impl core::fmt::Debug for MARB_GRANT {
+    impl core::fmt::Debug for SLIM_MARB_GRANT_0 {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MARB_GRANT").field("GRANT", &self.GRANT()).finish()
+            f.debug_struct("SLIM_MARB_GRANT_0")
+                .field("I2C", &self.I2C())
+                .field("I2C_FILTER", &self.I2C_FILTER())
+                .field("SDIO", &self.SDIO())
+                .field("SPIF", &self.SPIF())
+                .field("E2M3", &self.E2M3())
+                .field("H2M2", &self.H2M2())
+                .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MARB_GRANT {
+    impl defmt::Format for SLIM_MARB_GRANT_0 {
         fn format(&self, f: defmt::Formatter) {
-            defmt::write!(f, "MARB_GRANT {{ GRANT: {=u32:?} }}", self.GRANT())
+            defmt::write!(
+                f,
+                "SLIM_MARB_GRANT_0 {{ I2C: {=u8:?}, I2C_FILTER: {=u8:?}, SDIO: {=u8:?}, SPIF: {=u8:?}, E2M3: {=u8:?}, H2M2: {=u8:?} }}",
+                self.I2C(), self.I2C_FILTER(), self.SDIO(), self.SPIF(), self.E2M3(),
+                self.H2M2()
+            )
         }
     }
-    ///MBUS arbiter interrupt enable/status register.
+    ///Grant size for each master, 4 bits each.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MARB_IRQ(pub u32);
-    impl MARB_IRQ {
+    pub struct SLIM_MARB_GRANT_1(pub u32);
+    impl SLIM_MARB_GRANT_1 {
+        ///Bits \[3:0\]: Commands granted at a time for I3C. Values as in MARB_FUNC_II.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Commands granted at a time for I3C. Values as in MARB_FUNC_II.
+        #[inline(always)]
+        pub const fn set_I3C(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Commands granted at a time for MAC0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC0(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Commands granted at a time for MAC0.
+        #[inline(always)]
+        pub const fn set_MAC0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\]: Commands granted at a time for MAC1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Commands granted at a time for MAC1.
+        #[inline(always)]
+        pub const fn set_MAC1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: Commands granted at a time for MAC2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Commands granted at a time for MAC2.
+        #[inline(always)]
+        pub const fn set_MAC2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\]: Commands granted at a time for FSI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FSI(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Commands granted at a time for FSI.
+        #[inline(always)]
+        pub const fn set_FSI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Commands granted at a time for MCTP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MCTP(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Commands granted at a time for MCTP.
+        #[inline(always)]
+        pub const fn set_MCTP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[27:24\]: Commands granted at a time for LTPI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LTPI(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Commands granted at a time for LTPI.
+        #[inline(always)]
+        pub const fn set_LTPI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+    }
+    impl Default for SLIM_MARB_GRANT_1 {
+        #[inline(always)]
+        fn default() -> SLIM_MARB_GRANT_1 {
+            SLIM_MARB_GRANT_1(0)
+        }
+    }
+    impl core::fmt::Debug for SLIM_MARB_GRANT_1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIM_MARB_GRANT_1")
+                .field("I3C", &self.I3C())
+                .field("MAC0", &self.MAC0())
+                .field("MAC1", &self.MAC1())
+                .field("MAC2", &self.MAC2())
+                .field("FSI", &self.FSI())
+                .field("MCTP", &self.MCTP())
+                .field("LTPI", &self.LTPI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIM_MARB_GRANT_1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIM_MARB_GRANT_1 {{ I3C: {=u8:?}, MAC0: {=u8:?}, MAC1: {=u8:?}, MAC2: {=u8:?}, FSI: {=u8:?}, MCTP: {=u8:?}, LTPI: {=u8:?} }}",
+                self.I3C(), self.MAC0(), self.MAC1(), self.MAC2(), self.FSI(), self
+                .MCTP(), self.LTPI()
+            )
+        }
+    }
+    ///Interrupt of the memory bus arbiter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIM_MARB_IRQ(pub u32);
+    impl SLIM_MARB_IRQ {
+        ///Bits \[1:0\] (write 1 to clear): Both bits tell that a write response was missed.
         #[must_use]
         #[inline(always)]
         pub const fn STATUS(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x03;
             val as u8
         }
+        ///Bits \[1:0\] (write 1 to clear): Both bits tell that a write response was missed.
         #[inline(always)]
         pub const fn set_STATUS(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
         }
+        ///Bits \[17:16\]: Enables for the status bits 1:0.
         #[must_use]
         #[inline(always)]
         pub const fn ENABLE(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0x03;
             val as u8
         }
+        ///Bits \[17:16\]: Enables for the status bits 1:0.
         #[inline(always)]
         pub const fn set_ENABLE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
         }
     }
-    impl Default for MARB_IRQ {
+    impl Default for SLIM_MARB_IRQ {
         #[inline(always)]
-        fn default() -> MARB_IRQ {
-            MARB_IRQ(0)
+        fn default() -> SLIM_MARB_IRQ {
+            SLIM_MARB_IRQ(0)
         }
     }
-    impl core::fmt::Debug for MARB_IRQ {
+    impl core::fmt::Debug for SLIM_MARB_IRQ {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MARB_IRQ")
+            f.debug_struct("SLIM_MARB_IRQ")
                 .field("STATUS", &self.STATUS())
                 .field("ENABLE", &self.ENABLE())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MARB_IRQ {
+    impl defmt::Format for SLIM_MARB_IRQ {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "MARB_IRQ {{ STATUS: {=u8:?}, ENABLE: {=u8:?} }}", self.STATUS(), self
-                .ENABLE()
+                f, "SLIM_MARB_IRQ {{ STATUS: {=u8:?}, ENABLE: {=u8:?} }}", self.STATUS(),
+                self.ENABLE()
             )
         }
     }
-    ///SLIH pad control register.
+    ///Receive data delays of SLIM, CPU die.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct PAD_CTRL(pub u32);
-    impl PAD_CTRL {
+    pub struct SLIM_RX_DLY_CPU(pub u32);
+    impl SLIM_RX_DLY_CPU {
+        ///Bits \[5:0\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[must_use]
         #[inline(always)]
-        pub const fn DRVP(&self) -> u8 {
-            let val = (self.0 >> 0usize) & 0x07;
+        pub const fn RX_DLY_UP0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
             val as u8
         }
+        ///Bits \[5:0\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[inline(always)]
-        pub const fn set_DRVP(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        pub const fn set_RX_DLY_UP0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
         }
+        ///Bits \[11:6\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[must_use]
         #[inline(always)]
-        pub const fn DRVN(&self) -> u8 {
-            let val = (self.0 >> 3usize) & 0x07;
+        pub const fn RX_DLY_UP1(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x3f;
             val as u8
         }
+        ///Bits \[11:6\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[inline(always)]
-        pub const fn set_DRVN(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x07 << 3usize)) | (((val as u32) & 0x07) << 3usize);
+        pub const fn set_RX_DLY_UP1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 6usize)) | (((val as u32) & 0x3f) << 6usize);
         }
+        ///Bits \[17:12\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[must_use]
         #[inline(always)]
-        pub const fn ODTP(&self) -> u8 {
-            let val = (self.0 >> 6usize) & 0x07;
+        pub const fn RX_DLY_UP2(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x3f;
             val as u8
         }
+        ///Bits \[17:12\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[inline(always)]
-        pub const fn set_ODTP(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x07 << 6usize)) | (((val as u32) & 0x07) << 6usize);
+        pub const fn set_RX_DLY_UP2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 12usize)) | (((val as u32) & 0x3f) << 12usize);
         }
+        ///Bits \[23:18\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[must_use]
         #[inline(always)]
-        pub const fn ODTN(&self) -> u8 {
-            let val = (self.0 >> 9usize) & 0x07;
+        pub const fn RX_DLY_UP3(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x3f;
             val as u8
         }
+        ///Bits \[23:18\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
         #[inline(always)]
-        pub const fn set_ODTN(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x07 << 9usize)) | (((val as u32) & 0x07) << 9usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn VDDON(&self) -> bool {
-            let val = (self.0 >> 12usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_VDDON(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn PWROFFN(&self) -> bool {
-            let val = (self.0 >> 13usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_PWROFFN(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn INTPWD(&self) -> bool {
-            let val = (self.0 >> 14usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_INTPWD(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn PGEN(&self) -> bool {
-            let val = (self.0 >> 15usize) & 0x01;
-            val != 0
-        }
-        #[inline(always)]
-        pub const fn set_PGEN(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn PDIO(&self) -> u8 {
-            let val = (self.0 >> 16usize) & 0x0f;
-            val as u8
-        }
-        #[inline(always)]
-        pub const fn set_PDIO(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn PUIO(&self) -> u8 {
-            let val = (self.0 >> 20usize) & 0x0f;
-            val as u8
-        }
-        #[inline(always)]
-        pub const fn set_PUIO(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
-        }
-        #[must_use]
-        #[inline(always)]
-        pub const fn VREFADJ(&self) -> u8 {
-            let val = (self.0 >> 24usize) & 0x7f;
-            val as u8
-        }
-        #[inline(always)]
-        pub const fn set_VREFADJ(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        pub const fn set_RX_DLY_UP3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 18usize)) | (((val as u32) & 0x3f) << 18usize);
         }
     }
-    impl Default for PAD_CTRL {
+    impl Default for SLIM_RX_DLY_CPU {
         #[inline(always)]
-        fn default() -> PAD_CTRL {
-            PAD_CTRL(0)
+        fn default() -> SLIM_RX_DLY_CPU {
+            SLIM_RX_DLY_CPU(0)
         }
     }
-    impl core::fmt::Debug for PAD_CTRL {
+    impl core::fmt::Debug for SLIM_RX_DLY_CPU {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("PAD_CTRL")
-                .field("DRVP", &self.DRVP())
-                .field("DRVN", &self.DRVN())
-                .field("ODTP", &self.ODTP())
-                .field("ODTN", &self.ODTN())
-                .field("VDDON", &self.VDDON())
-                .field("PWROFFN", &self.PWROFFN())
-                .field("INTPWD", &self.INTPWD())
-                .field("PGEN", &self.PGEN())
-                .field("PDIO", &self.PDIO())
-                .field("PUIO", &self.PUIO())
-                .field("VREFADJ", &self.VREFADJ())
+            f.debug_struct("SLIM_RX_DLY_CPU")
+                .field("RX_DLY_UP0", &self.RX_DLY_UP0())
+                .field("RX_DLY_UP1", &self.RX_DLY_UP1())
+                .field("RX_DLY_UP2", &self.RX_DLY_UP2())
+                .field("RX_DLY_UP3", &self.RX_DLY_UP3())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for PAD_CTRL {
+    impl defmt::Format for SLIM_RX_DLY_CPU {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "PAD_CTRL {{ DRVP: {=u8:?}, DRVN: {=u8:?}, ODTP: {=u8:?}, ODTN: {=u8:?}, VDDON: {=bool:?}, PWROFFN: {=bool:?}, INTPWD: {=bool:?}, PGEN: {=bool:?}, PDIO: {=u8:?}, PUIO: {=u8:?}, VREFADJ: {=u8:?} }}",
-                self.DRVP(), self.DRVN(), self.ODTP(), self.ODTN(), self.VDDON(), self
-                .PWROFFN(), self.INTPWD(), self.PGEN(), self.PDIO(), self.PUIO(), self
-                .VREFADJ()
+                "SLIM_RX_DLY_CPU {{ RX_DLY_UP0: {=u8:?}, RX_DLY_UP1: {=u8:?}, RX_DLY_UP2: {=u8:?}, RX_DLY_UP3: {=u8:?} }}",
+                self.RX_DLY_UP0(), self.RX_DLY_UP1(), self.RX_DLY_UP2(), self
+                .RX_DLY_UP3()
             )
         }
     }
-    ///SLI PHY status and packet-ID tracking register.
+    ///Receive data delays of SLIM, I/O die.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct STATUS(pub u32);
-    impl STATUS {
+    pub struct SLIM_RX_DLY_IO(pub u32);
+    impl SLIM_RX_DLY_IO {
+        ///Bits \[4:0\]: Delay stages, 0 to 0x1F.
         #[must_use]
         #[inline(always)]
-        pub const fn PHY_STATUS(&self) -> u8 {
-            let val = (self.0 >> 0usize) & 0xff;
+        pub const fn RX_DLY_DN0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
             val as u8
         }
+        ///Bits \[4:0\]: Delay stages, 0 to 0x1F.
         #[inline(always)]
-        pub const fn set_PHY_STATUS(&mut self, val: u8) {
-            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        pub const fn set_RX_DLY_DN0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
         }
+        ///Bits \[10:6\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_DN1(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[10:6\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_RX_DLY_DN1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 6usize)) | (((val as u32) & 0x1f) << 6usize);
+        }
+        ///Bits \[16:12\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_DN2(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[16:12\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_RX_DLY_DN2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 12usize)) | (((val as u32) & 0x1f) << 12usize);
+        }
+        ///Bits \[22:18\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_DN3(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[22:18\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_RX_DLY_DN3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 18usize)) | (((val as u32) & 0x1f) << 18usize);
+        }
+    }
+    impl Default for SLIM_RX_DLY_IO {
+        #[inline(always)]
+        fn default() -> SLIM_RX_DLY_IO {
+            SLIM_RX_DLY_IO(0)
+        }
+    }
+    impl core::fmt::Debug for SLIM_RX_DLY_IO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIM_RX_DLY_IO")
+                .field("RX_DLY_DN0", &self.RX_DLY_DN0())
+                .field("RX_DLY_DN1", &self.RX_DLY_DN1())
+                .field("RX_DLY_DN2", &self.RX_DLY_DN2())
+                .field("RX_DLY_DN3", &self.RX_DLY_DN3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIM_RX_DLY_IO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIM_RX_DLY_IO {{ RX_DLY_DN0: {=u8:?}, RX_DLY_DN1: {=u8:?}, RX_DLY_DN2: {=u8:?}, RX_DLY_DN3: {=u8:?} }}",
+                self.RX_DLY_DN0(), self.RX_DLY_DN1(), self.RX_DLY_DN2(), self
+                .RX_DLY_DN3()
+            )
+        }
+    }
+    ///Transmit data delays of SLIM, CPU die.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIM_TX_DLY_CPU(pub u32);
+    impl SLIM_TX_DLY_CPU {
+        ///Bits \[5:0\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DLY_DN0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[inline(always)]
+        pub const fn set_TX_DLY_DN0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[11:6\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DLY_DN1(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[11:6\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[inline(always)]
+        pub const fn set_TX_DLY_DN1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 6usize)) | (((val as u32) & 0x3f) << 6usize);
+        }
+        ///Bits \[17:12\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DLY_DN2(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[17:12\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[inline(always)]
+        pub const fn set_TX_DLY_DN2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 12usize)) | (((val as u32) & 0x3f) << 12usize);
+        }
+        ///Bits \[23:18\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DLY_DN3(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[23:18\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[inline(always)]
+        pub const fn set_TX_DLY_DN3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 18usize)) | (((val as u32) & 0x3f) << 18usize);
+        }
+    }
+    impl Default for SLIM_TX_DLY_CPU {
+        #[inline(always)]
+        fn default() -> SLIM_TX_DLY_CPU {
+            SLIM_TX_DLY_CPU(0)
+        }
+    }
+    impl core::fmt::Debug for SLIM_TX_DLY_CPU {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIM_TX_DLY_CPU")
+                .field("TX_DLY_DN0", &self.TX_DLY_DN0())
+                .field("TX_DLY_DN1", &self.TX_DLY_DN1())
+                .field("TX_DLY_DN2", &self.TX_DLY_DN2())
+                .field("TX_DLY_DN3", &self.TX_DLY_DN3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIM_TX_DLY_CPU {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIM_TX_DLY_CPU {{ TX_DLY_DN0: {=u8:?}, TX_DLY_DN1: {=u8:?}, TX_DLY_DN2: {=u8:?}, TX_DLY_DN3: {=u8:?} }}",
+                self.TX_DLY_DN0(), self.TX_DLY_DN1(), self.TX_DLY_DN2(), self
+                .TX_DLY_DN3()
+            )
+        }
+    }
+    ///Transmit data delays of SLIM, I/O die.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIM_TX_DLY_IO(pub u32);
+    impl SLIM_TX_DLY_IO {
+        ///Bits \[4:0\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DLY_UP0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_TX_DLY_UP0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[10:6\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DLY_UP1(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[10:6\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_TX_DLY_UP1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 6usize)) | (((val as u32) & 0x1f) << 6usize);
+        }
+        ///Bits \[16:12\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DLY_UP2(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[16:12\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_TX_DLY_UP2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 12usize)) | (((val as u32) & 0x1f) << 12usize);
+        }
+        ///Bits \[22:18\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DLY_UP3(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[22:18\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_TX_DLY_UP3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 18usize)) | (((val as u32) & 0x1f) << 18usize);
+        }
+    }
+    impl Default for SLIM_TX_DLY_IO {
+        #[inline(always)]
+        fn default() -> SLIM_TX_DLY_IO {
+            SLIM_TX_DLY_IO(0)
+        }
+    }
+    impl core::fmt::Debug for SLIM_TX_DLY_IO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIM_TX_DLY_IO")
+                .field("TX_DLY_UP0", &self.TX_DLY_UP0())
+                .field("TX_DLY_UP1", &self.TX_DLY_UP1())
+                .field("TX_DLY_UP2", &self.TX_DLY_UP2())
+                .field("TX_DLY_UP3", &self.TX_DLY_UP3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIM_TX_DLY_IO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIM_TX_DLY_IO {{ TX_DLY_UP0: {=u8:?}, TX_DLY_UP1: {=u8:?}, TX_DLY_UP2: {=u8:?}, TX_DLY_UP3: {=u8:?} }}",
+                self.TX_DLY_UP0(), self.TX_DLY_UP1(), self.TX_DLY_UP2(), self
+                .TX_DLY_UP3()
+            )
+        }
+    }
+    ///Timing and control packets of SLIV.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIV_CTRL_II(pub u32);
+    impl SLIV_CTRL_II {
+        ///Bit \[0\]: Write 1 to push one control packet into the queue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CTRLQ_KICK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to push one control packet into the queue.
+        #[inline(always)]
+        pub const fn set_TX_CTRLQ_KICK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): 1 = at least one place is free in the control packet queue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CTRLQ_AVBL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): 1 = at least one place is free in the control packet queue.
+        #[inline(always)]
+        pub const fn set_TX_CTRLQ_AVBL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): 1 = the control packet queue is empty (four places free).
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CTRLQ_EMPTY(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): 1 = the control packet queue is empty (four places free).
+        #[inline(always)]
+        pub const fn set_TX_CTRLQ_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[6:4\]: Packet that bit 0 sends: 0 = train, 1 = acknowledge, 2 = register read, 3 = register write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_TX_CTRLPKT_FORM(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\]: Packet that bit 0 sends: 0 = train, 1 = acknowledge, 2 = register read, 3 = register write.
+        #[inline(always)]
+        pub const fn set_REG_TX_CTRLPKT_FORM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[9:8\]: Without payload traffic, the pattern is sent and the connection is checked: 0 = 24 us, 1 = 12 us, 2 = 6 us, 3 = 48 us. The no-traffic interrupt comes at twice that time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_TRAFFIC_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Without payload traffic, the pattern is sent and the connection is checked: 0 = 24 us, 1 = 12 us, 2 = 6 us, 3 = 48 us. The no-traffic interrupt comes at twice that time.
+        #[inline(always)]
+        pub const fn set_NO_TRAFFIC_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Wait that avoids a wrong sync when transmit and receive speeds differ much, at 333 MHz: 0 = 3 us, 1 = 1.5 us, 2 = 4.5 us, 3 = 6 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SYNC_MASK_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\]: Wait that avoids a wrong sync when transmit and receive speeds differ much, at 333 MHz: 0 = 3 us, 1 = 1.5 us, 2 = 4.5 us, 3 = 6 us.
+        #[inline(always)]
+        pub const fn set_TX_SYNC_MASK_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[13:12\]: Wait before sending a training packet when both lanes are suspended, at 333 MHz: 0 = 1.5 us, 1 = 0.75 us, 2 = 2.25 us, 3 = 3 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAIN_MASK_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[13:12\]: Wait before sending a training packet when both lanes are suspended, at 333 MHz: 0 = 1.5 us, 1 = 0.75 us, 2 = 2.25 us, 3 = 3 us.
+        #[inline(always)]
+        pub const fn set_TX_TRAIN_MASK_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
+        }
+        ///Bits \[15:14\]: Time after which the transmitter goes to suspend by itself, at a 333 MHz engine clock: 0 = 0.76 us, 1 = 0.38 us, 2 = 1.5 us, 3 = 3 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ENTER_SUSPEND_PERIOD(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\]: Time after which the transmitter goes to suspend by itself, at a 333 MHz engine clock: 0 = 0.76 us, 1 = 0.38 us, 2 = 1.5 us, 3 = 3 us.
+        #[inline(always)]
+        pub const fn set_TX_ENTER_SUSPEND_PERIOD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[23:16\]: Address of a register write sent with the built-in protocol. The data is in SLIV_REGW_DATA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_WRITE_ADDR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Address of a register write sent with the built-in protocol. The data is in SLIV_REGW_DATA.
+        #[inline(always)]
+        pub const fn set_REG_WRITE_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for SLIV_CTRL_II {
+        #[inline(always)]
+        fn default() -> SLIV_CTRL_II {
+            SLIV_CTRL_II(0)
+        }
+    }
+    impl core::fmt::Debug for SLIV_CTRL_II {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIV_CTRL_II")
+                .field("TX_CTRLQ_KICK", &self.TX_CTRLQ_KICK())
+                .field("TX_CTRLQ_AVBL", &self.TX_CTRLQ_AVBL())
+                .field("TX_CTRLQ_EMPTY", &self.TX_CTRLQ_EMPTY())
+                .field("REG_TX_CTRLPKT_FORM", &self.REG_TX_CTRLPKT_FORM())
+                .field("NO_TRAFFIC_PERIOD", &self.NO_TRAFFIC_PERIOD())
+                .field("TX_SYNC_MASK_PERIOD", &self.TX_SYNC_MASK_PERIOD())
+                .field("TX_TRAIN_MASK_PERIOD", &self.TX_TRAIN_MASK_PERIOD())
+                .field("TX_ENTER_SUSPEND_PERIOD", &self.TX_ENTER_SUSPEND_PERIOD())
+                .field("REG_WRITE_ADDR", &self.REG_WRITE_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIV_CTRL_II {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIV_CTRL_II {{ TX_CTRLQ_KICK: {=bool:?}, TX_CTRLQ_AVBL: {=bool:?}, TX_CTRLQ_EMPTY: {=bool:?}, REG_TX_CTRLPKT_FORM: {=u8:?}, NO_TRAFFIC_PERIOD: {=u8:?}, TX_SYNC_MASK_PERIOD: {=u8:?}, TX_TRAIN_MASK_PERIOD: {=u8:?}, TX_ENTER_SUSPEND_PERIOD: {=u8:?}, REG_WRITE_ADDR: {=u8:?} }}",
+                self.TX_CTRLQ_KICK(), self.TX_CTRLQ_AVBL(), self.TX_CTRLQ_EMPTY(), self
+                .REG_TX_CTRLPKT_FORM(), self.NO_TRAFFIC_PERIOD(), self
+                .TX_SYNC_MASK_PERIOD(), self.TX_TRAIN_MASK_PERIOD(), self
+                .TX_ENTER_SUSPEND_PERIOD(), self.REG_WRITE_ADDR()
+            )
+        }
+    }
+    ///Control of the video channel, CPU die.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIV_CTRL_I_CPU(pub u32);
+    impl SLIV_CTRL_I_CPU {
+        ///Bit \[0\]: Write 1 to reset the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to reset the channel.
+        #[inline(always)]
+        pub const fn set_RESET_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to clear the transmit side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_TX(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to clear the transmit side.
+        #[inline(always)]
+        pub const fn set_CLEAR_TX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to clear the receive side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_RX(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to clear the receive side.
+        #[inline(always)]
+        pub const fn set_CLEAR_RX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to reset the configurable registers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRST_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to reset the configurable registers.
+        #[inline(always)]
+        pub const fn set_PRST_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = hold the channel in software reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_RESET(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = hold the channel in software reset.
+        #[inline(always)]
+        pub const fn set_SW_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[6\]: Write 1 to clear the bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_BUS(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to clear the bus.
+        #[inline(always)]
+        pub const fn set_CLEAR_BUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: 0 = training packets are sent automatically, 1 = not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SEND_TRN_OFF(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 0 = training packets are sent automatically, 1 = not.
+        #[inline(always)]
+        pub const fn set_AUTO_SEND_TRN_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 0 = acknowledge packets are sent automatically, 1 = not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SEND_ACK_OFF(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 0 = acknowledge packets are sent automatically, 1 = not.
+        #[inline(always)]
+        pub const fn set_AUTO_SEND_ACK_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 0 = error handler on, 1 = off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_HANDLER_OFF(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 0 = error handler on, 1 = off.
+        #[inline(always)]
+        pub const fn set_ERR_HANDLER_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[12\]: Receive PHY: negative edge in advance.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_LAH_SEL_NEG(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Receive PHY: negative edge in advance.
+        #[inline(always)]
+        pub const fn set_RX_PHY_LAH_SEL_NEG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Receive PHY: latch with the reversed clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_LAH_SEL_REV(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Receive PHY: latch with the reversed clock.
+        #[inline(always)]
+        pub const fn set_RX_PHY_LAH_SEL_REV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 0 = receive mode, 1 = transmit mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_MODE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 0 = receive mode, 1 = transmit mode.
+        #[inline(always)]
+        pub const fn set_TX_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 0 = 16 bit codec, 1 = 24 bit raw data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAW_MODE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 0 = 16 bit codec, 1 = 24 bit raw data.
+        #[inline(always)]
+        pub const fn set_RAW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 0 = raw mode comes from the VGA link control, 1 = from SLIV itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAW_CTRL(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 0 = raw mode comes from the VGA link control, 1 = from SLIV itself.
+        #[inline(always)]
+        pub const fn set_RAW_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_RST_TXCLK_CHG(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
+        #[inline(always)]
+        pub const fn set_NO_RST_TXCLK_CHG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for SLIV_CTRL_I_CPU {
+        #[inline(always)]
+        fn default() -> SLIV_CTRL_I_CPU {
+            SLIV_CTRL_I_CPU(0)
+        }
+    }
+    impl core::fmt::Debug for SLIV_CTRL_I_CPU {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIV_CTRL_I_CPU")
+                .field("RESET_TRIGGER", &self.RESET_TRIGGER())
+                .field("CLEAR_TX", &self.CLEAR_TX())
+                .field("CLEAR_RX", &self.CLEAR_RX())
+                .field("PRST_TRIGGER", &self.PRST_TRIGGER())
+                .field("SW_RESET", &self.SW_RESET())
+                .field("CLEAR_BUS", &self.CLEAR_BUS())
+                .field("AUTO_SEND_TRN_OFF", &self.AUTO_SEND_TRN_OFF())
+                .field("AUTO_SEND_ACK_OFF", &self.AUTO_SEND_ACK_OFF())
+                .field("ERR_HANDLER_OFF", &self.ERR_HANDLER_OFF())
+                .field("RX_PHY_LAH_SEL_NEG", &self.RX_PHY_LAH_SEL_NEG())
+                .field("RX_PHY_LAH_SEL_REV", &self.RX_PHY_LAH_SEL_REV())
+                .field("TX_MODE", &self.TX_MODE())
+                .field("RAW_MODE", &self.RAW_MODE())
+                .field("RAW_CTRL", &self.RAW_CTRL())
+                .field("NO_RST_TXCLK_CHG", &self.NO_RST_TXCLK_CHG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIV_CTRL_I_CPU {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIV_CTRL_I_CPU {{ RESET_TRIGGER: {=bool:?}, CLEAR_TX: {=bool:?}, CLEAR_RX: {=bool:?}, PRST_TRIGGER: {=bool:?}, SW_RESET: {=bool:?}, CLEAR_BUS: {=bool:?}, AUTO_SEND_TRN_OFF: {=bool:?}, AUTO_SEND_ACK_OFF: {=bool:?}, ERR_HANDLER_OFF: {=bool:?}, RX_PHY_LAH_SEL_NEG: {=bool:?}, RX_PHY_LAH_SEL_REV: {=bool:?}, TX_MODE: {=bool:?}, RAW_MODE: {=bool:?}, RAW_CTRL: {=bool:?}, NO_RST_TXCLK_CHG: {=bool:?} }}",
+                self.RESET_TRIGGER(), self.CLEAR_TX(), self.CLEAR_RX(), self
+                .PRST_TRIGGER(), self.SW_RESET(), self.CLEAR_BUS(), self
+                .AUTO_SEND_TRN_OFF(), self.AUTO_SEND_ACK_OFF(), self.ERR_HANDLER_OFF(),
+                self.RX_PHY_LAH_SEL_NEG(), self.RX_PHY_LAH_SEL_REV(), self.TX_MODE(),
+                self.RAW_MODE(), self.RAW_CTRL(), self.NO_RST_TXCLK_CHG()
+            )
+        }
+    }
+    ///Control of the video channel, I/O die.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIV_CTRL_I_IO(pub u32);
+    impl SLIV_CTRL_I_IO {
+        ///Bit \[0\]: Write 1 to reset the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to reset the channel.
+        #[inline(always)]
+        pub const fn set_RESET_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to clear the transmit side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_TX(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to clear the transmit side.
+        #[inline(always)]
+        pub const fn set_CLEAR_TX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to clear the receive side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_RX(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to clear the receive side.
+        #[inline(always)]
+        pub const fn set_CLEAR_RX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to reset the configurable registers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRST_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to reset the configurable registers.
+        #[inline(always)]
+        pub const fn set_PRST_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = hold the channel in software reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_RESET(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = hold the channel in software reset.
+        #[inline(always)]
+        pub const fn set_SW_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[6\]: Write 1 to clear the bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR_BUS(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to clear the bus.
+        #[inline(always)]
+        pub const fn set_CLEAR_BUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: 0 = training packets are sent automatically, 1 = not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SEND_TRN_OFF(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 0 = training packets are sent automatically, 1 = not.
+        #[inline(always)]
+        pub const fn set_AUTO_SEND_TRN_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 0 = acknowledge packets are sent automatically, 1 = not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SEND_ACK_OFF(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 0 = acknowledge packets are sent automatically, 1 = not.
+        #[inline(always)]
+        pub const fn set_AUTO_SEND_ACK_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 0 = error handler on, 1 = off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_HANDLER_OFF(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 0 = error handler on, 1 = off.
+        #[inline(always)]
+        pub const fn set_ERR_HANDLER_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[12\]: Receive PHY: negative edge in advance.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_LAH_SEL_NEG(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Receive PHY: negative edge in advance.
+        #[inline(always)]
+        pub const fn set_RX_PHY_LAH_SEL_NEG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Receive PHY: latch with the reversed clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_LAH_SEL_REV(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Receive PHY: latch with the reversed clock.
+        #[inline(always)]
+        pub const fn set_RX_PHY_LAH_SEL_REV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 0 = receive mode, 1 = transmit mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_MODE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 0 = receive mode, 1 = transmit mode.
+        #[inline(always)]
+        pub const fn set_TX_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 0 = 16 bit codec, 1 = 24 bit raw data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAW_MODE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 0 = 16 bit codec, 1 = 24 bit raw data.
+        #[inline(always)]
+        pub const fn set_RAW_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[17\]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_RST_TXCLK_CHG(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 0 = the channel resets when the transmit clock changes, 1 = it does not.
+        #[inline(always)]
+        pub const fn set_NO_RST_TXCLK_CHG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for SLIV_CTRL_I_IO {
+        #[inline(always)]
+        fn default() -> SLIV_CTRL_I_IO {
+            SLIV_CTRL_I_IO(0)
+        }
+    }
+    impl core::fmt::Debug for SLIV_CTRL_I_IO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIV_CTRL_I_IO")
+                .field("RESET_TRIGGER", &self.RESET_TRIGGER())
+                .field("CLEAR_TX", &self.CLEAR_TX())
+                .field("CLEAR_RX", &self.CLEAR_RX())
+                .field("PRST_TRIGGER", &self.PRST_TRIGGER())
+                .field("SW_RESET", &self.SW_RESET())
+                .field("CLEAR_BUS", &self.CLEAR_BUS())
+                .field("AUTO_SEND_TRN_OFF", &self.AUTO_SEND_TRN_OFF())
+                .field("AUTO_SEND_ACK_OFF", &self.AUTO_SEND_ACK_OFF())
+                .field("ERR_HANDLER_OFF", &self.ERR_HANDLER_OFF())
+                .field("RX_PHY_LAH_SEL_NEG", &self.RX_PHY_LAH_SEL_NEG())
+                .field("RX_PHY_LAH_SEL_REV", &self.RX_PHY_LAH_SEL_REV())
+                .field("TX_MODE", &self.TX_MODE())
+                .field("RAW_MODE", &self.RAW_MODE())
+                .field("NO_RST_TXCLK_CHG", &self.NO_RST_TXCLK_CHG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIV_CTRL_I_IO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIV_CTRL_I_IO {{ RESET_TRIGGER: {=bool:?}, CLEAR_TX: {=bool:?}, CLEAR_RX: {=bool:?}, PRST_TRIGGER: {=bool:?}, SW_RESET: {=bool:?}, CLEAR_BUS: {=bool:?}, AUTO_SEND_TRN_OFF: {=bool:?}, AUTO_SEND_ACK_OFF: {=bool:?}, ERR_HANDLER_OFF: {=bool:?}, RX_PHY_LAH_SEL_NEG: {=bool:?}, RX_PHY_LAH_SEL_REV: {=bool:?}, TX_MODE: {=bool:?}, RAW_MODE: {=bool:?}, NO_RST_TXCLK_CHG: {=bool:?} }}",
+                self.RESET_TRIGGER(), self.CLEAR_TX(), self.CLEAR_RX(), self
+                .PRST_TRIGGER(), self.SW_RESET(), self.CLEAR_BUS(), self
+                .AUTO_SEND_TRN_OFF(), self.AUTO_SEND_ACK_OFF(), self.ERR_HANDLER_OFF(),
+                self.RX_PHY_LAH_SEL_NEG(), self.RX_PHY_LAH_SEL_REV(), self.TX_MODE(),
+                self.RAW_MODE(), self.NO_RST_TXCLK_CHG()
+            )
+        }
+    }
+    ///Receive data delays of SLIV, CPU die.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIV_DLY_CPU(pub u32);
+    impl SLIV_DLY_CPU {
+        ///Bits \[5:0\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_US0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[inline(always)]
+        pub const fn set_RX_DLY_US0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[11:6\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_US1(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[11:6\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[inline(always)]
+        pub const fn set_RX_DLY_US1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 6usize)) | (((val as u32) & 0x3f) << 6usize);
+        }
+        ///Bits \[17:12\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_DS0(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[17:12\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[inline(always)]
+        pub const fn set_RX_DLY_DS0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 12usize)) | (((val as u32) & 0x3f) << 12usize);
+        }
+        ///Bits \[23:18\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_DS1(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[23:18\]: Delay stages 0 to 0x1F in bits 4:0, bit 5 inverts the lane.
+        #[inline(always)]
+        pub const fn set_RX_DLY_DS1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 18usize)) | (((val as u32) & 0x3f) << 18usize);
+        }
+    }
+    impl Default for SLIV_DLY_CPU {
+        #[inline(always)]
+        fn default() -> SLIV_DLY_CPU {
+            SLIV_DLY_CPU(0)
+        }
+    }
+    impl core::fmt::Debug for SLIV_DLY_CPU {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIV_DLY_CPU")
+                .field("RX_DLY_US0", &self.RX_DLY_US0())
+                .field("RX_DLY_US1", &self.RX_DLY_US1())
+                .field("RX_DLY_DS0", &self.RX_DLY_DS0())
+                .field("RX_DLY_DS1", &self.RX_DLY_DS1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIV_DLY_CPU {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIV_DLY_CPU {{ RX_DLY_US0: {=u8:?}, RX_DLY_US1: {=u8:?}, RX_DLY_DS0: {=u8:?}, RX_DLY_DS1: {=u8:?} }}",
+                self.RX_DLY_US0(), self.RX_DLY_US1(), self.RX_DLY_DS0(), self
+                .RX_DLY_DS1()
+            )
+        }
+    }
+    ///Receive data delays of SLIV, I/O die.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIV_DLY_IO(pub u32);
+    impl SLIV_DLY_IO {
+        ///Bits \[4:0\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_DS0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_RX_DLY_DS0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[10:6\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_DS1(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[10:6\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_RX_DLY_DS1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 6usize)) | (((val as u32) & 0x1f) << 6usize);
+        }
+        ///Bits \[16:12\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_US0(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[16:12\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_RX_DLY_US0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 12usize)) | (((val as u32) & 0x1f) << 12usize);
+        }
+        ///Bits \[22:18\]: Delay stages, 0 to 0x1F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DLY_US1(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[22:18\]: Delay stages, 0 to 0x1F.
+        #[inline(always)]
+        pub const fn set_RX_DLY_US1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 18usize)) | (((val as u32) & 0x1f) << 18usize);
+        }
+    }
+    impl Default for SLIV_DLY_IO {
+        #[inline(always)]
+        fn default() -> SLIV_DLY_IO {
+            SLIV_DLY_IO(0)
+        }
+    }
+    impl core::fmt::Debug for SLIV_DLY_IO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIV_DLY_IO")
+                .field("RX_DLY_DS0", &self.RX_DLY_DS0())
+                .field("RX_DLY_DS1", &self.RX_DLY_DS1())
+                .field("RX_DLY_US0", &self.RX_DLY_US0())
+                .field("RX_DLY_US1", &self.RX_DLY_US1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIV_DLY_IO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIV_DLY_IO {{ RX_DLY_DS0: {=u8:?}, RX_DLY_DS1: {=u8:?}, RX_DLY_US0: {=u8:?}, RX_DLY_US1: {=u8:?} }}",
+                self.RX_DLY_DS0(), self.RX_DLY_DS1(), self.RX_DLY_US0(), self
+                .RX_DLY_US1()
+            )
+        }
+    }
+    ///Interrupt enables of SLIV: 1 = enabled.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIV_IRQ_EN(pub u32);
+    impl SLIV_IRQ_EN {
+        ///Bit \[0\]: Receive lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Receive lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_RX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Receive lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Receive lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_RX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Transmit lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Transmit lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Transmit lane is in the training state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAIN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Transmit lane is in the training state.
+        #[inline(always)]
+        pub const fn set_TX_TRAIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Transmit lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Transmit lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_TX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Overflow of the transaction receive FIFO, packets are lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Overflow of the transaction receive FIFO, packets are lost.
+        #[inline(always)]
+        pub const fn set_RX_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Receive lane lost its link, a new link up is needed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DISCONN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Receive lane lost its link, a new link up is needed.
+        #[inline(always)]
+        pub const fn set_RX_DISCONN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Transmitter finished sending training packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAINS_DONE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Transmitter finished sending training packets.
+        #[inline(always)]
+        pub const fn set_TX_TRAINS_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: A register read through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: A register read through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_READ_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: A register write through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_WRITE_DONE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: A register write through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_WRITE_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Training packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TRAIN_PKT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Training packet received.
+        #[inline(always)]
+        pub const fn set_RX_TRAIN_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Acknowledge packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ACK_PKT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Acknowledge packet received.
+        #[inline(always)]
+        pub const fn set_RX_ACK_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[13\]: Error packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ERR(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Error packet received.
+        #[inline(always)]
+        pub const fn set_RX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: A register read through control packets failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_FAILED(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: A register read through control packets failed.
+        #[inline(always)]
+        pub const fn set_REG_READ_FAILED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Sync data received while the serial PHY links up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SYNC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Sync data received while the serial PHY links up.
+        #[inline(always)]
+        pub const fn set_RX_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Overflow of the bus read FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_READ_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Overflow of the bus read FIFO.
+        #[inline(always)]
+        pub const fn set_BUS_READ_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[24\]: Overflow of the receive PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Overflow of the receive PHY FIFO.
+        #[inline(always)]
+        pub const fn set_RX_PHY_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Underflow of the transmit PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY_FIFO_UNDERFLOW(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Underflow of the transmit PHY FIFO.
+        #[inline(always)]
+        pub const fn set_TX_PHY_FIFO_UNDERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for SLIV_IRQ_EN {
+        #[inline(always)]
+        fn default() -> SLIV_IRQ_EN {
+            SLIV_IRQ_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SLIV_IRQ_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIV_IRQ_EN")
+                .field("RX_IDLE", &self.RX_IDLE())
+                .field("RX_SUSPEND", &self.RX_SUSPEND())
+                .field("TX_IDLE", &self.TX_IDLE())
+                .field("TX_TRAIN", &self.TX_TRAIN())
+                .field("TX_SUSPEND", &self.TX_SUSPEND())
+                .field("RX_FIFO_OVERFLOW", &self.RX_FIFO_OVERFLOW())
+                .field("RX_DISCONN", &self.RX_DISCONN())
+                .field("TX_TRAINS_DONE", &self.TX_TRAINS_DONE())
+                .field("REG_READ_DONE", &self.REG_READ_DONE())
+                .field("REG_WRITE_DONE", &self.REG_WRITE_DONE())
+                .field("RX_TRAIN_PKT", &self.RX_TRAIN_PKT())
+                .field("RX_ACK_PKT", &self.RX_ACK_PKT())
+                .field("RX_ERR", &self.RX_ERR())
+                .field("REG_READ_FAILED", &self.REG_READ_FAILED())
+                .field("RX_SYNC", &self.RX_SYNC())
+                .field("BUS_READ_FIFO_OVERFLOW", &self.BUS_READ_FIFO_OVERFLOW())
+                .field("RX_PHY_FIFO_OVERFLOW", &self.RX_PHY_FIFO_OVERFLOW())
+                .field("TX_PHY_FIFO_UNDERFLOW", &self.TX_PHY_FIFO_UNDERFLOW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIV_IRQ_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIV_IRQ_EN {{ RX_IDLE: {=bool:?}, RX_SUSPEND: {=bool:?}, TX_IDLE: {=bool:?}, TX_TRAIN: {=bool:?}, TX_SUSPEND: {=bool:?}, RX_FIFO_OVERFLOW: {=bool:?}, RX_DISCONN: {=bool:?}, TX_TRAINS_DONE: {=bool:?}, REG_READ_DONE: {=bool:?}, REG_WRITE_DONE: {=bool:?}, RX_TRAIN_PKT: {=bool:?}, RX_ACK_PKT: {=bool:?}, RX_ERR: {=bool:?}, REG_READ_FAILED: {=bool:?}, RX_SYNC: {=bool:?}, BUS_READ_FIFO_OVERFLOW: {=bool:?}, RX_PHY_FIFO_OVERFLOW: {=bool:?}, TX_PHY_FIFO_UNDERFLOW: {=bool:?} }}",
+                self.RX_IDLE(), self.RX_SUSPEND(), self.TX_IDLE(), self.TX_TRAIN(), self
+                .TX_SUSPEND(), self.RX_FIFO_OVERFLOW(), self.RX_DISCONN(), self
+                .TX_TRAINS_DONE(), self.REG_READ_DONE(), self.REG_WRITE_DONE(), self
+                .RX_TRAIN_PKT(), self.RX_ACK_PKT(), self.RX_ERR(), self
+                .REG_READ_FAILED(), self.RX_SYNC(), self.BUS_READ_FIFO_OVERFLOW(), self
+                .RX_PHY_FIFO_OVERFLOW(), self.TX_PHY_FIFO_UNDERFLOW()
+            )
+        }
+    }
+    ///Interrupt status of SLIV, same bits as the enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLIV_IRQ_STA(pub u32);
+    impl SLIV_IRQ_STA {
+        ///Bit \[0\] (write 1 to clear): Receive lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Receive lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_RX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Receive lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Receive lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_RX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Transmit lane is in the idle state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Transmit lane is in the idle state.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Transmit lane is in the training state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAIN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Transmit lane is in the training state.
+        #[inline(always)]
+        pub const fn set_TX_TRAIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Transmit lane is in the suspend state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SUSPEND(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Transmit lane is in the suspend state.
+        #[inline(always)]
+        pub const fn set_TX_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Overflow of the transaction receive FIFO, packets are lost.
+        #[inline(always)]
+        pub const fn set_RX_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DISCONN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Receive lane lost its link, a new link up is needed.
+        #[inline(always)]
+        pub const fn set_RX_DISCONN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Transmitter finished sending training packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRAINS_DONE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Transmitter finished sending training packets.
+        #[inline(always)]
+        pub const fn set_TX_TRAINS_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): A register read through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): A register read through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_READ_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): A register write through control packets is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_WRITE_DONE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): A register write through control packets is done.
+        #[inline(always)]
+        pub const fn set_REG_WRITE_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Training packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TRAIN_PKT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Training packet received.
+        #[inline(always)]
+        pub const fn set_RX_TRAIN_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Acknowledge packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ACK_PKT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Acknowledge packet received.
+        #[inline(always)]
+        pub const fn set_RX_ACK_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Error packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ERR(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Error packet received.
+        #[inline(always)]
+        pub const fn set_RX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): A register read through control packets failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_READ_FAILED(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): A register read through control packets failed.
+        #[inline(always)]
+        pub const fn set_REG_READ_FAILED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Sync data received while the serial PHY links up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_SYNC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Sync data received while the serial PHY links up.
+        #[inline(always)]
+        pub const fn set_RX_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Overflow of the bus read FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_READ_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Overflow of the bus read FIFO.
+        #[inline(always)]
+        pub const fn set_BUS_READ_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[24\] (write 1 to clear): Overflow of the receive PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_FIFO_OVERFLOW(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): Overflow of the receive PHY FIFO.
+        #[inline(always)]
+        pub const fn set_RX_PHY_FIFO_OVERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write 1 to clear): Underflow of the transmit PHY FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY_FIFO_UNDERFLOW(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write 1 to clear): Underflow of the transmit PHY FIFO.
+        #[inline(always)]
+        pub const fn set_TX_PHY_FIFO_UNDERFLOW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for SLIV_IRQ_STA {
+        #[inline(always)]
+        fn default() -> SLIV_IRQ_STA {
+            SLIV_IRQ_STA(0)
+        }
+    }
+    impl core::fmt::Debug for SLIV_IRQ_STA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLIV_IRQ_STA")
+                .field("RX_IDLE", &self.RX_IDLE())
+                .field("RX_SUSPEND", &self.RX_SUSPEND())
+                .field("TX_IDLE", &self.TX_IDLE())
+                .field("TX_TRAIN", &self.TX_TRAIN())
+                .field("TX_SUSPEND", &self.TX_SUSPEND())
+                .field("RX_FIFO_OVERFLOW", &self.RX_FIFO_OVERFLOW())
+                .field("RX_DISCONN", &self.RX_DISCONN())
+                .field("TX_TRAINS_DONE", &self.TX_TRAINS_DONE())
+                .field("REG_READ_DONE", &self.REG_READ_DONE())
+                .field("REG_WRITE_DONE", &self.REG_WRITE_DONE())
+                .field("RX_TRAIN_PKT", &self.RX_TRAIN_PKT())
+                .field("RX_ACK_PKT", &self.RX_ACK_PKT())
+                .field("RX_ERR", &self.RX_ERR())
+                .field("REG_READ_FAILED", &self.REG_READ_FAILED())
+                .field("RX_SYNC", &self.RX_SYNC())
+                .field("BUS_READ_FIFO_OVERFLOW", &self.BUS_READ_FIFO_OVERFLOW())
+                .field("RX_PHY_FIFO_OVERFLOW", &self.RX_PHY_FIFO_OVERFLOW())
+                .field("TX_PHY_FIFO_UNDERFLOW", &self.TX_PHY_FIFO_UNDERFLOW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLIV_IRQ_STA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SLIV_IRQ_STA {{ RX_IDLE: {=bool:?}, RX_SUSPEND: {=bool:?}, TX_IDLE: {=bool:?}, TX_TRAIN: {=bool:?}, TX_SUSPEND: {=bool:?}, RX_FIFO_OVERFLOW: {=bool:?}, RX_DISCONN: {=bool:?}, TX_TRAINS_DONE: {=bool:?}, REG_READ_DONE: {=bool:?}, REG_WRITE_DONE: {=bool:?}, RX_TRAIN_PKT: {=bool:?}, RX_ACK_PKT: {=bool:?}, RX_ERR: {=bool:?}, REG_READ_FAILED: {=bool:?}, RX_SYNC: {=bool:?}, BUS_READ_FIFO_OVERFLOW: {=bool:?}, RX_PHY_FIFO_OVERFLOW: {=bool:?}, TX_PHY_FIFO_UNDERFLOW: {=bool:?} }}",
+                self.RX_IDLE(), self.RX_SUSPEND(), self.TX_IDLE(), self.TX_TRAIN(), self
+                .TX_SUSPEND(), self.RX_FIFO_OVERFLOW(), self.RX_DISCONN(), self
+                .TX_TRAINS_DONE(), self.REG_READ_DONE(), self.REG_WRITE_DONE(), self
+                .RX_TRAIN_PKT(), self.RX_ACK_PKT(), self.RX_ERR(), self
+                .REG_READ_FAILED(), self.RX_SYNC(), self.BUS_READ_FIFO_OVERFLOW(), self
+                .RX_PHY_FIFO_OVERFLOW(), self.TX_PHY_FIFO_UNDERFLOW()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_CPU_VALUE32(pub u32);
+    impl SLI_CPU_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SLI_CPU_VALUE32 {
+        #[inline(always)]
+        fn default() -> SLI_CPU_VALUE32 {
+            SLI_CPU_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for SLI_CPU_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SLI_CPU_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SLI_CPU_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SLI_CPU_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Link PHY state and packet IDs.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SLI_STATUS(pub u32);
+    impl SLI_STATUS {
+        ///Bits \[3:0\] (read-only): Receive PHY state. Bit 3 set means the sync is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Receive PHY state. Bit 3 set means the sync is complete.
+        #[inline(always)]
+        pub const fn set_RX_PHY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): Transmit PHY state, bit 7 sync FIFO request, bit 6 PHY FIFO request, bit 5 clear, bit 4 reset released.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): Transmit PHY state, bit 7 sync FIFO request, bit 6 PHY FIFO request, bit 5 clear, bit 4 reset released.
+        #[inline(always)]
+        pub const fn set_TX_PHY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[15:8\] (read-only): ID of the last error packet received.
         #[must_use]
         #[inline(always)]
         pub const fn RX_ERR_ID(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
+        ///Bits \[15:8\] (read-only): ID of the last error packet received.
         #[inline(always)]
         pub const fn set_RX_ERR_ID(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
         }
+        ///Bits \[23:16\] (read-only): ID of the last control packet received.
         #[must_use]
         #[inline(always)]
         pub const fn RX_CTRL_ID(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0xff;
             val as u8
         }
+        ///Bits \[23:16\] (read-only): ID of the last control packet received.
         #[inline(always)]
         pub const fn set_RX_CTRL_ID(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
         }
     }
-    impl Default for STATUS {
+    impl Default for SLI_STATUS {
         #[inline(always)]
-        fn default() -> STATUS {
-            STATUS(0)
+        fn default() -> SLI_STATUS {
+            SLI_STATUS(0)
         }
     }
-    impl core::fmt::Debug for STATUS {
+    impl core::fmt::Debug for SLI_STATUS {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("STATUS")
-                .field("PHY_STATUS", &self.PHY_STATUS())
+            f.debug_struct("SLI_STATUS")
+                .field("RX_PHY", &self.RX_PHY())
+                .field("TX_PHY", &self.TX_PHY())
                 .field("RX_ERR_ID", &self.RX_ERR_ID())
                 .field("RX_CTRL_ID", &self.RX_CTRL_ID())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for STATUS {
+    impl defmt::Format for SLI_STATUS {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "STATUS {{ PHY_STATUS: {=u8:?}, RX_ERR_ID: {=u8:?}, RX_CTRL_ID: {=u8:?} }}",
-                self.PHY_STATUS(), self.RX_ERR_ID(), self.RX_CTRL_ID()
+                "SLI_STATUS {{ RX_PHY: {=u8:?}, TX_PHY: {=u8:?}, RX_ERR_ID: {=u8:?}, RX_CTRL_ID: {=u8:?} }}",
+                self.RX_PHY(), self.TX_PHY(), self.RX_ERR_ID(), self.RX_CTRL_ID()
             )
         }
     }
-    ///SLI engine clock frequency (CTRL_III.CLK_SEL).
+    ///Engine clock of SLIM and SLIH. It must not be lower than a quarter of the transmit clock.
     #[repr(u8)]
     #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
     #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-    pub enum ClkSel {
-        ///25 MHz (oscillator, no PLL).
+    pub enum SLI_CLK_SEL {
+        ///25 MHz.
         CLK_25M = 0x0,
-        ///800 MHz.
+        ///800 MHz from MPLL, not supported.
         CLK_800M = 0x01,
-        ///400 MHz.
+        ///400 MHz from MPLL.
         CLK_400M = 0x02,
-        ///200 MHz.
+        ///200 MHz from MPLL.
         CLK_200M = 0x03,
-        _RESERVED_4 = 0x04,
-        _RESERVED_5 = 0x05,
-        ///500 MHz (target engine clock for AST2750-A1).
+        ///Not supported (2 GHz from HPLL on the CPU die, 1 GHz on the I/O die).
+        CLK_HPLL_HI = 0x04,
+        ///1 GHz from HPLL, not supported.
+        CLK_1G = 0x05,
+        ///500 MHz from HPLL, the recommended value.
         CLK_500M = 0x06,
-        ///250 MHz.
+        ///250 MHz from HPLL.
         CLK_250M = 0x07,
         _RESERVED_8 = 0x08,
         _RESERVED_9 = 0x09,
@@ -91680,9 +95923,9 @@ pub mod sli_ast2700_v1 {
         _RESERVED_e = 0x0e,
         _RESERVED_f = 0x0f,
     }
-    impl ClkSel {
+    impl SLI_CLK_SEL {
         #[inline(always)]
-        pub const fn from_bits(val: u8) -> ClkSel {
+        pub const fn from_bits(val: u8) -> SLI_CLK_SEL {
             unsafe { core::mem::transmute(val & 0x0f) }
         }
         #[inline(always)]
@@ -91690,37 +95933,38 @@ pub mod sli_ast2700_v1 {
             unsafe { core::mem::transmute(self) }
         }
     }
-    impl From<u8> for ClkSel {
+    impl From<u8> for SLI_CLK_SEL {
         #[inline(always)]
-        fn from(val: u8) -> ClkSel {
-            ClkSel::from_bits(val)
+        fn from(val: u8) -> SLI_CLK_SEL {
+            SLI_CLK_SEL::from_bits(val)
         }
     }
-    impl From<ClkSel> for u8 {
+    impl From<SLI_CLK_SEL> for u8 {
         #[inline(always)]
-        fn from(val: ClkSel) -> u8 {
-            ClkSel::to_bits(val)
+        fn from(val: SLI_CLK_SEL) -> u8 {
+            SLI_CLK_SEL::to_bits(val)
         }
     }
-    ///SLI PHY TX clock frequency (CTRL_III.PHYCLK_SEL).
+    ///Transmit clock of the link. Raise the engine clock first. Changing it resets the transmit PHY and controller.
     #[repr(u8)]
     #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
     #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-    pub enum PhyClkSel {
+    pub enum SLI_TXCLK_SEL {
         ///25 MHz.
         PHYCLK_25M = 0x0,
-        ///800 MHz.
+        ///800 MHz from MPLL.
         PHYCLK_800M = 0x01,
-        ///400 MHz.
+        ///400 MHz from MPLL.
         PHYCLK_400M = 0x02,
-        ///200 MHz.
+        ///200 MHz from MPLL.
         PHYCLK_200M = 0x03,
-        _RESERVED_4 = 0x04,
-        ///1 GHz (target PHY clock for AST2750-A1 DCSCM).
+        ///Not supported (2 GHz from HPLL on the CPU die, 1 GHz on the I/O die).
+        PHYCLK_HPLL_HI = 0x04,
+        ///1 GHz from HPLL, the upper limit.
         PHYCLK_1G = 0x05,
-        ///500 MHz.
+        ///500 MHz from HPLL.
         PHYCLK_500M = 0x06,
-        ///250 MHz.
+        ///250 MHz from HPLL.
         PHYCLK_250M = 0x07,
         _RESERVED_8 = 0x08,
         _RESERVED_9 = 0x09,
@@ -91731,9 +95975,9 @@ pub mod sli_ast2700_v1 {
         _RESERVED_e = 0x0e,
         _RESERVED_f = 0x0f,
     }
-    impl PhyClkSel {
+    impl SLI_TXCLK_SEL {
         #[inline(always)]
-        pub const fn from_bits(val: u8) -> PhyClkSel {
+        pub const fn from_bits(val: u8) -> SLI_TXCLK_SEL {
             unsafe { core::mem::transmute(val & 0x0f) }
         }
         #[inline(always)]
@@ -91741,16 +95985,16 @@ pub mod sli_ast2700_v1 {
             unsafe { core::mem::transmute(self) }
         }
     }
-    impl From<u8> for PhyClkSel {
+    impl From<u8> for SLI_TXCLK_SEL {
         #[inline(always)]
-        fn from(val: u8) -> PhyClkSel {
-            PhyClkSel::from_bits(val)
+        fn from(val: u8) -> SLI_TXCLK_SEL {
+            SLI_TXCLK_SEL::from_bits(val)
         }
     }
-    impl From<PhyClkSel> for u8 {
+    impl From<SLI_TXCLK_SEL> for u8 {
         #[inline(always)]
-        fn from(val: PhyClkSel) -> u8 {
-            PhyClkSel::to_bits(val)
+        fn from(val: SLI_TXCLK_SEL) -> u8 {
+            SLI_TXCLK_SEL::to_bits(val)
         }
     }
 }
