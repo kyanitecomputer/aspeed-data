@@ -75,6 +75,14 @@ const (
 	UHCI0Base = 0x12040000
 	// USB 1.1 host controller of ports C and D
 	UHCI1Base = 0x14110000
+	// USB 2.0 host controller of port A
+	EhciaBase = 0x12061000
+	// USB 2.0 host controller of port B
+	EhcibBase = 0x12063000
+	// USB 2.0 host controller of port C
+	EhcicBase = 0x14121000
+	// USB 2.0 host controller of port D
+	EhcidBase = 0x14123000
 )
 
 // Interrupt numbers.
