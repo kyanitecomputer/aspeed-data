@@ -41,6 +41,8 @@ const (
 	USBHUBBase = 0x1e6a0000
 	// USB 2.0 host controller 1
 	EHCI1Base = 0x1e6a1000
+	// USB 1.1 host controller
+	UHCIBase = 0x1e6b0000
 )
 
 // Interrupt numbers.

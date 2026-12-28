@@ -118,6 +118,11 @@ peripherals:
     address: 0x1E6A1000
     description: "USB 2.0 host controller 1"
 
+  - name:    UHCI
+    block:   uhci_ast2400_v1::UHCI
+    address: 0x1E6B0000
+    description: "USB 1.1 host controller"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
