@@ -87,6 +87,8 @@ const (
 	INTC0Base = 0x12100000
 	// Interrupt controller of the I/O die
 	INTC1Base = 0x14c18000
+	// Hash and crypto engine
+	HACEBase = 0x12070000
 )
 
 // Interrupt numbers.
