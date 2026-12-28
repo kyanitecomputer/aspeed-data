@@ -163,6 +163,8 @@ const (
 	Video1Base = 0x120a1000
 	// Controller of the SRAM with ECC
 	SmmcBase = 0x12c0e000
+	// Controller of the global SRAM
+	GsramBase = 0x14c0a000
 )
 
 // Interrupt numbers.
