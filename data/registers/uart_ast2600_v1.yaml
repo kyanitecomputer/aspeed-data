@@ -1,0 +1,393 @@
+# AST2600 16550-style UARTs: 13 instances, registers 4 bytes apart, only bits 7:0 carry data.
+# Instances (UART5 is the debug UART and runs only up to 921.6 kbaud, the others up to 3.6864 Mbaud):
+#   UART1 0x1E783000, UART2 0x1E78D000, UART3 0x1E78E000, UART4 0x1E78F000, UART5 0x1E784000, UART6 0x1E790000,
+#   UART7 0x1E790100, UART8 0x1E790200, UART9 0x1E790300, UART10 0x1E790400, UART11 0x1E790500, UART12 0x1E790600,
+#   UART13 0x1E790700.
+# Baud rate = (24 MHz / 13) / (16 x divisor) by default. The registers at 0x00 and 0x04 change meaning with LCR.DLAB:
+# block UART is the view with DLAB = 0, block UART_DIV the view with DLAB = 1.
+
+block/UART:
+  description: >
+    Serial port with 16-byte transmit and receive FIFOs, view with LCR.DLAB =
+    0.
+  items:
+    - name: RBR_THR
+      description: >
+        Data: a read takes the oldest received byte, a write queues a byte to
+        send. Reset 0.
+      byte_offset: 0x0
+      fieldset: UART_RBR_THR
+
+    - name: IER
+      description: >
+        Interrupt enable. Reset 0.
+      byte_offset: 0x4
+      fieldset: UART_IER
+
+    - name: FCR_IIR
+      description: >
+        FIFO control when written, interrupt identity when read. The reset
+        value is that of the read. Reset 0x01.
+      byte_offset: 0x8
+      fieldset: UART_FCR_IIR
+
+    - name: LCR
+      description: >
+        Line control. Reset 0.
+      byte_offset: 0xc
+      fieldset: UART_LCR
+
+    - name: MCR
+      description: >
+        Modem control. Reset 0.
+      byte_offset: 0x10
+      fieldset: UART_MCR
+
+    - name: LSR
+      description: >
+        Line status. The error bits clear when read. Reset 0x60.
+      byte_offset: 0x14
+      access: Read
+      fieldset: UART_LSR
+
+    - name: MSR
+      description: >
+        Modem status. The delta bits clear when read. Reset 0.
+      byte_offset: 0x18
+      access: Read
+      fieldset: UART_MSR
+
+    - name: SCR
+      description: >
+        Scratch register with no function. Reset 0.
+      byte_offset: 0x1c
+      fieldset: UART_SCR
+
+    - name: DIV
+      description: >
+        Divisor, while LCR.DLAB is 1.
+      byte_offset: 0x0
+      block: UART_DIV
+
+block/UART_DIV:
+  description: >
+    Baud rate divisor, view with LCR.DLAB = 1. Write the high byte first, the
+    counter starts when the low byte is written.
+  items:
+    - name: DLL
+      description: >
+        Divisor low byte. Reset 0.
+      byte_offset: 0x0
+      fieldset: UART_DIV_DLL
+
+    - name: DLH
+      description: >
+        Divisor high byte. Reset 0.
+      byte_offset: 0x4
+      fieldset: UART_DIV_DLH
+
+fieldset/UART_RBR_THR:
+  description: >
+    Data: a read takes the oldest received byte, a write queues a byte to
+    send.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0]: Received byte on read, byte to send on write. A read is
+        valid only when LSR.DR is 1. Writes are lost when the transmit FIFO is
+        full.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/UART_IER:
+  description: >
+    Interrupt enable.
+  fields:
+    - name: ERBFI
+      description: >
+        Bit [0]: 0 = off, 1 = interrupt when received data is available.
+      bit_offset: 0
+      bit_size: 1
+    - name: ETBEI
+      description: >
+        Bit [1]: 0 = off, 1 = interrupt when the transmit holding register is
+        empty.
+      bit_offset: 1
+      bit_size: 1
+    - name: ELSI
+      description: >
+        Bit [2]: 0 = off, 1 = interrupt on a receive line status condition.
+      bit_offset: 2
+      bit_size: 1
+    - name: EDSSI
+      description: >
+        Bit [3]: 0 = off, 1 = interrupt on a modem status change.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/UART_FCR_IIR:
+  description: >
+    FIFO control when written, interrupt identity when read. The reset value
+    is that of the read.
+  fields:
+    - name: FIFO_EN
+      description: >
+        Bit [0]: Write: 1 = FIFOs on, 0 = off. Any write to this register
+        empties both FIFOs. Read: 0 = an interrupt is pending, 1 = none.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_FIFO_RESET
+      description: >
+        Bit [1]: Write 1 to empty the receive FIFO. Read: bit 1 of the
+        interrupt cause code. The cause code in bits 3:1 reads 011 for line
+        status (highest priority), 010 for received data available, 110 for
+        character time-out, 001 for transmit holding register empty, 000 for
+        modem status (lowest).
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_FIFO_RESET
+      description: >
+        Bit [2]: Write 1 to empty the transmit FIFO. Read: bit 2 of the
+        interrupt cause code.
+      bit_offset: 2
+      bit_size: 1
+    - name: INT_ID_TIMEOUT
+      description: >
+        Bit [3] (read-only): Read: set for the character time-out cause (code
+        110).
+      bit_offset: 3
+      bit_size: 1
+    - name: FIFO_LEVEL
+      description: >
+        Bits [7:6]: Write: receive FIFO trigger level, 0 = 1 byte, 1 = 4
+        bytes, 2 = 8 bytes, 3 = 14 bytes. Read: 3 when the FIFOs are on, 0
+        when off.
+      bit_offset: 6
+      bit_size: 2
+
+fieldset/UART_LCR:
+  description: >
+    Line control.
+  fields:
+    - name: CLS
+      description: >
+        Bits [1:0]: Bits per character.
+      bit_offset: 0
+      bit_size: 2
+      enum: UART_CHAR_LEN
+    - name: STOP
+      description: >
+        Bit [2]: 0 = one stop bit, 1 = two stop bits (one and a half with
+        5-bit characters). The receiver checks only the first.
+      bit_offset: 2
+      bit_size: 1
+    - name: PEN
+      description: >
+        Bit [3]: 0 = no parity bit, 1 = parity bit.
+      bit_offset: 3
+      bit_size: 1
+    - name: EPS
+      description: >
+        Bit [4]: Parity: 0 = odd, 1 = even.
+      bit_offset: 4
+      bit_size: 1
+    - name: STICK_PARITY
+      description: >
+        Bit [5]: 1 = with PEN set, the parity bit is fixed instead of
+        computed, and EPS picks its value.
+      bit_offset: 5
+      bit_size: 1
+    - name: BREAK
+      description: >
+        Bit [6]: 1 = force the output to the break state (0). In loopback it
+        is fed back to the receiver.
+      bit_offset: 6
+      bit_size: 1
+    - name: DLAB
+      description: >
+        Bit [7]: 1 = offsets 0x00 and 0x04 give the divisor latches. Clear it
+        after setting the baud rate.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/UART_MCR:
+  description: >
+    Modem control.
+  fields:
+    - name: DTR
+      description: >
+        Bit [0]: 1 = nDTR pin driven low.
+      bit_offset: 0
+      bit_size: 1
+    - name: RTS
+      description: >
+        Bit [1]: 1 = nRTS pin driven low.
+      bit_offset: 1
+      bit_size: 1
+    - name: OUT1
+      description: >
+        Bit [2]: Extra output. In loopback it appears as RI.
+      bit_offset: 2
+      bit_size: 1
+    - name: OUT2
+      description: >
+        Bit [3]: Extra output. In loopback it appears as DCD.
+      bit_offset: 3
+      bit_size: 1
+    - name: LOOP
+      description: >
+        Bit [4]: 1 = loopback: TXD is held at 1 and the transmitter feeds the
+        receiver, DTR to DSR, RTS to CTS, OUT1 to RI, OUT2 to DCD.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/UART_LSR:
+  description: >
+    Line status. The error bits clear when read.
+  fields:
+    - name: DR
+      description: >
+        Bit [0] (read-only): 1 = at least one byte is waiting to be read.
+      bit_offset: 0
+      bit_size: 1
+    - name: OE
+      description: >
+        Bit [1] (read-only): 1 = a byte was lost because the receiver was
+        full. Clears on read.
+      bit_offset: 1
+      bit_size: 1
+    - name: PE
+      description: >
+        Bit [2] (read-only): 1 = parity error. Clears on read.
+      bit_offset: 2
+      bit_size: 1
+    - name: FE
+      description: >
+        Bit [3] (read-only): 1 = framing error, no valid stop bit. Clears on
+        read.
+      bit_offset: 3
+      bit_size: 1
+    - name: BI
+      description: >
+        Bit [4] (read-only): 1 = a break was received. Clears on read.
+      bit_offset: 4
+      bit_size: 1
+    - name: THRE
+      description: >
+        Bit [5] (read-only): 1 = the transmit holding register or FIFO can
+        take data, and the interrupt is raised if enabled.
+      bit_offset: 5
+      bit_size: 1
+    - name: TEMT
+      description: >
+        Bit [6] (read-only): 1 = the shift register and the FIFO (or holding
+        register) are all empty.
+      bit_offset: 6
+      bit_size: 1
+    - name: FIFO_ERR
+      description: >
+        Bit [7] (read-only): 1 = the receive FIFO holds a parity error,
+        framing error or break. Only with FIFOs on. Clears on read.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/UART_MSR:
+  description: >
+    Modem status. The delta bits clear when read.
+  fields:
+    - name: DCTS
+      description: >
+        Bit [0] (read-only): 1 = CTS changed since the last read.
+      bit_offset: 0
+      bit_size: 1
+    - name: DDSR
+      description: >
+        Bit [1] (read-only): 1 = DSR changed since the last read.
+      bit_offset: 1
+      bit_size: 1
+    - name: TERI
+      description: >
+        Bit [2] (read-only): 1 = RI went from low to high since the last read.
+      bit_offset: 2
+      bit_size: 1
+    - name: DDCD
+      description: >
+        Bit [3] (read-only): 1 = DCD changed since the last read.
+      bit_offset: 3
+      bit_size: 1
+    - name: CTS
+      description: >
+        Bit [4] (read-only): State of nCTS, inverted. In loopback it equals
+        RTS.
+      bit_offset: 4
+      bit_size: 1
+    - name: DSR
+      description: >
+        Bit [5] (read-only): State of nDSR, inverted. In loopback it equals
+        DTR.
+      bit_offset: 5
+      bit_size: 1
+    - name: RI
+      description: >
+        Bit [6] (read-only): State of nRI, inverted. In loopback it equals
+        OUT1.
+      bit_offset: 6
+      bit_size: 1
+    - name: DCD
+      description: >
+        Bit [7] (read-only): State of nDCD, inverted. In loopback it equals
+        OUT2.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/UART_SCR:
+  description: >
+    Scratch register with no function.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0]: Any value.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/UART_DIV_DLL:
+  description: >
+    Divisor low byte.
+  fields:
+    - name: DIV
+      description: >
+        Bits [7:0]: Low 8 bits of the divisor.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/UART_DIV_DLH:
+  description: >
+    Divisor high byte.
+  fields:
+    - name: DIV
+      description: >
+        Bits [7:0]: High 8 bits of the divisor.
+      bit_offset: 0
+      bit_size: 8
+
+enum/UART_CHAR_LEN:
+  description: >
+    Character length.
+  bit_size: 2
+  variants:
+    - name: BITS5
+      description: >
+        5 bits.
+      value: 0
+    - name: BITS6
+      description: >
+        6 bits.
+      value: 1
+    - name: BITS7
+      description: >
+        7 bits.
+      value: 2
+    - name: BITS8
+      description: >
+        8 bits.
+      value: 3
