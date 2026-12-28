@@ -1,0 +1,1397 @@
+# AST2600 Ethernet MACs, 10/100/1000 Mbit/s. MAC 1 and 2 take jumbo frames up
+# to 9596 bytes, MAC 3 and 4 up to 2044 bytes. The PHY is reached through the
+# MDIO controllers, which are a block of their own.
+#
+# Change the speed only together with SW_RST, and do the reset twice, at
+# least 10 us apart. Addresses of rings and buffers are offsets in the DRAM
+# address space, bits 30:0.
+
+block/MAC:
+  description: >
+    Ethernet MAC.
+  items:
+    - name: ISR
+      description: >
+        Pending interrupts. Reset 0.
+      byte_offset: 0x0
+      fieldset: MAC_ISR
+
+    - name: IER
+      description: >
+        Interrupt enable. Reset 0.
+      byte_offset: 0x4
+      fieldset: MAC_IER
+
+    - name: MAC_MADR
+      description: >
+        Own address, bytes 0 and 1. Reset 0.
+      byte_offset: 0x8
+      fieldset: MAC_MAC_MADR
+
+    - name: MAC_LADR
+      description: >
+        Own address, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+      byte_offset: 0xc
+      fieldset: MAC_VALUE32
+
+    - name: MAHT0
+      description: >
+        Multicast hash table, entries 31 to 0. Reset 0.
+      byte_offset: 0x10
+      fieldset: MAC_VALUE32
+
+    - name: MAHT1
+      description: >
+        Multicast hash table, entries 63 to 32. Reset 0.
+      byte_offset: 0x14
+      fieldset: MAC_VALUE32
+
+    - name: NPTXPD
+      description: >
+        Any write starts the normal transmit ring. Reset 0.
+      byte_offset: 0x18
+      access: Write
+      fieldset: MAC_VALUE32
+
+    - name: RXPD
+      description: >
+        Any write makes the MAC look for free receive descriptors. Reset 0.
+      byte_offset: 0x1c
+      access: Write
+      fieldset: MAC_VALUE32
+
+    - name: NPTXR_BADR
+      description: >
+        Normal transmit ring. Reset 0.
+      byte_offset: 0x20
+      fieldset: MAC_RING_ADDR
+
+    - name: RXR_BADR
+      description: >
+        Receive ring. Reset 0.
+      byte_offset: 0x24
+      fieldset: MAC_RING_ADDR
+
+    - name: HPTXPD
+      description: >
+        Any write starts the high priority transmit ring. Reset 0.
+      byte_offset: 0x28
+      access: Write
+      fieldset: MAC_VALUE32
+
+    - name: HPTXR_BADR
+      description: >
+        High priority transmit ring. Reset 0.
+      byte_offset: 0x2c
+      fieldset: MAC_RING_ADDR
+
+    - name: ITC
+      description: >
+        Fewer interrupts: one for several frames. Recommended: 0x1010. An
+        interrupt comes when THR frames are waiting, or CNT time units after
+        the first one. With both 0, each frame raises it, on transmit only if
+        its descriptor asks for it. Reset 0.
+      byte_offset: 0x30
+      fieldset: MAC_ITC
+
+    - name: APTC
+      description: >
+        Polling of the descriptors by the MAC. Recommended: 0, use NPTXPD and
+        RXPD. Reset 0.
+      byte_offset: 0x34
+      fieldset: MAC_APTC
+
+    - name: DBLAC
+      description: >
+        DMA bursts, size of the descriptors and gap between frames. Reset
+        0x00022500.
+      byte_offset: 0x38
+      fieldset: MAC_DBLAC
+
+    - name: DBG_STS
+      description: >
+        For debugging: state machines. Reset 0.
+      byte_offset: 0x3c
+      access: Read
+      fieldset: MAC_DBG_STS
+
+    - name: FEAR
+      description: >
+        Features. Reset 0.
+      byte_offset: 0x40
+      fieldset: MAC_FEAR
+
+    - name: TPAFCR
+      description: >
+        FIFO thresholds. Recommended: 0x2F1. Reset 0x000000F1.
+      byte_offset: 0x48
+      fieldset: MAC_TPAFCR
+
+    - name: RBSR
+      description: >
+        Size of the receive buffers. Reset 0x00000640.
+      byte_offset: 0x4c
+      fieldset: MAC_RBSR
+
+    - name: MACCR
+      description: >
+        Control. Reset 0.
+      byte_offset: 0x50
+      fieldset: MAC_MACCR
+
+    - name: MACSR
+      description: >
+        Events of the MAC. Reset 0.
+      byte_offset: 0x54
+      fieldset: MAC_MACSR
+
+    - name: TM
+      description: >
+        Modes of the memory bus and tests. Recommended: 0x1800_0000. Reset 0.
+      byte_offset: 0x58
+      fieldset: MAC_TM
+
+    - name: FCR
+      description: >
+        Flow control. Reset 0x00000400.
+      byte_offset: 0x68
+      fieldset: MAC_FCR
+
+    - name: BPR
+      description: >
+        Back pressure for half duplex. Reset 0x00000200.
+      byte_offset: 0x6c
+      fieldset: MAC_BPR
+
+    - name: WOL_CTRL
+      description: >
+        Wake on LAN. Reset 0.
+      byte_offset: 0x70
+      fieldset: MAC_WOL_CTRL
+
+    - name: WOL_STATUS
+      description: >
+        Wake on LAN events. Reset 0.
+      byte_offset: 0x74
+      fieldset: MAC_WOL_STATUS
+
+    - name: MAC_MADR1
+      description: >
+        Additional address 1, bytes 0 and 1. Reset 0.
+      byte_offset: 0x78
+      fieldset: MAC_MADR_N
+
+    - name: MAC_LADR1
+      description: >
+        Additional address 1, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+      byte_offset: 0x7c
+      fieldset: MAC_VALUE32
+
+    - name: MAC_MADR2
+      description: >
+        Additional address 2, bytes 0 and 1. Reset 0.
+      byte_offset: 0x80
+      fieldset: MAC_MADR_N
+
+    - name: MAC_LADR2
+      description: >
+        Additional address 2, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+      byte_offset: 0x84
+      fieldset: MAC_VALUE32
+
+    - name: MAC_MADR3
+      description: >
+        Additional address 3, bytes 0 and 1. Reset 0.
+      byte_offset: 0x88
+      fieldset: MAC_MADR_N
+
+    - name: MAC_LADR3
+      description: >
+        Additional address 3, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+      byte_offset: 0x8c
+      fieldset: MAC_VALUE32
+
+    - name: NPTXR_PTR
+      description: >
+        For debugging: current descriptor of the normal transmit ring. Reset
+        0.
+      byte_offset: 0x90
+      access: Read
+      fieldset: MAC_VALUE32
+
+    - name: RXR_PTR
+      description: >
+        For debugging: current descriptor of the receive ring. Reset 0.
+      byte_offset: 0x94
+      access: Read
+      fieldset: MAC_VALUE32
+
+    - name: HPTXR_PTR
+      description: >
+        For debugging: current descriptor of the high priority transmit ring.
+        Reset 0.
+      byte_offset: 0x9c
+      access: Read
+      fieldset: MAC_VALUE32
+
+    - name: TXCNT_OK
+      description: >
+        Frames sent. Reset 0.
+      byte_offset: 0xa0
+      access: Read
+      fieldset: MAC_VALUE32
+
+    - name: TXCNT_COL
+      description: >
+        Counters of collisions. Reset 0.
+      byte_offset: 0xa4
+      access: Read
+      fieldset: MAC_TXCNT_COL
+
+    - name: TXCNT_FAIL
+      description: >
+        Counters of collisions. Reset 0.
+      byte_offset: 0xa8
+      access: Read
+      fieldset: MAC_TXCNT_FAIL
+
+    - name: RXCNT_FLUSH
+      description: >
+        Counter of dropped frames. Reset 0.
+      byte_offset: 0xac
+      access: Read
+      fieldset: MAC_RXCNT_FLUSH
+
+    - name: RXCNT_FIFO
+      description: >
+        Frames received into the FIFO. Reset 0.
+      byte_offset: 0xb0
+      access: Read
+      fieldset: MAC_VALUE32
+
+    - name: RXCNT_OK
+      description: >
+        Frames received into a buffer. Reset 0.
+      byte_offset: 0xb4
+      access: Read
+      fieldset: MAC_VALUE32
+
+    - name: RXCNT_LOST
+      description: >
+        Counters of the receiver. Reset 0.
+      byte_offset: 0xb8
+      access: Read
+      fieldset: MAC_RXCNT_LOST
+
+    - name: RXCNT_CRC
+      description: >
+        Counters of frames with a wrong checksum. Reset 0.
+      byte_offset: 0xbc
+      access: Read
+      fieldset: MAC_RXCNT_CRC
+
+    - name: RXCNT_CAST
+      description: >
+        Counters of multicast and broadcast. Reset 0.
+      byte_offset: 0xc0
+      access: Read
+      fieldset: MAC_RXCNT_CAST
+
+    - name: RXCNT_LEN
+      description: >
+        Counters of frames of a wrong length. Reset 0.
+      byte_offset: 0xc4
+      access: Read
+      fieldset: MAC_RXCNT_LEN
+
+    - name: RXCNT_PAUSE
+      description: >
+        Counter of pause frames. Reset 0.
+      byte_offset: 0xc8
+      access: Read
+      fieldset: MAC_RXCNT_PAUSE
+
+    - name: MAC_MADR4
+      description: >
+        Additional address 4, bytes 0 and 1. Reset 0.
+      byte_offset: 0xd0
+      fieldset: MAC_MADR_N
+
+    - name: MAC_LADR4
+      description: >
+        Additional address 4, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+      byte_offset: 0xd4
+      fieldset: MAC_VALUE32
+
+    - name: MAC_MADR5
+      description: >
+        Additional address 5, bytes 0 and 1. Reset 0.
+      byte_offset: 0xd8
+      fieldset: MAC_MADR_N
+
+    - name: MAC_LADR5
+      description: >
+        Additional address 5, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+      byte_offset: 0xdc
+      fieldset: MAC_VALUE32
+
+    - name: MAC_MADR6
+      description: >
+        Additional address 6, bytes 0 and 1. Reset 0.
+      byte_offset: 0xe0
+      fieldset: MAC_MADR_N
+
+    - name: MAC_LADR6
+      description: >
+        Additional address 6, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+      byte_offset: 0xe4
+      fieldset: MAC_VALUE32
+
+    - name: MAC_MADR7
+      description: >
+        Additional address 7, bytes 0 and 1. Reset 0.
+      byte_offset: 0xe8
+      fieldset: MAC_MADR_N
+
+    - name: MAC_LADR7
+      description: >
+        Additional address 7, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+      byte_offset: 0xec
+      fieldset: MAC_VALUE32
+
+    - name: FILTER_CTRL0
+      description: >
+        Filters for received frames, one bit per filter. Frames that match a
+        protocol, port or type filter are dropped. With a source address
+        filter only frames from those addresses are received. Reset 0.
+      byte_offset: 0xf0
+      fieldset: MAC_FILTER_CTRL0
+
+    - name: FILTER_CTRL1
+      description: >
+        Type filters for received frames, one bit per filter. Reset 0.
+      byte_offset: 0xf4
+      fieldset: MAC_FILTER_CTRL1
+
+    - name: FILTER_PROTOCOL0
+      description: >
+        IP protocols to drop. Undefined after reset.
+      byte_offset: 0xf8
+      fieldset: MAC_FILTER_PROTOCOL0
+
+    - name: FILTER_PROTOCOL1
+      description: >
+        IP protocols to drop. Undefined after reset.
+      byte_offset: 0xfc
+      fieldset: MAC_FILTER_PROTOCOL1
+
+    - name: FILTER_PORT
+      description: >
+        Ports to drop, for filter n. Undefined after reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x100
+      fieldset: MAC_FILTER_PORT
+
+    - name: FILTER_SRC_MADR0
+      description: >
+        Source address filter 0, bytes 0 and 1. Undefined after reset.
+      byte_offset: 0x120
+      fieldset: MAC_FILTER_SRC_MADR
+
+    - name: FILTER_SRC_LADR0
+      description: >
+        Source address filter 0, bytes 2 to 5. Undefined after reset.
+      byte_offset: 0x124
+      fieldset: MAC_VALUE32
+
+    - name: FILTER_SRC_MADR1
+      description: >
+        Source address filter 1, bytes 0 and 1. Undefined after reset.
+      byte_offset: 0x128
+      fieldset: MAC_FILTER_SRC_MADR
+
+    - name: FILTER_SRC_LADR1
+      description: >
+        Source address filter 1, bytes 2 to 5. Undefined after reset.
+      byte_offset: 0x12c
+      fieldset: MAC_VALUE32
+
+    - name: FILTER_SRC_MADR2
+      description: >
+        Source address filter 2, bytes 0 and 1. Undefined after reset.
+      byte_offset: 0x130
+      fieldset: MAC_FILTER_SRC_MADR
+
+    - name: FILTER_SRC_LADR2
+      description: >
+        Source address filter 2, bytes 2 to 5. Undefined after reset.
+      byte_offset: 0x134
+      fieldset: MAC_VALUE32
+
+    - name: FILTER_SRC_MADR3
+      description: >
+        Source address filter 3, bytes 0 and 1. Undefined after reset.
+      byte_offset: 0x138
+      fieldset: MAC_FILTER_SRC_MADR
+
+    - name: FILTER_SRC_LADR3
+      description: >
+        Source address filter 3, bytes 2 to 5. Undefined after reset.
+      byte_offset: 0x13c
+      fieldset: MAC_VALUE32
+
+    - name: FILTER_TYPE0
+      description: >
+        Ethernet types to drop. Undefined after reset.
+      byte_offset: 0x140
+      fieldset: MAC_FILTER_TYPE0
+
+    - name: FILTER_TYPE1
+      description: >
+        Ethernet types to drop. Undefined after reset.
+      byte_offset: 0x144
+      fieldset: MAC_FILTER_TYPE1
+
+    - name: FILTER_TYPE2
+      description: >
+        Ethernet types to drop. Undefined after reset.
+      byte_offset: 0x148
+      fieldset: MAC_FILTER_TYPE2
+
+    - name: FILTER_TYPE3
+      description: >
+        Ethernet types to drop. Undefined after reset.
+      byte_offset: 0x14c
+      fieldset: MAC_FILTER_TYPE3
+
+fieldset/MAC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/MAC_RING_ADDR:
+  description: >
+    Address of a ring of descriptors.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [30:4]: Address bits 30:4.
+      bit_offset: 4
+      bit_size: 27
+
+fieldset/MAC_MADR_N:
+  description: >
+    Additional address.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [15:0]: Bytes 0 and 1, byte 0 in bits 15:8.
+      bit_offset: 0
+      bit_size: 16
+    - name: EN
+      description: >
+        Bit [31]: Use this address. The first address has it the other way
+        round.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/MAC_FILTER_PORT:
+  description: >
+    Ports to drop.
+  fields:
+    - name: DST
+      description: >
+        Bits [15:0]: Destination port.
+      bit_offset: 0
+      bit_size: 16
+    - name: SRC
+      description: >
+        Bits [31:16]: Source port.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/MAC_FILTER_SRC_MADR:
+  description: >
+    First bytes of a source address.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [15:0]: Bytes 0 and 1.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/MAC_ISR:
+  description: >
+    Pending interrupts.
+  fields:
+    - name: RPKT2B
+      description: >
+        Bit [0] (write 1 to clear): A frame has moved into a receive buffer.
+      bit_offset: 0
+      bit_size: 1
+    - name: RPKT2F
+      description: >
+        Bit [1] (write 1 to clear): A frame has moved into the receive FIFO.
+      bit_offset: 1
+      bit_size: 1
+    - name: RXBUF_UNAVA
+      description: >
+        Bit [2] (write 1 to clear): No receive buffer free.
+      bit_offset: 2
+      bit_size: 1
+    - name: RPKT_LOST
+      description: >
+        Bit [3] (write 1 to clear): A frame was lost because the receive FIFO
+        was full.
+      bit_offset: 3
+      bit_size: 1
+    - name: TPKT2E
+      description: >
+        Bit [4] (write 1 to clear): A frame was sent.
+      bit_offset: 4
+      bit_size: 1
+    - name: TPKT2F
+      description: >
+        Bit [5] (write 1 to clear): A frame has moved into the transmit FIFO.
+      bit_offset: 5
+      bit_size: 1
+    - name: NPTXBUF_UNAVA
+      description: >
+        Bit [6] (write 1 to clear): No descriptor ready in the normal transmit
+        ring.
+      bit_offset: 6
+      bit_size: 1
+    - name: TPKT_LOST
+      description: >
+        Bit [7] (write 1 to clear): A frame was lost to late or too many
+        collisions.
+      bit_offset: 7
+      bit_size: 1
+    - name: HPTXBUF_UNAVA
+      description: >
+        Bit [10] (write 1 to clear): No descriptor ready in the high priority
+        transmit ring.
+      bit_offset: 10
+      bit_size: 1
+    - name: WOL
+      description: >
+        Bit [12] (read-only): Wake on LAN; clear it in WOL_STATUS.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/MAC_IER:
+  description: >
+    Interrupt enable.
+  fields:
+    - name: RPKT2B
+      description: >
+        Bit [0]: A frame has moved into a receive buffer.
+      bit_offset: 0
+      bit_size: 1
+    - name: RPKT2F
+      description: >
+        Bit [1]: A frame has moved into the receive FIFO.
+      bit_offset: 1
+      bit_size: 1
+    - name: RXBUF_UNAVA
+      description: >
+        Bit [2]: No receive buffer free.
+      bit_offset: 2
+      bit_size: 1
+    - name: RPKT_LOST
+      description: >
+        Bit [3]: A frame was lost because the receive FIFO was full.
+      bit_offset: 3
+      bit_size: 1
+    - name: TPKT2E
+      description: >
+        Bit [4]: A frame was sent.
+      bit_offset: 4
+      bit_size: 1
+    - name: TPKT2F
+      description: >
+        Bit [5]: A frame has moved into the transmit FIFO.
+      bit_offset: 5
+      bit_size: 1
+    - name: NPTXBUF_UNAVA
+      description: >
+        Bit [6]: No descriptor ready in the normal transmit ring.
+      bit_offset: 6
+      bit_size: 1
+    - name: TPKT_LOST
+      description: >
+        Bit [7]: A frame was lost to late or too many collisions.
+      bit_offset: 7
+      bit_size: 1
+    - name: HPTXBUF_UNAVA
+      description: >
+        Bit [10]: No descriptor ready in the high priority transmit ring.
+      bit_offset: 10
+      bit_size: 1
+    - name: WOL
+      description: >
+        Bit [12]: Wake on LAN; clear it in WOL_STATUS.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/MAC_MAC_MADR:
+  description: >
+    Own address, bytes 0 and 1.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [15:0]: Bytes 0 and 1, byte 0 in bits 15:8.
+      bit_offset: 0
+      bit_size: 16
+    - name: DIS
+      description: >
+        Bit [31]: Do not use this address.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/MAC_ITC:
+  description: >
+    Fewer interrupts: one for several frames. Recommended: 0x1010. An
+    interrupt comes when THR frames are waiting, or CNT time units after the
+    first one. With both 0, each frame raises it, on transmit only if its
+    descriptor asks for it.
+  fields:
+    - name: RXINT_CNT
+      description: >
+        Bits [3:0]: Receive: time, 0 = no limit.
+      bit_offset: 0
+      bit_size: 4
+    - name: RXINT_THR
+      description: >
+        Bits [6:4]: Receive: number of frames, 0 = no limit.
+      bit_offset: 4
+      bit_size: 3
+    - name: RXINT_TIME_SEL
+      description: >
+        Bit [7]: Receive time unit: 0 = 256, 1 = 4096 clocks of the bus.
+      bit_offset: 7
+      bit_size: 1
+    - name: TXINT_CNT
+      description: >
+        Bits [11:8]: Transmit: time, 0 = no limit.
+      bit_offset: 8
+      bit_size: 4
+    - name: TXINT_THR
+      description: >
+        Bits [14:12]: Transmit: number of frames, 0 = no limit.
+      bit_offset: 12
+      bit_size: 3
+    - name: TXINT_TIME_SEL
+      description: >
+        Bit [15]: Transmit time unit: 0 = 256, 1 = 4096 clocks of the bus.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/MAC_APTC:
+  description: >
+    Polling of the descriptors by the MAC. Recommended: 0, use NPTXPD and
+    RXPD.
+  fields:
+    - name: RXPOLL_CNT
+      description: >
+        Bits [3:0]: Receive: time between two looks, 0 = never.
+      bit_offset: 0
+      bit_size: 4
+    - name: RXPOLL_TIME_SEL
+      description: >
+        Bit [4]: Receive time unit: 0 = 256, 1 = 4096 clocks.
+      bit_offset: 4
+      bit_size: 1
+    - name: TXPOLL_CNT
+      description: >
+        Bits [11:8]: Transmit: time between two looks, 0 = never.
+      bit_offset: 8
+      bit_size: 4
+    - name: TXPOLL_TIME_SEL
+      description: >
+        Bit [12]: Transmit time unit: 0 = 256, 1 = 4096 clocks.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/MAC_DBLAC:
+  description: >
+    DMA bursts, size of the descriptors and gap between frames.
+  fields:
+    - name: RXBST_SIZE
+      description: >
+        Bits [9:8]: Longest receive DMA burst: 64 << n bytes.
+      bit_offset: 8
+      bit_size: 2
+    - name: TXBST_SIZE
+      description: >
+        Bits [11:10]: Longest transmit DMA burst: 64 << n bytes.
+      bit_offset: 10
+      bit_size: 2
+    - name: RXDES_SIZE
+      description: >
+        Bits [15:12]: Size of a receive descriptor in units of 8 bytes, a
+        multiple of 16 bytes.
+      bit_offset: 12
+      bit_size: 4
+    - name: TXDES_SIZE
+      description: >
+        Bits [19:16]: Size of a transmit descriptor in units of 8 bytes, a
+        multiple of 16 bytes.
+      bit_offset: 16
+      bit_size: 4
+    - name: IFG_CNT
+      description: >
+        Bits [22:20]: Clocks of the transmit side, 8 ns at gigabit. At gigabit
+        shorten it by 2 at most.
+      bit_offset: 20
+      bit_size: 3
+    - name: IFG_INC
+      description: >
+        Bit [23]: Gap between frames: 0 = 96 bit times less IFG_CNT clocks, 1
+        = plus IFG_CNT clocks.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/MAC_DBG_STS:
+  description: >
+    For debugging: state machines.
+  fields:
+    - name: TX_RQ_FSM
+      description: >
+        Bits [2:0] (read-only): State of the transmit requests.
+      bit_offset: 0
+      bit_size: 3
+    - name: TX_OL_FSM
+      description: >
+        Bits [7:4] (read-only): State of the transmit offload.
+      bit_offset: 4
+      bit_size: 4
+    - name: TX_MAC_FSM
+      description: >
+        Bits [10:8] (read-only): State of the transmitter.
+      bit_offset: 8
+      bit_size: 3
+    - name: RX_MAC_FSM
+      description: >
+        Bits [18:16] (read-only): State of the receiver.
+      bit_offset: 16
+      bit_size: 3
+    - name: RX_OL_FSM
+      description: >
+        Bits [23:20] (read-only): State of the receive offload.
+      bit_offset: 20
+      bit_size: 4
+    - name: RX_RQ_FSM
+      description: >
+        Bits [26:24] (read-only): State of the receive requests.
+      bit_offset: 24
+      bit_size: 3
+    - name: RX_DMABUF_EMPTY
+      description: >
+        Bit [30] (read-only): Receive DMA buffer empty.
+      bit_offset: 30
+      bit_size: 1
+    - name: TX_DMABUF_EMPTY
+      description: >
+        Bit [31] (read-only): Transmit DMA buffer empty.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/MAC_FEAR:
+  description: >
+    Features.
+  fields:
+    - name: LOOPBACK
+      description: >
+        Bit [30]: Internal loopback.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/MAC_TPAFCR:
+  description: >
+    FIFO thresholds. Recommended: 0x2F1.
+  fields:
+    - name: NPKT_THR
+      description: >
+        Bits [3:0]: Threshold of normal frames.
+      bit_offset: 0
+      bit_size: 4
+    - name: HPKT_THR
+      description: >
+        Bits [7:4]: Threshold of high priority frames.
+      bit_offset: 4
+      bit_size: 4
+    - name: EARLY_RXTHR
+      description: >
+        Bits [15:8]: Move a received frame to memory once this many units of
+        64 bytes are in, 0 = the whole frame.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/MAC_RBSR:
+  description: >
+    Size of the receive buffers.
+  fields:
+    - name: RXBUF_SIZE
+      description: >
+        Bits [13:0]: Bytes.
+      bit_offset: 0
+      bit_size: 14
+
+fieldset/MAC_MACCR:
+  description: >
+    Control.
+  fields:
+    - name: TXDMA_EN
+      description: >
+        Bit [0]: Run the transmit DMA.
+      bit_offset: 0
+      bit_size: 1
+    - name: RXDMA_EN
+      description: >
+        Bit [1]: Run the receive DMA.
+      bit_offset: 1
+      bit_size: 1
+    - name: TXMAC_EN
+      description: >
+        Bit [2]: Run the transmitter.
+      bit_offset: 2
+      bit_size: 1
+    - name: RXMAC_EN
+      description: >
+        Bit [3]: Run the receiver.
+      bit_offset: 3
+      bit_size: 1
+    - name: REMOVE_VLAN
+      description: >
+        Bit [4]: Remove the VLAN tag of received frames.
+      bit_offset: 4
+      bit_size: 1
+    - name: HPTXR_EN
+      description: >
+        Bit [5]: Use the high priority transmit ring.
+      bit_offset: 5
+      bit_size: 1
+    - name: ENRX_IN_HALFTX
+      description: >
+        Bit [7]: Half duplex: receive while sending.
+      bit_offset: 7
+      bit_size: 1
+    - name: FULLDUP
+      description: >
+        Bit [8]: Full duplex.
+      bit_offset: 8
+      bit_size: 1
+    - name: GMAC_MODE
+      description: >
+        Bit [9]: Gigabit. SW_RST keeps it; change it only together with
+        SW_RST.
+      bit_offset: 9
+      bit_size: 1
+    - name: CRC_APD
+      description: >
+        Bit [10]: Add the checksum to sent frames.
+      bit_offset: 10
+      bit_size: 1
+    - name: RX_RUNT
+      description: >
+        Bit [12]: Receive frames shorter than 64 bytes, down to 10 bytes.
+      bit_offset: 12
+      bit_size: 1
+    - name: JUMBO_LF
+      description: >
+        Bit [13]: Longest frame: 0 = 1518 bytes, 1 = 9596 bytes on MAC 1 and
+        2, 2044 bytes on MAC 3 and 4, with VLAN tag 4 bytes more.
+      bit_offset: 13
+      bit_size: 1
+    - name: RX_ALLADR
+      description: >
+        Bit [14]: Receive frames for any address.
+      bit_offset: 14
+      bit_size: 1
+    - name: RX_HT_EN
+      description: >
+        Bit [15]: Receive multicast frames that the hash table allows.
+      bit_offset: 15
+      bit_size: 1
+    - name: RX_MULTIPKT_EN
+      description: >
+        Bit [16]: Receive all multicast frames.
+      bit_offset: 16
+      bit_size: 1
+    - name: RX_BROADPKT_EN
+      description: >
+        Bit [17]: Receive broadcast frames.
+      bit_offset: 17
+      bit_size: 1
+    - name: DISCARD_CRCERR
+      description: >
+        Bit [18]: Do not send frames with a wrong checksum.
+      bit_offset: 18
+      bit_size: 1
+    - name: SPEED_100
+      description: >
+        Bit [19]: 0 = 10 Mbit/s, 1 = 100 Mbit/s, unless GMAC_MODE is set.
+        SW_RST keeps it; change it only together with SW_RST.
+      bit_offset: 19
+      bit_size: 1
+    - name: SW_RST
+      description: >
+        Bit [31]: Reset the MAC; clears itself. Do it twice, at least 10 us
+        apart.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/MAC_MACSR:
+  description: >
+    Events of the MAC.
+  fields:
+    - name: MULTICAST
+      description: >
+        Bit [0] (write 1 to clear): Received a multicast frame.
+      bit_offset: 0
+      bit_size: 1
+    - name: BROADCAST
+      description: >
+        Bit [1] (write 1 to clear): Received a broadcast frame.
+      bit_offset: 1
+      bit_size: 1
+    - name: COL
+      description: >
+        Bit [2] (write 1 to clear): Received a frame with a collision.
+      bit_offset: 2
+      bit_size: 1
+    - name: RPKT_SAVE
+      description: >
+        Bit [3] (write 1 to clear): Received a frame.
+      bit_offset: 3
+      bit_size: 1
+    - name: RPKT_LOST
+      description: >
+        Bit [4] (write 1 to clear): Lost a frame because the receive FIFO was
+        full.
+      bit_offset: 4
+      bit_size: 1
+    - name: CRC_ERR
+      description: >
+        Bit [5] (write 1 to clear): Received a frame with a wrong checksum.
+      bit_offset: 5
+      bit_size: 1
+    - name: FTL
+      description: >
+        Bit [6] (write 1 to clear): Received a frame that is too long.
+      bit_offset: 6
+      bit_size: 1
+    - name: RUNT
+      description: >
+        Bit [7] (write 1 to clear): Received a frame that is too short.
+      bit_offset: 7
+      bit_size: 1
+    - name: TPKT_OK
+      description: >
+        Bit [8] (write 1 to clear): A frame was sent.
+      bit_offset: 8
+      bit_size: 1
+    - name: TPKT_LOST
+      description: >
+        Bit [9] (write 1 to clear): A frame was lost to a collision.
+      bit_offset: 9
+      bit_size: 1
+    - name: LATE_COL
+      description: >
+        Bit [10] (write 1 to clear): A frame was lost to a late collision.
+      bit_offset: 10
+      bit_size: 1
+    - name: COL_EXCEED
+      description: >
+        Bit [11] (write 1 to clear): A frame was lost to too many collisions.
+      bit_offset: 11
+      bit_size: 1
+
+fieldset/MAC_TM:
+  description: >
+    Modes of the memory bus and tests. Recommended: 0x1800_0000.
+  fields:
+    - name: RESERVED0
+      description: >
+        Bits [26:0]: For tests; keep 0.
+      bit_offset: 0
+      bit_size: 27
+    - name: RQ_RR_IDLE
+      description: >
+        Bit [27]: Arbiter while idle: 0 = receive, 1 = round robin; set it.
+      bit_offset: 27
+      bit_size: 1
+    - name: RQ_TX_VLD_DIS
+      description: >
+        Bit [28]: Arbiter: ignore the transmit valid signal; set it.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/MAC_FCR:
+  description: >
+    Flow control.
+  fields:
+    - name: FC_EN
+      description: >
+        Bit [0]: Use flow control.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_PAUSE
+      description: >
+        Bit [1]: Send one pause frame; clears itself.
+      bit_offset: 1
+      bit_size: 1
+    - name: FCTHR_EN
+      description: >
+        Bit [2]: Send pause frames at the thresholds.
+      bit_offset: 2
+      bit_size: 1
+    - name: TXPAUSED
+      description: >
+        Bit [3] (read-only): The other side has paused the transmitter.
+      bit_offset: 3
+      bit_size: 1
+    - name: RX_PAUSE
+      description: >
+        Bit [4] (write 1 to clear): A pause frame was received.
+      bit_offset: 4
+      bit_size: 1
+    - name: FC_THR_WREN
+      description: >
+        Bit [7]: Store FC_THR.
+      bit_offset: 7
+      bit_size: 1
+    - name: FC_HTHR_SEL
+      description: >
+        Bit [8]: Threshold in FC_THR: 0 = low, 2 after reset, 1 = high, 5
+        after reset.
+      bit_offset: 8
+      bit_size: 1
+    - name: FC_THR
+      description: >
+        Bits [15:9]: Free space in the receive FIFO in units of 256 bytes, as
+        FC_HTHR_SEL says. Below the low threshold a pause frame is sent, above
+        the high one a frame that ends the pause.
+      bit_offset: 9
+      bit_size: 7
+    - name: PAUSE_TIME
+      description: >
+        Bits [31:16]: Time in the pause frames that are sent, in slot times.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/MAC_BPR:
+  description: >
+    Back pressure for half duplex.
+  fields:
+    - name: BK_EN
+      description: >
+        Bit [0]: Use back pressure.
+      bit_offset: 0
+      bit_size: 1
+    - name: BKADR_MODE
+      description: >
+        Bit [1]: Jam: 0 = any frame, 1 = only frames for the own address.
+      bit_offset: 1
+      bit_size: 1
+    - name: BKJAM_LEN
+      description: >
+        Bits [7:4]: Length of the jam: 0 to 8 = 4 << n bytes, 9 = 1518, 10 =
+        2048 bytes, others = 4 bytes.
+      bit_offset: 4
+      bit_size: 4
+    - name: BK_LOW
+      description: >
+        Bits [14:8]: Free space in the receive FIFO in units of 256 bytes
+        below which frames are jammed.
+      bit_offset: 8
+      bit_size: 7
+
+fieldset/MAC_WOL_CTRL:
+  description: >
+    Wake on LAN.
+  fields:
+    - name: MAGICPKT_EN
+      description: >
+        Bit [2]: Wake up on a magic packet.
+      bit_offset: 2
+      bit_size: 1
+    - name: PWRSAV
+      description: >
+        Bit [15]: Power saving.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/MAC_WOL_STATUS:
+  description: >
+    Wake on LAN events.
+  fields:
+    - name: MAGICPKT_STS
+      description: >
+        Bit [2] (write 1 to clear): A magic packet came.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/MAC_TXCNT_COL:
+  description: >
+    Counters of collisions.
+  fields:
+    - name: SINGLE
+      description: >
+        Bits [9:0] (read-only): Frames sent after one collision.
+      bit_offset: 0
+      bit_size: 10
+    - name: MULTI
+      description: >
+        Bits [25:16] (read-only): Frames sent after 2 to 15 collisions.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/MAC_TXCNT_FAIL:
+  description: >
+    Counters of collisions.
+  fields:
+    - name: EXCESS
+      description: >
+        Bits [9:0] (read-only): Frames lost to 16 or more collisions.
+      bit_offset: 0
+      bit_size: 10
+    - name: LATE
+      description: >
+        Bits [25:16] (read-only): Frames lost to a late collision.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/MAC_RXCNT_FLUSH:
+  description: >
+    Counter of dropped frames.
+  fields:
+    - name: FLUSHED
+      description: >
+        Bits [15:0] (read-only): Frames dropped because no descriptor was
+        free.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/MAC_RXCNT_LOST:
+  description: >
+    Counters of the receiver.
+  fields:
+    - name: OVERFLOW
+      description: >
+        Bits [9:0] (read-only): Frames lost because the FIFO was full.
+      bit_offset: 0
+      bit_size: 10
+    - name: COL
+      description: >
+        Bits [25:16] (read-only): Collisions.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/MAC_RXCNT_CRC:
+  description: >
+    Counters of frames with a wrong checksum.
+  fields:
+    - name: EVEN
+      description: >
+        Bits [9:0] (read-only): Frames with an even number of nibbles.
+      bit_offset: 0
+      bit_size: 10
+    - name: ODD
+      description: >
+        Bits [25:16] (read-only): Frames with an odd number of nibbles.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/MAC_RXCNT_CAST:
+  description: >
+    Counters of multicast and broadcast.
+  fields:
+    - name: BROADCAST
+      description: >
+        Bits [9:0] (read-only): Broadcast frames.
+      bit_offset: 0
+      bit_size: 10
+    - name: MULTICAST
+      description: >
+        Bits [25:16] (read-only): Multicast frames.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/MAC_RXCNT_LEN:
+  description: >
+    Counters of frames of a wrong length.
+  fields:
+    - name: RUNT
+      description: >
+        Bits [9:0] (read-only): Frames that were too short.
+      bit_offset: 0
+      bit_size: 10
+    - name: LONG
+      description: >
+        Bits [25:16] (read-only): Frames that were too long.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/MAC_RXCNT_PAUSE:
+  description: >
+    Counter of pause frames.
+  fields:
+    - name: PAUSE
+      description: >
+        Bits [9:0] (read-only): Pause frames.
+      bit_offset: 0
+      bit_size: 10
+
+fieldset/MAC_FILTER_CTRL0:
+  description: >
+    Filters for received frames, one bit per filter. Frames that match a
+    protocol, port or type filter are dropped. With a source address filter
+    only frames from those addresses are received.
+  fields:
+    - name: PROTOCOL
+      description: >
+        Bits [7:0]: Protocol filters 7 to 0.
+      bit_offset: 0
+      bit_size: 8
+    - name: DST_PORT
+      description: >
+        Bits [15:8]: Destination port filters 7 to 0.
+      bit_offset: 8
+      bit_size: 8
+    - name: SRC_PORT
+      description: >
+        Bits [23:16]: Source port filters 7 to 0.
+      bit_offset: 16
+      bit_size: 8
+    - name: SRC_ADDR
+      description: >
+        Bits [27:24]: Source address filters 3 to 0.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/MAC_FILTER_CTRL1:
+  description: >
+    Type filters for received frames, one bit per filter.
+  fields:
+    - name: TYPE
+      description: >
+        Bits [7:0]: Type filters 7 to 0.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/MAC_FILTER_PROTOCOL0:
+  description: >
+    IP protocols to drop.
+  fields:
+    - name: P0
+      description: >
+        Bits [7:0]: Protocol filter 0.
+      bit_offset: 0
+      bit_size: 8
+    - name: P1
+      description: >
+        Bits [15:8]: Protocol filter 1.
+      bit_offset: 8
+      bit_size: 8
+    - name: P2
+      description: >
+        Bits [23:16]: Protocol filter 2.
+      bit_offset: 16
+      bit_size: 8
+    - name: P3
+      description: >
+        Bits [31:24]: Protocol filter 3.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/MAC_FILTER_PROTOCOL1:
+  description: >
+    IP protocols to drop.
+  fields:
+    - name: P4
+      description: >
+        Bits [7:0]: Protocol filter 4.
+      bit_offset: 0
+      bit_size: 8
+    - name: P5
+      description: >
+        Bits [15:8]: Protocol filter 5.
+      bit_offset: 8
+      bit_size: 8
+    - name: P6
+      description: >
+        Bits [23:16]: Protocol filter 6.
+      bit_offset: 16
+      bit_size: 8
+    - name: P7
+      description: >
+        Bits [31:24]: Protocol filter 7.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/MAC_FILTER_TYPE0:
+  description: >
+    Ethernet types to drop.
+  fields:
+    - name: T0
+      description: >
+        Bits [15:0]: Type filter 0.
+      bit_offset: 0
+      bit_size: 16
+    - name: T1
+      description: >
+        Bits [31:16]: Type filter 1.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/MAC_FILTER_TYPE1:
+  description: >
+    Ethernet types to drop.
+  fields:
+    - name: T2
+      description: >
+        Bits [15:0]: Type filter 2.
+      bit_offset: 0
+      bit_size: 16
+    - name: T3
+      description: >
+        Bits [31:16]: Type filter 3.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/MAC_FILTER_TYPE2:
+  description: >
+    Ethernet types to drop.
+  fields:
+    - name: T4
+      description: >
+        Bits [15:0]: Type filter 4.
+      bit_offset: 0
+      bit_size: 16
+    - name: T5
+      description: >
+        Bits [31:16]: Type filter 5.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/MAC_FILTER_TYPE3:
+  description: >
+    Ethernet types to drop.
+  fields:
+    - name: T6
+      description: >
+        Bits [15:0]: Type filter 6.
+      bit_offset: 0
+      bit_size: 16
+    - name: T7
+      description: >
+        Bits [31:16]: Type filter 7.
+      bit_offset: 16
+      bit_size: 16
