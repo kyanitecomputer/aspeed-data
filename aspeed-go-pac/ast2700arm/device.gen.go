@@ -33,6 +33,10 @@ const (
 	Pric1Base = 0x14100000
 	// One-time programmable memory
 	OTPBase = 0x14c07000
+	// Mailbox of the CPU die
+	IPC0Base = 0x12c1c000
+	// Mailbox of the I/O die
+	IPC1Base = 0x14c39000
 )
 
 // Interrupt numbers.

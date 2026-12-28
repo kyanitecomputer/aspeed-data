@@ -407,6 +407,10 @@ pub const DARB3: darb_ast2700_v1::DARB = unsafe {
 pub const SCU0: scu0_ast2700_v1::SCU0 = unsafe {
     scu0_ast2700_v1::SCU0::from_ptr(0x12c0_2000usize as _)
 };
+///Mailbox of the CPU die
+pub const IPC0: ipc_ast2700_v1::IPC = unsafe {
+    ipc_ast2700_v1::IPC::from_ptr(0x12c1_c000usize as _)
+};
 ///Boot flash controller
 pub const FMC: spi_ast2700_v1::SPI = unsafe {
     spi_ast2700_v1::SPI::from_ptr(0x1400_0000usize as _)
@@ -434,6 +438,10 @@ pub const PRIC1: pric1_ast2700_v1::PRIC1 = unsafe {
 ///One-time programmable memory
 pub const OTP: otp_ast2700_v1::OTP = unsafe {
     otp_ast2700_v1::OTP::from_ptr(0x14c0_7000usize as _)
+};
+///Mailbox of the I/O die
+pub const IPC1: ipc_ast2700_v1::IPC = unsafe {
+    ipc_ast2700_v1::IPC::from_ptr(0x14c3_9000usize as _)
 };
 pub mod common {
     use core::marker::PhantomData;
@@ -1927,6 +1935,200 @@ pub mod darb_ast2700_v1 {
         #[inline(always)]
         fn from(val: PageSize) -> u8 {
             PageSize::to_bits(val)
+        }
+    }
+}
+pub mod ipc_ast2700_v1 {
+    ///Mailbox half: four doorbell interrupts, each with an 8-word message buffer.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct IPC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for IPC {}
+    unsafe impl Sync for IPC {}
+    impl IPC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Doorbell trigger. Write 1 to raise the interrupt of a message. Reset 0.
+        #[inline(always)]
+        pub const fn TRIG(self) -> crate::common::Reg<IPC_MSG_BITS, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Doorbell interrupt enable. 1 = the message interrupt goes on to the interrupt controller. Reset 0.
+        #[inline(always)]
+        pub const fn ENABLE(
+            self,
+        ) -> crate::common::Reg<IPC_MSG_BITS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Pending doorbells, read only. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<IPC_MSG_BITS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Message buffers of the four doorbells.
+        #[inline(always)]
+        pub const fn MSG(self, n: usize) -> IPC_MSG {
+            assert!(n < 4usize);
+            unsafe {
+                IPC_MSG::from_ptr(self.ptr.wrapping_add(0x10usize + n * 32usize) as _)
+            }
+        }
+    }
+    ///Message buffer of one doorbell.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct IPC_MSG {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for IPC_MSG {}
+    unsafe impl Sync for IPC_MSG {}
+    impl IPC_MSG {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Data word of the message. Reset 0.
+        #[inline(always)]
+        pub const fn DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<IPC_VALUE32, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///One bit per message.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct IPC_MSG_BITS(pub u32);
+    impl IPC_MSG_BITS {
+        ///Bit \[0\]: Message 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Message 0.
+        #[inline(always)]
+        pub const fn set_MSG0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Message 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Message 1.
+        #[inline(always)]
+        pub const fn set_MSG1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Message 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Message 2.
+        #[inline(always)]
+        pub const fn set_MSG2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Message 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Message 3.
+        #[inline(always)]
+        pub const fn set_MSG3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for IPC_MSG_BITS {
+        #[inline(always)]
+        fn default() -> IPC_MSG_BITS {
+            IPC_MSG_BITS(0)
+        }
+    }
+    impl core::fmt::Debug for IPC_MSG_BITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("IPC_MSG_BITS")
+                .field("MSG0", &self.MSG0())
+                .field("MSG1", &self.MSG1())
+                .field("MSG2", &self.MSG2())
+                .field("MSG3", &self.MSG3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for IPC_MSG_BITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "IPC_MSG_BITS {{ MSG0: {=bool:?}, MSG1: {=bool:?}, MSG2: {=bool:?}, MSG3: {=bool:?} }}",
+                self.MSG0(), self.MSG1(), self.MSG2(), self.MSG3()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct IPC_VALUE32(pub u32);
+    impl IPC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for IPC_VALUE32 {
+        #[inline(always)]
+        fn default() -> IPC_VALUE32 {
+            IPC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for IPC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("IPC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for IPC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "IPC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }

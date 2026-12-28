@@ -1,0 +1,82 @@
+# AST2700 inter-processor mailbox. This block is one mailbox half: four doorbells (messages), each with eight words of data.
+
+block/IPC:
+  description: >
+    Mailbox half: four doorbell interrupts, each with an 8-word message
+    buffer.
+  items:
+    - name: TRIG
+      description: >
+        Doorbell trigger. Write 1 to raise the interrupt of a message. Reset
+        0.
+      byte_offset: 0x0
+      fieldset: IPC_MSG_BITS
+
+    - name: ENABLE
+      description: >
+        Doorbell interrupt enable. 1 = the message interrupt goes on to the
+        interrupt controller. Reset 0.
+      byte_offset: 0x4
+      fieldset: IPC_MSG_BITS
+
+    - name: STATUS
+      description: >
+        Pending doorbells, read only. Reset 0.
+      byte_offset: 0x8
+      access: Read
+      fieldset: IPC_MSG_BITS
+
+    - name: MSG
+      description: >
+        Message buffers of the four doorbells.
+      array:
+        len: 4
+        stride: 0x20
+      byte_offset: 0x10
+      block: IPC_MSG
+
+block/IPC_MSG:
+  description: >
+    Message buffer of one doorbell.
+  items:
+    - name: DATA
+      description: >
+        Data word of the message. Reset 0.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x0
+      fieldset: IPC_VALUE32
+
+fieldset/IPC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/IPC_MSG_BITS:
+  description: >
+    One bit per message.
+  fields:
+    - name: MSG0
+      description: >
+        Bit [0]: Message 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: MSG1
+      description: >
+        Bit [1]: Message 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: MSG2
+      description: >
+        Bit [2]: Message 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: MSG3
+      description: >
+        Bit [3]: Message 3.
+      bit_offset: 3
+      bit_size: 1
