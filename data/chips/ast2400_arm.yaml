@@ -163,6 +163,11 @@ peripherals:
     address: 0x1E786000
     description: "PWM and fan tachometer"
 
+  - name:    PECI
+    block:   peci_ast2400_v1::PECI
+    address: 0x1E78B000
+    description: "PECI controller"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

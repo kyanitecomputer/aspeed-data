@@ -1,0 +1,427 @@
+# AST2500 PECI controller: sends commands to CPUs over the one-wire PECI bus (single master, up to 8 CPUs with 2 domains each).
+# Instance: PECI 0x1E78B000.
+# Data registers hold the command bytes (WR_*) and the answer bytes (RD_*), 4 bytes per register, lowest byte first.
+# WR_DATA and RD_DATA hold bytes 1 to 16, WR_DATA_HI and RD_DATA_HI hold bytes 17 to 32. Reads are limited to 16 bytes.
+
+block/PECI:
+  description: >
+    PECI master with programmable timing, a command engine and write and read
+    data buffers.
+  items:
+    - name: CTRL
+      description: >
+        Control. Bits 31:20 and 11:4 are 0 after reset, bits 19:12 and 3:0 are
+        undefined. Undefined after reset.
+      byte_offset: 0x0
+      fieldset: PECI_CTRL
+
+    - name: TIMING
+      description: >
+        Bit timing of the negotiation phase. Units are 4 PECI clock periods.
+        Undefined after reset.
+      byte_offset: 0x4
+      fieldset: PECI_TIMING
+
+    - name: CMD
+      description: >
+        Command and state. Reset 0x80000000.
+      byte_offset: 0x8
+      fieldset: PECI_CMD
+
+    - name: LENGTH
+      description: >
+        Command lengths and target. Undefined after reset.
+      byte_offset: 0xc
+      fieldset: PECI_LENGTH
+
+    - name: EXP_FCS
+      description: >
+        Check bytes computed by the hardware, for debugging. Undefined after
+        reset.
+      byte_offset: 0x10
+      access: Read
+      fieldset: PECI_EXP_FCS
+
+    - name: CAP_FCS
+      description: >
+        Check bytes received from the target. Undefined after reset.
+      byte_offset: 0x14
+      access: Read
+      fieldset: PECI_CAP_FCS
+
+    - name: INT_EN
+      description: >
+        Interrupt enable. Reset 0xX0000000.
+      byte_offset: 0x18
+      fieldset: PECI_INT_EN
+
+    - name: INT_STATUS
+      description: >
+        Interrupt status. Write 1 to a status bit to clear it. Undefined after
+        reset.
+      byte_offset: 0x1c
+      fieldset: PECI_INT_STATUS
+
+    - name: WR_DATA
+      description: >
+        Write data bytes 1 to 16, 4 per register. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x20
+      fieldset: PECI_VALUE32
+
+    - name: RD_DATA
+      description: >
+        Read data bytes 1 to 16, 4 per register. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x30
+      access: Read
+      fieldset: PECI_VALUE32
+
+    - name: WR_DATA_HI
+      description: >
+        Write data bytes 17 to 32, 4 per register. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x40
+      fieldset: PECI_VALUE32
+
+    - name: RD_DATA_HI
+      description: >
+        Read data bytes 17 to 32, 4 per register. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x50
+      access: Read
+      fieldset: PECI_VALUE32
+
+fieldset/PECI_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/PECI_CTRL:
+  description: >
+    Control. Bits 31:20 and 11:4 are 0 after reset, bits 19:12 and 3:0 are
+    undefined.
+  fields:
+    - name: CLK_EN
+      description: >
+        Bit [0]: 1 = run the clock of the controller. Switch it off to save
+        power.
+      bit_offset: 0
+      bit_size: 1
+    - name: EN
+      description: >
+        Bit [4]: 1 = enable the controller.
+      bit_offset: 4
+      bit_size: 1
+    - name: BUS_CONTENTION_EN
+      description: >
+        Bit [5]: 1 = detect bus contention.
+      bit_offset: 5
+      bit_size: 1
+    - name: INV_IN
+      description: >
+        Bit [6]: 1 = invert the input polarity.
+      bit_offset: 6
+      bit_size: 1
+    - name: INV_OUT
+      description: >
+        Bit [7]: 1 = invert the output polarity.
+      bit_offset: 7
+      bit_size: 1
+    - name: CLK_DIV
+      description: >
+        Bits [10:8]: PECI clock = source divided by 2 to the power of this
+        value, up to 128.
+      bit_offset: 8
+      bit_size: 3
+    - name: CLK_SRC
+      description: >
+        Bit [11]: Clock source of the controller.
+      bit_offset: 11
+      bit_size: 1
+      enum: PECI_CLK_SRC
+    - name: READ_MODE
+      description: >
+        Bits [13:12]: How read data bits are recovered. Debugging mode works
+        only with the ping command.
+      bit_offset: 12
+      bit_size: 2
+      enum: PECI_READ_MODE
+    - name: SAMPLE_POINT
+      description: >
+        Bits [19:16]: Point in the bit time, in 16ths, where the line is read.
+        Only for point sampling. Mid bit is usually best.
+      bit_offset: 16
+      bit_size: 4
+
+fieldset/PECI_TIMING:
+  description: >
+    Bit timing of the negotiation phase. Units are 4 PECI clock periods.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [7:0]: Period of the address timing negotiation.
+      bit_offset: 0
+      bit_size: 8
+    - name: MSG
+      description: >
+        Bits [15:8]: Period of the message timing negotiation.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/PECI_CMD:
+  description: >
+    Command and state.
+  fields:
+    - name: FIRE
+      description: >
+        Bit [0]: 1 = send a command. Fill in the length and data registers
+        first.
+      bit_offset: 0
+      bit_size: 1
+    - name: STATE
+      description: >
+        Bits [27:24] (read-only): State of the command engine.
+      bit_offset: 24
+      bit_size: 4
+      enum: PECI_STATE
+    - name: PIN
+      description: >
+        Bit [31] (read-only): Level of the PECI pin.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/PECI_LENGTH:
+  description: >
+    Command lengths and target.
+  fields:
+    - name: TARGET
+      description: >
+        Bits [7:0]: Address of the target CPU.
+      bit_offset: 0
+      bit_size: 8
+    - name: WR_LEN
+      description: >
+        Bits [15:8]: Number of bytes to write, taken from WR_DATA.
+      bit_offset: 8
+      bit_size: 8
+    - name: RD_LEN
+      description: >
+        Bits [23:16]: Number of bytes to read. At most 16, the answer goes to
+        RD_DATA.
+      bit_offset: 16
+      bit_size: 8
+    - name: AW_FCS_EN
+      description: >
+        Bit [31]: 1 = add an AW FCS cycle to write commands.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/PECI_EXP_FCS:
+  description: >
+    Check bytes computed by the hardware, for debugging.
+  fields:
+    - name: WR_FCS
+      description: >
+        Bits [7:0] (read-only): Expected FCS of the write.
+      bit_offset: 0
+      bit_size: 8
+    - name: AW_FCS
+      description: >
+        Bits [15:8] (read-only): Expected AW FCS, computed automatically.
+      bit_offset: 8
+      bit_size: 8
+    - name: RD_FCS
+      description: >
+        Bits [23:16] (read-only): Expected FCS of the read.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/PECI_CAP_FCS:
+  description: >
+    Check bytes received from the target.
+  fields:
+    - name: WR_FCS
+      description: >
+        Bits [7:0] (read-only): FCS captured after a write command.
+      bit_offset: 0
+      bit_size: 8
+    - name: RD_FCS
+      description: >
+        Bits [23:16] (read-only): FCS captured after a read command.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/PECI_INT_EN:
+  description: >
+    Interrupt enable.
+  fields:
+    - name: DONE_EN
+      description: >
+        Bit [0]: 1 = interrupt when a command is done.
+      bit_offset: 0
+      bit_size: 1
+    - name: WR_FCS_ABORT_EN
+      description: >
+        Bit [1]: 1 = interrupt when the write FCS aborts the command.
+      bit_offset: 1
+      bit_size: 1
+    - name: WR_FCS_BAD_EN
+      description: >
+        Bit [2]: 1 = interrupt when the write FCS is bad.
+      bit_offset: 2
+      bit_size: 1
+    - name: CONTENTION_EN
+      description: >
+        Bit [3]: 1 = interrupt on bus contention.
+      bit_offset: 3
+      bit_size: 1
+    - name: TIMEOUT_EN
+      description: >
+        Bit [4]: 1 = interrupt on bus time-out.
+      bit_offset: 4
+      bit_size: 1
+    - name: NEGO_SEL
+      description: >
+        Bits [31:30]: Which timing negotiation result INT_STATUS.NEGO_RESULT
+        shows: 0 = first address bit, 1 = second address bit, 2 = message.
+      bit_offset: 30
+      bit_size: 2
+
+fieldset/PECI_INT_STATUS:
+  description: >
+    Interrupt status. Write 1 to a status bit to clear it.
+  fields:
+    - name: DONE
+      description: >
+        Bit [0] (write 1 to clear): A command is done.
+      bit_offset: 0
+      bit_size: 1
+    - name: WR_FCS_ABORT
+      description: >
+        Bit [1] (write 1 to clear): The write FCS aborted the command.
+      bit_offset: 1
+      bit_size: 1
+    - name: WR_FCS_BAD
+      description: >
+        Bit [2] (write 1 to clear): The write FCS was bad.
+      bit_offset: 2
+      bit_size: 1
+    - name: CONTENTION
+      description: >
+        Bit [3] (write 1 to clear): Bus contention was seen.
+      bit_offset: 3
+      bit_size: 1
+    - name: TIMEOUT
+      description: >
+        Bit [4] (write 1 to clear): The bus timed out.
+      bit_offset: 4
+      bit_size: 1
+    - name: GOOD1_FCS
+      description: >
+        Bit [15] (read-only): Good1FCS flag.
+      bit_offset: 15
+      bit_size: 1
+    - name: NEGO_RESULT
+      description: >
+        Bits [29:16] (read-only): Result of the timing negotiation, chosen by
+        INT_EN.NEGO_SEL.
+      bit_offset: 16
+      bit_size: 14
+
+enum/PECI_CLK_SRC:
+  description: >
+    Clock source.
+  bit_size: 1
+  variants:
+    - name: CLK_24M
+      description: >
+        24 MHz oscillator.
+      value: 0
+    - name: MCLK
+      description: >
+        Memory clock.
+      value: 1
+
+enum/PECI_READ_MODE:
+  description: >
+    How read bits are sampled.
+  bit_size: 2
+  variants:
+    - name: POINT
+      description: >
+        Sample the line once per bit at SAMPLE_POINT.
+      value: 0
+    - name: PULSE_WIDTH
+      description: >
+        Measure the pulse width.
+      value: 1
+    - name: DEBUG
+      description: >
+        Debugging, ping command only.
+      value: 2
+
+enum/PECI_STATE:
+  description: >
+    State of the command engine.
+  bit_size: 4
+  variants:
+    - name: IDLE
+      description: >
+        Idle.
+      value: 0
+    - name: FIRE
+      description: >
+        Starting.
+      value: 1
+    - name: INIT_ADDR_NEGO
+      description: >
+        Initial address timing negotiation.
+      value: 2
+    - name: ADDR_NEGO
+      description: >
+        Address timing negotiation.
+      value: 3
+    - name: ADDRESS
+      description: >
+        Sending the address.
+      value: 4
+    - name: MSG_NEGO
+      description: >
+        Message timing negotiation.
+      value: 5
+    - name: LENGTH
+      description: >
+        Sending the write and read lengths.
+      value: 6
+    - name: WR_DATA
+      description: >
+        Sending write data.
+      value: 7
+    - name: WR_FCS
+      description: >
+        Sending the write FCS.
+      value: 9
+    - name: RD_DATA
+      description: >
+        Receiving read data.
+      value: 10
+    - name: RD_FCS
+      description: >
+        Receiving the read FCS.
+      value: 11
+    - name: STOP
+      description: >
+        Stop.
+      value: 12

@@ -63,6 +63,8 @@ const (
 	RTCBase = 0x1e781000
 	// PWM and fan tachometer
 	PWMBase = 0x1e786000
+	// PECI controller
+	PECIBase = 0x1e78b000
 )
 
 // Interrupt numbers.

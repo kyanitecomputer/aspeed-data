@@ -211,6 +211,10 @@ pub const WDT3: wdt_ast2500_v1::WDT = unsafe {
 pub const PWM: pwm_ast2500_v1::PWM = unsafe {
     pwm_ast2500_v1::PWM::from_ptr(0x1e78_6000usize as _)
 };
+///PECI controller
+pub const PECI: peci_ast2500_v1::PECI = unsafe {
+    peci_ast2500_v1::PECI::from_ptr(0x1e78_b000usize as _)
+};
 ///UART2 (LPC UART2, 16550, 4-byte stride)
 pub const UART2: uart_ast2500_v1::UART = unsafe {
     uart_ast2500_v1::UART::from_ptr(0x1e78_d000usize as _)
@@ -11475,6 +11479,993 @@ pub mod mic_ast2500_v1 {
     impl defmt::Format for MIC_SUM_BASE {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "MIC_SUM_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+}
+pub mod peci_ast2500_v1 {
+    ///PECI master with programmable timing, a command engine and write and read data buffers.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PECI {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for PECI {}
+    unsafe impl Sync for PECI {}
+    impl PECI {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Control. Bits 31:20 and 11:4 are 0 after reset, bits 19:12 and 3:0 are undefined. Undefined after reset.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<PECI_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Bit timing of the negotiation phase. Units are 4 PECI clock periods. Undefined after reset.
+        #[inline(always)]
+        pub const fn TIMING(self) -> crate::common::Reg<PECI_TIMING, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Command and state. Reset 0x80000000.
+        #[inline(always)]
+        pub const fn CMD(self) -> crate::common::Reg<PECI_CMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Command lengths and target. Undefined after reset.
+        #[inline(always)]
+        pub const fn LENGTH(self) -> crate::common::Reg<PECI_LENGTH, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Check bytes computed by the hardware, for debugging. Undefined after reset.
+        #[inline(always)]
+        pub const fn EXP_FCS(
+            self,
+        ) -> crate::common::Reg<PECI_EXP_FCS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Check bytes received from the target. Undefined after reset.
+        #[inline(always)]
+        pub const fn CAP_FCS(
+            self,
+        ) -> crate::common::Reg<PECI_CAP_FCS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Interrupt enable. Reset 0xX0000000.
+        #[inline(always)]
+        pub const fn INT_EN(self) -> crate::common::Reg<PECI_INT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Interrupt status. Write 1 to a status bit to clear it. Undefined after reset.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+        ) -> crate::common::Reg<PECI_INT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Write data bytes 1 to 16, 4 per register. Undefined after reset.
+        #[inline(always)]
+        pub const fn WR_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PECI_VALUE32, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x20usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Read data bytes 1 to 16, 4 per register. Undefined after reset.
+        #[inline(always)]
+        pub const fn RD_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PECI_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x30usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Write data bytes 17 to 32, 4 per register. Undefined after reset.
+        #[inline(always)]
+        pub const fn WR_DATA_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PECI_VALUE32, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x40usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Read data bytes 17 to 32, 4 per register. Undefined after reset.
+        #[inline(always)]
+        pub const fn RD_DATA_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<PECI_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x50usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Check bytes received from the target.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PECI_CAP_FCS(pub u32);
+    impl PECI_CAP_FCS {
+        ///Bits \[7:0\] (read-only): FCS captured after a write command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_FCS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): FCS captured after a write command.
+        #[inline(always)]
+        pub const fn set_WR_FCS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[23:16\] (read-only): FCS captured after a read command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_FCS(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): FCS captured after a read command.
+        #[inline(always)]
+        pub const fn set_RD_FCS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for PECI_CAP_FCS {
+        #[inline(always)]
+        fn default() -> PECI_CAP_FCS {
+            PECI_CAP_FCS(0)
+        }
+    }
+    impl core::fmt::Debug for PECI_CAP_FCS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PECI_CAP_FCS")
+                .field("WR_FCS", &self.WR_FCS())
+                .field("RD_FCS", &self.RD_FCS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PECI_CAP_FCS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PECI_CAP_FCS {{ WR_FCS: {=u8:?}, RD_FCS: {=u8:?} }}", self.WR_FCS(),
+                self.RD_FCS()
+            )
+        }
+    }
+    ///Command and state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PECI_CMD(pub u32);
+    impl PECI_CMD {
+        ///Bit \[0\]: 1 = send a command. Fill in the length and data registers first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIRE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = send a command. Fill in the length and data registers first.
+        #[inline(always)]
+        pub const fn set_FIRE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[27:24\] (read-only): State of the command engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATE(&self) -> PECI_STATE {
+            let val = (self.0 >> 24usize) & 0x0f;
+            PECI_STATE::from_bits(val as u8)
+        }
+        ///Bits \[27:24\] (read-only): State of the command engine.
+        #[inline(always)]
+        pub const fn set_STATE(&mut self, val: PECI_STATE) {
+            self.0 = (self.0 & !(0x0f << 24usize))
+                | (((val.to_bits() as u32) & 0x0f) << 24usize);
+        }
+        ///Bit \[31\] (read-only): Level of the PECI pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Level of the PECI pin.
+        #[inline(always)]
+        pub const fn set_PIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PECI_CMD {
+        #[inline(always)]
+        fn default() -> PECI_CMD {
+            PECI_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for PECI_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PECI_CMD")
+                .field("FIRE", &self.FIRE())
+                .field("STATE", &self.STATE())
+                .field("PIN", &self.PIN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PECI_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PECI_CMD {{ FIRE: {=bool:?}, STATE: {:?}, PIN: {=bool:?} }}", self
+                .FIRE(), self.STATE(), self.PIN()
+            )
+        }
+    }
+    ///Control. Bits 31:20 and 11:4 are 0 after reset, bits 19:12 and 3:0 are undefined.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PECI_CTRL(pub u32);
+    impl PECI_CTRL {
+        ///Bit \[0\]: 1 = run the clock of the controller. Switch it off to save power.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = run the clock of the controller. Switch it off to save power.
+        #[inline(always)]
+        pub const fn set_CLK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: 1 = enable the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = enable the controller.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = detect bus contention.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_CONTENTION_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = detect bus contention.
+        #[inline(always)]
+        pub const fn set_BUS_CONTENTION_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = invert the input polarity.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INV_IN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = invert the input polarity.
+        #[inline(always)]
+        pub const fn set_INV_IN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = invert the output polarity.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INV_OUT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = invert the output polarity.
+        #[inline(always)]
+        pub const fn set_INV_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[10:8\]: PECI clock = source divided by 2 to the power of this value, up to 128.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\]: PECI clock = source divided by 2 to the power of this value, up to 128.
+        #[inline(always)]
+        pub const fn set_CLK_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bit \[11\]: Clock source of the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_SRC(&self) -> PECI_CLK_SRC {
+            let val = (self.0 >> 11usize) & 0x01;
+            PECI_CLK_SRC::from_bits(val as u8)
+        }
+        ///Bit \[11\]: Clock source of the controller.
+        #[inline(always)]
+        pub const fn set_CLK_SRC(&mut self, val: PECI_CLK_SRC) {
+            self.0 = (self.0 & !(0x01 << 11usize))
+                | (((val.to_bits() as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[13:12\]: How read data bits are recovered. Debugging mode works only with the ping command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_MODE(&self) -> PECI_READ_MODE {
+            let val = (self.0 >> 12usize) & 0x03;
+            PECI_READ_MODE::from_bits(val as u8)
+        }
+        ///Bits \[13:12\]: How read data bits are recovered. Debugging mode works only with the ping command.
+        #[inline(always)]
+        pub const fn set_READ_MODE(&mut self, val: PECI_READ_MODE) {
+            self.0 = (self.0 & !(0x03 << 12usize))
+                | (((val.to_bits() as u32) & 0x03) << 12usize);
+        }
+        ///Bits \[19:16\]: Point in the bit time, in 16ths, where the line is read. Only for point sampling. Mid bit is usually best.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAMPLE_POINT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Point in the bit time, in 16ths, where the line is read. Only for point sampling. Mid bit is usually best.
+        #[inline(always)]
+        pub const fn set_SAMPLE_POINT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for PECI_CTRL {
+        #[inline(always)]
+        fn default() -> PECI_CTRL {
+            PECI_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for PECI_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PECI_CTRL")
+                .field("CLK_EN", &self.CLK_EN())
+                .field("EN", &self.EN())
+                .field("BUS_CONTENTION_EN", &self.BUS_CONTENTION_EN())
+                .field("INV_IN", &self.INV_IN())
+                .field("INV_OUT", &self.INV_OUT())
+                .field("CLK_DIV", &self.CLK_DIV())
+                .field("CLK_SRC", &self.CLK_SRC())
+                .field("READ_MODE", &self.READ_MODE())
+                .field("SAMPLE_POINT", &self.SAMPLE_POINT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PECI_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PECI_CTRL {{ CLK_EN: {=bool:?}, EN: {=bool:?}, BUS_CONTENTION_EN: {=bool:?}, INV_IN: {=bool:?}, INV_OUT: {=bool:?}, CLK_DIV: {=u8:?}, CLK_SRC: {:?}, READ_MODE: {:?}, SAMPLE_POINT: {=u8:?} }}",
+                self.CLK_EN(), self.EN(), self.BUS_CONTENTION_EN(), self.INV_IN(), self
+                .INV_OUT(), self.CLK_DIV(), self.CLK_SRC(), self.READ_MODE(), self
+                .SAMPLE_POINT()
+            )
+        }
+    }
+    ///Check bytes computed by the hardware, for debugging.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PECI_EXP_FCS(pub u32);
+    impl PECI_EXP_FCS {
+        ///Bits \[7:0\] (read-only): Expected FCS of the write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_FCS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Expected FCS of the write.
+        #[inline(always)]
+        pub const fn set_WR_FCS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Expected AW FCS, computed automatically.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AW_FCS(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Expected AW FCS, computed automatically.
+        #[inline(always)]
+        pub const fn set_AW_FCS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Expected FCS of the read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_FCS(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Expected FCS of the read.
+        #[inline(always)]
+        pub const fn set_RD_FCS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for PECI_EXP_FCS {
+        #[inline(always)]
+        fn default() -> PECI_EXP_FCS {
+            PECI_EXP_FCS(0)
+        }
+    }
+    impl core::fmt::Debug for PECI_EXP_FCS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PECI_EXP_FCS")
+                .field("WR_FCS", &self.WR_FCS())
+                .field("AW_FCS", &self.AW_FCS())
+                .field("RD_FCS", &self.RD_FCS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PECI_EXP_FCS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PECI_EXP_FCS {{ WR_FCS: {=u8:?}, AW_FCS: {=u8:?}, RD_FCS: {=u8:?} }}",
+                self.WR_FCS(), self.AW_FCS(), self.RD_FCS()
+            )
+        }
+    }
+    ///Interrupt enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PECI_INT_EN(pub u32);
+    impl PECI_INT_EN {
+        ///Bit \[0\]: 1 = interrupt when a command is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = interrupt when a command is done.
+        #[inline(always)]
+        pub const fn set_DONE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = interrupt when the write FCS aborts the command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_FCS_ABORT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = interrupt when the write FCS aborts the command.
+        #[inline(always)]
+        pub const fn set_WR_FCS_ABORT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt when the write FCS is bad.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_FCS_BAD_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt when the write FCS is bad.
+        #[inline(always)]
+        pub const fn set_WR_FCS_BAD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = interrupt on bus contention.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONTENTION_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = interrupt on bus contention.
+        #[inline(always)]
+        pub const fn set_CONTENTION_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = interrupt on bus time-out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = interrupt on bus time-out.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[31:30\]: Which timing negotiation result INT_STATUS.NEGO_RESULT shows: 0 = first address bit, 1 = second address bit, 2 = message.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NEGO_SEL(&self) -> u8 {
+            let val = (self.0 >> 30usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[31:30\]: Which timing negotiation result INT_STATUS.NEGO_RESULT shows: 0 = first address bit, 1 = second address bit, 2 = message.
+        #[inline(always)]
+        pub const fn set_NEGO_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 30usize)) | (((val as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for PECI_INT_EN {
+        #[inline(always)]
+        fn default() -> PECI_INT_EN {
+            PECI_INT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for PECI_INT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PECI_INT_EN")
+                .field("DONE_EN", &self.DONE_EN())
+                .field("WR_FCS_ABORT_EN", &self.WR_FCS_ABORT_EN())
+                .field("WR_FCS_BAD_EN", &self.WR_FCS_BAD_EN())
+                .field("CONTENTION_EN", &self.CONTENTION_EN())
+                .field("TIMEOUT_EN", &self.TIMEOUT_EN())
+                .field("NEGO_SEL", &self.NEGO_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PECI_INT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PECI_INT_EN {{ DONE_EN: {=bool:?}, WR_FCS_ABORT_EN: {=bool:?}, WR_FCS_BAD_EN: {=bool:?}, CONTENTION_EN: {=bool:?}, TIMEOUT_EN: {=bool:?}, NEGO_SEL: {=u8:?} }}",
+                self.DONE_EN(), self.WR_FCS_ABORT_EN(), self.WR_FCS_BAD_EN(), self
+                .CONTENTION_EN(), self.TIMEOUT_EN(), self.NEGO_SEL()
+            )
+        }
+    }
+    ///Interrupt status. Write 1 to a status bit to clear it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PECI_INT_STATUS(pub u32);
+    impl PECI_INT_STATUS {
+        ///Bit \[0\] (write 1 to clear): A command is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): A command is done.
+        #[inline(always)]
+        pub const fn set_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): The write FCS aborted the command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_FCS_ABORT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): The write FCS aborted the command.
+        #[inline(always)]
+        pub const fn set_WR_FCS_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): The write FCS was bad.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_FCS_BAD(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): The write FCS was bad.
+        #[inline(always)]
+        pub const fn set_WR_FCS_BAD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Bus contention was seen.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONTENTION(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Bus contention was seen.
+        #[inline(always)]
+        pub const fn set_CONTENTION(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): The bus timed out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): The bus timed out.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[15\] (read-only): Good1FCS flag.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GOOD1_FCS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Good1FCS flag.
+        #[inline(always)]
+        pub const fn set_GOOD1_FCS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[29:16\] (read-only): Result of the timing negotiation, chosen by INT_EN.NEGO_SEL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NEGO_RESULT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[29:16\] (read-only): Result of the timing negotiation, chosen by INT_EN.NEGO_SEL.
+        #[inline(always)]
+        pub const fn set_NEGO_RESULT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 16usize))
+                | (((val as u32) & 0x3fff) << 16usize);
+        }
+    }
+    impl Default for PECI_INT_STATUS {
+        #[inline(always)]
+        fn default() -> PECI_INT_STATUS {
+            PECI_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for PECI_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PECI_INT_STATUS")
+                .field("DONE", &self.DONE())
+                .field("WR_FCS_ABORT", &self.WR_FCS_ABORT())
+                .field("WR_FCS_BAD", &self.WR_FCS_BAD())
+                .field("CONTENTION", &self.CONTENTION())
+                .field("TIMEOUT", &self.TIMEOUT())
+                .field("GOOD1_FCS", &self.GOOD1_FCS())
+                .field("NEGO_RESULT", &self.NEGO_RESULT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PECI_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PECI_INT_STATUS {{ DONE: {=bool:?}, WR_FCS_ABORT: {=bool:?}, WR_FCS_BAD: {=bool:?}, CONTENTION: {=bool:?}, TIMEOUT: {=bool:?}, GOOD1_FCS: {=bool:?}, NEGO_RESULT: {=u16:?} }}",
+                self.DONE(), self.WR_FCS_ABORT(), self.WR_FCS_BAD(), self.CONTENTION(),
+                self.TIMEOUT(), self.GOOD1_FCS(), self.NEGO_RESULT()
+            )
+        }
+    }
+    ///Command lengths and target.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PECI_LENGTH(pub u32);
+    impl PECI_LENGTH {
+        ///Bits \[7:0\]: Address of the target CPU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Address of the target CPU.
+        #[inline(always)]
+        pub const fn set_TARGET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Number of bytes to write, taken from WR_DATA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_LEN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Number of bytes to write, taken from WR_DATA.
+        #[inline(always)]
+        pub const fn set_WR_LEN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Number of bytes to read. At most 16, the answer goes to RD_DATA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_LEN(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Number of bytes to read. At most 16, the answer goes to RD_DATA.
+        #[inline(always)]
+        pub const fn set_RD_LEN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[31\]: 1 = add an AW FCS cycle to write commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AW_FCS_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = add an AW FCS cycle to write commands.
+        #[inline(always)]
+        pub const fn set_AW_FCS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for PECI_LENGTH {
+        #[inline(always)]
+        fn default() -> PECI_LENGTH {
+            PECI_LENGTH(0)
+        }
+    }
+    impl core::fmt::Debug for PECI_LENGTH {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PECI_LENGTH")
+                .field("TARGET", &self.TARGET())
+                .field("WR_LEN", &self.WR_LEN())
+                .field("RD_LEN", &self.RD_LEN())
+                .field("AW_FCS_EN", &self.AW_FCS_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PECI_LENGTH {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "PECI_LENGTH {{ TARGET: {=u8:?}, WR_LEN: {=u8:?}, RD_LEN: {=u8:?}, AW_FCS_EN: {=bool:?} }}",
+                self.TARGET(), self.WR_LEN(), self.RD_LEN(), self.AW_FCS_EN()
+            )
+        }
+    }
+    ///Bit timing of the negotiation phase. Units are 4 PECI clock periods.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PECI_TIMING(pub u32);
+    impl PECI_TIMING {
+        ///Bits \[7:0\]: Period of the address timing negotiation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Period of the address timing negotiation.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Period of the message timing negotiation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Period of the message timing negotiation.
+        #[inline(always)]
+        pub const fn set_MSG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for PECI_TIMING {
+        #[inline(always)]
+        fn default() -> PECI_TIMING {
+            PECI_TIMING(0)
+        }
+    }
+    impl core::fmt::Debug for PECI_TIMING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PECI_TIMING")
+                .field("ADDR", &self.ADDR())
+                .field("MSG", &self.MSG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PECI_TIMING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "PECI_TIMING {{ ADDR: {=u8:?}, MSG: {=u8:?} }}", self.ADDR(), self
+                .MSG()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct PECI_VALUE32(pub u32);
+    impl PECI_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for PECI_VALUE32 {
+        #[inline(always)]
+        fn default() -> PECI_VALUE32 {
+            PECI_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for PECI_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("PECI_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for PECI_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "PECI_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Clock source.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PECI_CLK_SRC {
+        ///24 MHz oscillator.
+        CLK_24M = 0x0,
+        ///Memory clock.
+        MCLK = 0x01,
+    }
+    impl PECI_CLK_SRC {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PECI_CLK_SRC {
+            unsafe { core::mem::transmute(val & 0x01) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PECI_CLK_SRC {
+        #[inline(always)]
+        fn from(val: u8) -> PECI_CLK_SRC {
+            PECI_CLK_SRC::from_bits(val)
+        }
+    }
+    impl From<PECI_CLK_SRC> for u8 {
+        #[inline(always)]
+        fn from(val: PECI_CLK_SRC) -> u8 {
+            PECI_CLK_SRC::to_bits(val)
+        }
+    }
+    ///How read bits are sampled.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PECI_READ_MODE {
+        ///Sample the line once per bit at SAMPLE_POINT.
+        POINT = 0x0,
+        ///Measure the pulse width.
+        PULSE_WIDTH = 0x01,
+        ///Debugging, ping command only.
+        DEBUG = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl PECI_READ_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PECI_READ_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PECI_READ_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> PECI_READ_MODE {
+            PECI_READ_MODE::from_bits(val)
+        }
+    }
+    impl From<PECI_READ_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: PECI_READ_MODE) -> u8 {
+            PECI_READ_MODE::to_bits(val)
+        }
+    }
+    ///State of the command engine.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PECI_STATE {
+        ///Idle.
+        IDLE = 0x0,
+        ///Starting.
+        FIRE = 0x01,
+        ///Initial address timing negotiation.
+        INIT_ADDR_NEGO = 0x02,
+        ///Address timing negotiation.
+        ADDR_NEGO = 0x03,
+        ///Sending the address.
+        ADDRESS = 0x04,
+        ///Message timing negotiation.
+        MSG_NEGO = 0x05,
+        ///Sending the write and read lengths.
+        LENGTH = 0x06,
+        ///Sending write data.
+        WR_DATA = 0x07,
+        _RESERVED_8 = 0x08,
+        ///Sending the write FCS.
+        WR_FCS = 0x09,
+        ///Receiving read data.
+        RD_DATA = 0x0a,
+        ///Receiving the read FCS.
+        RD_FCS = 0x0b,
+        ///Stop.
+        STOP = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl PECI_STATE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PECI_STATE {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PECI_STATE {
+        #[inline(always)]
+        fn from(val: u8) -> PECI_STATE {
+            PECI_STATE::from_bits(val)
+        }
+    }
+    impl From<PECI_STATE> for u8 {
+        #[inline(always)]
+        fn from(val: PECI_STATE) -> u8 {
+            PECI_STATE::to_bits(val)
         }
     }
 }
