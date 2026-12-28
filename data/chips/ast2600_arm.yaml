@@ -219,4 +219,14 @@ peripherals:
     address: 0x1E6F8000
     description: "X-DMA of the PCIe root complex"
 
+  - name:    MCTP
+    block:   mctp_ast2600_v1::MCTP
+    address: 0x1E6E8000
+    description: "MCTP over PCIe, device"
+
+  - name:    MCTP_RC
+    block:   mctp_ast2600_v1::MCTP
+    address: 0x1E6F9000
+    description: "MCTP over PCIe, root complex"
+
 interrupts: []

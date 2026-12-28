@@ -85,4 +85,8 @@ const (
 	XDMABase = 0x1e6e7000
 	// X-DMA of the PCIe root complex
 	XDMARcBase = 0x1e6f8000
+	// MCTP over PCIe, device
+	MCTPBase = 0x1e6e8000
+	// MCTP over PCIe, root complex
+	MCTPRcBase = 0x1e6f9000
 )

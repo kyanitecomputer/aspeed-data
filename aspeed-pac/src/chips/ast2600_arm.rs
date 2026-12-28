@@ -102,6 +102,10 @@ pub const GFX: gfx_ast2600_v1::GFX = unsafe {
 pub const XDMA: xdma_ast2600_v1::XDMA = unsafe {
     xdma_ast2600_v1::XDMA::from_ptr(0x1e6e_7000usize as _)
 };
+///MCTP over PCIe, device
+pub const MCTP: mctp_ast2600_v1::MCTP = unsafe {
+    mctp_ast2600_v1::MCTP::from_ptr(0x1e6e_8000usize as _)
+};
 ///eMMC boot controller
 pub const EMMC_BOOT: emmc_boot_ast2600_v1::EMMC_BOOT = unsafe {
     emmc_boot_ast2600_v1::EMMC_BOOT::from_ptr(0x1e6f_5000usize as _)
@@ -109,6 +113,10 @@ pub const EMMC_BOOT: emmc_boot_ast2600_v1::EMMC_BOOT = unsafe {
 ///X-DMA of the PCIe root complex
 pub const XDMA_RC: xdma_ast2600_v1::XDMA = unsafe {
     xdma_ast2600_v1::XDMA::from_ptr(0x1e6f_8000usize as _)
+};
+///MCTP over PCIe, root complex
+pub const MCTP_RC: mctp_ast2600_v1::MCTP = unsafe {
+    mctp_ast2600_v1::MCTP::from_ptr(0x1e6f_9000usize as _)
 };
 ///ECC and RSA engine
 pub const ACRY: acry_ast2600_v1::ACRY = unsafe {
@@ -22749,6 +22757,1417 @@ pub mod mac_ast2600_v1 {
             defmt::write!(
                 f, "MAC_WOL_STATUS {{ MAGICPKT_STS: {=bool:?} }}", self.MAGICPKT_STS()
             )
+        }
+    }
+}
+pub mod mctp_ast2600_v1 {
+    ///MCTP over PCIe engine. Transmits from a ring of TX commands and stores received packets into a ring of RX buffers. The root complex instance has no interrupts.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for MCTP {}
+    unsafe impl Sync for MCTP {}
+    impl MCTP {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Engine status and control. Reset 0x00330000.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<MCTP_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Address of the TX command ring. Same layout as TX_CMD_ADDR at 0x30, possibly an alias of it. Reset 0.
+        #[inline(always)]
+        pub const fn TX_CMD_ADDR_ALT(
+            self,
+        ) -> crate::common::Reg<MCTP_TX_CMD_ADDR_ALT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Address of the RX buffer ring. Same layout as RX_BUF_ADDR at 0x20, possibly an alias of it. Reset 0.
+        #[inline(always)]
+        pub const fn RX_BUF_ADDR_ALT(
+            self,
+        ) -> crate::common::Reg<MCTP_RX_BUF_ADDR_ALT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt status, endpoint only. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<MCTP_INTR_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Interrupt enable, endpoint only. Bits match INTR_STATUS. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_EN(
+            self,
+        ) -> crate::common::Reg<MCTP_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///MCTP endpoint ID. Reset 0.
+        #[inline(always)]
+        pub const fn EID(self) -> crate::common::Reg<MCTP_EID, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///OBFF control and status. Reset 0.
+        #[inline(always)]
+        pub const fn OBFF_CTRL(
+            self,
+        ) -> crate::common::Reg<MCTP_OBFF_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Engine control 1. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL1(self) -> crate::common::Reg<MCTP_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Address of the RX buffer ring. Reset 0.
+        #[inline(always)]
+        pub const fn RX_BUF_ADDR(
+            self,
+        ) -> crate::common::Reg<MCTP_RX_BUF_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Size of the RX buffer ring. Reset 0.
+        #[inline(always)]
+        pub const fn RX_BUF_SIZE(
+            self,
+        ) -> crate::common::Reg<MCTP_RX_BUF_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///RX buffer update pointer. Reset 0.
+        #[inline(always)]
+        pub const fn RX_BUF_UPDATE_PTR(
+            self,
+        ) -> crate::common::Reg<MCTP_RX_BUF_UPDATE_PTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///RX buffer service pointer. Reset 0.
+        #[inline(always)]
+        pub const fn RX_BUF_SERVICE_PTR(
+            self,
+        ) -> crate::common::Reg<MCTP_RX_BUF_SERVICE_PTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Address of the TX command ring. Reset 0.
+        #[inline(always)]
+        pub const fn TX_CMD_ADDR(
+            self,
+        ) -> crate::common::Reg<MCTP_TX_CMD_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Size of the TX command ring. Reset 0.
+        #[inline(always)]
+        pub const fn TX_CMD_SIZE(
+            self,
+        ) -> crate::common::Reg<MCTP_TX_CMD_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///TX command read pointer. Reset 0.
+        #[inline(always)]
+        pub const fn TX_CMD_RPTR(
+            self,
+        ) -> crate::common::Reg<MCTP_TX_CMD_RPTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///TX command write pointer. Reset 0.
+        #[inline(always)]
+        pub const fn TX_CMD_WPTR(
+            self,
+        ) -> crate::common::Reg<MCTP_TX_CMD_WPTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+    }
+    ///Engine status and control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_CTRL(pub u32);
+    impl MCTP_CTRL {
+        ///Bit \[0\]: Start transmitting the prepared TX commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Start transmitting the prepared TX commands.
+        #[inline(always)]
+        pub const fn set_TX_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: Receive commands are ready. Cleared when the last RX command is used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_READY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Receive commands are ready. Cleared when the last RX command is used.
+        #[inline(always)]
+        pub const fn set_RX_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[9\]: 1 = accept only packets whose destination EID equals EID.EID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EID_MATCH(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = accept only packets whose destination EID equals EID.EID.
+        #[inline(always)]
+        pub const fn set_EID_MATCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[15\]: Hardware workaround for two known chip errata: 0 = on, 1 = off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PATCH_DIS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Hardware workaround for two known chip errata: 0 = on, 1 = off.
+        #[inline(always)]
+        pub const fn set_PATCH_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (read-only): The transmit DMA is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DMA_IDLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): The transmit DMA is idle.
+        #[inline(always)]
+        pub const fn set_TX_DMA_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): The PCIe transmit side is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PCIE_IDLE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): The PCIe transmit side is idle.
+        #[inline(always)]
+        pub const fn set_TX_PCIE_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[20\] (read-only): The receive DMA is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DMA_IDLE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): The receive DMA is idle.
+        #[inline(always)]
+        pub const fn set_RX_DMA_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (read-only): The PCIe receive side is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PCIE_IDLE(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (read-only): The PCIe receive side is idle.
+        #[inline(always)]
+        pub const fn set_RX_PCIE_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bits \[31:24\] (read-only): Number of commands in process.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_COUNT(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Number of commands in process.
+        #[inline(always)]
+        pub const fn set_CMD_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for MCTP_CTRL {
+        #[inline(always)]
+        fn default() -> MCTP_CTRL {
+            MCTP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_CTRL")
+                .field("TX_TRIGGER", &self.TX_TRIGGER())
+                .field("RX_READY", &self.RX_READY())
+                .field("EID_MATCH", &self.EID_MATCH())
+                .field("PATCH_DIS", &self.PATCH_DIS())
+                .field("TX_DMA_IDLE", &self.TX_DMA_IDLE())
+                .field("TX_PCIE_IDLE", &self.TX_PCIE_IDLE())
+                .field("RX_DMA_IDLE", &self.RX_DMA_IDLE())
+                .field("RX_PCIE_IDLE", &self.RX_PCIE_IDLE())
+                .field("CMD_COUNT", &self.CMD_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MCTP_CTRL {{ TX_TRIGGER: {=bool:?}, RX_READY: {=bool:?}, EID_MATCH: {=bool:?}, PATCH_DIS: {=bool:?}, TX_DMA_IDLE: {=bool:?}, TX_PCIE_IDLE: {=bool:?}, RX_DMA_IDLE: {=bool:?}, RX_PCIE_IDLE: {=bool:?}, CMD_COUNT: {=u8:?} }}",
+                self.TX_TRIGGER(), self.RX_READY(), self.EID_MATCH(), self.PATCH_DIS(),
+                self.TX_DMA_IDLE(), self.TX_PCIE_IDLE(), self.RX_DMA_IDLE(), self
+                .RX_PCIE_IDLE(), self.CMD_COUNT()
+            )
+        }
+    }
+    ///Engine control 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_CTRL1(pub u32);
+    impl MCTP_CTRL1 {
+        ///Bits \[1:0\]: Largest payload of a transmitted packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_MAX_PAYLOAD(&self) -> MCTP_PAYLOAD {
+            let val = (self.0 >> 0usize) & 0x03;
+            MCTP_PAYLOAD::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Largest payload of a transmitted packet.
+        #[inline(always)]
+        pub const fn set_TX_MAX_PAYLOAD(&mut self, val: MCTP_PAYLOAD) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[5:4\]: Largest payload of a received packet. Also the unit of RX_BUF_SIZE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_MAX_PAYLOAD(&self) -> MCTP_PAYLOAD {
+            let val = (self.0 >> 4usize) & 0x03;
+            MCTP_PAYLOAD::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Largest payload of a received packet. Also the unit of RX_BUF_SIZE.
+        #[inline(always)]
+        pub const fn set_RX_MAX_PAYLOAD(&mut self, val: MCTP_PAYLOAD) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[9:8\]: Split of the 8 KB FIFO between transmit and receive.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_LAYOUT(&self) -> MCTP_FIFO_LAYOUT {
+            let val = (self.0 >> 8usize) & 0x03;
+            MCTP_FIFO_LAYOUT::from_bits(val as u8)
+        }
+        ///Bits \[9:8\]: Split of the 8 KB FIFO between transmit and receive.
+        #[inline(always)]
+        pub const fn set_FIFO_LAYOUT(&mut self, val: MCTP_FIFO_LAYOUT) {
+            self.0 = (self.0 & !(0x03 << 8usize))
+                | (((val.to_bits() as u32) & 0x03) << 8usize);
+        }
+        ///Bit \[17\]: Enable OBFF monitoring.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OBFF_MON_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Enable OBFF monitoring.
+        #[inline(always)]
+        pub const fn set_OBFF_MON_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Enable OBFF DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OBFF_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Enable OBFF DMA.
+        #[inline(always)]
+        pub const fn set_OBFF_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: When the FIFO is full: 0 = drop incoming packets, 1 = hold them back until there is room.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_FULL_HALT(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: When the FIFO is full: 0 = drop incoming packets, 1 = hold them back until there is room.
+        #[inline(always)]
+        pub const fn set_FIFO_FULL_HALT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+    }
+    impl Default for MCTP_CTRL1 {
+        #[inline(always)]
+        fn default() -> MCTP_CTRL1 {
+            MCTP_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_CTRL1")
+                .field("TX_MAX_PAYLOAD", &self.TX_MAX_PAYLOAD())
+                .field("RX_MAX_PAYLOAD", &self.RX_MAX_PAYLOAD())
+                .field("FIFO_LAYOUT", &self.FIFO_LAYOUT())
+                .field("OBFF_MON_EN", &self.OBFF_MON_EN())
+                .field("OBFF_DMA_EN", &self.OBFF_DMA_EN())
+                .field("FIFO_FULL_HALT", &self.FIFO_FULL_HALT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MCTP_CTRL1 {{ TX_MAX_PAYLOAD: {:?}, RX_MAX_PAYLOAD: {:?}, FIFO_LAYOUT: {:?}, OBFF_MON_EN: {=bool:?}, OBFF_DMA_EN: {=bool:?}, FIFO_FULL_HALT: {=bool:?} }}",
+                self.TX_MAX_PAYLOAD(), self.RX_MAX_PAYLOAD(), self.FIFO_LAYOUT(), self
+                .OBFF_MON_EN(), self.OBFF_DMA_EN(), self.FIFO_FULL_HALT()
+            )
+        }
+    }
+    ///MCTP endpoint ID.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_EID(pub u32);
+    impl MCTP_EID {
+        ///Bits \[7:0\]: ID compared with the destination of incoming packets when CTRL.EID_MATCH is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: ID compared with the destination of incoming packets when CTRL.EID_MATCH is set.
+        #[inline(always)]
+        pub const fn set_EID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for MCTP_EID {
+        #[inline(always)]
+        fn default() -> MCTP_EID {
+            MCTP_EID(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_EID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_EID").field("EID", &self.EID()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_EID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MCTP_EID {{ EID: {=u8:?} }}", self.EID())
+        }
+    }
+    ///Interrupt enable, endpoint only. Bits match INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_INTR_EN(pub u32);
+    impl MCTP_INTR_EN {
+        ///Bit \[0\]: Enable the interrupt for a TX command that is completed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CMD_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the interrupt for a TX command that is completed.
+        #[inline(always)]
+        pub const fn set_TX_CMD_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the interrupt for the last TX command being sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_LAST_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the interrupt for the last TX command being sent.
+        #[inline(always)]
+        pub const fn set_TX_LAST_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Enable the interrupt for a wrong TX command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CMD_ERROR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable the interrupt for a wrong TX command.
+        #[inline(always)]
+        pub const fn set_TX_CMD_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[8\]: Enable the interrupt for a received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Enable the interrupt for a received packet.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Enable the interrupt for running out of receive commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_NO_MORE_CMD(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Enable the interrupt for running out of receive commands.
+        #[inline(always)]
+        pub const fn set_RX_NO_MORE_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[16\]: Enable the interrupt for wake OBFF state idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_OBFF_IDLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable the interrupt for wake OBFF state idle.
+        #[inline(always)]
+        pub const fn set_WAKE_OBFF_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Enable the interrupt for wake OBFF state OBFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_OBFF_OBFF(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Enable the interrupt for wake OBFF state OBFF.
+        #[inline(always)]
+        pub const fn set_WAKE_OBFF_OBFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Enable the interrupt for wake OBFF state post-OBFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_OBFF_POST(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Enable the interrupt for wake OBFF state post-OBFF.
+        #[inline(always)]
+        pub const fn set_WAKE_OBFF_POST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Enable the interrupt for wake OBFF state active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_OBFF_ACTIVE(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Enable the interrupt for wake OBFF state active.
+        #[inline(always)]
+        pub const fn set_WAKE_OBFF_ACTIVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[24\]: Enable the interrupt for message OBFF state OBFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_OBFF(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Enable the interrupt for message OBFF state OBFF.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_OBFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Enable the interrupt for message OBFF state idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_IDLE(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Enable the interrupt for message OBFF state idle.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Enable the interrupt for message OBFF state active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_ACTIVE(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Enable the interrupt for message OBFF state active.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_ACTIVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Enable the interrupt for a change of the message OBFF state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_CHANGE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Enable the interrupt for a change of the message OBFF state.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+    }
+    impl Default for MCTP_INTR_EN {
+        #[inline(always)]
+        fn default() -> MCTP_INTR_EN {
+            MCTP_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_INTR_EN")
+                .field("TX_CMD_DONE", &self.TX_CMD_DONE())
+                .field("TX_LAST_DONE", &self.TX_LAST_DONE())
+                .field("TX_CMD_ERROR", &self.TX_CMD_ERROR())
+                .field("RX_DONE", &self.RX_DONE())
+                .field("RX_NO_MORE_CMD", &self.RX_NO_MORE_CMD())
+                .field("WAKE_OBFF_IDLE", &self.WAKE_OBFF_IDLE())
+                .field("WAKE_OBFF_OBFF", &self.WAKE_OBFF_OBFF())
+                .field("WAKE_OBFF_POST", &self.WAKE_OBFF_POST())
+                .field("WAKE_OBFF_ACTIVE", &self.WAKE_OBFF_ACTIVE())
+                .field("MSG_OBFF_OBFF", &self.MSG_OBFF_OBFF())
+                .field("MSG_OBFF_IDLE", &self.MSG_OBFF_IDLE())
+                .field("MSG_OBFF_ACTIVE", &self.MSG_OBFF_ACTIVE())
+                .field("MSG_OBFF_CHANGE", &self.MSG_OBFF_CHANGE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MCTP_INTR_EN {{ TX_CMD_DONE: {=bool:?}, TX_LAST_DONE: {=bool:?}, TX_CMD_ERROR: {=bool:?}, RX_DONE: {=bool:?}, RX_NO_MORE_CMD: {=bool:?}, WAKE_OBFF_IDLE: {=bool:?}, WAKE_OBFF_OBFF: {=bool:?}, WAKE_OBFF_POST: {=bool:?}, WAKE_OBFF_ACTIVE: {=bool:?}, MSG_OBFF_OBFF: {=bool:?}, MSG_OBFF_IDLE: {=bool:?}, MSG_OBFF_ACTIVE: {=bool:?}, MSG_OBFF_CHANGE: {=bool:?} }}",
+                self.TX_CMD_DONE(), self.TX_LAST_DONE(), self.TX_CMD_ERROR(), self
+                .RX_DONE(), self.RX_NO_MORE_CMD(), self.WAKE_OBFF_IDLE(), self
+                .WAKE_OBFF_OBFF(), self.WAKE_OBFF_POST(), self.WAKE_OBFF_ACTIVE(), self
+                .MSG_OBFF_OBFF(), self.MSG_OBFF_IDLE(), self.MSG_OBFF_ACTIVE(), self
+                .MSG_OBFF_CHANGE()
+            )
+        }
+    }
+    ///Interrupt status, endpoint only.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_INTR_STATUS(pub u32);
+    impl MCTP_INTR_STATUS {
+        ///Bit \[0\] (read-only): A TX command that asked for an interrupt was completed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CMD_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): A TX command that asked for an interrupt was completed.
+        #[inline(always)]
+        pub const fn set_TX_CMD_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): The last TX command was sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_LAST_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): The last TX command was sent.
+        #[inline(always)]
+        pub const fn set_TX_LAST_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): A TX command is wrong.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CMD_ERROR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): A TX command is wrong.
+        #[inline(always)]
+        pub const fn set_TX_CMD_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[8\] (read-only): At least one packet was received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): At least one packet was received.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): The receive ring is about to run out of commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_NO_MORE_CMD(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): The receive ring is about to run out of commands.
+        #[inline(always)]
+        pub const fn set_RX_NO_MORE_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[16\] (read-only): Wake OBFF state is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_OBFF_IDLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Wake OBFF state is idle.
+        #[inline(always)]
+        pub const fn set_WAKE_OBFF_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): Wake OBFF state is OBFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_OBFF_OBFF(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Wake OBFF state is OBFF.
+        #[inline(always)]
+        pub const fn set_WAKE_OBFF_OBFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): Wake OBFF state is post-OBFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_OBFF_POST(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): Wake OBFF state is post-OBFF.
+        #[inline(always)]
+        pub const fn set_WAKE_OBFF_POST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): Wake OBFF state is active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_OBFF_ACTIVE(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): Wake OBFF state is active.
+        #[inline(always)]
+        pub const fn set_WAKE_OBFF_ACTIVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[24\] (read-only): Message OBFF state is OBFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_OBFF(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Message OBFF state is OBFF.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_OBFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): Message OBFF state is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_IDLE(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): Message OBFF state is idle.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): Message OBFF state is active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_ACTIVE(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): Message OBFF state is active.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_ACTIVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): The OBFF state given by a message changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_CHANGE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): The OBFF state given by a message changed.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+    }
+    impl Default for MCTP_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> MCTP_INTR_STATUS {
+            MCTP_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_INTR_STATUS")
+                .field("TX_CMD_DONE", &self.TX_CMD_DONE())
+                .field("TX_LAST_DONE", &self.TX_LAST_DONE())
+                .field("TX_CMD_ERROR", &self.TX_CMD_ERROR())
+                .field("RX_DONE", &self.RX_DONE())
+                .field("RX_NO_MORE_CMD", &self.RX_NO_MORE_CMD())
+                .field("WAKE_OBFF_IDLE", &self.WAKE_OBFF_IDLE())
+                .field("WAKE_OBFF_OBFF", &self.WAKE_OBFF_OBFF())
+                .field("WAKE_OBFF_POST", &self.WAKE_OBFF_POST())
+                .field("WAKE_OBFF_ACTIVE", &self.WAKE_OBFF_ACTIVE())
+                .field("MSG_OBFF_OBFF", &self.MSG_OBFF_OBFF())
+                .field("MSG_OBFF_IDLE", &self.MSG_OBFF_IDLE())
+                .field("MSG_OBFF_ACTIVE", &self.MSG_OBFF_ACTIVE())
+                .field("MSG_OBFF_CHANGE", &self.MSG_OBFF_CHANGE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MCTP_INTR_STATUS {{ TX_CMD_DONE: {=bool:?}, TX_LAST_DONE: {=bool:?}, TX_CMD_ERROR: {=bool:?}, RX_DONE: {=bool:?}, RX_NO_MORE_CMD: {=bool:?}, WAKE_OBFF_IDLE: {=bool:?}, WAKE_OBFF_OBFF: {=bool:?}, WAKE_OBFF_POST: {=bool:?}, WAKE_OBFF_ACTIVE: {=bool:?}, MSG_OBFF_OBFF: {=bool:?}, MSG_OBFF_IDLE: {=bool:?}, MSG_OBFF_ACTIVE: {=bool:?}, MSG_OBFF_CHANGE: {=bool:?} }}",
+                self.TX_CMD_DONE(), self.TX_LAST_DONE(), self.TX_CMD_ERROR(), self
+                .RX_DONE(), self.RX_NO_MORE_CMD(), self.WAKE_OBFF_IDLE(), self
+                .WAKE_OBFF_OBFF(), self.WAKE_OBFF_POST(), self.WAKE_OBFF_ACTIVE(), self
+                .MSG_OBFF_OBFF(), self.MSG_OBFF_IDLE(), self.MSG_OBFF_ACTIVE(), self
+                .MSG_OBFF_CHANGE()
+            )
+        }
+    }
+    ///OBFF control and status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_OBFF_CTRL(pub u32);
+    impl MCTP_OBFF_CTRL {
+        ///Bits \[5:0\]: Wake OBFF control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_OBFF_CTRL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Wake OBFF control.
+        #[inline(always)]
+        pub const fn set_WAKE_OBFF_CTRL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[12\] (read-only): Message OBFF state is OBFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_OBFF(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Message OBFF state is OBFF.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_OBFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Message OBFF state is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_IDLE(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Message OBFF state is idle.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Message OBFF state is active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSG_OBFF_ACTIVE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Message OBFF state is active.
+        #[inline(always)]
+        pub const fn set_MSG_OBFF_ACTIVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bits \[29:16\] (read-only): Wake OBFF status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_OBFF_STATUS(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[29:16\] (read-only): Wake OBFF status.
+        #[inline(always)]
+        pub const fn set_WAKE_OBFF_STATUS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 16usize))
+                | (((val as u32) & 0x3fff) << 16usize);
+        }
+    }
+    impl Default for MCTP_OBFF_CTRL {
+        #[inline(always)]
+        fn default() -> MCTP_OBFF_CTRL {
+            MCTP_OBFF_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_OBFF_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_OBFF_CTRL")
+                .field("WAKE_OBFF_CTRL", &self.WAKE_OBFF_CTRL())
+                .field("MSG_OBFF_OBFF", &self.MSG_OBFF_OBFF())
+                .field("MSG_OBFF_IDLE", &self.MSG_OBFF_IDLE())
+                .field("MSG_OBFF_ACTIVE", &self.MSG_OBFF_ACTIVE())
+                .field("WAKE_OBFF_STATUS", &self.WAKE_OBFF_STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_OBFF_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MCTP_OBFF_CTRL {{ WAKE_OBFF_CTRL: {=u8:?}, MSG_OBFF_OBFF: {=bool:?}, MSG_OBFF_IDLE: {=bool:?}, MSG_OBFF_ACTIVE: {=bool:?}, WAKE_OBFF_STATUS: {=u16:?} }}",
+                self.WAKE_OBFF_CTRL(), self.MSG_OBFF_OBFF(), self.MSG_OBFF_IDLE(), self
+                .MSG_OBFF_ACTIVE(), self.WAKE_OBFF_STATUS()
+            )
+        }
+    }
+    ///Address of the RX buffer ring.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_RX_BUF_ADDR(pub u32);
+    impl MCTP_RX_BUF_ADDR {
+        ///Bits \[29:4\]: Address bits 29:4 of the ring, 16-byte aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:4\]: Address bits 29:4 of the ring, 16-byte aligned.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 4usize))
+                | (((val as u32) & 0x03ff_ffff) << 4usize);
+        }
+    }
+    impl Default for MCTP_RX_BUF_ADDR {
+        #[inline(always)]
+        fn default() -> MCTP_RX_BUF_ADDR {
+            MCTP_RX_BUF_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_RX_BUF_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_RX_BUF_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_RX_BUF_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MCTP_RX_BUF_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Address of the RX buffer ring. Same layout as RX_BUF_ADDR at 0x20, possibly an alias of it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_RX_BUF_ADDR_ALT(pub u32);
+    impl MCTP_RX_BUF_ADDR_ALT {
+        ///Bits \[29:4\]: Address bits 29:4 of the ring, 16-byte aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x03ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:4\]: Address bits 29:4 of the ring, 16-byte aligned.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x03ff_ffff << 4usize))
+                | (((val as u32) & 0x03ff_ffff) << 4usize);
+        }
+    }
+    impl Default for MCTP_RX_BUF_ADDR_ALT {
+        #[inline(always)]
+        fn default() -> MCTP_RX_BUF_ADDR_ALT {
+            MCTP_RX_BUF_ADDR_ALT(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_RX_BUF_ADDR_ALT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_RX_BUF_ADDR_ALT").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_RX_BUF_ADDR_ALT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MCTP_RX_BUF_ADDR_ALT {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///RX buffer service pointer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_RX_BUF_SERVICE_PTR(pub u32);
+    impl MCTP_RX_BUF_SERVICE_PTR {
+        ///Bits \[11:0\]: Descriptor the driver will service next.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Descriptor the driver will service next.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for MCTP_RX_BUF_SERVICE_PTR {
+        #[inline(always)]
+        fn default() -> MCTP_RX_BUF_SERVICE_PTR {
+            MCTP_RX_BUF_SERVICE_PTR(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_RX_BUF_SERVICE_PTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_RX_BUF_SERVICE_PTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_RX_BUF_SERVICE_PTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MCTP_RX_BUF_SERVICE_PTR {{ PTR: {=u16:?} }}", self.PTR())
+        }
+    }
+    ///Size of the RX buffer ring.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_RX_BUF_SIZE(pub u32);
+    impl MCTP_RX_BUF_SIZE {
+        ///Bits \[12:0\]: Number of entries, in units of the maximum payload size set by CTRL1.RX_MAX_PAYLOAD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Number of entries, in units of the maximum payload size set by CTRL1.RX_MAX_PAYLOAD.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+    }
+    impl Default for MCTP_RX_BUF_SIZE {
+        #[inline(always)]
+        fn default() -> MCTP_RX_BUF_SIZE {
+            MCTP_RX_BUF_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_RX_BUF_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_RX_BUF_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_RX_BUF_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MCTP_RX_BUF_SIZE {{ SIZE: {=u16:?} }}", self.SIZE())
+        }
+    }
+    ///RX buffer update pointer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_RX_BUF_UPDATE_PTR(pub u32);
+    impl MCTP_RX_BUF_UPDATE_PTR {
+        ///Bits \[11:0\]: Descriptor the next incoming packet will use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Descriptor the next incoming packet will use.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[31\]: Write 1 together with the pointer to load it. The pointer changes only then, so that no half-written value is seen.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPDATE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 together with the pointer to load it. The pointer changes only then, so that no half-written value is seen.
+        #[inline(always)]
+        pub const fn set_UPDATE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for MCTP_RX_BUF_UPDATE_PTR {
+        #[inline(always)]
+        fn default() -> MCTP_RX_BUF_UPDATE_PTR {
+            MCTP_RX_BUF_UPDATE_PTR(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_RX_BUF_UPDATE_PTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_RX_BUF_UPDATE_PTR")
+                .field("PTR", &self.PTR())
+                .field("UPDATE", &self.UPDATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_RX_BUF_UPDATE_PTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MCTP_RX_BUF_UPDATE_PTR {{ PTR: {=u16:?}, UPDATE: {=bool:?} }}", self
+                .PTR(), self.UPDATE()
+            )
+        }
+    }
+    ///Address of the TX command ring.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_TX_CMD_ADDR(pub u32);
+    impl MCTP_TX_CMD_ADDR {
+        ///Bits \[29:3\]: Address bits 29:3 of the ring, 8-byte aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Address bits 29:3 of the ring, 8-byte aligned.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for MCTP_TX_CMD_ADDR {
+        #[inline(always)]
+        fn default() -> MCTP_TX_CMD_ADDR {
+            MCTP_TX_CMD_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_TX_CMD_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_TX_CMD_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_TX_CMD_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MCTP_TX_CMD_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Address of the TX command ring. Same layout as TX_CMD_ADDR at 0x30, possibly an alias of it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_TX_CMD_ADDR_ALT(pub u32);
+    impl MCTP_TX_CMD_ADDR_ALT {
+        ///Bits \[29:3\]: Address bits 29:3 of the ring, 8-byte aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Address bits 29:3 of the ring, 8-byte aligned.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for MCTP_TX_CMD_ADDR_ALT {
+        #[inline(always)]
+        fn default() -> MCTP_TX_CMD_ADDR_ALT {
+            MCTP_TX_CMD_ADDR_ALT(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_TX_CMD_ADDR_ALT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_TX_CMD_ADDR_ALT").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_TX_CMD_ADDR_ALT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MCTP_TX_CMD_ADDR_ALT {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///TX command read pointer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_TX_CMD_RPTR(pub u32);
+    impl MCTP_TX_CMD_RPTR {
+        ///Bits \[11:0\]: Descriptor that is sent next.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Descriptor that is sent next.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[31\]: Write 1 together with the pointer to load it. The pointer changes only then, so that no half-written value is seen.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPDATE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 together with the pointer to load it. The pointer changes only then, so that no half-written value is seen.
+        #[inline(always)]
+        pub const fn set_UPDATE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for MCTP_TX_CMD_RPTR {
+        #[inline(always)]
+        fn default() -> MCTP_TX_CMD_RPTR {
+            MCTP_TX_CMD_RPTR(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_TX_CMD_RPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_TX_CMD_RPTR")
+                .field("PTR", &self.PTR())
+                .field("UPDATE", &self.UPDATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_TX_CMD_RPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MCTP_TX_CMD_RPTR {{ PTR: {=u16:?}, UPDATE: {=bool:?} }}", self.PTR(),
+                self.UPDATE()
+            )
+        }
+    }
+    ///Size of the TX command ring.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_TX_CMD_SIZE(pub u32);
+    impl MCTP_TX_CMD_SIZE {
+        ///Bits \[12:0\]: Number of entries, in descriptors.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Number of entries, in descriptors.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+    }
+    impl Default for MCTP_TX_CMD_SIZE {
+        #[inline(always)]
+        fn default() -> MCTP_TX_CMD_SIZE {
+            MCTP_TX_CMD_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_TX_CMD_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_TX_CMD_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_TX_CMD_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MCTP_TX_CMD_SIZE {{ SIZE: {=u16:?} }}", self.SIZE())
+        }
+    }
+    ///TX command write pointer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MCTP_TX_CMD_WPTR(pub u32);
+    impl MCTP_TX_CMD_WPTR {
+        ///Bits \[11:0\]: Last descriptor that was prepared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Last descriptor that was prepared.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for MCTP_TX_CMD_WPTR {
+        #[inline(always)]
+        fn default() -> MCTP_TX_CMD_WPTR {
+            MCTP_TX_CMD_WPTR(0)
+        }
+    }
+    impl core::fmt::Debug for MCTP_TX_CMD_WPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MCTP_TX_CMD_WPTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MCTP_TX_CMD_WPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MCTP_TX_CMD_WPTR {{ PTR: {=u16:?} }}", self.PTR())
+        }
+    }
+    ///How the FIFO is shared.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum MCTP_FIFO_LAYOUT {
+        ///6 KB transmit, 2 KB receive.
+        TX6_RX2 = 0x0,
+        ///4 KB transmit, 4 KB receive.
+        TX4_RX4 = 0x01,
+        ///2 KB transmit, 6 KB receive.
+        TX2_RX6 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl MCTP_FIFO_LAYOUT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> MCTP_FIFO_LAYOUT {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for MCTP_FIFO_LAYOUT {
+        #[inline(always)]
+        fn from(val: u8) -> MCTP_FIFO_LAYOUT {
+            MCTP_FIFO_LAYOUT::from_bits(val)
+        }
+    }
+    impl From<MCTP_FIFO_LAYOUT> for u8 {
+        #[inline(always)]
+        fn from(val: MCTP_FIFO_LAYOUT) -> u8 {
+            MCTP_FIFO_LAYOUT::to_bits(val)
+        }
+    }
+    ///Largest packet payload.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum MCTP_PAYLOAD {
+        ///64 bytes.
+        B64 = 0x0,
+        ///128 bytes.
+        B128 = 0x01,
+        ///256 bytes.
+        B256 = 0x02,
+        ///512 bytes.
+        B512 = 0x03,
+    }
+    impl MCTP_PAYLOAD {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> MCTP_PAYLOAD {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for MCTP_PAYLOAD {
+        #[inline(always)]
+        fn from(val: u8) -> MCTP_PAYLOAD {
+            MCTP_PAYLOAD::from_bits(val)
+        }
+    }
+    impl From<MCTP_PAYLOAD> for u8 {
+        #[inline(always)]
+        fn from(val: MCTP_PAYLOAD) -> u8 {
+            MCTP_PAYLOAD::to_bits(val)
         }
     }
 }
