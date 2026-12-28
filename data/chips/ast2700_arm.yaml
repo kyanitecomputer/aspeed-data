@@ -774,6 +774,26 @@ peripherals:
     address: 0x140C0000
     description: "PWM and fan tachometer"
 
+  - name:    VUART0
+    block:   vuart_ast2700_v1::VUART
+    address: 0x14C30000
+    description: "Virtual UART 0"
+
+  - name:    VUART1
+    block:   vuart_ast2700_v1::VUART
+    address: 0x14C30100
+    description: "Virtual UART 1"
+
+  - name:    VUART2
+    block:   vuart_ast2700_v1::VUART
+    address: 0x14C30200
+    description: "Virtual UART 2"
+
+  - name:    VUART3
+    block:   vuart_ast2700_v1::VUART
+    address: 0x14C30300
+    description: "Virtual UART 3"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
