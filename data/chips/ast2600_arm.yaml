@@ -524,4 +524,166 @@ peripherals:
     address: 0x1E7F2000
     description: "Security extension of the PCIe device"
 
-interrupts: []
+# Shared peripheral interrupts. The number at the GIC is 32 higher.
+interrupts:
+  - { name: SDRAM, number: 0, description: "SDRAM controller" }
+  - { name: MAC1, number: 2, description: "Ethernet MAC 1" }
+  - { name: MAC2, number: 3, description: "Ethernet MAC 2" }
+  - { name: HACE, number: 4, description: "Hash and crypto engine" }
+  - { name: USB2_PORT_A, number: 5, description: "USB 2.0 virtual hub and host controller 1" }
+  - { name: XDMA, number: 6, description: "X-DMA" }
+  - { name: VIDEO, number: 7, description: "Video engine" }
+  - { name: UART5, number: 8, description: "UART 5" }
+  - { name: USB_PORT_B, number: 9, description: "USB 1.1 HID, USB 2.0 host controller 2 and USB 2.0 device" }
+  - { name: UHCI, number: 10, description: "USB 1.1 host controller" }
+  - { name: GPIO18, number: 11, description: "GPIO of the 1.8 V pins" }
+  - { name: SCU, number: 12, description: "System control unit" }
+  - { name: RTC, number: 13, description: "Alarm of the real time clock" }
+  - { name: GFX, number: 14, description: "SoC display controller" }
+  - { name: EMMC, number: 15, description: "eMMC controller" }
+  - { name: TIMER1, number: 16, description: "Timer 1" }
+  - { name: TIMER2, number: 17, description: "Timer 2" }
+  - { name: TIMER3, number: 18, description: "Timer 3" }
+  - { name: TIMER4, number: 19, description: "Timer 4" }
+  - { name: TIMER5, number: 20, description: "Timer 5" }
+  - { name: TIMER6, number: 21, description: "Timer 6" }
+  - { name: TIMER7, number: 22, description: "Timer 7" }
+  - { name: TIMER8, number: 23, description: "Timer 8" }
+  - { name: WDT, number: 24, description: "Watchdogs" }
+  - { name: GFX2D, number: 25, description: "2D engine" }
+  - { name: MCTP, number: 26, description: "MCTP controller" }
+  - { name: JTAG1, number: 27, description: "JTAG master 1" }
+  - { name: AHBC, number: 28, description: "AHB bus controller" }
+  - { name: H2X_T, number: 29, description: "AHB to PCIe bridge, common" }
+  - { name: DPTX, number: 30, description: "DisplayPort transmitter" }
+  - { name: MAC3, number: 32, description: "Ethernet MAC 3" }
+  - { name: MAC4, number: 33, description: "Ethernet MAC 4" }
+  - { name: LPC, number: 35, description: "LPC controller" }
+  - { name: PECI, number: 38, description: "PECI controller" }
+  - { name: FMC, number: 39, description: "Firmware SPI controller" }
+  - { name: GPIO, number: 40, description: "GPIO of the 3.3 V pins" }
+  - { name: SCU2, number: 41, description: "System control unit, second interrupt" }
+  - { name: ESPI, number: 42, description: "eSPI controller" }
+  - { name: SDHCI, number: 43, description: "SD and SDIO host controller" }
+  - { name: PWM, number: 44, description: "PWM and fan tachometer" }
+  - { name: SWC, number: 45, description: "System wakeup control" }
+  - { name: ADC, number: 46, description: "ADC" }
+  - { name: UART1, number: 47, description: "UART 1" }
+  - { name: UART2, number: 48, description: "UART 2" }
+  - { name: UART3, number: 49, description: "UART 3" }
+  - { name: UART4, number: 50, description: "UART 4" }
+  - { name: SGPIO1, number: 51, description: "Serial GPIO master 1" }
+  - { name: SGPIO_SLAVE1, number: 52, description: "Serial GPIO monitor 1" }
+  - { name: JTAG2, number: 53, description: "JTAG master 2" }
+  - { name: MBOX, number: 54, description: "Mailbox" }
+  - { name: AHBC2, number: 55, description: "AHB bus controller, second interrupt" }
+  - { name: UDMA, number: 56, description: "DMA controller of the UARTs" }
+  - { name: UART6, number: 57, description: "UART 6" }
+  - { name: UART7, number: 58, description: "UART 7" }
+  - { name: UART8, number: 59, description: "UART 8" }
+  - { name: UART9, number: 60, description: "UART 9" }
+  - { name: UART10, number: 61, description: "UART 10" }
+  - { name: UART11, number: 62, description: "UART 11" }
+  - { name: UART12, number: 63, description: "UART 12" }
+  - { name: UART13, number: 64, description: "UART 13" }
+  - { name: SPI_DMA, number: 65, description: "DMA of the SPI controllers" }
+  - { name: ESPI_VW, number: 67, description: "eSPI virtual wires" }
+  - { name: ESPI_OOB, number: 68, description: "eSPI out of band messages" }
+  - { name: ESPI_FLASH, number: 69, description: "eSPI flash channel" }
+  - { name: SGPIO2, number: 70, description: "Serial GPIO master 2" }
+  - { name: SGPIO_SLAVE2, number: 71, description: "Serial GPIO monitor 2" }
+  - { name: GPIO_SSP, number: 72, description: "GPIO, the part of the SSP" }
+  - { name: GPIO_LPC, number: 73, description: "GPIO, the part of the LPC host" }
+  - { name: ADC_SSP, number: 74, description: "ADC, the part of the SSP" }
+  - { name: I2CS0, number: 75, description: "Secure I2C, interrupt 0" }
+  - { name: I2CS1, number: 76, description: "Secure I2C, interrupt 1" }
+  - { name: I2CS2, number: 77, description: "Secure I2C, interrupt 2" }
+  - { name: I2CS3, number: 78, description: "Secure I2C, interrupt 3" }
+  - { name: FGB_FIRQ, number: 97, description: "FGB, fast interrupt" }
+  - { name: FGB_INTR, number: 98, description: "FGB, normal interrupt" }
+  - { name: HOST2BMC, number: 99, description: "Host to BMC" }
+  - { name: FSI1, number: 100, description: "FSI master 1" }
+  - { name: FSI2, number: 101, description: "FSI master 2" }
+  - { name: I3C1, number: 102, description: "I3C controller 1" }
+  - { name: I3C2, number: 103, description: "I3C controller 2" }
+  - { name: I3C3, number: 104, description: "I3C controller 3" }
+  - { name: I3C4, number: 105, description: "I3C controller 4" }
+  - { name: I3C5, number: 106, description: "I3C controller 5" }
+  - { name: I3C6, number: 107, description: "I3C controller 6" }
+  - { name: ESPI_MMBI, number: 108, description: "Memory mapped buffers over eSPI" }
+  - { name: I2C1, number: 110, description: "I2C controller 1" }
+  - { name: I2C2, number: 111, description: "I2C controller 2" }
+  - { name: I2C3, number: 112, description: "I2C controller 3" }
+  - { name: I2C4, number: 113, description: "I2C controller 4" }
+  - { name: I2C5, number: 114, description: "I2C controller 5" }
+  - { name: I2C6, number: 115, description: "I2C controller 6" }
+  - { name: I2C7, number: 116, description: "I2C controller 7" }
+  - { name: I2C8, number: 117, description: "I2C controller 8" }
+  - { name: I2C9, number: 118, description: "I2C controller 9" }
+  - { name: I2C10, number: 119, description: "I2C controller 10" }
+  - { name: I2C11, number: 120, description: "I2C controller 11" }
+  - { name: I2C12, number: 121, description: "I2C controller 12" }
+  - { name: I2C13, number: 122, description: "I2C controller 13" }
+  - { name: I2C14, number: 123, description: "I2C controller 14" }
+  - { name: I2C15, number: 124, description: "I2C controller 15" }
+  - { name: I2C16, number: 125, description: "I2C controller 16" }
+  - { name: PHY_LINK1, number: 126, description: "Link change of the PHY at MAC 1" }
+  - { name: PHY_LINK2, number: 127, description: "Link change of the PHY at MAC 2" }
+  - { name: PHY_LINK3, number: 128, description: "Link change of the PHY at MAC 3" }
+  - { name: PHY_LINK4, number: 129, description: "Link change of the PHY at MAC 4" }
+  - { name: GPIO_DIRECT0, number: 130, description: "GPIO direct interrupt 0" }
+  - { name: GPIO_DIRECT1, number: 131, description: "GPIO direct interrupt 1" }
+  - { name: GPIO_DIRECT2, number: 132, description: "GPIO direct interrupt 2" }
+  - { name: GPIO_DIRECT3, number: 133, description: "GPIO direct interrupt 3" }
+  - { name: GPIO_DIRECT4, number: 134, description: "GPIO direct interrupt 4" }
+  - { name: GPIO_DIRECT5, number: 135, description: "GPIO direct interrupt 5" }
+  - { name: GPIO_DIRECT6, number: 136, description: "GPIO direct interrupt 6" }
+  - { name: GPIO_DIRECT7, number: 137, description: "GPIO direct interrupt 7" }
+  - { name: KCS1, number: 138, description: "KCS channel 1" }
+  - { name: KCS2, number: 139, description: "KCS channel 2" }
+  - { name: KCS3, number: 140, description: "KCS channel 3" }
+  - { name: KCS4, number: 141, description: "KCS channel 4" }
+  - { name: KCS5, number: 142, description: "KCS channel 5" }
+  - { name: IBT, number: 143, description: "BT interface of the LPC" }
+  - { name: SNOOP, number: 144, description: "Snooping of the LPC POST codes 1 and 2" }
+  - { name: PCC, number: 145, description: "POST code FIFO and DMA" }
+  - { name: SIO_SW, number: 146, description: "Software interrupt of the SuperIO" }
+  - { name: VUART1, number: 147, description: "Virtual UART 1" }
+  - { name: VUART2, number: 148, description: "Virtual UART 2" }
+  - { name: INTRUSION, number: 149, description: "Chassis intrusion, pin CHASI#" }
+  - { name: FWSPI_WP, number: 159, description: "Pin FWSPIWP#, inverted" }
+  - { name: ACRY, number: 160, description: "ECC and RSA engine" }
+  - { name: EMMC_BOOT, number: 161, description: "eMMC boot controller" }
+  - { name: SLI, number: 162, description: "Link between the dies" }
+  - { name: RVAS_VGA, number: 163, description: "Remote video of the VGA" }
+  - { name: XLPC, number: 164, description: "LPC over PCIe" }
+  - { name: XMBOX, number: 165, description: "Mailbox over PCIe" }
+  - { name: XSWC, number: 166, description: "System wakeup control over PCIe" }
+  - { name: H2X_L, number: 167, description: "AHB to PCIe bridge, root port L" }
+  - { name: H2X_H, number: 168, description: "AHB to PCIe bridge, root port H" }
+  - { name: XSNOOP, number: 171, description: "Snooping of the POST codes over PCIe" }
+  - { name: XIBT, number: 172, description: "BT interface over PCIe" }
+  - { name: XPCC, number: 173, description: "POST code FIFO and DMA over PCIe" }
+  - { name: XKCS1, number: 174, description: "KCS channel 1 over PCIe" }
+  - { name: XKCS2, number: 175, description: "KCS channel 2 over PCIe" }
+  - { name: XKCS3, number: 176, description: "KCS channel 3 over PCIe" }
+  - { name: XKCS4, number: 177, description: "KCS channel 4 over PCIe" }
+  - { name: XKCS5, number: 178, description: "KCS channel 5 over PCIe" }
+  - { name: XSIO_SW, number: 179, description: "Software interrupt of the SuperIO over PCIe" }
+  - { name: XVUART1, number: 180, description: "Virtual UART 1 over PCIe" }
+  - { name: XVUART2, number: 181, description: "Virtual UART 2 over PCIe" }
+  - { name: SWVIC0, number: 182, description: "Software interrupt 0" }
+  - { name: SWVIC1, number: 183, description: "Software interrupt 1" }
+  - { name: SWVIC2, number: 184, description: "Software interrupt 2" }
+  - { name: SWVIC3, number: 185, description: "Software interrupt 3" }
+  - { name: SWVIC4, number: 186, description: "Software interrupt 4" }
+  - { name: SWVIC5, number: 187, description: "Software interrupt 5" }
+  - { name: SWVIC6, number: 188, description: "Software interrupt 6" }
+  - { name: SWVIC7, number: 189, description: "Software interrupt 7" }
+  - { name: SWVIC8, number: 190, description: "Software interrupt 8" }
+  - { name: SWVIC9, number: 191, description: "Software interrupt 9" }
+  - { name: SWVIC10, number: 192, description: "Software interrupt 10" }
+  - { name: SWVIC11, number: 193, description: "Software interrupt 11" }
+  - { name: SWVIC12, number: 194, description: "Software interrupt 12" }
+  - { name: SWVIC13, number: 195, description: "Software interrupt 13" }
+  - { name: SWVIC14, number: 196, description: "Software interrupt 14" }

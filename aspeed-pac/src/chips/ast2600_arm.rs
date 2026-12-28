@@ -5,7 +5,330 @@
 //!Peripheral access API (generated using chiptool v0.1.0 (d47e84e 2026-12-28))
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
-pub enum Interrupt {}
+pub enum Interrupt {
+    ///0 - SDRAM controller
+    SDRAM = 0,
+    ///2 - Ethernet MAC 1
+    MAC1 = 2,
+    ///3 - Ethernet MAC 2
+    MAC2 = 3,
+    ///4 - Hash and crypto engine
+    HACE = 4,
+    ///5 - USB 2.0 virtual hub and host controller 1
+    USB2_PORT_A = 5,
+    ///6 - X-DMA
+    XDMA = 6,
+    ///7 - Video engine
+    VIDEO = 7,
+    ///8 - UART 5
+    UART5 = 8,
+    ///9 - USB 1.1 HID, USB 2.0 host controller 2 and USB 2.0 device
+    USB_PORT_B = 9,
+    ///10 - USB 1.1 host controller
+    UHCI = 10,
+    ///11 - GPIO of the 1.8 V pins
+    GPIO18 = 11,
+    ///12 - System control unit
+    SCU = 12,
+    ///13 - Alarm of the real time clock
+    RTC = 13,
+    ///14 - SoC display controller
+    GFX = 14,
+    ///15 - eMMC controller
+    EMMC = 15,
+    ///16 - Timer 1
+    TIMER1 = 16,
+    ///17 - Timer 2
+    TIMER2 = 17,
+    ///18 - Timer 3
+    TIMER3 = 18,
+    ///19 - Timer 4
+    TIMER4 = 19,
+    ///20 - Timer 5
+    TIMER5 = 20,
+    ///21 - Timer 6
+    TIMER6 = 21,
+    ///22 - Timer 7
+    TIMER7 = 22,
+    ///23 - Timer 8
+    TIMER8 = 23,
+    ///24 - Watchdogs
+    WDT = 24,
+    ///25 - 2D engine
+    GFX2D = 25,
+    ///26 - MCTP controller
+    MCTP = 26,
+    ///27 - JTAG master 1
+    JTAG1 = 27,
+    ///28 - AHB bus controller
+    AHBC = 28,
+    ///29 - AHB to PCIe bridge, common
+    H2X_T = 29,
+    ///30 - DisplayPort transmitter
+    DPTX = 30,
+    ///32 - Ethernet MAC 3
+    MAC3 = 32,
+    ///33 - Ethernet MAC 4
+    MAC4 = 33,
+    ///35 - LPC controller
+    LPC = 35,
+    ///38 - PECI controller
+    PECI = 38,
+    ///39 - Firmware SPI controller
+    FMC = 39,
+    ///40 - GPIO of the 3.3 V pins
+    GPIO = 40,
+    ///41 - System control unit, second interrupt
+    SCU2 = 41,
+    ///42 - eSPI controller
+    ESPI = 42,
+    ///43 - SD and SDIO host controller
+    SDHCI = 43,
+    ///44 - PWM and fan tachometer
+    PWM = 44,
+    ///45 - System wakeup control
+    SWC = 45,
+    ///46 - ADC
+    ADC = 46,
+    ///47 - UART 1
+    UART1 = 47,
+    ///48 - UART 2
+    UART2 = 48,
+    ///49 - UART 3
+    UART3 = 49,
+    ///50 - UART 4
+    UART4 = 50,
+    ///51 - Serial GPIO master 1
+    SGPIO1 = 51,
+    ///52 - Serial GPIO monitor 1
+    SGPIO_SLAVE1 = 52,
+    ///53 - JTAG master 2
+    JTAG2 = 53,
+    ///54 - Mailbox
+    MBOX = 54,
+    ///55 - AHB bus controller, second interrupt
+    AHBC2 = 55,
+    ///56 - DMA controller of the UARTs
+    UDMA = 56,
+    ///57 - UART 6
+    UART6 = 57,
+    ///58 - UART 7
+    UART7 = 58,
+    ///59 - UART 8
+    UART8 = 59,
+    ///60 - UART 9
+    UART9 = 60,
+    ///61 - UART 10
+    UART10 = 61,
+    ///62 - UART 11
+    UART11 = 62,
+    ///63 - UART 12
+    UART12 = 63,
+    ///64 - UART 13
+    UART13 = 64,
+    ///65 - DMA of the SPI controllers
+    SPI_DMA = 65,
+    ///67 - eSPI virtual wires
+    ESPI_VW = 67,
+    ///68 - eSPI out of band messages
+    ESPI_OOB = 68,
+    ///69 - eSPI flash channel
+    ESPI_FLASH = 69,
+    ///70 - Serial GPIO master 2
+    SGPIO2 = 70,
+    ///71 - Serial GPIO monitor 2
+    SGPIO_SLAVE2 = 71,
+    ///72 - GPIO, the part of the SSP
+    GPIO_SSP = 72,
+    ///73 - GPIO, the part of the LPC host
+    GPIO_LPC = 73,
+    ///74 - ADC, the part of the SSP
+    ADC_SSP = 74,
+    ///75 - Secure I2C, interrupt 0
+    I2CS0 = 75,
+    ///76 - Secure I2C, interrupt 1
+    I2CS1 = 76,
+    ///77 - Secure I2C, interrupt 2
+    I2CS2 = 77,
+    ///78 - Secure I2C, interrupt 3
+    I2CS3 = 78,
+    ///97 - FGB, fast interrupt
+    FGB_FIRQ = 97,
+    ///98 - FGB, normal interrupt
+    FGB_INTR = 98,
+    ///99 - Host to BMC
+    HOST2BMC = 99,
+    ///100 - FSI master 1
+    FSI1 = 100,
+    ///101 - FSI master 2
+    FSI2 = 101,
+    ///102 - I3C controller 1
+    I3C1 = 102,
+    ///103 - I3C controller 2
+    I3C2 = 103,
+    ///104 - I3C controller 3
+    I3C3 = 104,
+    ///105 - I3C controller 4
+    I3C4 = 105,
+    ///106 - I3C controller 5
+    I3C5 = 106,
+    ///107 - I3C controller 6
+    I3C6 = 107,
+    ///108 - Memory mapped buffers over eSPI
+    ESPI_MMBI = 108,
+    ///110 - I2C controller 1
+    I2C1 = 110,
+    ///111 - I2C controller 2
+    I2C2 = 111,
+    ///112 - I2C controller 3
+    I2C3 = 112,
+    ///113 - I2C controller 4
+    I2C4 = 113,
+    ///114 - I2C controller 5
+    I2C5 = 114,
+    ///115 - I2C controller 6
+    I2C6 = 115,
+    ///116 - I2C controller 7
+    I2C7 = 116,
+    ///117 - I2C controller 8
+    I2C8 = 117,
+    ///118 - I2C controller 9
+    I2C9 = 118,
+    ///119 - I2C controller 10
+    I2C10 = 119,
+    ///120 - I2C controller 11
+    I2C11 = 120,
+    ///121 - I2C controller 12
+    I2C12 = 121,
+    ///122 - I2C controller 13
+    I2C13 = 122,
+    ///123 - I2C controller 14
+    I2C14 = 123,
+    ///124 - I2C controller 15
+    I2C15 = 124,
+    ///125 - I2C controller 16
+    I2C16 = 125,
+    ///126 - Link change of the PHY at MAC 1
+    PHY_LINK1 = 126,
+    ///127 - Link change of the PHY at MAC 2
+    PHY_LINK2 = 127,
+    ///128 - Link change of the PHY at MAC 3
+    PHY_LINK3 = 128,
+    ///129 - Link change of the PHY at MAC 4
+    PHY_LINK4 = 129,
+    ///130 - GPIO direct interrupt 0
+    GPIO_DIRECT0 = 130,
+    ///131 - GPIO direct interrupt 1
+    GPIO_DIRECT1 = 131,
+    ///132 - GPIO direct interrupt 2
+    GPIO_DIRECT2 = 132,
+    ///133 - GPIO direct interrupt 3
+    GPIO_DIRECT3 = 133,
+    ///134 - GPIO direct interrupt 4
+    GPIO_DIRECT4 = 134,
+    ///135 - GPIO direct interrupt 5
+    GPIO_DIRECT5 = 135,
+    ///136 - GPIO direct interrupt 6
+    GPIO_DIRECT6 = 136,
+    ///137 - GPIO direct interrupt 7
+    GPIO_DIRECT7 = 137,
+    ///138 - KCS channel 1
+    KCS1 = 138,
+    ///139 - KCS channel 2
+    KCS2 = 139,
+    ///140 - KCS channel 3
+    KCS3 = 140,
+    ///141 - KCS channel 4
+    KCS4 = 141,
+    ///142 - KCS channel 5
+    KCS5 = 142,
+    ///143 - BT interface of the LPC
+    IBT = 143,
+    ///144 - Snooping of the LPC POST codes 1 and 2
+    SNOOP = 144,
+    ///145 - POST code FIFO and DMA
+    PCC = 145,
+    ///146 - Software interrupt of the SuperIO
+    SIO_SW = 146,
+    ///147 - Virtual UART 1
+    VUART1 = 147,
+    ///148 - Virtual UART 2
+    VUART2 = 148,
+    ///149 - Chassis intrusion, pin CHASI#
+    INTRUSION = 149,
+    ///159 - Pin FWSPIWP#, inverted
+    FWSPI_WP = 159,
+    ///160 - ECC and RSA engine
+    ACRY = 160,
+    ///161 - eMMC boot controller
+    EMMC_BOOT = 161,
+    ///162 - Link between the dies
+    SLI = 162,
+    ///163 - Remote video of the VGA
+    RVAS_VGA = 163,
+    ///164 - LPC over PCIe
+    XLPC = 164,
+    ///165 - Mailbox over PCIe
+    XMBOX = 165,
+    ///166 - System wakeup control over PCIe
+    XSWC = 166,
+    ///167 - AHB to PCIe bridge, root port L
+    H2X_L = 167,
+    ///168 - AHB to PCIe bridge, root port H
+    H2X_H = 168,
+    ///171 - Snooping of the POST codes over PCIe
+    XSNOOP = 171,
+    ///172 - BT interface over PCIe
+    XIBT = 172,
+    ///173 - POST code FIFO and DMA over PCIe
+    XPCC = 173,
+    ///174 - KCS channel 1 over PCIe
+    XKCS1 = 174,
+    ///175 - KCS channel 2 over PCIe
+    XKCS2 = 175,
+    ///176 - KCS channel 3 over PCIe
+    XKCS3 = 176,
+    ///177 - KCS channel 4 over PCIe
+    XKCS4 = 177,
+    ///178 - KCS channel 5 over PCIe
+    XKCS5 = 178,
+    ///179 - Software interrupt of the SuperIO over PCIe
+    XSIO_SW = 179,
+    ///180 - Virtual UART 1 over PCIe
+    XVUART1 = 180,
+    ///181 - Virtual UART 2 over PCIe
+    XVUART2 = 181,
+    ///182 - Software interrupt 0
+    SWVIC0 = 182,
+    ///183 - Software interrupt 1
+    SWVIC1 = 183,
+    ///184 - Software interrupt 2
+    SWVIC2 = 184,
+    ///185 - Software interrupt 3
+    SWVIC3 = 185,
+    ///186 - Software interrupt 4
+    SWVIC4 = 186,
+    ///187 - Software interrupt 5
+    SWVIC5 = 187,
+    ///188 - Software interrupt 6
+    SWVIC6 = 188,
+    ///189 - Software interrupt 7
+    SWVIC7 = 189,
+    ///190 - Software interrupt 8
+    SWVIC8 = 190,
+    ///191 - Software interrupt 9
+    SWVIC9 = 191,
+    ///192 - Software interrupt 10
+    SWVIC10 = 192,
+    ///193 - Software interrupt 11
+    SWVIC11 = 193,
+    ///194 - Software interrupt 12
+    SWVIC12 = 194,
+    ///195 - Software interrupt 13
+    SWVIC13 = 195,
+    ///196 - Software interrupt 14
+    SWVIC14 = 196,
+}
 ///DisplayPort microcontroller
 pub const DPMCU: dpmcu_ast2600_v1::DPMCU = unsafe {
     dpmcu_ast2600_v1::DPMCU::from_ptr(0x1800_0000usize as _)
