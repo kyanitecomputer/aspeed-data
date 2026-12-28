@@ -71,4 +71,8 @@ const (
 	USBHIDBase = 0x1e6e1000
 	// USB 1.1 host controller
 	UHCIBase = 0x1e6b0000
+	// USB 2.0 host controller, port A
+	EHCI1Base = 0x1e6a1000
+	// USB 2.0 host controller, port B
+	EHCI2Base = 0x1e6a3000
 )
