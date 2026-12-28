@@ -159,4 +159,9 @@ peripherals:
     address: 0x1E781000
     description: "Real time clock"
 
+  - name:    PWM
+    block:   pwm_ast2600_v1::PWM
+    address: 0x1E610000
+    description: "PWM and fan tachometer"
+
 interrupts: []

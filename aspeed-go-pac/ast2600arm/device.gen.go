@@ -61,4 +61,6 @@ const (
 	GFXBase = 0x1e6e6000
 	// Real time clock
 	RTCBase = 0x1e781000
+	// PWM and fan tachometer
+	PWMBase = 0x1e610000
 )
