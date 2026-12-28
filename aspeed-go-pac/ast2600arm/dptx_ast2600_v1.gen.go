@@ -19,13 +19,15 @@ func (p DPTX) WriteIntCPUCfg(v IntCPUCfgF) { reg.Write32(p.Base, uint32(v)) }
 func (p DPTX) ReadIntCPUStatus() IntStatusF { return IntStatusF(reg.Read32(p.Base + 0x4)) }
 
 // ReadSwintCPUCfg reads SWINT_CPU_CFG: Enable, mask and clear of the eight software interrupts to the CPU. Software raises them through the register bank of the DPMCU. Reset 0x00FFFF00.
-func (p DPTX) ReadSwintCPUCfg() SwintCfgF { return SwintCfgF(reg.Read32(p.Base + 0x8)) }
+func (p DPTX) ReadSwintCPUCfg() DPTXSwintCfgF { return DPTXSwintCfgF(reg.Read32(p.Base + 0x8)) }
 
 // WriteSwintCPUCfg writes SWINT_CPU_CFG.
-func (p DPTX) WriteSwintCPUCfg(v SwintCfgF) { reg.Write32(p.Base+0x8, uint32(v)) }
+func (p DPTX) WriteSwintCPUCfg(v DPTXSwintCfgF) { reg.Write32(p.Base+0x8, uint32(v)) }
 
 // ReadSwintCPUStatus reads SWINT_CPU_STATUS: Status of the software interrupts to the CPU. Reset 0.
-func (p DPTX) ReadSwintCPUStatus() SwintStatusF { return SwintStatusF(reg.Read32(p.Base + 0xc)) }
+func (p DPTX) ReadSwintCPUStatus() DPTXSwintStatusF {
+	return DPTXSwintStatusF(reg.Read32(p.Base + 0xc))
+}
 
 // ReadCPUTimerCtrl reads CPU_TIMER_CTRL n, 0 to 2: Down counter timer, control. Three timers, 0x10 apart. Raises its interrupt at the warning value and at zero. Reset 0.
 func (p DPTX) ReadCPUTimerCtrl(n int) TimerCtrlF {
@@ -70,13 +72,15 @@ func (p DPTX) WriteIntMCUCfg(v IntCfgF) { reg.Write32(p.Base+0x40, uint32(v)) }
 func (p DPTX) ReadIntMCUStatus() IntStatusF { return IntStatusF(reg.Read32(p.Base + 0x44)) }
 
 // ReadSwintMCUCfg reads SWINT_MCU_CFG: Enable, mask and clear of the eight software interrupts to the DPMCU. Reset 0.
-func (p DPTX) ReadSwintMCUCfg() SwintCfgF { return SwintCfgF(reg.Read32(p.Base + 0x48)) }
+func (p DPTX) ReadSwintMCUCfg() DPTXSwintCfgF { return DPTXSwintCfgF(reg.Read32(p.Base + 0x48)) }
 
 // WriteSwintMCUCfg writes SWINT_MCU_CFG.
-func (p DPTX) WriteSwintMCUCfg(v SwintCfgF) { reg.Write32(p.Base+0x48, uint32(v)) }
+func (p DPTX) WriteSwintMCUCfg(v DPTXSwintCfgF) { reg.Write32(p.Base+0x48, uint32(v)) }
 
 // ReadSwintMCUStatus reads SWINT_MCU_STATUS: Status of the software interrupts to the DPMCU. Reset 0.
-func (p DPTX) ReadSwintMCUStatus() SwintStatusF { return SwintStatusF(reg.Read32(p.Base + 0x4c)) }
+func (p DPTX) ReadSwintMCUStatus() DPTXSwintStatusF {
+	return DPTXSwintStatusF(reg.Read32(p.Base + 0x4c))
+}
 
 // ReadMCUTimerCtrl reads MCU_TIMER_CTRL n, 0 to 2: Down counter timer, control. Three timers, 0x10 apart. Raises its interrupt at the warning value and at zero. Reset 0.
 func (p DPTX) ReadMCUTimerCtrl(n int) TimerCtrlF {
@@ -343,13 +347,15 @@ func (p DPTX) WriteIntVGACfg(v IntVGACfgF) { reg.Write32(p.Base+0x160, uint32(v)
 func (p DPTX) ReadIntVGAStatus() IntVGAStatusF { return IntVGAStatusF(reg.Read32(p.Base + 0x164)) }
 
 // ReadSwintVGACfg reads SWINT_VGA_CFG: Enable, mask and clear of the eight software interrupts to the VGA. Reset 0x00FFFF00.
-func (p DPTX) ReadSwintVGACfg() SwintCfgF { return SwintCfgF(reg.Read32(p.Base + 0x168)) }
+func (p DPTX) ReadSwintVGACfg() DPTXSwintCfgF { return DPTXSwintCfgF(reg.Read32(p.Base + 0x168)) }
 
 // WriteSwintVGACfg writes SWINT_VGA_CFG.
-func (p DPTX) WriteSwintVGACfg(v SwintCfgF) { reg.Write32(p.Base+0x168, uint32(v)) }
+func (p DPTX) WriteSwintVGACfg(v DPTXSwintCfgF) { reg.Write32(p.Base+0x168, uint32(v)) }
 
 // ReadSwintVGAStatus reads SWINT_VGA_STATUS: Status of the software interrupts to the VGA. Reset 0.
-func (p DPTX) ReadSwintVGAStatus() SwintStatusF { return SwintStatusF(reg.Read32(p.Base + 0x16c)) }
+func (p DPTX) ReadSwintVGAStatus() DPTXSwintStatusF {
+	return DPTXSwintStatusF(reg.Read32(p.Base + 0x16c))
+}
 
 // ReadLineBufCfg reads LINE_BUF_CFG: Video line buffer between the VGA and the transmitter. Reset 0x00003F3F.
 func (p DPTX) ReadLineBufCfg() DPTXLineBufCfg { return DPTXLineBufCfg(reg.Read32(p.Base + 0x180)) }
@@ -2733,14 +2739,14 @@ func (v MsaValue24) Value() uint32 { return uint32(v & 0xffffff) }
 // WithValue returns v with another Value.
 func (v MsaValue24) WithValue(x uint32) MsaValue24 { return v&^0xffffff | MsaValue24(x)&0xffffff }
 
-// SwintCfgF: Software interrupt configuration.
-type SwintCfgF uint32
+// DPTXSwintCfgF: Software interrupt configuration.
+type DPTXSwintCfgF uint32
 
 // Sw0Clr returns bit [0] (write-only): Write 1 to clear software interrupt 0.
-func (v SwintCfgF) Sw0Clr() bool { return v&1 != 0 }
+func (v DPTXSwintCfgF) Sw0Clr() bool { return v&1 != 0 }
 
 // WithSw0Clr returns v with another Sw0Clr.
-func (v SwintCfgF) WithSw0Clr(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw0Clr(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1
 	}
@@ -2748,10 +2754,10 @@ func (v SwintCfgF) WithSw0Clr(on bool) SwintCfgF {
 }
 
 // Sw1Clr returns bit [1] (write-only): Write 1 to clear software interrupt 1.
-func (v SwintCfgF) Sw1Clr() bool { return v&(1<<1) != 0 }
+func (v DPTXSwintCfgF) Sw1Clr() bool { return v&(1<<1) != 0 }
 
 // WithSw1Clr returns v with another Sw1Clr.
-func (v SwintCfgF) WithSw1Clr(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw1Clr(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<1
 	}
@@ -2759,10 +2765,10 @@ func (v SwintCfgF) WithSw1Clr(on bool) SwintCfgF {
 }
 
 // Sw2Clr returns bit [2] (write-only): Write 1 to clear software interrupt 2.
-func (v SwintCfgF) Sw2Clr() bool { return v&(1<<2) != 0 }
+func (v DPTXSwintCfgF) Sw2Clr() bool { return v&(1<<2) != 0 }
 
 // WithSw2Clr returns v with another Sw2Clr.
-func (v SwintCfgF) WithSw2Clr(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw2Clr(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<2
 	}
@@ -2770,10 +2776,10 @@ func (v SwintCfgF) WithSw2Clr(on bool) SwintCfgF {
 }
 
 // Sw3Clr returns bit [3] (write-only): Write 1 to clear software interrupt 3.
-func (v SwintCfgF) Sw3Clr() bool { return v&(1<<3) != 0 }
+func (v DPTXSwintCfgF) Sw3Clr() bool { return v&(1<<3) != 0 }
 
 // WithSw3Clr returns v with another Sw3Clr.
-func (v SwintCfgF) WithSw3Clr(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw3Clr(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<3
 	}
@@ -2781,10 +2787,10 @@ func (v SwintCfgF) WithSw3Clr(on bool) SwintCfgF {
 }
 
 // Sw4Clr returns bit [4] (write-only): Write 1 to clear software interrupt 4.
-func (v SwintCfgF) Sw4Clr() bool { return v&(1<<4) != 0 }
+func (v DPTXSwintCfgF) Sw4Clr() bool { return v&(1<<4) != 0 }
 
 // WithSw4Clr returns v with another Sw4Clr.
-func (v SwintCfgF) WithSw4Clr(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw4Clr(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<4
 	}
@@ -2792,10 +2798,10 @@ func (v SwintCfgF) WithSw4Clr(on bool) SwintCfgF {
 }
 
 // Sw5Clr returns bit [5] (write-only): Write 1 to clear software interrupt 5.
-func (v SwintCfgF) Sw5Clr() bool { return v&(1<<5) != 0 }
+func (v DPTXSwintCfgF) Sw5Clr() bool { return v&(1<<5) != 0 }
 
 // WithSw5Clr returns v with another Sw5Clr.
-func (v SwintCfgF) WithSw5Clr(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw5Clr(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<5
 	}
@@ -2803,10 +2809,10 @@ func (v SwintCfgF) WithSw5Clr(on bool) SwintCfgF {
 }
 
 // Sw6Clr returns bit [6] (write-only): Write 1 to clear software interrupt 6.
-func (v SwintCfgF) Sw6Clr() bool { return v&(1<<6) != 0 }
+func (v DPTXSwintCfgF) Sw6Clr() bool { return v&(1<<6) != 0 }
 
 // WithSw6Clr returns v with another Sw6Clr.
-func (v SwintCfgF) WithSw6Clr(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw6Clr(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<6
 	}
@@ -2814,10 +2820,10 @@ func (v SwintCfgF) WithSw6Clr(on bool) SwintCfgF {
 }
 
 // Sw7Clr returns bit [7] (write-only): Write 1 to clear software interrupt 7.
-func (v SwintCfgF) Sw7Clr() bool { return v&(1<<7) != 0 }
+func (v DPTXSwintCfgF) Sw7Clr() bool { return v&(1<<7) != 0 }
 
 // WithSw7Clr returns v with another Sw7Clr.
-func (v SwintCfgF) WithSw7Clr(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw7Clr(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<7
 	}
@@ -2825,10 +2831,10 @@ func (v SwintCfgF) WithSw7Clr(on bool) SwintCfgF {
 }
 
 // Sw0Mask returns bit [8]: Software interrupt 0: 0 = raw status ignored, 1 = raw status passes.
-func (v SwintCfgF) Sw0Mask() bool { return v&(1<<8) != 0 }
+func (v DPTXSwintCfgF) Sw0Mask() bool { return v&(1<<8) != 0 }
 
 // WithSw0Mask returns v with another Sw0Mask.
-func (v SwintCfgF) WithSw0Mask(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw0Mask(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<8
 	}
@@ -2836,10 +2842,10 @@ func (v SwintCfgF) WithSw0Mask(on bool) SwintCfgF {
 }
 
 // Sw1Mask returns bit [9]: Software interrupt 1: 0 = raw status ignored, 1 = raw status passes.
-func (v SwintCfgF) Sw1Mask() bool { return v&(1<<9) != 0 }
+func (v DPTXSwintCfgF) Sw1Mask() bool { return v&(1<<9) != 0 }
 
 // WithSw1Mask returns v with another Sw1Mask.
-func (v SwintCfgF) WithSw1Mask(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw1Mask(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<9
 	}
@@ -2847,10 +2853,10 @@ func (v SwintCfgF) WithSw1Mask(on bool) SwintCfgF {
 }
 
 // Sw2Mask returns bit [10]: Software interrupt 2: 0 = raw status ignored, 1 = raw status passes.
-func (v SwintCfgF) Sw2Mask() bool { return v&(1<<10) != 0 }
+func (v DPTXSwintCfgF) Sw2Mask() bool { return v&(1<<10) != 0 }
 
 // WithSw2Mask returns v with another Sw2Mask.
-func (v SwintCfgF) WithSw2Mask(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw2Mask(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<10
 	}
@@ -2858,10 +2864,10 @@ func (v SwintCfgF) WithSw2Mask(on bool) SwintCfgF {
 }
 
 // Sw3Mask returns bit [11]: Software interrupt 3: 0 = raw status ignored, 1 = raw status passes.
-func (v SwintCfgF) Sw3Mask() bool { return v&(1<<11) != 0 }
+func (v DPTXSwintCfgF) Sw3Mask() bool { return v&(1<<11) != 0 }
 
 // WithSw3Mask returns v with another Sw3Mask.
-func (v SwintCfgF) WithSw3Mask(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw3Mask(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<11
 	}
@@ -2869,10 +2875,10 @@ func (v SwintCfgF) WithSw3Mask(on bool) SwintCfgF {
 }
 
 // Sw4Mask returns bit [12]: Software interrupt 4: 0 = raw status ignored, 1 = raw status passes.
-func (v SwintCfgF) Sw4Mask() bool { return v&(1<<12) != 0 }
+func (v DPTXSwintCfgF) Sw4Mask() bool { return v&(1<<12) != 0 }
 
 // WithSw4Mask returns v with another Sw4Mask.
-func (v SwintCfgF) WithSw4Mask(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw4Mask(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<12
 	}
@@ -2880,10 +2886,10 @@ func (v SwintCfgF) WithSw4Mask(on bool) SwintCfgF {
 }
 
 // Sw5Mask returns bit [13]: Software interrupt 5: 0 = raw status ignored, 1 = raw status passes.
-func (v SwintCfgF) Sw5Mask() bool { return v&(1<<13) != 0 }
+func (v DPTXSwintCfgF) Sw5Mask() bool { return v&(1<<13) != 0 }
 
 // WithSw5Mask returns v with another Sw5Mask.
-func (v SwintCfgF) WithSw5Mask(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw5Mask(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<13
 	}
@@ -2891,10 +2897,10 @@ func (v SwintCfgF) WithSw5Mask(on bool) SwintCfgF {
 }
 
 // Sw6Mask returns bit [14]: Software interrupt 6: 0 = raw status ignored, 1 = raw status passes.
-func (v SwintCfgF) Sw6Mask() bool { return v&(1<<14) != 0 }
+func (v DPTXSwintCfgF) Sw6Mask() bool { return v&(1<<14) != 0 }
 
 // WithSw6Mask returns v with another Sw6Mask.
-func (v SwintCfgF) WithSw6Mask(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw6Mask(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<14
 	}
@@ -2902,10 +2908,10 @@ func (v SwintCfgF) WithSw6Mask(on bool) SwintCfgF {
 }
 
 // Sw7Mask returns bit [15]: Software interrupt 7: 0 = raw status ignored, 1 = raw status passes.
-func (v SwintCfgF) Sw7Mask() bool { return v&(1<<15) != 0 }
+func (v DPTXSwintCfgF) Sw7Mask() bool { return v&(1<<15) != 0 }
 
 // WithSw7Mask returns v with another Sw7Mask.
-func (v SwintCfgF) WithSw7Mask(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw7Mask(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<15
 	}
@@ -2913,10 +2919,10 @@ func (v SwintCfgF) WithSw7Mask(on bool) SwintCfgF {
 }
 
 // Sw0En returns bit [16]: Enable software interrupt 0.
-func (v SwintCfgF) Sw0En() bool { return v&(1<<16) != 0 }
+func (v DPTXSwintCfgF) Sw0En() bool { return v&(1<<16) != 0 }
 
 // WithSw0En returns v with another Sw0En.
-func (v SwintCfgF) WithSw0En(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw0En(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<16
 	}
@@ -2924,10 +2930,10 @@ func (v SwintCfgF) WithSw0En(on bool) SwintCfgF {
 }
 
 // Sw1En returns bit [17]: Enable software interrupt 1.
-func (v SwintCfgF) Sw1En() bool { return v&(1<<17) != 0 }
+func (v DPTXSwintCfgF) Sw1En() bool { return v&(1<<17) != 0 }
 
 // WithSw1En returns v with another Sw1En.
-func (v SwintCfgF) WithSw1En(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw1En(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<17
 	}
@@ -2935,10 +2941,10 @@ func (v SwintCfgF) WithSw1En(on bool) SwintCfgF {
 }
 
 // Sw2En returns bit [18]: Enable software interrupt 2.
-func (v SwintCfgF) Sw2En() bool { return v&(1<<18) != 0 }
+func (v DPTXSwintCfgF) Sw2En() bool { return v&(1<<18) != 0 }
 
 // WithSw2En returns v with another Sw2En.
-func (v SwintCfgF) WithSw2En(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw2En(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<18
 	}
@@ -2946,10 +2952,10 @@ func (v SwintCfgF) WithSw2En(on bool) SwintCfgF {
 }
 
 // Sw3En returns bit [19]: Enable software interrupt 3.
-func (v SwintCfgF) Sw3En() bool { return v&(1<<19) != 0 }
+func (v DPTXSwintCfgF) Sw3En() bool { return v&(1<<19) != 0 }
 
 // WithSw3En returns v with another Sw3En.
-func (v SwintCfgF) WithSw3En(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw3En(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<19
 	}
@@ -2957,10 +2963,10 @@ func (v SwintCfgF) WithSw3En(on bool) SwintCfgF {
 }
 
 // Sw4En returns bit [20]: Enable software interrupt 4.
-func (v SwintCfgF) Sw4En() bool { return v&(1<<20) != 0 }
+func (v DPTXSwintCfgF) Sw4En() bool { return v&(1<<20) != 0 }
 
 // WithSw4En returns v with another Sw4En.
-func (v SwintCfgF) WithSw4En(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw4En(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<20
 	}
@@ -2968,10 +2974,10 @@ func (v SwintCfgF) WithSw4En(on bool) SwintCfgF {
 }
 
 // Sw5En returns bit [21]: Enable software interrupt 5.
-func (v SwintCfgF) Sw5En() bool { return v&(1<<21) != 0 }
+func (v DPTXSwintCfgF) Sw5En() bool { return v&(1<<21) != 0 }
 
 // WithSw5En returns v with another Sw5En.
-func (v SwintCfgF) WithSw5En(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw5En(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<21
 	}
@@ -2979,10 +2985,10 @@ func (v SwintCfgF) WithSw5En(on bool) SwintCfgF {
 }
 
 // Sw6En returns bit [22]: Enable software interrupt 6.
-func (v SwintCfgF) Sw6En() bool { return v&(1<<22) != 0 }
+func (v DPTXSwintCfgF) Sw6En() bool { return v&(1<<22) != 0 }
 
 // WithSw6En returns v with another Sw6En.
-func (v SwintCfgF) WithSw6En(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw6En(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<22
 	}
@@ -2990,24 +2996,24 @@ func (v SwintCfgF) WithSw6En(on bool) SwintCfgF {
 }
 
 // Sw7En returns bit [23]: Enable software interrupt 7.
-func (v SwintCfgF) Sw7En() bool { return v&(1<<23) != 0 }
+func (v DPTXSwintCfgF) Sw7En() bool { return v&(1<<23) != 0 }
 
 // WithSw7En returns v with another Sw7En.
-func (v SwintCfgF) WithSw7En(on bool) SwintCfgF {
+func (v DPTXSwintCfgF) WithSw7En(on bool) DPTXSwintCfgF {
 	if on {
 		return v | 1<<23
 	}
 	return v &^ (1 << 23)
 }
 
-// SwintStatusF: Software interrupt status.
-type SwintStatusF uint32
+// DPTXSwintStatusF: Software interrupt status.
+type DPTXSwintStatusF uint32
 
 // Sw0Masked returns bit [0] (read-only): Status of software interrupt 0 after the mask.
-func (v SwintStatusF) Sw0Masked() bool { return v&1 != 0 }
+func (v DPTXSwintStatusF) Sw0Masked() bool { return v&1 != 0 }
 
 // WithSw0Masked returns v with another Sw0Masked.
-func (v SwintStatusF) WithSw0Masked(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw0Masked(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1
 	}
@@ -3015,10 +3021,10 @@ func (v SwintStatusF) WithSw0Masked(on bool) SwintStatusF {
 }
 
 // Sw1Masked returns bit [1] (read-only): Status of software interrupt 1 after the mask.
-func (v SwintStatusF) Sw1Masked() bool { return v&(1<<1) != 0 }
+func (v DPTXSwintStatusF) Sw1Masked() bool { return v&(1<<1) != 0 }
 
 // WithSw1Masked returns v with another Sw1Masked.
-func (v SwintStatusF) WithSw1Masked(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw1Masked(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<1
 	}
@@ -3026,10 +3032,10 @@ func (v SwintStatusF) WithSw1Masked(on bool) SwintStatusF {
 }
 
 // Sw2Masked returns bit [2] (read-only): Status of software interrupt 2 after the mask.
-func (v SwintStatusF) Sw2Masked() bool { return v&(1<<2) != 0 }
+func (v DPTXSwintStatusF) Sw2Masked() bool { return v&(1<<2) != 0 }
 
 // WithSw2Masked returns v with another Sw2Masked.
-func (v SwintStatusF) WithSw2Masked(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw2Masked(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<2
 	}
@@ -3037,10 +3043,10 @@ func (v SwintStatusF) WithSw2Masked(on bool) SwintStatusF {
 }
 
 // Sw3Masked returns bit [3] (read-only): Status of software interrupt 3 after the mask.
-func (v SwintStatusF) Sw3Masked() bool { return v&(1<<3) != 0 }
+func (v DPTXSwintStatusF) Sw3Masked() bool { return v&(1<<3) != 0 }
 
 // WithSw3Masked returns v with another Sw3Masked.
-func (v SwintStatusF) WithSw3Masked(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw3Masked(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<3
 	}
@@ -3048,10 +3054,10 @@ func (v SwintStatusF) WithSw3Masked(on bool) SwintStatusF {
 }
 
 // Sw4Masked returns bit [4] (read-only): Status of software interrupt 4 after the mask.
-func (v SwintStatusF) Sw4Masked() bool { return v&(1<<4) != 0 }
+func (v DPTXSwintStatusF) Sw4Masked() bool { return v&(1<<4) != 0 }
 
 // WithSw4Masked returns v with another Sw4Masked.
-func (v SwintStatusF) WithSw4Masked(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw4Masked(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<4
 	}
@@ -3059,10 +3065,10 @@ func (v SwintStatusF) WithSw4Masked(on bool) SwintStatusF {
 }
 
 // Sw5Masked returns bit [5] (read-only): Status of software interrupt 5 after the mask.
-func (v SwintStatusF) Sw5Masked() bool { return v&(1<<5) != 0 }
+func (v DPTXSwintStatusF) Sw5Masked() bool { return v&(1<<5) != 0 }
 
 // WithSw5Masked returns v with another Sw5Masked.
-func (v SwintStatusF) WithSw5Masked(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw5Masked(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<5
 	}
@@ -3070,10 +3076,10 @@ func (v SwintStatusF) WithSw5Masked(on bool) SwintStatusF {
 }
 
 // Sw6Masked returns bit [6] (read-only): Status of software interrupt 6 after the mask.
-func (v SwintStatusF) Sw6Masked() bool { return v&(1<<6) != 0 }
+func (v DPTXSwintStatusF) Sw6Masked() bool { return v&(1<<6) != 0 }
 
 // WithSw6Masked returns v with another Sw6Masked.
-func (v SwintStatusF) WithSw6Masked(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw6Masked(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<6
 	}
@@ -3081,10 +3087,10 @@ func (v SwintStatusF) WithSw6Masked(on bool) SwintStatusF {
 }
 
 // Sw7Masked returns bit [7] (read-only): Status of software interrupt 7 after the mask.
-func (v SwintStatusF) Sw7Masked() bool { return v&(1<<7) != 0 }
+func (v DPTXSwintStatusF) Sw7Masked() bool { return v&(1<<7) != 0 }
 
 // WithSw7Masked returns v with another Sw7Masked.
-func (v SwintStatusF) WithSw7Masked(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw7Masked(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<7
 	}
@@ -3092,10 +3098,10 @@ func (v SwintStatusF) WithSw7Masked(on bool) SwintStatusF {
 }
 
 // Sw0Raw returns bit [8] (read-only): Raw status of software interrupt 0.
-func (v SwintStatusF) Sw0Raw() bool { return v&(1<<8) != 0 }
+func (v DPTXSwintStatusF) Sw0Raw() bool { return v&(1<<8) != 0 }
 
 // WithSw0Raw returns v with another Sw0Raw.
-func (v SwintStatusF) WithSw0Raw(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw0Raw(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<8
 	}
@@ -3103,10 +3109,10 @@ func (v SwintStatusF) WithSw0Raw(on bool) SwintStatusF {
 }
 
 // Sw1Raw returns bit [9] (read-only): Raw status of software interrupt 1.
-func (v SwintStatusF) Sw1Raw() bool { return v&(1<<9) != 0 }
+func (v DPTXSwintStatusF) Sw1Raw() bool { return v&(1<<9) != 0 }
 
 // WithSw1Raw returns v with another Sw1Raw.
-func (v SwintStatusF) WithSw1Raw(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw1Raw(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<9
 	}
@@ -3114,10 +3120,10 @@ func (v SwintStatusF) WithSw1Raw(on bool) SwintStatusF {
 }
 
 // Sw2Raw returns bit [10] (read-only): Raw status of software interrupt 2.
-func (v SwintStatusF) Sw2Raw() bool { return v&(1<<10) != 0 }
+func (v DPTXSwintStatusF) Sw2Raw() bool { return v&(1<<10) != 0 }
 
 // WithSw2Raw returns v with another Sw2Raw.
-func (v SwintStatusF) WithSw2Raw(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw2Raw(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<10
 	}
@@ -3125,10 +3131,10 @@ func (v SwintStatusF) WithSw2Raw(on bool) SwintStatusF {
 }
 
 // Sw3Raw returns bit [11] (read-only): Raw status of software interrupt 3.
-func (v SwintStatusF) Sw3Raw() bool { return v&(1<<11) != 0 }
+func (v DPTXSwintStatusF) Sw3Raw() bool { return v&(1<<11) != 0 }
 
 // WithSw3Raw returns v with another Sw3Raw.
-func (v SwintStatusF) WithSw3Raw(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw3Raw(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<11
 	}
@@ -3136,10 +3142,10 @@ func (v SwintStatusF) WithSw3Raw(on bool) SwintStatusF {
 }
 
 // Sw4Raw returns bit [12] (read-only): Raw status of software interrupt 4.
-func (v SwintStatusF) Sw4Raw() bool { return v&(1<<12) != 0 }
+func (v DPTXSwintStatusF) Sw4Raw() bool { return v&(1<<12) != 0 }
 
 // WithSw4Raw returns v with another Sw4Raw.
-func (v SwintStatusF) WithSw4Raw(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw4Raw(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<12
 	}
@@ -3147,10 +3153,10 @@ func (v SwintStatusF) WithSw4Raw(on bool) SwintStatusF {
 }
 
 // Sw5Raw returns bit [13] (read-only): Raw status of software interrupt 5.
-func (v SwintStatusF) Sw5Raw() bool { return v&(1<<13) != 0 }
+func (v DPTXSwintStatusF) Sw5Raw() bool { return v&(1<<13) != 0 }
 
 // WithSw5Raw returns v with another Sw5Raw.
-func (v SwintStatusF) WithSw5Raw(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw5Raw(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<13
 	}
@@ -3158,10 +3164,10 @@ func (v SwintStatusF) WithSw5Raw(on bool) SwintStatusF {
 }
 
 // Sw6Raw returns bit [14] (read-only): Raw status of software interrupt 6.
-func (v SwintStatusF) Sw6Raw() bool { return v&(1<<14) != 0 }
+func (v DPTXSwintStatusF) Sw6Raw() bool { return v&(1<<14) != 0 }
 
 // WithSw6Raw returns v with another Sw6Raw.
-func (v SwintStatusF) WithSw6Raw(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw6Raw(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<14
 	}
@@ -3169,10 +3175,10 @@ func (v SwintStatusF) WithSw6Raw(on bool) SwintStatusF {
 }
 
 // Sw7Raw returns bit [15] (read-only): Raw status of software interrupt 7.
-func (v SwintStatusF) Sw7Raw() bool { return v&(1<<15) != 0 }
+func (v DPTXSwintStatusF) Sw7Raw() bool { return v&(1<<15) != 0 }
 
 // WithSw7Raw returns v with another Sw7Raw.
-func (v SwintStatusF) WithSw7Raw(on bool) SwintStatusF {
+func (v DPTXSwintStatusF) WithSw7Raw(on bool) DPTXSwintStatusF {
 	if on {
 		return v | 1<<15
 	}
