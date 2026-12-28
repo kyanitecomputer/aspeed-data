@@ -1,0 +1,677 @@
+# AST2700 E2M: bridge from the PCIe side to the memory bus with extra address remapping, header registers for the MMBI feature,
+# DMA engines for reads and writes, and write monitors that raise interrupts. Two instances on the CPU die: E2M0 0x12C2_1000 and E2M1 0x12C2_2000.
+# The protection region of each instance starts at base + 0x200 (block SPROT, sprot.reg).
+# Address remapping works per source ID (PID) of the PCIe access. The PID numbers are:
+# 0 VGA0 BAR0, 1 VGA0 VROM, 2 BMC0 BAR0, 3 BMC0 BAR2, 4 BMC0 BAR3, 5 BMC0 BAR4, 6 BMC0 BAR5, 8 VGA1 BAR0, 9 VGA1 VROM, 10 BMC1 BAR0,
+# 11 BMC1 BAR2, 12 BMC1 BAR3, 13 BMC1 BAR4, 15 BMC1 BAR5.
+# Which interrupt status bit a write monitor raises is stated two ways (bit n and bit n + 16), so the status and enable registers have no bit fields here.
+
+block/E2M:
+  description: >
+    PCIe to memory bridge: address remap, header registers, read and write
+    DMA, write monitors.
+  items:
+    - name: LOCK
+      description: >
+        Write lock. Reset 0.
+      byte_offset: 0x4
+      fieldset: E2M_LOCK
+
+    - name: EN
+      description: >
+        Enables. Reset 1.
+      byte_offset: 0x10
+      fieldset: E2M_EN
+
+    - name: IRQEN
+      description: >
+        Interrupt enable, one bit for each interrupt status bit. Reset 0.
+      byte_offset: 0x14
+      fieldset: E2M_IRQEN
+
+    - name: IRQSTA
+      description: >
+        Interrupt status, raised when a PCIe write hits a write monitor. Write
+        1 to clear. Reset 0.
+      byte_offset: 0x18
+      fieldset: E2M_IRQSTA
+
+    - name: XARB_CFG
+      description: >
+        Arbitration configuration. Reset 0.
+      byte_offset: 0x1c
+      fieldset: E2M_XARB_CFG
+
+    - name: MADDR_IMAP
+      description: >
+        Memory address map used for input when PKG_CTL_EN bit 2 is set. Reset
+        0.
+      byte_offset: 0x20
+      fieldset: E2M_MADDR_IMAP
+
+    - name: MADDR_OMAP
+      description: >
+        Memory address map used for output when PKG_CTL_EN bit 3 is set. Reset
+        0.
+      byte_offset: 0x24
+      fieldset: E2M_MADDR_OMAP
+
+    - name: PKG_CTL
+      description: >
+        Package control. Reset 0.
+      byte_offset: 0x28
+      fieldset: E2M_PKG_CTL
+
+    - name: CTL
+      description: >
+        Top level control. Reset 0x210132.
+      byte_offset: 0x30
+      fieldset: E2M_CTL
+
+    - name: IHR
+      description: >
+        Header words 0 to 3 received from the PCIe command controller. Reset
+        0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x40
+      fieldset: E2M_IHR
+
+    - name: OHR
+      description: >
+        Header words 0 to 3 sent to the PCIe controller. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x50
+      fieldset: E2M_OHR
+
+    - name: TH
+      description: >
+        Buffer thresholds. Reset 0x04000000.
+      byte_offset: 0x60
+      fieldset: E2M_TH
+
+    - name: RDMA_EN
+      description: >
+        Read DMA enable. Reset 0.
+      byte_offset: 0x80
+      fieldset: E2M_RDMA_EN
+
+    - name: RDMA_ADDR
+      description: >
+        Read DMA base address. Reset 0.
+      byte_offset: 0x84
+      fieldset: E2M_RDMA_ADDR
+
+    - name: RDMA_SIZE
+      description: >
+        Read DMA transfer size. Reset 0x100.
+      byte_offset: 0x88
+      fieldset: E2M_RDMA_SIZE
+
+    - name: RDMA_CTL
+      description: >
+        Read DMA tuning. Reset 0x44003.
+      byte_offset: 0x90
+      fieldset: E2M_RDMA_CTL
+
+    - name: WDMA_EN
+      description: >
+        Write DMA enable. Reset 0.
+      byte_offset: 0xb0
+      fieldset: E2M_WDMA_EN
+
+    - name: WDMA_ADDR
+      description: >
+        Write DMA base address. Reset 0.
+      byte_offset: 0xb4
+      fieldset: E2M_WDMA_ADDR
+
+    - name: WDMA_SIZE
+      description: >
+        Write DMA transfer size. Reset 0x100.
+      byte_offset: 0xb8
+      fieldset: E2M_WDMA_SIZE
+
+    - name: WDMA_CTL
+      description: >
+        Write DMA tuning. Reset 0x44003.
+      byte_offset: 0xc0
+      fieldset: E2M_WDMA_CTL
+
+    - name: EVENT
+      description: >
+        Event flags. Reset 0.
+      byte_offset: 0xd0
+      fieldset: E2M_EVENT
+
+    - name: EVENT_SET
+      description: >
+        Set event flags. Reset 0.
+      byte_offset: 0xd4
+      access: Write
+      fieldset: E2M_EVENT_SET
+
+    - name: EVENT_CLR
+      description: >
+        Clear event flags. Reset 0.
+      byte_offset: 0xd8
+      access: Write
+      fieldset: E2M_EVENT_CLR
+
+    - name: EVENT_EN
+      description: >
+        Event interrupt enable. Reset 0.
+      byte_offset: 0xdc
+      fieldset: E2M_EVENT_EN
+
+    - name: DBG0
+      description: >
+        Debug counters. Reset 0.
+      byte_offset: 0xf0
+      access: Read
+      fieldset: E2M_DBG0
+
+    - name: DBG1
+      description: >
+        Debug state. Reset 0.
+      byte_offset: 0xf4
+      access: Read
+      fieldset: E2M_DBG1
+
+    - name: MDBG
+      description: >
+        Memory bus debug counters. Reset 0.
+      byte_offset: 0xf8
+      access: Read
+      fieldset: E2M_MDBG
+
+    - name: ADRMAP
+      description: >
+        Address remap rule for the PCIe source ID with the same number as the
+        element. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x100
+      fieldset: E2M_ADRMAP
+
+    - name: WIRQA_HI
+      description: >
+        Top bits of the write monitor address, element n goes with monitor n.
+        Reset 4.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x140
+      fieldset: E2M_WIRQA_HI
+
+    - name: WIRQA
+      description: >
+        Memory address watched by write monitor n. A PCIe write of the monitor
+        value there raises its interrupt status bit. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x180
+      fieldset: E2M_WIRQA
+
+    - name: WIRQV
+      description: >
+        Value and per source ID enables of write monitor n. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x1c0
+      fieldset: E2M_WIRQV
+
+fieldset/E2M_ADRMAP:
+  description: >
+    Remap rule. The low 5 bits give the mode n: 0 = the memory address is the
+    PCIe bus address, 1 to 15 = memory address bits 35 down to 11 + n are
+    replaced by this register bits 31 down to 7 + n.
+  fields:
+    - name: MAP_MODE
+      description: >
+        Bits [4:0]: Remap mode, 0 = no remap.
+      bit_offset: 0
+      bit_size: 5
+    - name: MAP_ADDR
+      description: >
+        Bits [31:5]: Replacement address bits.
+      bit_offset: 5
+      bit_size: 27
+
+fieldset/E2M_LOCK:
+  description: >
+    Write lock.
+  fields:
+    - name: WLOCK
+      description: >
+        Bits [3:0]: Lock bits, each can be set once and stays set.
+      bit_offset: 0
+      bit_size: 4
+
+fieldset/E2M_EN:
+  description: >
+    Enables.
+  fields:
+    - name: PKG_CTL_EN
+      description: >
+        Bits [19:16]: Package control enables: bit 0 = use
+        PKG_CTL.PKG_COMPLETE_ID, bit 1 = use PKG_CTL.PKG_MAXPAYLOAD, bit 2 =
+        use MADDR_IMAP, bit 3 = use MADDR_OMAP.
+      bit_offset: 16
+      bit_size: 4
+
+fieldset/E2M_IRQEN:
+  description: >
+    Interrupt enable, one bit for each interrupt status bit.
+  fields:
+    - name: IRQEN
+      description: >
+        Bits [31:0]: Interrupt enable bits.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/E2M_IRQSTA:
+  description: >
+    Interrupt status, raised when a PCIe write hits a write monitor. Write 1
+    to clear.
+  fields:
+    - name: IRQSTA
+      description: >
+        Bits [31:0] (write 1 to clear): Interrupt status bits.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/E2M_XARB_CFG:
+  description: >
+    Arbitration configuration.
+  fields:
+    - name: XARB_CFG
+      description: >
+        Bits [7:0]: Arbitration configuration value.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/E2M_MADDR_IMAP:
+  description: >
+    Memory address map used for input when PKG_CTL_EN bit 2 is set.
+  fields:
+    - name: MADDR_IMAP
+      description: >
+        Bits [31:0]: Input address map value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/E2M_MADDR_OMAP:
+  description: >
+    Memory address map used for output when PKG_CTL_EN bit 3 is set.
+  fields:
+    - name: MADDR_OMAP
+      description: >
+        Bits [31:0]: Output address map value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/E2M_PKG_CTL:
+  description: >
+    Package control.
+  fields:
+    - name: PKG_COMPLETE_ID
+      description: >
+        Bits [15:0]: Completer ID, used when PKG_CTL_EN bit 0 is set.
+      bit_offset: 0
+      bit_size: 16
+    - name: PKG_MAXPAYLOAD
+      description: >
+        Bits [19:16]: Largest payload, used when PKG_CTL_EN bit 1 is set.
+      bit_offset: 16
+      bit_size: 4
+      enum: E2M_PAYLOAD
+
+fieldset/E2M_CTL:
+  description: >
+    Top level control.
+  fields:
+    - name: IHR_PUSH
+      description: >
+        Bit [0]: Input header registers push.
+      bit_offset: 0
+      bit_size: 1
+    - name: IHR_POP
+      description: >
+        Bit [1]: Input header registers pop.
+      bit_offset: 1
+      bit_size: 1
+    - name: OHR_PUSH
+      description: >
+        Bit [2]: Output header registers push.
+      bit_offset: 2
+      bit_size: 1
+    - name: OHR_POP
+      description: >
+        Bit [3]: Output header registers pop.
+      bit_offset: 3
+      bit_size: 1
+    - name: IHR_EN
+      description: >
+        Bit [4]: The input header registers control the write DMA.
+      bit_offset: 4
+      bit_size: 1
+    - name: OHR_EN
+      description: >
+        Bit [5]: The output header registers control the read DMA.
+      bit_offset: 5
+      bit_size: 1
+    - name: SLAVE_MODE
+      description: >
+        Bit [8]: The input header registers control the output header
+        registers.
+      bit_offset: 8
+      bit_size: 1
+    - name: ICTL_MODE
+      description: >
+        Bits [19:16]: Input control mode: bit 0 = use header and data as
+        input, bit 1 = use them as output.
+      bit_offset: 16
+      bit_size: 4
+    - name: OCTL_MODE
+      description: >
+        Bits [23:20]: Output control mode: bit 0 = use header and data as
+        input, bit 1 = use them as output.
+      bit_offset: 20
+      bit_size: 4
+
+fieldset/E2M_IHR:
+  description: >
+    Header words 0 to 3 received from the PCIe command controller.
+  fields:
+    - name: IHR
+      description: >
+        Bits [31:0]: Header word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/E2M_OHR:
+  description: >
+    Header words 0 to 3 sent to the PCIe controller.
+  fields:
+    - name: OHR
+      description: >
+        Bits [31:0]: Header word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/E2M_TH:
+  description: >
+    Buffer thresholds.
+  fields:
+    - name: EI_TH
+      description: >
+        Bits [15:0]: Input buffer level above which, or when the last data is
+        ready, the engine sends data to the memory bus.
+      bit_offset: 0
+      bit_size: 16
+    - name: EO_TH
+      description: >
+        Bits [31:16]: Output buffer level above which, or when the last data
+        is ready, the engine sends data to PCIe.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/E2M_RDMA_EN:
+  description: >
+    Read DMA enable.
+  fields:
+    - name: RDMA_EN
+      description: >
+        Bit [0]: 1 = read DMA is on.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/E2M_RDMA_ADDR:
+  description: >
+    Read DMA base address.
+  fields:
+    - name: RDMA_ADDR
+      description: >
+        Bits [31:0]: Base address.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/E2M_RDMA_SIZE:
+  description: >
+    Read DMA transfer size.
+  fields:
+    - name: RDMA_SIZE
+      description: >
+        Bits [15:0]: Bytes to transfer.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/E2M_RDMA_CTL:
+  description: >
+    Read DMA tuning.
+  fields:
+    - name: RDMA_LEN_TH
+      description: >
+        Bits [7:0]: Longest length of a request to the memory bus.
+      bit_offset: 0
+      bit_size: 8
+    - name: RDMA_CNT_TH
+      description: >
+        Bits [15:8]: Count threshold, for performance tuning.
+      bit_offset: 8
+      bit_size: 8
+    - name: RDMA_BUF_REQ_TH
+      description: >
+        Bits [31:16]: Buffer request threshold, for performance tuning.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/E2M_WDMA_EN:
+  description: >
+    Write DMA enable.
+  fields:
+    - name: WDMA_EN
+      description: >
+        Bit [0]: 1 = write DMA is on.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/E2M_WDMA_ADDR:
+  description: >
+    Write DMA base address.
+  fields:
+    - name: WDMA_ADDR
+      description: >
+        Bits [31:0]: Base address.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/E2M_WDMA_SIZE:
+  description: >
+    Write DMA transfer size.
+  fields:
+    - name: WDMA_SIZE
+      description: >
+        Bits [15:0]: Bytes to transfer.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/E2M_WDMA_CTL:
+  description: >
+    Write DMA tuning.
+  fields:
+    - name: WDMA_LEN_TH
+      description: >
+        Bits [7:0]: Longest length of a request to the memory bus.
+      bit_offset: 0
+      bit_size: 8
+    - name: WDMA_CNT_TH
+      description: >
+        Bits [15:8]: Count threshold, for performance tuning.
+      bit_offset: 8
+      bit_size: 8
+    - name: WDMA_BUF_REQ_TH
+      description: >
+        Bits [31:16]: Buffer request threshold, for performance tuning.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/E2M_EVENT:
+  description: >
+    Event flags.
+  fields:
+    - name: TEVENT
+      description: >
+        Bits [7:0]: Event flag value, normally read to check it.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/E2M_EVENT_SET:
+  description: >
+    Set event flags.
+  fields:
+    - name: TEVENT_WSET
+      description: >
+        Bits [7:0] (write-only): Write 1 to set the matching event flag.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/E2M_EVENT_CLR:
+  description: >
+    Clear event flags.
+  fields:
+    - name: TEVENT_WCLR
+      description: >
+        Bits [7:0] (write-only): Write 1 to clear the matching event flag.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/E2M_EVENT_EN:
+  description: >
+    Event interrupt enable.
+  fields:
+    - name: TEVENT_EN
+      description: >
+        Bits [7:0]: Bit n enables the interrupt of event n.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/E2M_DBG0:
+  description: >
+    Debug counters.
+  fields:
+    - name: CMD_WR_CNT
+      description: >
+        Bits [15:0] (read-only): Write commands counted.
+      bit_offset: 0
+      bit_size: 16
+    - name: CMD_RD_CNT
+      description: >
+        Bits [31:16] (read-only): Read commands counted.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/E2M_DBG1:
+  description: >
+    Debug state.
+  fields:
+    - name: ICTL_CMD_STATE
+      description: >
+        Bits [7:0] (read-only): State of the input command control.
+      bit_offset: 0
+      bit_size: 8
+    - name: OCTL_CMD_STATE
+      description: >
+        Bits [23:16] (read-only): State of the output command control.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/E2M_MDBG:
+  description: >
+    Memory bus debug counters.
+  fields:
+    - name: MACK_WCNT
+      description: >
+        Bits [7:0] (read-only): Memory bus counter of write acknowledges.
+      bit_offset: 0
+      bit_size: 8
+    - name: MBACK_WCNT
+      description: >
+        Bits [15:8] (read-only): Memory bus acknowledge counter for writes.
+      bit_offset: 8
+      bit_size: 8
+    - name: MBCNT
+      description: >
+        Bits [23:16] (read-only): Memory bus counter.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/E2M_WIRQA_HI:
+  description: >
+    Top bits of the write monitor address, element n goes with monitor n.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [7:0]: Address bits 39:32.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/E2M_WIRQA:
+  description: >
+    Memory address watched by write monitor n. A PCIe write of the monitor
+    value there raises its interrupt status bit.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:0]: Address low part.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/E2M_WIRQV:
+  description: >
+    Value and per source ID enables of write monitor n.
+  fields:
+    - name: WIRQV
+      description: >
+        Bits [7:0]: Value the PCIe write has to match.
+      bit_offset: 0
+      bit_size: 8
+    - name: WIRQE
+      description: >
+        Bits [31:16]: Write interrupt enable for each source ID, bit n for PID
+        n.
+      bit_offset: 16
+      bit_size: 16
+
+enum/E2M_PAYLOAD:
+  description: >
+    Largest payload of a package. Other values mean 1024 bytes.
+  bit_size: 4
+  variants:
+    - name: B64
+      description: >
+        64 bytes.
+      value: 0
+    - name: B128
+      description: >
+        128 bytes.
+      value: 1
+    - name: B256
+      description: >
+        256 bytes.
+      value: 2
+    - name: B512
+      description: >
+        512 bytes.
+      value: 3
+    - name: B1024
+      description: >
+        1024 bytes.
+      value: 4
