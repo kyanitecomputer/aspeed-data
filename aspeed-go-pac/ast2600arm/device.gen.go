@@ -81,4 +81,8 @@ const (
 	EMMCBase = 0x1e750000
 	// eMMC boot controller
 	EMMCBootBase = 0x1e6f5000
+	// X-DMA of the PCIe device
+	XDMABase = 0x1e6e7000
+	// X-DMA of the PCIe root complex
+	XDMARcBase = 0x1e6f8000
 )

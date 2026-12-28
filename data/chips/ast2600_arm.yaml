@@ -209,4 +209,14 @@ peripherals:
     address: 0x1E6F5000
     description: "eMMC boot controller"
 
+  - name:    XDMA
+    block:   xdma_ast2600_v1::XDMA
+    address: 0x1E6E7000
+    description: "X-DMA of the PCIe device"
+
+  - name:    XDMA_RC
+    block:   xdma_ast2600_v1::XDMA
+    address: 0x1E6F8000
+    description: "X-DMA of the PCIe root complex"
+
 interrupts: []
