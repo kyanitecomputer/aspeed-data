@@ -464,6 +464,16 @@ peripherals:
     address: 0x12C11000
     description: "GPIO of the CPU die, 1.8 V"
 
+  - name:    SGPIO0
+    block:   sgpio_ast2700_v1::SGPIO
+    address: 0x14C0C000
+    description: "Serial GPIO master 0"
+
+  - name:    SGPIO1
+    block:   sgpio_ast2700_v1::SGPIO
+    address: 0x14C0D000
+    description: "Serial GPIO master 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
