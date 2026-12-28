@@ -203,6 +203,10 @@ pub const LPCP: lpcplus_ast2500_v1::LPCP = unsafe {
 pub const ESPI: espi_ast2500_v1::ESPI = unsafe {
     espi_ast2500_v1::ESPI::from_ptr(0x1e6e_e000usize as _)
 };
+///Battery backed SRAM
+pub const BSRAM: bsram_ast2500_v1::BSRAM = unsafe {
+    bsram_ast2500_v1::BSRAM::from_ptr(0x1e6e_f000usize as _)
+};
 ///Bridge from the AHB to PCIe
 pub const P2X: p2x_ast2500_v1::P2X = unsafe {
     p2x_ast2500_v1::P2X::from_ptr(0x1e6f_0000usize as _)
@@ -2992,6 +2996,79 @@ pub mod ahbc_ast2500_v1 {
         #[inline(always)]
         fn from(val: AHBC_POLL_SIZE) -> u8 {
             AHBC_POLL_SIZE::to_bits(val)
+        }
+    }
+}
+pub mod bsram_ast2500_v1 {
+    ///64 bytes of battery backed memory behind a write lock. Reads always work, writes need the lock opened.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct BSRAM {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for BSRAM {}
+    unsafe impl Sync for BSRAM {}
+    impl BSRAM {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Write protection key of the SRAM. Write 0xDBA078E2 to unlock with slow timing (preferred), 0xDBA078E0 to unlock with fast timing, any other value to lock. Reads give 3 when unlocked slow, 1 when unlocked fast, 0 when locked. The lock is set again by power-on reset, watchdog reset and an SCU software reset. Wait at least 1 microsecond after reset before unlocking. Reset 0.
+        #[inline(always)]
+        pub const fn KEY(self) -> crate::common::Reg<BSRAM_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Battery backed memory, 16 words. Contents are undefined until written once. Undefined after reset.
+        #[inline(always)]
+        pub const fn DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<BSRAM_VALUE32, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct BSRAM_VALUE32(pub u32);
+    impl BSRAM_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for BSRAM_VALUE32 {
+        #[inline(always)]
+        fn default() -> BSRAM_VALUE32 {
+            BSRAM_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for BSRAM_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("BSRAM_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for BSRAM_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "BSRAM_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }
