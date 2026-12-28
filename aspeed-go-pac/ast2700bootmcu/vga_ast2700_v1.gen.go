@@ -34,16 +34,16 @@ func (p VGALink) ReadScratch1() uint32 { return reg.Read32(p.Base + 0xc) }
 func (p VGALink) WriteScratch1(v uint32) { reg.Write32(p.Base+0xc, v) }
 
 // ReadCtrl1 reads CTRL1: VGA link control register 1.
-func (p VGALink) ReadCtrl1() VGACtrl1 { return VGACtrl1(reg.Read32(p.Base + 0x10)) }
+func (p VGALink) ReadCtrl1() Ctrl1 { return Ctrl1(reg.Read32(p.Base + 0x10)) }
 
 // WriteCtrl1 writes CTRL1.
-func (p VGALink) WriteCtrl1(v VGACtrl1) { reg.Write32(p.Base+0x10, uint32(v)) }
+func (p VGALink) WriteCtrl1(v Ctrl1) { reg.Write32(p.Base+0x10, uint32(v)) }
 
 // ReadCtrl2 reads CTRL2: VGA link FIFO threshold control register.
-func (p VGALink) ReadCtrl2() VGACtrl2 { return VGACtrl2(reg.Read32(p.Base + 0x14)) }
+func (p VGALink) ReadCtrl2() Ctrl2 { return Ctrl2(reg.Read32(p.Base + 0x14)) }
 
 // WriteCtrl2 writes CTRL2.
-func (p VGALink) WriteCtrl2(v VGACtrl2) { reg.Write32(p.Base+0x14, uint32(v)) }
+func (p VGALink) WriteCtrl2(v Ctrl2) { reg.Write32(p.Base+0x14, uint32(v)) }
 
 // ReadEncStatus reads ENC_STATUS: Encoder-side status register.
 func (p VGALink) ReadEncStatus() uint32 { return reg.Read32(p.Base + 0x18) }
@@ -201,14 +201,14 @@ func (p VGALink) ReadMonitorMux() uint32 { return reg.Read32(p.Base + 0x7c) }
 // WriteMonitorMux writes MONITOR_MUX.
 func (p VGALink) WriteMonitorMux(v uint32) { reg.Write32(p.Base+0x7c, v) }
 
-// VGACtrl1: VGA link control register 1.
-type VGACtrl1 uint32
+// Ctrl1: VGA link control register 1.
+type Ctrl1 uint32
 
 // Enable returns ENABLE.
-func (v VGACtrl1) Enable() bool { return v&1 != 0 }
+func (v Ctrl1) Enable() bool { return v&1 != 0 }
 
 // WithEnable returns v with another Enable.
-func (v VGACtrl1) WithEnable(on bool) VGACtrl1 {
+func (v Ctrl1) WithEnable(on bool) Ctrl1 {
 	if on {
 		return v | 1
 	}
@@ -216,10 +216,10 @@ func (v VGACtrl1) WithEnable(on bool) VGACtrl1 {
 }
 
 // ScreenOffEnable returns SCREEN_OFF_ENABLE.
-func (v VGACtrl1) ScreenOffEnable() bool { return v&(1<<1) != 0 }
+func (v Ctrl1) ScreenOffEnable() bool { return v&(1<<1) != 0 }
 
 // WithScreenOffEnable returns v with another ScreenOffEnable.
-func (v VGACtrl1) WithScreenOffEnable(on bool) VGACtrl1 {
+func (v Ctrl1) WithScreenOffEnable(on bool) Ctrl1 {
 	if on {
 		return v | 1<<1
 	}
@@ -227,10 +227,10 @@ func (v VGACtrl1) WithScreenOffEnable(on bool) VGACtrl1 {
 }
 
 // ColorbarEnable returns COLORBAR_ENABLE.
-func (v VGACtrl1) ColorbarEnable() bool { return v&(1<<2) != 0 }
+func (v Ctrl1) ColorbarEnable() bool { return v&(1<<2) != 0 }
 
 // WithColorbarEnable returns v with another ColorbarEnable.
-func (v VGACtrl1) WithColorbarEnable(on bool) VGACtrl1 {
+func (v Ctrl1) WithColorbarEnable(on bool) Ctrl1 {
 	if on {
 		return v | 1<<2
 	}
@@ -238,10 +238,10 @@ func (v VGACtrl1) WithColorbarEnable(on bool) VGACtrl1 {
 }
 
 // UseOriginalPolarity returns USE_ORIGINAL_POLARITY.
-func (v VGACtrl1) UseOriginalPolarity() bool { return v&(1<<3) != 0 }
+func (v Ctrl1) UseOriginalPolarity() bool { return v&(1<<3) != 0 }
 
 // WithUseOriginalPolarity returns v with another UseOriginalPolarity.
-func (v VGACtrl1) WithUseOriginalPolarity(on bool) VGACtrl1 {
+func (v Ctrl1) WithUseOriginalPolarity(on bool) Ctrl1 {
 	if on {
 		return v | 1<<3
 	}
@@ -249,10 +249,10 @@ func (v VGACtrl1) WithUseOriginalPolarity(on bool) VGACtrl1 {
 }
 
 // ChecksumTrigger returns CHECKSUM_TRIGGER.
-func (v VGACtrl1) ChecksumTrigger() bool { return v&(1<<4) != 0 }
+func (v Ctrl1) ChecksumTrigger() bool { return v&(1<<4) != 0 }
 
 // WithChecksumTrigger returns v with another ChecksumTrigger.
-func (v VGACtrl1) WithChecksumTrigger(on bool) VGACtrl1 {
+func (v Ctrl1) WithChecksumTrigger(on bool) Ctrl1 {
 	if on {
 		return v | 1<<4
 	}
@@ -260,10 +260,10 @@ func (v VGACtrl1) WithChecksumTrigger(on bool) VGACtrl1 {
 }
 
 // ChecksumValid returns CHECKSUM_VALID.
-func (v VGACtrl1) ChecksumValid() bool { return v&(1<<5) != 0 }
+func (v Ctrl1) ChecksumValid() bool { return v&(1<<5) != 0 }
 
 // WithChecksumValid returns v with another ChecksumValid.
-func (v VGACtrl1) WithChecksumValid(on bool) VGACtrl1 {
+func (v Ctrl1) WithChecksumValid(on bool) Ctrl1 {
 	if on {
 		return v | 1<<5
 	}
@@ -271,10 +271,10 @@ func (v VGACtrl1) WithChecksumValid(on bool) VGACtrl1 {
 }
 
 // UseRegbankPolarity returns USE_REGBANK_POLARITY.
-func (v VGACtrl1) UseRegbankPolarity() bool { return v&(1<<6) != 0 }
+func (v Ctrl1) UseRegbankPolarity() bool { return v&(1<<6) != 0 }
 
 // WithUseRegbankPolarity returns v with another UseRegbankPolarity.
-func (v VGACtrl1) WithUseRegbankPolarity(on bool) VGACtrl1 {
+func (v Ctrl1) WithUseRegbankPolarity(on bool) Ctrl1 {
 	if on {
 		return v | 1<<6
 	}
@@ -282,10 +282,10 @@ func (v VGACtrl1) WithUseRegbankPolarity(on bool) VGACtrl1 {
 }
 
 // DualPixelMode returns DUAL_PIXEL_MODE.
-func (v VGACtrl1) DualPixelMode() bool { return v&(1<<7) != 0 }
+func (v Ctrl1) DualPixelMode() bool { return v&(1<<7) != 0 }
 
 // WithDualPixelMode returns v with another DualPixelMode.
-func (v VGACtrl1) WithDualPixelMode(on bool) VGACtrl1 {
+func (v Ctrl1) WithDualPixelMode(on bool) Ctrl1 {
 	if on {
 		return v | 1<<7
 	}
@@ -293,10 +293,10 @@ func (v VGACtrl1) WithDualPixelMode(on bool) VGACtrl1 {
 }
 
 // InterlaceMode returns INTERLACE_MODE.
-func (v VGACtrl1) InterlaceMode() bool { return v&(1<<8) != 0 }
+func (v Ctrl1) InterlaceMode() bool { return v&(1<<8) != 0 }
 
 // WithInterlaceMode returns v with another InterlaceMode.
-func (v VGACtrl1) WithInterlaceMode(on bool) VGACtrl1 {
+func (v Ctrl1) WithInterlaceMode(on bool) Ctrl1 {
 	if on {
 		return v | 1<<8
 	}
@@ -304,10 +304,10 @@ func (v VGACtrl1) WithInterlaceMode(on bool) VGACtrl1 {
 }
 
 // HsyncPolarity returns HSYNC_POLARITY.
-func (v VGACtrl1) HsyncPolarity() bool { return v&(1<<9) != 0 }
+func (v Ctrl1) HsyncPolarity() bool { return v&(1<<9) != 0 }
 
 // WithHsyncPolarity returns v with another HsyncPolarity.
-func (v VGACtrl1) WithHsyncPolarity(on bool) VGACtrl1 {
+func (v Ctrl1) WithHsyncPolarity(on bool) Ctrl1 {
 	if on {
 		return v | 1<<9
 	}
@@ -315,10 +315,10 @@ func (v VGACtrl1) WithHsyncPolarity(on bool) VGACtrl1 {
 }
 
 // VsyncPolarity returns VSYNC_POLARITY.
-func (v VGACtrl1) VsyncPolarity() bool { return v&(1<<10) != 0 }
+func (v Ctrl1) VsyncPolarity() bool { return v&(1<<10) != 0 }
 
 // WithVsyncPolarity returns v with another VsyncPolarity.
-func (v VGACtrl1) WithVsyncPolarity(on bool) VGACtrl1 {
+func (v Ctrl1) WithVsyncPolarity(on bool) Ctrl1 {
 	if on {
 		return v | 1<<10
 	}
@@ -326,10 +326,10 @@ func (v VGACtrl1) WithVsyncPolarity(on bool) VGACtrl1 {
 }
 
 // FsyncPolarity returns FSYNC_POLARITY.
-func (v VGACtrl1) FsyncPolarity() bool { return v&(1<<11) != 0 }
+func (v Ctrl1) FsyncPolarity() bool { return v&(1<<11) != 0 }
 
 // WithFsyncPolarity returns v with another FsyncPolarity.
-func (v VGACtrl1) WithFsyncPolarity(on bool) VGACtrl1 {
+func (v Ctrl1) WithFsyncPolarity(on bool) Ctrl1 {
 	if on {
 		return v | 1<<11
 	}
@@ -337,10 +337,10 @@ func (v VGACtrl1) WithFsyncPolarity(on bool) VGACtrl1 {
 }
 
 // DePolarity returns DE_POLARITY.
-func (v VGACtrl1) DePolarity() bool { return v&(1<<12) != 0 }
+func (v Ctrl1) DePolarity() bool { return v&(1<<12) != 0 }
 
 // WithDePolarity returns v with another DePolarity.
-func (v VGACtrl1) WithDePolarity(on bool) VGACtrl1 {
+func (v Ctrl1) WithDePolarity(on bool) Ctrl1 {
 	if on {
 		return v | 1<<12
 	}
@@ -348,10 +348,10 @@ func (v VGACtrl1) WithDePolarity(on bool) VGACtrl1 {
 }
 
 // HsyncOff returns HSYNC_OFF.
-func (v VGACtrl1) HsyncOff() bool { return v&(1<<13) != 0 }
+func (v Ctrl1) HsyncOff() bool { return v&(1<<13) != 0 }
 
 // WithHsyncOff returns v with another HsyncOff.
-func (v VGACtrl1) WithHsyncOff(on bool) VGACtrl1 {
+func (v Ctrl1) WithHsyncOff(on bool) Ctrl1 {
 	if on {
 		return v | 1<<13
 	}
@@ -359,10 +359,10 @@ func (v VGACtrl1) WithHsyncOff(on bool) VGACtrl1 {
 }
 
 // VsyncFsyncOff returns VSYNC_FSYNC_OFF.
-func (v VGACtrl1) VsyncFsyncOff() bool { return v&(1<<14) != 0 }
+func (v Ctrl1) VsyncFsyncOff() bool { return v&(1<<14) != 0 }
 
 // WithVsyncFsyncOff returns v with another VsyncFsyncOff.
-func (v VGACtrl1) WithVsyncFsyncOff(on bool) VGACtrl1 {
+func (v Ctrl1) WithVsyncFsyncOff(on bool) Ctrl1 {
 	if on {
 		return v | 1<<14
 	}
@@ -370,10 +370,10 @@ func (v VGACtrl1) WithVsyncFsyncOff(on bool) VGACtrl1 {
 }
 
 // DeOff returns DE_OFF.
-func (v VGACtrl1) DeOff() bool { return v&(1<<15) != 0 }
+func (v Ctrl1) DeOff() bool { return v&(1<<15) != 0 }
 
 // WithDeOff returns v with another DeOff.
-func (v VGACtrl1) WithDeOff(on bool) VGACtrl1 {
+func (v Ctrl1) WithDeOff(on bool) Ctrl1 {
 	if on {
 		return v | 1<<15
 	}
@@ -381,10 +381,10 @@ func (v VGACtrl1) WithDeOff(on bool) VGACtrl1 {
 }
 
 // BypassVGAEnc returns BYPASS_VGA_ENC.
-func (v VGACtrl1) BypassVGAEnc() bool { return v&(1<<16) != 0 }
+func (v Ctrl1) BypassVGAEnc() bool { return v&(1<<16) != 0 }
 
 // WithBypassVGAEnc returns v with another BypassVGAEnc.
-func (v VGACtrl1) WithBypassVGAEnc(on bool) VGACtrl1 {
+func (v Ctrl1) WithBypassVGAEnc(on bool) Ctrl1 {
 	if on {
 		return v | 1<<16
 	}
@@ -392,10 +392,10 @@ func (v VGACtrl1) WithBypassVGAEnc(on bool) VGACtrl1 {
 }
 
 // BypassVGADec returns BYPASS_VGA_DEC.
-func (v VGACtrl1) BypassVGADec() bool { return v&(1<<17) != 0 }
+func (v Ctrl1) BypassVGADec() bool { return v&(1<<17) != 0 }
 
 // WithBypassVGADec returns v with another BypassVGADec.
-func (v VGACtrl1) WithBypassVGADec(on bool) VGACtrl1 {
+func (v Ctrl1) WithBypassVGADec(on bool) Ctrl1 {
 	if on {
 		return v | 1<<17
 	}
@@ -403,10 +403,10 @@ func (v VGACtrl1) WithBypassVGADec(on bool) VGACtrl1 {
 }
 
 // LoopbackMode returns LOOPBACK_MODE.
-func (v VGACtrl1) LoopbackMode() bool { return v&(1<<18) != 0 }
+func (v Ctrl1) LoopbackMode() bool { return v&(1<<18) != 0 }
 
 // WithLoopbackMode returns v with another LoopbackMode.
-func (v VGACtrl1) WithLoopbackMode(on bool) VGACtrl1 {
+func (v Ctrl1) WithLoopbackMode(on bool) Ctrl1 {
 	if on {
 		return v | 1<<18
 	}
@@ -414,10 +414,10 @@ func (v VGACtrl1) WithLoopbackMode(on bool) VGACtrl1 {
 }
 
 // OverwriteLoopBypass returns OVERWRITE_LOOP_BYPASS.
-func (v VGACtrl1) OverwriteLoopBypass() bool { return v&(1<<19) != 0 }
+func (v Ctrl1) OverwriteLoopBypass() bool { return v&(1<<19) != 0 }
 
 // WithOverwriteLoopBypass returns v with another OverwriteLoopBypass.
-func (v VGACtrl1) WithOverwriteLoopBypass(on bool) VGACtrl1 {
+func (v Ctrl1) WithOverwriteLoopBypass(on bool) Ctrl1 {
 	if on {
 		return v | 1<<19
 	}
@@ -425,10 +425,10 @@ func (v VGACtrl1) WithOverwriteLoopBypass(on bool) VGACtrl1 {
 }
 
 // RgbOrdering returns RGB_ORDERING.
-func (v VGACtrl1) RgbOrdering() bool { return v&(1<<20) != 0 }
+func (v Ctrl1) RgbOrdering() bool { return v&(1<<20) != 0 }
 
 // WithRgbOrdering returns v with another RgbOrdering.
-func (v VGACtrl1) WithRgbOrdering(on bool) VGACtrl1 {
+func (v Ctrl1) WithRgbOrdering(on bool) Ctrl1 {
 	if on {
 		return v | 1<<20
 	}
@@ -436,10 +436,10 @@ func (v VGACtrl1) WithRgbOrdering(on bool) VGACtrl1 {
 }
 
 // OverwriteCPUPLL returns OVERWRITE_CPU_PLL.
-func (v VGACtrl1) OverwriteCPUPLL() bool { return v&(1<<21) != 0 }
+func (v Ctrl1) OverwriteCPUPLL() bool { return v&(1<<21) != 0 }
 
 // WithOverwriteCPUPLL returns v with another OverwriteCPUPLL.
-func (v VGACtrl1) WithOverwriteCPUPLL(on bool) VGACtrl1 {
+func (v Ctrl1) WithOverwriteCPUPLL(on bool) Ctrl1 {
 	if on {
 		return v | 1<<21
 	}
@@ -447,30 +447,30 @@ func (v VGACtrl1) WithOverwriteCPUPLL(on bool) VGACtrl1 {
 }
 
 // OverwriteIOPLL returns OVERWRITE_IO_PLL.
-func (v VGACtrl1) OverwriteIOPLL() bool { return v&(1<<22) != 0 }
+func (v Ctrl1) OverwriteIOPLL() bool { return v&(1<<22) != 0 }
 
 // WithOverwriteIOPLL returns v with another OverwriteIOPLL.
-func (v VGACtrl1) WithOverwriteIOPLL(on bool) VGACtrl1 {
+func (v Ctrl1) WithOverwriteIOPLL(on bool) Ctrl1 {
 	if on {
 		return v | 1<<22
 	}
 	return v &^ (1 << 22)
 }
 
-// VGACtrl2: VGA link FIFO threshold control register.
-type VGACtrl2 uint32
+// Ctrl2: VGA link FIFO threshold control register.
+type Ctrl2 uint32
 
 // InFIFOThreshold returns IN_FIFO_THRESHOLD.
-func (v VGACtrl2) InFIFOThreshold() uint8 { return uint8(v & 0xff) }
+func (v Ctrl2) InFIFOThreshold() uint8 { return uint8(v & 0xff) }
 
 // WithInFIFOThreshold returns v with another InFIFOThreshold.
-func (v VGACtrl2) WithInFIFOThreshold(x uint8) VGACtrl2 { return v&^0xff | VGACtrl2(x)&0xff }
+func (v Ctrl2) WithInFIFOThreshold(x uint8) Ctrl2 { return v&^0xff | Ctrl2(x)&0xff }
 
 // OutFIFOThreshold returns OUT_FIFO_THRESHOLD.
-func (v VGACtrl2) OutFIFOThreshold() uint8 { return uint8(v >> 8 & 0xff) }
+func (v Ctrl2) OutFIFOThreshold() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithOutFIFOThreshold returns v with another OutFIFOThreshold.
-func (v VGACtrl2) WithOutFIFOThreshold(x uint8) VGACtrl2 { return v&^(0xff<<8) | VGACtrl2(x)&0xff<<8 }
+func (v Ctrl2) WithOutFIFOThreshold(x uint8) Ctrl2 { return v&^(0xff<<8) | Ctrl2(x)&0xff<<8 }
 
 // VGAIntr: VGA link interrupt bitmask.
 type VGAIntr uint32

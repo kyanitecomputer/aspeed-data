@@ -4,149 +4,122 @@ package ast2700bootmcu
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// GFX: AST2700 SOC display controller register block.
+// GFX: SoC display controller: RGB565 or XRGB8888 frame buffer scan-out with a hardware cursor.
 type GFX struct {
 	Base uintptr
 }
 
-// ReadCtrl1 reads CTRL1: GFX Control Register I.
+// ReadCtrl1 reads CTRL1: Display control and vertical interrupt. Reset 0x30000000.
 func (p GFX) ReadCtrl1() GFXCtrl1 { return GFXCtrl1(reg.Read32(p.Base + 0x60)) }
 
 // WriteCtrl1 writes CTRL1.
 func (p GFX) WriteCtrl1(v GFXCtrl1) { reg.Write32(p.Base+0x60, uint32(v)) }
 
-// ReadCtrl2 reads CTRL2: GFX Control Register II.
+// ReadCtrl2 reads CTRL2: Video DAC power. Undefined after reset.
 func (p GFX) ReadCtrl2() GFXCtrl2 { return GFXCtrl2(reg.Read32(p.Base + 0x64)) }
 
 // WriteCtrl2 writes CTRL2.
 func (p GFX) WriteCtrl2(v GFXCtrl2) { reg.Write32(p.Base+0x64, uint32(v)) }
 
-// ReadStatus reads STATUS: GFX status.
+// ReadStatus reads STATUS: Raster state, interrupt clear and colour signatures of the picture. Undefined after reset.
 func (p GFX) ReadStatus() GFXStatus { return GFXStatus(reg.Read32(p.Base + 0x68)) }
 
-// ReadMisc reads MISC: CRT miscellaneous settings.
-func (p GFX) ReadMisc() uint32 { return reg.Read32(p.Base + 0x6c) }
+// WriteStatus writes STATUS.
+func (p GFX) WriteStatus(v GFXStatus) { reg.Write32(p.Base+0x68, uint32(v)) }
 
-// WriteMisc writes MISC.
-func (p GFX) WriteMisc(v uint32) { reg.Write32(p.Base+0x6c, v) }
-
-// ReadHoriz0 reads HORIZ0: Horizontal total and display-enable end.
-func (p GFX) ReadHoriz0() Horiz0 { return Horiz0(reg.Read32(p.Base + 0x70)) }
+// ReadHoriz0 reads HORIZ0: Horizontal size. Undefined after reset.
+func (p GFX) ReadHoriz0() GFXHoriz0 { return GFXHoriz0(reg.Read32(p.Base + 0x70)) }
 
 // WriteHoriz0 writes HORIZ0.
-func (p GFX) WriteHoriz0(v Horiz0) { reg.Write32(p.Base+0x70, uint32(v)) }
+func (p GFX) WriteHoriz0(v GFXHoriz0) { reg.Write32(p.Base+0x70, uint32(v)) }
 
-// ReadHoriz1 reads HORIZ1: Horizontal retrace start and end.
-func (p GFX) ReadHoriz1() Horiz1 { return Horiz1(reg.Read32(p.Base + 0x74)) }
+// ReadHoriz1 reads HORIZ1: Horizontal retrace. Undefined after reset.
+func (p GFX) ReadHoriz1() GFXHoriz1 { return GFXHoriz1(reg.Read32(p.Base + 0x74)) }
 
 // WriteHoriz1 writes HORIZ1.
-func (p GFX) WriteHoriz1(v Horiz1) { reg.Write32(p.Base+0x74, uint32(v)) }
+func (p GFX) WriteHoriz1(v GFXHoriz1) { reg.Write32(p.Base+0x74, uint32(v)) }
 
-// ReadVert0 reads VERT0: Vertical total and display-enable end.
-func (p GFX) ReadVert0() Vert0 { return Vert0(reg.Read32(p.Base + 0x78)) }
+// ReadVert0 reads VERT0: Vertical size. Undefined after reset.
+func (p GFX) ReadVert0() GFXVert0 { return GFXVert0(reg.Read32(p.Base + 0x78)) }
 
 // WriteVert0 writes VERT0.
-func (p GFX) WriteVert0(v Vert0) { reg.Write32(p.Base+0x78, uint32(v)) }
+func (p GFX) WriteVert0(v GFXVert0) { reg.Write32(p.Base+0x78, uint32(v)) }
 
-// ReadVert1 reads VERT1: Vertical retrace start and end.
-func (p GFX) ReadVert1() Vert1 { return Vert1(reg.Read32(p.Base + 0x7c)) }
+// ReadVert1 reads VERT1: Vertical retrace. Undefined after reset.
+func (p GFX) ReadVert1() GFXVert1 { return GFXVert1(reg.Read32(p.Base + 0x7c)) }
 
 // WriteVert1 writes VERT1.
-func (p GFX) WriteVert1(v Vert1) { reg.Write32(p.Base+0x7c, uint32(v)) }
+func (p GFX) WriteVert1(v GFXVert1) { reg.Write32(p.Base+0x7c, uint32(v)) }
 
-// ReadAddr reads ADDR: Display starting address. On AST2700 write framebuffer_address >> 2.
-func (p GFX) ReadAddr() Addr { return Addr(reg.Read32(p.Base + 0x80)) }
+// ReadAddr reads ADDR: Start of the frame buffer. Undefined after reset.
+func (p GFX) ReadAddr() GFXAddr { return GFXAddr(reg.Read32(p.Base + 0x80)) }
 
 // WriteAddr writes ADDR.
-func (p GFX) WriteAddr(v Addr) { reg.Write32(p.Base+0x80, uint32(v)) }
+func (p GFX) WriteAddr(v GFXAddr) { reg.Write32(p.Base+0x80, uint32(v)) }
 
-// ReadOffset reads OFFSET: Display offset and terminal count.
-func (p GFX) ReadOffset() Offset { return Offset(reg.Read32(p.Base + 0x84)) }
+// ReadOffset reads OFFSET: Line pitch and terminal count. Undefined after reset.
+func (p GFX) ReadOffset() GFXOffset { return GFXOffset(reg.Read32(p.Base + 0x84)) }
 
 // WriteOffset writes OFFSET.
-func (p GFX) WriteOffset(v Offset) { reg.Write32(p.Base+0x84, uint32(v)) }
+func (p GFX) WriteOffset(v GFXOffset) { reg.Write32(p.Base+0x84, uint32(v)) }
 
-// ReadThrod reads THROD: FIFO threshold.
-func (p GFX) ReadThrod() Throd { return Throd(reg.Read32(p.Base + 0x88)) }
+// ReadThrod reads THROD: Fetch thresholds of the display. Undefined after reset.
+func (p GFX) ReadThrod() GFXThrod { return GFXThrod(reg.Read32(p.Base + 0x88)) }
 
 // WriteThrod writes THROD.
-func (p GFX) WriteThrod(v Throd) { reg.Write32(p.Base+0x88, uint32(v)) }
+func (p GFX) WriteThrod(v GFXThrod) { reg.Write32(p.Base+0x88, uint32(v)) }
 
-// ReadXscale reads XSCALE: Scaling-up factor.
-func (p GFX) ReadXscale() uint32 { return reg.Read32(p.Base + 0x8c) }
-
-// WriteXscale writes XSCALE.
-func (p GFX) WriteXscale(v uint32) { reg.Write32(p.Base+0x8c, v) }
-
-// ReadCursor0 reads CURSOR0: Hardware cursor X/Y offset.
-func (p GFX) ReadCursor0() CursorOffset { return CursorOffset(reg.Read32(p.Base + 0x90)) }
+// ReadCursor0 reads CURSOR0: Start of the visible part of the cursor image. Undefined after reset.
+func (p GFX) ReadCursor0() GFXCursor0 { return GFXCursor0(reg.Read32(p.Base + 0x90)) }
 
 // WriteCursor0 writes CURSOR0.
-func (p GFX) WriteCursor0(v CursorOffset) { reg.Write32(p.Base+0x90, uint32(v)) }
+func (p GFX) WriteCursor0(v GFXCursor0) { reg.Write32(p.Base+0x90, uint32(v)) }
 
-// ReadCursor1 reads CURSOR1: Hardware cursor X/Y position.
-func (p GFX) ReadCursor1() CursorPosition { return CursorPosition(reg.Read32(p.Base + 0x94)) }
+// ReadCursor1 reads CURSOR1: Position of the cursor on the screen. The cursor moves when this register is written. Undefined after reset.
+func (p GFX) ReadCursor1() GFXCursor1 { return GFXCursor1(reg.Read32(p.Base + 0x94)) }
 
 // WriteCursor1 writes CURSOR1.
-func (p GFX) WriteCursor1(v CursorPosition) { reg.Write32(p.Base+0x94, uint32(v)) }
+func (p GFX) WriteCursor1(v GFXCursor1) { reg.Write32(p.Base+0x94, uint32(v)) }
 
-// ReadCursor2 reads CURSOR2: Hardware cursor pattern address.
-func (p GFX) ReadCursor2() Addr { return Addr(reg.Read32(p.Base + 0x98)) }
+// ReadCursor2 reads CURSOR2: Cursor pattern in memory. Undefined after reset.
+func (p GFX) ReadCursor2() GFXAddr { return GFXAddr(reg.Read32(p.Base + 0x98)) }
 
 // WriteCursor2 writes CURSOR2.
-func (p GFX) WriteCursor2(v Addr) { reg.Write32(p.Base+0x98, uint32(v)) }
+func (p GFX) WriteCursor2(v GFXAddr) { reg.Write32(p.Base+0x98, uint32(v)) }
 
-// ReadStatus5 reads STATUS5: GFX Status Register V.
-func (p GFX) ReadStatus5() Status5 { return Status5(reg.Read32(p.Base + 0xb8)) }
+// ReadStatus5 reads STATUS5: Vertical count. Undefined after reset.
+func (p GFX) ReadStatus5() GFXStatus5 { return GFXStatus5(reg.Read32(p.Base + 0xb8)) }
 
-// ReadScratch reads SCRATCH: Scratchpad.
-func (p GFX) ReadScratch() uint32 { return reg.Read32(p.Base + 0xbc) }
+// ReadScratch reads SCRATCH: Scratch register with no hardware effect. Reset 0.
+func (p GFX) ReadScratch() GFXValue32 { return GFXValue32(reg.Read32(p.Base + 0xbc)) }
 
 // WriteScratch writes SCRATCH.
-func (p GFX) WriteScratch(v uint32) { reg.Write32(p.Base+0xbc, v) }
+func (p GFX) WriteScratch(v GFXValue32) { reg.Write32(p.Base+0xbc, uint32(v)) }
 
-// ReadBb0Addr reads BB0_ADDR: Display BB0 starting address.
-func (p GFX) ReadBb0Addr() uint32 { return reg.Read32(p.Base + 0xd0) }
+// GFXAddr: Memory address, 16-byte aligned.
+type GFXAddr uint32
 
-// WriteBb0Addr writes BB0_ADDR.
-func (p GFX) WriteBb0Addr(v uint32) { reg.Write32(p.Base+0xd0, v) }
-
-// ReadBb1Addr reads BB1_ADDR: Display BB1 starting address.
-func (p GFX) ReadBb1Addr() uint32 { return reg.Read32(p.Base + 0xd4) }
-
-// WriteBb1Addr writes BB1_ADDR.
-func (p GFX) WriteBb1Addr(v uint32) { reg.Write32(p.Base+0xd4, v) }
-
-// ReadBbCount reads BB_COUNT: Display BB terminal count.
-func (p GFX) ReadBbCount() uint32 { return reg.Read32(p.Base + 0xd8) }
-
-// WriteBbCount writes BB_COUNT.
-func (p GFX) WriteBbCount(v uint32) { reg.Write32(p.Base+0xd8, v) }
-
-// Addr.
-type Addr uint32
-
-// InterlaceAddrEn returns INTERLACE_ADDR_EN.
-func (v Addr) InterlaceAddrEn() bool { return v&(1<<1) != 0 }
+// InterlaceAddrEn returns bit [1]: 1 = interlaced address mode.
+func (v GFXAddr) InterlaceAddrEn() bool { return v&(1<<1) != 0 }
 
 // WithInterlaceAddrEn returns v with another InterlaceAddrEn.
-func (v Addr) WithInterlaceAddrEn(on bool) Addr {
+func (v GFXAddr) WithInterlaceAddrEn(on bool) GFXAddr {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// Addr returns ADDR.
-func (v Addr) Addr() uint32 { return uint32(v >> 2 & 0x3fffffff) }
+// Addr returns bits [31:2]: Address bits 33:4.
+func (v GFXAddr) Addr() uint32 { return uint32(v >> 2 & 0x3fffffff) }
 
 // WithAddr returns v with another Addr.
-func (v Addr) WithAddr(x uint32) Addr { return v&^(0x3fffffff<<2) | Addr(x)&0x3fffffff<<2 }
+func (v GFXAddr) WithAddr(x uint32) GFXAddr { return v&^(0x3fffffff<<2) | GFXAddr(x)&0x3fffffff<<2 }
 
-// GFXCtrl1.
+// GFXCtrl1: Display control and vertical interrupt.
 type GFXCtrl1 uint32
 
-// En returns EN.
+// En returns bit [0]: 1 = display on.
 func (v GFXCtrl1) En() bool { return v&1 != 0 }
 
 // WithEn returns v with another En.
@@ -157,7 +130,7 @@ func (v GFXCtrl1) WithEn(on bool) GFXCtrl1 {
 	return v &^ 1
 }
 
-// HwCursorEn returns HW_CURSOR_EN.
+// HwCursorEn returns bit [1]: 1 = show the hardware cursor.
 func (v GFXCtrl1) HwCursorEn() bool { return v&(1<<1) != 0 }
 
 // WithHwCursorEn returns v with another HwCursorEn.
@@ -168,7 +141,7 @@ func (v GFXCtrl1) WithHwCursorEn(on bool) GFXCtrl1 {
 	return v &^ (1 << 1)
 }
 
-// Interlaced returns INTERLACED.
+// Interlaced returns bit [3]: 1 = interlaced timing.
 func (v GFXCtrl1) Interlaced() bool { return v&(1<<3) != 0 }
 
 // WithInterlaced returns v with another Interlaced.
@@ -179,13 +152,13 @@ func (v GFXCtrl1) WithInterlaced(on bool) GFXCtrl1 {
 	return v &^ (1 << 3)
 }
 
-// Color returns COLOR.
-func (v GFXCtrl1) Color() uint8 { return uint8(v >> 7 & 0x7) }
+// Color returns bits [9:7]: Pixel format of the frame buffer.
+func (v GFXCtrl1) Color() GFXColor { return GFXColor(v >> 7 & 0x7) }
 
 // WithColor returns v with another Color.
-func (v GFXCtrl1) WithColor(x uint8) GFXCtrl1 { return v&^(0x7<<7) | GFXCtrl1(x)&0x7<<7 }
+func (v GFXCtrl1) WithColor(x GFXColor) GFXCtrl1 { return v&^(0x7<<7) | GFXCtrl1(x)&0x7<<7 }
 
-// HwCursorFormat returns HW_CURSOR_FORMAT.
+// HwCursorFormat returns bit [10]: Colour layout of the cursor pattern, 16 bits per pixel: 0 = no alpha, 1 = with alpha.
 func (v GFXCtrl1) HwCursorFormat() bool { return v&(1<<10) != 0 }
 
 // WithHwCursorFormat returns v with another HwCursorFormat.
@@ -196,7 +169,7 @@ func (v GFXCtrl1) WithHwCursorFormat(on bool) GFXCtrl1 {
 	return v &^ (1 << 10)
 }
 
-// HsyncNegative returns HSYNC_NEGATIVE.
+// HsyncNegative returns bit [16]: Horizontal sync polarity: 0 = positive, 1 = negative.
 func (v GFXCtrl1) HsyncNegative() bool { return v&(1<<16) != 0 }
 
 // WithHsyncNegative returns v with another HsyncNegative.
@@ -207,7 +180,7 @@ func (v GFXCtrl1) WithHsyncNegative(on bool) GFXCtrl1 {
 	return v &^ (1 << 16)
 }
 
-// VsyncNegative returns VSYNC_NEGATIVE.
+// VsyncNegative returns bit [17]: Vertical sync polarity: 0 = positive, 1 = negative.
 func (v GFXCtrl1) VsyncNegative() bool { return v&(1<<17) != 0 }
 
 // WithVsyncNegative returns v with another VsyncNegative.
@@ -218,7 +191,7 @@ func (v GFXCtrl1) WithVsyncNegative(on bool) GFXCtrl1 {
 	return v &^ (1 << 17)
 }
 
-// HsyncOff returns HSYNC_OFF.
+// HsyncOff returns bit [18]: Horizontal sync off: 0 = disabled, 1 = enabled.
 func (v GFXCtrl1) HsyncOff() bool { return v&(1<<18) != 0 }
 
 // WithHsyncOff returns v with another HsyncOff.
@@ -229,7 +202,7 @@ func (v GFXCtrl1) WithHsyncOff(on bool) GFXCtrl1 {
 	return v &^ (1 << 18)
 }
 
-// VsyncOff returns VSYNC_OFF.
+// VsyncOff returns bit [19]: Vertical sync off: 0 = disabled, 1 = enabled.
 func (v GFXCtrl1) VsyncOff() bool { return v&(1<<19) != 0 }
 
 // WithVsyncOff returns v with another VsyncOff.
@@ -240,7 +213,7 @@ func (v GFXCtrl1) WithVsyncOff(on bool) GFXCtrl1 {
 	return v &^ (1 << 19)
 }
 
-// ScreenOff returns SCREEN_OFF.
+// ScreenOff returns bit [20]: Screen off: 0 = disabled, 1 = enabled.
 func (v GFXCtrl1) ScreenOff() bool { return v&(1<<20) != 0 }
 
 // WithScreenOff returns v with another ScreenOff.
@@ -251,7 +224,7 @@ func (v GFXCtrl1) WithScreenOff(on bool) GFXCtrl1 {
 	return v &^ (1 << 20)
 }
 
-// DeskOff returns DESK_OFF.
+// DeskOff returns bit [23]: Desk off: 0 = disabled, 1 = enabled.
 func (v GFXCtrl1) DeskOff() bool { return v&(1<<23) != 0 }
 
 // WithDeskOff returns v with another DeskOff.
@@ -262,7 +235,7 @@ func (v GFXCtrl1) WithDeskOff(on bool) GFXCtrl1 {
 	return v &^ (1 << 23)
 }
 
-// VerticalIntrEn returns VERTICAL_INTR_EN.
+// VerticalIntrEn returns bit [30]: 1 = raise the vertical interrupt to the CPU.
 func (v GFXCtrl1) VerticalIntrEn() bool { return v&(1<<30) != 0 }
 
 // WithVerticalIntrEn returns v with another VerticalIntrEn.
@@ -273,7 +246,7 @@ func (v GFXCtrl1) WithVerticalIntrEn(on bool) GFXCtrl1 {
 	return v &^ (1 << 30)
 }
 
-// VerticalIntrSts returns VERTICAL_INTR_STS.
+// VerticalIntrSts returns bit [31] (read-only): Vertical interrupt pending. Clear it by writing 1 to STATUS bit 31.
 func (v GFXCtrl1) VerticalIntrSts() bool { return v&(1<<31) != 0 }
 
 // WithVerticalIntrSts returns v with another VerticalIntrSts.
@@ -284,10 +257,10 @@ func (v GFXCtrl1) WithVerticalIntrSts(on bool) GFXCtrl1 {
 	return v &^ (1 << 31)
 }
 
-// GFXCtrl2.
+// GFXCtrl2: Video DAC power.
 type GFXCtrl2 uint32
 
-// DacEn returns DAC_EN.
+// DacEn returns bit [0]: 1 = power on the video DAC.
 func (v GFXCtrl2) DacEn() bool { return v&1 != 0 }
 
 // WithDacEn returns v with another DacEn.
@@ -298,93 +271,93 @@ func (v GFXCtrl2) WithDacEn(on bool) GFXCtrl2 {
 	return v &^ 1
 }
 
-// VblankLine returns VBLANK_LINE.
-func (v GFXCtrl2) VblankLine() uint16 { return uint16(v >> 20 & 0xfff) }
+// GFXCursor0: Start of the visible part of the cursor image.
+type GFXCursor0 uint32
 
-// WithVblankLine returns v with another VblankLine.
-func (v GFXCtrl2) WithVblankLine(x uint16) GFXCtrl2 { return v&^(0xfff<<20) | GFXCtrl2(x)&0xfff<<20 }
-
-// CursorOffset.
-type CursorOffset uint32
-
-// X returns X.
-func (v CursorOffset) X() uint8 { return uint8(v & 0x3f) }
+// X returns bits [5:0]: X offset into the cursor pattern.
+func (v GFXCursor0) X() uint8 { return uint8(v & 0x3f) }
 
 // WithX returns v with another X.
-func (v CursorOffset) WithX(x uint8) CursorOffset { return v&^0x3f | CursorOffset(x)&0x3f }
+func (v GFXCursor0) WithX(x uint8) GFXCursor0 { return v&^0x3f | GFXCursor0(x)&0x3f }
 
-// Y returns Y.
-func (v CursorOffset) Y() uint8 { return uint8(v >> 8 & 0x3f) }
+// Y returns bits [13:8]: Y offset into the cursor pattern.
+func (v GFXCursor0) Y() uint8 { return uint8(v >> 8 & 0x3f) }
 
 // WithY returns v with another Y.
-func (v CursorOffset) WithY(x uint8) CursorOffset { return v&^(0x3f<<8) | CursorOffset(x)&0x3f<<8 }
+func (v GFXCursor0) WithY(x uint8) GFXCursor0 { return v&^(0x3f<<8) | GFXCursor0(x)&0x3f<<8 }
 
-// CursorPosition.
-type CursorPosition uint32
+// GFXCursor1: Position of the cursor on the screen. The cursor moves when this register is written.
+type GFXCursor1 uint32
 
-// X returns X.
-func (v CursorPosition) X() uint16 { return uint16(v & 0x1fff) }
+// X returns bits [12:0]: X position, 13 bits.
+func (v GFXCursor1) X() uint16 { return uint16(v & 0x1fff) }
 
 // WithX returns v with another X.
-func (v CursorPosition) WithX(x uint16) CursorPosition { return v&^0x1fff | CursorPosition(x)&0x1fff }
+func (v GFXCursor1) WithX(x uint16) GFXCursor1 { return v&^0x1fff | GFXCursor1(x)&0x1fff }
 
-// Y returns Y.
-func (v CursorPosition) Y() uint16 { return uint16(v >> 16 & 0xfff) }
+// Y returns bits [27:16]: Y position, 12 bits.
+func (v GFXCursor1) Y() uint16 { return uint16(v >> 16 & 0xfff) }
 
 // WithY returns v with another Y.
-func (v CursorPosition) WithY(x uint16) CursorPosition {
-	return v&^(0xfff<<16) | CursorPosition(x)&0xfff<<16
-}
+func (v GFXCursor1) WithY(x uint16) GFXCursor1 { return v&^(0xfff<<16) | GFXCursor1(x)&0xfff<<16 }
 
-// Horiz0.
-type Horiz0 uint32
+// GFXHoriz0: Horizontal size.
+type GFXHoriz0 uint32
 
-// Total returns TOTAL.
-func (v Horiz0) Total() uint16 { return uint16(v & 0x1fff) }
+// Total returns bits [12:0]: Pixels of a whole line, minus 1.
+func (v GFXHoriz0) Total() uint16 { return uint16(v & 0x1fff) }
 
 // WithTotal returns v with another Total.
-func (v Horiz0) WithTotal(x uint16) Horiz0 { return v&^0x1fff | Horiz0(x)&0x1fff }
+func (v GFXHoriz0) WithTotal(x uint16) GFXHoriz0 { return v&^0x1fff | GFXHoriz0(x)&0x1fff }
 
-// DisplayEnd returns DISPLAY_END.
-func (v Horiz0) DisplayEnd() uint16 { return uint16(v >> 16 & 0x1fff) }
+// DisplayEnd returns bits [28:16]: Last pixel of the visible line, minus 1.
+func (v GFXHoriz0) DisplayEnd() uint16 { return uint16(v >> 16 & 0x1fff) }
 
 // WithDisplayEnd returns v with another DisplayEnd.
-func (v Horiz0) WithDisplayEnd(x uint16) Horiz0 { return v&^(0x1fff<<16) | Horiz0(x)&0x1fff<<16 }
+func (v GFXHoriz0) WithDisplayEnd(x uint16) GFXHoriz0 {
+	return v&^(0x1fff<<16) | GFXHoriz0(x)&0x1fff<<16
+}
 
-// Horiz1.
-type Horiz1 uint32
+// GFXHoriz1: Horizontal retrace.
+type GFXHoriz1 uint32
 
-// RetraceStart returns RETRACE_START.
-func (v Horiz1) RetraceStart() uint16 { return uint16(v & 0x1fff) }
+// RetraceStart returns bits [12:0]: Pixel where the retrace starts, minus 1.
+func (v GFXHoriz1) RetraceStart() uint16 { return uint16(v & 0x1fff) }
 
 // WithRetraceStart returns v with another RetraceStart.
-func (v Horiz1) WithRetraceStart(x uint16) Horiz1 { return v&^0x1fff | Horiz1(x)&0x1fff }
+func (v GFXHoriz1) WithRetraceStart(x uint16) GFXHoriz1 { return v&^0x1fff | GFXHoriz1(x)&0x1fff }
 
-// RetraceEnd returns RETRACE_END.
-func (v Horiz1) RetraceEnd() uint16 { return uint16(v >> 16 & 0x1fff) }
+// RetraceEnd returns bits [28:16]: Pixel where the retrace ends, minus 1.
+func (v GFXHoriz1) RetraceEnd() uint16 { return uint16(v >> 16 & 0x1fff) }
 
 // WithRetraceEnd returns v with another RetraceEnd.
-func (v Horiz1) WithRetraceEnd(x uint16) Horiz1 { return v&^(0x1fff<<16) | Horiz1(x)&0x1fff<<16 }
+func (v GFXHoriz1) WithRetraceEnd(x uint16) GFXHoriz1 {
+	return v&^(0x1fff<<16) | GFXHoriz1(x)&0x1fff<<16
+}
 
-// Offset.
-type Offset uint32
+// GFXOffset: Line pitch and terminal count.
+type GFXOffset uint32
 
-// DisplayOffset returns DISPLAY_OFFSET.
-func (v Offset) DisplayOffset() uint16 { return uint16(v >> 4 & 0xfff) }
+// DisplayOffset returns bits [15:4]: Distance between lines, bits 15:4, in units of 16 bytes.
+func (v GFXOffset) DisplayOffset() uint16 { return uint16(v >> 4 & 0xfff) }
 
 // WithDisplayOffset returns v with another DisplayOffset.
-func (v Offset) WithDisplayOffset(x uint16) Offset { return v&^(0xfff<<4) | Offset(x)&0xfff<<4 }
+func (v GFXOffset) WithDisplayOffset(x uint16) GFXOffset {
+	return v&^(0xfff<<4) | GFXOffset(x)&0xfff<<4
+}
 
-// TerminalCount returns TERMINAL_COUNT.
-func (v Offset) TerminalCount() uint16 { return uint16(v >> 16 & 0x1fff) }
+// TerminalCount returns bits [28:16]: Terminal count of a line fetch.
+func (v GFXOffset) TerminalCount() uint16 { return uint16(v >> 16 & 0x1fff) }
 
 // WithTerminalCount returns v with another TerminalCount.
-func (v Offset) WithTerminalCount(x uint16) Offset { return v&^(0x1fff<<16) | Offset(x)&0x1fff<<16 }
+func (v GFXOffset) WithTerminalCount(x uint16) GFXOffset {
+	return v&^(0x1fff<<16) | GFXOffset(x)&0x1fff<<16
+}
 
-// GFXStatus.
+// GFXStatus: Raster state, interrupt clear and colour signatures of the picture.
 type GFXStatus uint32
 
-// VerticalRetrace returns VERTICAL_RETRACE.
+// VerticalRetrace returns bit [0] (read-only): Vertical retrace signal, read back.
 func (v GFXStatus) VerticalRetrace() bool { return v&1 != 0 }
 
 // WithVerticalRetrace returns v with another VerticalRetrace.
@@ -395,7 +368,7 @@ func (v GFXStatus) WithVerticalRetrace(on bool) GFXStatus {
 	return v &^ 1
 }
 
-// VerticalDisplayEn returns VERTICAL_DISPLAY_EN.
+// VerticalDisplayEn returns bit [1] (read-only): Vertical display enable, read back.
 func (v GFXStatus) VerticalDisplayEn() bool { return v&(1<<1) != 0 }
 
 // WithVerticalDisplayEn returns v with another VerticalDisplayEn.
@@ -406,7 +379,7 @@ func (v GFXStatus) WithVerticalDisplayEn(on bool) GFXStatus {
 	return v &^ (1 << 1)
 }
 
-// HorizontalRetrace returns HORIZONTAL_RETRACE.
+// HorizontalRetrace returns bit [2] (read-only): Horizontal retrace signal, read back.
 func (v GFXStatus) HorizontalRetrace() bool { return v&(1<<2) != 0 }
 
 // WithHorizontalRetrace returns v with another HorizontalRetrace.
@@ -417,7 +390,7 @@ func (v GFXStatus) WithHorizontalRetrace(on bool) GFXStatus {
 	return v &^ (1 << 2)
 }
 
-// HorizontalDisplayEn returns HORIZONTAL_DISPLAY_EN.
+// HorizontalDisplayEn returns bit [3] (read-only): Horizontal display enable, read back.
 func (v GFXStatus) HorizontalDisplayEn() bool { return v&(1<<3) != 0 }
 
 // WithHorizontalDisplayEn returns v with another HorizontalDisplayEn.
@@ -428,7 +401,7 @@ func (v GFXStatus) WithHorizontalDisplayEn(on bool) GFXStatus {
 	return v &^ (1 << 3)
 }
 
-// OddField returns ODD_FIELD.
+// OddField returns bit [4] (read-only): Odd field frame state.
 func (v GFXStatus) OddField() bool { return v&(1<<4) != 0 }
 
 // WithOddField returns v with another OddField.
@@ -439,7 +412,7 @@ func (v GFXStatus) WithOddField(on bool) GFXStatus {
 	return v &^ (1 << 4)
 }
 
-// OddFieldSync returns ODD_FIELD_SYNC.
+// OddFieldSync returns bit [5] (read-only): Odd field sync state.
 func (v GFXStatus) OddFieldSync() bool { return v&(1<<5) != 0 }
 
 // WithOddFieldSync returns v with another OddFieldSync.
@@ -450,13 +423,13 @@ func (v GFXStatus) WithOddFieldSync(on bool) GFXStatus {
 	return v &^ (1 << 5)
 }
 
-// BlueSignature returns BLUE_SIGNATURE.
+// BlueSignature returns bits [15:8] (read-only): Blue signature.
 func (v GFXStatus) BlueSignature() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithBlueSignature returns v with another BlueSignature.
 func (v GFXStatus) WithBlueSignature(x uint8) GFXStatus { return v&^(0xff<<8) | GFXStatus(x)&0xff<<8 }
 
-// GreenSignature returns GREEN_SIGNATURE.
+// GreenSignature returns bits [23:16] (read-only): Green signature.
 func (v GFXStatus) GreenSignature() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithGreenSignature returns v with another GreenSignature.
@@ -464,62 +437,92 @@ func (v GFXStatus) WithGreenSignature(x uint8) GFXStatus {
 	return v&^(0xff<<16) | GFXStatus(x)&0xff<<16
 }
 
-// RedSignature returns RED_SIGNATURE.
-func (v GFXStatus) RedSignature() uint8 { return uint8(v >> 24 & 0xff) }
+// RedSignature returns bits [30:24] (read-only): Red signature, bits 6:0.
+func (v GFXStatus) RedSignature() uint8 { return uint8(v >> 24 & 0x7f) }
 
 // WithRedSignature returns v with another RedSignature.
-func (v GFXStatus) WithRedSignature(x uint8) GFXStatus { return v&^(0xff<<24) | GFXStatus(x)&0xff<<24 }
+func (v GFXStatus) WithRedSignature(x uint8) GFXStatus { return v&^(0x7f<<24) | GFXStatus(x)&0x7f<<24 }
 
-// Status5.
-type Status5 uint32
+// IntrClear returns bit [31] (write 1 to clear): Write 1 to clear CTRL1.VERTICAL_INTR_STS. Reads as bit 7 of the red signature.
+func (v GFXStatus) IntrClear() bool { return v&(1<<31) != 0 }
 
-// VerticalCount returns VERTICAL_COUNT.
-func (v Status5) VerticalCount() uint16 { return uint16(v & 0xfff) }
+// WithIntrClear returns v with another IntrClear.
+func (v GFXStatus) WithIntrClear(on bool) GFXStatus {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// GFXStatus5: Vertical count.
+type GFXStatus5 uint32
+
+// VerticalCount returns bits [11:0]: Vertical count.
+func (v GFXStatus5) VerticalCount() uint16 { return uint16(v & 0xfff) }
 
 // WithVerticalCount returns v with another VerticalCount.
-func (v Status5) WithVerticalCount(x uint16) Status5 { return v&^0xfff | Status5(x)&0xfff }
+func (v GFXStatus5) WithVerticalCount(x uint16) GFXStatus5 { return v&^0xfff | GFXStatus5(x)&0xfff }
 
-// Throd.
-type Throd uint32
+// GFXThrod: Fetch thresholds of the display.
+type GFXThrod uint32
 
-// Low returns LOW.
-func (v Throd) Low() uint8 { return uint8(v & 0xff) }
+// Low returns bits [7:0]: Low threshold.
+func (v GFXThrod) Low() uint8 { return uint8(v & 0xff) }
 
 // WithLow returns v with another Low.
-func (v Throd) WithLow(x uint8) Throd { return v&^0xff | Throd(x)&0xff }
+func (v GFXThrod) WithLow(x uint8) GFXThrod { return v&^0xff | GFXThrod(x)&0xff }
 
-// High returns HIGH.
-func (v Throd) High() uint8 { return uint8(v >> 8 & 0xff) }
+// High returns bits [15:8]: High threshold.
+func (v GFXThrod) High() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithHigh returns v with another High.
-func (v Throd) WithHigh(x uint8) Throd { return v&^(0xff<<8) | Throd(x)&0xff<<8 }
+func (v GFXThrod) WithHigh(x uint8) GFXThrod { return v&^(0xff<<8) | GFXThrod(x)&0xff<<8 }
 
-// Vert0.
-type Vert0 uint32
+// GFXValue32: A plain 32-bit value.
+type GFXValue32 uint32
 
-// Total returns TOTAL.
-func (v Vert0) Total() uint16 { return uint16(v & 0xfff) }
+// Value returns VALUE: The register value.
+func (v GFXValue32) Value() uint32 { return uint32(v) }
+
+// WithValue returns v with another Value.
+func (v GFXValue32) WithValue(x uint32) GFXValue32 { return GFXValue32(x) }
+
+// GFXVert0: Vertical size.
+type GFXVert0 uint32
+
+// Total returns bits [11:0]: Lines of a whole frame, minus 1.
+func (v GFXVert0) Total() uint16 { return uint16(v & 0xfff) }
 
 // WithTotal returns v with another Total.
-func (v Vert0) WithTotal(x uint16) Vert0 { return v&^0xfff | Vert0(x)&0xfff }
+func (v GFXVert0) WithTotal(x uint16) GFXVert0 { return v&^0xfff | GFXVert0(x)&0xfff }
 
-// DisplayEnd returns DISPLAY_END.
-func (v Vert0) DisplayEnd() uint16 { return uint16(v >> 16 & 0xfff) }
+// DisplayEnd returns bits [27:16]: Last visible line, minus 1.
+func (v GFXVert0) DisplayEnd() uint16 { return uint16(v >> 16 & 0xfff) }
 
 // WithDisplayEnd returns v with another DisplayEnd.
-func (v Vert0) WithDisplayEnd(x uint16) Vert0 { return v&^(0xfff<<16) | Vert0(x)&0xfff<<16 }
+func (v GFXVert0) WithDisplayEnd(x uint16) GFXVert0 { return v&^(0xfff<<16) | GFXVert0(x)&0xfff<<16 }
 
-// Vert1.
-type Vert1 uint32
+// GFXVert1: Vertical retrace.
+type GFXVert1 uint32
 
-// RetraceStart returns RETRACE_START.
-func (v Vert1) RetraceStart() uint16 { return uint16(v & 0xfff) }
+// RetraceStart returns bits [11:0]: Line where the retrace starts, minus 1.
+func (v GFXVert1) RetraceStart() uint16 { return uint16(v & 0xfff) }
 
 // WithRetraceStart returns v with another RetraceStart.
-func (v Vert1) WithRetraceStart(x uint16) Vert1 { return v&^0xfff | Vert1(x)&0xfff }
+func (v GFXVert1) WithRetraceStart(x uint16) GFXVert1 { return v&^0xfff | GFXVert1(x)&0xfff }
 
-// RetraceEnd returns RETRACE_END.
-func (v Vert1) RetraceEnd() uint16 { return uint16(v >> 16 & 0xfff) }
+// RetraceEnd returns bits [27:16]: Line where the retrace ends, minus 1.
+func (v GFXVert1) RetraceEnd() uint16 { return uint16(v >> 16 & 0xfff) }
 
 // WithRetraceEnd returns v with another RetraceEnd.
-func (v Vert1) WithRetraceEnd(x uint16) Vert1 { return v&^(0xfff<<16) | Vert1(x)&0xfff<<16 }
+func (v GFXVert1) WithRetraceEnd(x uint16) GFXVert1 { return v&^(0xfff<<16) | GFXVert1(x)&0xfff<<16 }
+
+// GFXColor: Pixel format.
+type GFXColor uint8
+
+const (
+	// 16 bits per pixel.
+	GFXColorRgb565 GFXColor = 0
+	// 32 bits per pixel.
+	GFXColorXrgb8888 GFXColor = 2
+)
