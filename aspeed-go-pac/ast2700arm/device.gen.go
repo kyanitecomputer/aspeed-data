@@ -9,6 +9,14 @@ const (
 	SCU0Base = 0x12c02000
 	// SDRAM controller
 	SdrammcBase = 0x12c00000
+	// Arbiter of DRAM port 1, 8 masters
+	Darb0Base = 0x12c01000
+	// Arbiter of DRAM port 2, 8 masters
+	Darb1Base = 0x12c01100
+	// Arbiter of DRAM port 3, 16 masters
+	Darb2Base = 0x12c01200
+	// Arbiter of DRAM port 4, 4 masters
+	Darb3Base = 0x12c01300
 )
 
 // Interrupt numbers.

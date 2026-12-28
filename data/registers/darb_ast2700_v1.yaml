@@ -1,0 +1,564 @@
+# AST2700 memory bus arbiter (DARB). Four instances on the CPU die, each in front of one
+# AXI port of the DRAM controller (port 1 to 4). They choose one request out of the
+# requests of up to 16 bus masters before the controller sees them.
+#
+# Masters of each instance (the bit n of the per-master masks is master n):
+#   DARB0 (DRAM port 1, 8 masters): 0 video high priority (writes only), 1 video low
+#     priority, 2 and 3 USB 2.0 devices A1 and A2, 4 E2M, 5 MCTP, 6 H2M, 7 MHAC.
+#   DARB1 (DRAM port 2, 8 masters): 0 and 1 USB 2.0 devices B1 and B2, 2 VGA1 cursor and
+#     text reads (reads only), 3 VGA1 legacy engine, 4 TSP instructions (reads only),
+#     5 video flag, 6 MCTP8, 7 UHCI.
+#   DARB2 (DRAM port 3, 16 masters): 0 and 1 USB 3.0 devices A1 and B1, 2 SHA3, 3 VGA2
+#     cursor read (reads only), 4 VGA2 legacy engine, 5 TSP data, 6 E2M1, 7 graphic
+#     controller (reads only), 8 and 9 RVAS 1 and 2, 10 MHMAC, 11 M2D data, 12 M2D2
+#     data, 13 SSP instructions (reads only), 14 SSP data, 15 XDMA8.
+#   DARB3 (DRAM port 4, 4 masters): 0 XDMA, 1 SDIO, 2 reserved, 3 SLI.
+# Registers of a master that an instance does not have do nothing.
+
+block/DARB:
+  description: >
+    Memory bus arbiter: arbitration policy, priorities, access attributes,
+    bandwidth limits and recovery after a master reset.
+  items:
+    - name: CONFIG
+      description: >
+        Arbitration configuration. Reset 0x70701.
+      byte_offset: 0x0
+      fieldset: CONFIG
+
+    - name: INTR_STS
+      description: >
+        Interrupt status. A set bit is an event that has not been cleared.
+        Reset 0.
+      byte_offset: 0x4
+      access: Read
+      fieldset: INTR
+
+    - name: INTR_CLR
+      description: >
+        Interrupt clear. Write 1 to clear the status bit. Reset 0.
+      byte_offset: 0x8
+      access: Write
+      fieldset: INTR
+
+    - name: INTR_MASK
+      description: >
+        Interrupt mask. 0 = interrupt on, 1 = masked. Reset 0xF.
+      byte_offset: 0xc
+      fieldset: INTR
+
+    - name: PORT_CFG
+      description: >
+        Reset and blocking of masters. Reset 0.
+      byte_offset: 0x10
+      fieldset: DARB_PORT_CFG
+
+    - name: PORT_STS
+      description: >
+        Latest bus errors. Reset 0.
+      byte_offset: 0x14
+      access: Read
+      fieldset: DARB_PORT_STS
+
+    - name: LOCK_STS
+      description: >
+        Masters that the bandwidth limiter holds back. Reset 0.
+      byte_offset: 0x18
+      access: Read
+      fieldset: DARB_LOCK_STS
+
+    - name: LOCK_CLR
+      description: >
+        Lets locked masters go on. Reset 0.
+      byte_offset: 0x1c
+      fieldset: DARB_LOCK_CLR
+
+    - name: RD_ULTRA_PRIO
+      description: >
+        Reads of masters with ultra-high priority. Reset 0.
+      byte_offset: 0x20
+      fieldset: DARB_RD_ULTRA_PRIO
+
+    - name: RD_PRIO_DIS
+      description: >
+        Reads of masters that skip the high priority check. Reset 0.
+      byte_offset: 0x24
+      fieldset: DARB_RD_PRIO_DIS
+
+    - name: RD_PRIV
+      description: >
+        Privilege of reads (protected by PROT_LOCK). Reset 0.
+      byte_offset: 0x28
+      fieldset: DARB_RD_PRIV
+
+    - name: RD_NONSEC
+      description: >
+        Security of reads (protected by PROT_LOCK). Reset 0.
+      byte_offset: 0x2c
+      fieldset: DARB_RD_NONSEC
+
+    - name: WR_ULTRA_PRIO
+      description: >
+        Writes of masters with ultra-high priority. Reset 0.
+      byte_offset: 0x30
+      fieldset: DARB_WR_ULTRA_PRIO
+
+    - name: WR_PRIO_DIS
+      description: >
+        Writes of masters that skip the high priority check. Reset 0.
+      byte_offset: 0x34
+      fieldset: DARB_WR_PRIO_DIS
+
+    - name: WR_PRIV
+      description: >
+        Privilege of writes (protected by PROT_LOCK). Reset 0.
+      byte_offset: 0x38
+      fieldset: DARB_WR_PRIV
+
+    - name: WR_NONSEC
+      description: >
+        Security of writes (protected by PROT_LOCK). Reset 0.
+      byte_offset: 0x3c
+      fieldset: DARB_WR_NONSEC
+
+    - name: BW_CTRL
+      description: >
+        Bandwidth limiter of master n. When the data in a period passes the
+        target, the master is locked until the period ends. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x40
+      fieldset: DARB_BW_CTRL
+
+    - name: DEBUG0
+      description: >
+        Debug output. Reset 0.
+      byte_offset: 0x80
+      access: Read
+      fieldset: DARB_DEBUG0
+
+    - name: DEBUG1
+      description: >
+        Debug control. Reset 0.
+      byte_offset: 0x84
+      fieldset: DARB_DEBUG1
+
+    - name: RECOVERY_CTRL
+      description: >
+        Recovery of requests when a master is reset. Reset 0.
+      byte_offset: 0x88
+      fieldset: DARB_RECOVERY_CTRL
+
+    - name: RECOVERY_STS
+      description: >
+        Requests that wait for an answer after a master reset. Reset 0.
+      byte_offset: 0x8c
+      access: Read
+      fieldset: DARB_RECOVERY_STS
+
+    - name: RECOVERY_INTR_STS
+      description: >
+        Recovery events of the masters. Reset 0.
+      byte_offset: 0x90
+      access: Read
+      fieldset: DARB_RECOVERY_INTR_STS
+
+    - name: PROT_LOCK
+      description: >
+        Lock of the protection registers RD_PRIV, RD_NONSEC, WR_PRIV and
+        WR_NONSEC. Only the master CPU may write it. Reset 0.
+      byte_offset: 0x98
+      fieldset: DARB_PROT_LOCK
+
+    - name: PROT_LOCK_RESET
+      description: >
+        Unlock of the protection registers, but only when an external pin from
+        OTP asks for the bypass. Reset 0.
+      byte_offset: 0x9c
+      fieldset: DARB_PROT_LOCK_RESET
+
+fieldset/CONFIG:
+  description: >
+    Arbitration configuration.
+  fields:
+    - name: PAGE_SIZE
+      description: >
+        Bits [1:0]: DRAM page size for page matching. Use 2 KiB for both DDR4
+        and DDR5.
+      bit_offset: 0
+      bit_size: 2
+      enum: PageSize
+    - name: WR_ARB_DIS
+      description: >
+        Bit [2]: 1 = disable the write arbiter.
+      bit_offset: 2
+      bit_size: 1
+    - name: RD_ARB_DIS
+      description: >
+        Bit [3]: 1 = disable the read arbiter.
+      bit_offset: 3
+      bit_size: 1
+    - name: RD_POLICY
+      description: >
+        Bit [4]: Normal priority reads: keep serving the previous master, or
+        go round robin to the next candidate.
+      bit_offset: 4
+      bit_size: 1
+    - name: WR_POLICY
+      description: >
+        Bit [5]: Normal priority writes: keep serving the previous master, or
+        go round robin to the next candidate.
+      bit_offset: 5
+      bit_size: 1
+    - name: RD_ULTRA_PAGE_MATCH
+      description: >
+        Bit [6]: Ultra-high priority reads: 0 = fixed priority, 1 = prefer the
+        same DRAM page.
+      bit_offset: 6
+      bit_size: 1
+    - name: WR_ULTRA_PAGE_MATCH
+      description: >
+        Bit [7]: Ultra-high priority writes: 0 = fixed priority, 1 = prefer
+        the same DRAM page.
+      bit_offset: 7
+      bit_size: 1
+    - name: RD_MAX_GRANT
+      description: >
+        Bits [13:8]: Most requests the read arbiter grants in a row, minus 1.
+        Only used when the policy keeps the previous master.
+      bit_offset: 8
+      bit_size: 6
+    - name: WR_MAX_GRANT
+      description: >
+        Bits [21:16]: Most requests the write arbiter grants in a row, minus
+        1. Only used when the policy keeps the previous master.
+      bit_offset: 16
+      bit_size: 6
+    - name: REF_CLK_24M
+      description: >
+        Bit [24]: Reference clock of the bandwidth limiters: 0 = 25 MHz, 1 =
+        24 MHz.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/INTR:
+  description: >
+    Events of the arbiter, one bit each. The same bits are in the status,
+    clear and mask registers.
+  fields:
+    - name: RD_ERR
+      description: >
+        Bit [0]: A read did not get an OKAY response.
+      bit_offset: 0
+      bit_size: 1
+    - name: WR_ERR
+      description: >
+        Bit [1]: A write did not get an OKAY response.
+      bit_offset: 1
+      bit_size: 1
+    - name: RECOVERY_START
+      description: >
+        Bit [2]: A master reset was seen and the recovery is ready to start.
+      bit_offset: 2
+      bit_size: 1
+    - name: RECOVERY_END
+      description: >
+        Bit [3]: A master reset recovery is over.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/DARB_PORT_CFG:
+  description: >
+    Reset and blocking of masters.
+  fields:
+    - name: BLOCK_MASTER
+      description: >
+        Bits [15:0]: Bit n blocks master n from the arbiter: 0 = allowed, 1 =
+        blocked.
+      bit_offset: 0
+      bit_size: 16
+    - name: RESET_MASTER
+      description: >
+        Bits [31:16]: Bit n resets the data counter of master n when written
+        with 1 and then 0, for a master that failed.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/DARB_PORT_STS:
+  description: >
+    Latest bus errors.
+  fields:
+    - name: RD_ERR_ID
+      description: >
+        Bits [7:0]: ID of the latest failed read.
+      bit_offset: 0
+      bit_size: 8
+    - name: RD_ERR_COUNT
+      description: >
+        Bits [15:8]: Read responses with an error.
+      bit_offset: 8
+      bit_size: 8
+    - name: WR_ERR_ID
+      description: >
+        Bits [23:16]: ID of the latest failed write.
+      bit_offset: 16
+      bit_size: 8
+    - name: WR_ERR_COUNT
+      description: >
+        Bits [31:24]: Write responses with an error.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/DARB_LOCK_STS:
+  description: >
+    Masters that the bandwidth limiter holds back.
+  fields:
+    - name: RD_LOCKED
+      description: >
+        Bits [15:0]: Bit n = 1: reads of master n are locked.
+      bit_offset: 0
+      bit_size: 16
+    - name: WR_LOCKED
+      description: >
+        Bits [31:16]: Bit n = 1: writes of master n are locked.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/DARB_LOCK_CLR:
+  description: >
+    Lets locked masters go on.
+  fields:
+    - name: CLEAR
+      description: >
+        Bits [15:0] (write 1 to clear): Bit n clears the limiter counter and
+        the lock of master n.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/DARB_RD_ULTRA_PRIO:
+  description: >
+    Reads of masters with ultra-high priority.
+  fields:
+    - name: EN
+      description: >
+        Bits [15:0]: Bit n = 1: ultra-high priority for the reads of master n.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/DARB_RD_PRIO_DIS:
+  description: >
+    Reads of masters that skip the high priority check.
+  fields:
+    - name: DIS
+      description: >
+        Bits [15:0]: Bit n = 1: the reads of master n skip the high priority
+        check.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/DARB_RD_PRIV:
+  description: >
+    Privilege of reads (protected by PROT_LOCK).
+  fields:
+    - name: PRIV
+      description: >
+        Bits [15:0]: Bit n: 0 = reads of master n are sent as non-privileged,
+        1 = as privileged.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/DARB_RD_NONSEC:
+  description: >
+    Security of reads (protected by PROT_LOCK).
+  fields:
+    - name: NONSEC
+      description: >
+        Bits [15:0]: Bit n: 0 = reads of master n are sent as secure, 1 = as
+        non-secure.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/DARB_WR_ULTRA_PRIO:
+  description: >
+    Writes of masters with ultra-high priority.
+  fields:
+    - name: EN
+      description: >
+        Bits [15:0]: Bit n = 1: ultra-high priority for the writes of master
+        n.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/DARB_WR_PRIO_DIS:
+  description: >
+    Writes of masters that skip the high priority check.
+  fields:
+    - name: DIS
+      description: >
+        Bits [15:0]: Bit n = 1: the writes of master n skip the high priority
+        check.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/DARB_WR_PRIV:
+  description: >
+    Privilege of writes (protected by PROT_LOCK).
+  fields:
+    - name: PRIV
+      description: >
+        Bits [15:0]: Bit n: 0 = writes of master n are sent as non-privileged,
+        1 = as privileged.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/DARB_WR_NONSEC:
+  description: >
+    Security of writes (protected by PROT_LOCK).
+  fields:
+    - name: NONSEC
+      description: >
+        Bits [15:0]: Bit n: 0 = writes of master n are sent as secure, 1 = as
+        non-secure.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/DARB_BW_CTRL:
+  description: >
+    Bandwidth limiter of master n. When the data in a period passes the
+    target, the master is locked until the period ends.
+  fields:
+    - name: PERIOD
+      description: >
+        Bits [11:0]: Length of the period, in cycles of the reference clock
+        selected in CONFIG.REF_CLK_24M.
+      bit_offset: 0
+      bit_size: 12
+    - name: TARGET
+      description: >
+        Bits [23:16]: Most data per period, in units of SIZE_256.
+      bit_offset: 16
+      bit_size: 8
+    - name: EN
+      description: >
+        Bit [24]: Enable the limiter. TARGET and PERIOD must not be 0 then.
+      bit_offset: 24
+      bit_size: 1
+    - name: MODE
+      description: >
+        Bit [25]: What is counted: 0 = reads, 1 = writes.
+      bit_offset: 25
+      bit_size: 1
+    - name: SIZE_256
+      description: >
+        Bit [26]: Unit of TARGET: 0 = 16 bytes, 1 = 256 bytes.
+      bit_offset: 26
+      bit_size: 1
+
+fieldset/DARB_DEBUG0:
+  description: >
+    Debug output.
+  fields:
+    - name: OUT
+      description: >
+        Bits [31:0]: Debug value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/DARB_DEBUG1:
+  description: >
+    Debug control.
+  fields:
+    - name: SEL
+      description: >
+        Bits [2:0]: Selects what DEBUG0 shows.
+      bit_offset: 0
+      bit_size: 3
+
+fieldset/DARB_RECOVERY_CTRL:
+  description: >
+    Recovery of requests when a master is reset.
+  fields:
+    - name: RECOVERY_DIS
+      description: >
+        Bits [15:0]: Bit n = 1: no request recovery when master n is reset.
+      bit_offset: 0
+      bit_size: 16
+    - name: INTR_DIS
+      description: >
+        Bits [31:16]: Bit n = 1: no recovery interrupt for master n.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/DARB_RECOVERY_STS:
+  description: >
+    Requests that wait for an answer after a master reset.
+  fields:
+    - name: RD_PENDING
+      description: >
+        Bits [15:0]: Bit n = 1: a read response of master n is being waited
+        for.
+      bit_offset: 0
+      bit_size: 16
+    - name: WR_PENDING
+      description: >
+        Bits [31:16]: Bit n = 1: a write response of master n is being waited
+        for.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/DARB_RECOVERY_INTR_STS:
+  description: >
+    Recovery events of the masters.
+  fields:
+    - name: RESET
+      description: >
+        Bits [15:0]: Bit n = 1: master n was reset.
+      bit_offset: 0
+      bit_size: 16
+    - name: END
+      description: >
+        Bits [31:16]: Bit n = 1: the recovery of master n is over.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/DARB_PROT_LOCK:
+  description: >
+    Lock of the protection registers RD_PRIV, RD_NONSEC, WR_PRIV and
+    WR_NONSEC. Only the master CPU may write it.
+  fields:
+    - name: LOCK
+      description: >
+        Bit [0]: Write 1 to lock them until the next reset. Reads 1 when
+        locked.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/DARB_PROT_LOCK_RESET:
+  description: >
+    Unlock of the protection registers, but only when an external pin from OTP
+    asks for the bypass.
+  fields:
+    - name: UNLOCK
+      description: >
+        Bit [0] (write 1 to clear): Clear the lock in the bypass case.
+      bit_offset: 0
+      bit_size: 1
+
+enum/PageSize:
+  description: >
+    DRAM page size.
+  bit_size: 2
+  variants:
+    - name: KB1
+      description: >
+        1 KiB.
+      value: 0
+    - name: KB2
+      description: >
+        2 KiB.
+      value: 1
+    - name: KB4
+      description: >
+        4 KiB.
+      value: 2

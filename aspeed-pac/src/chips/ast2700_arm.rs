@@ -383,6 +383,22 @@ pub enum Interrupt {
 pub const SDRAMMC: sdrammc_ast2700_v1::SDRAMMC = unsafe {
     sdrammc_ast2700_v1::SDRAMMC::from_ptr(0x12c0_0000usize as _)
 };
+///Arbiter of DRAM port 1, 8 masters
+pub const DARB0: darb_ast2700_v1::DARB = unsafe {
+    darb_ast2700_v1::DARB::from_ptr(0x12c0_1000usize as _)
+};
+///Arbiter of DRAM port 2, 8 masters
+pub const DARB1: darb_ast2700_v1::DARB = unsafe {
+    darb_ast2700_v1::DARB::from_ptr(0x12c0_1100usize as _)
+};
+///Arbiter of DRAM port 3, 16 masters
+pub const DARB2: darb_ast2700_v1::DARB = unsafe {
+    darb_ast2700_v1::DARB::from_ptr(0x12c0_1200usize as _)
+};
+///Arbiter of DRAM port 4, 4 masters
+pub const DARB3: darb_ast2700_v1::DARB = unsafe {
+    darb_ast2700_v1::DARB::from_ptr(0x12c0_1300usize as _)
+};
 ///System control unit of the CPU die
 pub const SCU0: scu0_ast2700_v1::SCU0 = unsafe {
     scu0_ast2700_v1::SCU0::from_ptr(0x12c0_2000usize as _)
@@ -459,6 +475,1426 @@ pub mod common {
             let mut val = self.read();
             f(&mut val);
             self.write_value(val);
+        }
+    }
+}
+pub mod darb_ast2700_v1 {
+    ///Memory bus arbiter: arbitration policy, priorities, access attributes, bandwidth limits and recovery after a master reset.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for DARB {}
+    unsafe impl Sync for DARB {}
+    impl DARB {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Arbitration configuration. Reset 0x70701.
+        #[inline(always)]
+        pub const fn CONFIG(self) -> crate::common::Reg<CONFIG, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt status. A set bit is an event that has not been cleared. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STS(self) -> crate::common::Reg<INTR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Interrupt clear. Write 1 to clear the status bit. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_CLR(self) -> crate::common::Reg<INTR, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt mask. 0 = interrupt on, 1 = masked. Reset 0xF.
+        #[inline(always)]
+        pub const fn INTR_MASK(self) -> crate::common::Reg<INTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Reset and blocking of masters. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_CFG(
+            self,
+        ) -> crate::common::Reg<DARB_PORT_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Latest bus errors. Reset 0.
+        #[inline(always)]
+        pub const fn PORT_STS(
+            self,
+        ) -> crate::common::Reg<DARB_PORT_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Masters that the bandwidth limiter holds back. Reset 0.
+        #[inline(always)]
+        pub const fn LOCK_STS(
+            self,
+        ) -> crate::common::Reg<DARB_LOCK_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Lets locked masters go on. Reset 0.
+        #[inline(always)]
+        pub const fn LOCK_CLR(
+            self,
+        ) -> crate::common::Reg<DARB_LOCK_CLR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Reads of masters with ultra-high priority. Reset 0.
+        #[inline(always)]
+        pub const fn RD_ULTRA_PRIO(
+            self,
+        ) -> crate::common::Reg<DARB_RD_ULTRA_PRIO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Reads of masters that skip the high priority check. Reset 0.
+        #[inline(always)]
+        pub const fn RD_PRIO_DIS(
+            self,
+        ) -> crate::common::Reg<DARB_RD_PRIO_DIS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Privilege of reads (protected by PROT_LOCK). Reset 0.
+        #[inline(always)]
+        pub const fn RD_PRIV(
+            self,
+        ) -> crate::common::Reg<DARB_RD_PRIV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Security of reads (protected by PROT_LOCK). Reset 0.
+        #[inline(always)]
+        pub const fn RD_NONSEC(
+            self,
+        ) -> crate::common::Reg<DARB_RD_NONSEC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Writes of masters with ultra-high priority. Reset 0.
+        #[inline(always)]
+        pub const fn WR_ULTRA_PRIO(
+            self,
+        ) -> crate::common::Reg<DARB_WR_ULTRA_PRIO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Writes of masters that skip the high priority check. Reset 0.
+        #[inline(always)]
+        pub const fn WR_PRIO_DIS(
+            self,
+        ) -> crate::common::Reg<DARB_WR_PRIO_DIS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Privilege of writes (protected by PROT_LOCK). Reset 0.
+        #[inline(always)]
+        pub const fn WR_PRIV(
+            self,
+        ) -> crate::common::Reg<DARB_WR_PRIV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Security of writes (protected by PROT_LOCK). Reset 0.
+        #[inline(always)]
+        pub const fn WR_NONSEC(
+            self,
+        ) -> crate::common::Reg<DARB_WR_NONSEC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Bandwidth limiter of master n. When the data in a period passes the target, the master is locked until the period ends. Reset 0.
+        #[inline(always)]
+        pub const fn BW_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<DARB_BW_CTRL, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x40usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Debug output. Reset 0.
+        #[inline(always)]
+        pub const fn DEBUG0(self) -> crate::common::Reg<DARB_DEBUG0, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Debug control. Reset 0.
+        #[inline(always)]
+        pub const fn DEBUG1(self) -> crate::common::Reg<DARB_DEBUG1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Recovery of requests when a master is reset. Reset 0.
+        #[inline(always)]
+        pub const fn RECOVERY_CTRL(
+            self,
+        ) -> crate::common::Reg<DARB_RECOVERY_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Requests that wait for an answer after a master reset. Reset 0.
+        #[inline(always)]
+        pub const fn RECOVERY_STS(
+            self,
+        ) -> crate::common::Reg<DARB_RECOVERY_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Recovery events of the masters. Reset 0.
+        #[inline(always)]
+        pub const fn RECOVERY_INTR_STS(
+            self,
+        ) -> crate::common::Reg<DARB_RECOVERY_INTR_STS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Lock of the protection registers RD_PRIV, RD_NONSEC, WR_PRIV and WR_NONSEC. Only the master CPU may write it. Reset 0.
+        #[inline(always)]
+        pub const fn PROT_LOCK(
+            self,
+        ) -> crate::common::Reg<DARB_PROT_LOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Unlock of the protection registers, but only when an external pin from OTP asks for the bypass. Reset 0.
+        #[inline(always)]
+        pub const fn PROT_LOCK_RESET(
+            self,
+        ) -> crate::common::Reg<DARB_PROT_LOCK_RESET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+    }
+    ///Arbitration configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CONFIG(pub u32);
+    impl CONFIG {
+        ///Bits \[1:0\]: DRAM page size for page matching. Use 2 KiB for both DDR4 and DDR5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGE_SIZE(&self) -> PageSize {
+            let val = (self.0 >> 0usize) & 0x03;
+            PageSize::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: DRAM page size for page matching. Use 2 KiB for both DDR4 and DDR5.
+        #[inline(always)]
+        pub const fn set_PAGE_SIZE(&mut self, val: PageSize) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[2\]: 1 = disable the write arbiter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_ARB_DIS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = disable the write arbiter.
+        #[inline(always)]
+        pub const fn set_WR_ARB_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = disable the read arbiter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_ARB_DIS(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = disable the read arbiter.
+        #[inline(always)]
+        pub const fn set_RD_ARB_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Normal priority reads: keep serving the previous master, or go round robin to the next candidate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_POLICY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Normal priority reads: keep serving the previous master, or go round robin to the next candidate.
+        #[inline(always)]
+        pub const fn set_RD_POLICY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Normal priority writes: keep serving the previous master, or go round robin to the next candidate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_POLICY(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Normal priority writes: keep serving the previous master, or go round robin to the next candidate.
+        #[inline(always)]
+        pub const fn set_WR_POLICY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Ultra-high priority reads: 0 = fixed priority, 1 = prefer the same DRAM page.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_ULTRA_PAGE_MATCH(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Ultra-high priority reads: 0 = fixed priority, 1 = prefer the same DRAM page.
+        #[inline(always)]
+        pub const fn set_RD_ULTRA_PAGE_MATCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Ultra-high priority writes: 0 = fixed priority, 1 = prefer the same DRAM page.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_ULTRA_PAGE_MATCH(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Ultra-high priority writes: 0 = fixed priority, 1 = prefer the same DRAM page.
+        #[inline(always)]
+        pub const fn set_WR_ULTRA_PAGE_MATCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[13:8\]: Most requests the read arbiter grants in a row, minus 1. Only used when the policy keeps the previous master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_MAX_GRANT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Most requests the read arbiter grants in a row, minus 1. Only used when the policy keeps the previous master.
+        #[inline(always)]
+        pub const fn set_RD_MAX_GRANT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[21:16\]: Most requests the write arbiter grants in a row, minus 1. Only used when the policy keeps the previous master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_MAX_GRANT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Most requests the write arbiter grants in a row, minus 1. Only used when the policy keeps the previous master.
+        #[inline(always)]
+        pub const fn set_WR_MAX_GRANT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bit \[24\]: Reference clock of the bandwidth limiters: 0 = 25 MHz, 1 = 24 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REF_CLK_24M(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Reference clock of the bandwidth limiters: 0 = 25 MHz, 1 = 24 MHz.
+        #[inline(always)]
+        pub const fn set_REF_CLK_24M(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for CONFIG {
+        #[inline(always)]
+        fn default() -> CONFIG {
+            CONFIG(0)
+        }
+    }
+    impl core::fmt::Debug for CONFIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CONFIG")
+                .field("PAGE_SIZE", &self.PAGE_SIZE())
+                .field("WR_ARB_DIS", &self.WR_ARB_DIS())
+                .field("RD_ARB_DIS", &self.RD_ARB_DIS())
+                .field("RD_POLICY", &self.RD_POLICY())
+                .field("WR_POLICY", &self.WR_POLICY())
+                .field("RD_ULTRA_PAGE_MATCH", &self.RD_ULTRA_PAGE_MATCH())
+                .field("WR_ULTRA_PAGE_MATCH", &self.WR_ULTRA_PAGE_MATCH())
+                .field("RD_MAX_GRANT", &self.RD_MAX_GRANT())
+                .field("WR_MAX_GRANT", &self.WR_MAX_GRANT())
+                .field("REF_CLK_24M", &self.REF_CLK_24M())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CONFIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CONFIG {{ PAGE_SIZE: {:?}, WR_ARB_DIS: {=bool:?}, RD_ARB_DIS: {=bool:?}, RD_POLICY: {=bool:?}, WR_POLICY: {=bool:?}, RD_ULTRA_PAGE_MATCH: {=bool:?}, WR_ULTRA_PAGE_MATCH: {=bool:?}, RD_MAX_GRANT: {=u8:?}, WR_MAX_GRANT: {=u8:?}, REF_CLK_24M: {=bool:?} }}",
+                self.PAGE_SIZE(), self.WR_ARB_DIS(), self.RD_ARB_DIS(), self.RD_POLICY(),
+                self.WR_POLICY(), self.RD_ULTRA_PAGE_MATCH(), self.WR_ULTRA_PAGE_MATCH(),
+                self.RD_MAX_GRANT(), self.WR_MAX_GRANT(), self.REF_CLK_24M()
+            )
+        }
+    }
+    ///Bandwidth limiter of master n. When the data in a period passes the target, the master is locked until the period ends.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_BW_CTRL(pub u32);
+    impl DARB_BW_CTRL {
+        ///Bits \[11:0\]: Length of the period, in cycles of the reference clock selected in CONFIG.REF_CLK_24M.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIOD(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Length of the period, in cycles of the reference clock selected in CONFIG.REF_CLK_24M.
+        #[inline(always)]
+        pub const fn set_PERIOD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[23:16\]: Most data per period, in units of SIZE_256.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TARGET(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Most data per period, in units of SIZE_256.
+        #[inline(always)]
+        pub const fn set_TARGET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[24\]: Enable the limiter. TARGET and PERIOD must not be 0 then.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Enable the limiter. TARGET and PERIOD must not be 0 then.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: What is counted: 0 = reads, 1 = writes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: What is counted: 0 = reads, 1 = writes.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Unit of TARGET: 0 = 16 bytes, 1 = 256 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE_256(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Unit of TARGET: 0 = 16 bytes, 1 = 256 bytes.
+        #[inline(always)]
+        pub const fn set_SIZE_256(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for DARB_BW_CTRL {
+        #[inline(always)]
+        fn default() -> DARB_BW_CTRL {
+            DARB_BW_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_BW_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_BW_CTRL")
+                .field("PERIOD", &self.PERIOD())
+                .field("TARGET", &self.TARGET())
+                .field("EN", &self.EN())
+                .field("MODE", &self.MODE())
+                .field("SIZE_256", &self.SIZE_256())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_BW_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DARB_BW_CTRL {{ PERIOD: {=u16:?}, TARGET: {=u8:?}, EN: {=bool:?}, MODE: {=bool:?}, SIZE_256: {=bool:?} }}",
+                self.PERIOD(), self.TARGET(), self.EN(), self.MODE(), self.SIZE_256()
+            )
+        }
+    }
+    ///Debug output.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_DEBUG0(pub u32);
+    impl DARB_DEBUG0 {
+        ///Bits \[31:0\]: Debug value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Debug value.
+        #[inline(always)]
+        pub const fn set_OUT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for DARB_DEBUG0 {
+        #[inline(always)]
+        fn default() -> DARB_DEBUG0 {
+            DARB_DEBUG0(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_DEBUG0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_DEBUG0").field("OUT", &self.OUT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_DEBUG0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_DEBUG0 {{ OUT: {=u32:?} }}", self.OUT())
+        }
+    }
+    ///Debug control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_DEBUG1(pub u32);
+    impl DARB_DEBUG1 {
+        ///Bits \[2:0\]: Selects what DEBUG0 shows.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Selects what DEBUG0 shows.
+        #[inline(always)]
+        pub const fn set_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+    }
+    impl Default for DARB_DEBUG1 {
+        #[inline(always)]
+        fn default() -> DARB_DEBUG1 {
+            DARB_DEBUG1(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_DEBUG1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_DEBUG1").field("SEL", &self.SEL()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_DEBUG1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_DEBUG1 {{ SEL: {=u8:?} }}", self.SEL())
+        }
+    }
+    ///Lets locked masters go on.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_LOCK_CLR(pub u32);
+    impl DARB_LOCK_CLR {
+        ///Bits \[15:0\] (write 1 to clear): Bit n clears the limiter counter and the lock of master n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (write 1 to clear): Bit n clears the limiter counter and the lock of master n.
+        #[inline(always)]
+        pub const fn set_CLEAR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for DARB_LOCK_CLR {
+        #[inline(always)]
+        fn default() -> DARB_LOCK_CLR {
+            DARB_LOCK_CLR(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_LOCK_CLR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_LOCK_CLR").field("CLEAR", &self.CLEAR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_LOCK_CLR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_LOCK_CLR {{ CLEAR: {=u16:?} }}", self.CLEAR())
+        }
+    }
+    ///Masters that the bandwidth limiter holds back.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_LOCK_STS(pub u32);
+    impl DARB_LOCK_STS {
+        ///Bits \[15:0\]: Bit n = 1: reads of master n are locked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_LOCKED(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n = 1: reads of master n are locked.
+        #[inline(always)]
+        pub const fn set_RD_LOCKED(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Bit n = 1: writes of master n are locked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_LOCKED(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Bit n = 1: writes of master n are locked.
+        #[inline(always)]
+        pub const fn set_WR_LOCKED(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for DARB_LOCK_STS {
+        #[inline(always)]
+        fn default() -> DARB_LOCK_STS {
+            DARB_LOCK_STS(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_LOCK_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_LOCK_STS")
+                .field("RD_LOCKED", &self.RD_LOCKED())
+                .field("WR_LOCKED", &self.WR_LOCKED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_LOCK_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DARB_LOCK_STS {{ RD_LOCKED: {=u16:?}, WR_LOCKED: {=u16:?} }}", self
+                .RD_LOCKED(), self.WR_LOCKED()
+            )
+        }
+    }
+    ///Reset and blocking of masters.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_PORT_CFG(pub u32);
+    impl DARB_PORT_CFG {
+        ///Bits \[15:0\]: Bit n blocks master n from the arbiter: 0 = allowed, 1 = blocked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_MASTER(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n blocks master n from the arbiter: 0 = allowed, 1 = blocked.
+        #[inline(always)]
+        pub const fn set_BLOCK_MASTER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Bit n resets the data counter of master n when written with 1 and then 0, for a master that failed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_MASTER(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Bit n resets the data counter of master n when written with 1 and then 0, for a master that failed.
+        #[inline(always)]
+        pub const fn set_RESET_MASTER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for DARB_PORT_CFG {
+        #[inline(always)]
+        fn default() -> DARB_PORT_CFG {
+            DARB_PORT_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_PORT_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_PORT_CFG")
+                .field("BLOCK_MASTER", &self.BLOCK_MASTER())
+                .field("RESET_MASTER", &self.RESET_MASTER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_PORT_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DARB_PORT_CFG {{ BLOCK_MASTER: {=u16:?}, RESET_MASTER: {=u16:?} }}",
+                self.BLOCK_MASTER(), self.RESET_MASTER()
+            )
+        }
+    }
+    ///Latest bus errors.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_PORT_STS(pub u32);
+    impl DARB_PORT_STS {
+        ///Bits \[7:0\]: ID of the latest failed read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_ERR_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: ID of the latest failed read.
+        #[inline(always)]
+        pub const fn set_RD_ERR_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Read responses with an error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_ERR_COUNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Read responses with an error.
+        #[inline(always)]
+        pub const fn set_RD_ERR_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: ID of the latest failed write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_ERR_ID(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: ID of the latest failed write.
+        #[inline(always)]
+        pub const fn set_WR_ERR_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Write responses with an error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_ERR_COUNT(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Write responses with an error.
+        #[inline(always)]
+        pub const fn set_WR_ERR_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for DARB_PORT_STS {
+        #[inline(always)]
+        fn default() -> DARB_PORT_STS {
+            DARB_PORT_STS(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_PORT_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_PORT_STS")
+                .field("RD_ERR_ID", &self.RD_ERR_ID())
+                .field("RD_ERR_COUNT", &self.RD_ERR_COUNT())
+                .field("WR_ERR_ID", &self.WR_ERR_ID())
+                .field("WR_ERR_COUNT", &self.WR_ERR_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_PORT_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DARB_PORT_STS {{ RD_ERR_ID: {=u8:?}, RD_ERR_COUNT: {=u8:?}, WR_ERR_ID: {=u8:?}, WR_ERR_COUNT: {=u8:?} }}",
+                self.RD_ERR_ID(), self.RD_ERR_COUNT(), self.WR_ERR_ID(), self
+                .WR_ERR_COUNT()
+            )
+        }
+    }
+    ///Lock of the protection registers RD_PRIV, RD_NONSEC, WR_PRIV and WR_NONSEC. Only the master CPU may write it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_PROT_LOCK(pub u32);
+    impl DARB_PROT_LOCK {
+        ///Bit \[0\]: Write 1 to lock them until the next reset. Reads 1 when locked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to lock them until the next reset. Reads 1 when locked.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for DARB_PROT_LOCK {
+        #[inline(always)]
+        fn default() -> DARB_PROT_LOCK {
+            DARB_PROT_LOCK(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_PROT_LOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_PROT_LOCK").field("LOCK", &self.LOCK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_PROT_LOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_PROT_LOCK {{ LOCK: {=bool:?} }}", self.LOCK())
+        }
+    }
+    ///Unlock of the protection registers, but only when an external pin from OTP asks for the bypass.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_PROT_LOCK_RESET(pub u32);
+    impl DARB_PROT_LOCK_RESET {
+        ///Bit \[0\] (write 1 to clear): Clear the lock in the bypass case.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UNLOCK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Clear the lock in the bypass case.
+        #[inline(always)]
+        pub const fn set_UNLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for DARB_PROT_LOCK_RESET {
+        #[inline(always)]
+        fn default() -> DARB_PROT_LOCK_RESET {
+            DARB_PROT_LOCK_RESET(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_PROT_LOCK_RESET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_PROT_LOCK_RESET")
+                .field("UNLOCK", &self.UNLOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_PROT_LOCK_RESET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DARB_PROT_LOCK_RESET {{ UNLOCK: {=bool:?} }}", self.UNLOCK()
+            )
+        }
+    }
+    ///Security of reads (protected by PROT_LOCK).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_RD_NONSEC(pub u32);
+    impl DARB_RD_NONSEC {
+        ///Bits \[15:0\]: Bit n: 0 = reads of master n are sent as secure, 1 = as non-secure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NONSEC(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n: 0 = reads of master n are sent as secure, 1 = as non-secure.
+        #[inline(always)]
+        pub const fn set_NONSEC(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for DARB_RD_NONSEC {
+        #[inline(always)]
+        fn default() -> DARB_RD_NONSEC {
+            DARB_RD_NONSEC(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_RD_NONSEC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_RD_NONSEC").field("NONSEC", &self.NONSEC()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_RD_NONSEC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_RD_NONSEC {{ NONSEC: {=u16:?} }}", self.NONSEC())
+        }
+    }
+    ///Reads of masters that skip the high priority check.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_RD_PRIO_DIS(pub u32);
+    impl DARB_RD_PRIO_DIS {
+        ///Bits \[15:0\]: Bit n = 1: the reads of master n skip the high priority check.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n = 1: the reads of master n skip the high priority check.
+        #[inline(always)]
+        pub const fn set_DIS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for DARB_RD_PRIO_DIS {
+        #[inline(always)]
+        fn default() -> DARB_RD_PRIO_DIS {
+            DARB_RD_PRIO_DIS(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_RD_PRIO_DIS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_RD_PRIO_DIS").field("DIS", &self.DIS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_RD_PRIO_DIS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_RD_PRIO_DIS {{ DIS: {=u16:?} }}", self.DIS())
+        }
+    }
+    ///Privilege of reads (protected by PROT_LOCK).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_RD_PRIV(pub u32);
+    impl DARB_RD_PRIV {
+        ///Bits \[15:0\]: Bit n: 0 = reads of master n are sent as non-privileged, 1 = as privileged.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRIV(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n: 0 = reads of master n are sent as non-privileged, 1 = as privileged.
+        #[inline(always)]
+        pub const fn set_PRIV(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for DARB_RD_PRIV {
+        #[inline(always)]
+        fn default() -> DARB_RD_PRIV {
+            DARB_RD_PRIV(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_RD_PRIV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_RD_PRIV").field("PRIV", &self.PRIV()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_RD_PRIV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_RD_PRIV {{ PRIV: {=u16:?} }}", self.PRIV())
+        }
+    }
+    ///Reads of masters with ultra-high priority.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_RD_ULTRA_PRIO(pub u32);
+    impl DARB_RD_ULTRA_PRIO {
+        ///Bits \[15:0\]: Bit n = 1: ultra-high priority for the reads of master n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n = 1: ultra-high priority for the reads of master n.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for DARB_RD_ULTRA_PRIO {
+        #[inline(always)]
+        fn default() -> DARB_RD_ULTRA_PRIO {
+            DARB_RD_ULTRA_PRIO(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_RD_ULTRA_PRIO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_RD_ULTRA_PRIO").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_RD_ULTRA_PRIO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_RD_ULTRA_PRIO {{ EN: {=u16:?} }}", self.EN())
+        }
+    }
+    ///Recovery of requests when a master is reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_RECOVERY_CTRL(pub u32);
+    impl DARB_RECOVERY_CTRL {
+        ///Bits \[15:0\]: Bit n = 1: no request recovery when master n is reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RECOVERY_DIS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n = 1: no request recovery when master n is reset.
+        #[inline(always)]
+        pub const fn set_RECOVERY_DIS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Bit n = 1: no recovery interrupt for master n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_DIS(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Bit n = 1: no recovery interrupt for master n.
+        #[inline(always)]
+        pub const fn set_INTR_DIS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for DARB_RECOVERY_CTRL {
+        #[inline(always)]
+        fn default() -> DARB_RECOVERY_CTRL {
+            DARB_RECOVERY_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_RECOVERY_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_RECOVERY_CTRL")
+                .field("RECOVERY_DIS", &self.RECOVERY_DIS())
+                .field("INTR_DIS", &self.INTR_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_RECOVERY_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DARB_RECOVERY_CTRL {{ RECOVERY_DIS: {=u16:?}, INTR_DIS: {=u16:?} }}",
+                self.RECOVERY_DIS(), self.INTR_DIS()
+            )
+        }
+    }
+    ///Recovery events of the masters.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_RECOVERY_INTR_STS(pub u32);
+    impl DARB_RECOVERY_INTR_STS {
+        ///Bits \[15:0\]: Bit n = 1: master n was reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n = 1: master n was reset.
+        #[inline(always)]
+        pub const fn set_RESET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Bit n = 1: the recovery of master n is over.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Bit n = 1: the recovery of master n is over.
+        #[inline(always)]
+        pub const fn set_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for DARB_RECOVERY_INTR_STS {
+        #[inline(always)]
+        fn default() -> DARB_RECOVERY_INTR_STS {
+            DARB_RECOVERY_INTR_STS(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_RECOVERY_INTR_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_RECOVERY_INTR_STS")
+                .field("RESET", &self.RESET())
+                .field("END", &self.END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_RECOVERY_INTR_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DARB_RECOVERY_INTR_STS {{ RESET: {=u16:?}, END: {=u16:?} }}", self
+                .RESET(), self.END()
+            )
+        }
+    }
+    ///Requests that wait for an answer after a master reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_RECOVERY_STS(pub u32);
+    impl DARB_RECOVERY_STS {
+        ///Bits \[15:0\]: Bit n = 1: a read response of master n is being waited for.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_PENDING(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n = 1: a read response of master n is being waited for.
+        #[inline(always)]
+        pub const fn set_RD_PENDING(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Bit n = 1: a write response of master n is being waited for.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_PENDING(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Bit n = 1: a write response of master n is being waited for.
+        #[inline(always)]
+        pub const fn set_WR_PENDING(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for DARB_RECOVERY_STS {
+        #[inline(always)]
+        fn default() -> DARB_RECOVERY_STS {
+            DARB_RECOVERY_STS(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_RECOVERY_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_RECOVERY_STS")
+                .field("RD_PENDING", &self.RD_PENDING())
+                .field("WR_PENDING", &self.WR_PENDING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_RECOVERY_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DARB_RECOVERY_STS {{ RD_PENDING: {=u16:?}, WR_PENDING: {=u16:?} }}",
+                self.RD_PENDING(), self.WR_PENDING()
+            )
+        }
+    }
+    ///Security of writes (protected by PROT_LOCK).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_WR_NONSEC(pub u32);
+    impl DARB_WR_NONSEC {
+        ///Bits \[15:0\]: Bit n: 0 = writes of master n are sent as secure, 1 = as non-secure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NONSEC(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n: 0 = writes of master n are sent as secure, 1 = as non-secure.
+        #[inline(always)]
+        pub const fn set_NONSEC(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for DARB_WR_NONSEC {
+        #[inline(always)]
+        fn default() -> DARB_WR_NONSEC {
+            DARB_WR_NONSEC(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_WR_NONSEC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_WR_NONSEC").field("NONSEC", &self.NONSEC()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_WR_NONSEC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_WR_NONSEC {{ NONSEC: {=u16:?} }}", self.NONSEC())
+        }
+    }
+    ///Writes of masters that skip the high priority check.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_WR_PRIO_DIS(pub u32);
+    impl DARB_WR_PRIO_DIS {
+        ///Bits \[15:0\]: Bit n = 1: the writes of master n skip the high priority check.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n = 1: the writes of master n skip the high priority check.
+        #[inline(always)]
+        pub const fn set_DIS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for DARB_WR_PRIO_DIS {
+        #[inline(always)]
+        fn default() -> DARB_WR_PRIO_DIS {
+            DARB_WR_PRIO_DIS(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_WR_PRIO_DIS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_WR_PRIO_DIS").field("DIS", &self.DIS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_WR_PRIO_DIS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_WR_PRIO_DIS {{ DIS: {=u16:?} }}", self.DIS())
+        }
+    }
+    ///Privilege of writes (protected by PROT_LOCK).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_WR_PRIV(pub u32);
+    impl DARB_WR_PRIV {
+        ///Bits \[15:0\]: Bit n: 0 = writes of master n are sent as non-privileged, 1 = as privileged.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRIV(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n: 0 = writes of master n are sent as non-privileged, 1 = as privileged.
+        #[inline(always)]
+        pub const fn set_PRIV(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for DARB_WR_PRIV {
+        #[inline(always)]
+        fn default() -> DARB_WR_PRIV {
+            DARB_WR_PRIV(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_WR_PRIV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_WR_PRIV").field("PRIV", &self.PRIV()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_WR_PRIV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_WR_PRIV {{ PRIV: {=u16:?} }}", self.PRIV())
+        }
+    }
+    ///Writes of masters with ultra-high priority.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DARB_WR_ULTRA_PRIO(pub u32);
+    impl DARB_WR_ULTRA_PRIO {
+        ///Bits \[15:0\]: Bit n = 1: ultra-high priority for the writes of master n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit n = 1: ultra-high priority for the writes of master n.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for DARB_WR_ULTRA_PRIO {
+        #[inline(always)]
+        fn default() -> DARB_WR_ULTRA_PRIO {
+            DARB_WR_ULTRA_PRIO(0)
+        }
+    }
+    impl core::fmt::Debug for DARB_WR_ULTRA_PRIO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DARB_WR_ULTRA_PRIO").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DARB_WR_ULTRA_PRIO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DARB_WR_ULTRA_PRIO {{ EN: {=u16:?} }}", self.EN())
+        }
+    }
+    ///Events of the arbiter, one bit each. The same bits are in the status, clear and mask registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTR(pub u32);
+    impl INTR {
+        ///Bit \[0\]: A read did not get an OKAY response.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RD_ERR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: A read did not get an OKAY response.
+        #[inline(always)]
+        pub const fn set_RD_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: A write did not get an OKAY response.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_ERR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: A write did not get an OKAY response.
+        #[inline(always)]
+        pub const fn set_WR_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: A master reset was seen and the recovery is ready to start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RECOVERY_START(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: A master reset was seen and the recovery is ready to start.
+        #[inline(always)]
+        pub const fn set_RECOVERY_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: A master reset recovery is over.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RECOVERY_END(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: A master reset recovery is over.
+        #[inline(always)]
+        pub const fn set_RECOVERY_END(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for INTR {
+        #[inline(always)]
+        fn default() -> INTR {
+            INTR(0)
+        }
+    }
+    impl core::fmt::Debug for INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTR")
+                .field("RD_ERR", &self.RD_ERR())
+                .field("WR_ERR", &self.WR_ERR())
+                .field("RECOVERY_START", &self.RECOVERY_START())
+                .field("RECOVERY_END", &self.RECOVERY_END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTR {{ RD_ERR: {=bool:?}, WR_ERR: {=bool:?}, RECOVERY_START: {=bool:?}, RECOVERY_END: {=bool:?} }}",
+                self.RD_ERR(), self.WR_ERR(), self.RECOVERY_START(), self.RECOVERY_END()
+            )
+        }
+    }
+    ///DRAM page size.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum PageSize {
+        ///1 KiB.
+        KB1 = 0x0,
+        ///2 KiB.
+        KB2 = 0x01,
+        ///4 KiB.
+        KB4 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl PageSize {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> PageSize {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for PageSize {
+        #[inline(always)]
+        fn from(val: u8) -> PageSize {
+            PageSize::from_bits(val)
+        }
+    }
+    impl From<PageSize> for u8 {
+        #[inline(always)]
+        fn from(val: PageSize) -> u8 {
+            PageSize::to_bits(val)
         }
     }
 }
