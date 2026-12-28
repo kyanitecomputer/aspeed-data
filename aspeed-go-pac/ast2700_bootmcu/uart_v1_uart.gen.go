@@ -4,7 +4,7 @@ package pac
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// UartV1UART 16550-compatible UART register block. Base address: UART11 at 0x7E79_0500 (CM3 view). All registers at 4-byte stride; only bits [7:0] carry data.
+// UartV1UART 16550-compatible UART register block. All registers at 4-byte stride; only bits [7:0] carry data. RBR_THR and FCR_IIR are different registers for reads and writes: compose the value to write, never modify() them.
 type UartV1UART struct {
     Base uintptr
 }

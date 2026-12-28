@@ -1,7 +1,6 @@
 # Standard 16550-compatible UART registers (32-bit word spacing).
 #
-# The UART11 base address (CM3 view) is 0x7E79_0500.
-# All registers are at 4-byte (word) stride, even though the hardware
+# The chip files name the instances and their addresses.  All registers are at 4-byte (word) stride, even though the hardware
 # is byte-wide.  Only bits [7:0] of each 32-bit word carry data.
 #
 # DLAB aliasing:
@@ -21,8 +20,9 @@
 block/UART:
   description: >
     16550-compatible UART register block.
-    Base address: UART11 at 0x7E79_0500 (CM3 view).
     All registers at 4-byte stride; only bits [7:0] carry data.
+    RBR_THR and FCR_IIR are different registers for reads and writes: compose
+    the value to write, never modify() them.
   items:
     - name: RBR_THR
       description: >
