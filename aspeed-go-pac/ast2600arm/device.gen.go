@@ -57,4 +57,6 @@ const (
 	JTAG1Base = 0x1e6e4000
 	// JTAG master 2
 	JTAG2Base = 0x1e6e4100
+	// SoC display controller
+	GFXBase = 0x1e6e6000
 )

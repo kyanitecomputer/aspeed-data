@@ -149,4 +149,9 @@ peripherals:
     address: 0x1E6E4100
     description: "JTAG master 2"
 
+  - name:    GFX
+    block:   gfx_ast2600_v1::GFX
+    address: 0x1E6E6000
+    description: "SoC display controller"
+
 interrupts: []
