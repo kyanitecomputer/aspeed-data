@@ -459,4 +459,14 @@ peripherals:
     address: 0x1E79E000
     description: "DMA controller of the UARTs"
 
+  - name:    VUART1
+    block:   vuart_ast2600_v1::VUART
+    address: 0x1E787000
+    description: "Virtual UART 1, BMC side"
+
+  - name:    VUART2
+    block:   vuart_ast2600_v1::VUART
+    address: 0x1E788000
+    description: "Virtual UART 2, BMC side"
+
 interrupts: []

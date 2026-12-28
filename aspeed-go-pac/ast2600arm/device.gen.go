@@ -181,4 +181,8 @@ const (
 	UART13Base = 0x1e790700
 	// DMA controller of the UARTs
 	UDMABase = 0x1e79e000
+	// Virtual UART 1, BMC side
+	VUART1Base = 0x1e787000
+	// Virtual UART 2, BMC side
+	VUART2Base = 0x1e788000
 )
