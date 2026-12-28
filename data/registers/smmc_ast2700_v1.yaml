@@ -1,0 +1,89 @@
+# AST2700 ECC SRAM controller (CPU die). The 128 KB of SRAM is at 0x1000_0000 and can be accessed with or without ECC.
+# Its storage protection unit is a separate block, see sram_sprot.reg, at offset 0x100 of this register window.
+
+block/SMMC:
+  description: >
+    Controller of the ECC protected on-chip SRAM.
+  items:
+    - name: IRQ_EN
+      description: >
+        Interrupt enables. Reset 0.
+      byte_offset: 0x8
+      fieldset: SMMC_IRQ_EN
+
+    - name: IRQ_STATUS
+      description: >
+        Interrupt flags of the ECC checker. Reset 0.
+      byte_offset: 0xc
+      fieldset: SMMC_IRQ_STATUS
+
+    - name: FUNC_CTL
+      description: >
+        Memory access and ECC enable. Reset 0.
+      byte_offset: 0x10
+      fieldset: SMMC_FUNC_CTL
+
+    - name: ECC_RPT
+      description: >
+        Debug information of the ECC logic. Reset 0.
+      byte_offset: 0xf0
+      fieldset: SMMC_ECC_RPT
+
+fieldset/SMMC_IRQ_EN:
+  description: >
+    Interrupt enables.
+  fields:
+    - name: EN
+      description: >
+        Bits [15:0]: One enable per bit of IRQ_STATUS.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SMMC_IRQ_STATUS:
+  description: >
+    Interrupt flags of the ECC checker.
+  fields:
+    - name: ECC_PASS
+      description: >
+        Bit [0] (write 1 to clear): Data passed the ECC check. Write 1 to
+        clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: ECC_RECOVERED
+      description: >
+        Bit [1] (write 1 to clear): An error was found and corrected. Write 1
+        to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: ECC_FAIL
+      description: >
+        Bit [2] (write 1 to clear): An error could not be corrected. Write 1
+        to clear.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/SMMC_FUNC_CTL:
+  description: >
+    Memory access and ECC enable.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Set to 1 to allow access to the memory.
+      bit_offset: 0
+      bit_size: 1
+    - name: ECC_EN
+      description: >
+        Bits [31:16]: ECC enable. The value 3 turns ECC on for the whole
+        memory.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SMMC_ECC_RPT:
+  description: >
+    Debug information of the ECC logic.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0]: Debug value.
+      bit_offset: 0
+      bit_size: 32
