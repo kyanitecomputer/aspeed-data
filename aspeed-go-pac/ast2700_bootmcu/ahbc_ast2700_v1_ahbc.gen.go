@@ -4,7 +4,7 @@ package pac
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// AhbcAst2700V1AHBC AST2700 CPU-die and IO-die AHB matrix debug/control registers. Most fields are reserved in the public datasheet; timeout controls are named because BootMCU disables them while calibrating SLI links.
+// AhbcAst2700V1AHBC AST2700 CPU-die and IO-die AHB matrix debug/control registers. Most fields are reserved. The BootMCU disables the timeouts while it calibrates the SLI links.
 type AhbcAst2700V1AHBC struct {
     Base uintptr
 }

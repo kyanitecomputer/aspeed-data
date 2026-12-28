@@ -23,8 +23,6 @@
 # Passthrough / block: A blocked transaction may either append one extra clock
 # or deassert CS early, depending on BLOCK_MODE bit. A block FIFO captures
 # blocked transactions for inspection.
-#
-# Sources:
 
 block/SPIPF:
   description: >
@@ -225,7 +223,7 @@ block/SPIPF:
     # The same physical memory is selected as Write Disable or Read Enable
     # by writing magic byte 0x57 or 0x52 to ENGINE_CTRL[31:24].
     # Only the first few entries (covering the first few MB of flash) are
-    # documented here explicitly; higher entries follow the same pattern.
+    # listed here; higher entries follow the same pattern.
     - name: ADDR_TABLE0
       description: Address table entry 0 — controls flash regions 0x0000_0000 to 0x0007_FFFF (512 KB, 1 bit per 16 KB).
       byte_offset: 0x100

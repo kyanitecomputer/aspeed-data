@@ -23,11 +23,6 @@
 # Tachometer resolution:
 #   fan_rpm = (input_clk × 60) / (tach_value × pulse_per_revolution × DIV_T)
 #   where DIV_T = 4^(CLK_DIV_T field value).
-#
-# Sources:
-#   drivers/hwmon/aspeed-g6-pwm-tach.c  (Linux 6.12.3)
-#   Documentation/devicetree/bindings/hwmon/aspeed,g6-pwm-tach.yaml
-#   ast2600.pdf  Chapter — PWM/Tachometer Controller (G6)
 
 block/PWM_TACH:
   description: >

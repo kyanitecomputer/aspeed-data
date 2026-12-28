@@ -2950,7 +2950,7 @@ const (
     UsbVhubAst2700V1VHUBIRQUSBCMDDEADLOCKMsk = 0x1 << 18
 )
 
-// usb_vhub_ast2700_v1::VHUB_PHY USB PHY control/status #1 (base + 0x800). During bring-up the driver sets the die-specific SRAM access-enable bits and, on the affected parts, the FIFO force-retry quirk.
+// usb_vhub_ast2700_v1::VHUB_PHY USB PHY control/status #1 (base + 0x800). At start-up the driver sets the die-specific SRAM access-enable bits and, on the affected parts, the FIFO force-retry quirk.
 const (
     // CPUDIESRAMEN Enable SRAM access for CPU-die vHubs (vHubA/vHubB); set during init.
     UsbVhubAst2700V1VHUBPHYCPUDIESRAMENPos = 4

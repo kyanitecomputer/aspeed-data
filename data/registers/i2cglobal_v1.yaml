@@ -17,8 +17,6 @@
 # Interrupt routing modes via I2CG0C[3]:
 #   0 = Master and slave interrupts merged into I2CG00
 #   1 = Master interrupts in I2CG00; slave interrupts in I2CG04
-#
-# Sources:
 
 block/I2CGLOBAL:
   description: >

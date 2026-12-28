@@ -4,20 +4,19 @@
 # It runs alongside the primary CA35 processor.  All addresses below are in
 # the CM4F view.
 #
-# Key differences from AST2600 (see ROADMAP.md "AST2700 Design Notes"):
+# Key differences from AST2600:
 # - Core: Cortex-M4F (ARMv7E-M with FPU + DSP)
 # - SCU base (CM4F view): 0x72C0_2000 (different from AST2600's 0x7E6E_2000)
 # - SSP control block: SCU0+0x120 = 0x72C0_2120
-# - NVIC topology: 3-level cascade (see ROADMAP Task 20 / intc notes)
+# - NVIC topology: 3-level cascade
 # - Cache area: split into I/D registers
 # - Memory map: 8 registers for 3 windows (TCM, SRAM, DRAM)
 # - GPR bank at 0x5000_0000
 #
 # Note: The interrupt_controllers field documents the cascaded INTC topology
-# for reference.  Generator support for cascaded INTC is planned for Task 20.
+# for reference; the generator does not use it yet.
 # The PAC currently generates a flat 240-entry interrupt table which is correct
 # for direct NVIC IRQ programming.
-#
 name:               AST2700_SSP
 family:             ast27xx
 core:               cortex-m4f

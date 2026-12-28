@@ -16,8 +16,6 @@
 #   - Only master OR slave may use the pool at one time.
 #   - Configure I2CC0C (TX count, RX size, organization) before enabling.
 #   - After receive, read I2CC0C[29:24] for actual received byte count.
-#
-# Sources:
 
 block/I2CBUFF:
   description: >

@@ -1,8 +1,4 @@
 # AST2700 SOC display controller / GFX CRT registers.
-#
-# Sources:
-#   - linux/drivers/gpu/drm/aspeed/aspeed_gfx.h
-#   - linux/drivers/gpu/drm/aspeed/aspeed_gfx_crtc.c
 
 block/GFX:
   description: AST2700 SOC display controller register block.

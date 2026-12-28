@@ -26,8 +26,6 @@
 #
 # Command source selection (0x2D0): selects which bus master can control GPIO.
 #   SSP master index = 6 (ASPEED_GPIO_SEL_SSP).
-#
-#   ast2600.md v1.6  Chapter 42 – GPIO (GPIO000–GPIO47C, GPIO800+)
 
 block/GPIO:
   description: >

@@ -23,8 +23,6 @@
 #   TYPE1=0, TYPE2=1         → Dual-edge
 #   TYPE1=1, TYPE0=0         → Level-low
 #   TYPE1=1, TYPE0=1         → Level-high
-#
-# Sources:
 
 block/SGPIO:
   description: >
@@ -194,7 +192,7 @@ block/SGPIO:
       fieldset: SGPIO32
 
     # ── Group MNOP (bytes 12–15) ──────────────────────────────────────────────
-    # Note: gap at 0x080–0x08C (not documented).
+    # Note: gap at 0x080–0x08C (reserved).
     - name: MNOP_DATA
       description: Serial GPIO MNOP data (GPIO590). M=bits[7:0], N=[15:8], O=[23:16], P=[31:24].
       byte_offset: 0x090

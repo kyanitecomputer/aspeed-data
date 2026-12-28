@@ -8,10 +8,6 @@
 # SCU base (0x7E6E_2000) + 0xA00 = 0x7E6E_2A00.  Offsets within the block
 # are therefore relative to SCUA00.
 #
-#   ast2600_ssp.md  v0.1f  Section 3 – SSP Registers
-#   ast2600_ssp.md  v0.1f  Section 4 – Cache Controller
-#   ast2600.md      v1.6   CM3 Coprocessor registers (SCUA00–SCUA48)
-#
 # ── Key differences vs ssp_v2.yaml (AST2700) ─────────────────────────────────
 #
 # 1. BASE ADDRESS: AST2600 SSP = SCU+0xA00 (0x7E6E_2A00)
@@ -164,7 +160,7 @@ fieldset/CACHE_AREA:
 fieldset/CACHE_INVAL:
   description: >
     CM3 Cache Invalidation Control (SCUA44). Reset value 0x0.
-    Write-protocol (per datasheet): write 0 to the register first,
+    To invalidate, write 0 to the register first,
     then write the target address + trigger bit together.
     The cache is write-through, so only invalidation (not flush) is needed.
   fields:
@@ -182,7 +178,7 @@ fieldset/CACHE_INVAL:
         I-cache line invalidation trigger.
         Write 1 to invalidate the instruction-cache line identified by
         ICACHE_ADDR.  Self-clearing (reads back 0 after invalidation).
-        Datasheet protocol: write 0x0000 first, then write
+        Write 0x0000 first, then
         {ICACHE_EN=1, ICACHE_ADDR=<line>} in a single write.
       bit_offset: 15
       bit_size: 1
@@ -201,7 +197,7 @@ fieldset/CACHE_INVAL:
         D-cache line invalidation trigger.
         Write 1 to invalidate the data-cache line identified by DCACHE_ADDR.
         Self-clearing (reads back 0 after invalidation).
-        Datasheet protocol: write 0x0000_0000 first, then write
+        Write 0x0000_0000 first, then
         {DCACHE_EN=1, DCACHE_ADDR=<line>} in a single write.
       bit_offset: 31
       bit_size: 1

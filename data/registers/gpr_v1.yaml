@@ -9,10 +9,6 @@
 # The GPR bank allows the CM4F to communicate status/config to the CA35
 # without using IPC. The S_PAGE register selects which 512 KB AHB page is
 # mapped into the CM4F 32-bit address space for DMA access.
-#
-# Sources:
-#   ast2700_ssp.pdf v0.1h  Section 3.4 – GPR registers
-#   ast2700_tsp.pdf v0.1f  Section 3.4 – same layout
 
 block/GPR:
   description: >

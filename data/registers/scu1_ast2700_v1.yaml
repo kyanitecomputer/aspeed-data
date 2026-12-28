@@ -1,10 +1,9 @@
 # AST2700 System Control Unit 1 (SCU1) — IO-die.
 #
 # Base address: 0x14C02000 (BootMCU view).
-# This block covers the SCU1 registers documented for early IO-die bring-up:
+# Covers what early start-up of the IO die needs:
 # straps/security, reset and clock control, Caliptra controls, PLLs, pinmux,
 # scratch, PCIe/USB/display/flash/DDR-related controls.
-#
 
 block/SCU1:
   description: >

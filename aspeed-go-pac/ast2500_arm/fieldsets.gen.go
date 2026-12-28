@@ -1006,7 +1006,7 @@ const (
     // CUSTOMERDEF SCU40[23:16]: Reserved for customer definition.
     ScuAst2500V1SCUVGAHANDSHAKE0CUSTOMERDEFPos = 16
     ScuAst2500V1SCUVGAHANDSHAKE0CUSTOMERDEFMsk = 0xff << 16
-    // FWHANDSHAKE SCU40[31:24]: Firmware / SLT handshake. 0x5A = embedded Linux booted properly.
+    // FWHANDSHAKE SCU40[31:24]: Firmware / SLT handshake. 0x5A = the operating system has started.
     ScuAst2500V1SCUVGAHANDSHAKE0FWHANDSHAKEPos = 24
     ScuAst2500V1SCUVGAHANDSHAKE0FWHANDSHAKEMsk = 0xff << 24
 )

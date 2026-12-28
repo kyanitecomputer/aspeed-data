@@ -16,7 +16,6 @@
 #
 # Timeout timing: AST_I2C_F_TIMING[15:0] = AST_I2C_F_TIMING[31:16] =
 #   PCLK_Hz / (i2c_kHz * 3 * 1000).  Both halves must hold the same value.
-#
 
 # ── Global block ──────────────────────────────────────────────────────────────
 

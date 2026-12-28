@@ -4,9 +4,8 @@
 #   BootMCU / IO-die: 0x14C0_7000
 #   CPU-die:          0x30C0_7000
 #
-# OTP memory addresses are 16-bit word indices, matching ASPEED Zephyr and
-# U-Boot drivers. The controller exposes one command lane per master at stride
-# 0x20; BootMCU uses master 0.
+# OTP memory addresses are 16-bit word indices. The controller has one
+# command lane per master at stride 0x20; BootMCU uses master 0.
 
 block/OTP:
   description: >

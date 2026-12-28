@@ -24,9 +24,6 @@
 # Address translation for peripheral addresses below:
 #   CF addr = 0x200000 + (BMC_addr - 0x1E600000)  for BMC 0x1E6xxxxx (SEG1)
 #   CF addr = 0x600000 + (BMC_addr - 0x1E700000)  for BMC 0x1E7xxxxx (SEG3)
-#
-#     43 (Timer), 46 (WDT), 44 (GPIO)
-#   OpenBMC: meta-aspeed AST2400 machine configuration
 
 name:    AST2400
 family:  ast24xx
@@ -201,7 +198,7 @@ peripherals:
 
 # ── Interrupt table (CVIC, 32 sources) ───────────────────────────────────────
 #
-# AST2400 coprocessor interrupt assignments from datasheet table 56.
+# Coprocessor interrupt assignments.
 
 interrupts:
   - { name: SDRAM,        number: 0  }

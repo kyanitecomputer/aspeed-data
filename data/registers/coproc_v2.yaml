@@ -16,7 +16,6 @@
 #   SEG2: CF 0x400000–0x5FFFFF
 #   SEG3: CF 0x600000–0x7FFFFF
 #   SEG4: CF 0x800000–0xFFFFFF (8 MB)
-#
 
 block/COPROC:
   description: >

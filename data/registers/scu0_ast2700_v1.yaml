@@ -1,10 +1,9 @@
 # AST2700 System Control Unit 0 (SCU0) — CPU-die.
 #
 # Base address: 0x12C02000 (BootMCU view, same as system view).
-# This block covers the SCU0 registers documented for early CPU-die bring-up:
+# Covers what early start-up of the CPU die needs:
 # straps/security, reset and clock control, processor remap/interrupt control,
 # PLLs, pinmux, scratch, PCIe/USB/VGA/DP/DDR-related controls.
-#
 
 block/SCU0:
   description: >

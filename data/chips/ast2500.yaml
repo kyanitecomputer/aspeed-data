@@ -14,9 +14,6 @@
 # Address translation used for peripheral addresses below:
 #   CF addr = 0x200000 + (BMC_addr - 0x1E600000)  for BMC 0x1E6xxxxx range
 #   CF addr = 0x300000 + (BMC_addr - 0x1E700000)  for BMC 0x1E7xxxxx range
-#
-#     43 (Timer), 46 (WDT), 44 (GPIO)
-#   OpenBMC: meta-aspeed ColdFire machine definition
 
 name:    AST2500
 family:  ast25xx
@@ -195,7 +192,7 @@ peripherals:
 # The CVIC dispatches 32 interrupt sources.  The ColdFire firmware reads
 # CVIC.IRQ_STATUS to determine which source fired, then calls the handler.
 #
-# IRQ assignments below are for AST2500 ColdFire per the datasheet.
+# Coprocessor interrupt assignments.
 # Reserved entries are omitted; gaps are harmless in the generated header.
 
 interrupts:

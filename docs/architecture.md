@@ -145,7 +145,7 @@ The BootMCU is the Root of Trust processor. It runs from SRAM loaded by the
 SoC ROM; DRAM is not available until the BootMCU trains it.
 
 1. SoC ROM copies FMC binary from SPI flash to GSRAM at `0x14B80A00`
-2. ROM handles Caliptra bring-up (FMC arrives with Caliptra in `RDY_FOR_RT`)
+2. ROM starts Caliptra (FMC arrives with Caliptra in `RDY_FOR_RT`)
 3. BootMCU FMC (`riscv-rt` + Embassy executor):
    - `.init` stub: `csrwi mie,0` before riscv-rt `_start` (interrupt race fix)
    - `boot_rv::platform_init_rv()`: vectored interrupt table for ibex

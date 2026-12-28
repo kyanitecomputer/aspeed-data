@@ -307,7 +307,7 @@ const (
     // DUMMYCYCLESLO Dummy cycles before data phase, low 2 bits. Combined with DUMMY_CYCLES_HI.
     FmcV1SPICENCTRLDUMMYCYCLESLOPos = 6
     FmcV1SPICENCTRLDUMMYCYCLESLOMsk = 0x3 << 6
-    // CLKFREQSEL SPI clock frequency within base clock period (see datasheet Table 13.5).
+    // CLKFREQSEL Clock period: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2 HCLK, 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1 HCLK. CLK_BASE adds to it.
     FmcV1SPICENCTRLCLKFREQSELPos = 8
     FmcV1SPICENCTRLCLKFREQSELMsk = 0xf << 8
     // DISABLECMDMERGE Disable read command merging (performance penalty, but guarantees fresh data).
@@ -1319,7 +1319,7 @@ const (
     // CMDATTR Command attribute (format selector). 0=TC, 1=TARG, 2=SDA, 3=AAC.
     I3cV1I3CCMDPORTCMDATTRPos = 0
     I3cV1I3CCMDPORTCMDATTRMsk = 0x7 << 0
-    // DATA Remaining 29 bits — layout varies by CMD_ATTR. See datasheet Table 29.2.
+    // DATA Remaining 29 bits — layout varies by CMD_ATTR.
     I3cV1I3CCMDPORTDATAPos = 3
     I3cV1I3CCMDPORTDATAMsk = 0x1fffffff << 3
 )
@@ -1671,7 +1671,7 @@ const (
     // CMTFRSTATUS Transfer type currently executing. Master: 0=IDLE, 1=BCast_CCC_Write, 2=Dir_CCC_Write, 3=Dir_CCC_Read, 4=ENTDAA, 5=SETDASA, 6=Priv_I3C_SDR_Write, 7=Priv_I3C_SDR_Read, 8=Priv_I2C_Write, 9=Priv_I2C_Read, 10=HDR-TS_Write, 11=HDR-TS_Read, 12=HDR-DDR_Write, 13=HDR-DDR_Read, 14=IBI, 15=Halt. Slave: 0=IDLE, 1=HJ, 2=IBI, 3=MasterWrite, 4=ReadPrefetch, 5=MasterRead, 6=Halt.
     I3cV1I3CPRESENTSTATECMTFRSTATUSPos = 8
     I3cV1I3CPRESENTSTATECMTFRSTATUSMsk = 0x3f << 8
-    // CMTFRSTSTATUS Current master transfer FSM state (see datasheet for full encoding).
+    // CMTFRSTSTATUS Current master transfer FSM state.
     I3cV1I3CPRESENTSTATECMTFRSTSTATUSPos = 16
     I3cV1I3CPRESENTSTATECMTFRSTSTATUSMsk = 0x3f << 16
     // CMDTID TID of currently executing command.

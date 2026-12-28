@@ -3,17 +3,13 @@
 # The SSP is an ARM Cortex-M3 r2p1 coprocessor embedded in the AST2600 BMC
 # SoC.  It runs alongside the primary CA7 processor.  All addresses below are
 # in the CM3 view: BMC address 0x1eXX_XXXX → CM3 address 0x7eXX_XXXX.
-#
-#   ast2600_ssp.md  v0.1f  Section 3 – Registers
-#   ast2600_ssp.md  v0.1f  Section 5 – SSP Interrupt Mapping
-#   ast2600.md      v1.6   Register maps for each peripheral
 
 name:               AST2600
 family:             ast26xx
 core:               cortex-m3
 target:             thumbv7m-none-eabi
 nvic_priority_bits: 3   # 8 priority levels (bits [7:5] of NVIC priority byte)
-num_irqs:           240  # Total NVIC lines; datasheet documents up to IRQ 196
+num_irqs:           240  # NVIC lines; the last one in use is 196
 
 # ── Peripheral instances ──────────────────────────────────────────────────────
 #
@@ -26,12 +22,12 @@ num_irqs:           240  # Total NVIC lines; datasheet documents up to IRQ 196
 # Tasks 8–17 each add one or more entries.
 
 peripherals:
-  # Task 2 / Task 3: SSP coprocessor control (SCU base 0x7e6e2000 + 0xA00)
+  # SSP coprocessor control (SCU base 0x7e6e2000 + 0xA00)
   - name:    SSP
     block:   ssp_v1::SSP
     address: 0x7e6e2a00
 
-  # Task 8: SCU clock-gating and PLL registers
+  # SCU clock-gating and PLL registers
   - name:    CLOCK
     block:   clock_v1::CLOCK
     address: 0x7e6e2000
@@ -106,12 +102,12 @@ peripherals:
     block:   uart_v1::UART
     address: 0x7e790700
 
-  # Task 12: IPC — 15-channel doorbell mailbox (IRQs 182–196)
+  # IPC — 15-channel doorbell mailbox (IRQs 182–196)
   - name:    IPC
     block:   ipc_v1::IPC
     address: 0x7e6c0000
 
-  # Task 14: GPIO — 208-pin parallel GPIO controller (IRQ 40)
+  # GPIO — 208-pin parallel GPIO controller (IRQ 40)
   - name:    GPIO
     block:   gpio_v1::GPIO
     address: 0x7e780000
@@ -129,7 +125,7 @@ peripherals:
     block:   wdt_v1::WDT
     address: 0x7e785080
 
-  # Task 17: TIMER — 8 × 32-bit countdown timers (IRQs 16–23)
+  # TIMER — 8 × 32-bit countdown timers (IRQs 16–23)
   - name:    TIMER
     block:   timer_v1::TIMER
     address: 0x7e782000
@@ -171,7 +167,7 @@ peripherals:
     block:   peci_v1::PECI
     address: 0x7e78b000
 
-  # I3C global and documented I3C device controllers in CM3 view.
+  # I3C global registers and I3C controllers in CM3 view.
   - name:    I3C_GLOBAL
     description: I3C global controller
     block:   i3cglobal_v1::I3CGLOBAL
@@ -277,7 +273,6 @@ peripherals:
     address: 0x7e78a800
 
 # ── Interrupt table ───────────────────────────────────────────────────────────
-#
 #
 # Only named (non-reserved) interrupts are listed.  Gaps in the numbering are
 # handled by the PAC generator (the cortex-m-rt interrupt enum allows gaps).

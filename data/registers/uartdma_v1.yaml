@@ -1,8 +1,8 @@
 # ASPEED UART DMA Controller (UDMA) registers.
 #
 # Base: 0x7E79_E000 (AST1060).
-# Supports UART1, UART2, and UART5 DMA channels (channels 3/4 are
-# implied by the address stride but not documented in the datasheet).
+# Supports UART1, UART2, and UART5 DMA channels (the address
+# stride leaves room for channels 3 and 4).
 #
 # Operation:
 #   TX: Software writes TX write pointer to advance data into the ring buffer;
@@ -23,7 +23,6 @@
 #   +0x14: RX write pointer (hardware-managed, read-only)
 #   +0x18: RX DMA buffer base address (physical, 4-byte aligned)
 #   +0x1C: RX control (full mode, timeout enable, buffer size)
-#
 
 block/UARTDMA:
   description: >

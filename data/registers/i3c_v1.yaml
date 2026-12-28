@@ -60,8 +60,6 @@
 #   0x0EC  IBI_PAYLOAD_LEN       — IBI payload size (slave) + max size
 #   0x200-0x27F  DCT              — Device Characteristic Table (8 devices × 4 regs)
 #   0x280-0x29C  DAT              — Device Address Table (8 entries)
-#
-# Sources:
 
 block/I3C:
   description: >
@@ -636,7 +634,7 @@ fieldset/I3C_CMD_PORT:
       bit_offset: 0
       bit_size: 3
     - name: DATA
-      description: Remaining 29 bits — layout varies by CMD_ATTR. See datasheet Table 29.2.
+      description: Remaining 29 bits — layout varies by CMD_ATTR.
       bit_offset: 3
       bit_size: 29
 
@@ -943,7 +941,7 @@ fieldset/I3C_PRESENT_STATE:
       bit_offset: 8
       bit_size: 6
     - name: CM_TFR_ST_STATUS
-      description: Current master transfer FSM state (see datasheet for full encoding).
+      description: Current master transfer FSM state.
       bit_offset: 16
       bit_size: 6
     - name: CMD_TID

@@ -1,9 +1,4 @@
 # AST2700 Video Engine registers.
-#
-# Sources:
-#   - linux/drivers/media/platform/aspeed/aspeed-video.c
-#   - aspeed_app/video/video.h
-#   - aspeed_app/video/regs-video.h
 
 block/VIDEO:
   description: AST2700 video capture/compression engine register block.

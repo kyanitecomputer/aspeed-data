@@ -8,8 +8,7 @@ fn default_arch() -> String {
 
 /// Top-level chip definition.
 ///
-/// Fields `family`, `core`, `target`, and `num_irqs` are used for AST2700
-/// multi-target scaffolding (Task 20) and are kept here for future use.
+/// The generator does not use `family`, `core`, `target` and `num_irqs` yet.
 ///
 /// # Example
 /// ```yaml
@@ -27,7 +26,7 @@ fn default_arch() -> String {
 ///   - { name: SDRAM, number: 0 }
 /// ```
 #[derive(Debug, Deserialize)]
-#[allow(dead_code)] // family/core/target/num_irqs used in Task 20 (AST2700)
+#[allow(dead_code)] // family, core, target and num_irqs
 pub struct ChipDef {
     pub name: String,
     pub family: String,

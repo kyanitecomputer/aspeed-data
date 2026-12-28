@@ -189,12 +189,12 @@ func (p *UsbVhubAst2700V1VHUB) WriteSETUP1(val uint32) {
     reg.Write(uint32(p.Base)+0x0084, uint32(val))
 }
 
-// ReadPHYCTRL reads USB PHY control/status #1 (base + 0x800). Carries the CPU/IO-die SRAM access-enable bits used during bring-up and the FIFO force-retry quirk for AST2700 SoC0 vHub0/vHubB0.
+// ReadPHYCTRL reads USB PHY control/status #1 (base + 0x800). Carries the CPU/IO-die SRAM access-enable bits used during start-up and the FIFO force-retry quirk for AST2700 SoC0 vHub0/vHubB0.
 func (p *UsbVhubAst2700V1VHUB) ReadPHYCTRL() uint32 {
     return uint32(reg.Read(uint32(p.Base) + 0x0800))
 }
 
-// WritePHYCTRL writes USB PHY control/status #1 (base + 0x800). Carries the CPU/IO-die SRAM access-enable bits used during bring-up and the FIFO force-retry quirk for AST2700 SoC0 vHub0/vHubB0.
+// WritePHYCTRL writes USB PHY control/status #1 (base + 0x800). Carries the CPU/IO-die SRAM access-enable bits used during start-up and the FIFO force-retry quirk for AST2700 SoC0 vHub0/vHubB0.
 func (p *UsbVhubAst2700V1VHUB) WritePHYCTRL(val uint32) {
     reg.Write(uint32(p.Base)+0x0800, uint32(val))
 }
