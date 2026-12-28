@@ -4,1265 +4,2106 @@ package ast2700bootmcu
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// UFS: AST2700 UFS controller at 0x12C08000.
+// UFS: UFS host controller with MPHY registers.
 type UFS struct {
 	Base uintptr
 }
 
-// ReadMphySwRst reads MPHY_SW_RST: MPHY software reset register.
-func (p UFS) ReadMphySwRst() MphySwRst { return MphySwRst(reg.Read32(p.Base)) }
+// ReadMphySwRst reads MPHY_SW_RST: PHY software reset. Reset 0.
+func (p UFS) ReadMphySwRst() UFSMphySwRst { return UFSMphySwRst(reg.Read32(p.Base)) }
 
 // WriteMphySwRst writes MPHY_SW_RST.
-func (p UFS) WriteMphySwRst(v MphySwRst) { reg.Write32(p.Base, uint32(v)) }
+func (p UFS) WriteMphySwRst(v UFSMphySwRst) { reg.Write32(p.Base, uint32(v)) }
 
-// ReadMphySpecialDebug reads MPHY_SPECIAL_DEBUG.
-func (p UFS) ReadMphySpecialDebug() MphySpecialDebug {
-	return MphySpecialDebug(reg.Read32(p.Base + 0x4))
+// ReadMphySpecialDebug reads MPHY_SPECIAL_DEBUG: PHY debug controls. Reset 0.
+func (p UFS) ReadMphySpecialDebug() UFSMphySpecialDebug {
+	return UFSMphySpecialDebug(reg.Read32(p.Base + 0x4))
 }
 
 // WriteMphySpecialDebug writes MPHY_SPECIAL_DEBUG.
-func (p UFS) WriteMphySpecialDebug(v MphySpecialDebug) { reg.Write32(p.Base+0x4, uint32(v)) }
+func (p UFS) WriteMphySpecialDebug(v UFSMphySpecialDebug) { reg.Write32(p.Base+0x4, uint32(v)) }
 
-// ReadMphySfWatchdog reads MPHY_SF_WATCHDOG.
-func (p UFS) ReadMphySfWatchdog() MphySfWatchdog { return MphySfWatchdog(reg.Read32(p.Base + 0x8)) }
+// ReadMphySfWatchdog reads MPHY_SF_WATCHDOG: Enables of the PHY watchdogs for safety functions. Reset 0.
+func (p UFS) ReadMphySfWatchdog() UFSMphySfWatchdog {
+	return UFSMphySfWatchdog(reg.Read32(p.Base + 0x8))
+}
 
 // WriteMphySfWatchdog writes MPHY_SF_WATCHDOG.
-func (p UFS) WriteMphySfWatchdog(v MphySfWatchdog) { reg.Write32(p.Base+0x8, uint32(v)) }
+func (p UFS) WriteMphySfWatchdog(v UFSMphySfWatchdog) { reg.Write32(p.Base+0x8, uint32(v)) }
 
-// ReadMphySfErrorFlag reads MPHY_SF_ERROR_FLAG.
-func (p UFS) ReadMphySfErrorFlag() MphySfErrorFlag { return MphySfErrorFlag(reg.Read32(p.Base + 0xc)) }
+// ReadMphySfErrorFlag reads MPHY_SF_ERROR_FLAG: Errors found by the PHY watchdogs. Each source reports a missing reference clock, feedback clock or digital clock. Reset 0.
+func (p UFS) ReadMphySfErrorFlag() UFSMphySfErrorFlag {
+	return UFSMphySfErrorFlag(reg.Read32(p.Base + 0xc))
+}
 
 // WriteMphySfErrorFlag writes MPHY_SF_ERROR_FLAG.
-func (p UFS) WriteMphySfErrorFlag(v MphySfErrorFlag) { reg.Write32(p.Base+0xc, uint32(v)) }
+func (p UFS) WriteMphySfErrorFlag(v UFSMphySfErrorFlag) { reg.Write32(p.Base+0xc, uint32(v)) }
 
-// ReadMphyDebugSel reads MPHY_DEBUG_SEL.
-func (p UFS) ReadMphyDebugSel() uint32 { return reg.Read32(p.Base + 0x10) }
+// ReadMphyDebugSel reads MPHY_DEBUG_SEL: Selects which PHY signals go to the debug output. Reset 0.
+func (p UFS) ReadMphyDebugSel() UFSMphyDebugSel { return UFSMphyDebugSel(reg.Read32(p.Base + 0x10)) }
 
 // WriteMphyDebugSel writes MPHY_DEBUG_SEL.
-func (p UFS) WriteMphyDebugSel(v uint32) { reg.Write32(p.Base+0x10, v) }
+func (p UFS) WriteMphyDebugSel(v UFSMphyDebugSel) { reg.Write32(p.Base+0x10, uint32(v)) }
 
-// ReadMphyDebugOut reads MPHY_DEBUG_OUT.
-func (p UFS) ReadMphyDebugOut() uint32 { return reg.Read32(p.Base + 0x14) }
+// ReadMphyDebugOut reads MPHY_DEBUG_OUT: Debug signals of the PHY selected by MPHY_DEBUG_SEL. Reset 0.
+func (p UFS) ReadMphyDebugOut() UFSValue32 { return UFSValue32(reg.Read32(p.Base + 0x14)) }
 
 // WriteMphyDebugOut writes MPHY_DEBUG_OUT.
-func (p UFS) WriteMphyDebugOut(v uint32) { reg.Write32(p.Base+0x14, v) }
+func (p UFS) WriteMphyDebugOut(v UFSValue32) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadMphyCtl reads MPHY_CTL.
-func (p UFS) ReadMphyCtl() MphyCtl { return MphyCtl(reg.Read32(p.Base + 0x18)) }
+// ReadMphyCtl reads MPHY_CTL: PHY configuration. Reset 0xA0.
+func (p UFS) ReadMphyCtl() UFSMphyCtl { return UFSMphyCtl(reg.Read32(p.Base + 0x18)) }
 
 // WriteMphyCtl writes MPHY_CTL.
-func (p UFS) WriteMphyCtl(v MphyCtl) { reg.Write32(p.Base+0x18, uint32(v)) }
+func (p UFS) WriteMphyCtl(v UFSMphyCtl) { reg.Write32(p.Base+0x18, uint32(v)) }
 
-// ReadMphyRelease reads MPHY_RELEASE.
-func (p UFS) ReadMphyRelease() uint32 { return reg.Read32(p.Base + 0x1c) }
+// ReadMphyRelease reads MPHY_RELEASE: Release numbers that the PHY reports for its transmitter and receiver. Reset 0.
+func (p UFS) ReadMphyRelease() UFSMphyRelease { return UFSMphyRelease(reg.Read32(p.Base + 0x1c)) }
 
 // WriteMphyRelease writes MPHY_RELEASE.
-func (p UFS) WriteMphyRelease(v uint32) { reg.Write32(p.Base+0x1c, v) }
+func (p UFS) WriteMphyRelease(v UFSMphyRelease) { reg.Write32(p.Base+0x1c, uint32(v)) }
 
-// ReadMphyXcfgd reads MPHY_XCFGD n, 0 to 4.
-func (p UFS) ReadMphyXcfgd(n int) uint32 { return reg.Read32(p.Base + 0x20 + index(n, 5)*0x4) }
+// ReadMphyXcfgd reads MPHY_XCFGD n, 0 to 4: Digital configuration of the PHY, 133 bits in five words, lowest word first. Element 4 has only bits 4:0. Element 0 starts at 0x01000000. Reset 0.
+func (p UFS) ReadMphyXcfgd(n int) UFSValue32 {
+	return UFSValue32(reg.Read32(p.Base + 0x20 + index(n, 5)*0x4))
+}
 
 // WriteMphyXcfgd writes MPHY_XCFGD n, 0 to 4.
-func (p UFS) WriteMphyXcfgd(n int, v uint32) { reg.Write32(p.Base+0x20+index(n, 5)*0x4, v) }
+func (p UFS) WriteMphyXcfgd(n int, v UFSValue32) { reg.Write32(p.Base+0x20+index(n, 5)*0x4, uint32(v)) }
 
-// ReadMphyXcfga reads MPHY_XCFGA n, 0 to 12.
-func (p UFS) ReadMphyXcfga(n int) uint32 { return reg.Read32(p.Base + 0x34 + index(n, 13)*0x4) }
+// ReadMphyXcfga reads MPHY_XCFGA n, 0 to 12: Analog configuration of the PHY, 393 bits in 13 words, lowest word first. Element 12 has only bits 8:0. Element 0 starts at 0x01000000. Reset 0.
+func (p UFS) ReadMphyXcfga(n int) UFSValue32 {
+	return UFSValue32(reg.Read32(p.Base + 0x34 + index(n, 13)*0x4))
+}
 
 // WriteMphyXcfga writes MPHY_XCFGA n, 0 to 12.
-func (p UFS) WriteMphyXcfga(n int, v uint32) { reg.Write32(p.Base+0x34+index(n, 13)*0x4, v) }
+func (p UFS) WriteMphyXcfga(n int, v UFSValue32) {
+	reg.Write32(p.Base+0x34+index(n, 13)*0x4, uint32(v))
+}
 
-// ReadMphyXcfgo reads MPHY_XCFGO n, 0 to 8.
-func (p UFS) ReadMphyXcfgo(n int) uint32 { return reg.Read32(p.Base + 0x68 + index(n, 9)*0x4) }
+// ReadMphyXcfgo reads MPHY_XCFGO n, 0 to 8: Output status of the PHY configuration, 264 bits in nine words, lowest word first. Element 8 has only bits 7:0. Reset 0.
+func (p UFS) ReadMphyXcfgo(n int) UFSValue32 {
+	return UFSValue32(reg.Read32(p.Base + 0x68 + index(n, 9)*0x4))
+}
 
-// ReadMphyCaliIn0 reads MPHY_CALI_IN0.
-func (p UFS) ReadMphyCaliIn0() MphyCaliIn0 { return MphyCaliIn0(reg.Read32(p.Base + 0x8c)) }
+// ReadMphyCaliIn0 reads MPHY_CALI_IN0: Calibration values to feed the PHY. Reset 0.
+func (p UFS) ReadMphyCaliIn0() UFSMphyCaliIn0 { return UFSMphyCaliIn0(reg.Read32(p.Base + 0x8c)) }
 
 // WriteMphyCaliIn0 writes MPHY_CALI_IN0.
-func (p UFS) WriteMphyCaliIn0(v MphyCaliIn0) { reg.Write32(p.Base+0x8c, uint32(v)) }
+func (p UFS) WriteMphyCaliIn0(v UFSMphyCaliIn0) { reg.Write32(p.Base+0x8c, uint32(v)) }
 
-// ReadMphyCaliIn1 reads MPHY_CALI_IN1.
-func (p UFS) ReadMphyCaliIn1() MphyCaliIn1 { return MphyCaliIn1(reg.Read32(p.Base + 0x90)) }
+// ReadMphyCaliIn1 reads MPHY_CALI_IN1: Calibration values to feed the PHY, part 2. Reset 0.
+func (p UFS) ReadMphyCaliIn1() UFSMphyCaliIn1 { return UFSMphyCaliIn1(reg.Read32(p.Base + 0x90)) }
 
 // WriteMphyCaliIn1 writes MPHY_CALI_IN1.
-func (p UFS) WriteMphyCaliIn1(v MphyCaliIn1) { reg.Write32(p.Base+0x90, uint32(v)) }
+func (p UFS) WriteMphyCaliIn1(v UFSMphyCaliIn1) { reg.Write32(p.Base+0x90, uint32(v)) }
 
-// ReadMphyCaliOut reads MPHY_CALI_OUT.
-func (p UFS) ReadMphyCaliOut() MphyCaliOut { return MphyCaliOut(reg.Read32(p.Base + 0x94)) }
+// ReadMphyCaliOut reads MPHY_CALI_OUT: Calibration results of the PHY. Reset 0.
+func (p UFS) ReadMphyCaliOut() UFSMphyCaliOut { return UFSMphyCaliOut(reg.Read32(p.Base + 0x94)) }
 
-// ReadMphyVcontrol reads MPHY_VCONTROL.
-func (p UFS) ReadMphyVcontrol() MphyVcontrol { return MphyVcontrol(reg.Read32(p.Base + 0x98)) }
+// ReadMphyVcontrol reads MPHY_VCONTROL: PHY voltage control. Reset 0.
+func (p UFS) ReadMphyVcontrol() UFSMphyVcontrol { return UFSMphyVcontrol(reg.Read32(p.Base + 0x98)) }
 
 // WriteMphyVcontrol writes MPHY_VCONTROL.
-func (p UFS) WriteMphyVcontrol(v MphyVcontrol) { reg.Write32(p.Base+0x98, uint32(v)) }
+func (p UFS) WriteMphyVcontrol(v UFSMphyVcontrol) { reg.Write32(p.Base+0x98, uint32(v)) }
 
-// ReadMphyBISTOk reads MPHY_BIST_OK.
-func (p UFS) ReadMphyBISTOk() MphyBISTOk { return MphyBISTOk(reg.Read32(p.Base + 0x9c)) }
+// ReadMphyBISTOk reads MPHY_BIST_OK: Result of the PHY self test of each lane. Reset 0.
+func (p UFS) ReadMphyBISTOk() UFSMphyBISTOk { return UFSMphyBISTOk(reg.Read32(p.Base + 0x9c)) }
 
-// ReadHcCtl reads HC_CTL.
-func (p UFS) ReadHcCtl() HcCtl { return HcCtl(reg.Read32(p.Base + 0xa0)) }
+// ReadHcCtl reads HC_CTL: Host controller glue control. Reset 0.
+func (p UFS) ReadHcCtl() UFSHcCtl { return UFSHcCtl(reg.Read32(p.Base + 0xa0)) }
 
 // WriteHcCtl writes HC_CTL.
-func (p UFS) WriteHcCtl(v HcCtl) { reg.Write32(p.Base+0xa0, uint32(v)) }
+func (p UFS) WriteHcCtl(v UFSHcCtl) { reg.Write32(p.Base+0xa0, uint32(v)) }
 
-// ReadHcSt reads HC_ST.
-func (p UFS) ReadHcSt() HcSt { return HcSt(reg.Read32(p.Base + 0xa4)) }
+// ReadHcSt reads HC_ST: Host controller glue status. Reset 0.
+func (p UFS) ReadHcSt() UFSHcSt { return UFSHcSt(reg.Read32(p.Base + 0xa4)) }
 
-// ReadCap reads CAP.
-func (p UFS) ReadCap() Cap { return Cap(reg.Read32(p.Base + 0x200)) }
+// ReadCap reads CAP: Controller capabilities. Reset 0.
+func (p UFS) ReadCap() UFSCap { return UFSCap(reg.Read32(p.Base + 0x200)) }
 
-// ReadUmacap reads UMACAP.
-func (p UFS) ReadUmacap() uint32 { return reg.Read32(p.Base + 0x204) }
+// ReadUmacap reads UMACAP: Unified memory area capabilities. Reset 0.
+func (p UFS) ReadUmacap() UFSUmacap { return UFSUmacap(reg.Read32(p.Base + 0x204)) }
 
-// ReadVer reads VER.
-func (p UFS) ReadVer() Ver { return Ver(reg.Read32(p.Base + 0x208)) }
+// ReadVer reads VER: Version of the host controller interface, in BCD. Reset 0x200.
+func (p UFS) ReadVer() UFSVer { return UFSVer(reg.Read32(p.Base + 0x208)) }
 
-// ReadHcpid reads HCPID.
-func (p UFS) ReadHcpid() uint32 { return reg.Read32(p.Base + 0x210) }
+// ReadHcpid reads HCPID: Product ID of the host controller. Reset 0.
+func (p UFS) ReadHcpid() UFSValue32 { return UFSValue32(reg.Read32(p.Base + 0x210)) }
 
-// ReadHcmid reads HCMID.
-func (p UFS) ReadHcmid() uint32 { return reg.Read32(p.Base + 0x214) }
+// ReadHcmid reads HCMID: Manufacturer ID of the host controller. Reset 0.
+func (p UFS) ReadHcmid() UFSHcmid { return UFSHcmid(reg.Read32(p.Base + 0x214)) }
 
-// ReadAhit reads AHIT: Auto-hibernate idle timer configuration.
-func (p UFS) ReadAhit() Ahit { return Ahit(reg.Read32(p.Base + 0x218)) }
+// ReadAhit reads AHIT: Auto-hibernate idle timer. Reset 0.
+func (p UFS) ReadAhit() UFSAhit { return UFSAhit(reg.Read32(p.Base + 0x218)) }
 
 // WriteAhit writes AHIT.
-func (p UFS) WriteAhit(v Ahit) { reg.Write32(p.Base+0x218, uint32(v)) }
+func (p UFS) WriteAhit(v UFSAhit) { reg.Write32(p.Base+0x218, uint32(v)) }
 
-// ReadIs reads IS.
+// ReadIs reads IS: Interrupt status. A set bit means the event happened. Reset 0.
 func (p UFS) ReadIs() UFSIntStatus { return UFSIntStatus(reg.Read32(p.Base + 0x220)) }
 
 // WriteIs writes IS.
 func (p UFS) WriteIs(v UFSIntStatus) { reg.Write32(p.Base+0x220, uint32(v)) }
 
-// ReadIe reads IE.
-func (p UFS) ReadIe() UFSIntStatus { return UFSIntStatus(reg.Read32(p.Base + 0x224)) }
+// ReadIe reads IE: Interrupt enable, one bit for each event of IS. Reset 0.
+func (p UFS) ReadIe() IntEnable { return IntEnable(reg.Read32(p.Base + 0x224)) }
 
 // WriteIe writes IE.
-func (p UFS) WriteIe(v UFSIntStatus) { reg.Write32(p.Base+0x224, uint32(v)) }
+func (p UFS) WriteIe(v IntEnable) { reg.Write32(p.Base+0x224, uint32(v)) }
 
-// ReadHcs reads HCS.
-func (p UFS) ReadHcs() Hcs { return Hcs(reg.Read32(p.Base + 0x230)) }
+// ReadHcs reads HCS: Host controller status. Reset 0.
+func (p UFS) ReadHcs() UFSHcs { return UFSHcs(reg.Read32(p.Base + 0x230)) }
 
-// ReadHce reads HCE: Host controller enable register.
-func (p UFS) ReadHce() Hce { return Hce(reg.Read32(p.Base + 0x234)) }
+// ReadHce reads HCE: Host controller enable. Reset 0.
+func (p UFS) ReadHce() UFSHce { return UFSHce(reg.Read32(p.Base + 0x234)) }
 
 // WriteHce writes HCE.
-func (p UFS) WriteHce(v Hce) { reg.Write32(p.Base+0x234, uint32(v)) }
+func (p UFS) WriteHce(v UFSHce) { reg.Write32(p.Base+0x234, uint32(v)) }
 
-// ReadUicError reads UIC_ERROR n, 0 to 4: UIC error code registers UECPA, UECDL, UECN, UECT, UECDME.
-func (p UFS) ReadUicError(n int) uint32 { return reg.Read32(p.Base + 0x238 + index(n, 5)*0x4) }
+// ReadUicError reads UIC_ERROR n, 0 to 4: UIC error codes of five layers, in order: PHY adapter, data link, network, transport, DME. Bit 31 says an error happened, the low bits hold the code. Reset 0.
+func (p UFS) ReadUicError(n int) UFSUicError {
+	return UFSUicError(reg.Read32(p.Base + 0x238 + index(n, 5)*0x4))
+}
 
-// ReadUtriacr reads UTRIACR.
-func (p UFS) ReadUtriacr() Utriacr { return Utriacr(reg.Read32(p.Base + 0x24c)) }
+// ReadUtriacr reads UTRIACR: Interrupt aggregation of transfer requests. Reset 0.
+func (p UFS) ReadUtriacr() UFSUtriacr { return UFSUtriacr(reg.Read32(p.Base + 0x24c)) }
 
 // WriteUtriacr writes UTRIACR.
-func (p UFS) WriteUtriacr(v Utriacr) { reg.Write32(p.Base+0x24c, uint32(v)) }
+func (p UFS) WriteUtriacr(v UFSUtriacr) { reg.Write32(p.Base+0x24c, uint32(v)) }
 
-// ReadUtrlba reads UTRLBA.
-func (p UFS) ReadUtrlba() uint32 { return reg.Read32(p.Base + 0x250) }
+// ReadUtrlba reads UTRLBA: Base address of the transfer request list, lower part. Bits 9:0 are not part of the address. Reset 0.
+func (p UFS) ReadUtrlba() UFSUtrlba { return UFSUtrlba(reg.Read32(p.Base + 0x250)) }
 
 // WriteUtrlba writes UTRLBA.
-func (p UFS) WriteUtrlba(v uint32) { reg.Write32(p.Base+0x250, v) }
+func (p UFS) WriteUtrlba(v UFSUtrlba) { reg.Write32(p.Base+0x250, uint32(v)) }
 
-// ReadUtrlbau reads UTRLBAU.
-func (p UFS) ReadUtrlbau() uint32 { return reg.Read32(p.Base + 0x254) }
+// ReadUtrlbau reads UTRLBAU: Base address of the transfer request list, upper 32 bits. Reset 0.
+func (p UFS) ReadUtrlbau() UFSValue32 { return UFSValue32(reg.Read32(p.Base + 0x254)) }
 
 // WriteUtrlbau writes UTRLBAU.
-func (p UFS) WriteUtrlbau(v uint32) { reg.Write32(p.Base+0x254, v) }
+func (p UFS) WriteUtrlbau(v UFSValue32) { reg.Write32(p.Base+0x254, uint32(v)) }
 
-// ReadUtrldbr reads UTRLDBR.
-func (p UFS) ReadUtrldbr() uint32 { return reg.Read32(p.Base + 0x258) }
+// ReadUtrldbr reads UTRLDBR: Doorbell of the transfer request list, one bit per slot. Set a bit to hand the slot to the controller. Reset 0.
+func (p UFS) ReadUtrldbr() UFSValue32 { return UFSValue32(reg.Read32(p.Base + 0x258)) }
 
 // WriteUtrldbr writes UTRLDBR.
-func (p UFS) WriteUtrldbr(v uint32) { reg.Write32(p.Base+0x258, v) }
+func (p UFS) WriteUtrldbr(v UFSValue32) { reg.Write32(p.Base+0x258, uint32(v)) }
 
-// ReadUtrlclr reads UTRLCLR.
-func (p UFS) ReadUtrlclr() uint32 { return reg.Read32(p.Base + 0x25c) }
+// ReadUtrlclr reads UTRLCLR: Clear of the transfer request list, one bit per slot. Clear a bit to remove the request in that slot. Reset 0.
+func (p UFS) ReadUtrlclr() UFSValue32 { return UFSValue32(reg.Read32(p.Base + 0x25c)) }
 
 // WriteUtrlclr writes UTRLCLR.
-func (p UFS) WriteUtrlclr(v uint32) { reg.Write32(p.Base+0x25c, v) }
+func (p UFS) WriteUtrlclr(v UFSValue32) { reg.Write32(p.Base+0x25c, uint32(v)) }
 
-// ReadUtrlrsr reads UTRLRSR.
-func (p UFS) ReadUtrlrsr() RunStop { return RunStop(reg.Read32(p.Base + 0x260)) }
+// ReadUtrlrsr reads UTRLRSR: Run and stop of the transfer request list. Reset 0.
+func (p UFS) ReadUtrlrsr() UFSUtrlrsr { return UFSUtrlrsr(reg.Read32(p.Base + 0x260)) }
 
 // WriteUtrlrsr writes UTRLRSR.
-func (p UFS) WriteUtrlrsr(v RunStop) { reg.Write32(p.Base+0x260, uint32(v)) }
+func (p UFS) WriteUtrlrsr(v UFSUtrlrsr) { reg.Write32(p.Base+0x260, uint32(v)) }
 
-// ReadUtrlcnr reads UTRLCNR.
-func (p UFS) ReadUtrlcnr() uint32 { return reg.Read32(p.Base + 0x264) }
+// ReadUtrlcnr reads UTRLCNR: Completion notification of the transfer request list, one bit per slot. Reset 0.
+func (p UFS) ReadUtrlcnr() UFSValue32 { return UFSValue32(reg.Read32(p.Base + 0x264)) }
 
 // WriteUtrlcnr writes UTRLCNR.
-func (p UFS) WriteUtrlcnr(v uint32) { reg.Write32(p.Base+0x264, v) }
+func (p UFS) WriteUtrlcnr(v UFSValue32) { reg.Write32(p.Base+0x264, uint32(v)) }
 
-// ReadUtmrlba reads UTMRLBA.
-func (p UFS) ReadUtmrlba() uint32 { return reg.Read32(p.Base + 0x270) }
+// ReadUtmrlba reads UTMRLBA: Base address of the task management request list, lower part. Reset 0.
+func (p UFS) ReadUtmrlba() UFSUtmrlba { return UFSUtmrlba(reg.Read32(p.Base + 0x270)) }
 
 // WriteUtmrlba writes UTMRLBA.
-func (p UFS) WriteUtmrlba(v uint32) { reg.Write32(p.Base+0x270, v) }
+func (p UFS) WriteUtmrlba(v UFSUtmrlba) { reg.Write32(p.Base+0x270, uint32(v)) }
 
-// ReadUtmrlbau reads UTMRLBAU.
-func (p UFS) ReadUtmrlbau() uint32 { return reg.Read32(p.Base + 0x274) }
+// ReadUtmrlbau reads UTMRLBAU: Base address of the task management request list, upper 32 bits. Reset 0.
+func (p UFS) ReadUtmrlbau() UFSValue32 { return UFSValue32(reg.Read32(p.Base + 0x274)) }
 
 // WriteUtmrlbau writes UTMRLBAU.
-func (p UFS) WriteUtmrlbau(v uint32) { reg.Write32(p.Base+0x274, v) }
+func (p UFS) WriteUtmrlbau(v UFSValue32) { reg.Write32(p.Base+0x274, uint32(v)) }
 
-// ReadUtmrldbr reads UTMRLDBR.
-func (p UFS) ReadUtmrldbr() uint32 { return reg.Read32(p.Base + 0x278) }
+// ReadUtmrldbr reads UTMRLDBR: Doorbell of the task management request list, one bit per slot. Reset 0.
+func (p UFS) ReadUtmrldbr() UFSUtmrldbr { return UFSUtmrldbr(reg.Read32(p.Base + 0x278)) }
 
 // WriteUtmrldbr writes UTMRLDBR.
-func (p UFS) WriteUtmrldbr(v uint32) { reg.Write32(p.Base+0x278, v) }
+func (p UFS) WriteUtmrldbr(v UFSUtmrldbr) { reg.Write32(p.Base+0x278, uint32(v)) }
 
-// ReadUtmrlclr reads UTMRLCLR.
-func (p UFS) ReadUtmrlclr() uint32 { return reg.Read32(p.Base + 0x27c) }
+// ReadUtmrlclr reads UTMRLCLR: Clear of the task management request list, one bit per slot. Reset 0.
+func (p UFS) ReadUtmrlclr() UFSUtmrlclr { return UFSUtmrlclr(reg.Read32(p.Base + 0x27c)) }
 
 // WriteUtmrlclr writes UTMRLCLR.
-func (p UFS) WriteUtmrlclr(v uint32) { reg.Write32(p.Base+0x27c, v) }
+func (p UFS) WriteUtmrlclr(v UFSUtmrlclr) { reg.Write32(p.Base+0x27c, uint32(v)) }
 
-// ReadUtmrlrsr reads UTMRLRSR.
-func (p UFS) ReadUtmrlrsr() RunStop { return RunStop(reg.Read32(p.Base + 0x280)) }
+// ReadUtmrlrsr reads UTMRLRSR: Run and stop of the task management request list. Reset 0.
+func (p UFS) ReadUtmrlrsr() UFSUtmrlrsr { return UFSUtmrlrsr(reg.Read32(p.Base + 0x280)) }
 
 // WriteUtmrlrsr writes UTMRLRSR.
-func (p UFS) WriteUtmrlrsr(v RunStop) { reg.Write32(p.Base+0x280, uint32(v)) }
+func (p UFS) WriteUtmrlrsr(v UFSUtmrlrsr) { reg.Write32(p.Base+0x280, uint32(v)) }
 
-// ReadUiccmd reads UICCMD.
-func (p UFS) ReadUiccmd() Uiccmd { return Uiccmd(reg.Read32(p.Base + 0x290)) }
+// ReadUiccmd reads UICCMD: UIC command. Write the arguments first, the opcode last, then wait for the completion interrupt. Reset 0.
+func (p UFS) ReadUiccmd() UFSUiccmd { return UFSUiccmd(reg.Read32(p.Base + 0x290)) }
 
 // WriteUiccmd writes UICCMD.
-func (p UFS) WriteUiccmd(v Uiccmd) { reg.Write32(p.Base+0x290, uint32(v)) }
+func (p UFS) WriteUiccmd(v UFSUiccmd) { reg.Write32(p.Base+0x290, uint32(v)) }
 
-// ReadUiccmdarg reads UICCMDARG n, 0 to 2.
-func (p UFS) ReadUiccmdarg(n int) uint32 { return reg.Read32(p.Base + 0x294 + index(n, 3)*0x4) }
+// ReadUiccmdarg reads UICCMDARG n, 0 to 2: Arguments and result of the UIC command. Element 0: MIB attribute in the upper half and selector index in the lower half. Element 1: bits 23:16 hold the set type for SET and PEER commands, bits 7:0 return the result code. Element 2: the value to write, or the value read. Reset 0.
+func (p UFS) ReadUiccmdarg(n int) UFSValue32 {
+	return UFSValue32(reg.Read32(p.Base + 0x294 + index(n, 3)*0x4))
+}
 
 // WriteUiccmdarg writes UICCMDARG n, 0 to 2.
-func (p UFS) WriteUiccmdarg(n int, v uint32) { reg.Write32(p.Base+0x294+index(n, 3)*0x4, v) }
+func (p UFS) WriteUiccmdarg(n int, v UFSValue32) {
+	reg.Write32(p.Base+0x294+index(n, 3)*0x4, uint32(v))
+}
 
-// ReadUmaba reads UMABA.
-func (p UFS) ReadUmaba() uint32 { return reg.Read32(p.Base + 0x2b0) }
+// ReadUmaba reads UMABA: Base address of the unified memory area, lower part. Reset 0.
+func (p UFS) ReadUmaba() UFSUmaba { return UFSUmaba(reg.Read32(p.Base + 0x2b0)) }
 
 // WriteUmaba writes UMABA.
-func (p UFS) WriteUmaba(v uint32) { reg.Write32(p.Base+0x2b0, v) }
+func (p UFS) WriteUmaba(v UFSUmaba) { reg.Write32(p.Base+0x2b0, uint32(v)) }
 
-// ReadUmabau reads UMABAU.
-func (p UFS) ReadUmabau() uint32 { return reg.Read32(p.Base + 0x2b4) }
+// ReadUmabau reads UMABAU: Base address of the unified memory area, upper 32 bits. Reset 0.
+func (p UFS) ReadUmabau() UFSValue32 { return UFSValue32(reg.Read32(p.Base + 0x2b4)) }
 
 // WriteUmabau writes UMABAU.
-func (p UFS) WriteUmabau(v uint32) { reg.Write32(p.Base+0x2b4, v) }
+func (p UFS) WriteUmabau(v UFSValue32) { reg.Write32(p.Base+0x2b4, uint32(v)) }
 
-// ReadUmaomax reads UMAOMAX.
-func (p UFS) ReadUmaomax() uint32 { return reg.Read32(p.Base + 0x2b8) }
+// ReadUmaomax reads UMAOMAX: Largest offset in the unified memory area. Reset 0.
+func (p UFS) ReadUmaomax() UFSUmaomax { return UFSUmaomax(reg.Read32(p.Base + 0x2b8)) }
 
 // WriteUmaomax writes UMAOMAX.
-func (p UFS) WriteUmaomax(v uint32) { reg.Write32(p.Base+0x2b8, v) }
+func (p UFS) WriteUmaomax(v UFSUmaomax) { reg.Write32(p.Base+0x2b8, uint32(v)) }
 
-// ReadUmaconf reads UMACONF.
-func (p UFS) ReadUmaconf() Umaconf { return Umaconf(reg.Read32(p.Base + 0x2bc)) }
+// ReadUmaconf reads UMACONF: Unified memory area configuration. Reset 0.
+func (p UFS) ReadUmaconf() UFSUmaconf { return UFSUmaconf(reg.Read32(p.Base + 0x2bc)) }
 
 // WriteUmaconf writes UMACONF.
-func (p UFS) WriteUmaconf(v Umaconf) { reg.Write32(p.Base+0x2bc, uint32(v)) }
+func (p UFS) WriteUmaconf(v UFSUmaconf) { reg.Write32(p.Base+0x2bc, uint32(v)) }
 
-// ReadBusthrtl reads BUSTHRTL.
-func (p UFS) ReadBusthrtl() Busthrtl { return Busthrtl(reg.Read32(p.Base + 0x2c0)) }
+// ReadBusthrtl reads BUSTHRTL: Throttle and power settings of the system bus interface. Reset 0.
+func (p UFS) ReadBusthrtl() UFSBusthrtl { return UFSBusthrtl(reg.Read32(p.Base + 0x2c0)) }
 
 // WriteBusthrtl writes BUSTHRTL.
-func (p UFS) WriteBusthrtl(v Busthrtl) { reg.Write32(p.Base+0x2c0, uint32(v)) }
+func (p UFS) WriteBusthrtl(v UFSBusthrtl) { reg.Write32(p.Base+0x2c0, uint32(v)) }
 
-// ReadCdacfg reads CDACFG.
-func (p UFS) ReadCdacfg() Cdacfg { return Cdacfg(reg.Read32(p.Base + 0x2d0)) }
+// ReadCdacfg reads CDACFG: C-port direct access setup. Reset 0.
+func (p UFS) ReadCdacfg() UFSCdacfg { return UFSCdacfg(reg.Read32(p.Base + 0x2d0)) }
 
 // WriteCdacfg writes CDACFG.
-func (p UFS) WriteCdacfg(v Cdacfg) { reg.Write32(p.Base+0x2d0, uint32(v)) }
+func (p UFS) WriteCdacfg(v UFSCdacfg) { reg.Write32(p.Base+0x2d0, uint32(v)) }
 
-// ReadCdatx reads CDATX n, 0 to 1.
-func (p UFS) ReadCdatx(n int) uint32 { return reg.Read32(p.Base + 0x2d4 + index(n, 2)*0x4) }
+// ReadCdatx reads CDATX n, 0 to 1: Data to send by direct access. Element 0 holds bytes 4 to 7 (byte 4 in the top byte), element 1 holds bytes 0 to 3 (byte 0 in the top byte). Reset 0.
+func (p UFS) ReadCdatx(n int) UFSValue32 {
+	return UFSValue32(reg.Read32(p.Base + 0x2d4 + index(n, 2)*0x4))
+}
 
 // WriteCdatx writes CDATX n, 0 to 1.
-func (p UFS) WriteCdatx(n int, v uint32) { reg.Write32(p.Base+0x2d4+index(n, 2)*0x4, v) }
+func (p UFS) WriteCdatx(n int, v UFSValue32) { reg.Write32(p.Base+0x2d4+index(n, 2)*0x4, uint32(v)) }
 
-// ReadCdarx reads CDARX n, 0 to 1.
-func (p UFS) ReadCdarx(n int) uint32 { return reg.Read32(p.Base + 0x2dc + index(n, 2)*0x4) }
+// ReadCdarx reads CDARX n, 0 to 1: Data received by direct access. Element 0 holds bytes 4 to 7 (byte 4 in the top byte), element 1 holds bytes 0 to 3 (byte 0 in the top byte). Reset 0.
+func (p UFS) ReadCdarx(n int) UFSValue32 {
+	return UFSValue32(reg.Read32(p.Base + 0x2dc + index(n, 2)*0x4))
+}
 
-// ReadCdasta reads CDASTA.
-func (p UFS) ReadCdasta() Cdasta { return Cdasta(reg.Read32(p.Base + 0x2e4)) }
+// WriteCdarx writes CDARX n, 0 to 1.
+func (p UFS) WriteCdarx(n int, v UFSValue32) { reg.Write32(p.Base+0x2dc+index(n, 2)*0x4, uint32(v)) }
 
-// ReadLbmcfg reads LBMCFG.
-func (p UFS) ReadLbmcfg() Lbmcfg { return Lbmcfg(reg.Read32(p.Base + 0x2f0)) }
+// ReadCdasta reads CDASTA: C-port direct access status. Reset 0.
+func (p UFS) ReadCdasta() UFSCdasta { return UFSCdasta(reg.Read32(p.Base + 0x2e4)) }
+
+// ReadLbmcfg reads LBMCFG: Loopback mode setup. Reset 0.
+func (p UFS) ReadLbmcfg() UFSLbmcfg { return UFSLbmcfg(reg.Read32(p.Base + 0x2f0)) }
 
 // WriteLbmcfg writes LBMCFG.
-func (p UFS) WriteLbmcfg(v Lbmcfg) { reg.Write32(p.Base+0x2f0, uint32(v)) }
+func (p UFS) WriteLbmcfg(v UFSLbmcfg) { reg.Write32(p.Base+0x2f0, uint32(v)) }
 
-// ReadLbmsta reads LBMSTA.
-func (p UFS) ReadLbmsta() Lbmsta { return Lbmsta(reg.Read32(p.Base + 0x2f4)) }
+// ReadLbmsta reads LBMSTA: Loopback mode status. Reset 0.
+func (p UFS) ReadLbmsta() UFSLbmsta { return UFSLbmsta(reg.Read32(p.Base + 0x2f4)) }
 
 // WriteLbmsta writes LBMSTA.
-func (p UFS) WriteLbmsta(v Lbmsta) { reg.Write32(p.Base+0x2f4, uint32(v)) }
+func (p UFS) WriteLbmsta(v UFSLbmsta) { reg.Write32(p.Base+0x2f4, uint32(v)) }
 
-// ReadHclkdiv reads HCLKDIV: UFS host clock divider; HCLK frequency in MHz.
-func (p UFS) ReadHclkdiv() Hclkdiv { return Hclkdiv(reg.Read32(p.Base + 0x2fc)) }
+// ReadHclkdiv reads HCLKDIV: Frequency of HCLK. Reset 0.
+func (p UFS) ReadHclkdiv() UFSHclkdiv { return UFSHclkdiv(reg.Read32(p.Base + 0x2fc)) }
 
 // WriteHclkdiv writes HCLKDIV.
-func (p UFS) WriteHclkdiv(v Hclkdiv) { reg.Write32(p.Base+0x2fc, uint32(v)) }
+func (p UFS) WriteHclkdiv(v UFSHclkdiv) { reg.Write32(p.Base+0x2fc, uint32(v)) }
 
-// Ahit.
-type Ahit uint32
+// IntEnable: Interrupt enable bits. 1 = the event raises an interrupt.
+type IntEnable uint32
 
-// Ah8itv returns AH8ITV.
-func (v Ahit) Ah8itv() uint16 { return uint16(v & 0x3ff) }
+// Utrce returns bit [0]: A transfer request is complete.
+func (v IntEnable) Utrce() bool { return v&1 != 0 }
 
-// WithAh8itv returns v with another Ah8itv.
-func (v Ahit) WithAh8itv(x uint16) Ahit { return v&^0x3ff | Ahit(x)&0x3ff }
-
-// Ts returns TS.
-func (v Ahit) Ts() uint8 { return uint8(v >> 10 & 0x7) }
-
-// WithTs returns v with another Ts.
-func (v Ahit) WithTs(x uint8) Ahit { return v&^(0x7<<10) | Ahit(x)&0x7<<10 }
-
-// Busthrtl.
-type Busthrtl uint32
-
-// Busdly returns BUSDLY.
-func (v Busthrtl) Busdly() uint8 { return uint8(v & 0xff) }
-
-// WithBusdly returns v with another Busdly.
-func (v Busthrtl) WithBusdly(x uint8) Busthrtl { return v&^0xff | Busthrtl(x)&0xff }
-
-// Cge returns CGE.
-func (v Busthrtl) Cge() bool { return v&(1<<12) != 0 }
-
-// WithCge returns v with another Cge.
-func (v Busthrtl) WithCge(on bool) Busthrtl {
-	if on {
-		return v | 1<<12
-	}
-	return v &^ (1 << 12)
-}
-
-// Mbl returns MBL.
-func (v Busthrtl) Mbl() uint8 { return uint8(v >> 13 & 0x7) }
-
-// WithMbl returns v with another Mbl.
-func (v Busthrtl) WithMbl(x uint8) Busthrtl { return v&^(0x7<<13) | Busthrtl(x)&0x7<<13 }
-
-// LpPge returns LP_PGE.
-func (v Busthrtl) LpPge() bool { return v&(1<<16) != 0 }
-
-// WithLpPge returns v with another LpPge.
-func (v Busthrtl) WithLpPge(on bool) Busthrtl {
-	if on {
-		return v | 1<<16
-	}
-	return v &^ (1 << 16)
-}
-
-// LpAh8Pge returns LP_AH8_PGE.
-func (v Busthrtl) LpAh8Pge() bool { return v&(1<<17) != 0 }
-
-// WithLpAh8Pge returns v with another LpAh8Pge.
-func (v Busthrtl) WithLpAh8Pge(on bool) Busthrtl {
-	if on {
-		return v | 1<<17
-	}
-	return v &^ (1 << 17)
-}
-
-// Maxobusr returns MAXOBUSR.
-func (v Busthrtl) Maxobusr() uint8 { return uint8(v >> 18 & 0x3f) }
-
-// WithMaxobusr returns v with another Maxobusr.
-func (v Busthrtl) WithMaxobusr(x uint8) Busthrtl { return v&^(0x3f<<18) | Busthrtl(x)&0x3f<<18 }
-
-// DmeCtrlLogicEn returns DME_CTRL_LOGIC_EN.
-func (v Busthrtl) DmeCtrlLogicEn() bool { return v&(1<<28) != 0 }
-
-// WithDmeCtrlLogicEn returns v with another DmeCtrlLogicEn.
-func (v Busthrtl) WithDmeCtrlLogicEn(on bool) Busthrtl {
-	if on {
-		return v | 1<<28
-	}
-	return v &^ (1 << 28)
-}
-
-// LpNocardPge returns LP_NOCARD_PGE.
-func (v Busthrtl) LpNocardPge() bool { return v&(1<<29) != 0 }
-
-// WithLpNocardPge returns v with another LpNocardPge.
-func (v Busthrtl) WithLpNocardPge(on bool) Busthrtl {
-	if on {
-		return v | 1<<29
-	}
-	return v &^ (1 << 29)
-}
-
-// Cap.
-type Cap uint32
-
-// Nutrs returns NUTRS.
-func (v Cap) Nutrs() uint8 { return uint8(v & 0x1f) }
-
-// WithNutrs returns v with another Nutrs.
-func (v Cap) WithNutrs(x uint8) Cap { return v&^0x1f | Cap(x)&0x1f }
-
-// Nortts returns NORTTS.
-func (v Cap) Nortts() uint8 { return uint8(v >> 8 & 0xff) }
-
-// WithNortts returns v with another Nortts.
-func (v Cap) WithNortts(x uint8) Cap { return v&^(0xff<<8) | Cap(x)&0xff<<8 }
-
-// Nutmrs returns NUTMRS.
-func (v Cap) Nutmrs() uint8 { return uint8(v >> 16 & 0x7) }
-
-// WithNutmrs returns v with another Nutmrs.
-func (v Cap) WithNutmrs(x uint8) Cap { return v&^(0x7<<16) | Cap(x)&0x7<<16 }
-
-// Autoh8 returns AUTOH8.
-func (v Cap) Autoh8() bool { return v&(1<<23) != 0 }
-
-// WithAutoh8 returns v with another Autoh8.
-func (v Cap) WithAutoh8(on bool) Cap {
-	if on {
-		return v | 1<<23
-	}
-	return v &^ (1 << 23)
-}
-
-// As64 returns AS64.
-func (v Cap) As64() bool { return v&(1<<24) != 0 }
-
-// WithAs64 returns v with another As64.
-func (v Cap) WithAs64(on bool) Cap {
-	if on {
-		return v | 1<<24
-	}
-	return v &^ (1 << 24)
-}
-
-// Cdacfg.
-type Cdacfg uint32
-
-// Cdabe returns CDABE.
-func (v Cdacfg) Cdabe() uint8 { return uint8(v >> 8 & 0xff) }
-
-// WithCdabe returns v with another Cdabe.
-func (v Cdacfg) WithCdabe(x uint8) Cdacfg { return v&^(0xff<<8) | Cdacfg(x)&0xff<<8 }
-
-// Cdaeom returns CDAEOM.
-func (v Cdacfg) Cdaeom() bool { return v&(1<<16) != 0 }
-
-// WithCdaeom returns v with another Cdaeom.
-func (v Cdacfg) WithCdaeom(on bool) Cdacfg {
-	if on {
-		return v | 1<<16
-	}
-	return v &^ (1 << 16)
-}
-
-// Cdaen returns CDAEN.
-func (v Cdacfg) Cdaen() bool { return v&(1<<28) != 0 }
-
-// WithCdaen returns v with another Cdaen.
-func (v Cdacfg) WithCdaen(on bool) Cdacfg {
-	if on {
-		return v | 1<<28
-	}
-	return v &^ (1 << 28)
-}
-
-// Cdasta.
-type Cdasta uint32
-
-// Cdabe returns CDABE.
-func (v Cdasta) Cdabe() uint8 { return uint8(v >> 8 & 0xff) }
-
-// WithCdabe returns v with another Cdabe.
-func (v Cdasta) WithCdabe(x uint8) Cdasta { return v&^(0xff<<8) | Cdasta(x)&0xff<<8 }
-
-// Cdasom returns CDASOM.
-func (v Cdasta) Cdasom() bool { return v&(1<<16) != 0 }
-
-// WithCdasom returns v with another Cdasom.
-func (v Cdasta) WithCdasom(on bool) Cdasta {
-	if on {
-		return v | 1<<16
-	}
-	return v &^ (1 << 16)
-}
-
-// Cdaeom returns CDAEOM.
-func (v Cdasta) Cdaeom() bool { return v&(1<<17) != 0 }
-
-// WithCdaeom returns v with another Cdaeom.
-func (v Cdasta) WithCdaeom(on bool) Cdasta {
-	if on {
-		return v | 1<<17
-	}
-	return v &^ (1 << 17)
-}
-
-// Cdasta returns CDASTA.
-func (v Cdasta) Cdasta() bool { return v&(1<<18) != 0 }
-
-// WithCdasta returns v with another Cdasta.
-func (v Cdasta) WithCdasta(on bool) Cdasta {
-	if on {
-		return v | 1<<18
-	}
-	return v &^ (1 << 18)
-}
-
-// Cdabusy returns CDABUSY.
-func (v Cdasta) Cdabusy() bool { return v&(1<<19) != 0 }
-
-// WithCdabusy returns v with another Cdabusy.
-func (v Cdasta) WithCdabusy(on bool) Cdasta {
-	if on {
-		return v | 1<<19
-	}
-	return v &^ (1 << 19)
-}
-
-// Cdares returns CDARES.
-func (v Cdasta) Cdares() uint8 { return uint8(v >> 20 & 0x7) }
-
-// WithCdares returns v with another Cdares.
-func (v Cdasta) WithCdares(x uint8) Cdasta { return v&^(0x7<<20) | Cdasta(x)&0x7<<20 }
-
-// Hce.
-type Hce uint32
-
-// Enable returns ENABLE: Host controller enable bit.
-func (v Hce) Enable() bool { return v&1 != 0 }
-
-// WithEnable returns v with another Enable.
-func (v Hce) WithEnable(on bool) Hce {
+// WithUtrce returns v with another Utrce.
+func (v IntEnable) WithUtrce(on bool) IntEnable {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// Hclkdiv.
-type Hclkdiv uint32
+// Udeprie returns bit [1]: An endpoint reset was indicated by the DME.
+func (v IntEnable) Udeprie() bool { return v&(1<<1) != 0 }
 
-// Value returns VALUE.
-func (v Hclkdiv) Value() uint16 { return uint16(v & 0xffff) }
-
-// WithValue returns v with another Value.
-func (v Hclkdiv) WithValue(x uint16) Hclkdiv { return v&^0xffff | Hclkdiv(x)&0xffff }
-
-// Hcs.
-type Hcs uint32
-
-// DP returns DP.
-func (v Hcs) DP() bool { return v&1 != 0 }
-
-// WithDP returns v with another DP.
-func (v Hcs) WithDP(on bool) Hcs {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// Utrlrdy returns UTRLRDY.
-func (v Hcs) Utrlrdy() bool { return v&(1<<1) != 0 }
-
-// WithUtrlrdy returns v with another Utrlrdy.
-func (v Hcs) WithUtrlrdy(on bool) Hcs {
+// WithUdeprie returns v with another Udeprie.
+func (v IntEnable) WithUdeprie(on bool) IntEnable {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// Utmrlrdy returns UTMRLRDY.
-func (v Hcs) Utmrlrdy() bool { return v&(1<<2) != 0 }
+// Uee returns bit [2]: A UIC error happened.
+func (v IntEnable) Uee() bool { return v&(1<<2) != 0 }
 
-// WithUtmrlrdy returns v with another Utmrlrdy.
-func (v Hcs) WithUtmrlrdy(on bool) Hcs {
+// WithUee returns v with another Uee.
+func (v IntEnable) WithUee(on bool) IntEnable {
 	if on {
 		return v | 1<<2
 	}
 	return v &^ (1 << 2)
 }
 
-// Ucrdy returns UCRDY.
-func (v Hcs) Ucrdy() bool { return v&(1<<3) != 0 }
+// Utmse returns bit [3]: The test mode command is complete.
+func (v IntEnable) Utmse() bool { return v&(1<<3) != 0 }
 
-// WithUcrdy returns v with another Ucrdy.
-func (v Hcs) WithUcrdy(on bool) Hcs {
+// WithUtmse returns v with another Utmse.
+func (v IntEnable) WithUtmse(on bool) IntEnable {
 	if on {
 		return v | 1<<3
 	}
 	return v &^ (1 << 3)
 }
 
-// Upmcrs returns UPMCRS.
-func (v Hcs) Upmcrs() uint8 { return uint8(v >> 8 & 0x7) }
+// Upmse returns bit [4]: A power mode change is complete.
+func (v IntEnable) Upmse() bool { return v&(1<<4) != 0 }
 
-// WithUpmcrs returns v with another Upmcrs.
-func (v Hcs) WithUpmcrs(x uint8) Hcs { return v&^(0x7<<8) | Hcs(x)&0x7<<8 }
-
-// Ccs returns CCS.
-func (v Hcs) Ccs() bool { return v&(1<<11) != 0 }
-
-// WithCcs returns v with another Ccs.
-func (v Hcs) WithCcs(on bool) Hcs {
-	if on {
-		return v | 1<<11
-	}
-	return v &^ (1 << 11)
-}
-
-// Utpec returns UTPEC.
-func (v Hcs) Utpec() uint8 { return uint8(v >> 12 & 0xf) }
-
-// WithUtpec returns v with another Utpec.
-func (v Hcs) WithUtpec(x uint8) Hcs { return v&^(0xf<<12) | Hcs(x)&0xf<<12 }
-
-// Ttagutpe returns TTAGUTPE.
-func (v Hcs) Ttagutpe() uint8 { return uint8(v >> 16 & 0xff) }
-
-// WithTtagutpe returns v with another Ttagutpe.
-func (v Hcs) WithTtagutpe(x uint8) Hcs { return v&^(0xff<<16) | Hcs(x)&0xff<<16 }
-
-// Tlunutpe returns TLUNUTPE.
-func (v Hcs) Tlunutpe() uint8 { return uint8(v >> 24 & 0xff) }
-
-// WithTlunutpe returns v with another Tlunutpe.
-func (v Hcs) WithTlunutpe(x uint8) Hcs { return v&^(0xff<<24) | Hcs(x)&0xff<<24 }
-
-// HcCtl.
-type HcCtl uint32
-
-// LpIsolEn returns LP_ISOL_EN.
-func (v HcCtl) LpIsolEn() bool { return v&1 != 0 }
-
-// WithLpIsolEn returns v with another LpIsolEn.
-func (v HcCtl) WithLpIsolEn(on bool) HcCtl {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// Mk2ExtensionEn returns MK2_EXTENSION_EN.
-func (v HcCtl) Mk2ExtensionEn() bool { return v&(1<<1) != 0 }
-
-// WithMk2ExtensionEn returns v with another Mk2ExtensionEn.
-func (v HcCtl) WithMk2ExtensionEn(on bool) HcCtl {
-	if on {
-		return v | 1<<1
-	}
-	return v &^ (1 << 1)
-}
-
-// HcSt.
-type HcSt uint32
-
-// IdleInd returns IDLE_IND.
-func (v HcSt) IdleInd() bool { return v&1 != 0 }
-
-// WithIdleInd returns v with another IdleInd.
-func (v HcSt) WithIdleInd(on bool) HcSt {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// UFSIntStatus.
-type UFSIntStatus uint32
-
-// Value returns VALUE.
-func (v UFSIntStatus) Value() uint32 { return uint32(v) }
-
-// WithValue returns v with another Value.
-func (v UFSIntStatus) WithValue(x uint32) UFSIntStatus { return UFSIntStatus(x) }
-
-// Lbmcfg.
-type Lbmcfg uint32
-
-// Udly returns UDLY.
-func (v Lbmcfg) Udly() uint8 { return uint8(v & 0xf) }
-
-// WithUdly returns v with another Udly.
-func (v Lbmcfg) WithUdly(x uint8) Lbmcfg { return v&^0xf | Lbmcfg(x)&0xf }
-
-// Usdly returns USDLY.
-func (v Lbmcfg) Usdly() bool { return v&(1<<4) != 0 }
-
-// WithUsdly returns v with another Usdly.
-func (v Lbmcfg) WithUsdly(on bool) Lbmcfg {
+// WithUpmse returns v with another Upmse.
+func (v IntEnable) WithUpmse(on bool) IntEnable {
 	if on {
 		return v | 1<<4
 	}
 	return v &^ (1 << 4)
 }
 
-// Pdsize returns PDSIZE.
-func (v Lbmcfg) Pdsize() uint8 { return uint8(v >> 5 & 0xf) }
-
-// WithPdsize returns v with another Pdsize.
-func (v Lbmcfg) WithPdsize(x uint8) Lbmcfg { return v&^(0xf<<5) | Lbmcfg(x)&0xf<<5 }
-
-// Lbme returns LBME.
-func (v Lbmcfg) Lbme() bool { return v&(1<<9) != 0 }
-
-// WithLbme returns v with another Lbme.
-func (v Lbmcfg) WithLbme(on bool) Lbmcfg {
-	if on {
-		return v | 1<<9
-	}
-	return v &^ (1 << 9)
-}
-
-// Mrtte returns MRTTE.
-func (v Lbmcfg) Mrtte() bool { return v&(1<<10) != 0 }
-
-// WithMrtte returns v with another Mrtte.
-func (v Lbmcfg) WithMrtte(on bool) Lbmcfg {
-	if on {
-		return v | 1<<10
-	}
-	return v &^ (1 << 10)
-}
-
-// Trtldv returns TRTLDV.
-func (v Lbmcfg) Trtldv() uint8 { return uint8(v >> 11 & 0xf) }
-
-// WithTrtldv returns v with another Trtldv.
-func (v Lbmcfg) WithTrtldv(x uint8) Lbmcfg { return v&^(0xf<<11) | Lbmcfg(x)&0xf<<11 }
-
-// Beps returns BEPS.
-func (v Lbmcfg) Beps() bool { return v&(1<<15) != 0 }
-
-// WithBeps returns v with another Beps.
-func (v Lbmcfg) WithBeps(on bool) Lbmcfg {
-	if on {
-		return v | 1<<15
-	}
-	return v &^ (1 << 15)
-}
-
-// Bep returns BEP.
-func (v Lbmcfg) Bep() uint8 { return uint8(v >> 16 & 0xf) }
-
-// WithBep returns v with another Bep.
-func (v Lbmcfg) WithBep(x uint8) Lbmcfg { return v&^(0xf<<16) | Lbmcfg(x)&0xf<<16 }
-
-// Lbmsta.
-type Lbmsta uint32
-
-// Err returns ERR.
-func (v Lbmsta) Err() bool { return v&1 != 0 }
-
-// WithErr returns v with another Err.
-func (v Lbmsta) WithErr(on bool) Lbmsta {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// MphyBISTOk.
-type MphyBISTOk uint32
-
-// Lane0 returns LANE0.
-func (v MphyBISTOk) Lane0() bool { return v&1 != 0 }
-
-// WithLane0 returns v with another Lane0.
-func (v MphyBISTOk) WithLane0(on bool) MphyBISTOk {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// Lane1 returns LANE1.
-func (v MphyBISTOk) Lane1() bool { return v&(1<<1) != 0 }
-
-// WithLane1 returns v with another Lane1.
-func (v MphyBISTOk) WithLane1(on bool) MphyBISTOk {
-	if on {
-		return v | 1<<1
-	}
-	return v &^ (1 << 1)
-}
-
-// MphyCaliIn0.
-type MphyCaliIn0 uint32
-
-// LsvcoDac returns LSVCO_DAC.
-func (v MphyCaliIn0) LsvcoDac() uint8 { return uint8(v & 0xff) }
-
-// WithLsvcoDac returns v with another LsvcoDac.
-func (v MphyCaliIn0) WithLsvcoDac(x uint8) MphyCaliIn0 { return v&^0xff | MphyCaliIn0(x)&0xff }
-
-// TX0LdoLa returns TX0_LDO_LA.
-func (v MphyCaliIn0) TX0LdoLa() uint8 { return uint8(v >> 8 & 0xf) }
-
-// WithTX0LdoLa returns v with another TX0LdoLa.
-func (v MphyCaliIn0) WithTX0LdoLa(x uint8) MphyCaliIn0 { return v&^(0xf<<8) | MphyCaliIn0(x)&0xf<<8 }
-
-// TX1LdoLa returns TX1_LDO_LA.
-func (v MphyCaliIn0) TX1LdoLa() uint8 { return uint8(v >> 12 & 0xf) }
-
-// WithTX1LdoLa returns v with another TX1LdoLa.
-func (v MphyCaliIn0) WithTX1LdoLa(x uint8) MphyCaliIn0 { return v&^(0xf<<12) | MphyCaliIn0(x)&0xf<<12 }
-
-// TX0LdoSa returns TX0_LDO_SA.
-func (v MphyCaliIn0) TX0LdoSa() uint8 { return uint8(v >> 16 & 0xf) }
-
-// WithTX0LdoSa returns v with another TX0LdoSa.
-func (v MphyCaliIn0) WithTX0LdoSa(x uint8) MphyCaliIn0 { return v&^(0xf<<16) | MphyCaliIn0(x)&0xf<<16 }
-
-// TX1LdoSa returns TX1_LDO_SA.
-func (v MphyCaliIn0) TX1LdoSa() uint8 { return uint8(v >> 20 & 0xf) }
-
-// WithTX1LdoSa returns v with another TX1LdoSa.
-func (v MphyCaliIn0) WithTX1LdoSa(x uint8) MphyCaliIn0 { return v&^(0xf<<20) | MphyCaliIn0(x)&0xf<<20 }
-
-// TX0Deemph returns TX0_DEEMPH.
-func (v MphyCaliIn0) TX0Deemph() uint8 { return uint8(v >> 24 & 0xf) }
-
-// WithTX0Deemph returns v with another TX0Deemph.
-func (v MphyCaliIn0) WithTX0Deemph(x uint8) MphyCaliIn0 { return v&^(0xf<<24) | MphyCaliIn0(x)&0xf<<24 }
-
-// TX1Deemph returns TX1_DEEMPH.
-func (v MphyCaliIn0) TX1Deemph() uint8 { return uint8(v >> 28 & 0xf) }
-
-// WithTX1Deemph returns v with another TX1Deemph.
-func (v MphyCaliIn0) WithTX1Deemph(x uint8) MphyCaliIn0 { return v&^(0xf<<28) | MphyCaliIn0(x)&0xf<<28 }
-
-// MphyCaliIn1.
-type MphyCaliIn1 uint32
-
-// RX0Odt returns RX0_ODT.
-func (v MphyCaliIn1) RX0Odt() uint8 { return uint8(v & 0x3f) }
-
-// WithRX0Odt returns v with another RX0Odt.
-func (v MphyCaliIn1) WithRX0Odt(x uint8) MphyCaliIn1 { return v&^0x3f | MphyCaliIn1(x)&0x3f }
-
-// RX1Odt returns RX1_ODT.
-func (v MphyCaliIn1) RX1Odt() uint8 { return uint8(v >> 8 & 0x3f) }
-
-// WithRX1Odt returns v with another RX1Odt.
-func (v MphyCaliIn1) WithRX1Odt(x uint8) MphyCaliIn1 { return v&^(0x3f<<8) | MphyCaliIn1(x)&0x3f<<8 }
-
-// Rext returns REXT.
-func (v MphyCaliIn1) Rext() uint8 { return uint8(v >> 16 & 0x1f) }
-
-// WithRext returns v with another Rext.
-func (v MphyCaliIn1) WithRext(x uint8) MphyCaliIn1 { return v&^(0x1f<<16) | MphyCaliIn1(x)&0x1f<<16 }
-
-// MphyCaliOut.
-type MphyCaliOut uint32
-
-// LsvcoDac returns LSVCO_DAC.
-func (v MphyCaliOut) LsvcoDac() uint8 { return uint8(v & 0xff) }
-
-// WithLsvcoDac returns v with another LsvcoDac.
-func (v MphyCaliOut) WithLsvcoDac(x uint8) MphyCaliOut { return v&^0xff | MphyCaliOut(x)&0xff }
-
-// RX0Odt returns RX0_ODT.
-func (v MphyCaliOut) RX0Odt() uint8 { return uint8(v >> 8 & 0x3f) }
-
-// WithRX0Odt returns v with another RX0Odt.
-func (v MphyCaliOut) WithRX0Odt(x uint8) MphyCaliOut { return v&^(0x3f<<8) | MphyCaliOut(x)&0x3f<<8 }
-
-// RX1Odt returns RX1_ODT.
-func (v MphyCaliOut) RX1Odt() uint8 { return uint8(v >> 16 & 0x3f) }
-
-// WithRX1Odt returns v with another RX1Odt.
-func (v MphyCaliOut) WithRX1Odt(x uint8) MphyCaliOut { return v&^(0x3f<<16) | MphyCaliOut(x)&0x3f<<16 }
-
-// LsvcoDone returns LSVCO_DONE.
-func (v MphyCaliOut) LsvcoDone() bool { return v&(1<<24) != 0 }
-
-// WithLsvcoDone returns v with another LsvcoDone.
-func (v MphyCaliOut) WithLsvcoDone(on bool) MphyCaliOut {
-	if on {
-		return v | 1<<24
-	}
-	return v &^ (1 << 24)
-}
-
-// TxpllErr returns TXPLL_ERR.
-func (v MphyCaliOut) TxpllErr() bool { return v&(1<<25) != 0 }
-
-// WithTxpllErr returns v with another TxpllErr.
-func (v MphyCaliOut) WithTxpllErr(on bool) MphyCaliOut {
-	if on {
-		return v | 1<<25
-	}
-	return v &^ (1 << 25)
-}
-
-// Rxcdr0Err returns RXCDR0_ERR.
-func (v MphyCaliOut) Rxcdr0Err() bool { return v&(1<<26) != 0 }
-
-// WithRxcdr0Err returns v with another Rxcdr0Err.
-func (v MphyCaliOut) WithRxcdr0Err(on bool) MphyCaliOut {
-	if on {
-		return v | 1<<26
-	}
-	return v &^ (1 << 26)
-}
-
-// Rxcdr1Err returns RXCDR1_ERR.
-func (v MphyCaliOut) Rxcdr1Err() bool { return v&(1<<27) != 0 }
-
-// WithRxcdr1Err returns v with another Rxcdr1Err.
-func (v MphyCaliOut) WithRxcdr1Err(on bool) MphyCaliOut {
-	if on {
-		return v | 1<<27
-	}
-	return v &^ (1 << 27)
-}
-
-// MphyCtl.
-type MphyCtl uint32
-
-// TXFsmRdCfn returns TX_FSM_RD_CFN.
-func (v MphyCtl) TXFsmRdCfn() bool { return v&1 != 0 }
-
-// WithTXFsmRdCfn returns v with another TXFsmRdCfn.
-func (v MphyCtl) WithTXFsmRdCfn(on bool) MphyCtl {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// RXFsmRdCfn returns RX_FSM_RD_CFN.
-func (v MphyCtl) RXFsmRdCfn() bool { return v&(1<<1) != 0 }
-
-// WithRXFsmRdCfn returns v with another RXFsmRdCfn.
-func (v MphyCtl) WithRXFsmRdCfn(on bool) MphyCtl {
-	if on {
-		return v | 1<<1
-	}
-	return v &^ (1 << 1)
-}
-
-// RefClockShared returns REF_CLOCK_SHARED.
-func (v MphyCtl) RefClockShared() bool { return v&(1<<2) != 0 }
-
-// WithRefClockShared returns v with another RefClockShared.
-func (v MphyCtl) WithRefClockShared(on bool) MphyCtl {
-	if on {
-		return v | 1<<2
-	}
-	return v &^ (1 << 2)
-}
-
-// TXDeepStallEn returns TX_DEEP_STALL_EN.
-func (v MphyCtl) TXDeepStallEn() bool { return v&(1<<3) != 0 }
-
-// WithTXDeepStallEn returns v with another TXDeepStallEn.
-func (v MphyCtl) WithTXDeepStallEn(on bool) MphyCtl {
-	if on {
-		return v | 1<<3
-	}
-	return v &^ (1 << 3)
-}
-
-// RXDeepStallEn returns RX_DEEP_STALL_EN.
-func (v MphyCtl) RXDeepStallEn() bool { return v&(1<<4) != 0 }
-
-// WithRXDeepStallEn returns v with another RXDeepStallEn.
-func (v MphyCtl) WithRXDeepStallEn(on bool) MphyCtl {
-	if on {
-		return v | 1<<4
-	}
-	return v &^ (1 << 4)
-}
-
-// RefclkFreqSel returns REFCLK_FREQ_SEL.
-func (v MphyCtl) RefclkFreqSel() uint8 { return uint8(v >> 5 & 0x3) }
-
-// WithRefclkFreqSel returns v with another RefclkFreqSel.
-func (v MphyCtl) WithRefclkFreqSel(x uint8) MphyCtl { return v&^(0x3<<5) | MphyCtl(x)&0x3<<5 }
-
-// RefclkNogated returns REFCLK_NOGATED.
-func (v MphyCtl) RefclkNogated() bool { return v&(1<<7) != 0 }
-
-// WithRefclkNogated returns v with another RefclkNogated.
-func (v MphyCtl) WithRefclkNogated(on bool) MphyCtl {
-	if on {
-		return v | 1<<7
-	}
-	return v &^ (1 << 7)
-}
-
-// LliSupport returns LLI_SUPPORT.
-func (v MphyCtl) LliSupport() bool { return v&(1<<8) != 0 }
-
-// WithLliSupport returns v with another LliSupport.
-func (v MphyCtl) WithLliSupport(on bool) MphyCtl {
-	if on {
-		return v | 1<<8
-	}
-	return v &^ (1 << 8)
-}
-
-// MphySfErrorFlag.
-type MphySfErrorFlag uint32
-
-// Value returns VALUE.
-func (v MphySfErrorFlag) Value() uint16 { return uint16(v & 0x7ff) }
-
-// WithValue returns v with another Value.
-func (v MphySfErrorFlag) WithValue(x uint16) MphySfErrorFlag {
-	return v&^0x7ff | MphySfErrorFlag(x)&0x7ff
-}
-
-// MphySfWatchdog.
-type MphySfWatchdog uint32
-
-// PLL returns PLL.
-func (v MphySfWatchdog) PLL() bool { return v&1 != 0 }
-
-// WithPLL returns v with another PLL.
-func (v MphySfWatchdog) WithPLL(on bool) MphySfWatchdog {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// Cdr0 returns CDR0.
-func (v MphySfWatchdog) Cdr0() bool { return v&(1<<1) != 0 }
-
-// WithCdr0 returns v with another Cdr0.
-func (v MphySfWatchdog) WithCdr0(on bool) MphySfWatchdog {
-	if on {
-		return v | 1<<1
-	}
-	return v &^ (1 << 1)
-}
-
-// Cdr1 returns CDR1.
-func (v MphySfWatchdog) Cdr1() bool { return v&(1<<2) != 0 }
-
-// WithCdr1 returns v with another Cdr1.
-func (v MphySfWatchdog) WithCdr1(on bool) MphySfWatchdog {
-	if on {
-		return v | 1<<2
-	}
-	return v &^ (1 << 2)
-}
-
-// MphySpecialDebug.
-type MphySpecialDebug uint32
-
-// CmnMpxEn returns CMN_MPX_EN.
-func (v MphySpecialDebug) CmnMpxEn() bool { return v&1 != 0 }
-
-// WithCmnMpxEn returns v with another CmnMpxEn.
-func (v MphySpecialDebug) WithCmnMpxEn(on bool) MphySpecialDebug {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// CmnMpxSel returns CMN_MPX_SEL.
-func (v MphySpecialDebug) CmnMpxSel() uint8 { return uint8(v >> 1 & 0x7) }
-
-// WithCmnMpxSel returns v with another CmnMpxSel.
-func (v MphySpecialDebug) WithCmnMpxSel(x uint8) MphySpecialDebug {
-	return v&^(0x7<<1) | MphySpecialDebug(x)&0x7<<1
-}
-
-// TX0Test15 returns TX0_TEST15.
-func (v MphySpecialDebug) TX0Test15() bool { return v&(1<<4) != 0 }
-
-// WithTX0Test15 returns v with another TX0Test15.
-func (v MphySpecialDebug) WithTX0Test15(on bool) MphySpecialDebug {
-	if on {
-		return v | 1<<4
-	}
-	return v &^ (1 << 4)
-}
-
-// TX1Test15 returns TX1_TEST15.
-func (v MphySpecialDebug) TX1Test15() bool { return v&(1<<5) != 0 }
-
-// WithTX1Test15 returns v with another TX1Test15.
-func (v MphySpecialDebug) WithTX1Test15(on bool) MphySpecialDebug {
+// Uhxse returns bit [5]: Hibernate exit is complete.
+func (v IntEnable) Uhxse() bool { return v&(1<<5) != 0 }
+
+// WithUhxse returns v with another Uhxse.
+func (v IntEnable) WithUhxse(on bool) IntEnable {
 	if on {
 		return v | 1<<5
 	}
 	return v &^ (1 << 5)
 }
 
-// MphySwRst.
-type MphySwRst uint32
+// Uhese returns bit [6]: Hibernate enter is complete.
+func (v IntEnable) Uhese() bool { return v&(1<<6) != 0 }
 
-// SwRst returns SW_RST.
-func (v MphySwRst) SwRst() bool { return v&1 != 0 }
-
-// WithSwRst returns v with another SwRst.
-func (v MphySwRst) WithSwRst(on bool) MphySwRst {
+// WithUhese returns v with another Uhese.
+func (v IntEnable) WithUhese(on bool) IntEnable {
 	if on {
-		return v | 1
+		return v | 1<<6
 	}
-	return v &^ 1
+	return v &^ (1 << 6)
 }
 
-// MphyVcontrol.
-type MphyVcontrol uint32
+// Ullse returns bit [7]: The link was lost.
+func (v IntEnable) Ullse() bool { return v&(1<<7) != 0 }
 
-// Value returns VALUE.
-func (v MphyVcontrol) Value() uint16 { return uint16(v & 0x3ff) }
-
-// WithValue returns v with another Value.
-func (v MphyVcontrol) WithValue(x uint16) MphyVcontrol { return v&^0x3ff | MphyVcontrol(x)&0x3ff }
-
-// DeempSel returns DEEMP_SEL.
-func (v MphyVcontrol) DeempSel() bool { return v&(1<<12) != 0 }
-
-// WithDeempSel returns v with another DeempSel.
-func (v MphyVcontrol) WithDeempSel(on bool) MphyVcontrol {
+// WithUllse returns v with another Ullse.
+func (v IntEnable) WithUllse(on bool) IntEnable {
 	if on {
-		return v | 1<<12
+		return v | 1<<7
 	}
-	return v &^ (1 << 12)
+	return v &^ (1 << 7)
 }
 
-// LaSaSel returns LA_SA_SEL.
-func (v MphyVcontrol) LaSaSel() uint8 { return uint8(v >> 13 & 0x3) }
+// Ulsse returns bit [8]: Link startup is complete.
+func (v IntEnable) Ulsse() bool { return v&(1<<8) != 0 }
 
-// WithLaSaSel returns v with another LaSaSel.
-func (v MphyVcontrol) WithLaSaSel(x uint8) MphyVcontrol {
-	return v&^(0x3<<13) | MphyVcontrol(x)&0x3<<13
-}
-
-// RunStop.
-type RunStop uint32
-
-// RunStop returns RUN_STOP.
-func (v RunStop) RunStop() bool { return v&1 != 0 }
-
-// WithRunStop returns v with another RunStop.
-func (v RunStop) WithRunStop(on bool) RunStop {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// Uiccmd.
-type Uiccmd uint32
-
-// Cmdop returns CMDOP.
-func (v Uiccmd) Cmdop() uint8 { return uint8(v & 0xff) }
-
-// WithCmdop returns v with another Cmdop.
-func (v Uiccmd) WithCmdop(x uint8) Uiccmd { return v&^0xff | Uiccmd(x)&0xff }
-
-// Umaconf.
-type Umaconf uint32
-
-// Umen returns UMEN.
-func (v Umaconf) Umen() bool { return v&1 != 0 }
-
-// WithUmen returns v with another Umen.
-func (v Umaconf) WithUmen(on bool) Umaconf {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// Cportconfen returns CPORTCONFEN.
-func (v Umaconf) Cportconfen() bool { return v&(1<<8) != 0 }
-
-// WithCportconfen returns v with another Cportconfen.
-func (v Umaconf) WithCportconfen(on bool) Umaconf {
+// WithUlsse returns v with another Ulsse.
+func (v IntEnable) WithUlsse(on bool) IntEnable {
 	if on {
 		return v | 1<<8
 	}
 	return v &^ (1 << 8)
 }
 
-// Utriacr.
-type Utriacr uint32
+// Utmrce returns bit [9]: A task management request is complete.
+func (v IntEnable) Utmrce() bool { return v&(1<<9) != 0 }
 
-// Iatoval returns IATOVAL.
-func (v Utriacr) Iatoval() uint8 { return uint8(v & 0xff) }
+// WithUtmrce returns v with another Utmrce.
+func (v IntEnable) WithUtmrce(on bool) IntEnable {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
 
-// WithIatoval returns v with another Iatoval.
-func (v Utriacr) WithIatoval(x uint8) Utriacr { return v&^0xff | Utriacr(x)&0xff }
+// Ucce returns bit [10]: A UIC command is complete.
+func (v IntEnable) Ucce() bool { return v&(1<<10) != 0 }
 
-// Iacth returns IACTH.
-func (v Utriacr) Iacth() uint8 { return uint8(v >> 8 & 0x1f) }
+// WithUcce returns v with another Ucce.
+func (v IntEnable) WithUcce(on bool) IntEnable {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
 
-// WithIacth returns v with another Iacth.
-func (v Utriacr) WithIacth(x uint8) Utriacr { return v&^(0x1f<<8) | Utriacr(x)&0x1f<<8 }
+// Dfee returns bit [11]: Device fatal error.
+func (v IntEnable) Dfee() bool { return v&(1<<11) != 0 }
 
-// Ctr returns CTR.
-func (v Utriacr) Ctr() bool { return v&(1<<16) != 0 }
+// WithDfee returns v with another Dfee.
+func (v IntEnable) WithDfee(on bool) IntEnable {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
 
-// WithCtr returns v with another Ctr.
-func (v Utriacr) WithCtr(on bool) Utriacr {
+// Utpee returns bit [12]: UTP error.
+func (v IntEnable) Utpee() bool { return v&(1<<12) != 0 }
+
+// WithUtpee returns v with another Utpee.
+func (v IntEnable) WithUtpee(on bool) IntEnable {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Hcfee returns bit [16]: Host controller fatal error.
+func (v IntEnable) Hcfee() bool { return v&(1<<16) != 0 }
+
+// WithHcfee returns v with another Hcfee.
+func (v IntEnable) WithHcfee(on bool) IntEnable {
 	if on {
 		return v | 1<<16
 	}
 	return v &^ (1 << 16)
 }
 
-// Iasb returns IASB.
-func (v Utriacr) Iasb() bool { return v&(1<<20) != 0 }
+// Sbfee returns bit [17]: System bus fatal error.
+func (v IntEnable) Sbfee() bool { return v&(1<<17) != 0 }
 
-// WithIasb returns v with another Iasb.
-func (v Utriacr) WithIasb(on bool) Utriacr {
+// WithSbfee returns v with another Sbfee.
+func (v IntEnable) WithSbfee(on bool) IntEnable {
 	if on {
-		return v | 1<<20
+		return v | 1<<17
 	}
-	return v &^ (1 << 20)
+	return v &^ (1 << 17)
 }
 
-// Iapwen returns IAPWEN.
-func (v Utriacr) Iapwen() bool { return v&(1<<24) != 0 }
+// Cie returns bit [29]: Card inserted.
+func (v IntEnable) Cie() bool { return v&(1<<29) != 0 }
 
-// WithIapwen returns v with another Iapwen.
-func (v Utriacr) WithIapwen(on bool) Utriacr {
+// WithCie returns v with another Cie.
+func (v IntEnable) WithCie(on bool) IntEnable {
 	if on {
-		return v | 1<<24
+		return v | 1<<29
 	}
-	return v &^ (1 << 24)
+	return v &^ (1 << 29)
 }
 
-// Iaen returns IAEN.
-func (v Utriacr) Iaen() bool { return v&(1<<31) != 0 }
+// Cre returns bit [30]: Card removed.
+func (v IntEnable) Cre() bool { return v&(1<<30) != 0 }
 
-// WithIaen returns v with another Iaen.
-func (v Utriacr) WithIaen(on bool) Utriacr {
+// WithCre returns v with another Cre.
+func (v IntEnable) WithCre(on bool) IntEnable {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Ctee returns bit [31]: Card toggle event.
+func (v IntEnable) Ctee() bool { return v&(1<<31) != 0 }
+
+// WithCtee returns v with another Ctee.
+func (v IntEnable) WithCtee(on bool) IntEnable {
 	if on {
 		return v | 1<<31
 	}
 	return v &^ (1 << 31)
 }
 
-// Ver.
-type Ver uint32
+// UFSIntStatus: Interrupt status bits. A set bit means the event happened.
+type UFSIntStatus uint32
 
-// Vs returns VS.
-func (v Ver) Vs() uint8 { return uint8(v & 0xf) }
+// Utrcs returns bit [0]: A transfer request is complete.
+func (v UFSIntStatus) Utrcs() bool { return v&1 != 0 }
+
+// WithUtrcs returns v with another Utrcs.
+func (v UFSIntStatus) WithUtrcs(on bool) UFSIntStatus {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Udepri returns bit [1]: An endpoint reset was indicated by the DME.
+func (v UFSIntStatus) Udepri() bool { return v&(1<<1) != 0 }
+
+// WithUdepri returns v with another Udepri.
+func (v UFSIntStatus) WithUdepri(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Ue returns bit [2]: A UIC error happened. The codes are in UIC_ERROR.
+func (v UFSIntStatus) Ue() bool { return v&(1<<2) != 0 }
+
+// WithUe returns v with another Ue.
+func (v UFSIntStatus) WithUe(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Utms returns bit [3]: The test mode command is complete.
+func (v UFSIntStatus) Utms() bool { return v&(1<<3) != 0 }
+
+// WithUtms returns v with another Utms.
+func (v UFSIntStatus) WithUtms(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Upms returns bit [4]: A power mode change is complete.
+func (v UFSIntStatus) Upms() bool { return v&(1<<4) != 0 }
+
+// WithUpms returns v with another Upms.
+func (v UFSIntStatus) WithUpms(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Uhxs returns bit [5]: Hibernate exit is complete.
+func (v UFSIntStatus) Uhxs() bool { return v&(1<<5) != 0 }
+
+// WithUhxs returns v with another Uhxs.
+func (v UFSIntStatus) WithUhxs(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Uhes returns bit [6]: Hibernate enter is complete.
+func (v UFSIntStatus) Uhes() bool { return v&(1<<6) != 0 }
+
+// WithUhes returns v with another Uhes.
+func (v UFSIntStatus) WithUhes(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Ulls returns bit [7]: The link was lost.
+func (v UFSIntStatus) Ulls() bool { return v&(1<<7) != 0 }
+
+// WithUlls returns v with another Ulls.
+func (v UFSIntStatus) WithUlls(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Ulss returns bit [8]: Link startup is complete.
+func (v UFSIntStatus) Ulss() bool { return v&(1<<8) != 0 }
+
+// WithUlss returns v with another Ulss.
+func (v UFSIntStatus) WithUlss(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Utmrcs returns bit [9]: A task management request is complete.
+func (v UFSIntStatus) Utmrcs() bool { return v&(1<<9) != 0 }
+
+// WithUtmrcs returns v with another Utmrcs.
+func (v UFSIntStatus) WithUtmrcs(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Uccs returns bit [10]: A UIC command is complete.
+func (v UFSIntStatus) Uccs() bool { return v&(1<<10) != 0 }
+
+// WithUccs returns v with another Uccs.
+func (v UFSIntStatus) WithUccs(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Dfes returns bit [11]: Device fatal error.
+func (v UFSIntStatus) Dfes() bool { return v&(1<<11) != 0 }
+
+// WithDfes returns v with another Dfes.
+func (v UFSIntStatus) WithDfes(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Utpes returns bit [12]: UTP error. The code is in UTPEC of HCS.
+func (v UFSIntStatus) Utpes() bool { return v&(1<<12) != 0 }
+
+// WithUtpes returns v with another Utpes.
+func (v UFSIntStatus) WithUtpes(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Hcfes returns bit [16]: Host controller fatal error.
+func (v UFSIntStatus) Hcfes() bool { return v&(1<<16) != 0 }
+
+// WithHcfes returns v with another Hcfes.
+func (v UFSIntStatus) WithHcfes(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Sbfes returns bit [17]: System bus fatal error.
+func (v UFSIntStatus) Sbfes() bool { return v&(1<<17) != 0 }
+
+// WithSbfes returns v with another Sbfes.
+func (v UFSIntStatus) WithSbfes(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Cis returns bit [29]: Card inserted.
+func (v UFSIntStatus) Cis() bool { return v&(1<<29) != 0 }
+
+// WithCis returns v with another Cis.
+func (v UFSIntStatus) WithCis(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Crs returns bit [30]: Card removed.
+func (v UFSIntStatus) Crs() bool { return v&(1<<30) != 0 }
+
+// WithCrs returns v with another Crs.
+func (v UFSIntStatus) WithCrs(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Ctes returns bit [31]: Card toggle event.
+func (v UFSIntStatus) Ctes() bool { return v&(1<<31) != 0 }
+
+// WithCtes returns v with another Ctes.
+func (v UFSIntStatus) WithCtes(on bool) UFSIntStatus {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// UFSAhit: Auto-hibernate idle timer.
+type UFSAhit uint32
+
+// Ah8itv returns bits [9:0]: Idle time before the link goes into hibernate by itself, in units of TS. 0 = never.
+func (v UFSAhit) Ah8itv() uint16 { return uint16(v & 0x3ff) }
+
+// WithAh8itv returns v with another Ah8itv.
+func (v UFSAhit) WithAh8itv(x uint16) UFSAhit { return v&^0x3ff | UFSAhit(x)&0x3ff }
+
+// Ts returns bits [12:10]: Unit of AH8ITV.
+func (v UFSAhit) Ts() UfsTimerScale { return UfsTimerScale(v >> 10 & 0x7) }
+
+// WithTs returns v with another Ts.
+func (v UFSAhit) WithTs(x UfsTimerScale) UFSAhit { return v&^(0x7<<10) | UFSAhit(x)&0x7<<10 }
+
+// UFSBusthrtl: Throttle and power settings of the system bus interface.
+type UFSBusthrtl uint32
+
+// Busdly returns bits [7:0]: Delay on the system bus.
+func (v UFSBusthrtl) Busdly() uint8 { return uint8(v & 0xff) }
+
+// WithBusdly returns v with another Busdly.
+func (v UFSBusthrtl) WithBusdly(x uint8) UFSBusthrtl { return v&^0xff | UFSBusthrtl(x)&0xff }
+
+// Cge returns bit [12]: Enable clock gating.
+func (v UFSBusthrtl) Cge() bool { return v&(1<<12) != 0 }
+
+// WithCge returns v with another Cge.
+func (v UFSBusthrtl) WithCge(on bool) UFSBusthrtl {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Mbl returns bits [15:13]: Longest burst on the system bus.
+func (v UFSBusthrtl) Mbl() UfsBurstLen { return UfsBurstLen(v >> 13 & 0x7) }
+
+// WithMbl returns v with another Mbl.
+func (v UFSBusthrtl) WithMbl(x UfsBurstLen) UFSBusthrtl { return v&^(0x7<<13) | UFSBusthrtl(x)&0x7<<13 }
+
+// LpPge returns bit [16]: Power gate in low power mode.
+func (v UFSBusthrtl) LpPge() bool { return v&(1<<16) != 0 }
+
+// WithLpPge returns v with another LpPge.
+func (v UFSBusthrtl) WithLpPge(on bool) UFSBusthrtl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// LpAh8Pge returns bit [17]: Power gate while hibernating.
+func (v UFSBusthrtl) LpAh8Pge() bool { return v&(1<<17) != 0 }
+
+// WithLpAh8Pge returns v with another LpAh8Pge.
+func (v UFSBusthrtl) WithLpAh8Pge(on bool) UFSBusthrtl {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Maxobusr returns bits [23:18]: Most reads that may wait on the system bus at one time.
+func (v UFSBusthrtl) Maxobusr() uint8 { return uint8(v >> 18 & 0x3f) }
+
+// WithMaxobusr returns v with another Maxobusr.
+func (v UFSBusthrtl) WithMaxobusr(x uint8) UFSBusthrtl {
+	return v&^(0x3f<<18) | UFSBusthrtl(x)&0x3f<<18
+}
+
+// DmeCtrlLogicEn returns bit [28]: Enable the DME control logic.
+func (v UFSBusthrtl) DmeCtrlLogicEn() bool { return v&(1<<28) != 0 }
+
+// WithDmeCtrlLogicEn returns v with another DmeCtrlLogicEn.
+func (v UFSBusthrtl) WithDmeCtrlLogicEn(on bool) UFSBusthrtl {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// LpNocardPge returns bit [29]: Power gate while no card is connected.
+func (v UFSBusthrtl) LpNocardPge() bool { return v&(1<<29) != 0 }
+
+// WithLpNocardPge returns v with another LpNocardPge.
+func (v UFSBusthrtl) WithLpNocardPge(on bool) UFSBusthrtl {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// UFSCap: Controller capabilities.
+type UFSCap uint32
+
+// Nutrs returns bits [4:0] (read-only): Number of transfer request slots.
+func (v UFSCap) Nutrs() uint8 { return uint8(v & 0x1f) }
+
+// WithNutrs returns v with another Nutrs.
+func (v UFSCap) WithNutrs(x uint8) UFSCap { return v&^0x1f | UFSCap(x)&0x1f }
+
+// Nortts returns bits [15:8] (read-only): Number of outstanding ready-to-transfer requests supported,.
+func (v UFSCap) Nortts() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithNortts returns v with another Nortts.
+func (v UFSCap) WithNortts(x uint8) UFSCap { return v&^(0xff<<8) | UFSCap(x)&0xff<<8 }
+
+// Nutmrs returns bits [18:16] (read-only): Number of task management request slots.
+func (v UFSCap) Nutmrs() uint8 { return uint8(v >> 16 & 0x7) }
+
+// WithNutmrs returns v with another Nutmrs.
+func (v UFSCap) WithNutmrs(x uint8) UFSCap { return v&^(0x7<<16) | UFSCap(x)&0x7<<16 }
+
+// Autoh8 returns bit [23] (read-only): Auto-hibernate is supported.
+func (v UFSCap) Autoh8() bool { return v&(1<<23) != 0 }
+
+// WithAutoh8 returns v with another Autoh8.
+func (v UFSCap) WithAutoh8(on bool) UFSCap {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// As64 returns bit [24] (read-only): 64-bit addressing is supported.
+func (v UFSCap) As64() bool { return v&(1<<24) != 0 }
+
+// WithAs64 returns v with another As64.
+func (v UFSCap) WithAs64(on bool) UFSCap {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Oodds returns bit [25] (read-only): Out of order data delivery is supported.
+func (v UFSCap) Oodds() bool { return v&(1<<25) != 0 }
+
+// WithOodds returns v with another Oodds.
+func (v UFSCap) WithOodds(on bool) UFSCap {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Uicdmetms returns bit [26] (read-only): The UIC DME test mode command is supported.
+func (v UFSCap) Uicdmetms() bool { return v&(1<<26) != 0 }
+
+// WithUicdmetms returns v with another Uicdmetms.
+func (v UFSCap) WithUicdmetms(on bool) UFSCap {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Dbmms returns bit [27] (read-only): Device bus master mode is supported.
+func (v UFSCap) Dbmms() bool { return v&(1<<27) != 0 }
+
+// WithDbmms returns v with another Dbmms.
+func (v UFSCap) WithDbmms(on bool) UFSCap {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// UFSCdacfg: C-port direct access setup.
+type UFSCdacfg uint32
+
+// Cdabe returns bits [15:8]: Byte enables for the eight data bytes. Bit 15 is byte 0, bit 8 is byte 7.
+func (v UFSCdacfg) Cdabe() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCdabe returns v with another Cdabe.
+func (v UFSCdacfg) WithCdabe(x uint8) UFSCdacfg { return v&^(0xff<<8) | UFSCdacfg(x)&0xff<<8 }
+
+// Cdaeom returns bit [16]: Mark the data as the end of a message.
+func (v UFSCdacfg) Cdaeom() bool { return v&(1<<16) != 0 }
+
+// WithCdaeom returns v with another Cdaeom.
+func (v UFSCdacfg) WithCdaeom(on bool) UFSCdacfg {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Cdaen returns bit [28]: Enable direct access.
+func (v UFSCdacfg) Cdaen() bool { return v&(1<<28) != 0 }
+
+// WithCdaen returns v with another Cdaen.
+func (v UFSCdacfg) WithCdaen(on bool) UFSCdacfg {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// UFSCdasta: C-port direct access status.
+type UFSCdasta uint32
+
+// Cdabe returns bits [15:8] (read-only): Byte enables of the received data.
+func (v UFSCdasta) Cdabe() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCdabe returns v with another Cdabe.
+func (v UFSCdasta) WithCdabe(x uint8) UFSCdasta { return v&^(0xff<<8) | UFSCdasta(x)&0xff<<8 }
+
+// Cdasom returns bit [16] (read-only): Received data was the start of a message.
+func (v UFSCdasta) Cdasom() bool { return v&(1<<16) != 0 }
+
+// WithCdasom returns v with another Cdasom.
+func (v UFSCdasta) WithCdasom(on bool) UFSCdasta {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Cdaeom returns bit [17] (read-only): Received data was the end of a message.
+func (v UFSCdasta) Cdaeom() bool { return v&(1<<17) != 0 }
+
+// WithCdaeom returns v with another Cdaeom.
+func (v UFSCdasta) WithCdaeom(on bool) UFSCdasta {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Cdasta returns bit [18] (read-only): Status of the access.
+func (v UFSCdasta) Cdasta() bool { return v&(1<<18) != 0 }
+
+// WithCdasta returns v with another Cdasta.
+func (v UFSCdasta) WithCdasta(on bool) UFSCdasta {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Cdabusy returns bit [19] (read-only): An access is running.
+func (v UFSCdasta) Cdabusy() bool { return v&(1<<19) != 0 }
+
+// WithCdabusy returns v with another Cdabusy.
+func (v UFSCdasta) WithCdabusy(on bool) UFSCdasta {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Cdares returns bits [22:20] (read-only): Result of the access.
+func (v UFSCdasta) Cdares() uint8 { return uint8(v >> 20 & 0x7) }
+
+// WithCdares returns v with another Cdares.
+func (v UFSCdasta) WithCdares(x uint8) UFSCdasta { return v&^(0x7<<20) | UFSCdasta(x)&0x7<<20 }
+
+// UFSHce: Host controller enable.
+type UFSHce uint32
+
+// Enable returns bit [0]: Enable the controller: 0 = disabled and reset, 1 = enabled. Wait until it reads back 1.
+func (v UFSHce) Enable() bool { return v&1 != 0 }
+
+// WithEnable returns v with another Enable.
+func (v UFSHce) WithEnable(on bool) UFSHce {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// UFSHclkdiv: Frequency of HCLK.
+type UFSHclkdiv uint32
+
+// Value returns bits [15:0]: HCLK frequency in MHz. Set it before enabling the controller.
+func (v UFSHclkdiv) Value() uint16 { return uint16(v & 0xffff) }
+
+// WithValue returns v with another Value.
+func (v UFSHclkdiv) WithValue(x uint16) UFSHclkdiv { return v&^0xffff | UFSHclkdiv(x)&0xffff }
+
+// UFSHcmid: Manufacturer ID of the host controller.
+type UFSHcmid uint32
+
+// Mic returns bits [7:0] (read-only): Manufacturer ID code.
+func (v UFSHcmid) Mic() uint8 { return uint8(v & 0xff) }
+
+// WithMic returns v with another Mic.
+func (v UFSHcmid) WithMic(x uint8) UFSHcmid { return v&^0xff | UFSHcmid(x)&0xff }
+
+// Bi returns bits [15:8] (read-only): Bank index.
+func (v UFSHcmid) Bi() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithBi returns v with another Bi.
+func (v UFSHcmid) WithBi(x uint8) UFSHcmid { return v&^(0xff<<8) | UFSHcmid(x)&0xff<<8 }
+
+// UFSHcs: Host controller status.
+type UFSHcs uint32
+
+// DP returns bit [0] (read-only): A device is present.
+func (v UFSHcs) DP() bool { return v&1 != 0 }
+
+// WithDP returns v with another DP.
+func (v UFSHcs) WithDP(on bool) UFSHcs {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Utrlrdy returns bit [1] (read-only): The transfer request list is ready.
+func (v UFSHcs) Utrlrdy() bool { return v&(1<<1) != 0 }
+
+// WithUtrlrdy returns v with another Utrlrdy.
+func (v UFSHcs) WithUtrlrdy(on bool) UFSHcs {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Utmrlrdy returns bit [2] (read-only): The task management request list is ready.
+func (v UFSHcs) Utmrlrdy() bool { return v&(1<<2) != 0 }
+
+// WithUtmrlrdy returns v with another Utmrlrdy.
+func (v UFSHcs) WithUtmrlrdy(on bool) UFSHcs {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Ucrdy returns bit [3] (read-only): The UIC command interface is ready for a command.
+func (v UFSHcs) Ucrdy() bool { return v&(1<<3) != 0 }
+
+// WithUcrdy returns v with another Ucrdy.
+func (v UFSHcs) WithUcrdy(on bool) UFSHcs {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Upmcrs returns bits [10:8] (read-only): Status of the last power mode change request.
+func (v UFSHcs) Upmcrs() uint8 { return uint8(v >> 8 & 0x7) }
+
+// WithUpmcrs returns v with another Upmcrs.
+func (v UFSHcs) WithUpmcrs(x uint8) UFSHcs { return v&^(0x7<<8) | UFSHcs(x)&0x7<<8 }
+
+// Ccs returns bit [11] (read-only): A card is connected.
+func (v UFSHcs) Ccs() bool { return v&(1<<11) != 0 }
+
+// WithCcs returns v with another Ccs.
+func (v UFSHcs) WithCcs(on bool) UFSHcs {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Utpec returns bits [15:12] (read-only): Code of the UTP error. Only valid while UTPES in IS is set.
+func (v UFSHcs) Utpec() UfsUtpError { return UfsUtpError(v >> 12 & 0xf) }
+
+// WithUtpec returns v with another Utpec.
+func (v UFSHcs) WithUtpec(x UfsUtpError) UFSHcs { return v&^(0xf<<12) | UFSHcs(x)&0xf<<12 }
+
+// Ttagutpe returns bits [23:16] (read-only): Task tag of the UTP error.
+func (v UFSHcs) Ttagutpe() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithTtagutpe returns v with another Ttagutpe.
+func (v UFSHcs) WithTtagutpe(x uint8) UFSHcs { return v&^(0xff<<16) | UFSHcs(x)&0xff<<16 }
+
+// Tlunutpe returns bits [31:24] (read-only): Target LUN of the UTP error.
+func (v UFSHcs) Tlunutpe() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithTlunutpe returns v with another Tlunutpe.
+func (v UFSHcs) WithTlunutpe(x uint8) UFSHcs { return v&^(0xff<<24) | UFSHcs(x)&0xff<<24 }
+
+// UFSHcCtl: Host controller glue control.
+type UFSHcCtl uint32
+
+// LpIsolEn returns bit [0]: Enable isolation for low power.
+func (v UFSHcCtl) LpIsolEn() bool { return v&1 != 0 }
+
+// WithLpIsolEn returns v with another LpIsolEn.
+func (v UFSHcCtl) WithLpIsolEn(on bool) UFSHcCtl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Mk2ExtensionEn returns bit [1]: Enable the MK2 extension.
+func (v UFSHcCtl) Mk2ExtensionEn() bool { return v&(1<<1) != 0 }
+
+// WithMk2ExtensionEn returns v with another Mk2ExtensionEn.
+func (v UFSHcCtl) WithMk2ExtensionEn(on bool) UFSHcCtl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// UFSHcSt: Host controller glue status.
+type UFSHcSt uint32
+
+// IdleInd returns bit [0] (read-only): Controller is idle.
+func (v UFSHcSt) IdleInd() bool { return v&1 != 0 }
+
+// WithIdleInd returns v with another IdleInd.
+func (v UFSHcSt) WithIdleInd(on bool) UFSHcSt {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// UFSLbmcfg: Loopback mode setup.
+type UFSLbmcfg uint32
+
+// Udly returns bits [3:0]: Delay length.
+func (v UFSLbmcfg) Udly() uint8 { return uint8(v & 0xf) }
+
+// WithUdly returns v with another Udly.
+func (v UFSLbmcfg) WithUdly(x uint8) UFSLbmcfg { return v&^0xf | UFSLbmcfg(x)&0xf }
+
+// Usdly returns bit [4]: Delay period.
+func (v UFSLbmcfg) Usdly() bool { return v&(1<<4) != 0 }
+
+// WithUsdly returns v with another Usdly.
+func (v UFSLbmcfg) WithUsdly(on bool) UFSLbmcfg {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Pdsize returns bits [8:5]: Size of the ready-to-transfer request.
+func (v UFSLbmcfg) Pdsize() uint8 { return uint8(v >> 5 & 0xf) }
+
+// WithPdsize returns v with another Pdsize.
+func (v UFSLbmcfg) WithPdsize(x uint8) UFSLbmcfg { return v&^(0xf<<5) | UFSLbmcfg(x)&0xf<<5 }
+
+// Lbme returns bit [9]: Enable loopback mode.
+func (v UFSLbmcfg) Lbme() bool { return v&(1<<9) != 0 }
+
+// WithLbme returns v with another Lbme.
+func (v UFSLbmcfg) WithLbme(on bool) UFSLbmcfg {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Mrtte returns bit [10]: Allow several ready-to-transfer requests at the same time.
+func (v UFSLbmcfg) Mrtte() bool { return v&(1<<10) != 0 }
+
+// WithMrtte returns v with another Mrtte.
+func (v UFSLbmcfg) WithMrtte(on bool) UFSLbmcfg {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Trtldv returns bits [14:11]: Throttle divider ratio.
+func (v UFSLbmcfg) Trtldv() uint8 { return uint8(v >> 11 & 0xf) }
+
+// WithTrtldv returns v with another Trtldv.
+func (v UFSLbmcfg) WithTrtldv(x uint8) UFSLbmcfg { return v&^(0xf<<11) | UFSLbmcfg(x)&0xf<<11 }
+
+// Beps returns bit [15]: Use the BEP pattern for the byte enables.
+func (v UFSLbmcfg) Beps() bool { return v&(1<<15) != 0 }
+
+// WithBeps returns v with another Beps.
+func (v UFSLbmcfg) WithBeps(on bool) UFSLbmcfg {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Bep returns bits [19:16]: Byte enable pattern, used when BEPS is set.
+func (v UFSLbmcfg) Bep() UfsBytePattern { return UfsBytePattern(v >> 16 & 0xf) }
+
+// WithBep returns v with another Bep.
+func (v UFSLbmcfg) WithBep(x UfsBytePattern) UFSLbmcfg { return v&^(0xf<<16) | UFSLbmcfg(x)&0xf<<16 }
+
+// UFSLbmsta: Loopback mode status.
+type UFSLbmsta uint32
+
+// Err returns bit [0]: A general error happened.
+func (v UFSLbmsta) Err() bool { return v&1 != 0 }
+
+// WithErr returns v with another Err.
+func (v UFSLbmsta) WithErr(on bool) UFSLbmsta {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// UFSMphyBISTOk: Result of the PHY self test of each lane.
+type UFSMphyBISTOk uint32
+
+// Lane0 returns bit [0] (read-only): Lane 0 passed.
+func (v UFSMphyBISTOk) Lane0() bool { return v&1 != 0 }
+
+// WithLane0 returns v with another Lane0.
+func (v UFSMphyBISTOk) WithLane0(on bool) UFSMphyBISTOk {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Lane1 returns bit [1] (read-only): Lane 1 passed.
+func (v UFSMphyBISTOk) Lane1() bool { return v&(1<<1) != 0 }
+
+// WithLane1 returns v with another Lane1.
+func (v UFSMphyBISTOk) WithLane1(on bool) UFSMphyBISTOk {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// UFSMphyCaliIn0: Calibration values to feed the PHY.
+type UFSMphyCaliIn0 uint32
+
+// LsvcoDac returns bits [7:0]: Low speed oscillator control value.
+func (v UFSMphyCaliIn0) LsvcoDac() uint8 { return uint8(v & 0xff) }
+
+// WithLsvcoDac returns v with another LsvcoDac.
+func (v UFSMphyCaliIn0) WithLsvcoDac(x uint8) UFSMphyCaliIn0 { return v&^0xff | UFSMphyCaliIn0(x)&0xff }
+
+// TX0LdoLa returns bits [11:8]: Lane 0 transmit regulator, LA setting.
+func (v UFSMphyCaliIn0) TX0LdoLa() uint8 { return uint8(v >> 8 & 0xf) }
+
+// WithTX0LdoLa returns v with another TX0LdoLa.
+func (v UFSMphyCaliIn0) WithTX0LdoLa(x uint8) UFSMphyCaliIn0 {
+	return v&^(0xf<<8) | UFSMphyCaliIn0(x)&0xf<<8
+}
+
+// TX1LdoLa returns bits [15:12]: Lane 1 transmit regulator, LA setting.
+func (v UFSMphyCaliIn0) TX1LdoLa() uint8 { return uint8(v >> 12 & 0xf) }
+
+// WithTX1LdoLa returns v with another TX1LdoLa.
+func (v UFSMphyCaliIn0) WithTX1LdoLa(x uint8) UFSMphyCaliIn0 {
+	return v&^(0xf<<12) | UFSMphyCaliIn0(x)&0xf<<12
+}
+
+// TX0LdoSa returns bits [19:16]: Lane 0 transmit regulator, SA setting.
+func (v UFSMphyCaliIn0) TX0LdoSa() uint8 { return uint8(v >> 16 & 0xf) }
+
+// WithTX0LdoSa returns v with another TX0LdoSa.
+func (v UFSMphyCaliIn0) WithTX0LdoSa(x uint8) UFSMphyCaliIn0 {
+	return v&^(0xf<<16) | UFSMphyCaliIn0(x)&0xf<<16
+}
+
+// TX1LdoSa returns bits [23:20]: Lane 1 transmit regulator, SA setting.
+func (v UFSMphyCaliIn0) TX1LdoSa() uint8 { return uint8(v >> 20 & 0xf) }
+
+// WithTX1LdoSa returns v with another TX1LdoSa.
+func (v UFSMphyCaliIn0) WithTX1LdoSa(x uint8) UFSMphyCaliIn0 {
+	return v&^(0xf<<20) | UFSMphyCaliIn0(x)&0xf<<20
+}
+
+// TX0Deemph returns bits [27:24]: Lane 0 transmit de-emphasis.
+func (v UFSMphyCaliIn0) TX0Deemph() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithTX0Deemph returns v with another TX0Deemph.
+func (v UFSMphyCaliIn0) WithTX0Deemph(x uint8) UFSMphyCaliIn0 {
+	return v&^(0xf<<24) | UFSMphyCaliIn0(x)&0xf<<24
+}
+
+// TX1Deemph returns bits [31:28]: Lane 1 transmit de-emphasis.
+func (v UFSMphyCaliIn0) TX1Deemph() uint8 { return uint8(v >> 28 & 0xf) }
+
+// WithTX1Deemph returns v with another TX1Deemph.
+func (v UFSMphyCaliIn0) WithTX1Deemph(x uint8) UFSMphyCaliIn0 {
+	return v&^(0xf<<28) | UFSMphyCaliIn0(x)&0xf<<28
+}
+
+// UFSMphyCaliIn1: Calibration values to feed the PHY, part 2.
+type UFSMphyCaliIn1 uint32
+
+// RX0Odt returns bits [5:0]: Lane 0 receiver termination.
+func (v UFSMphyCaliIn1) RX0Odt() uint8 { return uint8(v & 0x3f) }
+
+// WithRX0Odt returns v with another RX0Odt.
+func (v UFSMphyCaliIn1) WithRX0Odt(x uint8) UFSMphyCaliIn1 { return v&^0x3f | UFSMphyCaliIn1(x)&0x3f }
+
+// RX1Odt returns bits [13:8]: Lane 1 receiver termination.
+func (v UFSMphyCaliIn1) RX1Odt() uint8 { return uint8(v >> 8 & 0x3f) }
+
+// WithRX1Odt returns v with another RX1Odt.
+func (v UFSMphyCaliIn1) WithRX1Odt(x uint8) UFSMphyCaliIn1 {
+	return v&^(0x3f<<8) | UFSMphyCaliIn1(x)&0x3f<<8
+}
+
+// Rext returns bits [20:16]: External resistor value.
+func (v UFSMphyCaliIn1) Rext() uint8 { return uint8(v >> 16 & 0x1f) }
+
+// WithRext returns v with another Rext.
+func (v UFSMphyCaliIn1) WithRext(x uint8) UFSMphyCaliIn1 {
+	return v&^(0x1f<<16) | UFSMphyCaliIn1(x)&0x1f<<16
+}
+
+// UFSMphyCaliOut: Calibration results of the PHY.
+type UFSMphyCaliOut uint32
+
+// LsvcoDac returns bits [7:0] (read-only): Low speed oscillator calibration result.
+func (v UFSMphyCaliOut) LsvcoDac() uint8 { return uint8(v & 0xff) }
+
+// WithLsvcoDac returns v with another LsvcoDac.
+func (v UFSMphyCaliOut) WithLsvcoDac(x uint8) UFSMphyCaliOut { return v&^0xff | UFSMphyCaliOut(x)&0xff }
+
+// RX0Odt returns bits [13:8] (read-only): Lane 0 receiver termination result.
+func (v UFSMphyCaliOut) RX0Odt() uint8 { return uint8(v >> 8 & 0x3f) }
+
+// WithRX0Odt returns v with another RX0Odt.
+func (v UFSMphyCaliOut) WithRX0Odt(x uint8) UFSMphyCaliOut {
+	return v&^(0x3f<<8) | UFSMphyCaliOut(x)&0x3f<<8
+}
+
+// RX1Odt returns bits [21:16] (read-only): Lane 1 receiver termination result.
+func (v UFSMphyCaliOut) RX1Odt() uint8 { return uint8(v >> 16 & 0x3f) }
+
+// WithRX1Odt returns v with another RX1Odt.
+func (v UFSMphyCaliOut) WithRX1Odt(x uint8) UFSMphyCaliOut {
+	return v&^(0x3f<<16) | UFSMphyCaliOut(x)&0x3f<<16
+}
+
+// LsvcoDone returns bit [24] (read-only): Low speed oscillator calibration is done.
+func (v UFSMphyCaliOut) LsvcoDone() bool { return v&(1<<24) != 0 }
+
+// WithLsvcoDone returns v with another LsvcoDone.
+func (v UFSMphyCaliOut) WithLsvcoDone(on bool) UFSMphyCaliOut {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TxpllErr returns bit [25] (read-only): Transmit PLL error.
+func (v UFSMphyCaliOut) TxpllErr() bool { return v&(1<<25) != 0 }
+
+// WithTxpllErr returns v with another TxpllErr.
+func (v UFSMphyCaliOut) WithTxpllErr(on bool) UFSMphyCaliOut {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Rxcdr0Err returns bit [26] (read-only): Lane 0 clock and data recovery error.
+func (v UFSMphyCaliOut) Rxcdr0Err() bool { return v&(1<<26) != 0 }
+
+// WithRxcdr0Err returns v with another Rxcdr0Err.
+func (v UFSMphyCaliOut) WithRxcdr0Err(on bool) UFSMphyCaliOut {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// Rxcdr1Err returns bit [27] (read-only): Lane 1 clock and data recovery error.
+func (v UFSMphyCaliOut) Rxcdr1Err() bool { return v&(1<<27) != 0 }
+
+// WithRxcdr1Err returns v with another Rxcdr1Err.
+func (v UFSMphyCaliOut) WithRxcdr1Err(on bool) UFSMphyCaliOut {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// UFSMphyCtl: PHY configuration.
+type UFSMphyCtl uint32
+
+// TXFsmRdCfn returns bit [0]: Transmitter state machine reads its configuration.
+func (v UFSMphyCtl) TXFsmRdCfn() bool { return v&1 != 0 }
+
+// WithTXFsmRdCfn returns v with another TXFsmRdCfn.
+func (v UFSMphyCtl) WithTXFsmRdCfn(on bool) UFSMphyCtl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RXFsmRdCfn returns bit [1]: Receiver state machine reads its configuration.
+func (v UFSMphyCtl) RXFsmRdCfn() bool { return v&(1<<1) != 0 }
+
+// WithRXFsmRdCfn returns v with another RXFsmRdCfn.
+func (v UFSMphyCtl) WithRXFsmRdCfn(on bool) UFSMphyCtl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// RefClockShared returns bit [2]: The reference clock is shared with the device.
+func (v UFSMphyCtl) RefClockShared() bool { return v&(1<<2) != 0 }
+
+// WithRefClockShared returns v with another RefClockShared.
+func (v UFSMphyCtl) WithRefClockShared(on bool) UFSMphyCtl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// TXDeepStallEn returns bit [3]: Allow the deep stall state in the transmitter.
+func (v UFSMphyCtl) TXDeepStallEn() bool { return v&(1<<3) != 0 }
+
+// WithTXDeepStallEn returns v with another TXDeepStallEn.
+func (v UFSMphyCtl) WithTXDeepStallEn(on bool) UFSMphyCtl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// RXDeepStallEn returns bit [4]: Allow the deep stall state in the receiver.
+func (v UFSMphyCtl) RXDeepStallEn() bool { return v&(1<<4) != 0 }
+
+// WithRXDeepStallEn returns v with another RXDeepStallEn.
+func (v UFSMphyCtl) WithRXDeepStallEn(on bool) UFSMphyCtl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RefclkFreqSel returns bits [6:5]: Frequency of the reference clock.
+func (v UFSMphyCtl) RefclkFreqSel() UfsRefclk { return UfsRefclk(v >> 5 & 0x3) }
+
+// WithRefclkFreqSel returns v with another RefclkFreqSel.
+func (v UFSMphyCtl) WithRefclkFreqSel(x UfsRefclk) UFSMphyCtl {
+	return v&^(0x3<<5) | UFSMphyCtl(x)&0x3<<5
+}
+
+// RefclkNogated returns bit [7]: The reference clock is never gated.
+func (v UFSMphyCtl) RefclkNogated() bool { return v&(1<<7) != 0 }
+
+// WithRefclkNogated returns v with another RefclkNogated.
+func (v UFSMphyCtl) WithRefclkNogated(on bool) UFSMphyCtl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// LliSupport returns bit [8]: Support for the low latency interface.
+func (v UFSMphyCtl) LliSupport() bool { return v&(1<<8) != 0 }
+
+// WithLliSupport returns v with another LliSupport.
+func (v UFSMphyCtl) WithLliSupport(on bool) UFSMphyCtl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// UFSMphyDebugSel: Selects which PHY signals go to the debug output.
+type UFSMphyDebugSel uint32
+
+// Sel returns bits [6:0]: Debug signal group.
+func (v UFSMphyDebugSel) Sel() uint8 { return uint8(v & 0x7f) }
+
+// WithSel returns v with another Sel.
+func (v UFSMphyDebugSel) WithSel(x uint8) UFSMphyDebugSel { return v&^0x7f | UFSMphyDebugSel(x)&0x7f }
+
+// UFSMphyRelease: Release numbers that the PHY reports for its transmitter and receiver.
+type UFSMphyRelease uint32
+
+// TXMajorminorRelease returns bits [7:0]: Transmitter major and minor release.
+func (v UFSMphyRelease) TXMajorminorRelease() uint8 { return uint8(v & 0xff) }
+
+// WithTXMajorminorRelease returns v with another TXMajorminorRelease.
+func (v UFSMphyRelease) WithTXMajorminorRelease(x uint8) UFSMphyRelease {
+	return v&^0xff | UFSMphyRelease(x)&0xff
+}
+
+// TXEditionRelease returns bits [15:8]: Transmitter editorial release.
+func (v UFSMphyRelease) TXEditionRelease() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithTXEditionRelease returns v with another TXEditionRelease.
+func (v UFSMphyRelease) WithTXEditionRelease(x uint8) UFSMphyRelease {
+	return v&^(0xff<<8) | UFSMphyRelease(x)&0xff<<8
+}
+
+// RXMajorminorRelease returns bits [23:16]: Receiver major and minor release.
+func (v UFSMphyRelease) RXMajorminorRelease() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithRXMajorminorRelease returns v with another RXMajorminorRelease.
+func (v UFSMphyRelease) WithRXMajorminorRelease(x uint8) UFSMphyRelease {
+	return v&^(0xff<<16) | UFSMphyRelease(x)&0xff<<16
+}
+
+// RXEditionRelease returns bits [31:24]: Receiver editorial release.
+func (v UFSMphyRelease) RXEditionRelease() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithRXEditionRelease returns v with another RXEditionRelease.
+func (v UFSMphyRelease) WithRXEditionRelease(x uint8) UFSMphyRelease {
+	return v&^(0xff<<24) | UFSMphyRelease(x)&0xff<<24
+}
+
+// UFSMphySfErrorFlag: Errors found by the PHY watchdogs. Each source reports a missing reference clock, feedback clock or digital clock.
+type UFSMphySfErrorFlag uint32
+
+// PLLMissDig returns bit [0]: PLL: digital clock missing.
+func (v UFSMphySfErrorFlag) PLLMissDig() bool { return v&1 != 0 }
+
+// WithPLLMissDig returns v with another PLLMissDig.
+func (v UFSMphySfErrorFlag) WithPLLMissDig(on bool) UFSMphySfErrorFlag {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PLLMissFbk returns bit [1]: PLL: feedback clock missing.
+func (v UFSMphySfErrorFlag) PLLMissFbk() bool { return v&(1<<1) != 0 }
+
+// WithPLLMissFbk returns v with another PLLMissFbk.
+func (v UFSMphySfErrorFlag) WithPLLMissFbk(on bool) UFSMphySfErrorFlag {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PLLMissRef returns bit [2]: PLL: reference clock missing.
+func (v UFSMphySfErrorFlag) PLLMissRef() bool { return v&(1<<2) != 0 }
+
+// WithPLLMissRef returns v with another PLLMissRef.
+func (v UFSMphySfErrorFlag) WithPLLMissRef(on bool) UFSMphySfErrorFlag {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Cdr0MissDig returns bit [4]: Lane 0 recovery: digital clock missing.
+func (v UFSMphySfErrorFlag) Cdr0MissDig() bool { return v&(1<<4) != 0 }
+
+// WithCdr0MissDig returns v with another Cdr0MissDig.
+func (v UFSMphySfErrorFlag) WithCdr0MissDig(on bool) UFSMphySfErrorFlag {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Cdr0MissFbk returns bit [5]: Lane 0 recovery: feedback clock missing.
+func (v UFSMphySfErrorFlag) Cdr0MissFbk() bool { return v&(1<<5) != 0 }
+
+// WithCdr0MissFbk returns v with another Cdr0MissFbk.
+func (v UFSMphySfErrorFlag) WithCdr0MissFbk(on bool) UFSMphySfErrorFlag {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Cdr0MissRef returns bit [6]: Lane 0 recovery: reference clock missing.
+func (v UFSMphySfErrorFlag) Cdr0MissRef() bool { return v&(1<<6) != 0 }
+
+// WithCdr0MissRef returns v with another Cdr0MissRef.
+func (v UFSMphySfErrorFlag) WithCdr0MissRef(on bool) UFSMphySfErrorFlag {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Cdr1MissDig returns bit [8]: Lane 1 recovery: digital clock missing.
+func (v UFSMphySfErrorFlag) Cdr1MissDig() bool { return v&(1<<8) != 0 }
+
+// WithCdr1MissDig returns v with another Cdr1MissDig.
+func (v UFSMphySfErrorFlag) WithCdr1MissDig(on bool) UFSMphySfErrorFlag {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Cdr1MissFbk returns bit [9]: Lane 1 recovery: feedback clock missing.
+func (v UFSMphySfErrorFlag) Cdr1MissFbk() bool { return v&(1<<9) != 0 }
+
+// WithCdr1MissFbk returns v with another Cdr1MissFbk.
+func (v UFSMphySfErrorFlag) WithCdr1MissFbk(on bool) UFSMphySfErrorFlag {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Cdr1MissRef returns bit [10]: Lane 1 recovery: reference clock missing.
+func (v UFSMphySfErrorFlag) Cdr1MissRef() bool { return v&(1<<10) != 0 }
+
+// WithCdr1MissRef returns v with another Cdr1MissRef.
+func (v UFSMphySfErrorFlag) WithCdr1MissRef(on bool) UFSMphySfErrorFlag {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// UFSMphySfWatchdog: Enables of the PHY watchdogs for safety functions.
+type UFSMphySfWatchdog uint32
+
+// PLL returns bit [0]: Watch the PLL.
+func (v UFSMphySfWatchdog) PLL() bool { return v&1 != 0 }
+
+// WithPLL returns v with another PLL.
+func (v UFSMphySfWatchdog) WithPLL(on bool) UFSMphySfWatchdog {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Cdr0 returns bit [1]: Watch the clock and data recovery of lane 0.
+func (v UFSMphySfWatchdog) Cdr0() bool { return v&(1<<1) != 0 }
+
+// WithCdr0 returns v with another Cdr0.
+func (v UFSMphySfWatchdog) WithCdr0(on bool) UFSMphySfWatchdog {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Cdr1 returns bit [2]: Watch the clock and data recovery of lane 1.
+func (v UFSMphySfWatchdog) Cdr1() bool { return v&(1<<2) != 0 }
+
+// WithCdr1 returns v with another Cdr1.
+func (v UFSMphySfWatchdog) WithCdr1(on bool) UFSMphySfWatchdog {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// UFSMphySpecialDebug: PHY debug controls.
+type UFSMphySpecialDebug uint32
+
+// CmnMpxEn returns bit [0]: Enable the common debug output multiplexer.
+func (v UFSMphySpecialDebug) CmnMpxEn() bool { return v&1 != 0 }
+
+// WithCmnMpxEn returns v with another CmnMpxEn.
+func (v UFSMphySpecialDebug) WithCmnMpxEn(on bool) UFSMphySpecialDebug {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// CmnMpxSel returns bits [3:1]: Select the signal that the common debug output shows.
+func (v UFSMphySpecialDebug) CmnMpxSel() uint8 { return uint8(v >> 1 & 0x7) }
+
+// WithCmnMpxSel returns v with another CmnMpxSel.
+func (v UFSMphySpecialDebug) WithCmnMpxSel(x uint8) UFSMphySpecialDebug {
+	return v&^(0x7<<1) | UFSMphySpecialDebug(x)&0x7<<1
+}
+
+// TX0Test15 returns bit [4]: Debug bit of the transmitter on lane 0.
+func (v UFSMphySpecialDebug) TX0Test15() bool { return v&(1<<4) != 0 }
+
+// WithTX0Test15 returns v with another TX0Test15.
+func (v UFSMphySpecialDebug) WithTX0Test15(on bool) UFSMphySpecialDebug {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// TX1Test15 returns bit [5]: Debug bit of the transmitter on lane 1.
+func (v UFSMphySpecialDebug) TX1Test15() bool { return v&(1<<5) != 0 }
+
+// WithTX1Test15 returns v with another TX1Test15.
+func (v UFSMphySpecialDebug) WithTX1Test15(on bool) UFSMphySpecialDebug {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// UFSMphySwRst: PHY software reset.
+type UFSMphySwRst uint32
+
+// SwRst returns bit [0]: Reset the PHY: 0 = run, 1 = reset.
+func (v UFSMphySwRst) SwRst() bool { return v&1 != 0 }
+
+// WithSwRst returns v with another SwRst.
+func (v UFSMphySwRst) WithSwRst(on bool) UFSMphySwRst {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// UFSMphyVcontrol: PHY voltage control.
+type UFSMphyVcontrol uint32
+
+// Value returns bits [9:0]: Control value.
+func (v UFSMphyVcontrol) Value() uint16 { return uint16(v & 0x3ff) }
+
+// WithValue returns v with another Value.
+func (v UFSMphyVcontrol) WithValue(x uint16) UFSMphyVcontrol {
+	return v&^0x3ff | UFSMphyVcontrol(x)&0x3ff
+}
+
+// DeempSel returns bit [12]: Select the de-emphasis setting.
+func (v UFSMphyVcontrol) DeempSel() bool { return v&(1<<12) != 0 }
+
+// WithDeempSel returns v with another DeempSel.
+func (v UFSMphyVcontrol) WithDeempSel(on bool) UFSMphyVcontrol {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// LaSaSel returns bits [14:13]: Select between the LA and SA regulator settings.
+func (v UFSMphyVcontrol) LaSaSel() uint8 { return uint8(v >> 13 & 0x3) }
+
+// WithLaSaSel returns v with another LaSaSel.
+func (v UFSMphyVcontrol) WithLaSaSel(x uint8) UFSMphyVcontrol {
+	return v&^(0x3<<13) | UFSMphyVcontrol(x)&0x3<<13
+}
+
+// UFSUiccmd: UIC command. Write the arguments first, the opcode last, then wait for the completion interrupt.
+type UFSUiccmd uint32
+
+// Cmdop returns bits [7:0]: Opcode of the command.
+func (v UFSUiccmd) Cmdop() UfsUicCmd { return UfsUicCmd(v & 0xff) }
+
+// WithCmdop returns v with another Cmdop.
+func (v UFSUiccmd) WithCmdop(x UfsUicCmd) UFSUiccmd { return v&^0xff | UFSUiccmd(x)&0xff }
+
+// UFSUicError: UIC error codes of five layers, in order: PHY adapter, data link, network, transport, DME. Bit 31 says an error happened, the low bits hold the code.
+type UFSUicError uint32
+
+// Err returns bit [31] (read-only): An error was recorded.
+func (v UFSUicError) Err() bool { return v&(1<<31) != 0 }
+
+// WithErr returns v with another Err.
+func (v UFSUicError) WithErr(on bool) UFSUicError {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// UFSUmaba: Base address of the unified memory area, lower part.
+type UFSUmaba uint32
+
+// Umaba returns bits [31:10]: Address bits 31:10.
+func (v UFSUmaba) Umaba() uint32 { return uint32(v >> 10 & 0x3fffff) }
+
+// WithUmaba returns v with another Umaba.
+func (v UFSUmaba) WithUmaba(x uint32) UFSUmaba { return v&^(0x3fffff<<10) | UFSUmaba(x)&0x3fffff<<10 }
+
+// UFSUmacap: Unified memory area capabilities.
+type UFSUmacap uint32
+
+// Mnoour returns bits [2:0] (read-only): Largest number of outstanding UMPIU requests.
+func (v UFSUmacap) Mnoour() uint8 { return uint8(v & 0x7) }
+
+// WithMnoour returns v with another Mnoour.
+func (v UFSUmacap) WithMnoour(x uint8) UFSUmacap { return v&^0x7 | UFSUmacap(x)&0x7 }
+
+// UFSUmaconf: Unified memory area configuration.
+type UFSUmaconf uint32
+
+// Umen returns bit [0]: Enable the unified memory area.
+func (v UFSUmaconf) Umen() bool { return v&1 != 0 }
+
+// WithUmen returns v with another Umen.
+func (v UFSUmaconf) WithUmen(on bool) UFSUmaconf {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Cportconfen returns bit [8]: Enable the C-port configuration.
+func (v UFSUmaconf) Cportconfen() bool { return v&(1<<8) != 0 }
+
+// WithCportconfen returns v with another Cportconfen.
+func (v UFSUmaconf) WithCportconfen(on bool) UFSUmaconf {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// UFSUmaomax: Largest offset in the unified memory area.
+type UFSUmaomax uint32
+
+// Umaomax returns bits [31:10]: Offset limit, bits 31:10.
+func (v UFSUmaomax) Umaomax() uint32 { return uint32(v >> 10 & 0x3fffff) }
+
+// WithUmaomax returns v with another Umaomax.
+func (v UFSUmaomax) WithUmaomax(x uint32) UFSUmaomax {
+	return v&^(0x3fffff<<10) | UFSUmaomax(x)&0x3fffff<<10
+}
+
+// UFSUtmrlba: Base address of the task management request list, lower part.
+type UFSUtmrlba uint32
+
+// Utmrlba returns bits [31:10]: Address bits 31:10 of the list.
+func (v UFSUtmrlba) Utmrlba() uint32 { return uint32(v >> 10 & 0x3fffff) }
+
+// WithUtmrlba returns v with another Utmrlba.
+func (v UFSUtmrlba) WithUtmrlba(x uint32) UFSUtmrlba {
+	return v&^(0x3fffff<<10) | UFSUtmrlba(x)&0x3fffff<<10
+}
+
+// UFSUtmrlclr: Clear of the task management request list, one bit per slot.
+type UFSUtmrlclr uint32
+
+// Utmrlclr returns bits [7:0]: Clear a bit to remove the request in that slot.
+func (v UFSUtmrlclr) Utmrlclr() uint8 { return uint8(v & 0xff) }
+
+// WithUtmrlclr returns v with another Utmrlclr.
+func (v UFSUtmrlclr) WithUtmrlclr(x uint8) UFSUtmrlclr { return v&^0xff | UFSUtmrlclr(x)&0xff }
+
+// UFSUtmrldbr: Doorbell of the task management request list, one bit per slot.
+type UFSUtmrldbr uint32
+
+// Utmrldbr returns bits [7:0]: Set a bit to hand the slot to the controller.
+func (v UFSUtmrldbr) Utmrldbr() uint8 { return uint8(v & 0xff) }
+
+// WithUtmrldbr returns v with another Utmrldbr.
+func (v UFSUtmrldbr) WithUtmrldbr(x uint8) UFSUtmrldbr { return v&^0xff | UFSUtmrldbr(x)&0xff }
+
+// UFSUtmrlrsr: Run and stop of the task management request list.
+type UFSUtmrlrsr uint32
+
+// RunStop returns bit [0]: 0 = stop, 1 = run.
+func (v UFSUtmrlrsr) RunStop() bool { return v&1 != 0 }
+
+// WithRunStop returns v with another RunStop.
+func (v UFSUtmrlrsr) WithRunStop(on bool) UFSUtmrlrsr {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// UFSUtriacr: Interrupt aggregation of transfer requests.
+type UFSUtriacr uint32
+
+// Iatoval returns bits [7:0]: Timeout for the aggregation.
+func (v UFSUtriacr) Iatoval() uint8 { return uint8(v & 0xff) }
+
+// WithIatoval returns v with another Iatoval.
+func (v UFSUtriacr) WithIatoval(x uint8) UFSUtriacr { return v&^0xff | UFSUtriacr(x)&0xff }
+
+// Iacth returns bits [12:8]: Number of completed requests that raises the interrupt.
+func (v UFSUtriacr) Iacth() uint8 { return uint8(v >> 8 & 0x1f) }
+
+// WithIacth returns v with another Iacth.
+func (v UFSUtriacr) WithIacth(x uint8) UFSUtriacr { return v&^(0x1f<<8) | UFSUtriacr(x)&0x1f<<8 }
+
+// Ctr returns bit [16] (write-only): Write 1 to reset the counter and timer.
+func (v UFSUtriacr) Ctr() bool { return v&(1<<16) != 0 }
+
+// WithCtr returns v with another Ctr.
+func (v UFSUtriacr) WithCtr(on bool) UFSUtriacr {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Iasb returns bit [20] (read-only): Aggregation is active: the timer or counter has started.
+func (v UFSUtriacr) Iasb() bool { return v&(1<<20) != 0 }
+
+// WithIasb returns v with another Iasb.
+func (v UFSUtriacr) WithIasb(on bool) UFSUtriacr {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Iapwen returns bit [24] (write-only): Write 1 to make a write of IACTH and IATOVAL count.
+func (v UFSUtriacr) Iapwen() bool { return v&(1<<24) != 0 }
+
+// WithIapwen returns v with another Iapwen.
+func (v UFSUtriacr) WithIapwen(on bool) UFSUtriacr {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Iaen returns bit [31]: Enable interrupt aggregation.
+func (v UFSUtriacr) Iaen() bool { return v&(1<<31) != 0 }
+
+// WithIaen returns v with another Iaen.
+func (v UFSUtriacr) WithIaen(on bool) UFSUtriacr {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// UFSUtrlba: Base address of the transfer request list, lower part. Bits 9:0 are not part of the address.
+type UFSUtrlba uint32
+
+// Utrlba returns bits [31:10]: Address bits 31:10 of the list.
+func (v UFSUtrlba) Utrlba() uint32 { return uint32(v >> 10 & 0x3fffff) }
+
+// WithUtrlba returns v with another Utrlba.
+func (v UFSUtrlba) WithUtrlba(x uint32) UFSUtrlba {
+	return v&^(0x3fffff<<10) | UFSUtrlba(x)&0x3fffff<<10
+}
+
+// UFSUtrlrsr: Run and stop of the transfer request list.
+type UFSUtrlrsr uint32
+
+// RunStop returns bit [0]: 0 = stop, 1 = run.
+func (v UFSUtrlrsr) RunStop() bool { return v&1 != 0 }
+
+// WithRunStop returns v with another RunStop.
+func (v UFSUtrlrsr) WithRunStop(on bool) UFSUtrlrsr {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// UFSValue32: A plain 32-bit value.
+type UFSValue32 uint32
+
+// Value returns VALUE: The register value.
+func (v UFSValue32) Value() uint32 { return uint32(v) }
+
+// WithValue returns v with another Value.
+func (v UFSValue32) WithValue(x uint32) UFSValue32 { return UFSValue32(x) }
+
+// UFSVer: Version of the host controller interface, in BCD.
+type UFSVer uint32
+
+// Vs returns bits [3:0] (read-only): Version suffix.
+func (v UFSVer) Vs() uint8 { return uint8(v & 0xf) }
 
 // WithVs returns v with another Vs.
-func (v Ver) WithVs(x uint8) Ver { return v&^0xf | Ver(x)&0xf }
+func (v UFSVer) WithVs(x uint8) UFSVer { return v&^0xf | UFSVer(x)&0xf }
 
-// Mnr returns MNR.
-func (v Ver) Mnr() uint8 { return uint8(v >> 4 & 0xf) }
+// Mnr returns bits [7:4] (read-only): Minor version.
+func (v UFSVer) Mnr() uint8 { return uint8(v >> 4 & 0xf) }
 
 // WithMnr returns v with another Mnr.
-func (v Ver) WithMnr(x uint8) Ver { return v&^(0xf<<4) | Ver(x)&0xf<<4 }
+func (v UFSVer) WithMnr(x uint8) UFSVer { return v&^(0xf<<4) | UFSVer(x)&0xf<<4 }
 
-// Mjr returns MJR.
-func (v Ver) Mjr() uint8 { return uint8(v >> 8 & 0xff) }
+// Mjr returns bits [15:8] (read-only): Major version.
+func (v UFSVer) Mjr() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithMjr returns v with another Mjr.
-func (v Ver) WithMjr(x uint8) Ver { return v&^(0xff<<8) | Ver(x)&0xff<<8 }
+func (v UFSVer) WithMjr(x uint8) UFSVer { return v&^(0xff<<8) | UFSVer(x)&0xff<<8 }
+
+// UfsBurstLen: Longest burst on the system bus.
+type UfsBurstLen uint8
+
+const (
+	// 4 beats.
+	UfsBurstLenBeats4 UfsBurstLen = 1
+	// 8 beats.
+	UfsBurstLenBeats8 UfsBurstLen = 2
+	// 16 beats.
+	UfsBurstLenBeats16 UfsBurstLen = 3
+	// 32 beats.
+	UfsBurstLenBeats32 UfsBurstLen = 4
+	// 64 beats.
+	UfsBurstLenBeats64 UfsBurstLen = 5
+	// 128 beats.
+	UfsBurstLenBeats128 UfsBurstLen = 6
+	// 256 beats.
+	UfsBurstLenBeats256 UfsBurstLen = 7
+)
+
+// UfsBytePattern: Which of the eight bytes are enabled.
+type UfsBytePattern uint8
+
+const (
+	// Bytes 7 to 0, also for all other values.
+	UfsBytePatternB7_0 UfsBytePattern = 0
+	// Byte 7.
+	UfsBytePatternB7 UfsBytePattern = 1
+	// Bytes 7 to 6.
+	UfsBytePatternB7_6 UfsBytePattern = 2
+	// Bytes 7 to 5.
+	UfsBytePatternB7_5 UfsBytePattern = 3
+	// Bytes 7 to 4.
+	UfsBytePatternB7_4 UfsBytePattern = 4
+	// Bytes 7 to 3.
+	UfsBytePatternB7_3 UfsBytePattern = 5
+	// Bytes 7 to 2.
+	UfsBytePatternB7_2 UfsBytePattern = 6
+	// Bytes 7 to 1.
+	UfsBytePatternB7_1 UfsBytePattern = 7
+)
+
+// UfsRefclk: Frequency of the reference clock.
+type UfsRefclk uint8
+
+const (
+	// 19.2 MHz.
+	UfsRefclkMhz19_2 UfsRefclk = 0
+	// 26 MHz.
+	UfsRefclkMhz26 UfsRefclk = 1
+)
+
+// UfsTimerScale: Unit of the auto-hibernate idle timer.
+type UfsTimerScale uint8
+
+const (
+	// 1 microsecond.
+	UfsTimerScaleUs1 UfsTimerScale = 0
+	// 10 microseconds.
+	UfsTimerScaleUs10 UfsTimerScale = 1
+	// 100 microseconds.
+	UfsTimerScaleUs100 UfsTimerScale = 2
+	// 1 millisecond.
+	UfsTimerScaleMs1 UfsTimerScale = 3
+	// 10 milliseconds.
+	UfsTimerScaleMs10 UfsTimerScale = 4
+	// 100 milliseconds.
+	UfsTimerScaleMs100 UfsTimerScale = 5
+)
+
+// UfsUicCmd: UIC command opcode.
+type UfsUicCmd uint8
+
+const (
+	// Read a local attribute.
+	UfsUicCmdDmeGet UfsUicCmd = 1
+	// Write a local attribute.
+	UfsUicCmdDmeSet UfsUicCmd = 2
+	// Read an attribute of the device.
+	UfsUicCmdDmePeerGet UfsUicCmd = 3
+	// Write an attribute of the device.
+	UfsUicCmdDmePeerSet UfsUicCmd = 4
+	// Reset the link layers.
+	UfsUicCmdDmeReset UfsUicCmd = 20
+	// Reset the endpoint.
+	UfsUicCmdDmeEndpointreset UfsUicCmd = 21
+	// Start the link.
+	UfsUicCmdDmeLinkstartup UfsUicCmd = 22
+	// Put the link into hibernate.
+	UfsUicCmdDmeHibernateEnter UfsUicCmd = 23
+	// Wake the link from hibernate.
+	UfsUicCmdDmeHibernateExit UfsUicCmd = 24
+)
+
+// UfsUtpError: Cause of a UTP error.
+type UfsUtpError uint8
+
+const (
+	// A reject UPIU has an invalid task tag or LUN.
+	UfsUtpErrorRejectUpiu UfsUtpError = 0
+	// Invalid transaction type.
+	UfsUtpErrorBadTransactionType UfsUtpError = 1
+	// An inbound UPIU of a transfer request has an invalid task tag or LUN.
+	UfsUtpErrorBadInboundTransfer UfsUtpError = 2
+	// An inbound UPIU of a task management request has an invalid task tag or LUN.
+	UfsUtpErrorBadInboundTask UfsUtpError = 3
+)

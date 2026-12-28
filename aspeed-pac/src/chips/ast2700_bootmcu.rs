@@ -92033,7 +92033,7 @@ pub mod uart_v1 {
     }
 }
 pub mod ufs_ast2700_v1 {
-    ///AST2700 UFS controller at 0x12C08000.
+    ///UFS host controller with MPHY registers.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct UFS {
         ptr: *mut u8,
@@ -92049,66 +92049,82 @@ pub mod ufs_ast2700_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///MPHY software reset register.
+        ///PHY software reset. Reset 0.
         #[inline(always)]
         pub const fn MPHY_SW_RST(
             self,
-        ) -> crate::common::Reg<MPHY_SW_RST, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_MPHY_SW_RST, crate::common::RW> {
             unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
         }
+        ///PHY debug controls. Reset 0.
         #[inline(always)]
         pub const fn MPHY_SPECIAL_DEBUG(
             self,
-        ) -> crate::common::Reg<MPHY_SPECIAL_DEBUG, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_MPHY_SPECIAL_DEBUG, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
             }
         }
+        ///Enables of the PHY watchdogs for safety functions. Reset 0.
         #[inline(always)]
         pub const fn MPHY_SF_WATCHDOG(
             self,
-        ) -> crate::common::Reg<MPHY_SF_WATCHDOG, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_MPHY_SF_WATCHDOG, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
             }
         }
+        ///Errors found by the PHY watchdogs. Each source reports a missing reference clock, feedback clock or digital clock. Reset 0.
         #[inline(always)]
         pub const fn MPHY_SF_ERROR_FLAG(
             self,
-        ) -> crate::common::Reg<MPHY_SF_ERROR_FLAG, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_MPHY_SF_ERROR_FLAG, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
             }
         }
+        ///Selects which PHY signals go to the debug output. Reset 0.
         #[inline(always)]
-        pub const fn MPHY_DEBUG_SEL(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn MPHY_DEBUG_SEL(
+            self,
+        ) -> crate::common::Reg<UFS_MPHY_DEBUG_SEL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
             }
         }
+        ///Debug signals of the PHY selected by MPHY_DEBUG_SEL. Reset 0.
         #[inline(always)]
-        pub const fn MPHY_DEBUG_OUT(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn MPHY_DEBUG_OUT(
+            self,
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }
         }
+        ///PHY configuration. Reset 0xA0.
         #[inline(always)]
-        pub const fn MPHY_CTL(self) -> crate::common::Reg<MPHY_CTL, crate::common::RW> {
+        pub const fn MPHY_CTL(
+            self,
+        ) -> crate::common::Reg<UFS_MPHY_CTL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
             }
         }
+        ///Release numbers that the PHY reports for its transmitter and receiver. Reset 0.
         #[inline(always)]
-        pub const fn MPHY_RELEASE(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn MPHY_RELEASE(
+            self,
+        ) -> crate::common::Reg<UFS_MPHY_RELEASE, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
             }
         }
+        ///Digital configuration of the PHY, 133 bits in five words, lowest word first. Element 4 has only bits 4:0. Element 0 starts at 0x01000000. Reset 0.
         #[inline(always)]
         pub const fn MPHY_XCFGD(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             assert!(n < 5usize);
             unsafe {
                 crate::common::Reg::from_ptr(
@@ -92116,11 +92132,12 @@ pub mod ufs_ast2700_v1 {
                 )
             }
         }
+        ///Analog configuration of the PHY, 393 bits in 13 words, lowest word first. Element 12 has only bits 8:0. Element 0 starts at 0x01000000. Reset 0.
         #[inline(always)]
         pub const fn MPHY_XCFGA(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             assert!(n < 13usize);
             unsafe {
                 crate::common::Reg::from_ptr(
@@ -92128,11 +92145,12 @@ pub mod ufs_ast2700_v1 {
                 )
             }
         }
+        ///Output status of the PHY configuration, 264 bits in nine words, lowest word first. Element 8 has only bits 7:0. Reset 0.
         #[inline(always)]
         pub const fn MPHY_XCFGO(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::R> {
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::R> {
             assert!(n < 9usize);
             unsafe {
                 crate::common::Reg::from_ptr(
@@ -92140,126 +92158,141 @@ pub mod ufs_ast2700_v1 {
                 )
             }
         }
+        ///Calibration values to feed the PHY. Reset 0.
         #[inline(always)]
         pub const fn MPHY_CALI_IN0(
             self,
-        ) -> crate::common::Reg<MPHY_CALI_IN0, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_MPHY_CALI_IN0, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
             }
         }
+        ///Calibration values to feed the PHY, part 2. Reset 0.
         #[inline(always)]
         pub const fn MPHY_CALI_IN1(
             self,
-        ) -> crate::common::Reg<MPHY_CALI_IN1, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_MPHY_CALI_IN1, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
             }
         }
+        ///Calibration results of the PHY. Reset 0.
         #[inline(always)]
         pub const fn MPHY_CALI_OUT(
             self,
-        ) -> crate::common::Reg<MPHY_CALI_OUT, crate::common::R> {
+        ) -> crate::common::Reg<UFS_MPHY_CALI_OUT, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
             }
         }
+        ///PHY voltage control. Reset 0.
         #[inline(always)]
         pub const fn MPHY_VCONTROL(
             self,
-        ) -> crate::common::Reg<MPHY_VCONTROL, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_MPHY_VCONTROL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
             }
         }
+        ///Result of the PHY self test of each lane. Reset 0.
         #[inline(always)]
         pub const fn MPHY_BIST_OK(
             self,
-        ) -> crate::common::Reg<MPHY_BIST_OK, crate::common::R> {
+        ) -> crate::common::Reg<UFS_MPHY_BIST_OK, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
             }
         }
+        ///Host controller glue control. Reset 0.
         #[inline(always)]
-        pub const fn HC_CTL(self) -> crate::common::Reg<HC_CTL, crate::common::RW> {
+        pub const fn HC_CTL(self) -> crate::common::Reg<UFS_HC_CTL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
             }
         }
+        ///Host controller glue status. Reset 0.
         #[inline(always)]
-        pub const fn HC_ST(self) -> crate::common::Reg<HC_ST, crate::common::R> {
+        pub const fn HC_ST(self) -> crate::common::Reg<UFS_HC_ST, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
             }
         }
+        ///Controller capabilities. Reset 0.
         #[inline(always)]
-        pub const fn CAP(self) -> crate::common::Reg<CAP, crate::common::R> {
+        pub const fn CAP(self) -> crate::common::Reg<UFS_CAP, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0200usize) as _)
             }
         }
+        ///Unified memory area capabilities. Reset 0.
         #[inline(always)]
-        pub const fn UMACAP(self) -> crate::common::Reg<u32, crate::common::R> {
+        pub const fn UMACAP(self) -> crate::common::Reg<UFS_UMACAP, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0204usize) as _)
             }
         }
+        ///Version of the host controller interface, in BCD. Reset 0x200.
         #[inline(always)]
-        pub const fn VER(self) -> crate::common::Reg<VER, crate::common::R> {
+        pub const fn VER(self) -> crate::common::Reg<UFS_VER, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0208usize) as _)
             }
         }
+        ///Product ID of the host controller. Reset 0.
         #[inline(always)]
-        pub const fn HCPID(self) -> crate::common::Reg<u32, crate::common::R> {
+        pub const fn HCPID(self) -> crate::common::Reg<UFS_VALUE32, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0210usize) as _)
             }
         }
+        ///Manufacturer ID of the host controller. Reset 0.
         #[inline(always)]
-        pub const fn HCMID(self) -> crate::common::Reg<u32, crate::common::R> {
+        pub const fn HCMID(self) -> crate::common::Reg<UFS_HCMID, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0214usize) as _)
             }
         }
-        ///Auto-hibernate idle timer configuration.
+        ///Auto-hibernate idle timer. Reset 0.
         #[inline(always)]
-        pub const fn AHIT(self) -> crate::common::Reg<AHIT, crate::common::RW> {
+        pub const fn AHIT(self) -> crate::common::Reg<UFS_AHIT, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0218usize) as _)
             }
         }
+        ///Interrupt status. A set bit means the event happened. Reset 0.
         #[inline(always)]
         pub const fn IS(self) -> crate::common::Reg<INT_STATUS, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0220usize) as _)
             }
         }
+        ///Interrupt enable, one bit for each event of IS. Reset 0.
         #[inline(always)]
-        pub const fn IE(self) -> crate::common::Reg<INT_STATUS, crate::common::RW> {
+        pub const fn IE(self) -> crate::common::Reg<INT_ENABLE, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0224usize) as _)
             }
         }
+        ///Host controller status. Reset 0.
         #[inline(always)]
-        pub const fn HCS(self) -> crate::common::Reg<HCS, crate::common::R> {
+        pub const fn HCS(self) -> crate::common::Reg<UFS_HCS, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0230usize) as _)
             }
         }
-        ///Host controller enable register.
+        ///Host controller enable. Reset 0.
         #[inline(always)]
-        pub const fn HCE(self) -> crate::common::Reg<HCE, crate::common::RW> {
+        pub const fn HCE(self) -> crate::common::Reg<UFS_HCE, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0234usize) as _)
             }
         }
-        ///UIC error code registers UECPA, UECDL, UECN, UECT, UECDME.
+        ///UIC error codes of five layers, in order: PHY adapter, data link, network, transport, DME. Bit 31 says an error happened, the low bits hold the code. Reset 0.
         #[inline(always)]
         pub const fn UIC_ERROR(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::R> {
+        ) -> crate::common::Reg<UFS_UIC_ERROR, crate::common::R> {
             assert!(n < 5usize);
             unsafe {
                 crate::common::Reg::from_ptr(
@@ -92267,89 +92300,125 @@ pub mod ufs_ast2700_v1 {
                 )
             }
         }
+        ///Interrupt aggregation of transfer requests. Reset 0.
         #[inline(always)]
-        pub const fn UTRIACR(self) -> crate::common::Reg<UTRIACR, crate::common::RW> {
+        pub const fn UTRIACR(
+            self,
+        ) -> crate::common::Reg<UFS_UTRIACR, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x024cusize) as _)
             }
         }
+        ///Base address of the transfer request list, lower part. Bits 9:0 are not part of the address. Reset 0.
         #[inline(always)]
-        pub const fn UTRLBA(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UTRLBA(self) -> crate::common::Reg<UFS_UTRLBA, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0250usize) as _)
             }
         }
+        ///Base address of the transfer request list, upper 32 bits. Reset 0.
         #[inline(always)]
-        pub const fn UTRLBAU(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UTRLBAU(
+            self,
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0254usize) as _)
             }
         }
+        ///Doorbell of the transfer request list, one bit per slot. Set a bit to hand the slot to the controller. Reset 0.
         #[inline(always)]
-        pub const fn UTRLDBR(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UTRLDBR(
+            self,
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0258usize) as _)
             }
         }
+        ///Clear of the transfer request list, one bit per slot. Clear a bit to remove the request in that slot. Reset 0.
         #[inline(always)]
-        pub const fn UTRLCLR(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UTRLCLR(
+            self,
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x025cusize) as _)
             }
         }
+        ///Run and stop of the transfer request list. Reset 0.
         #[inline(always)]
-        pub const fn UTRLRSR(self) -> crate::common::Reg<RUN_STOP, crate::common::RW> {
+        pub const fn UTRLRSR(
+            self,
+        ) -> crate::common::Reg<UFS_UTRLRSR, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0260usize) as _)
             }
         }
+        ///Completion notification of the transfer request list, one bit per slot. Reset 0.
         #[inline(always)]
-        pub const fn UTRLCNR(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UTRLCNR(
+            self,
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0264usize) as _)
             }
         }
+        ///Base address of the task management request list, lower part. Reset 0.
         #[inline(always)]
-        pub const fn UTMRLBA(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UTMRLBA(
+            self,
+        ) -> crate::common::Reg<UFS_UTMRLBA, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0270usize) as _)
             }
         }
+        ///Base address of the task management request list, upper 32 bits. Reset 0.
         #[inline(always)]
-        pub const fn UTMRLBAU(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UTMRLBAU(
+            self,
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0274usize) as _)
             }
         }
+        ///Doorbell of the task management request list, one bit per slot. Reset 0.
         #[inline(always)]
-        pub const fn UTMRLDBR(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UTMRLDBR(
+            self,
+        ) -> crate::common::Reg<UFS_UTMRLDBR, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0278usize) as _)
             }
         }
+        ///Clear of the task management request list, one bit per slot. Reset 0.
         #[inline(always)]
-        pub const fn UTMRLCLR(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UTMRLCLR(
+            self,
+        ) -> crate::common::Reg<UFS_UTMRLCLR, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x027cusize) as _)
             }
         }
+        ///Run and stop of the task management request list. Reset 0.
         #[inline(always)]
-        pub const fn UTMRLRSR(self) -> crate::common::Reg<RUN_STOP, crate::common::RW> {
+        pub const fn UTMRLRSR(
+            self,
+        ) -> crate::common::Reg<UFS_UTMRLRSR, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0280usize) as _)
             }
         }
+        ///UIC command. Write the arguments first, the opcode last, then wait for the completion interrupt. Reset 0.
         #[inline(always)]
-        pub const fn UICCMD(self) -> crate::common::Reg<UICCMD, crate::common::RW> {
+        pub const fn UICCMD(self) -> crate::common::Reg<UFS_UICCMD, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0290usize) as _)
             }
         }
+        ///Arguments and result of the UIC command. Element 0: MIB attribute in the upper half and selector index in the lower half. Element 1: bits 23:16 hold the set type for SET and PEER commands, bits 7:0 return the result code. Element 2: the value to write, or the value read. Reset 0.
         #[inline(always)]
         pub const fn UICCMDARG(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             assert!(n < 3usize);
             unsafe {
                 crate::common::Reg::from_ptr(
@@ -92357,47 +92426,60 @@ pub mod ufs_ast2700_v1 {
                 )
             }
         }
+        ///Base address of the unified memory area, lower part. Reset 0.
         #[inline(always)]
-        pub const fn UMABA(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UMABA(self) -> crate::common::Reg<UFS_UMABA, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02b0usize) as _)
             }
         }
+        ///Base address of the unified memory area, upper 32 bits. Reset 0.
         #[inline(always)]
-        pub const fn UMABAU(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UMABAU(self) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02b4usize) as _)
             }
         }
+        ///Largest offset in the unified memory area. Reset 0.
         #[inline(always)]
-        pub const fn UMAOMAX(self) -> crate::common::Reg<u32, crate::common::RW> {
+        pub const fn UMAOMAX(
+            self,
+        ) -> crate::common::Reg<UFS_UMAOMAX, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02b8usize) as _)
             }
         }
+        ///Unified memory area configuration. Reset 0.
         #[inline(always)]
-        pub const fn UMACONF(self) -> crate::common::Reg<UMACONF, crate::common::RW> {
+        pub const fn UMACONF(
+            self,
+        ) -> crate::common::Reg<UFS_UMACONF, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02bcusize) as _)
             }
         }
+        ///Throttle and power settings of the system bus interface. Reset 0.
         #[inline(always)]
-        pub const fn BUSTHRTL(self) -> crate::common::Reg<BUSTHRTL, crate::common::RW> {
+        pub const fn BUSTHRTL(
+            self,
+        ) -> crate::common::Reg<UFS_BUSTHRTL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02c0usize) as _)
             }
         }
+        ///C-port direct access setup. Reset 0.
         #[inline(always)]
-        pub const fn CDACFG(self) -> crate::common::Reg<CDACFG, crate::common::RW> {
+        pub const fn CDACFG(self) -> crate::common::Reg<UFS_CDACFG, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02d0usize) as _)
             }
         }
+        ///Data to send by direct access. Element 0 holds bytes 4 to 7 (byte 4 in the top byte), element 1 holds bytes 0 to 3 (byte 0 in the top byte). Reset 0.
         #[inline(always)]
         pub const fn CDATX(
             self,
             n: usize,
-        ) -> crate::common::Reg<u32, crate::common::RW> {
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             assert!(n < 2usize);
             unsafe {
                 crate::common::Reg::from_ptr(
@@ -92405,8 +92487,12 @@ pub mod ufs_ast2700_v1 {
                 )
             }
         }
+        ///Data received by direct access. Element 0 holds bytes 4 to 7 (byte 4 in the top byte), element 1 holds bytes 0 to 3 (byte 0 in the top byte). Reset 0.
         #[inline(always)]
-        pub const fn CDARX(self, n: usize) -> crate::common::Reg<u32, crate::common::R> {
+        pub const fn CDARX(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UFS_VALUE32, crate::common::RW> {
             assert!(n < 2usize);
             unsafe {
                 crate::common::Reg::from_ptr(
@@ -92414,174 +92500,733 @@ pub mod ufs_ast2700_v1 {
                 )
             }
         }
+        ///C-port direct access status. Reset 0.
         #[inline(always)]
-        pub const fn CDASTA(self) -> crate::common::Reg<CDASTA, crate::common::R> {
+        pub const fn CDASTA(self) -> crate::common::Reg<UFS_CDASTA, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02e4usize) as _)
             }
         }
+        ///Loopback mode setup. Reset 0.
         #[inline(always)]
-        pub const fn LBMCFG(self) -> crate::common::Reg<LBMCFG, crate::common::RW> {
+        pub const fn LBMCFG(self) -> crate::common::Reg<UFS_LBMCFG, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02f0usize) as _)
             }
         }
+        ///Loopback mode status. Reset 0.
         #[inline(always)]
-        pub const fn LBMSTA(self) -> crate::common::Reg<LBMSTA, crate::common::RW> {
+        pub const fn LBMSTA(self) -> crate::common::Reg<UFS_LBMSTA, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02f4usize) as _)
             }
         }
-        ///UFS host clock divider; HCLK frequency in MHz.
+        ///Frequency of HCLK. Reset 0.
         #[inline(always)]
-        pub const fn HCLKDIV(self) -> crate::common::Reg<HCLKDIV, crate::common::RW> {
+        pub const fn HCLKDIV(
+            self,
+        ) -> crate::common::Reg<UFS_HCLKDIV, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02fcusize) as _)
             }
         }
     }
+    ///Interrupt enable bits. 1 = the event raises an interrupt.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct AHIT(pub u32);
-    impl AHIT {
+    pub struct INT_ENABLE(pub u32);
+    impl INT_ENABLE {
+        ///Bit \[0\]: A transfer request is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTRCE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: A transfer request is complete.
+        #[inline(always)]
+        pub const fn set_UTRCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: An endpoint reset was indicated by the DME.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UDEPRIE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: An endpoint reset was indicated by the DME.
+        #[inline(always)]
+        pub const fn set_UDEPRIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: A UIC error happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UEE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: A UIC error happened.
+        #[inline(always)]
+        pub const fn set_UEE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: The test mode command is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTMSE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: The test mode command is complete.
+        #[inline(always)]
+        pub const fn set_UTMSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: A power mode change is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPMSE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: A power mode change is complete.
+        #[inline(always)]
+        pub const fn set_UPMSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Hibernate exit is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UHXSE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Hibernate exit is complete.
+        #[inline(always)]
+        pub const fn set_UHXSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Hibernate enter is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UHESE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Hibernate enter is complete.
+        #[inline(always)]
+        pub const fn set_UHESE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: The link was lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ULLSE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: The link was lost.
+        #[inline(always)]
+        pub const fn set_ULLSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Link startup is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ULSSE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Link startup is complete.
+        #[inline(always)]
+        pub const fn set_ULSSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: A task management request is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTMRCE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: A task management request is complete.
+        #[inline(always)]
+        pub const fn set_UTMRCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: A UIC command is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UCCE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: A UIC command is complete.
+        #[inline(always)]
+        pub const fn set_UCCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Device fatal error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DFEE(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Device fatal error.
+        #[inline(always)]
+        pub const fn set_DFEE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: UTP error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTPEE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: UTP error.
+        #[inline(always)]
+        pub const fn set_UTPEE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: Host controller fatal error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCFEE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Host controller fatal error.
+        #[inline(always)]
+        pub const fn set_HCFEE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: System bus fatal error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SBFEE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: System bus fatal error.
+        #[inline(always)]
+        pub const fn set_SBFEE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[29\]: Card inserted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CIE(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Card inserted.
+        #[inline(always)]
+        pub const fn set_CIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Card removed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRE(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Card removed.
+        #[inline(always)]
+        pub const fn set_CRE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Card toggle event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTEE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Card toggle event.
+        #[inline(always)]
+        pub const fn set_CTEE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for INT_ENABLE {
+        #[inline(always)]
+        fn default() -> INT_ENABLE {
+            INT_ENABLE(0)
+        }
+    }
+    impl core::fmt::Debug for INT_ENABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INT_ENABLE")
+                .field("UTRCE", &self.UTRCE())
+                .field("UDEPRIE", &self.UDEPRIE())
+                .field("UEE", &self.UEE())
+                .field("UTMSE", &self.UTMSE())
+                .field("UPMSE", &self.UPMSE())
+                .field("UHXSE", &self.UHXSE())
+                .field("UHESE", &self.UHESE())
+                .field("ULLSE", &self.ULLSE())
+                .field("ULSSE", &self.ULSSE())
+                .field("UTMRCE", &self.UTMRCE())
+                .field("UCCE", &self.UCCE())
+                .field("DFEE", &self.DFEE())
+                .field("UTPEE", &self.UTPEE())
+                .field("HCFEE", &self.HCFEE())
+                .field("SBFEE", &self.SBFEE())
+                .field("CIE", &self.CIE())
+                .field("CRE", &self.CRE())
+                .field("CTEE", &self.CTEE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INT_ENABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INT_ENABLE {{ UTRCE: {=bool:?}, UDEPRIE: {=bool:?}, UEE: {=bool:?}, UTMSE: {=bool:?}, UPMSE: {=bool:?}, UHXSE: {=bool:?}, UHESE: {=bool:?}, ULLSE: {=bool:?}, ULSSE: {=bool:?}, UTMRCE: {=bool:?}, UCCE: {=bool:?}, DFEE: {=bool:?}, UTPEE: {=bool:?}, HCFEE: {=bool:?}, SBFEE: {=bool:?}, CIE: {=bool:?}, CRE: {=bool:?}, CTEE: {=bool:?} }}",
+                self.UTRCE(), self.UDEPRIE(), self.UEE(), self.UTMSE(), self.UPMSE(),
+                self.UHXSE(), self.UHESE(), self.ULLSE(), self.ULSSE(), self.UTMRCE(),
+                self.UCCE(), self.DFEE(), self.UTPEE(), self.HCFEE(), self.SBFEE(), self
+                .CIE(), self.CRE(), self.CTEE()
+            )
+        }
+    }
+    ///Interrupt status bits. A set bit means the event happened.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INT_STATUS(pub u32);
+    impl INT_STATUS {
+        ///Bit \[0\]: A transfer request is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTRCS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: A transfer request is complete.
+        #[inline(always)]
+        pub const fn set_UTRCS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: An endpoint reset was indicated by the DME.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UDEPRI(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: An endpoint reset was indicated by the DME.
+        #[inline(always)]
+        pub const fn set_UDEPRI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: A UIC error happened. The codes are in UIC_ERROR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: A UIC error happened. The codes are in UIC_ERROR.
+        #[inline(always)]
+        pub const fn set_UE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: The test mode command is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTMS(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: The test mode command is complete.
+        #[inline(always)]
+        pub const fn set_UTMS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: A power mode change is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPMS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: A power mode change is complete.
+        #[inline(always)]
+        pub const fn set_UPMS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Hibernate exit is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UHXS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Hibernate exit is complete.
+        #[inline(always)]
+        pub const fn set_UHXS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Hibernate enter is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UHES(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Hibernate enter is complete.
+        #[inline(always)]
+        pub const fn set_UHES(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: The link was lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ULLS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: The link was lost.
+        #[inline(always)]
+        pub const fn set_ULLS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Link startup is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ULSS(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Link startup is complete.
+        #[inline(always)]
+        pub const fn set_ULSS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: A task management request is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTMRCS(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: A task management request is complete.
+        #[inline(always)]
+        pub const fn set_UTMRCS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: A UIC command is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UCCS(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: A UIC command is complete.
+        #[inline(always)]
+        pub const fn set_UCCS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Device fatal error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DFES(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Device fatal error.
+        #[inline(always)]
+        pub const fn set_DFES(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: UTP error. The code is in UTPEC of HCS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTPES(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: UTP error. The code is in UTPEC of HCS.
+        #[inline(always)]
+        pub const fn set_UTPES(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: Host controller fatal error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCFES(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Host controller fatal error.
+        #[inline(always)]
+        pub const fn set_HCFES(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: System bus fatal error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SBFES(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: System bus fatal error.
+        #[inline(always)]
+        pub const fn set_SBFES(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[29\]: Card inserted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CIS(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Card inserted.
+        #[inline(always)]
+        pub const fn set_CIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Card removed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRS(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Card removed.
+        #[inline(always)]
+        pub const fn set_CRS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Card toggle event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTES(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Card toggle event.
+        #[inline(always)]
+        pub const fn set_CTES(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for INT_STATUS {
+        #[inline(always)]
+        fn default() -> INT_STATUS {
+            INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INT_STATUS")
+                .field("UTRCS", &self.UTRCS())
+                .field("UDEPRI", &self.UDEPRI())
+                .field("UE", &self.UE())
+                .field("UTMS", &self.UTMS())
+                .field("UPMS", &self.UPMS())
+                .field("UHXS", &self.UHXS())
+                .field("UHES", &self.UHES())
+                .field("ULLS", &self.ULLS())
+                .field("ULSS", &self.ULSS())
+                .field("UTMRCS", &self.UTMRCS())
+                .field("UCCS", &self.UCCS())
+                .field("DFES", &self.DFES())
+                .field("UTPES", &self.UTPES())
+                .field("HCFES", &self.HCFES())
+                .field("SBFES", &self.SBFES())
+                .field("CIS", &self.CIS())
+                .field("CRS", &self.CRS())
+                .field("CTES", &self.CTES())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INT_STATUS {{ UTRCS: {=bool:?}, UDEPRI: {=bool:?}, UE: {=bool:?}, UTMS: {=bool:?}, UPMS: {=bool:?}, UHXS: {=bool:?}, UHES: {=bool:?}, ULLS: {=bool:?}, ULSS: {=bool:?}, UTMRCS: {=bool:?}, UCCS: {=bool:?}, DFES: {=bool:?}, UTPES: {=bool:?}, HCFES: {=bool:?}, SBFES: {=bool:?}, CIS: {=bool:?}, CRS: {=bool:?}, CTES: {=bool:?} }}",
+                self.UTRCS(), self.UDEPRI(), self.UE(), self.UTMS(), self.UPMS(), self
+                .UHXS(), self.UHES(), self.ULLS(), self.ULSS(), self.UTMRCS(), self
+                .UCCS(), self.DFES(), self.UTPES(), self.HCFES(), self.SBFES(), self
+                .CIS(), self.CRS(), self.CTES()
+            )
+        }
+    }
+    ///Auto-hibernate idle timer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_AHIT(pub u32);
+    impl UFS_AHIT {
+        ///Bits \[9:0\]: Idle time before the link goes into hibernate by itself, in units of TS. 0 = never.
         #[must_use]
         #[inline(always)]
         pub const fn AH8ITV(&self) -> u16 {
             let val = (self.0 >> 0usize) & 0x03ff;
             val as u16
         }
+        ///Bits \[9:0\]: Idle time before the link goes into hibernate by itself, in units of TS. 0 = never.
         #[inline(always)]
         pub const fn set_AH8ITV(&mut self, val: u16) {
             self.0 = (self.0 & !(0x03ff << 0usize))
                 | (((val as u32) & 0x03ff) << 0usize);
         }
+        ///Bits \[12:10\]: Unit of AH8ITV.
         #[must_use]
         #[inline(always)]
-        pub const fn TS(&self) -> u8 {
+        pub const fn TS(&self) -> UfsTimerScale {
             let val = (self.0 >> 10usize) & 0x07;
-            val as u8
+            UfsTimerScale::from_bits(val as u8)
         }
+        ///Bits \[12:10\]: Unit of AH8ITV.
         #[inline(always)]
-        pub const fn set_TS(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x07 << 10usize)) | (((val as u32) & 0x07) << 10usize);
+        pub const fn set_TS(&mut self, val: UfsTimerScale) {
+            self.0 = (self.0 & !(0x07 << 10usize))
+                | (((val.to_bits() as u32) & 0x07) << 10usize);
         }
     }
-    impl Default for AHIT {
+    impl Default for UFS_AHIT {
         #[inline(always)]
-        fn default() -> AHIT {
-            AHIT(0)
+        fn default() -> UFS_AHIT {
+            UFS_AHIT(0)
         }
     }
-    impl core::fmt::Debug for AHIT {
+    impl core::fmt::Debug for UFS_AHIT {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("AHIT")
+            f.debug_struct("UFS_AHIT")
                 .field("AH8ITV", &self.AH8ITV())
                 .field("TS", &self.TS())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for AHIT {
+    impl defmt::Format for UFS_AHIT {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "AHIT {{ AH8ITV: {=u16:?}, TS: {=u8:?} }}", self.AH8ITV(), self.TS()
+                f, "UFS_AHIT {{ AH8ITV: {=u16:?}, TS: {:?} }}", self.AH8ITV(), self.TS()
             )
         }
     }
+    ///Throttle and power settings of the system bus interface.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct BUSTHRTL(pub u32);
-    impl BUSTHRTL {
+    pub struct UFS_BUSTHRTL(pub u32);
+    impl UFS_BUSTHRTL {
+        ///Bits \[7:0\]: Delay on the system bus.
         #[must_use]
         #[inline(always)]
         pub const fn BUSDLY(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
+        ///Bits \[7:0\]: Delay on the system bus.
         #[inline(always)]
         pub const fn set_BUSDLY(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
         }
+        ///Bit \[12\]: Enable clock gating.
         #[must_use]
         #[inline(always)]
         pub const fn CGE(&self) -> bool {
             let val = (self.0 >> 12usize) & 0x01;
             val != 0
         }
+        ///Bit \[12\]: Enable clock gating.
         #[inline(always)]
         pub const fn set_CGE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
         }
+        ///Bits \[15:13\]: Longest burst on the system bus.
         #[must_use]
         #[inline(always)]
-        pub const fn MBL(&self) -> u8 {
+        pub const fn MBL(&self) -> UfsBurstLen {
             let val = (self.0 >> 13usize) & 0x07;
-            val as u8
+            UfsBurstLen::from_bits(val as u8)
         }
+        ///Bits \[15:13\]: Longest burst on the system bus.
         #[inline(always)]
-        pub const fn set_MBL(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x07 << 13usize)) | (((val as u32) & 0x07) << 13usize);
+        pub const fn set_MBL(&mut self, val: UfsBurstLen) {
+            self.0 = (self.0 & !(0x07 << 13usize))
+                | (((val.to_bits() as u32) & 0x07) << 13usize);
         }
+        ///Bit \[16\]: Power gate in low power mode.
         #[must_use]
         #[inline(always)]
         pub const fn LP_PGE(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
+        ///Bit \[16\]: Power gate in low power mode.
         #[inline(always)]
         pub const fn set_LP_PGE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
+        ///Bit \[17\]: Power gate while hibernating.
         #[must_use]
         #[inline(always)]
         pub const fn LP_AH8_PGE(&self) -> bool {
             let val = (self.0 >> 17usize) & 0x01;
             val != 0
         }
+        ///Bit \[17\]: Power gate while hibernating.
         #[inline(always)]
         pub const fn set_LP_AH8_PGE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
         }
+        ///Bits \[23:18\]: Most reads that may wait on the system bus at one time.
         #[must_use]
         #[inline(always)]
         pub const fn MAXOBUSR(&self) -> u8 {
             let val = (self.0 >> 18usize) & 0x3f;
             val as u8
         }
+        ///Bits \[23:18\]: Most reads that may wait on the system bus at one time.
         #[inline(always)]
         pub const fn set_MAXOBUSR(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 18usize)) | (((val as u32) & 0x3f) << 18usize);
         }
+        ///Bit \[28\]: Enable the DME control logic.
         #[must_use]
         #[inline(always)]
         pub const fn DME_CTRL_LOGIC_EN(&self) -> bool {
             let val = (self.0 >> 28usize) & 0x01;
             val != 0
         }
+        ///Bit \[28\]: Enable the DME control logic.
         #[inline(always)]
         pub const fn set_DME_CTRL_LOGIC_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
         }
+        ///Bit \[29\]: Power gate while no card is connected.
         #[must_use]
         #[inline(always)]
         pub const fn LP_NOCARD_PGE(&self) -> bool {
             let val = (self.0 >> 29usize) & 0x01;
             val != 0
         }
+        ///Bit \[29\]: Power gate while no card is connected.
         #[inline(always)]
         pub const fn set_LP_NOCARD_PGE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
         }
     }
-    impl Default for BUSTHRTL {
+    impl Default for UFS_BUSTHRTL {
         #[inline(always)]
-        fn default() -> BUSTHRTL {
-            BUSTHRTL(0)
+        fn default() -> UFS_BUSTHRTL {
+            UFS_BUSTHRTL(0)
         }
     }
-    impl core::fmt::Debug for BUSTHRTL {
+    impl core::fmt::Debug for UFS_BUSTHRTL {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("BUSTHRTL")
+            f.debug_struct("UFS_BUSTHRTL")
                 .field("BUSDLY", &self.BUSDLY())
                 .field("CGE", &self.CGE())
                 .field("MBL", &self.MBL())
@@ -92594,142 +93239,200 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for BUSTHRTL {
+    impl defmt::Format for UFS_BUSTHRTL {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "BUSTHRTL {{ BUSDLY: {=u8:?}, CGE: {=bool:?}, MBL: {=u8:?}, LP_PGE: {=bool:?}, LP_AH8_PGE: {=bool:?}, MAXOBUSR: {=u8:?}, DME_CTRL_LOGIC_EN: {=bool:?}, LP_NOCARD_PGE: {=bool:?} }}",
+                "UFS_BUSTHRTL {{ BUSDLY: {=u8:?}, CGE: {=bool:?}, MBL: {:?}, LP_PGE: {=bool:?}, LP_AH8_PGE: {=bool:?}, MAXOBUSR: {=u8:?}, DME_CTRL_LOGIC_EN: {=bool:?}, LP_NOCARD_PGE: {=bool:?} }}",
                 self.BUSDLY(), self.CGE(), self.MBL(), self.LP_PGE(), self.LP_AH8_PGE(),
                 self.MAXOBUSR(), self.DME_CTRL_LOGIC_EN(), self.LP_NOCARD_PGE()
             )
         }
     }
+    ///Controller capabilities.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct CAP(pub u32);
-    impl CAP {
+    pub struct UFS_CAP(pub u32);
+    impl UFS_CAP {
+        ///Bits \[4:0\] (read-only): Number of transfer request slots.
         #[must_use]
         #[inline(always)]
         pub const fn NUTRS(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x1f;
             val as u8
         }
+        ///Bits \[4:0\] (read-only): Number of transfer request slots.
         #[inline(always)]
         pub const fn set_NUTRS(&mut self, val: u8) {
             self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
         }
+        ///Bits \[15:8\] (read-only): Number of outstanding ready-to-transfer requests supported,.
         #[must_use]
         #[inline(always)]
         pub const fn NORTTS(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
+        ///Bits \[15:8\] (read-only): Number of outstanding ready-to-transfer requests supported,.
         #[inline(always)]
         pub const fn set_NORTTS(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
         }
+        ///Bits \[18:16\] (read-only): Number of task management request slots.
         #[must_use]
         #[inline(always)]
         pub const fn NUTMRS(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0x07;
             val as u8
         }
+        ///Bits \[18:16\] (read-only): Number of task management request slots.
         #[inline(always)]
         pub const fn set_NUTMRS(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 16usize)) | (((val as u32) & 0x07) << 16usize);
         }
+        ///Bit \[23\] (read-only): Auto-hibernate is supported.
         #[must_use]
         #[inline(always)]
         pub const fn AUTOH8(&self) -> bool {
             let val = (self.0 >> 23usize) & 0x01;
             val != 0
         }
+        ///Bit \[23\] (read-only): Auto-hibernate is supported.
         #[inline(always)]
         pub const fn set_AUTOH8(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
         }
+        ///Bit \[24\] (read-only): 64-bit addressing is supported.
         #[must_use]
         #[inline(always)]
         pub const fn AS64(&self) -> bool {
             let val = (self.0 >> 24usize) & 0x01;
             val != 0
         }
+        ///Bit \[24\] (read-only): 64-bit addressing is supported.
         #[inline(always)]
         pub const fn set_AS64(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
         }
-    }
-    impl Default for CAP {
+        ///Bit \[25\] (read-only): Out of order data delivery is supported.
+        #[must_use]
         #[inline(always)]
-        fn default() -> CAP {
-            CAP(0)
+        pub const fn OODDS(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): Out of order data delivery is supported.
+        #[inline(always)]
+        pub const fn set_OODDS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): The UIC DME test mode command is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UICDMETMS(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): The UIC DME test mode command is supported.
+        #[inline(always)]
+        pub const fn set_UICDMETMS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): Device bus master mode is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DBMMS(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): Device bus master mode is supported.
+        #[inline(always)]
+        pub const fn set_DBMMS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
         }
     }
-    impl core::fmt::Debug for CAP {
+    impl Default for UFS_CAP {
+        #[inline(always)]
+        fn default() -> UFS_CAP {
+            UFS_CAP(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_CAP {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("CAP")
+            f.debug_struct("UFS_CAP")
                 .field("NUTRS", &self.NUTRS())
                 .field("NORTTS", &self.NORTTS())
                 .field("NUTMRS", &self.NUTMRS())
                 .field("AUTOH8", &self.AUTOH8())
                 .field("AS64", &self.AS64())
+                .field("OODDS", &self.OODDS())
+                .field("UICDMETMS", &self.UICDMETMS())
+                .field("DBMMS", &self.DBMMS())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for CAP {
+    impl defmt::Format for UFS_CAP {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "CAP {{ NUTRS: {=u8:?}, NORTTS: {=u8:?}, NUTMRS: {=u8:?}, AUTOH8: {=bool:?}, AS64: {=bool:?} }}",
-                self.NUTRS(), self.NORTTS(), self.NUTMRS(), self.AUTOH8(), self.AS64()
+                "UFS_CAP {{ NUTRS: {=u8:?}, NORTTS: {=u8:?}, NUTMRS: {=u8:?}, AUTOH8: {=bool:?}, AS64: {=bool:?}, OODDS: {=bool:?}, UICDMETMS: {=bool:?}, DBMMS: {=bool:?} }}",
+                self.NUTRS(), self.NORTTS(), self.NUTMRS(), self.AUTOH8(), self.AS64(),
+                self.OODDS(), self.UICDMETMS(), self.DBMMS()
             )
         }
     }
+    ///C-port direct access setup.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct CDACFG(pub u32);
-    impl CDACFG {
+    pub struct UFS_CDACFG(pub u32);
+    impl UFS_CDACFG {
+        ///Bits \[15:8\]: Byte enables for the eight data bytes. Bit 15 is byte 0, bit 8 is byte 7.
         #[must_use]
         #[inline(always)]
         pub const fn CDABE(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
+        ///Bits \[15:8\]: Byte enables for the eight data bytes. Bit 15 is byte 0, bit 8 is byte 7.
         #[inline(always)]
         pub const fn set_CDABE(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
         }
+        ///Bit \[16\]: Mark the data as the end of a message.
         #[must_use]
         #[inline(always)]
         pub const fn CDAEOM(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
+        ///Bit \[16\]: Mark the data as the end of a message.
         #[inline(always)]
         pub const fn set_CDAEOM(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
+        ///Bit \[28\]: Enable direct access.
         #[must_use]
         #[inline(always)]
         pub const fn CDAEN(&self) -> bool {
             let val = (self.0 >> 28usize) & 0x01;
             val != 0
         }
+        ///Bit \[28\]: Enable direct access.
         #[inline(always)]
         pub const fn set_CDAEN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
         }
     }
-    impl Default for CDACFG {
+    impl Default for UFS_CDACFG {
         #[inline(always)]
-        fn default() -> CDACFG {
-            CDACFG(0)
+        fn default() -> UFS_CDACFG {
+            UFS_CDACFG(0)
         }
     }
-    impl core::fmt::Debug for CDACFG {
+    impl core::fmt::Debug for UFS_CDACFG {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("CDACFG")
+            f.debug_struct("UFS_CDACFG")
                 .field("CDABE", &self.CDABE())
                 .field("CDAEOM", &self.CDAEOM())
                 .field("CDAEN", &self.CDAEN())
@@ -92737,88 +93440,102 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for CDACFG {
+    impl defmt::Format for UFS_CDACFG {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "CDACFG {{ CDABE: {=u8:?}, CDAEOM: {=bool:?}, CDAEN: {=bool:?} }}",
+                f,
+                "UFS_CDACFG {{ CDABE: {=u8:?}, CDAEOM: {=bool:?}, CDAEN: {=bool:?} }}",
                 self.CDABE(), self.CDAEOM(), self.CDAEN()
             )
         }
     }
+    ///C-port direct access status.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct CDASTA(pub u32);
-    impl CDASTA {
+    pub struct UFS_CDASTA(pub u32);
+    impl UFS_CDASTA {
+        ///Bits \[15:8\] (read-only): Byte enables of the received data.
         #[must_use]
         #[inline(always)]
         pub const fn CDABE(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
+        ///Bits \[15:8\] (read-only): Byte enables of the received data.
         #[inline(always)]
         pub const fn set_CDABE(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
         }
+        ///Bit \[16\] (read-only): Received data was the start of a message.
         #[must_use]
         #[inline(always)]
         pub const fn CDASOM(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
+        ///Bit \[16\] (read-only): Received data was the start of a message.
         #[inline(always)]
         pub const fn set_CDASOM(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
+        ///Bit \[17\] (read-only): Received data was the end of a message.
         #[must_use]
         #[inline(always)]
         pub const fn CDAEOM(&self) -> bool {
             let val = (self.0 >> 17usize) & 0x01;
             val != 0
         }
+        ///Bit \[17\] (read-only): Received data was the end of a message.
         #[inline(always)]
         pub const fn set_CDAEOM(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
         }
+        ///Bit \[18\] (read-only): Status of the access.
         #[must_use]
         #[inline(always)]
         pub const fn CDASTA(&self) -> bool {
             let val = (self.0 >> 18usize) & 0x01;
             val != 0
         }
+        ///Bit \[18\] (read-only): Status of the access.
         #[inline(always)]
         pub const fn set_CDASTA(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
         }
+        ///Bit \[19\] (read-only): An access is running.
         #[must_use]
         #[inline(always)]
         pub const fn CDABUSY(&self) -> bool {
             let val = (self.0 >> 19usize) & 0x01;
             val != 0
         }
+        ///Bit \[19\] (read-only): An access is running.
         #[inline(always)]
         pub const fn set_CDABUSY(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
         }
+        ///Bits \[22:20\] (read-only): Result of the access.
         #[must_use]
         #[inline(always)]
         pub const fn CDARES(&self) -> u8 {
             let val = (self.0 >> 20usize) & 0x07;
             val as u8
         }
+        ///Bits \[22:20\] (read-only): Result of the access.
         #[inline(always)]
         pub const fn set_CDARES(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
         }
     }
-    impl Default for CDASTA {
+    impl Default for UFS_CDASTA {
         #[inline(always)]
-        fn default() -> CDASTA {
-            CDASTA(0)
+        fn default() -> UFS_CDASTA {
+            UFS_CDASTA(0)
         }
     }
-    impl core::fmt::Debug for CDASTA {
+    impl core::fmt::Debug for UFS_CDASTA {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("CDASTA")
+            f.debug_struct("UFS_CDASTA")
                 .field("CDABE", &self.CDABE())
                 .field("CDASOM", &self.CDASOM())
                 .field("CDAEOM", &self.CDAEOM())
@@ -92829,187 +93546,263 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for CDASTA {
+    impl defmt::Format for UFS_CDASTA {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "CDASTA {{ CDABE: {=u8:?}, CDASOM: {=bool:?}, CDAEOM: {=bool:?}, CDASTA: {=bool:?}, CDABUSY: {=bool:?}, CDARES: {=u8:?} }}",
+                "UFS_CDASTA {{ CDABE: {=u8:?}, CDASOM: {=bool:?}, CDAEOM: {=bool:?}, CDASTA: {=bool:?}, CDABUSY: {=bool:?}, CDARES: {=u8:?} }}",
                 self.CDABE(), self.CDASOM(), self.CDAEOM(), self.CDASTA(), self
                 .CDABUSY(), self.CDARES()
             )
         }
     }
+    ///Host controller enable.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct HCE(pub u32);
-    impl HCE {
-        ///Host controller enable bit.
+    pub struct UFS_HCE(pub u32);
+    impl UFS_HCE {
+        ///Bit \[0\]: Enable the controller: 0 = disabled and reset, 1 = enabled. Wait until it reads back 1.
         #[must_use]
         #[inline(always)]
         pub const fn ENABLE(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///Host controller enable bit.
+        ///Bit \[0\]: Enable the controller: 0 = disabled and reset, 1 = enabled. Wait until it reads back 1.
         #[inline(always)]
         pub const fn set_ENABLE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
     }
-    impl Default for HCE {
+    impl Default for UFS_HCE {
         #[inline(always)]
-        fn default() -> HCE {
-            HCE(0)
+        fn default() -> UFS_HCE {
+            UFS_HCE(0)
         }
     }
-    impl core::fmt::Debug for HCE {
+    impl core::fmt::Debug for UFS_HCE {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("HCE").field("ENABLE", &self.ENABLE()).finish()
+            f.debug_struct("UFS_HCE").field("ENABLE", &self.ENABLE()).finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for HCE {
+    impl defmt::Format for UFS_HCE {
         fn format(&self, f: defmt::Formatter) {
-            defmt::write!(f, "HCE {{ ENABLE: {=bool:?} }}", self.ENABLE())
+            defmt::write!(f, "UFS_HCE {{ ENABLE: {=bool:?} }}", self.ENABLE())
         }
     }
+    ///Frequency of HCLK.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct HCLKDIV(pub u32);
-    impl HCLKDIV {
+    pub struct UFS_HCLKDIV(pub u32);
+    impl UFS_HCLKDIV {
+        ///Bits \[15:0\]: HCLK frequency in MHz. Set it before enabling the controller.
         #[must_use]
         #[inline(always)]
         pub const fn VALUE(&self) -> u16 {
             let val = (self.0 >> 0usize) & 0xffff;
             val as u16
         }
+        ///Bits \[15:0\]: HCLK frequency in MHz. Set it before enabling the controller.
         #[inline(always)]
         pub const fn set_VALUE(&mut self, val: u16) {
             self.0 = (self.0 & !(0xffff << 0usize))
                 | (((val as u32) & 0xffff) << 0usize);
         }
     }
-    impl Default for HCLKDIV {
+    impl Default for UFS_HCLKDIV {
         #[inline(always)]
-        fn default() -> HCLKDIV {
-            HCLKDIV(0)
+        fn default() -> UFS_HCLKDIV {
+            UFS_HCLKDIV(0)
         }
     }
-    impl core::fmt::Debug for HCLKDIV {
+    impl core::fmt::Debug for UFS_HCLKDIV {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("HCLKDIV").field("VALUE", &self.VALUE()).finish()
+            f.debug_struct("UFS_HCLKDIV").field("VALUE", &self.VALUE()).finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for HCLKDIV {
+    impl defmt::Format for UFS_HCLKDIV {
         fn format(&self, f: defmt::Formatter) {
-            defmt::write!(f, "HCLKDIV {{ VALUE: {=u16:?} }}", self.VALUE())
+            defmt::write!(f, "UFS_HCLKDIV {{ VALUE: {=u16:?} }}", self.VALUE())
         }
     }
+    ///Manufacturer ID of the host controller.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct HCS(pub u32);
-    impl HCS {
+    pub struct UFS_HCMID(pub u32);
+    impl UFS_HCMID {
+        ///Bits \[7:0\] (read-only): Manufacturer ID code.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MIC(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Manufacturer ID code.
+        #[inline(always)]
+        pub const fn set_MIC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Bank index.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BI(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Bank index.
+        #[inline(always)]
+        pub const fn set_BI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for UFS_HCMID {
+        #[inline(always)]
+        fn default() -> UFS_HCMID {
+            UFS_HCMID(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_HCMID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_HCMID")
+                .field("MIC", &self.MIC())
+                .field("BI", &self.BI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_HCMID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "UFS_HCMID {{ MIC: {=u8:?}, BI: {=u8:?} }}", self.MIC(), self.BI()
+            )
+        }
+    }
+    ///Host controller status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_HCS(pub u32);
+    impl UFS_HCS {
+        ///Bit \[0\] (read-only): A device is present.
         #[must_use]
         #[inline(always)]
         pub const fn DP(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
+        ///Bit \[0\] (read-only): A device is present.
         #[inline(always)]
         pub const fn set_DP(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
+        ///Bit \[1\] (read-only): The transfer request list is ready.
         #[must_use]
         #[inline(always)]
         pub const fn UTRLRDY(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
+        ///Bit \[1\] (read-only): The transfer request list is ready.
         #[inline(always)]
         pub const fn set_UTRLRDY(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
+        ///Bit \[2\] (read-only): The task management request list is ready.
         #[must_use]
         #[inline(always)]
         pub const fn UTMRLRDY(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
+        ///Bit \[2\] (read-only): The task management request list is ready.
         #[inline(always)]
         pub const fn set_UTMRLRDY(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
+        ///Bit \[3\] (read-only): The UIC command interface is ready for a command.
         #[must_use]
         #[inline(always)]
         pub const fn UCRDY(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
+        ///Bit \[3\] (read-only): The UIC command interface is ready for a command.
         #[inline(always)]
         pub const fn set_UCRDY(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
+        ///Bits \[10:8\] (read-only): Status of the last power mode change request.
         #[must_use]
         #[inline(always)]
         pub const fn UPMCRS(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x07;
             val as u8
         }
+        ///Bits \[10:8\] (read-only): Status of the last power mode change request.
         #[inline(always)]
         pub const fn set_UPMCRS(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
         }
+        ///Bit \[11\] (read-only): A card is connected.
         #[must_use]
         #[inline(always)]
         pub const fn CCS(&self) -> bool {
             let val = (self.0 >> 11usize) & 0x01;
             val != 0
         }
+        ///Bit \[11\] (read-only): A card is connected.
         #[inline(always)]
         pub const fn set_CCS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
         }
+        ///Bits \[15:12\] (read-only): Code of the UTP error. Only valid while UTPES in IS is set.
         #[must_use]
         #[inline(always)]
-        pub const fn UTPEC(&self) -> u8 {
+        pub const fn UTPEC(&self) -> UfsUtpError {
             let val = (self.0 >> 12usize) & 0x0f;
-            val as u8
+            UfsUtpError::from_bits(val as u8)
         }
+        ///Bits \[15:12\] (read-only): Code of the UTP error. Only valid while UTPES in IS is set.
         #[inline(always)]
-        pub const fn set_UTPEC(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        pub const fn set_UTPEC(&mut self, val: UfsUtpError) {
+            self.0 = (self.0 & !(0x0f << 12usize))
+                | (((val.to_bits() as u32) & 0x0f) << 12usize);
         }
+        ///Bits \[23:16\] (read-only): Task tag of the UTP error.
         #[must_use]
         #[inline(always)]
         pub const fn TTAGUTPE(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0xff;
             val as u8
         }
+        ///Bits \[23:16\] (read-only): Task tag of the UTP error.
         #[inline(always)]
         pub const fn set_TTAGUTPE(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
         }
+        ///Bits \[31:24\] (read-only): Target LUN of the UTP error.
         #[must_use]
         #[inline(always)]
         pub const fn TLUNUTPE(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0xff;
             val as u8
         }
+        ///Bits \[31:24\] (read-only): Target LUN of the UTP error.
         #[inline(always)]
         pub const fn set_TLUNUTPE(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
         }
     }
-    impl Default for HCS {
+    impl Default for UFS_HCS {
         #[inline(always)]
-        fn default() -> HCS {
-            HCS(0)
+        fn default() -> UFS_HCS {
+            UFS_HCS(0)
         }
     }
-    impl core::fmt::Debug for HCS {
+    impl core::fmt::Debug for UFS_HCS {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("HCS")
+            f.debug_struct("UFS_HCS")
                 .field("DP", &self.DP())
                 .field("UTRLRDY", &self.UTRLRDY())
                 .field("UTMRLRDY", &self.UTMRLRDY())
@@ -93023,223 +93816,216 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for HCS {
+    impl defmt::Format for UFS_HCS {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "HCS {{ DP: {=bool:?}, UTRLRDY: {=bool:?}, UTMRLRDY: {=bool:?}, UCRDY: {=bool:?}, UPMCRS: {=u8:?}, CCS: {=bool:?}, UTPEC: {=u8:?}, TTAGUTPE: {=u8:?}, TLUNUTPE: {=u8:?} }}",
+                "UFS_HCS {{ DP: {=bool:?}, UTRLRDY: {=bool:?}, UTMRLRDY: {=bool:?}, UCRDY: {=bool:?}, UPMCRS: {=u8:?}, CCS: {=bool:?}, UTPEC: {:?}, TTAGUTPE: {=u8:?}, TLUNUTPE: {=u8:?} }}",
                 self.DP(), self.UTRLRDY(), self.UTMRLRDY(), self.UCRDY(), self.UPMCRS(),
                 self.CCS(), self.UTPEC(), self.TTAGUTPE(), self.TLUNUTPE()
             )
         }
     }
+    ///Host controller glue control.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct HC_CTL(pub u32);
-    impl HC_CTL {
+    pub struct UFS_HC_CTL(pub u32);
+    impl UFS_HC_CTL {
+        ///Bit \[0\]: Enable isolation for low power.
         #[must_use]
         #[inline(always)]
         pub const fn LP_ISOL_EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
+        ///Bit \[0\]: Enable isolation for low power.
         #[inline(always)]
         pub const fn set_LP_ISOL_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
+        ///Bit \[1\]: Enable the MK2 extension.
         #[must_use]
         #[inline(always)]
         pub const fn MK2_EXTENSION_EN(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
+        ///Bit \[1\]: Enable the MK2 extension.
         #[inline(always)]
         pub const fn set_MK2_EXTENSION_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
     }
-    impl Default for HC_CTL {
+    impl Default for UFS_HC_CTL {
         #[inline(always)]
-        fn default() -> HC_CTL {
-            HC_CTL(0)
+        fn default() -> UFS_HC_CTL {
+            UFS_HC_CTL(0)
         }
     }
-    impl core::fmt::Debug for HC_CTL {
+    impl core::fmt::Debug for UFS_HC_CTL {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("HC_CTL")
+            f.debug_struct("UFS_HC_CTL")
                 .field("LP_ISOL_EN", &self.LP_ISOL_EN())
                 .field("MK2_EXTENSION_EN", &self.MK2_EXTENSION_EN())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for HC_CTL {
+    impl defmt::Format for UFS_HC_CTL {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "HC_CTL {{ LP_ISOL_EN: {=bool:?}, MK2_EXTENSION_EN: {=bool:?} }}",
+                f, "UFS_HC_CTL {{ LP_ISOL_EN: {=bool:?}, MK2_EXTENSION_EN: {=bool:?} }}",
                 self.LP_ISOL_EN(), self.MK2_EXTENSION_EN()
             )
         }
     }
+    ///Host controller glue status.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct HC_ST(pub u32);
-    impl HC_ST {
+    pub struct UFS_HC_ST(pub u32);
+    impl UFS_HC_ST {
+        ///Bit \[0\] (read-only): Controller is idle.
         #[must_use]
         #[inline(always)]
         pub const fn IDLE_IND(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
+        ///Bit \[0\] (read-only): Controller is idle.
         #[inline(always)]
         pub const fn set_IDLE_IND(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
     }
-    impl Default for HC_ST {
+    impl Default for UFS_HC_ST {
         #[inline(always)]
-        fn default() -> HC_ST {
-            HC_ST(0)
+        fn default() -> UFS_HC_ST {
+            UFS_HC_ST(0)
         }
     }
-    impl core::fmt::Debug for HC_ST {
+    impl core::fmt::Debug for UFS_HC_ST {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("HC_ST").field("IDLE_IND", &self.IDLE_IND()).finish()
+            f.debug_struct("UFS_HC_ST").field("IDLE_IND", &self.IDLE_IND()).finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for HC_ST {
+    impl defmt::Format for UFS_HC_ST {
         fn format(&self, f: defmt::Formatter) {
-            defmt::write!(f, "HC_ST {{ IDLE_IND: {=bool:?} }}", self.IDLE_IND())
+            defmt::write!(f, "UFS_HC_ST {{ IDLE_IND: {=bool:?} }}", self.IDLE_IND())
         }
     }
+    ///Loopback mode setup.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct INT_STATUS(pub u32);
-    impl INT_STATUS {
-        #[must_use]
-        #[inline(always)]
-        pub const fn VALUE(&self) -> u32 {
-            let val = (self.0 >> 0usize) & 0xffff_ffff;
-            val as u32
-        }
-        #[inline(always)]
-        pub const fn set_VALUE(&mut self, val: u32) {
-            self.0 = (self.0 & !(0xffff_ffff << 0usize))
-                | (((val as u32) & 0xffff_ffff) << 0usize);
-        }
-    }
-    impl Default for INT_STATUS {
-        #[inline(always)]
-        fn default() -> INT_STATUS {
-            INT_STATUS(0)
-        }
-    }
-    impl core::fmt::Debug for INT_STATUS {
-        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("INT_STATUS").field("VALUE", &self.VALUE()).finish()
-        }
-    }
-    #[cfg(feature = "defmt")]
-    impl defmt::Format for INT_STATUS {
-        fn format(&self, f: defmt::Formatter) {
-            defmt::write!(f, "INT_STATUS {{ VALUE: {=u32:?} }}", self.VALUE())
-        }
-    }
-    #[repr(transparent)]
-    #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct LBMCFG(pub u32);
-    impl LBMCFG {
+    pub struct UFS_LBMCFG(pub u32);
+    impl UFS_LBMCFG {
+        ///Bits \[3:0\]: Delay length.
         #[must_use]
         #[inline(always)]
         pub const fn UDLY(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x0f;
             val as u8
         }
+        ///Bits \[3:0\]: Delay length.
         #[inline(always)]
         pub const fn set_UDLY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
         }
+        ///Bit \[4\]: Delay period.
         #[must_use]
         #[inline(always)]
         pub const fn USDLY(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
+        ///Bit \[4\]: Delay period.
         #[inline(always)]
         pub const fn set_USDLY(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
+        ///Bits \[8:5\]: Size of the ready-to-transfer request.
         #[must_use]
         #[inline(always)]
         pub const fn PDSIZE(&self) -> u8 {
             let val = (self.0 >> 5usize) & 0x0f;
             val as u8
         }
+        ///Bits \[8:5\]: Size of the ready-to-transfer request.
         #[inline(always)]
         pub const fn set_PDSIZE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 5usize)) | (((val as u32) & 0x0f) << 5usize);
         }
+        ///Bit \[9\]: Enable loopback mode.
         #[must_use]
         #[inline(always)]
         pub const fn LBME(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
+        ///Bit \[9\]: Enable loopback mode.
         #[inline(always)]
         pub const fn set_LBME(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
+        ///Bit \[10\]: Allow several ready-to-transfer requests at the same time.
         #[must_use]
         #[inline(always)]
         pub const fn MRTTE(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
+        ///Bit \[10\]: Allow several ready-to-transfer requests at the same time.
         #[inline(always)]
         pub const fn set_MRTTE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
         }
+        ///Bits \[14:11\]: Throttle divider ratio.
         #[must_use]
         #[inline(always)]
         pub const fn TRTLDV(&self) -> u8 {
             let val = (self.0 >> 11usize) & 0x0f;
             val as u8
         }
+        ///Bits \[14:11\]: Throttle divider ratio.
         #[inline(always)]
         pub const fn set_TRTLDV(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 11usize)) | (((val as u32) & 0x0f) << 11usize);
         }
+        ///Bit \[15\]: Use the BEP pattern for the byte enables.
         #[must_use]
         #[inline(always)]
         pub const fn BEPS(&self) -> bool {
             let val = (self.0 >> 15usize) & 0x01;
             val != 0
         }
+        ///Bit \[15\]: Use the BEP pattern for the byte enables.
         #[inline(always)]
         pub const fn set_BEPS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
         }
+        ///Bits \[19:16\]: Byte enable pattern, used when BEPS is set.
         #[must_use]
         #[inline(always)]
-        pub const fn BEP(&self) -> u8 {
+        pub const fn BEP(&self) -> UfsBytePattern {
             let val = (self.0 >> 16usize) & 0x0f;
-            val as u8
+            UfsBytePattern::from_bits(val as u8)
         }
+        ///Bits \[19:16\]: Byte enable pattern, used when BEPS is set.
         #[inline(always)]
-        pub const fn set_BEP(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        pub const fn set_BEP(&mut self, val: UfsBytePattern) {
+            self.0 = (self.0 & !(0x0f << 16usize))
+                | (((val.to_bits() as u32) & 0x0f) << 16usize);
         }
     }
-    impl Default for LBMCFG {
+    impl Default for UFS_LBMCFG {
         #[inline(always)]
-        fn default() -> LBMCFG {
-            LBMCFG(0)
+        fn default() -> UFS_LBMCFG {
+            UFS_LBMCFG(0)
         }
     }
-    impl core::fmt::Debug for LBMCFG {
+    impl core::fmt::Debug for UFS_LBMCFG {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("LBMCFG")
+            f.debug_struct("UFS_LBMCFG")
                 .field("UDLY", &self.UDLY())
                 .field("USDLY", &self.USDLY())
                 .field("PDSIZE", &self.PDSIZE())
@@ -93252,180 +94038,203 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for LBMCFG {
+    impl defmt::Format for UFS_LBMCFG {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "LBMCFG {{ UDLY: {=u8:?}, USDLY: {=bool:?}, PDSIZE: {=u8:?}, LBME: {=bool:?}, MRTTE: {=bool:?}, TRTLDV: {=u8:?}, BEPS: {=bool:?}, BEP: {=u8:?} }}",
+                "UFS_LBMCFG {{ UDLY: {=u8:?}, USDLY: {=bool:?}, PDSIZE: {=u8:?}, LBME: {=bool:?}, MRTTE: {=bool:?}, TRTLDV: {=u8:?}, BEPS: {=bool:?}, BEP: {:?} }}",
                 self.UDLY(), self.USDLY(), self.PDSIZE(), self.LBME(), self.MRTTE(), self
                 .TRTLDV(), self.BEPS(), self.BEP()
             )
         }
     }
+    ///Loopback mode status.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct LBMSTA(pub u32);
-    impl LBMSTA {
+    pub struct UFS_LBMSTA(pub u32);
+    impl UFS_LBMSTA {
+        ///Bit \[0\]: A general error happened.
         #[must_use]
         #[inline(always)]
         pub const fn ERR(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
+        ///Bit \[0\]: A general error happened.
         #[inline(always)]
         pub const fn set_ERR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
     }
-    impl Default for LBMSTA {
+    impl Default for UFS_LBMSTA {
         #[inline(always)]
-        fn default() -> LBMSTA {
-            LBMSTA(0)
+        fn default() -> UFS_LBMSTA {
+            UFS_LBMSTA(0)
         }
     }
-    impl core::fmt::Debug for LBMSTA {
+    impl core::fmt::Debug for UFS_LBMSTA {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("LBMSTA").field("ERR", &self.ERR()).finish()
+            f.debug_struct("UFS_LBMSTA").field("ERR", &self.ERR()).finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for LBMSTA {
+    impl defmt::Format for UFS_LBMSTA {
         fn format(&self, f: defmt::Formatter) {
-            defmt::write!(f, "LBMSTA {{ ERR: {=bool:?} }}", self.ERR())
+            defmt::write!(f, "UFS_LBMSTA {{ ERR: {=bool:?} }}", self.ERR())
         }
     }
+    ///Result of the PHY self test of each lane.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MPHY_BIST_OK(pub u32);
-    impl MPHY_BIST_OK {
+    pub struct UFS_MPHY_BIST_OK(pub u32);
+    impl UFS_MPHY_BIST_OK {
+        ///Bit \[0\] (read-only): Lane 0 passed.
         #[must_use]
         #[inline(always)]
         pub const fn LANE0(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
+        ///Bit \[0\] (read-only): Lane 0 passed.
         #[inline(always)]
         pub const fn set_LANE0(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
+        ///Bit \[1\] (read-only): Lane 1 passed.
         #[must_use]
         #[inline(always)]
         pub const fn LANE1(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
+        ///Bit \[1\] (read-only): Lane 1 passed.
         #[inline(always)]
         pub const fn set_LANE1(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
     }
-    impl Default for MPHY_BIST_OK {
+    impl Default for UFS_MPHY_BIST_OK {
         #[inline(always)]
-        fn default() -> MPHY_BIST_OK {
-            MPHY_BIST_OK(0)
+        fn default() -> UFS_MPHY_BIST_OK {
+            UFS_MPHY_BIST_OK(0)
         }
     }
-    impl core::fmt::Debug for MPHY_BIST_OK {
+    impl core::fmt::Debug for UFS_MPHY_BIST_OK {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MPHY_BIST_OK")
+            f.debug_struct("UFS_MPHY_BIST_OK")
                 .field("LANE0", &self.LANE0())
                 .field("LANE1", &self.LANE1())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MPHY_BIST_OK {
+    impl defmt::Format for UFS_MPHY_BIST_OK {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "MPHY_BIST_OK {{ LANE0: {=bool:?}, LANE1: {=bool:?} }}", self.LANE0(),
-                self.LANE1()
+                f, "UFS_MPHY_BIST_OK {{ LANE0: {=bool:?}, LANE1: {=bool:?} }}", self
+                .LANE0(), self.LANE1()
             )
         }
     }
+    ///Calibration values to feed the PHY.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MPHY_CALI_IN0(pub u32);
-    impl MPHY_CALI_IN0 {
+    pub struct UFS_MPHY_CALI_IN0(pub u32);
+    impl UFS_MPHY_CALI_IN0 {
+        ///Bits \[7:0\]: Low speed oscillator control value.
         #[must_use]
         #[inline(always)]
         pub const fn LSVCO_DAC(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
+        ///Bits \[7:0\]: Low speed oscillator control value.
         #[inline(always)]
         pub const fn set_LSVCO_DAC(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
         }
+        ///Bits \[11:8\]: Lane 0 transmit regulator, LA setting.
         #[must_use]
         #[inline(always)]
         pub const fn TX0_LDO_LA(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x0f;
             val as u8
         }
+        ///Bits \[11:8\]: Lane 0 transmit regulator, LA setting.
         #[inline(always)]
         pub const fn set_TX0_LDO_LA(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
         }
+        ///Bits \[15:12\]: Lane 1 transmit regulator, LA setting.
         #[must_use]
         #[inline(always)]
         pub const fn TX1_LDO_LA(&self) -> u8 {
             let val = (self.0 >> 12usize) & 0x0f;
             val as u8
         }
+        ///Bits \[15:12\]: Lane 1 transmit regulator, LA setting.
         #[inline(always)]
         pub const fn set_TX1_LDO_LA(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
         }
+        ///Bits \[19:16\]: Lane 0 transmit regulator, SA setting.
         #[must_use]
         #[inline(always)]
         pub const fn TX0_LDO_SA(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0x0f;
             val as u8
         }
+        ///Bits \[19:16\]: Lane 0 transmit regulator, SA setting.
         #[inline(always)]
         pub const fn set_TX0_LDO_SA(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
         }
+        ///Bits \[23:20\]: Lane 1 transmit regulator, SA setting.
         #[must_use]
         #[inline(always)]
         pub const fn TX1_LDO_SA(&self) -> u8 {
             let val = (self.0 >> 20usize) & 0x0f;
             val as u8
         }
+        ///Bits \[23:20\]: Lane 1 transmit regulator, SA setting.
         #[inline(always)]
         pub const fn set_TX1_LDO_SA(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
         }
+        ///Bits \[27:24\]: Lane 0 transmit de-emphasis.
         #[must_use]
         #[inline(always)]
         pub const fn TX0_DEEMPH(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0x0f;
             val as u8
         }
+        ///Bits \[27:24\]: Lane 0 transmit de-emphasis.
         #[inline(always)]
         pub const fn set_TX0_DEEMPH(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
         }
+        ///Bits \[31:28\]: Lane 1 transmit de-emphasis.
         #[must_use]
         #[inline(always)]
         pub const fn TX1_DEEMPH(&self) -> u8 {
             let val = (self.0 >> 28usize) & 0x0f;
             val as u8
         }
+        ///Bits \[31:28\]: Lane 1 transmit de-emphasis.
         #[inline(always)]
         pub const fn set_TX1_DEEMPH(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
         }
     }
-    impl Default for MPHY_CALI_IN0 {
+    impl Default for UFS_MPHY_CALI_IN0 {
         #[inline(always)]
-        fn default() -> MPHY_CALI_IN0 {
-            MPHY_CALI_IN0(0)
+        fn default() -> UFS_MPHY_CALI_IN0 {
+            UFS_MPHY_CALI_IN0(0)
         }
     }
-    impl core::fmt::Debug for MPHY_CALI_IN0 {
+    impl core::fmt::Debug for UFS_MPHY_CALI_IN0 {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MPHY_CALI_IN0")
+            f.debug_struct("UFS_MPHY_CALI_IN0")
                 .field("LSVCO_DAC", &self.LSVCO_DAC())
                 .field("TX0_LDO_LA", &self.TX0_LDO_LA())
                 .field("TX1_LDO_LA", &self.TX1_LDO_LA())
@@ -93437,60 +94246,67 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MPHY_CALI_IN0 {
+    impl defmt::Format for UFS_MPHY_CALI_IN0 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "MPHY_CALI_IN0 {{ LSVCO_DAC: {=u8:?}, TX0_LDO_LA: {=u8:?}, TX1_LDO_LA: {=u8:?}, TX0_LDO_SA: {=u8:?}, TX1_LDO_SA: {=u8:?}, TX0_DEEMPH: {=u8:?}, TX1_DEEMPH: {=u8:?} }}",
+                "UFS_MPHY_CALI_IN0 {{ LSVCO_DAC: {=u8:?}, TX0_LDO_LA: {=u8:?}, TX1_LDO_LA: {=u8:?}, TX0_LDO_SA: {=u8:?}, TX1_LDO_SA: {=u8:?}, TX0_DEEMPH: {=u8:?}, TX1_DEEMPH: {=u8:?} }}",
                 self.LSVCO_DAC(), self.TX0_LDO_LA(), self.TX1_LDO_LA(), self
                 .TX0_LDO_SA(), self.TX1_LDO_SA(), self.TX0_DEEMPH(), self.TX1_DEEMPH()
             )
         }
     }
+    ///Calibration values to feed the PHY, part 2.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MPHY_CALI_IN1(pub u32);
-    impl MPHY_CALI_IN1 {
+    pub struct UFS_MPHY_CALI_IN1(pub u32);
+    impl UFS_MPHY_CALI_IN1 {
+        ///Bits \[5:0\]: Lane 0 receiver termination.
         #[must_use]
         #[inline(always)]
         pub const fn RX0_ODT(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x3f;
             val as u8
         }
+        ///Bits \[5:0\]: Lane 0 receiver termination.
         #[inline(always)]
         pub const fn set_RX0_ODT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
         }
+        ///Bits \[13:8\]: Lane 1 receiver termination.
         #[must_use]
         #[inline(always)]
         pub const fn RX1_ODT(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x3f;
             val as u8
         }
+        ///Bits \[13:8\]: Lane 1 receiver termination.
         #[inline(always)]
         pub const fn set_RX1_ODT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
         }
+        ///Bits \[20:16\]: External resistor value.
         #[must_use]
         #[inline(always)]
         pub const fn REXT(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0x1f;
             val as u8
         }
+        ///Bits \[20:16\]: External resistor value.
         #[inline(always)]
         pub const fn set_REXT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x1f << 16usize)) | (((val as u32) & 0x1f) << 16usize);
         }
     }
-    impl Default for MPHY_CALI_IN1 {
+    impl Default for UFS_MPHY_CALI_IN1 {
         #[inline(always)]
-        fn default() -> MPHY_CALI_IN1 {
-            MPHY_CALI_IN1(0)
+        fn default() -> UFS_MPHY_CALI_IN1 {
+            UFS_MPHY_CALI_IN1(0)
         }
     }
-    impl core::fmt::Debug for MPHY_CALI_IN1 {
+    impl core::fmt::Debug for UFS_MPHY_CALI_IN1 {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MPHY_CALI_IN1")
+            f.debug_struct("UFS_MPHY_CALI_IN1")
                 .field("RX0_ODT", &self.RX0_ODT())
                 .field("RX1_ODT", &self.RX1_ODT())
                 .field("REXT", &self.REXT())
@@ -93498,99 +94314,114 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MPHY_CALI_IN1 {
+    impl defmt::Format for UFS_MPHY_CALI_IN1 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "MPHY_CALI_IN1 {{ RX0_ODT: {=u8:?}, RX1_ODT: {=u8:?}, REXT: {=u8:?} }}",
+                "UFS_MPHY_CALI_IN1 {{ RX0_ODT: {=u8:?}, RX1_ODT: {=u8:?}, REXT: {=u8:?} }}",
                 self.RX0_ODT(), self.RX1_ODT(), self.REXT()
             )
         }
     }
+    ///Calibration results of the PHY.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MPHY_CALI_OUT(pub u32);
-    impl MPHY_CALI_OUT {
+    pub struct UFS_MPHY_CALI_OUT(pub u32);
+    impl UFS_MPHY_CALI_OUT {
+        ///Bits \[7:0\] (read-only): Low speed oscillator calibration result.
         #[must_use]
         #[inline(always)]
         pub const fn LSVCO_DAC(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
+        ///Bits \[7:0\] (read-only): Low speed oscillator calibration result.
         #[inline(always)]
         pub const fn set_LSVCO_DAC(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
         }
+        ///Bits \[13:8\] (read-only): Lane 0 receiver termination result.
         #[must_use]
         #[inline(always)]
         pub const fn RX0_ODT(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x3f;
             val as u8
         }
+        ///Bits \[13:8\] (read-only): Lane 0 receiver termination result.
         #[inline(always)]
         pub const fn set_RX0_ODT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
         }
+        ///Bits \[21:16\] (read-only): Lane 1 receiver termination result.
         #[must_use]
         #[inline(always)]
         pub const fn RX1_ODT(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0x3f;
             val as u8
         }
+        ///Bits \[21:16\] (read-only): Lane 1 receiver termination result.
         #[inline(always)]
         pub const fn set_RX1_ODT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
         }
+        ///Bit \[24\] (read-only): Low speed oscillator calibration is done.
         #[must_use]
         #[inline(always)]
         pub const fn LSVCO_DONE(&self) -> bool {
             let val = (self.0 >> 24usize) & 0x01;
             val != 0
         }
+        ///Bit \[24\] (read-only): Low speed oscillator calibration is done.
         #[inline(always)]
         pub const fn set_LSVCO_DONE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
         }
+        ///Bit \[25\] (read-only): Transmit PLL error.
         #[must_use]
         #[inline(always)]
         pub const fn TXPLL_ERR(&self) -> bool {
             let val = (self.0 >> 25usize) & 0x01;
             val != 0
         }
+        ///Bit \[25\] (read-only): Transmit PLL error.
         #[inline(always)]
         pub const fn set_TXPLL_ERR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
         }
+        ///Bit \[26\] (read-only): Lane 0 clock and data recovery error.
         #[must_use]
         #[inline(always)]
         pub const fn RXCDR0_ERR(&self) -> bool {
             let val = (self.0 >> 26usize) & 0x01;
             val != 0
         }
+        ///Bit \[26\] (read-only): Lane 0 clock and data recovery error.
         #[inline(always)]
         pub const fn set_RXCDR0_ERR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
         }
+        ///Bit \[27\] (read-only): Lane 1 clock and data recovery error.
         #[must_use]
         #[inline(always)]
         pub const fn RXCDR1_ERR(&self) -> bool {
             let val = (self.0 >> 27usize) & 0x01;
             val != 0
         }
+        ///Bit \[27\] (read-only): Lane 1 clock and data recovery error.
         #[inline(always)]
         pub const fn set_RXCDR1_ERR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
         }
     }
-    impl Default for MPHY_CALI_OUT {
+    impl Default for UFS_MPHY_CALI_OUT {
         #[inline(always)]
-        fn default() -> MPHY_CALI_OUT {
-            MPHY_CALI_OUT(0)
+        fn default() -> UFS_MPHY_CALI_OUT {
+            UFS_MPHY_CALI_OUT(0)
         }
     }
-    impl core::fmt::Debug for MPHY_CALI_OUT {
+    impl core::fmt::Debug for UFS_MPHY_CALI_OUT {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MPHY_CALI_OUT")
+            f.debug_struct("UFS_MPHY_CALI_OUT")
                 .field("LSVCO_DAC", &self.LSVCO_DAC())
                 .field("RX0_ODT", &self.RX0_ODT())
                 .field("RX1_ODT", &self.RX1_ODT())
@@ -93602,110 +94433,128 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MPHY_CALI_OUT {
+    impl defmt::Format for UFS_MPHY_CALI_OUT {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "MPHY_CALI_OUT {{ LSVCO_DAC: {=u8:?}, RX0_ODT: {=u8:?}, RX1_ODT: {=u8:?}, LSVCO_DONE: {=bool:?}, TXPLL_ERR: {=bool:?}, RXCDR0_ERR: {=bool:?}, RXCDR1_ERR: {=bool:?} }}",
+                "UFS_MPHY_CALI_OUT {{ LSVCO_DAC: {=u8:?}, RX0_ODT: {=u8:?}, RX1_ODT: {=u8:?}, LSVCO_DONE: {=bool:?}, TXPLL_ERR: {=bool:?}, RXCDR0_ERR: {=bool:?}, RXCDR1_ERR: {=bool:?} }}",
                 self.LSVCO_DAC(), self.RX0_ODT(), self.RX1_ODT(), self.LSVCO_DONE(), self
                 .TXPLL_ERR(), self.RXCDR0_ERR(), self.RXCDR1_ERR()
             )
         }
     }
+    ///PHY configuration.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MPHY_CTL(pub u32);
-    impl MPHY_CTL {
+    pub struct UFS_MPHY_CTL(pub u32);
+    impl UFS_MPHY_CTL {
+        ///Bit \[0\]: Transmitter state machine reads its configuration.
         #[must_use]
         #[inline(always)]
         pub const fn TX_FSM_RD_CFN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
+        ///Bit \[0\]: Transmitter state machine reads its configuration.
         #[inline(always)]
         pub const fn set_TX_FSM_RD_CFN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
+        ///Bit \[1\]: Receiver state machine reads its configuration.
         #[must_use]
         #[inline(always)]
         pub const fn RX_FSM_RD_CFN(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
+        ///Bit \[1\]: Receiver state machine reads its configuration.
         #[inline(always)]
         pub const fn set_RX_FSM_RD_CFN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
+        ///Bit \[2\]: The reference clock is shared with the device.
         #[must_use]
         #[inline(always)]
         pub const fn REF_CLOCK_SHARED(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
+        ///Bit \[2\]: The reference clock is shared with the device.
         #[inline(always)]
         pub const fn set_REF_CLOCK_SHARED(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
+        ///Bit \[3\]: Allow the deep stall state in the transmitter.
         #[must_use]
         #[inline(always)]
         pub const fn TX_DEEP_STALL_EN(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
+        ///Bit \[3\]: Allow the deep stall state in the transmitter.
         #[inline(always)]
         pub const fn set_TX_DEEP_STALL_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
+        ///Bit \[4\]: Allow the deep stall state in the receiver.
         #[must_use]
         #[inline(always)]
         pub const fn RX_DEEP_STALL_EN(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
+        ///Bit \[4\]: Allow the deep stall state in the receiver.
         #[inline(always)]
         pub const fn set_RX_DEEP_STALL_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
+        ///Bits \[6:5\]: Frequency of the reference clock.
         #[must_use]
         #[inline(always)]
-        pub const fn REFCLK_FREQ_SEL(&self) -> u8 {
+        pub const fn REFCLK_FREQ_SEL(&self) -> UfsRefclk {
             let val = (self.0 >> 5usize) & 0x03;
-            val as u8
+            UfsRefclk::from_bits(val as u8)
         }
+        ///Bits \[6:5\]: Frequency of the reference clock.
         #[inline(always)]
-        pub const fn set_REFCLK_FREQ_SEL(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x03 << 5usize)) | (((val as u32) & 0x03) << 5usize);
+        pub const fn set_REFCLK_FREQ_SEL(&mut self, val: UfsRefclk) {
+            self.0 = (self.0 & !(0x03 << 5usize))
+                | (((val.to_bits() as u32) & 0x03) << 5usize);
         }
+        ///Bit \[7\]: The reference clock is never gated.
         #[must_use]
         #[inline(always)]
         pub const fn REFCLK_NOGATED(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
+        ///Bit \[7\]: The reference clock is never gated.
         #[inline(always)]
         pub const fn set_REFCLK_NOGATED(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
+        ///Bit \[8\]: Support for the low latency interface.
         #[must_use]
         #[inline(always)]
         pub const fn LLI_SUPPORT(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
+        ///Bit \[8\]: Support for the low latency interface.
         #[inline(always)]
         pub const fn set_LLI_SUPPORT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
     }
-    impl Default for MPHY_CTL {
+    impl Default for UFS_MPHY_CTL {
         #[inline(always)]
-        fn default() -> MPHY_CTL {
-            MPHY_CTL(0)
+        fn default() -> UFS_MPHY_CTL {
+            UFS_MPHY_CTL(0)
         }
     }
-    impl core::fmt::Debug for MPHY_CTL {
+    impl core::fmt::Debug for UFS_MPHY_CTL {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MPHY_CTL")
+            f.debug_struct("UFS_MPHY_CTL")
                 .field("TX_FSM_RD_CFN", &self.TX_FSM_RD_CFN())
                 .field("RX_FSM_RD_CFN", &self.RX_FSM_RD_CFN())
                 .field("REF_CLOCK_SHARED", &self.REF_CLOCK_SHARED())
@@ -93718,94 +94567,331 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MPHY_CTL {
+    impl defmt::Format for UFS_MPHY_CTL {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "MPHY_CTL {{ TX_FSM_RD_CFN: {=bool:?}, RX_FSM_RD_CFN: {=bool:?}, REF_CLOCK_SHARED: {=bool:?}, TX_DEEP_STALL_EN: {=bool:?}, RX_DEEP_STALL_EN: {=bool:?}, REFCLK_FREQ_SEL: {=u8:?}, REFCLK_NOGATED: {=bool:?}, LLI_SUPPORT: {=bool:?} }}",
+                "UFS_MPHY_CTL {{ TX_FSM_RD_CFN: {=bool:?}, RX_FSM_RD_CFN: {=bool:?}, REF_CLOCK_SHARED: {=bool:?}, TX_DEEP_STALL_EN: {=bool:?}, RX_DEEP_STALL_EN: {=bool:?}, REFCLK_FREQ_SEL: {:?}, REFCLK_NOGATED: {=bool:?}, LLI_SUPPORT: {=bool:?} }}",
                 self.TX_FSM_RD_CFN(), self.RX_FSM_RD_CFN(), self.REF_CLOCK_SHARED(), self
                 .TX_DEEP_STALL_EN(), self.RX_DEEP_STALL_EN(), self.REFCLK_FREQ_SEL(),
                 self.REFCLK_NOGATED(), self.LLI_SUPPORT()
             )
         }
     }
+    ///Selects which PHY signals go to the debug output.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MPHY_SF_ERROR_FLAG(pub u32);
-    impl MPHY_SF_ERROR_FLAG {
+    pub struct UFS_MPHY_DEBUG_SEL(pub u32);
+    impl UFS_MPHY_DEBUG_SEL {
+        ///Bits \[6:0\]: Debug signal group.
         #[must_use]
         #[inline(always)]
-        pub const fn VALUE(&self) -> u16 {
-            let val = (self.0 >> 0usize) & 0x07ff;
-            val as u16
+        pub const fn SEL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
         }
+        ///Bits \[6:0\]: Debug signal group.
         #[inline(always)]
-        pub const fn set_VALUE(&mut self, val: u16) {
-            self.0 = (self.0 & !(0x07ff << 0usize))
-                | (((val as u32) & 0x07ff) << 0usize);
+        pub const fn set_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
         }
     }
-    impl Default for MPHY_SF_ERROR_FLAG {
+    impl Default for UFS_MPHY_DEBUG_SEL {
         #[inline(always)]
-        fn default() -> MPHY_SF_ERROR_FLAG {
-            MPHY_SF_ERROR_FLAG(0)
+        fn default() -> UFS_MPHY_DEBUG_SEL {
+            UFS_MPHY_DEBUG_SEL(0)
         }
     }
-    impl core::fmt::Debug for MPHY_SF_ERROR_FLAG {
+    impl core::fmt::Debug for UFS_MPHY_DEBUG_SEL {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MPHY_SF_ERROR_FLAG").field("VALUE", &self.VALUE()).finish()
+            f.debug_struct("UFS_MPHY_DEBUG_SEL").field("SEL", &self.SEL()).finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MPHY_SF_ERROR_FLAG {
+    impl defmt::Format for UFS_MPHY_DEBUG_SEL {
         fn format(&self, f: defmt::Formatter) {
-            defmt::write!(f, "MPHY_SF_ERROR_FLAG {{ VALUE: {=u16:?} }}", self.VALUE())
+            defmt::write!(f, "UFS_MPHY_DEBUG_SEL {{ SEL: {=u8:?} }}", self.SEL())
         }
     }
+    ///Release numbers that the PHY reports for its transmitter and receiver.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MPHY_SF_WATCHDOG(pub u32);
-    impl MPHY_SF_WATCHDOG {
+    pub struct UFS_MPHY_RELEASE(pub u32);
+    impl UFS_MPHY_RELEASE {
+        ///Bits \[7:0\]: Transmitter major and minor release.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_MAJORMINOR_RELEASE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Transmitter major and minor release.
+        #[inline(always)]
+        pub const fn set_TX_MAJORMINOR_RELEASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Transmitter editorial release.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_EDITION_RELEASE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Transmitter editorial release.
+        #[inline(always)]
+        pub const fn set_TX_EDITION_RELEASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Receiver major and minor release.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_MAJORMINOR_RELEASE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Receiver major and minor release.
+        #[inline(always)]
+        pub const fn set_RX_MAJORMINOR_RELEASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Receiver editorial release.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_EDITION_RELEASE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Receiver editorial release.
+        #[inline(always)]
+        pub const fn set_RX_EDITION_RELEASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for UFS_MPHY_RELEASE {
+        #[inline(always)]
+        fn default() -> UFS_MPHY_RELEASE {
+            UFS_MPHY_RELEASE(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_MPHY_RELEASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_MPHY_RELEASE")
+                .field("TX_MAJORMINOR_RELEASE", &self.TX_MAJORMINOR_RELEASE())
+                .field("TX_EDITION_RELEASE", &self.TX_EDITION_RELEASE())
+                .field("RX_MAJORMINOR_RELEASE", &self.RX_MAJORMINOR_RELEASE())
+                .field("RX_EDITION_RELEASE", &self.RX_EDITION_RELEASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_MPHY_RELEASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UFS_MPHY_RELEASE {{ TX_MAJORMINOR_RELEASE: {=u8:?}, TX_EDITION_RELEASE: {=u8:?}, RX_MAJORMINOR_RELEASE: {=u8:?}, RX_EDITION_RELEASE: {=u8:?} }}",
+                self.TX_MAJORMINOR_RELEASE(), self.TX_EDITION_RELEASE(), self
+                .RX_MAJORMINOR_RELEASE(), self.RX_EDITION_RELEASE()
+            )
+        }
+    }
+    ///Errors found by the PHY watchdogs. Each source reports a missing reference clock, feedback clock or digital clock.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_MPHY_SF_ERROR_FLAG(pub u32);
+    impl UFS_MPHY_SF_ERROR_FLAG {
+        ///Bit \[0\]: PLL: digital clock missing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLL_MISS_DIG(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: PLL: digital clock missing.
+        #[inline(always)]
+        pub const fn set_PLL_MISS_DIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: PLL: feedback clock missing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLL_MISS_FBK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: PLL: feedback clock missing.
+        #[inline(always)]
+        pub const fn set_PLL_MISS_FBK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: PLL: reference clock missing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLL_MISS_REF(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: PLL: reference clock missing.
+        #[inline(always)]
+        pub const fn set_PLL_MISS_REF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: Lane 0 recovery: digital clock missing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CDR0_MISS_DIG(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Lane 0 recovery: digital clock missing.
+        #[inline(always)]
+        pub const fn set_CDR0_MISS_DIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Lane 0 recovery: feedback clock missing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CDR0_MISS_FBK(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Lane 0 recovery: feedback clock missing.
+        #[inline(always)]
+        pub const fn set_CDR0_MISS_FBK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Lane 0 recovery: reference clock missing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CDR0_MISS_REF(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Lane 0 recovery: reference clock missing.
+        #[inline(always)]
+        pub const fn set_CDR0_MISS_REF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: Lane 1 recovery: digital clock missing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CDR1_MISS_DIG(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Lane 1 recovery: digital clock missing.
+        #[inline(always)]
+        pub const fn set_CDR1_MISS_DIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Lane 1 recovery: feedback clock missing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CDR1_MISS_FBK(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Lane 1 recovery: feedback clock missing.
+        #[inline(always)]
+        pub const fn set_CDR1_MISS_FBK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Lane 1 recovery: reference clock missing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CDR1_MISS_REF(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Lane 1 recovery: reference clock missing.
+        #[inline(always)]
+        pub const fn set_CDR1_MISS_REF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+    }
+    impl Default for UFS_MPHY_SF_ERROR_FLAG {
+        #[inline(always)]
+        fn default() -> UFS_MPHY_SF_ERROR_FLAG {
+            UFS_MPHY_SF_ERROR_FLAG(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_MPHY_SF_ERROR_FLAG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_MPHY_SF_ERROR_FLAG")
+                .field("PLL_MISS_DIG", &self.PLL_MISS_DIG())
+                .field("PLL_MISS_FBK", &self.PLL_MISS_FBK())
+                .field("PLL_MISS_REF", &self.PLL_MISS_REF())
+                .field("CDR0_MISS_DIG", &self.CDR0_MISS_DIG())
+                .field("CDR0_MISS_FBK", &self.CDR0_MISS_FBK())
+                .field("CDR0_MISS_REF", &self.CDR0_MISS_REF())
+                .field("CDR1_MISS_DIG", &self.CDR1_MISS_DIG())
+                .field("CDR1_MISS_FBK", &self.CDR1_MISS_FBK())
+                .field("CDR1_MISS_REF", &self.CDR1_MISS_REF())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_MPHY_SF_ERROR_FLAG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UFS_MPHY_SF_ERROR_FLAG {{ PLL_MISS_DIG: {=bool:?}, PLL_MISS_FBK: {=bool:?}, PLL_MISS_REF: {=bool:?}, CDR0_MISS_DIG: {=bool:?}, CDR0_MISS_FBK: {=bool:?}, CDR0_MISS_REF: {=bool:?}, CDR1_MISS_DIG: {=bool:?}, CDR1_MISS_FBK: {=bool:?}, CDR1_MISS_REF: {=bool:?} }}",
+                self.PLL_MISS_DIG(), self.PLL_MISS_FBK(), self.PLL_MISS_REF(), self
+                .CDR0_MISS_DIG(), self.CDR0_MISS_FBK(), self.CDR0_MISS_REF(), self
+                .CDR1_MISS_DIG(), self.CDR1_MISS_FBK(), self.CDR1_MISS_REF()
+            )
+        }
+    }
+    ///Enables of the PHY watchdogs for safety functions.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_MPHY_SF_WATCHDOG(pub u32);
+    impl UFS_MPHY_SF_WATCHDOG {
+        ///Bit \[0\]: Watch the PLL.
         #[must_use]
         #[inline(always)]
         pub const fn PLL(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
+        ///Bit \[0\]: Watch the PLL.
         #[inline(always)]
         pub const fn set_PLL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
+        ///Bit \[1\]: Watch the clock and data recovery of lane 0.
         #[must_use]
         #[inline(always)]
         pub const fn CDR0(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
+        ///Bit \[1\]: Watch the clock and data recovery of lane 0.
         #[inline(always)]
         pub const fn set_CDR0(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
+        ///Bit \[2\]: Watch the clock and data recovery of lane 1.
         #[must_use]
         #[inline(always)]
         pub const fn CDR1(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
+        ///Bit \[2\]: Watch the clock and data recovery of lane 1.
         #[inline(always)]
         pub const fn set_CDR1(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
     }
-    impl Default for MPHY_SF_WATCHDOG {
+    impl Default for UFS_MPHY_SF_WATCHDOG {
         #[inline(always)]
-        fn default() -> MPHY_SF_WATCHDOG {
-            MPHY_SF_WATCHDOG(0)
+        fn default() -> UFS_MPHY_SF_WATCHDOG {
+            UFS_MPHY_SF_WATCHDOG(0)
         }
     }
-    impl core::fmt::Debug for MPHY_SF_WATCHDOG {
+    impl core::fmt::Debug for UFS_MPHY_SF_WATCHDOG {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MPHY_SF_WATCHDOG")
+            f.debug_struct("UFS_MPHY_SF_WATCHDOG")
                 .field("PLL", &self.PLL())
                 .field("CDR0", &self.CDR0())
                 .field("CDR1", &self.CDR1())
@@ -93813,69 +94899,78 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MPHY_SF_WATCHDOG {
+    impl defmt::Format for UFS_MPHY_SF_WATCHDOG {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "MPHY_SF_WATCHDOG {{ PLL: {=bool:?}, CDR0: {=bool:?}, CDR1: {=bool:?} }}",
+                "UFS_MPHY_SF_WATCHDOG {{ PLL: {=bool:?}, CDR0: {=bool:?}, CDR1: {=bool:?} }}",
                 self.PLL(), self.CDR0(), self.CDR1()
             )
         }
     }
+    ///PHY debug controls.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MPHY_SPECIAL_DEBUG(pub u32);
-    impl MPHY_SPECIAL_DEBUG {
+    pub struct UFS_MPHY_SPECIAL_DEBUG(pub u32);
+    impl UFS_MPHY_SPECIAL_DEBUG {
+        ///Bit \[0\]: Enable the common debug output multiplexer.
         #[must_use]
         #[inline(always)]
         pub const fn CMN_MPX_EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
+        ///Bit \[0\]: Enable the common debug output multiplexer.
         #[inline(always)]
         pub const fn set_CMN_MPX_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
+        ///Bits \[3:1\]: Select the signal that the common debug output shows.
         #[must_use]
         #[inline(always)]
         pub const fn CMN_MPX_SEL(&self) -> u8 {
             let val = (self.0 >> 1usize) & 0x07;
             val as u8
         }
+        ///Bits \[3:1\]: Select the signal that the common debug output shows.
         #[inline(always)]
         pub const fn set_CMN_MPX_SEL(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 1usize)) | (((val as u32) & 0x07) << 1usize);
         }
+        ///Bit \[4\]: Debug bit of the transmitter on lane 0.
         #[must_use]
         #[inline(always)]
         pub const fn TX0_TEST15(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
+        ///Bit \[4\]: Debug bit of the transmitter on lane 0.
         #[inline(always)]
         pub const fn set_TX0_TEST15(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
+        ///Bit \[5\]: Debug bit of the transmitter on lane 1.
         #[must_use]
         #[inline(always)]
         pub const fn TX1_TEST15(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
+        ///Bit \[5\]: Debug bit of the transmitter on lane 1.
         #[inline(always)]
         pub const fn set_TX1_TEST15(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
     }
-    impl Default for MPHY_SPECIAL_DEBUG {
+    impl Default for UFS_MPHY_SPECIAL_DEBUG {
         #[inline(always)]
-        fn default() -> MPHY_SPECIAL_DEBUG {
-            MPHY_SPECIAL_DEBUG(0)
+        fn default() -> UFS_MPHY_SPECIAL_DEBUG {
+            UFS_MPHY_SPECIAL_DEBUG(0)
         }
     }
-    impl core::fmt::Debug for MPHY_SPECIAL_DEBUG {
+    impl core::fmt::Debug for UFS_MPHY_SPECIAL_DEBUG {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MPHY_SPECIAL_DEBUG")
+            f.debug_struct("UFS_MPHY_SPECIAL_DEBUG")
                 .field("CMN_MPX_EN", &self.CMN_MPX_EN())
                 .field("CMN_MPX_SEL", &self.CMN_MPX_SEL())
                 .field("TX0_TEST15", &self.TX0_TEST15())
@@ -93884,93 +94979,103 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MPHY_SPECIAL_DEBUG {
+    impl defmt::Format for UFS_MPHY_SPECIAL_DEBUG {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "MPHY_SPECIAL_DEBUG {{ CMN_MPX_EN: {=bool:?}, CMN_MPX_SEL: {=u8:?}, TX0_TEST15: {=bool:?}, TX1_TEST15: {=bool:?} }}",
+                "UFS_MPHY_SPECIAL_DEBUG {{ CMN_MPX_EN: {=bool:?}, CMN_MPX_SEL: {=u8:?}, TX0_TEST15: {=bool:?}, TX1_TEST15: {=bool:?} }}",
                 self.CMN_MPX_EN(), self.CMN_MPX_SEL(), self.TX0_TEST15(), self
                 .TX1_TEST15()
             )
         }
     }
+    ///PHY software reset.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MPHY_SW_RST(pub u32);
-    impl MPHY_SW_RST {
+    pub struct UFS_MPHY_SW_RST(pub u32);
+    impl UFS_MPHY_SW_RST {
+        ///Bit \[0\]: Reset the PHY: 0 = run, 1 = reset.
         #[must_use]
         #[inline(always)]
         pub const fn SW_RST(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
+        ///Bit \[0\]: Reset the PHY: 0 = run, 1 = reset.
         #[inline(always)]
         pub const fn set_SW_RST(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
     }
-    impl Default for MPHY_SW_RST {
+    impl Default for UFS_MPHY_SW_RST {
         #[inline(always)]
-        fn default() -> MPHY_SW_RST {
-            MPHY_SW_RST(0)
+        fn default() -> UFS_MPHY_SW_RST {
+            UFS_MPHY_SW_RST(0)
         }
     }
-    impl core::fmt::Debug for MPHY_SW_RST {
+    impl core::fmt::Debug for UFS_MPHY_SW_RST {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MPHY_SW_RST").field("SW_RST", &self.SW_RST()).finish()
+            f.debug_struct("UFS_MPHY_SW_RST").field("SW_RST", &self.SW_RST()).finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MPHY_SW_RST {
+    impl defmt::Format for UFS_MPHY_SW_RST {
         fn format(&self, f: defmt::Formatter) {
-            defmt::write!(f, "MPHY_SW_RST {{ SW_RST: {=bool:?} }}", self.SW_RST())
+            defmt::write!(f, "UFS_MPHY_SW_RST {{ SW_RST: {=bool:?} }}", self.SW_RST())
         }
     }
+    ///PHY voltage control.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct MPHY_VCONTROL(pub u32);
-    impl MPHY_VCONTROL {
+    pub struct UFS_MPHY_VCONTROL(pub u32);
+    impl UFS_MPHY_VCONTROL {
+        ///Bits \[9:0\]: Control value.
         #[must_use]
         #[inline(always)]
         pub const fn VALUE(&self) -> u16 {
             let val = (self.0 >> 0usize) & 0x03ff;
             val as u16
         }
+        ///Bits \[9:0\]: Control value.
         #[inline(always)]
         pub const fn set_VALUE(&mut self, val: u16) {
             self.0 = (self.0 & !(0x03ff << 0usize))
                 | (((val as u32) & 0x03ff) << 0usize);
         }
+        ///Bit \[12\]: Select the de-emphasis setting.
         #[must_use]
         #[inline(always)]
         pub const fn DEEMP_SEL(&self) -> bool {
             let val = (self.0 >> 12usize) & 0x01;
             val != 0
         }
+        ///Bit \[12\]: Select the de-emphasis setting.
         #[inline(always)]
         pub const fn set_DEEMP_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
         }
+        ///Bits \[14:13\]: Select between the LA and SA regulator settings.
         #[must_use]
         #[inline(always)]
         pub const fn LA_SA_SEL(&self) -> u8 {
             let val = (self.0 >> 13usize) & 0x03;
             val as u8
         }
+        ///Bits \[14:13\]: Select between the LA and SA regulator settings.
         #[inline(always)]
         pub const fn set_LA_SA_SEL(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 13usize)) | (((val as u32) & 0x03) << 13usize);
         }
     }
-    impl Default for MPHY_VCONTROL {
+    impl Default for UFS_MPHY_VCONTROL {
         #[inline(always)]
-        fn default() -> MPHY_VCONTROL {
-            MPHY_VCONTROL(0)
+        fn default() -> UFS_MPHY_VCONTROL {
+            UFS_MPHY_VCONTROL(0)
         }
     }
-    impl core::fmt::Debug for MPHY_VCONTROL {
+    impl core::fmt::Debug for UFS_MPHY_VCONTROL {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("MPHY_VCONTROL")
+            f.debug_struct("UFS_MPHY_VCONTROL")
                 .field("VALUE", &self.VALUE())
                 .field("DEEMP_SEL", &self.DEEMP_SEL())
                 .field("LA_SA_SEL", &self.LA_SA_SEL())
@@ -93978,201 +95083,474 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for MPHY_VCONTROL {
+    impl defmt::Format for UFS_MPHY_VCONTROL {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "MPHY_VCONTROL {{ VALUE: {=u16:?}, DEEMP_SEL: {=bool:?}, LA_SA_SEL: {=u8:?} }}",
+                "UFS_MPHY_VCONTROL {{ VALUE: {=u16:?}, DEEMP_SEL: {=bool:?}, LA_SA_SEL: {=u8:?} }}",
                 self.VALUE(), self.DEEMP_SEL(), self.LA_SA_SEL()
             )
         }
     }
+    ///UIC command. Write the arguments first, the opcode last, then wait for the completion interrupt.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct RUN_STOP(pub u32);
-    impl RUN_STOP {
+    pub struct UFS_UICCMD(pub u32);
+    impl UFS_UICCMD {
+        ///Bits \[7:0\]: Opcode of the command.
         #[must_use]
         #[inline(always)]
-        pub const fn RUN_STOP(&self) -> bool {
-            let val = (self.0 >> 0usize) & 0x01;
+        pub const fn CMDOP(&self) -> UfsUicCmd {
+            let val = (self.0 >> 0usize) & 0xff;
+            UfsUicCmd::from_bits(val as u8)
+        }
+        ///Bits \[7:0\]: Opcode of the command.
+        #[inline(always)]
+        pub const fn set_CMDOP(&mut self, val: UfsUicCmd) {
+            self.0 = (self.0 & !(0xff << 0usize))
+                | (((val.to_bits() as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for UFS_UICCMD {
+        #[inline(always)]
+        fn default() -> UFS_UICCMD {
+            UFS_UICCMD(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_UICCMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_UICCMD").field("CMDOP", &self.CMDOP()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_UICCMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UFS_UICCMD {{ CMDOP: {:?} }}", self.CMDOP())
+        }
+    }
+    ///UIC error codes of five layers, in order: PHY adapter, data link, network, transport, DME. Bit 31 says an error happened, the low bits hold the code.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_UIC_ERROR(pub u32);
+    impl UFS_UIC_ERROR {
+        ///Bit \[31\] (read-only): An error was recorded.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
+        ///Bit \[31\] (read-only): An error was recorded.
         #[inline(always)]
-        pub const fn set_RUN_STOP(&mut self, val: bool) {
-            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        pub const fn set_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
         }
     }
-    impl Default for RUN_STOP {
+    impl Default for UFS_UIC_ERROR {
         #[inline(always)]
-        fn default() -> RUN_STOP {
-            RUN_STOP(0)
+        fn default() -> UFS_UIC_ERROR {
+            UFS_UIC_ERROR(0)
         }
     }
-    impl core::fmt::Debug for RUN_STOP {
+    impl core::fmt::Debug for UFS_UIC_ERROR {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("RUN_STOP").field("RUN_STOP", &self.RUN_STOP()).finish()
+            f.debug_struct("UFS_UIC_ERROR").field("ERR", &self.ERR()).finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for RUN_STOP {
+    impl defmt::Format for UFS_UIC_ERROR {
         fn format(&self, f: defmt::Formatter) {
-            defmt::write!(f, "RUN_STOP {{ RUN_STOP: {=bool:?} }}", self.RUN_STOP())
+            defmt::write!(f, "UFS_UIC_ERROR {{ ERR: {=bool:?} }}", self.ERR())
         }
     }
+    ///Base address of the unified memory area, lower part.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct UICCMD(pub u32);
-    impl UICCMD {
+    pub struct UFS_UMABA(pub u32);
+    impl UFS_UMABA {
+        ///Bits \[31:10\]: Address bits 31:10.
         #[must_use]
         #[inline(always)]
-        pub const fn CMDOP(&self) -> u8 {
-            let val = (self.0 >> 0usize) & 0xff;
-            val as u8
+        pub const fn UMABA(&self) -> u32 {
+            let val = (self.0 >> 10usize) & 0x003f_ffff;
+            val as u32
         }
+        ///Bits \[31:10\]: Address bits 31:10.
         #[inline(always)]
-        pub const fn set_CMDOP(&mut self, val: u8) {
-            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        pub const fn set_UMABA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 10usize))
+                | (((val as u32) & 0x003f_ffff) << 10usize);
         }
     }
-    impl Default for UICCMD {
+    impl Default for UFS_UMABA {
         #[inline(always)]
-        fn default() -> UICCMD {
-            UICCMD(0)
+        fn default() -> UFS_UMABA {
+            UFS_UMABA(0)
         }
     }
-    impl core::fmt::Debug for UICCMD {
+    impl core::fmt::Debug for UFS_UMABA {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("UICCMD").field("CMDOP", &self.CMDOP()).finish()
+            f.debug_struct("UFS_UMABA").field("UMABA", &self.UMABA()).finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for UICCMD {
+    impl defmt::Format for UFS_UMABA {
         fn format(&self, f: defmt::Formatter) {
-            defmt::write!(f, "UICCMD {{ CMDOP: {=u8:?} }}", self.CMDOP())
+            defmt::write!(f, "UFS_UMABA {{ UMABA: {=u32:?} }}", self.UMABA())
         }
     }
+    ///Unified memory area capabilities.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct UMACONF(pub u32);
-    impl UMACONF {
+    pub struct UFS_UMACAP(pub u32);
+    impl UFS_UMACAP {
+        ///Bits \[2:0\] (read-only): Largest number of outstanding UMPIU requests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MNOOUR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Largest number of outstanding UMPIU requests.
+        #[inline(always)]
+        pub const fn set_MNOOUR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+    }
+    impl Default for UFS_UMACAP {
+        #[inline(always)]
+        fn default() -> UFS_UMACAP {
+            UFS_UMACAP(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_UMACAP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_UMACAP").field("MNOOUR", &self.MNOOUR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_UMACAP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UFS_UMACAP {{ MNOOUR: {=u8:?} }}", self.MNOOUR())
+        }
+    }
+    ///Unified memory area configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_UMACONF(pub u32);
+    impl UFS_UMACONF {
+        ///Bit \[0\]: Enable the unified memory area.
         #[must_use]
         #[inline(always)]
         pub const fn UMEN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
+        ///Bit \[0\]: Enable the unified memory area.
         #[inline(always)]
         pub const fn set_UMEN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
+        ///Bit \[8\]: Enable the C-port configuration.
         #[must_use]
         #[inline(always)]
         pub const fn CPORTCONFEN(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
+        ///Bit \[8\]: Enable the C-port configuration.
         #[inline(always)]
         pub const fn set_CPORTCONFEN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
     }
-    impl Default for UMACONF {
+    impl Default for UFS_UMACONF {
         #[inline(always)]
-        fn default() -> UMACONF {
-            UMACONF(0)
+        fn default() -> UFS_UMACONF {
+            UFS_UMACONF(0)
         }
     }
-    impl core::fmt::Debug for UMACONF {
+    impl core::fmt::Debug for UFS_UMACONF {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("UMACONF")
+            f.debug_struct("UFS_UMACONF")
                 .field("UMEN", &self.UMEN())
                 .field("CPORTCONFEN", &self.CPORTCONFEN())
                 .finish()
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for UMACONF {
+    impl defmt::Format for UFS_UMACONF {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "UMACONF {{ UMEN: {=bool:?}, CPORTCONFEN: {=bool:?} }}", self.UMEN(),
-                self.CPORTCONFEN()
+                f, "UFS_UMACONF {{ UMEN: {=bool:?}, CPORTCONFEN: {=bool:?} }}", self
+                .UMEN(), self.CPORTCONFEN()
             )
         }
     }
+    ///Largest offset in the unified memory area.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct UTRIACR(pub u32);
-    impl UTRIACR {
+    pub struct UFS_UMAOMAX(pub u32);
+    impl UFS_UMAOMAX {
+        ///Bits \[31:10\]: Offset limit, bits 31:10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UMAOMAX(&self) -> u32 {
+            let val = (self.0 >> 10usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[31:10\]: Offset limit, bits 31:10.
+        #[inline(always)]
+        pub const fn set_UMAOMAX(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 10usize))
+                | (((val as u32) & 0x003f_ffff) << 10usize);
+        }
+    }
+    impl Default for UFS_UMAOMAX {
+        #[inline(always)]
+        fn default() -> UFS_UMAOMAX {
+            UFS_UMAOMAX(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_UMAOMAX {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_UMAOMAX").field("UMAOMAX", &self.UMAOMAX()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_UMAOMAX {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UFS_UMAOMAX {{ UMAOMAX: {=u32:?} }}", self.UMAOMAX())
+        }
+    }
+    ///Base address of the task management request list, lower part.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_UTMRLBA(pub u32);
+    impl UFS_UTMRLBA {
+        ///Bits \[31:10\]: Address bits 31:10 of the list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTMRLBA(&self) -> u32 {
+            let val = (self.0 >> 10usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[31:10\]: Address bits 31:10 of the list.
+        #[inline(always)]
+        pub const fn set_UTMRLBA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 10usize))
+                | (((val as u32) & 0x003f_ffff) << 10usize);
+        }
+    }
+    impl Default for UFS_UTMRLBA {
+        #[inline(always)]
+        fn default() -> UFS_UTMRLBA {
+            UFS_UTMRLBA(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_UTMRLBA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_UTMRLBA").field("UTMRLBA", &self.UTMRLBA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_UTMRLBA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UFS_UTMRLBA {{ UTMRLBA: {=u32:?} }}", self.UTMRLBA())
+        }
+    }
+    ///Clear of the task management request list, one bit per slot.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_UTMRLCLR(pub u32);
+    impl UFS_UTMRLCLR {
+        ///Bits \[7:0\]: Clear a bit to remove the request in that slot.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTMRLCLR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Clear a bit to remove the request in that slot.
+        #[inline(always)]
+        pub const fn set_UTMRLCLR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for UFS_UTMRLCLR {
+        #[inline(always)]
+        fn default() -> UFS_UTMRLCLR {
+            UFS_UTMRLCLR(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_UTMRLCLR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_UTMRLCLR").field("UTMRLCLR", &self.UTMRLCLR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_UTMRLCLR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UFS_UTMRLCLR {{ UTMRLCLR: {=u8:?} }}", self.UTMRLCLR())
+        }
+    }
+    ///Doorbell of the task management request list, one bit per slot.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_UTMRLDBR(pub u32);
+    impl UFS_UTMRLDBR {
+        ///Bits \[7:0\]: Set a bit to hand the slot to the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTMRLDBR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Set a bit to hand the slot to the controller.
+        #[inline(always)]
+        pub const fn set_UTMRLDBR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for UFS_UTMRLDBR {
+        #[inline(always)]
+        fn default() -> UFS_UTMRLDBR {
+            UFS_UTMRLDBR(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_UTMRLDBR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_UTMRLDBR").field("UTMRLDBR", &self.UTMRLDBR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_UTMRLDBR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UFS_UTMRLDBR {{ UTMRLDBR: {=u8:?} }}", self.UTMRLDBR())
+        }
+    }
+    ///Run and stop of the task management request list.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_UTMRLRSR(pub u32);
+    impl UFS_UTMRLRSR {
+        ///Bit \[0\]: 0 = stop, 1 = run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RUN_STOP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = stop, 1 = run.
+        #[inline(always)]
+        pub const fn set_RUN_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for UFS_UTMRLRSR {
+        #[inline(always)]
+        fn default() -> UFS_UTMRLRSR {
+            UFS_UTMRLRSR(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_UTMRLRSR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_UTMRLRSR").field("RUN_STOP", &self.RUN_STOP()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_UTMRLRSR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UFS_UTMRLRSR {{ RUN_STOP: {=bool:?} }}", self.RUN_STOP())
+        }
+    }
+    ///Interrupt aggregation of transfer requests.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_UTRIACR(pub u32);
+    impl UFS_UTRIACR {
+        ///Bits \[7:0\]: Timeout for the aggregation.
         #[must_use]
         #[inline(always)]
         pub const fn IATOVAL(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
+        ///Bits \[7:0\]: Timeout for the aggregation.
         #[inline(always)]
         pub const fn set_IATOVAL(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
         }
+        ///Bits \[12:8\]: Number of completed requests that raises the interrupt.
         #[must_use]
         #[inline(always)]
         pub const fn IACTH(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x1f;
             val as u8
         }
+        ///Bits \[12:8\]: Number of completed requests that raises the interrupt.
         #[inline(always)]
         pub const fn set_IACTH(&mut self, val: u8) {
             self.0 = (self.0 & !(0x1f << 8usize)) | (((val as u32) & 0x1f) << 8usize);
         }
+        ///Bit \[16\] (write-only): Write 1 to reset the counter and timer.
         #[must_use]
         #[inline(always)]
         pub const fn CTR(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
+        ///Bit \[16\] (write-only): Write 1 to reset the counter and timer.
         #[inline(always)]
         pub const fn set_CTR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
+        ///Bit \[20\] (read-only): Aggregation is active: the timer or counter has started.
         #[must_use]
         #[inline(always)]
         pub const fn IASB(&self) -> bool {
             let val = (self.0 >> 20usize) & 0x01;
             val != 0
         }
+        ///Bit \[20\] (read-only): Aggregation is active: the timer or counter has started.
         #[inline(always)]
         pub const fn set_IASB(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
         }
+        ///Bit \[24\] (write-only): Write 1 to make a write of IACTH and IATOVAL count.
         #[must_use]
         #[inline(always)]
         pub const fn IAPWEN(&self) -> bool {
             let val = (self.0 >> 24usize) & 0x01;
             val != 0
         }
+        ///Bit \[24\] (write-only): Write 1 to make a write of IACTH and IATOVAL count.
         #[inline(always)]
         pub const fn set_IAPWEN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
         }
+        ///Bit \[31\]: Enable interrupt aggregation.
         #[must_use]
         #[inline(always)]
         pub const fn IAEN(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
+        ///Bit \[31\]: Enable interrupt aggregation.
         #[inline(always)]
         pub const fn set_IAEN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
         }
     }
-    impl Default for UTRIACR {
+    impl Default for UFS_UTRIACR {
         #[inline(always)]
-        fn default() -> UTRIACR {
-            UTRIACR(0)
+        fn default() -> UFS_UTRIACR {
+            UFS_UTRIACR(0)
         }
     }
-    impl core::fmt::Debug for UTRIACR {
+    impl core::fmt::Debug for UFS_UTRIACR {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("UTRIACR")
+            f.debug_struct("UFS_UTRIACR")
                 .field("IATOVAL", &self.IATOVAL())
                 .field("IACTH", &self.IACTH())
                 .field("CTR", &self.CTR())
@@ -94183,60 +95561,174 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for UTRIACR {
+    impl defmt::Format for UFS_UTRIACR {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "UTRIACR {{ IATOVAL: {=u8:?}, IACTH: {=u8:?}, CTR: {=bool:?}, IASB: {=bool:?}, IAPWEN: {=bool:?}, IAEN: {=bool:?} }}",
+                "UFS_UTRIACR {{ IATOVAL: {=u8:?}, IACTH: {=u8:?}, CTR: {=bool:?}, IASB: {=bool:?}, IAPWEN: {=bool:?}, IAEN: {=bool:?} }}",
                 self.IATOVAL(), self.IACTH(), self.CTR(), self.IASB(), self.IAPWEN(),
                 self.IAEN()
             )
         }
     }
+    ///Base address of the transfer request list, lower part. Bits 9:0 are not part of the address.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
-    pub struct VER(pub u32);
-    impl VER {
+    pub struct UFS_UTRLBA(pub u32);
+    impl UFS_UTRLBA {
+        ///Bits \[31:10\]: Address bits 31:10 of the list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UTRLBA(&self) -> u32 {
+            let val = (self.0 >> 10usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[31:10\]: Address bits 31:10 of the list.
+        #[inline(always)]
+        pub const fn set_UTRLBA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 10usize))
+                | (((val as u32) & 0x003f_ffff) << 10usize);
+        }
+    }
+    impl Default for UFS_UTRLBA {
+        #[inline(always)]
+        fn default() -> UFS_UTRLBA {
+            UFS_UTRLBA(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_UTRLBA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_UTRLBA").field("UTRLBA", &self.UTRLBA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_UTRLBA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UFS_UTRLBA {{ UTRLBA: {=u32:?} }}", self.UTRLBA())
+        }
+    }
+    ///Run and stop of the transfer request list.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_UTRLRSR(pub u32);
+    impl UFS_UTRLRSR {
+        ///Bit \[0\]: 0 = stop, 1 = run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RUN_STOP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = stop, 1 = run.
+        #[inline(always)]
+        pub const fn set_RUN_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for UFS_UTRLRSR {
+        #[inline(always)]
+        fn default() -> UFS_UTRLRSR {
+            UFS_UTRLRSR(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_UTRLRSR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_UTRLRSR").field("RUN_STOP", &self.RUN_STOP()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_UTRLRSR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UFS_UTRLRSR {{ RUN_STOP: {=bool:?} }}", self.RUN_STOP())
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_VALUE32(pub u32);
+    impl UFS_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for UFS_VALUE32 {
+        #[inline(always)]
+        fn default() -> UFS_VALUE32 {
+            UFS_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for UFS_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UFS_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UFS_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UFS_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Version of the host controller interface, in BCD.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UFS_VER(pub u32);
+    impl UFS_VER {
+        ///Bits \[3:0\] (read-only): Version suffix.
         #[must_use]
         #[inline(always)]
         pub const fn VS(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x0f;
             val as u8
         }
+        ///Bits \[3:0\] (read-only): Version suffix.
         #[inline(always)]
         pub const fn set_VS(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
         }
+        ///Bits \[7:4\] (read-only): Minor version.
         #[must_use]
         #[inline(always)]
         pub const fn MNR(&self) -> u8 {
             let val = (self.0 >> 4usize) & 0x0f;
             val as u8
         }
+        ///Bits \[7:4\] (read-only): Minor version.
         #[inline(always)]
         pub const fn set_MNR(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
         }
+        ///Bits \[15:8\] (read-only): Major version.
         #[must_use]
         #[inline(always)]
         pub const fn MJR(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
+        ///Bits \[15:8\] (read-only): Major version.
         #[inline(always)]
         pub const fn set_MJR(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
         }
     }
-    impl Default for VER {
+    impl Default for UFS_VER {
         #[inline(always)]
-        fn default() -> VER {
-            VER(0)
+        fn default() -> UFS_VER {
+            UFS_VER(0)
         }
     }
-    impl core::fmt::Debug for VER {
+    impl core::fmt::Debug for UFS_VER {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-            f.debug_struct("VER")
+            f.debug_struct("UFS_VER")
                 .field("VS", &self.VS())
                 .field("MNR", &self.MNR())
                 .field("MJR", &self.MJR())
@@ -94244,12 +95736,308 @@ pub mod ufs_ast2700_v1 {
         }
     }
     #[cfg(feature = "defmt")]
-    impl defmt::Format for VER {
+    impl defmt::Format for UFS_VER {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "VER {{ VS: {=u8:?}, MNR: {=u8:?}, MJR: {=u8:?} }}", self.VS(), self
-                .MNR(), self.MJR()
+                f, "UFS_VER {{ VS: {=u8:?}, MNR: {=u8:?}, MJR: {=u8:?} }}", self.VS(),
+                self.MNR(), self.MJR()
             )
+        }
+    }
+    ///Longest burst on the system bus.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UfsBurstLen {
+        _RESERVED_0 = 0x0,
+        ///4 beats.
+        BEATS_4 = 0x01,
+        ///8 beats.
+        BEATS_8 = 0x02,
+        ///16 beats.
+        BEATS_16 = 0x03,
+        ///32 beats.
+        BEATS_32 = 0x04,
+        ///64 beats.
+        BEATS_64 = 0x05,
+        ///128 beats.
+        BEATS_128 = 0x06,
+        ///256 beats.
+        BEATS_256 = 0x07,
+    }
+    impl UfsBurstLen {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UfsBurstLen {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UfsBurstLen {
+        #[inline(always)]
+        fn from(val: u8) -> UfsBurstLen {
+            UfsBurstLen::from_bits(val)
+        }
+    }
+    impl From<UfsBurstLen> for u8 {
+        #[inline(always)]
+        fn from(val: UfsBurstLen) -> u8 {
+            UfsBurstLen::to_bits(val)
+        }
+    }
+    ///Which of the eight bytes are enabled.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UfsBytePattern {
+        ///Bytes 7 to 0, also for all other values.
+        B7_0 = 0x0,
+        ///Byte 7.
+        B7 = 0x01,
+        ///Bytes 7 to 6.
+        B7_6 = 0x02,
+        ///Bytes 7 to 5.
+        B7_5 = 0x03,
+        ///Bytes 7 to 4.
+        B7_4 = 0x04,
+        ///Bytes 7 to 3.
+        B7_3 = 0x05,
+        ///Bytes 7 to 2.
+        B7_2 = 0x06,
+        ///Bytes 7 to 1.
+        B7_1 = 0x07,
+        _RESERVED_8 = 0x08,
+        _RESERVED_9 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl UfsBytePattern {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UfsBytePattern {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UfsBytePattern {
+        #[inline(always)]
+        fn from(val: u8) -> UfsBytePattern {
+            UfsBytePattern::from_bits(val)
+        }
+    }
+    impl From<UfsBytePattern> for u8 {
+        #[inline(always)]
+        fn from(val: UfsBytePattern) -> u8 {
+            UfsBytePattern::to_bits(val)
+        }
+    }
+    ///Frequency of the reference clock.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UfsRefclk {
+        ///19.2 MHz.
+        MHZ19_2 = 0x0,
+        ///26 MHz.
+        MHZ26 = 0x01,
+        _RESERVED_2 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl UfsRefclk {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UfsRefclk {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UfsRefclk {
+        #[inline(always)]
+        fn from(val: u8) -> UfsRefclk {
+            UfsRefclk::from_bits(val)
+        }
+    }
+    impl From<UfsRefclk> for u8 {
+        #[inline(always)]
+        fn from(val: UfsRefclk) -> u8 {
+            UfsRefclk::to_bits(val)
+        }
+    }
+    ///Unit of the auto-hibernate idle timer.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UfsTimerScale {
+        ///1 microsecond.
+        US1 = 0x0,
+        ///10 microseconds.
+        US10 = 0x01,
+        ///100 microseconds.
+        US100 = 0x02,
+        ///1 millisecond.
+        MS1 = 0x03,
+        ///10 milliseconds.
+        MS10 = 0x04,
+        ///100 milliseconds.
+        MS100 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl UfsTimerScale {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UfsTimerScale {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UfsTimerScale {
+        #[inline(always)]
+        fn from(val: u8) -> UfsTimerScale {
+            UfsTimerScale::from_bits(val)
+        }
+    }
+    impl From<UfsTimerScale> for u8 {
+        #[inline(always)]
+        fn from(val: UfsTimerScale) -> u8 {
+            UfsTimerScale::to_bits(val)
+        }
+    }
+    ///UIC command opcode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct UfsUicCmd(u8);
+    impl UfsUicCmd {
+        ///Read a local attribute.
+        pub const DME_GET: Self = Self(0x01);
+        ///Write a local attribute.
+        pub const DME_SET: Self = Self(0x02);
+        ///Read an attribute of the device.
+        pub const DME_PEER_GET: Self = Self(0x03);
+        ///Write an attribute of the device.
+        pub const DME_PEER_SET: Self = Self(0x04);
+        ///Reset the link layers.
+        pub const DME_RESET: Self = Self(0x14);
+        ///Reset the endpoint.
+        pub const DME_ENDPOINTRESET: Self = Self(0x15);
+        ///Start the link.
+        pub const DME_LINKSTARTUP: Self = Self(0x16);
+        ///Put the link into hibernate.
+        pub const DME_HIBERNATE_ENTER: Self = Self(0x17);
+        ///Wake the link from hibernate.
+        pub const DME_HIBERNATE_EXIT: Self = Self(0x18);
+    }
+    impl UfsUicCmd {
+        pub const fn from_bits(val: u8) -> UfsUicCmd {
+            Self(val & 0xff)
+        }
+        pub const fn to_bits(self) -> u8 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for UfsUicCmd {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x01 => f.write_str("DME_GET"),
+                0x02 => f.write_str("DME_SET"),
+                0x03 => f.write_str("DME_PEER_GET"),
+                0x04 => f.write_str("DME_PEER_SET"),
+                0x14 => f.write_str("DME_RESET"),
+                0x15 => f.write_str("DME_ENDPOINTRESET"),
+                0x16 => f.write_str("DME_LINKSTARTUP"),
+                0x17 => f.write_str("DME_HIBERNATE_ENTER"),
+                0x18 => f.write_str("DME_HIBERNATE_EXIT"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UfsUicCmd {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x01 => defmt::write!(f, "DME_GET"),
+                0x02 => defmt::write!(f, "DME_SET"),
+                0x03 => defmt::write!(f, "DME_PEER_GET"),
+                0x04 => defmt::write!(f, "DME_PEER_SET"),
+                0x14 => defmt::write!(f, "DME_RESET"),
+                0x15 => defmt::write!(f, "DME_ENDPOINTRESET"),
+                0x16 => defmt::write!(f, "DME_LINKSTARTUP"),
+                0x17 => defmt::write!(f, "DME_HIBERNATE_ENTER"),
+                0x18 => defmt::write!(f, "DME_HIBERNATE_EXIT"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u8> for UfsUicCmd {
+        #[inline(always)]
+        fn from(val: u8) -> UfsUicCmd {
+            UfsUicCmd::from_bits(val)
+        }
+    }
+    impl From<UfsUicCmd> for u8 {
+        #[inline(always)]
+        fn from(val: UfsUicCmd) -> u8 {
+            UfsUicCmd::to_bits(val)
+        }
+    }
+    ///Cause of a UTP error.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UfsUtpError {
+        ///A reject UPIU has an invalid task tag or LUN.
+        REJECT_UPIU = 0x0,
+        ///Invalid transaction type.
+        BAD_TRANSACTION_TYPE = 0x01,
+        ///An inbound UPIU of a transfer request has an invalid task tag or LUN.
+        BAD_INBOUND_TRANSFER = 0x02,
+        ///An inbound UPIU of a task management request has an invalid task tag or LUN.
+        BAD_INBOUND_TASK = 0x03,
+        _RESERVED_4 = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+        _RESERVED_8 = 0x08,
+        _RESERVED_9 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl UfsUtpError {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UfsUtpError {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UfsUtpError {
+        #[inline(always)]
+        fn from(val: u8) -> UfsUtpError {
+            UfsUtpError::from_bits(val)
+        }
+    }
+    impl From<UfsUtpError> for u8 {
+        #[inline(always)]
+        fn from(val: UfsUtpError) -> u8 {
+            UfsUtpError::to_bits(val)
         }
     }
 }
