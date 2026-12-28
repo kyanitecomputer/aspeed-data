@@ -1,0 +1,2094 @@
+# AST2400 video engine at 0x1E700000: captures the screen of the built-in VGA (or an external video
+# input) and compresses it (JPEG or a frame-difference format). A second, smaller channel (the management
+# channel) compresses a single frame on request.
+# All registers are writable only after the key in PROTECT. Addresses of buffers are
+# DRAM offsets, given as the address bits named in each field. After reset the engine
+# has no buffers: set up source, flag and stream buffers before the first trigger.
+# Trigger bits (marked "trigger") act on a 0 to 1 change, leave one read cycle or
+# 1 us between two triggers.
+
+block/VIDEO:
+  description: >
+    Video engine: screen capture, change detection, scaling, JPEG and
+    proprietary compression, optional RC4/AES stream encryption.
+  items:
+    - name: PROTECT
+      description: >
+        Register lock. Writing 0x1A038AA8 unlocks all other registers, any
+        other value locks them. Reads 1 when unlocked, 0 when locked. Wait 1
+        us after reset before unlocking. Reset 0.
+      byte_offset: 0x0
+      fieldset: VIDEO_VALUE32
+
+    - name: SEQ_CTRL
+      description: >
+        Capture and compression control. Start capture only when CAP_IDLE is
+        1, compression only when COMP_IDLE is 1. Reset 0.
+      byte_offset: 0x4
+      fieldset: SEQ_CTRL_F
+
+    - name: CTRL
+      description: >
+        Video source, format and timing. Reset 0.
+      byte_offset: 0x8
+      fieldset: VIDEO_CTRL
+
+    - name: TIMING_H
+      description: >
+        Stream capture: where active pixels start and end. Direct fetch: bits
+        28:3 are instead the base address of the VGA frame buffer (address
+        bits 28:3). Undefined after reset.
+      byte_offset: 0xc
+      fieldset: VIDEO_TIMING_H
+
+    - name: TIMING_V
+      description: >
+        Stream capture: where active lines start and end. Direct fetch: bits
+        31:16 instead set the minimum fetch time of one 64 pixel segment in
+        memory clock cycles, and bits 13:3 the line offset of the frame buffer
+        (address bits 27:3). Undefined after reset.
+      byte_offset: 0x10
+      fieldset: VIDEO_TIMING_V
+
+    - name: SCALE
+      description: >
+        Down scaling. 0x1000 means no scaling. Output size = input size *
+        0x1000 / factor, so the factor must be at least 0x1000. Undefined
+        after reset.
+      byte_offset: 0x14
+      fieldset: VIDEO_SCALE
+
+    - name: SCALE_FILTER
+      description: >
+        Scaling filter weights of one output row of the 4x2 pixel
+        neighbourhood. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x18
+      fieldset: SCALE_TAPS
+
+    - name: BCD_CTRL
+      description: >
+        Block change detection. Reset 0.
+      byte_offset: 0x2c
+      fieldset: BCD_CTRL_F
+
+    - name: CAP_WINDOW
+      description: >
+        Part of the source frame that is captured. Undefined after reset.
+      byte_offset: 0x30
+      fieldset: WINDOW
+
+    - name: COMP_WINDOW
+      description: >
+        Part of the captured frame that is compressed. Undefined after reset.
+      byte_offset: 0x34
+      fieldset: WINDOW
+
+    - name: STREAM_PROC_OFFSET
+      description: >
+        Stream buffer offset up to which software has accepted data (and not
+        yet freed it). Undefined after reset.
+      byte_offset: 0x38
+      fieldset: VIDEO_STREAM_PROC_OFFSET
+
+    - name: STREAM_READ_OFFSET
+      description: >
+        Stream buffer read pointer of software. Undefined after reset.
+      byte_offset: 0x3c
+      fieldset: VIDEO_STREAM_READ_OFFSET
+
+    - name: JPEG_HDR_ADDR
+      description: >
+        Buffer with the JPEG headers, used in JPEG mode. Holds 12 headers 2 KB
+        apart, one for each luminance table choice in COMP_CTRL, or the
+        software frame header, see EXT_CTRL2. Undefined after reset.
+      byte_offset: 0x40
+      fieldset: VIDEO_JPEG_HDR_ADDR
+
+    - name: SRC1_ADDR
+      description: >
+        First video source buffer. Capture and compression use two buffers for
+        double buffering. Undefined after reset.
+      byte_offset: 0x44
+      fieldset: VIDEO_SRC1_ADDR
+
+    - name: SRC_LINE_OFFSET
+      description: >
+        Distance from one line to the next in both source buffers: pixels per
+        line, rounded up to a multiple of 8, times 4 bytes. Undefined after
+        reset.
+      byte_offset: 0x48
+      fieldset: VIDEO_SRC_LINE_OFFSET
+
+    - name: SRC2_ADDR
+      description: >
+        Second video source buffer. Undefined after reset.
+      byte_offset: 0x4c
+      fieldset: VIDEO_SRC2_ADDR
+
+    - name: BCD_ADDR
+      description: >
+        Buffer for the change flags, 4 bits per block. Clear it before the
+        first use. Undefined after reset.
+      byte_offset: 0x50
+      fieldset: VIDEO_BCD_ADDR
+
+    - name: COMP_ADDR
+      description: >
+        Buffer for the compressed stream. Undefined after reset.
+      byte_offset: 0x54
+      fieldset: VIDEO_COMP_ADDR
+
+    - name: STREAM_BUF_SIZE
+      description: >
+        Size of the stream buffer as packets of equal size. Undefined after
+        reset.
+      byte_offset: 0x58
+      fieldset: VIDEO_STREAM_BUF_SIZE
+
+    - name: STREAM_WRITE_OFFSET
+      description: >
+        Offset in the stream buffer where the engine writes next. Undefined
+        after reset.
+      byte_offset: 0x5c
+      access: Read
+      fieldset: VIDEO_STREAM_WRITE_OFFSET
+
+    - name: COMP_CTRL
+      description: >
+        Compression settings. Bit 19 must be written 1, bits 18:17, 4 and 3
+        must be 0. Reset 0.
+      byte_offset: 0x60
+      fieldset: VIDEO_COMP_CTRL
+
+    - name: JPEG_BITS
+      description: >
+        Reduction of the resolution of the JPEG input data. Reset 0.
+      byte_offset: 0x64
+      fieldset: VIDEO_JPEG_BITS
+
+    - name: QUANT
+      description: >
+        Quantization factors, fixed point with 1 integer bit and 14 fraction
+        bits. Undefined after reset.
+      byte_offset: 0x68
+      fieldset: VIDEO_QUANT
+
+    - name: COMP_SIZE
+      description: >
+        Size of the stream of the last frame, and top bits of the block
+        counters. Undefined after reset.
+      byte_offset: 0x70
+      access: Read
+      fieldset: VIDEO_COMP_SIZE
+
+    - name: BLOCK_COUNT
+      description: >
+        Block counters of the last frame (16x16 blocks in YUV420). Undefined
+        after reset.
+      byte_offset: 0x74
+      access: Read
+      fieldset: VIDEO_BLOCK_COUNT
+
+    - name: FRAME_END_OFFSET
+      description: >
+        End of the last frame in the stream buffer, relative to COMP_ADDR.
+        Undefined after reset.
+      byte_offset: 0x78
+      access: Read
+      fieldset: VIDEO_FRAME_END_OFFSET
+
+    - name: FRAME_COUNT
+      description: >
+        Number of frames compressed so far, in multi-frame mode only.
+        Undefined after reset.
+      byte_offset: 0x7c
+      access: Read
+      fieldset: VIDEO_VALUE32
+
+    - name: USER_HEADER
+      description: >
+        Value that goes into the header of every frame of the proprietary
+        format. Undefined after reset.
+      byte_offset: 0x80
+      fieldset: VIDEO_USER_HEADER
+
+    - name: SRC_EDGE_H
+      description: >
+        Detected left and right edge of the external video source. Undefined
+        after reset.
+      byte_offset: 0x90
+      access: Read
+      fieldset: VIDEO_SRC_EDGE_H
+
+    - name: SRC_EDGE_V
+      description: >
+        Detected top and bottom edge of the external video source. Undefined
+        after reset.
+      byte_offset: 0x94
+      access: Read
+      fieldset: VIDEO_SRC_EDGE_V
+
+    - name: MODE_STATUS
+      description: >
+        Result of the mode detection. Undefined after reset.
+      byte_offset: 0x98
+      access: Read
+      fieldset: VIDEO_MODE_STATUS
+
+    - name: SYNC_END
+      description: >
+        End of the sync pulses of the external video source. Undefined after
+        reset.
+      byte_offset: 0x9c
+      access: Read
+      fieldset: VIDEO_SYNC_END
+
+    - name: H_TOTAL
+      description: >
+        Total pixels per line of the external video source. Undefined after
+        reset.
+      byte_offset: 0xa0
+      access: Read
+      fieldset: VIDEO_H_TOTAL
+
+    - name: EXT_DETECT_CTRL
+      description: >
+        Mode detection and internal timing generator settings. Undefined after
+        reset.
+      byte_offset: 0xa4
+      fieldset: VIDEO_EXT_DETECT_CTRL
+
+    - name: EXT_CTRL1
+      description: >
+        Additional control. Undefined after reset.
+      byte_offset: 0xa8
+      fieldset: VIDEO_EXT_CTRL1
+
+    - name: DIRECT_TIMING1
+      description: >
+        Virtual timing of direct fetch, part 1. Undefined after reset.
+      byte_offset: 0xac
+      fieldset: VIDEO_DIRECT_TIMING1
+
+    - name: DIRECT_TIMING2
+      description: >
+        Virtual timing of direct fetch, part 2. Undefined after reset.
+      byte_offset: 0xb0
+      fieldset: VIDEO_DIRECT_TIMING2
+
+    - name: MGMT_SEQ_CTRL
+      description: >
+        Control of the management channel: one extra capture and compression
+        of a single frame. Reset 0.
+      byte_offset: 0x204
+      fieldset: VIDEO_MGMT_SEQ_CTRL
+
+    - name: MGMT_CTRL
+      description: >
+        Management capture settings. Reset 0.
+      byte_offset: 0x208
+      fieldset: VIDEO_MGMT_CTRL
+
+    - name: MGMT_SRC1_ADDR
+      description: >
+        Source buffer of the management compression, usually the same as
+        SRC1_ADDR or SRC2_ADDR. Undefined after reset.
+      byte_offset: 0x244
+      fieldset: VIDEO_MGMT_SRC1_ADDR
+
+    - name: MGMT_COMP_ADDR
+      description: >
+        Stream buffer of the management channel. Undefined after reset.
+      byte_offset: 0x254
+      fieldset: VIDEO_MGMT_COMP_ADDR
+
+    - name: MGMT_BUF_SIZE
+      description: >
+        Size of the stream buffer of the management channel. Undefined after
+        reset.
+      byte_offset: 0x258
+      fieldset: VIDEO_MGMT_BUF_SIZE
+
+    - name: MGMT_COMP_CTRL
+      description: >
+        Compression settings of the management channel. Reset 0.
+      byte_offset: 0x260
+      fieldset: VIDEO_MGMT_COMP_CTRL
+
+    - name: MGMT_FRAME_END_OFFSET
+      description: >
+        End of the management frame in its stream buffer. Undefined after
+        reset.
+      byte_offset: 0x278
+      access: Read
+      fieldset: VIDEO_MGMT_FRAME_END_OFFSET
+
+    - name: GLOBAL_CTRL
+      description: >
+        Crypto and frame buffer formats. Reset 0.
+      byte_offset: 0x300
+      fieldset: VIDEO_GLOBAL_CTRL
+
+    - name: INT_EN
+      description: >
+        Interrupt enables. Reset 0.
+      byte_offset: 0x304
+      fieldset: VIDEO_INT_EN
+
+    - name: INT_STATUS
+      description: >
+        Interrupt status, same bits as INT_EN. Undefined after reset.
+      byte_offset: 0x308
+      fieldset: VIDEO_INT_STATUS
+
+    - name: MODE_DETECT_PARAM
+      description: >
+        Tuning of the mode detection. Undefined after reset.
+      byte_offset: 0x30c
+      fieldset: VIDEO_MODE_DETECT_PARAM
+
+    - name: MEM_LIMIT_LO
+      description: >
+        Start of the DRAM area the engine may write to. Other writes are
+        dropped. Reset 0.
+      byte_offset: 0x310
+      fieldset: VIDEO_MEM_LIMIT_LO
+
+    - name: MEM_LIMIT_HI
+      description: >
+        End of the DRAM area the engine may write to. Reset 0x0FFF0000.
+      byte_offset: 0x314
+      fieldset: VIDEO_MEM_LIMIT_HI
+
+    - name: TRUNCATE
+      description: >
+        Number of low bits removed from each colour channel of the input, 0 to
+        7. Undefined after reset.
+      byte_offset: 0x328
+      fieldset: VIDEO_TRUNCATE
+
+    - name: WD_TIMER
+      description: >
+        Mode detection watchdog timer. Undefined after reset.
+      byte_offset: 0x33c
+      access: Read
+      fieldset: VIDEO_WD_TIMER
+
+    - name: VGA_CURSOR_CFG
+      description: >
+        Copy of VGA cursor settings. Undefined after reset.
+      byte_offset: 0x340
+      access: Read
+      fieldset: VIDEO_VGA_CURSOR_CFG
+
+    - name: VGA_CURSOR_POS
+      description: >
+        Copy of the VGA cursor position. Undefined after reset.
+      byte_offset: 0x344
+      access: Read
+      fieldset: VIDEO_VGA_CURSOR_POS
+
+    - name: VGA_CURSOR_ADDR
+      description: >
+        Copy of the address of the cursor pattern. Undefined after reset.
+      byte_offset: 0x348
+      access: Read
+      fieldset: VIDEO_VGA_CURSOR_ADDR
+
+    - name: VGA_CR8C
+      description: >
+        Copy of VGA scratch registers CR8C to CR8F. Undefined after reset.
+      byte_offset: 0x34c
+      access: Read
+      fieldset: VIDEO_VGA_CR8C
+
+    - name: VGA_CR90
+      description: >
+        Copy of VGA scratch registers CR90 to CR93. Undefined after reset.
+      byte_offset: 0x350
+      access: Read
+      fieldset: VIDEO_VGA_CR90
+
+    - name: VGA_CR94
+      description: >
+        Copy of VGA scratch registers CR94 to CR97. Undefined after reset.
+      byte_offset: 0x354
+      access: Read
+      fieldset: VIDEO_VGA_CR94
+
+    - name: VGA_CR98
+      description: >
+        Copy of VGA scratch registers CR98 to CR9B. Undefined after reset.
+      byte_offset: 0x358
+      access: Read
+      fieldset: VIDEO_VGA_CR98
+
+    - name: VGA_CR9C
+      description: >
+        Copy of VGA scratch registers CR9C to CR9E and VGA state. Undefined
+        after reset.
+      byte_offset: 0x35c
+      access: Read
+      fieldset: VIDEO_VGA_CR9C
+
+    - name: VGA_H_TIMING
+      description: >
+        Copy of the horizontal timing of the VGA. Undefined after reset.
+      byte_offset: 0x360
+      access: Read
+      fieldset: VIDEO_VGA_H_TIMING
+
+    - name: VGA_V_TIMING
+      description: >
+        Copy of the vertical timing of the VGA. Undefined after reset.
+      byte_offset: 0x364
+      access: Read
+      fieldset: VIDEO_VGA_V_TIMING
+
+    - name: CRYPTO_VECTOR
+      description: >
+        Initial vector of the AES128 stream encryption, 32 bits per register,
+        lowest first. For RC4 only word 2 is used: initial i in bits 7:0,
+        initial j in bits 15:8. Undefined after reset.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x3f0
+      fieldset: VIDEO_VALUE32
+
+    - name: TABLE
+      description: >
+        RC4 or AES128 key table, 64 words (AES needs 44). Fill it before
+        turning on encryption. Undefined after reset.
+      array:
+        len: 64
+        stride: 0x4
+      byte_offset: 0x400
+      fieldset: VIDEO_VALUE32
+
+fieldset/VIDEO_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SEQ_CTRL_F:
+  description: >
+    Sequence control.
+  fields:
+    - name: TRIG_MODE_DET
+      description: >
+        Bit [0]: Mode detection: 0 to 1 starts it.
+      bit_offset: 0
+      bit_size: 1
+    - name: TRIG_CAPTURE
+      description: >
+        Bit [1]: Capture: 0 to 1 starts it. Set to 0 again to stop after the
+        current frame in multi-frame mode.
+      bit_offset: 1
+      bit_size: 1
+    - name: FORCE_IDLE
+      description: >
+        Bit [2]: Force the compression engine idle if it hangs while capture
+        is idle.
+      bit_offset: 2
+      bit_size: 1
+    - name: MULT_FRAME
+      description: >
+        Bit [3]: 1 = capture many frames, set before TRIG_CAPTURE and use two
+        buffers.
+      bit_offset: 3
+      bit_size: 1
+    - name: TRIG_COMP
+      description: >
+        Bit [4]: Compression: 0 to 1 starts it. Stays 1 for automatic
+        compression.
+      bit_offset: 4
+      bit_size: 1
+    - name: AUTO_COMP
+      description: >
+        Bit [5]: 1 = capture and compress many frames per trigger, set before
+        TRIG_COMP and use two buffers.
+      bit_offset: 5
+      bit_size: 1
+    - name: TRIG_FULL_FRAME
+      description: >
+        Bit [6]: Write 1 to insert one full frame in stream mode. Reads 1
+        until done.
+      bit_offset: 6
+      bit_size: 1
+    - name: EN_WATCHDOG
+      description: >
+        Bit [7]: Raise an interrupt when the source mode changes. Trigger mode
+        detection first, enable when it is ready.
+      bit_offset: 7
+      bit_size: 1
+    - name: JPEG_MODE
+      description: >
+        Bit [8]: 0 = proprietary format, 1 = JPEG.
+      bit_offset: 8
+      bit_size: 1
+    - name: COMP_FORMAT
+      description: >
+        Bits [11:10]: Format the compression converts to. Capture always
+        stores YUV444.
+      bit_offset: 10
+      bit_size: 2
+      enum: COMP_FORMAT
+    - name: HALT
+      description: >
+        Bit [12]: Write 1 to stop the engine after the current frame in stream
+        mode, 0 to continue. Reads 1 while halted.
+      bit_offset: 12
+      bit_size: 1
+    - name: CAP_IDLE
+      description: >
+        Bit [16] (read-only): 1 = capture engine idle, 0 = busy.
+      bit_offset: 16
+      bit_size: 1
+    - name: COMP_IDLE
+      description: >
+        Bit [18] (read-only): 1 = compression engine idle, 0 = busy.
+      bit_offset: 18
+      bit_size: 1
+    - name: HALTED
+      description: >
+        Bit [21] (read-only): 1 = engine is halted.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/BCD_CTRL_F:
+  description: >
+    Block change detection.
+  fields:
+    - name: EN_BCD
+      description: >
+        Bit [0]: Detect changed blocks and send only those.
+      bit_offset: 0
+      bit_size: 1
+    - name: EN_ABCD
+      description: >
+        Bit [1]: Analog and dither noise filter for change detection. Needs
+        EN_BCD.
+      bit_offset: 1
+      bit_size: 1
+    - name: ABCD_Y_ONLY
+      description: >
+        Bit [2]: 1 = the analog and dither change detection looks at the
+        luminance only.
+      bit_offset: 2
+      bit_size: 1
+    - name: PASS2_DELAY
+      description: >
+        Bits [4:3]: Frames (0 to 3) a changed block of the second pass is held
+        back before it is sent.
+      bit_offset: 3
+      bit_size: 2
+    - name: PASS3_DELAY
+      description: >
+        Bits [7:5]: Frames (0 to 7) a changed block of the third pass is held
+        back before it is sent.
+      bit_offset: 5
+      bit_size: 3
+    - name: BCD_TOL
+      description: >
+        Bits [23:16]: Tolerance of the change detection, same meaning for
+        normal sources.
+      bit_offset: 16
+      bit_size: 8
+    - name: ABCD_TOL
+      description: >
+        Bits [31:24]: Tolerance of the analog change detection: blocks that
+        change at most this much count as unchanged.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/WINDOW:
+  description: >
+    Window size.
+  fields:
+    - name: HEIGHT
+      description: >
+        Bits [10:0]: Height in lines.
+      bit_offset: 0
+      bit_size: 11
+    - name: WIDTH
+      description: >
+        Bits [26:16]: Width in pixels.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/SCALE_TAPS:
+  description: >
+    Four signed filter weights, 2's complement with 5 fraction bits. Presets
+    for factor 1: 0x00200000, for 0.5 to 1: 0x00101000, below 0.5: 0x08080808,
+    written to all four registers.
+  fields:
+    - name: TAP0
+      description: >
+        Bits [7:0]: Weight 0.
+      bit_offset: 0
+      bit_size: 8
+    - name: TAP1
+      description: >
+        Bits [15:8]: Weight 1.
+      bit_offset: 8
+      bit_size: 8
+    - name: TAP2
+      description: >
+        Bits [23:16]: Weight 2.
+      bit_offset: 16
+      bit_size: 8
+    - name: TAP3
+      description: >
+        Bits [31:24]: Weight 3.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/VIDEO_CTRL:
+  description: >
+    Video source, format and timing.
+  fields:
+    - name: HSYNC_INVERT
+      description: >
+        Bit [0]: 1 = internal HSYNC is the inverse of the source. Clear before
+        mode detection.
+      bit_offset: 0
+      bit_size: 1
+    - name: VSYNC_INVERT
+      description: >
+        Bit [1]: 1 = internal VSYNC is the inverse of the source. Clear before
+        mode detection.
+      bit_offset: 1
+      bit_size: 1
+    - name: SRC_EXTERNAL
+      description: >
+        Bit [2]: 0 = built-in VGA, 1 = external video input.
+      bit_offset: 2
+      bit_size: 1
+    - name: ADC_RGB555
+      description: >
+        Bit [3]: Stream capture: 1 = the source is an analog-to-digital
+        converter, which turns on the internal data enable generator. Direct
+        fetch: 0 = 16 bit pixels are RGB565, 1 = RGB555.
+      bit_offset: 3
+      bit_size: 1
+    - name: INT_DE_BPP16
+      description: >
+        Bit [4]: Stream capture: 1 = make the data enable signal in the
+        engine, 0 = use the one of the source. Direct fetch: 0 = 32 bit
+        pixels, 1 = 16 bit pixels.
+      bit_offset: 4
+      bit_size: 1
+    - name: DIRECT_FETCH
+      description: >
+        Bit [5]: 0 = capture the VGA or external input stream, 1 = read the
+        pixels straight from the VGA frame buffer. For 16 and 32 bit modes
+        only, saves memory bandwidth. No hardware cursor in the data.
+      bit_offset: 5
+      bit_size: 1
+    - name: CAPTURE_FMT
+      description: >
+        Bits [7:6]: Colour format of the captured data.
+      bit_offset: 6
+      bit_size: 2
+      enum: CAPTURE_FMT
+    - name: NO_CURSOR_AUTO
+      description: >
+        Bit [8]: Internal VGA source (DIRECT_FETCH = 0): 1 = capture without
+        the hardware cursor, the client must draw the cursor. Direct fetch: 1
+        = take bit 4, bit 3, TIMING_H and TIMING_V from the VGA settings
+        automatically.
+      bit_offset: 8
+      bit_size: 1
+    - name: CLK_DELAY
+      description: >
+        Bits [11:9]: Delay or inversion of the clock of the digital video
+        input, to match the data.
+      bit_offset: 9
+      bit_size: 3
+      enum: CLK_DELAY
+    - name: INTERLACE
+      description: >
+        Bit [14]: 0 = progressive source, 1 = interlaced source.
+      bit_offset: 14
+      bit_size: 1
+    - name: HSYNC_INVERT_DETECT
+      description: >
+        Bit [15]: Invert HSYNC for mode detection only.
+      bit_offset: 15
+      bit_size: 1
+    - name: FRAME_RATE_LIMIT
+      description: >
+        Bits [23:16]: Capture frame rate limit. 0 = no limit, otherwise the
+        rate is this value times the source rate divided by 60.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/VIDEO_TIMING_H:
+  description: >
+    Stream capture: where active pixels start and end. Direct fetch: bits 28:3
+    are instead the base address of the VGA frame buffer (address bits 28:3).
+  fields:
+    - name: LAST_PIXEL
+      description: >
+        Bits [12:0]: Pixels from the rising HSYNC edge to the last active
+        pixel.
+      bit_offset: 0
+      bit_size: 13
+    - name: FIRST_PIXEL
+      description: >
+        Bits [28:16]: Pixels from the rising HSYNC edge to the first active
+        pixel.
+      bit_offset: 16
+      bit_size: 13
+
+fieldset/VIDEO_TIMING_V:
+  description: >
+    Stream capture: where active lines start and end. Direct fetch: bits 31:16
+    instead set the minimum fetch time of one 64 pixel segment in memory clock
+    cycles, and bits 13:3 the line offset of the frame buffer (address bits
+    27:3).
+  fields:
+    - name: LAST_LINE
+      description: >
+        Bits [11:0]: Lines from the rising VSYNC edge to the last active line.
+      bit_offset: 0
+      bit_size: 12
+    - name: FIRST_LINE
+      description: >
+        Bits [27:16]: Lines from the rising VSYNC edge to the first active
+        line.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/VIDEO_SCALE:
+  description: >
+    Down scaling. 0x1000 means no scaling. Output size = input size * 0x1000 /
+    factor, so the factor must be at least 0x1000.
+  fields:
+    - name: H_FACTOR
+      description: >
+        Bits [15:0]: Horizontal factor.
+      bit_offset: 0
+      bit_size: 16
+    - name: V_FACTOR
+      description: >
+        Bits [31:16]: Vertical factor.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/VIDEO_STREAM_PROC_OFFSET:
+  description: >
+    Stream buffer offset up to which software has accepted data (and not yet
+    freed it).
+  fields:
+    - name: OFFSET
+      description: >
+        Bits [23:7]: Offset in units of 128 bytes.
+      bit_offset: 7
+      bit_size: 17
+
+fieldset/VIDEO_STREAM_READ_OFFSET:
+  description: >
+    Stream buffer read pointer of software.
+  fields:
+    - name: OFFSET
+      description: >
+        Bits [23:7]: Offset in units of 128 bytes.
+      bit_offset: 7
+      bit_size: 17
+
+fieldset/VIDEO_JPEG_HDR_ADDR:
+  description: >
+    Buffer with the JPEG headers, used in JPEG mode. Holds 12 headers 2 KB
+    apart, one for each luminance table choice in COMP_CTRL, or the software
+    frame header, see EXT_CTRL2.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [28:3]: Buffer address bits 28:3.
+      bit_offset: 3
+      bit_size: 26
+
+fieldset/VIDEO_SRC1_ADDR:
+  description: >
+    First video source buffer. Capture and compression use two buffers for
+    double buffering.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [28:8]: Buffer address bits 28:8.
+      bit_offset: 8
+      bit_size: 21
+
+fieldset/VIDEO_SRC_LINE_OFFSET:
+  description: >
+    Distance from one line to the next in both source buffers: pixels per
+    line, rounded up to a multiple of 8, times 4 bytes.
+  fields:
+    - name: OFFSET
+      description: >
+        Bits [13:3]: Offset in bytes, bits 13:3.
+      bit_offset: 3
+      bit_size: 11
+
+fieldset/VIDEO_SRC2_ADDR:
+  description: >
+    Second video source buffer.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [28:8]: Buffer address bits 28:8.
+      bit_offset: 8
+      bit_size: 21
+
+fieldset/VIDEO_BCD_ADDR:
+  description: >
+    Buffer for the change flags, 4 bits per block. Clear it before the first
+    use.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [28:3]: Buffer address bits 28:3.
+      bit_offset: 3
+      bit_size: 26
+
+fieldset/VIDEO_COMP_ADDR:
+  description: >
+    Buffer for the compressed stream.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [28:7]: Buffer address bits 28:7.
+      bit_offset: 7
+      bit_size: 22
+
+fieldset/VIDEO_STREAM_BUF_SIZE:
+  description: >
+    Size of the stream buffer as packets of equal size.
+  fields:
+    - name: PKT_SIZE
+      description: >
+        Bits [2:0]: Size of one packet.
+      bit_offset: 0
+      bit_size: 3
+      enum: PKT_SIZE
+    - name: PKT_COUNT
+      description: >
+        Bits [5:3]: Number of packets.
+      bit_offset: 3
+      bit_size: 3
+      enum: PKT_COUNT
+
+fieldset/VIDEO_STREAM_WRITE_OFFSET:
+  description: >
+    Offset in the stream buffer where the engine writes next.
+  fields:
+    - name: OFFSET
+      description: >
+        Bits [23:7] (read-only): Offset in units of 128 bytes.
+      bit_offset: 7
+      bit_size: 17
+
+fieldset/VIDEO_COMP_CTRL:
+  description: >
+    Compression settings. Bit 19 must be written 1, bits 18:17, 4 and 3 must
+    be 0.
+  fields:
+    - name: DCT_ONLY
+      description: >
+        Bit [0]: 0 = each block is coded as JPEG or as vector quantized data,
+        by its number of colours. 1 = DCT coding only.
+      bit_offset: 0
+      bit_size: 1
+    - name: VQ_4COLOR
+      description: >
+        Bit [1]: Vector quantized blocks use: 0 = 2 colours, 1 = 4 colours.
+      bit_offset: 1
+      bit_size: 1
+    - name: QUANT_MODE
+      description: >
+        Bit [2]: 0 = DCT mode, 1 = quantization mode of the high quality
+        format.
+      bit_offset: 2
+      bit_size: 1
+    - name: EN_CRYPTO
+      description: >
+        Bit [5]: Encrypt the compressed stream with RC4 or AES128, as
+        GLOBAL_CTRL.CRYPTO_AES says. Fill the key table first.
+      bit_offset: 5
+      bit_size: 1
+    - name: C_TABLE
+      description: >
+        Bits [10:6]: Chrominance quantization table, coded like Y_TABLE.
+      bit_offset: 6
+      bit_size: 5
+    - name: Y_TABLE
+      description: >
+        Bits [15:11]: Luminance quantization table. Bit 15 chooses the table
+        family (0 = luminance, 1 = chrominance), bits 14:11 the table 0 to 11.
+      bit_offset: 11
+      bit_size: 5
+    - name: EN_HQ
+      description: >
+        Bit [16]: High quality mode of the proprietary format. Only with
+        YUV444.
+      bit_offset: 16
+      bit_size: 1
+    - name: HUFF_SEL
+      description: >
+        Bits [21:20]: Huffman tables: 0 = luminance and chrominance, 1 =
+        luminance only, 2 or 3 = chrominance only. Use 0.
+      bit_offset: 20
+      bit_size: 2
+    - name: HQ_C_TABLE
+      description: >
+        Bits [26:22]: High quality mode: chrominance quantization table, coded
+        like HQ_Y_TABLE.
+      bit_offset: 22
+      bit_size: 5
+    - name: HQ_Y_TABLE
+      description: >
+        Bits [31:27]: High quality mode: luminance quantization table. Bit 31
+        chooses the table family (0 = luminance, 1 = chrominance), bits 30:27
+        the table 0 to 11.
+      bit_offset: 27
+      bit_size: 5
+
+fieldset/VIDEO_JPEG_BITS:
+  description: >
+    Reduction of the resolution of the JPEG input data.
+  fields:
+    - name: Y_BITS
+      description: >
+        Bits [1:0]: Valid luminance bits.
+      bit_offset: 0
+      bit_size: 2
+      enum: JPEG_BITS
+    - name: C_BITS
+      description: >
+        Bits [3:2]: Valid chrominance bits.
+      bit_offset: 2
+      bit_size: 2
+      enum: JPEG_BITS
+    - name: Y_DITHER
+      description: >
+        Bit [5]: Dither the luminance data.
+      bit_offset: 5
+      bit_size: 1
+    - name: C_DITHER
+      description: >
+        Bit [6]: Dither the chrominance data.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/VIDEO_QUANT:
+  description: >
+    Quantization factors, fixed point with 1 integer bit and 14 fraction bits.
+  fields:
+    - name: BQ_QUANT
+      description: >
+        Bits [14:0]: Factor of best quality mode. For decoding use the
+        reciprocal of the factor of HQ_Y_TABLE.
+      bit_offset: 0
+      bit_size: 15
+    - name: HQ_QUANT
+      description: >
+        Bits [30:16]: Factor of high quality mode. For decoding use the
+        reciprocal of the factor of HQ_C_TABLE.
+      bit_offset: 16
+      bit_size: 15
+
+fieldset/VIDEO_COMP_SIZE:
+  description: >
+    Size of the stream of the last frame, and top bits of the block counters.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [21:0] (read-only): Size in 32-bit words.
+      bit_offset: 0
+      bit_size: 22
+    - name: PROCESSED_HI
+      description: >
+        Bits [25:24] (read-only): Extra upper bits of the PROCESSED counter in
+        BLOCK_COUNT.
+      bit_offset: 24
+      bit_size: 2
+    - name: COMPRESSED_HI
+      description: >
+        Bits [29:28] (read-only): Extra upper bits of the COMPRESSED counter
+        in BLOCK_COUNT.
+      bit_offset: 28
+      bit_size: 2
+
+fieldset/VIDEO_BLOCK_COUNT:
+  description: >
+    Block counters of the last frame (16x16 blocks in YUV420).
+  fields:
+    - name: PROCESSED
+      description: >
+        Bits [15:0] (read-only): Blocks looked at in total.
+      bit_offset: 0
+      bit_size: 16
+    - name: COMPRESSED
+      description: >
+        Bits [31:16] (read-only): Blocks written to the stream.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/VIDEO_FRAME_END_OFFSET:
+  description: >
+    End of the last frame in the stream buffer, relative to COMP_ADDR.
+  fields:
+    - name: OFFSET
+      description: >
+        Bits [23:3] (read-only): Offset, bits 23:3.
+      bit_offset: 3
+      bit_size: 21
+
+fieldset/VIDEO_USER_HEADER:
+  description: >
+    Value that goes into the header of every frame of the proprietary format.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [15:0]: Header value.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/VIDEO_SRC_EDGE_H:
+  description: >
+    Detected left and right edge of the external video source.
+  fields:
+    - name: LEFT
+      description: >
+        Bits [11:0] (read-only): Pixels from the rising HSYNC edge to the left
+        edge.
+      bit_offset: 0
+      bit_size: 12
+    - name: VSYNC_OK
+      description: >
+        Bit [12] (read-only): 1 = VSYNC found, 0 = none.
+      bit_offset: 12
+      bit_size: 1
+    - name: HSYNC_OK
+      description: >
+        Bit [13] (read-only): 1 = HSYNC found, 0 = none.
+      bit_offset: 13
+      bit_size: 1
+    - name: ACTIVE_OK
+      description: >
+        Bit [14] (read-only): 1 = active display data is present.
+      bit_offset: 14
+      bit_size: 1
+    - name: CLOCK_OK
+      description: >
+        Bit [15] (read-only): 1 = a display clock is present.
+      bit_offset: 15
+      bit_size: 1
+    - name: RIGHT
+      description: >
+        Bits [27:16] (read-only): Pixels from the rising HSYNC edge to the
+        right edge.
+      bit_offset: 16
+      bit_size: 12
+    - name: INTERLACE
+      description: >
+        Bit [31] (read-only): 0 = progressive, 1 = interlaced.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/VIDEO_SRC_EDGE_V:
+  description: >
+    Detected top and bottom edge of the external video source.
+  fields:
+    - name: TOP
+      description: >
+        Bits [11:0] (read-only): Lines from the rising VSYNC edge to the top
+        edge.
+      bit_offset: 0
+      bit_size: 12
+    - name: BOTTOM
+      description: >
+        Bits [27:16] (read-only): Lines from the rising VSYNC edge to the
+        bottom edge.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/VIDEO_MODE_STATUS:
+  description: >
+    Result of the mode detection.
+  fields:
+    - name: H_PERIOD
+      description: >
+        Bits [11:0] (read-only): HSYNC period in 24 MHz clocks, valid when
+        H_STABLE is 1, all ones if no HSYNC.
+      bit_offset: 0
+      bit_size: 12
+    - name: SRC_ADC
+      description: >
+        Bit [12] (read-only): Type of external digital source: 0 = DVI
+        receiver (has a data enable signal), 1 = ADC output (has none).
+      bit_offset: 12
+      bit_size: 1
+    - name: H_STABLE
+      description: >
+        Bit [13] (read-only): Horizontal signal is stable.
+      bit_offset: 13
+      bit_size: 1
+    - name: V_STABLE
+      description: >
+        Bit [14] (read-only): Vertical signal is stable.
+      bit_offset: 14
+      bit_size: 1
+    - name: OUT_OF_SYNC
+      description: >
+        Bit [15] (read-only): 1 = the source changed its mode. Only valid with
+        SEQ_CTRL.EN_WATCHDOG set. Trigger mode detection again.
+      bit_offset: 15
+      bit_size: 1
+    - name: V_LINES
+      description: >
+        Bits [27:16] (read-only): Lines between two VSYNC pulses, all ones if
+        no VSYNC.
+      bit_offset: 16
+      bit_size: 12
+    - name: VSYNC_NEG
+      description: >
+        Bit [28] (read-only): VSYNC polarity: 0 = positive, 1 = negative.
+      bit_offset: 28
+      bit_size: 1
+    - name: HSYNC_NEG
+      description: >
+        Bit [29] (read-only): HSYNC polarity: 0 = positive, 1 = negative.
+      bit_offset: 29
+      bit_size: 1
+    - name: VSYNC_RDY
+      description: >
+        Bit [30] (read-only): VSYNC seen, not necessarily stable.
+      bit_offset: 30
+      bit_size: 1
+    - name: HSYNC_RDY
+      description: >
+        Bit [31] (read-only): HSYNC seen, not necessarily stable.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/VIDEO_SYNC_END:
+  description: >
+    End of the sync pulses of the external video source.
+  fields:
+    - name: HSYNC_END
+      description: >
+        Bits [11:0] (read-only): Pixels from the rising to the falling edge of
+        HSYNC.
+      bit_offset: 0
+      bit_size: 12
+    - name: VSYNC_END
+      description: >
+        Bits [27:16] (read-only): Lines from the rising to the falling edge of
+        VSYNC.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/VIDEO_H_TOTAL:
+  description: >
+    Total pixels per line of the external video source.
+  fields:
+    - name: PIXELS
+      description: >
+        Bits [11:0] (read-only): Pixels per line.
+      bit_offset: 0
+      bit_size: 12
+
+fieldset/VIDEO_EXT_DETECT_CTRL:
+  description: >
+    Mode detection and internal timing generator settings.
+  fields:
+    - name: LEFT_MARGIN
+      description: >
+        Bits [7:0]: Left margin of the mode detection in display clocks.
+      bit_offset: 0
+      bit_size: 8
+    - name: RIGHT_MARGIN
+      description: >
+        Bits [15:8]: Right margin of the mode detection in display clocks.
+      bit_offset: 8
+      bit_size: 8
+    - name: TG_HSYNC_DELAY
+      description: >
+        Bits [23:16]: Timing generator HSYNC delay in display clocks.
+      bit_offset: 16
+      bit_size: 8
+    - name: TG_HSYNC_WIDTH
+      description: >
+        Bits [28:24]: Timing generator HSYNC width in pixel clocks.
+      bit_offset: 24
+      bit_size: 5
+    - name: LONG_H_STABLE
+      description: >
+        Bit [29]: Use a longer time to call the horizontal signal stable.
+      bit_offset: 29
+      bit_size: 1
+    - name: ODD_EVEN_INVERT
+      description: >
+        Bit [30]: 1 = internal ODD/EVEN signal is inverted against the source.
+      bit_offset: 30
+      bit_size: 1
+    - name: TG_INTERLACE
+      description: >
+        Bit [31]: Internal timing generator makes an interlace signal.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/VIDEO_EXT_CTRL1:
+  description: >
+    Additional control.
+  fields:
+    - name: TG_VSYNC_DELAY
+      description: >
+        Bits [4:0]: Timing generator VSYNC delay in lines.
+      bit_offset: 0
+      bit_size: 5
+    - name: HSYNC_DEGLITCH
+      description: >
+        Bits [10:5]: Glitch filter of HSYNC in mode detection, in display
+        clocks.
+      bit_offset: 5
+      bit_size: 6
+    - name: EN_FAST_CAP_READY
+      description: >
+        Bit [11]: Use DIRECT_TIMING1 and DIRECT_TIMING2 for a faster capture
+        ready signal.
+      bit_offset: 11
+      bit_size: 1
+    - name: EN_DIRECT_TIMING
+      description: >
+        Bit [12]: Direct fetch uses the timing of DIRECT_TIMING1 and
+        DIRECT_TIMING2, for up to 60 frames per second.
+      bit_offset: 12
+      bit_size: 1
+    - name: NO_DIRECT_FRAME_CTRL
+      description: >
+        Bit [13]: 1 = switch off the frame rate control of direct fetch, so it
+        may exceed 60 frames per second.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/VIDEO_DIRECT_TIMING1:
+  description: >
+    Virtual timing of direct fetch, part 1.
+  fields:
+    - name: H_SYNC_WIDTH
+      description: >
+        Bits [7:0]: Horizontal sync width.
+      bit_offset: 0
+      bit_size: 8
+    - name: H_FRONT_PORCH
+      description: >
+        Bits [15:8]: Horizontal front porch in display clocks.
+      bit_offset: 8
+      bit_size: 8
+    - name: H_BACK_PORCH
+      description: >
+        Bits [23:16]: Horizontal back porch in display clocks.
+      bit_offset: 16
+      bit_size: 8
+    - name: V_BACK_PORCH
+      description: >
+        Bits [31:24]: Vertical back porch.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/VIDEO_DIRECT_TIMING2:
+  description: >
+    Virtual timing of direct fetch, part 2.
+  fields:
+    - name: V_SYNC_WIDTH
+      description: >
+        Bits [7:0]: Vertical sync width in lines.
+      bit_offset: 0
+      bit_size: 8
+    - name: V_FRONT_PORCH
+      description: >
+        Bits [15:8]: Vertical front porch in lines.
+      bit_offset: 8
+      bit_size: 8
+    - name: FRAME_TIME
+      description: >
+        Bits [31:24]: Frame time in units of 64 us.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/VIDEO_MGMT_SEQ_CTRL:
+  description: >
+    Control of the management channel: one extra capture and compression of a
+    single frame.
+  fields:
+    - name: TRIG_CAPTURE
+      description: >
+        Bit [1]: Start capture of one frame on a 0 to 1 change.
+      bit_offset: 1
+      bit_size: 1
+    - name: TRIG_COMP
+      description: >
+        Bit [4]: Start compression of the captured frame on a 0 to 1 change.
+        One frame only.
+      bit_offset: 4
+      bit_size: 1
+    - name: JPEG_MODE
+      description: >
+        Bit [8]: 1 = JPEG, 0 = proprietary format.
+      bit_offset: 8
+      bit_size: 1
+    - name: COMP_FORMAT
+      description: >
+        Bits [11:10]: Format the compression converts to.
+      bit_offset: 10
+      bit_size: 2
+      enum: COMP_FORMAT
+    - name: CAP_IDLE
+      description: >
+        Bit [16] (read-only): 1 = capture idle.
+      bit_offset: 16
+      bit_size: 1
+    - name: COMP_IDLE
+      description: >
+        Bit [18] (read-only): 1 = compression idle.
+      bit_offset: 18
+      bit_size: 1
+
+fieldset/VIDEO_MGMT_CTRL:
+  description: >
+    Management capture settings.
+  fields:
+    - name: AUTO_SRC
+      description: >
+        Bit [0]: 1 = the source address is taken automatically and
+        MGMT_SRC1_ADDR is not needed.
+      bit_offset: 0
+      bit_size: 1
+    - name: CAPTURE_FMT
+      description: >
+        Bits [7:6]: Colour format of the captured data.
+      bit_offset: 6
+      bit_size: 2
+      enum: CAPTURE_FMT
+
+fieldset/VIDEO_MGMT_SRC1_ADDR:
+  description: >
+    Source buffer of the management compression, usually the same as SRC1_ADDR
+    or SRC2_ADDR.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [27:8]: Buffer address bits 27:8.
+      bit_offset: 8
+      bit_size: 20
+
+fieldset/VIDEO_MGMT_COMP_ADDR:
+  description: >
+    Stream buffer of the management channel.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [27:7]: Buffer address bits 27:7.
+      bit_offset: 7
+      bit_size: 21
+
+fieldset/VIDEO_MGMT_BUF_SIZE:
+  description: >
+    Size of the stream buffer of the management channel.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [3:0]: Size in megabytes minus 1, so 0 = 1 MB and 15 = 16 MB.
+      bit_offset: 0
+      bit_size: 4
+
+fieldset/VIDEO_MGMT_COMP_CTRL:
+  description: >
+    Compression settings of the management channel.
+  fields:
+    - name: DCT_ONLY
+      description: >
+        Bit [0]: 0 = each block is coded as JPEG or as vector quantized data,
+        1 = DCT coding only.
+      bit_offset: 0
+      bit_size: 1
+    - name: VQ_4COLOR
+      description: >
+        Bit [1]: Vector quantized blocks use: 0 = 2 colours, 1 = 4 colours.
+      bit_offset: 1
+      bit_size: 1
+    - name: C_TABLE
+      description: >
+        Bits [10:6]: Chrominance quantization table, coded like
+        COMP_CTRL.C_TABLE.
+      bit_offset: 6
+      bit_size: 5
+    - name: Y_TABLE
+      description: >
+        Bits [15:11]: Luminance quantization table, coded like
+        COMP_CTRL.Y_TABLE.
+      bit_offset: 11
+      bit_size: 5
+
+fieldset/VIDEO_MGMT_FRAME_END_OFFSET:
+  description: >
+    End of the management frame in its stream buffer.
+  fields:
+    - name: OFFSET
+      description: >
+        Bits [21:3] (read-only): Offset, bits 21:3.
+      bit_offset: 3
+      bit_size: 19
+
+fieldset/VIDEO_GLOBAL_CTRL:
+  description: >
+    Crypto and frame buffer formats.
+  fields:
+    - name: VSYNC_DELAY
+      description: >
+        Bits [3:2]: Delay of the internal VSYNC, used with automatic capture
+        and flicker reduction to avoid dropped frames.
+      bit_offset: 2
+      bit_size: 2
+      enum: VSYNC_DELAY
+    - name: RC4_INIT_RESET
+      description: >
+        Bit [8]: 1 = reset the RC4 state, only when the engine is idle. Set,
+        then clear.
+      bit_offset: 8
+      bit_size: 1
+    - name: RC4_TEST
+      description: >
+        Bit [9]: RC4 test mode, keep 0.
+      bit_offset: 9
+      bit_size: 1
+    - name: COMP_FB_MODE
+      description: >
+        Bits [11:10]: Pixel format of the compression frame buffer.
+      bit_offset: 10
+      bit_size: 2
+      enum: FB_MODE
+    - name: CAP_FB_MODE
+      description: >
+        Bits [13:12]: Pixel format of the capture frame buffer.
+      bit_offset: 12
+      bit_size: 2
+      enum: FB_MODE
+    - name: CRYPTO_VEC_READ
+      description: >
+        Bit [14]: Vector read mode. Keep 1. 1 = reading CRYPTO_VECTOR gives
+        the AES vector and the RC4 i and j counters.
+      bit_offset: 14
+      bit_size: 1
+    - name: FAST_CRYPTO
+      description: >
+        Bit [16]: Fast crypto mode, keep 0.
+      bit_offset: 16
+      bit_size: 1
+    - name: CRYPTO_AES
+      description: >
+        Bit [17]: 0 = RC4, 1 = AES128.
+      bit_offset: 17
+      bit_size: 1
+
+fieldset/VIDEO_INT_EN:
+  description: >
+    Interrupt enables.
+  fields:
+    - name: MODE_WD
+      description: >
+        Bit [0]: Mode detection watchdog lost lock.
+      bit_offset: 0
+      bit_size: 1
+    - name: CAP_DONE
+      description: >
+        Bit [1]: Frame capture complete.
+      bit_offset: 1
+      bit_size: 1
+    - name: PKT_READY
+      description: >
+        Bit [2]: Compression packet ready.
+      bit_offset: 2
+      bit_size: 1
+    - name: COMP_DONE
+      description: >
+        Bit [3]: Compression complete.
+      bit_offset: 3
+      bit_size: 1
+    - name: MODE_DETECT
+      description: >
+        Bit [4]: Mode detection ready.
+      bit_offset: 4
+      bit_size: 1
+    - name: FRAME_DONE
+      description: >
+        Bit [5]: Frame complete.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/VIDEO_INT_STATUS:
+  description: >
+    Interrupt status, same bits as INT_EN.
+  fields:
+    - name: MODE_WD
+      description: >
+        Bit [0] (write 1 to clear): Mode detection watchdog lost lock.
+      bit_offset: 0
+      bit_size: 1
+    - name: CAP_DONE
+      description: >
+        Bit [1] (write 1 to clear): Frame capture complete.
+      bit_offset: 1
+      bit_size: 1
+    - name: PKT_READY
+      description: >
+        Bit [2] (write 1 to clear): Compression packet ready.
+      bit_offset: 2
+      bit_size: 1
+    - name: COMP_DONE
+      description: >
+        Bit [3] (write 1 to clear): Compression complete.
+      bit_offset: 3
+      bit_size: 1
+    - name: MODE_DETECT
+      description: >
+        Bit [4] (write 1 to clear): Mode detection ready.
+      bit_offset: 4
+      bit_size: 1
+    - name: FRAME_DONE
+      description: >
+        Bit [5] (write 1 to clear): Frame complete.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/VIDEO_MODE_DETECT_PARAM:
+  description: >
+    Tuning of the mode detection.
+  fields:
+    - name: EDGE_THRESHOLD
+      description: >
+        Bits [15:8]: Smallest RGB value of a pixel that counts as the edge of
+        the picture, to ignore noise.
+      bit_offset: 8
+      bit_size: 8
+    - name: V_MIN_COUNT
+      description: >
+        Bits [19:16]: Matches needed to call VSYNC stable, at least 3.
+      bit_offset: 16
+      bit_size: 4
+    - name: H_MIN_COUNT
+      description: >
+        Bits [23:20]: Matches needed to call HSYNC stable, at least 3.
+      bit_offset: 20
+      bit_size: 4
+    - name: V_TOLERANCE
+      description: >
+        Bits [27:24]: Tolerance for a stable vertical signal, in lines.
+      bit_offset: 24
+      bit_size: 4
+    - name: H_TOLERANCE
+      description: >
+        Bits [31:28]: Tolerance for a stable horizontal signal, in 24 MHz
+        clocks.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/VIDEO_MEM_LIMIT_LO:
+  description: >
+    Start of the DRAM area the engine may write to. Other writes are dropped.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [27:16]: Address bits 27:16 (64 KB steps).
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/VIDEO_MEM_LIMIT_HI:
+  description: >
+    End of the DRAM area the engine may write to.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [27:16]: Address bits 27:16 (64 KB steps).
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/VIDEO_TRUNCATE:
+  description: >
+    Number of low bits removed from each colour channel of the input, 0 to 7.
+  fields:
+    - name: B_BITS
+      description: >
+        Bits [2:0]: Blue.
+      bit_offset: 0
+      bit_size: 3
+    - name: G_BITS
+      description: >
+        Bits [5:3]: Green.
+      bit_offset: 3
+      bit_size: 3
+    - name: R_BITS
+      description: >
+        Bits [8:6]: Red.
+      bit_offset: 6
+      bit_size: 3
+
+fieldset/VIDEO_WD_TIMER:
+  description: >
+    Mode detection watchdog timer.
+  fields:
+    - name: TIME
+      description: >
+        Bits [23:0] (read-only): Time in microseconds.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/VIDEO_VGA_CURSOR_CFG:
+  description: >
+    Copy of VGA cursor settings.
+  fields:
+    - name: CR80
+      description: >
+        Bits [7:0] (read-only): Copy of VGA register CR80.
+      bit_offset: 0
+      bit_size: 8
+    - name: CUR_EN
+      description: >
+        Bit [8] (read-only): 1 = hardware cursor enabled.
+      bit_offset: 8
+      bit_size: 1
+    - name: CUR_COLOR
+      description: >
+        Bit [9] (read-only): 0 = monochrome cursor, 1 = colour cursor.
+      bit_offset: 9
+      bit_size: 1
+    - name: CUR_Y_OFFSET
+      description: >
+        Bits [21:16] (read-only): Cursor Y position offset.
+      bit_offset: 16
+      bit_size: 6
+    - name: CUR_X_OFFSET
+      description: >
+        Bits [29:24] (read-only): Cursor X position offset.
+      bit_offset: 24
+      bit_size: 6
+
+fieldset/VIDEO_VGA_CURSOR_POS:
+  description: >
+    Copy of the VGA cursor position.
+  fields:
+    - name: CUR_X
+      description: >
+        Bits [11:0] (read-only): Cursor X position.
+      bit_offset: 0
+      bit_size: 12
+    - name: CUR_Y
+      description: >
+        Bits [26:16] (read-only): Cursor Y position.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/VIDEO_VGA_CURSOR_ADDR:
+  description: >
+    Copy of the address of the cursor pattern.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [25:3] (read-only): Pattern address bits 25:3.
+      bit_offset: 3
+      bit_size: 23
+
+fieldset/VIDEO_VGA_CR8C:
+  description: >
+    Copy of VGA scratch registers CR8C to CR8F.
+  fields:
+    - name: CR8C
+      description: >
+        Bits [7:0] (read-only): Copy of CR8C.
+      bit_offset: 0
+      bit_size: 8
+    - name: CR8D
+      description: >
+        Bits [15:8] (read-only): Copy of CR8D.
+      bit_offset: 8
+      bit_size: 8
+    - name: CR8E
+      description: >
+        Bits [23:16] (read-only): Copy of CR8E.
+      bit_offset: 16
+      bit_size: 8
+    - name: CR8F
+      description: >
+        Bits [31:24] (read-only): Copy of CR8F.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/VIDEO_VGA_CR90:
+  description: >
+    Copy of VGA scratch registers CR90 to CR93.
+  fields:
+    - name: CR90
+      description: >
+        Bits [7:0] (read-only): Copy of CR90.
+      bit_offset: 0
+      bit_size: 8
+    - name: CR91
+      description: >
+        Bits [15:8] (read-only): Copy of CR91.
+      bit_offset: 8
+      bit_size: 8
+    - name: CR92
+      description: >
+        Bits [23:16] (read-only): Copy of CR92.
+      bit_offset: 16
+      bit_size: 8
+    - name: CR93
+      description: >
+        Bits [31:24] (read-only): Copy of CR93.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/VIDEO_VGA_CR94:
+  description: >
+    Copy of VGA scratch registers CR94 to CR97.
+  fields:
+    - name: CR94
+      description: >
+        Bits [7:0] (read-only): Copy of CR94.
+      bit_offset: 0
+      bit_size: 8
+    - name: CR95
+      description: >
+        Bits [15:8] (read-only): Copy of CR95.
+      bit_offset: 8
+      bit_size: 8
+    - name: CR96
+      description: >
+        Bits [23:16] (read-only): Copy of CR96.
+      bit_offset: 16
+      bit_size: 8
+    - name: CR97
+      description: >
+        Bits [31:24] (read-only): Copy of CR97.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/VIDEO_VGA_CR98:
+  description: >
+    Copy of VGA scratch registers CR98 to CR9B.
+  fields:
+    - name: CR98
+      description: >
+        Bits [7:0] (read-only): Copy of CR98.
+      bit_offset: 0
+      bit_size: 8
+    - name: CR99
+      description: >
+        Bits [15:8] (read-only): Copy of CR99.
+      bit_offset: 8
+      bit_size: 8
+    - name: CR9A
+      description: >
+        Bits [23:16] (read-only): Copy of CR9A.
+      bit_offset: 16
+      bit_size: 8
+    - name: CR9B
+      description: >
+        Bits [31:24] (read-only): Copy of CR9B.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/VIDEO_VGA_CR9C:
+  description: >
+    Copy of VGA scratch registers CR9C to CR9E and VGA state.
+  fields:
+    - name: CR9C
+      description: >
+        Bits [7:0] (read-only): Copy of CR9C.
+      bit_offset: 0
+      bit_size: 8
+    - name: CR9D
+      description: >
+        Bits [15:8] (read-only): Copy of CR9D.
+      bit_offset: 8
+      bit_size: 8
+    - name: CR9E
+      description: >
+        Bits [23:16] (read-only): Copy of CR9E.
+      bit_offset: 16
+      bit_size: 8
+    - name: VGA_EN
+      description: >
+        Bit [24] (read-only): VGA enable.
+      bit_offset: 24
+      bit_size: 1
+    - name: VGA_RESET
+      description: >
+        Bit [25] (read-only): VGA reset.
+      bit_offset: 25
+      bit_size: 1
+    - name: SCREEN_OFF
+      description: >
+        Bit [26] (read-only): VGA screen off.
+      bit_offset: 26
+      bit_size: 1
+    - name: CRT_RESET
+      description: >
+        Bit [27] (read-only): VGA CRT reset.
+      bit_offset: 27
+      bit_size: 1
+    - name: MASK_NONZERO
+      description: >
+        Bit [28] (read-only): VGA mask register is not 0.
+      bit_offset: 28
+      bit_size: 1
+    - name: ATTR_INDEX_B5
+      description: >
+        Bit [29] (read-only): Bit 5 of the VGA attribute index.
+      bit_offset: 29
+      bit_size: 1
+    - name: POWER_STATE
+      description: >
+        Bits [31:30] (read-only): VGA power state.
+      bit_offset: 30
+      bit_size: 2
+
+fieldset/VIDEO_VGA_H_TIMING:
+  description: >
+    Copy of the horizontal timing of the VGA.
+  fields:
+    - name: H_END
+      description: >
+        Bits [8:0] (read-only): Horizontal end.
+      bit_offset: 0
+      bit_size: 9
+    - name: H_TOTAL
+      description: >
+        Bits [24:16] (read-only): Horizontal total.
+      bit_offset: 16
+      bit_size: 9
+
+fieldset/VIDEO_VGA_V_TIMING:
+  description: >
+    Copy of the vertical timing of the VGA.
+  fields:
+    - name: V_END
+      description: >
+        Bits [10:0] (read-only): Vertical end.
+      bit_offset: 0
+      bit_size: 11
+    - name: V_TOTAL
+      description: >
+        Bits [26:16] (read-only): Vertical total.
+      bit_offset: 16
+      bit_size: 11
+
+enum/CLK_DELAY:
+  description: >
+    Delay of the video input clock.
+  bit_size: 3
+  variants:
+    - name: NONE
+      description: >
+        No delay.
+      value: 0
+    - name: DELAY_1NS
+      description: >
+        1 ns delay.
+      value: 1
+    - name: DELAY_2NS
+      description: >
+        2 ns delay.
+      value: 2
+    - name: DELAY_3NS
+      description: >
+        3 ns delay.
+      value: 3
+    - name: INVERT
+      description: >
+        Inverted clock.
+      value: 4
+    - name: INVERT_DELAY_1NS
+      description: >
+        Inverted, 1 ns delay.
+      value: 5
+    - name: INVERT_DELAY_2NS
+      description: >
+        Inverted, 2 ns delay.
+      value: 6
+    - name: INVERT_DELAY_3NS
+      description: >
+        Inverted, 3 ns delay.
+      value: 7
+
+enum/CAPTURE_FMT:
+  description: >
+    Colour format of captured data.
+  bit_size: 2
+  variants:
+    - name: YUV_CCIR601
+      description: >
+        CCIR601 YUV for the proprietary format, JPEG YUV for JPEG.
+      value: 0
+    - name: YUV_JFIF
+      description: >
+        JFIF YUV for both formats.
+      value: 1
+    - name: RGB
+      description: >
+        RGB, proprietary format only, for debugging.
+      value: 2
+    - name: GRAY
+      description: >
+        Gray, both formats.
+      value: 3
+
+enum/PKT_COUNT:
+  description: >
+    Packets in the stream buffer.
+  bit_size: 3
+  variants:
+    - name: N4
+      description: >
+        4 packets.
+      value: 0
+    - name: N8
+      description: >
+        8 packets.
+      value: 1
+    - name: N16
+      description: >
+        16 packets.
+      value: 2
+    - name: N32
+      description: >
+        32 packets.
+      value: 3
+    - name: N64
+      description: >
+        64 packets.
+      value: 4
+    - name: N128
+      description: >
+        128 packets.
+      value: 5
+
+enum/PKT_SIZE:
+  description: >
+    Size of one stream packet.
+  bit_size: 3
+  variants:
+    - name: KB1
+      description: >
+        1 KB.
+      value: 0
+    - name: KB2
+      description: >
+        2 KB.
+      value: 1
+    - name: KB4
+      description: >
+        4 KB.
+      value: 2
+    - name: KB8
+      description: >
+        8 KB.
+      value: 3
+    - name: KB16
+      description: >
+        16 KB.
+      value: 4
+    - name: KB32
+      description: >
+        32 KB.
+      value: 5
+    - name: KB64
+      description: >
+        64 KB.
+      value: 6
+    - name: KB128
+      description: >
+        128 KB.
+      value: 7
+
+enum/JPEG_BITS:
+  description: >
+    Valid bits per sample.
+  bit_size: 2
+  variants:
+    - name: BITS8
+      description: >
+        8 bits.
+      value: 0
+    - name: BITS7
+      description: >
+        7 bits.
+      value: 1
+    - name: BITS6
+      description: >
+        6 bits.
+      value: 2
+    - name: BITS5
+      description: >
+        5 bits.
+      value: 3
+
+enum/COMP_FORMAT:
+  description: >
+    Format for compression.
+  bit_size: 2
+  variants:
+    - name: YUV444
+      description: >
+        Full colour resolution, better quality.
+      value: 0
+    - name: YUV420
+      description: >
+        Half colour resolution, smaller stream.
+      value: 1
+
+enum/FB_MODE:
+  description: >
+    Pixel format of a frame buffer.
+  bit_size: 2
+  variants:
+    - name: YUV444_32
+      description: >
+        32 bit per pixel, YUV444 tiles.
+      value: 0
+    - name: YUV444_24
+      description: >
+        24 bit per pixel, YUV444 tiles.
+      value: 1
+    - name: YUV422_16
+      description: >
+        16 bit per pixel, YUV422 tiles.
+      value: 3
+
+enum/VSYNC_DELAY:
+  description: >
+    Delay of the internal VSYNC.
+  bit_size: 2
+  variants:
+    - name: NONE
+      description: >
+        No delay.
+      value: 0
+    - name: H12
+      description: >
+        12 line times.
+      value: 1
+    - name: AUTO
+      description: >
+        Automatic.
+      value: 2

@@ -208,6 +208,11 @@ peripherals:
     address: 0x1E760000
     description: "2D engine"
 
+  - name:    VIDEO
+    block:   video_ast2400_v1::VIDEO
+    address: 0x1E700000
+    description: "Video engine"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
