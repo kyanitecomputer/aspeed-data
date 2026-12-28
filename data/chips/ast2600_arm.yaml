@@ -509,4 +509,9 @@ peripherals:
     address: 0x1E7A8000
     description: "Secure I2C controllers, global registers"
 
+  - name:    PECI
+    block:   peci_ast2600_v1::PECI
+    address: 0x1E78B000
+    description: "PECI controller"
+
 interrupts: []

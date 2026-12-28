@@ -201,4 +201,6 @@ const (
 	I2CBase = 0x1e78a000
 	// Secure I2C controllers, global registers
 	I2CSBase = 0x1e7a8000
+	// PECI controller
+	PECIBase = 0x1e78b000
 )
