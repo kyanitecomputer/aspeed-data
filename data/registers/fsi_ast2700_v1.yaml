@@ -1,0 +1,1233 @@
+# AST2700 FSI master: two instances, each with two OPB bridges, four DMA channels, a command queue and two FSI master ports.
+#
+# The OPB interface registers (block FSI_OPB) are at 0x21800000 (FSI0) and 0x23800000 (FSI1).
+# The FSI control registers (block FSI_CTRL) sit in a 1 KiB window at the address in FSI_OPB.FSI_CTRL_BASE. When RETRY_COUNT.CTRL_VIA_OPB0
+# is 0 they are also reachable directly at 0x21000000 (FSI0) and 0x23000000 (FSI1), then FSI_CTRL_BASE must hold that address.
+# Otherwise a driver reads and writes them with OPB0 accesses.
+
+block/FSI_OPB:
+  description: >
+    FSI master bridge: two APB-to-OPB bridges for access to the FSI control
+    registers and to the remote side, with a four channel DMA engine on OPB1.
+  items:
+    - name: VERSION
+      description: >
+        Version of the FSI master. Reset 0x000000A0.
+      byte_offset: 0x0
+      access: Read
+      fieldset: FSI_OPB_VERSION
+
+    - name: ENGINE_TRIG
+      description: >
+        Engine start and command queue control. Reset 0.
+      byte_offset: 0x4
+      fieldset: FSI_OPB_ENGINE_TRIG
+
+    - name: FSI_CTRL_BASE
+      description: >
+        Where the FSI control registers (block FSI_CTRL) are. Reset 0.
+      byte_offset: 0x8
+      fieldset: FSI_OPB_FSI_CTRL_BASE
+
+    - name: FSI_DMA_BASE
+      description: >
+        Where the DMA window is. With RETRY_COUNT.DMA_VIA_OPB0 clear, set it
+        to the base of the matching direct access window (0x20000000 for FSI0,
+        0x22000000 for FSI1). Reset 0.
+      byte_offset: 0xc
+      fieldset: FSI_OPB_FSI_DMA_BASE
+
+    - name: OPB_SEL
+      description: >
+        Bus select of OPB0 (index 0) and OPB1 (index 1). Reset 0.
+      array:
+        len: 2
+        stride: 0x18
+      byte_offset: 0x10
+      fieldset: FSI_OPB_OPB_SEL
+
+    - name: OPB_RW
+      description: >
+        Direction of the access on OPB0 and OPB1. Reset 0.
+      array:
+        len: 2
+        stride: 0x18
+      byte_offset: 0x14
+      fieldset: FSI_OPB_OPB_RW
+
+    - name: OPB0_SIZE
+      description: >
+        Size of the access on OPB0, and delay cells of the FSI port signals.
+        Reset 0.
+      byte_offset: 0x18
+      fieldset: FSI_OPB_OPB0_SIZE
+
+    - name: OPB_ADDR
+      description: >
+        Address of the access on OPB0 and OPB1. Reset 0.
+      array:
+        len: 2
+        stride: 0x18
+      byte_offset: 0x1c
+      fieldset: FSI_OPB_VALUE32
+
+    - name: OPB_WDATA
+      description: >
+        Data to write on OPB0 and OPB1. Reset 0.
+      array:
+        len: 2
+        stride: 0x18
+      byte_offset: 0x20
+      fieldset: FSI_OPB_VALUE32
+
+    - name: DMA_EN
+      description: >
+        Allows DMA on the channels of OPB1. Reset 0.
+      byte_offset: 0x24
+      fieldset: FSI_OPB_DMA_EN
+
+    - name: OPB1_SIZE
+      description: >
+        Size of the access on OPB1. Reset 0.
+      byte_offset: 0x30
+      fieldset: FSI_OPB_OPB1_SIZE
+
+    - name: CLK_GATE
+      description: >
+        Clock source gating. Reset 0.
+      byte_offset: 0x3c
+      fieldset: FSI_OPB_CLK_GATE
+
+    - name: IRQ_CLEAR_ALL
+      description: >
+        Clears all events at once. Reset 0.
+      byte_offset: 0x40
+      fieldset: FSI_OPB_IRQ_CLEAR_ALL
+
+    - name: IRQ_MASK
+      description: >
+        Interrupt enables. 0 = off, 1 = on. Reset 0.
+      byte_offset: 0x44
+      fieldset: FSI_IRQ_MASK
+
+    - name: IRQ_STATUS
+      description: >
+        Interrupt events. Write 1 to a bit to clear that event. Reset 0.
+      byte_offset: 0x48
+      fieldset: FSI_IRQ_STATUS
+
+    - name: OPB0_WR_ORDER1
+      description: >
+        Byte routing of OPB0 writes, full-word and half-word accesses. Reset
+        0x0044EEE4.
+      byte_offset: 0x4c
+      fieldset: FSI_WR_ORDER1
+
+    - name: OPB0_WR_ORDER2
+      description: >
+        Byte routing of OPB0 writes, byte accesses. Reset 0x0055AAFF.
+      byte_offset: 0x50
+      fieldset: FSI_WR_ORDER2
+
+    - name: OPB1_WR_ORDER1
+      description: >
+        Byte routing of OPB1 writes, full-word and half-word accesses. Reset
+        0x00117717.
+      byte_offset: 0x54
+      fieldset: FSI_WR_ORDER1
+
+    - name: OPB1_WR_ORDER2
+      description: >
+        Byte routing of OPB1 writes, byte accesses. Reset 0xFFAA5500.
+      byte_offset: 0x58
+      fieldset: FSI_WR_ORDER2
+
+    - name: OPB0_RD_ORDER
+      description: >
+        Byte routing of OPB0 reads. Reset 0x0044EEE4.
+      byte_offset: 0x5c
+      fieldset: FSI_RD_ORDER
+
+    - name: OPB1_RD_ORDER
+      description: >
+        Byte routing of OPB1 reads. Reset 0x00117717.
+      byte_offset: 0x60
+      fieldset: FSI_RD_ORDER
+
+    - name: RETRY_COUNT
+      description: >
+        OPB retries and direct access options. Reset 0x00010000.
+      byte_offset: 0x64
+      fieldset: FSI_OPB_RETRY_COUNT
+
+    - name: CMDQ_IRQ_EN
+      description: >
+        Enables of the command queue and FSI error interrupts. Reset 0.
+      byte_offset: 0x68
+      fieldset: FSI_OPB_CMDQ_IRQ_EN
+
+    - name: CMDQ_IRQ_STATUS
+      description: >
+        Command queue and FSI error interrupt events. Write 1 to clear. Reset
+        0.
+      byte_offset: 0x6c
+      fieldset: FSI_OPB_CMDQ_IRQ_STATUS
+
+    - name: STOP_CMDQ
+      description: >
+        Stopped commands, read one 32-bit word at a time. There are up to 8
+        stopped commands, each 67 bits: write data, then address, then bits
+        65:64 size and bit 66 read or write. OPB0_STATUS.STOP_NUM tells how
+        many are valid. Reset 0.
+      byte_offset: 0x70
+      access: Read
+      fieldset: FSI_OPB_VALUE32
+
+    - name: OPB0_STATUS
+      description: >
+        Result of the last access on OPB0. Reset 0.
+      byte_offset: 0x80
+      access: Read
+      fieldset: FSI_OPB_OPB0_STATUS
+
+    - name: OPB0_RDATA
+      description: >
+        Data read from OPB0. Reset 0.
+      byte_offset: 0x84
+      access: Read
+      fieldset: FSI_OPB_VALUE32
+
+    - name: OPB1_DMA_STATUS
+      description: >
+        DMA handshake state of OPB1, one bit per channel in each field. Reset
+        0.
+      byte_offset: 0x88
+      access: Read
+      fieldset: FSI_OPB_OPB1_DMA_STATUS
+
+    - name: OPB1_STATUS
+      description: >
+        Result of the last access on OPB1. Reset 0.
+      byte_offset: 0x8c
+      access: Read
+      fieldset: FSI_OPB_OPB1_STATUS
+
+    - name: OPB1_RDATA
+      description: >
+        Data read from OPB1. Reset 0.
+      byte_offset: 0x90
+      access: Read
+      fieldset: FSI_OPB_VALUE32
+
+    - name: DMA_FSI_ADDR
+      description: >
+        Start address of a DMA channel on the FSI bus. It advances after each
+        double word that reaches the bus. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0xb0
+      fieldset: FSI_OPB_DMA_FSI_ADDR
+
+    - name: DMA_DEBUG
+      description: >
+        DMA debugging, not for normal use. Reset 0.
+      byte_offset: 0xc0
+      fieldset: FSI_OPB_DMA_DEBUG
+
+    - name: DMA_ADDR
+      description: >
+        Memory address of a DMA channel. Reset 0.
+      array:
+        len: 4
+        stride: 0x8
+      byte_offset: 0xc4
+      fieldset: FSI_OPB_DMA_ADDR
+
+    - name: DMA_CTRL
+      description: >
+        Direction and length of a DMA channel. Reset 0.
+      array:
+        len: 4
+        stride: 0x8
+      byte_offset: 0xc8
+      fieldset: FSI_OPB_DMA_CTRL
+
+    - name: DMA_START
+      description: >
+        Starts the DMA channels. Reset 0.
+      byte_offset: 0xe4
+      fieldset: FSI_OPB_DMA_START
+
+    - name: CTRL
+      description: >
+        Bus options. Reset 0.
+      byte_offset: 0xe8
+      fieldset: FSI_OPB_CTRL
+
+block/FSI_CTRL:
+  description: >
+    FSI control registers of one master, reached through OPB0 at the address
+    set in FSI_OPB.FSI_CTRL_BASE.
+  items:
+    - name: MODE
+      description: >
+        Mode of the FSI master. Reset 0.
+      byte_offset: 0x0
+      fieldset: FSI_CTRL_MODE
+
+fieldset/FSI_OPB_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/FSI_IRQ_MASK:
+  description: >
+    Interrupt enables.
+  fields:
+    - name: DMA_EOT
+      description: >
+        Bits [3:0]: DMA channel end of transfer, one bit per channel.
+      bit_offset: 0
+      bit_size: 4
+    - name: DMA_FIFO_FULL
+      description: >
+        Bits [7:4]: DMA channel FIFO full, one bit per channel.
+      bit_offset: 4
+      bit_size: 4
+    - name: DMA_FIFO_EMPTY
+      description: >
+        Bits [11:8]: DMA channel FIFO empty, one bit per channel.
+      bit_offset: 8
+      bit_size: 4
+    - name: DMA_TCONT_DONE
+      description: >
+        Bits [15:12]: DMA channel TCONT done, one bit per channel.
+      bit_offset: 12
+      bit_size: 4
+    - name: OPB0_ACK
+      description: >
+        Bit [16]: Acknowledge of an access on OPB0.
+      bit_offset: 16
+      bit_size: 1
+    - name: OPB1_ACK
+      description: >
+        Bit [17]: Acknowledge of an access on OPB1.
+      bit_offset: 17
+      bit_size: 1
+    - name: REMOTE_SLAVE
+      description: >
+        Bits [25:18]: Interrupt of a remote slave, one bit per slave.
+      bit_offset: 18
+      bit_size: 8
+    - name: HOT_PLUG
+      description: >
+        Bit [26]: Hot plug event.
+      bit_offset: 26
+      bit_size: 1
+    - name: PORT_ERR
+      description: >
+        Bit [27]: Error of an FSI port.
+      bit_offset: 27
+      bit_size: 1
+    - name: MASTER_ERR
+      description: >
+        Bit [28]: Error of the FSI master.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/FSI_IRQ_STATUS:
+  description: >
+    Interrupt events.
+  fields:
+    - name: DMA_EOT
+      description: >
+        Bits [3:0] (write 1 to clear): DMA channel end of transfer, one bit
+        per channel.
+      bit_offset: 0
+      bit_size: 4
+    - name: DMA_FIFO_FULL
+      description: >
+        Bits [7:4] (write 1 to clear): DMA channel FIFO full, one bit per
+        channel.
+      bit_offset: 4
+      bit_size: 4
+    - name: DMA_FIFO_EMPTY
+      description: >
+        Bits [11:8] (write 1 to clear): DMA channel FIFO empty, one bit per
+        channel.
+      bit_offset: 8
+      bit_size: 4
+    - name: DMA_TCONT_DONE
+      description: >
+        Bits [15:12] (write 1 to clear): DMA channel TCONT done, one bit per
+        channel.
+      bit_offset: 12
+      bit_size: 4
+    - name: OPB0_ACK
+      description: >
+        Bit [16] (write 1 to clear): Acknowledge of an access on OPB0.
+      bit_offset: 16
+      bit_size: 1
+    - name: OPB1_ACK
+      description: >
+        Bit [17] (write 1 to clear): Acknowledge of an access on OPB1.
+      bit_offset: 17
+      bit_size: 1
+    - name: REMOTE_SLAVE
+      description: >
+        Bits [25:18] (write 1 to clear): Interrupt of a remote slave, one bit
+        per slave.
+      bit_offset: 18
+      bit_size: 8
+    - name: HOT_PLUG
+      description: >
+        Bit [26] (write 1 to clear): Hot plug event.
+      bit_offset: 26
+      bit_size: 1
+    - name: PORT_ERR
+      description: >
+        Bit [27] (write 1 to clear): Error of an FSI port.
+      bit_offset: 27
+      bit_size: 1
+    - name: MASTER_ERR
+      description: >
+        Bit [28] (write 1 to clear): Error of the FSI master.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/FSI_WR_ORDER1:
+  description: >
+    For each kind of write, which source byte (0 to 3) goes to each byte lane
+    of the OPB data bus.
+  fields:
+    - name: FW_B0
+      description: >
+        Bits [1:0]: Full-word write: source for lane 0.
+      bit_offset: 0
+      bit_size: 2
+    - name: FW_B1
+      description: >
+        Bits [3:2]: Full-word write: source for lane 1.
+      bit_offset: 2
+      bit_size: 2
+    - name: FW_B2
+      description: >
+        Bits [5:4]: Full-word write: source for lane 2.
+      bit_offset: 4
+      bit_size: 2
+    - name: FW_B3
+      description: >
+        Bits [7:6]: Full-word write: source for lane 3.
+      bit_offset: 6
+      bit_size: 2
+    - name: HW00_B0
+      description: >
+        Bits [9:8]: Half-word write at offset 0: source for lane 0.
+      bit_offset: 8
+      bit_size: 2
+    - name: HW00_B1
+      description: >
+        Bits [11:10]: Half-word write at offset 0: source for lane 1.
+      bit_offset: 10
+      bit_size: 2
+    - name: HW00_B2
+      description: >
+        Bits [13:12]: Half-word write at offset 0: source for lane 2.
+      bit_offset: 12
+      bit_size: 2
+    - name: HW00_B3
+      description: >
+        Bits [15:14]: Half-word write at offset 0: source for lane 3.
+      bit_offset: 14
+      bit_size: 2
+    - name: HW10_B0
+      description: >
+        Bits [17:16]: Half-word write at offset 2: source for lane 0.
+      bit_offset: 16
+      bit_size: 2
+    - name: HW10_B1
+      description: >
+        Bits [19:18]: Half-word write at offset 2: source for lane 1.
+      bit_offset: 18
+      bit_size: 2
+    - name: HW10_B2
+      description: >
+        Bits [21:20]: Half-word write at offset 2: source for lane 2.
+      bit_offset: 20
+      bit_size: 2
+    - name: HW10_B3
+      description: >
+        Bits [23:22]: Half-word write at offset 2: source for lane 3.
+      bit_offset: 22
+      bit_size: 2
+
+fieldset/FSI_WR_ORDER2:
+  description: >
+    For each byte write, which source byte (0 to 3) goes to each byte lane of
+    the OPB data bus.
+  fields:
+    - name: BY00_B0
+      description: >
+        Bits [1:0]: Byte write at offset 0: source for lane 0.
+      bit_offset: 0
+      bit_size: 2
+    - name: BY00_B1
+      description: >
+        Bits [3:2]: Byte write at offset 0: source for lane 1.
+      bit_offset: 2
+      bit_size: 2
+    - name: BY00_B2
+      description: >
+        Bits [5:4]: Byte write at offset 0: source for lane 2.
+      bit_offset: 4
+      bit_size: 2
+    - name: BY00_B3
+      description: >
+        Bits [7:6]: Byte write at offset 0: source for lane 3.
+      bit_offset: 6
+      bit_size: 2
+    - name: BY01_B0
+      description: >
+        Bits [9:8]: Byte write at offset 1: source for lane 0.
+      bit_offset: 8
+      bit_size: 2
+    - name: BY01_B1
+      description: >
+        Bits [11:10]: Byte write at offset 1: source for lane 1.
+      bit_offset: 10
+      bit_size: 2
+    - name: BY01_B2
+      description: >
+        Bits [13:12]: Byte write at offset 1: source for lane 2.
+      bit_offset: 12
+      bit_size: 2
+    - name: BY01_B3
+      description: >
+        Bits [15:14]: Byte write at offset 1: source for lane 3.
+      bit_offset: 14
+      bit_size: 2
+    - name: BY10_B0
+      description: >
+        Bits [17:16]: Byte write at offset 2: source for lane 0.
+      bit_offset: 16
+      bit_size: 2
+    - name: BY10_B1
+      description: >
+        Bits [19:18]: Byte write at offset 2: source for lane 1.
+      bit_offset: 18
+      bit_size: 2
+    - name: BY10_B2
+      description: >
+        Bits [21:20]: Byte write at offset 2: source for lane 2.
+      bit_offset: 20
+      bit_size: 2
+    - name: BY10_B3
+      description: >
+        Bits [23:22]: Byte write at offset 2: source for lane 3.
+      bit_offset: 22
+      bit_size: 2
+    - name: BY11_B0
+      description: >
+        Bits [25:24]: Byte write at offset 3: source for lane 0.
+      bit_offset: 24
+      bit_size: 2
+    - name: BY11_B1
+      description: >
+        Bits [27:26]: Byte write at offset 3: source for lane 1.
+      bit_offset: 26
+      bit_size: 2
+    - name: BY11_B2
+      description: >
+        Bits [29:28]: Byte write at offset 3: source for lane 2.
+      bit_offset: 28
+      bit_size: 2
+    - name: BY11_B3
+      description: >
+        Bits [31:30]: Byte write at offset 3: source for lane 3.
+      bit_offset: 30
+      bit_size: 2
+
+fieldset/FSI_RD_ORDER:
+  description: >
+    For each kind of read, which byte lane (0 to 3) of the OPB data bus goes
+    to each byte of the read data.
+  fields:
+    - name: FW_B0
+      description: >
+        Bits [1:0]: Full-word read: source lane for byte 0.
+      bit_offset: 0
+      bit_size: 2
+    - name: FW_B1
+      description: >
+        Bits [3:2]: Full-word read: source lane for byte 1.
+      bit_offset: 2
+      bit_size: 2
+    - name: FW_B2
+      description: >
+        Bits [5:4]: Full-word read: source lane for byte 2.
+      bit_offset: 4
+      bit_size: 2
+    - name: FW_B3
+      description: >
+        Bits [7:6]: Full-word read: source lane for byte 3.
+      bit_offset: 6
+      bit_size: 2
+    - name: HW_B0
+      description: >
+        Bits [9:8]: Half-word read: source lane for byte 0.
+      bit_offset: 8
+      bit_size: 2
+    - name: HW_B1
+      description: >
+        Bits [11:10]: Half-word read: source lane for byte 1.
+      bit_offset: 10
+      bit_size: 2
+    - name: HW_B2
+      description: >
+        Bits [13:12]: Half-word read: source lane for byte 2.
+      bit_offset: 12
+      bit_size: 2
+    - name: HW_B3
+      description: >
+        Bits [15:14]: Half-word read: source lane for byte 3.
+      bit_offset: 14
+      bit_size: 2
+    - name: BY_B0
+      description: >
+        Bits [17:16]: Byte read: source lane for byte 0.
+      bit_offset: 16
+      bit_size: 2
+    - name: BY_B1
+      description: >
+        Bits [19:18]: Byte read: source lane for byte 1.
+      bit_offset: 18
+      bit_size: 2
+    - name: BY_B2
+      description: >
+        Bits [21:20]: Byte read: source lane for byte 2.
+      bit_offset: 20
+      bit_size: 2
+    - name: BY_B3
+      description: >
+        Bits [23:22]: Byte read: source lane for byte 3.
+      bit_offset: 22
+      bit_size: 2
+
+fieldset/FSI_OPB_VERSION:
+  description: >
+    Version of the FSI master.
+  fields:
+    - name: VERSION
+      description: >
+        Bits [7:0] (read-only): Version.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/FSI_OPB_ENGINE_TRIG:
+  description: >
+    Engine start and command queue control.
+  fields:
+    - name: TRIG
+      description: >
+        Bit [0]: 0 = off, 1 = on.
+      bit_offset: 0
+      bit_size: 1
+    - name: CMDQ_RESET
+      description: >
+        Bit [1]: Set to reset the command queue logic. Do this after stopping
+        all commands. Clears itself when done.
+      bit_offset: 1
+      bit_size: 1
+    - name: CMDQ_STOP
+      description: >
+        Bit [2]: Set to stop the current queued command, then read it from
+        STOP_CMDQ. With CMDQ_RETRY also set, all queued commands stop. Clears
+        itself when the stop is issued.
+      bit_offset: 2
+      bit_size: 1
+    - name: CMDQ_RETRY
+      description: >
+        Bit [3]: Set to retry the current queued command. Clears itself when
+        the retry is issued.
+      bit_offset: 3
+      bit_size: 1
+    - name: CMDQ_THRESHOLD
+      description: >
+        Bits [6:4]: Interrupt when the command queue holds more than this
+        number of commands.
+      bit_offset: 4
+      bit_size: 3
+
+fieldset/FSI_OPB_FSI_CTRL_BASE:
+  description: >
+    Where the FSI control registers (block FSI_CTRL) are.
+  fields:
+    - name: BASE
+      description: >
+        Bits [31:10]: Address bits 31:10 of the 1 KiB window.
+      bit_offset: 10
+      bit_size: 22
+
+fieldset/FSI_OPB_FSI_DMA_BASE:
+  description: >
+    Where the DMA window is. With RETRY_COUNT.DMA_VIA_OPB0 clear, set it to
+    the base of the matching direct access window (0x20000000 for FSI0,
+    0x22000000 for FSI1).
+  fields:
+    - name: BASE
+      description: >
+        Bits [31:28]: Address bits 31:28.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/FSI_OPB_OPB_SEL:
+  description: >
+    Bus select of OPB0 (index 0) and OPB1 (index 1).
+  fields:
+    - name: SEL
+      description: >
+        Bit [0]: 0 = bus activity is off, 1 = on.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/FSI_OPB_OPB_RW:
+  description: >
+    Direction of the access on OPB0 and OPB1.
+  fields:
+    - name: READ
+      description: >
+        Bit [0]: 0 = write, 1 = read.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/FSI_OPB_OPB0_SIZE:
+  description: >
+    Size of the access on OPB0, and delay cells of the FSI port signals.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [1:0]: Size. Do not use 2.
+      bit_offset: 0
+      bit_size: 2
+      enum: FSI_OPB_SIZE
+    - name: CLK0_DLY
+      description: >
+        Bits [18:16]: Delay of the FSI clock 0 signal.
+      bit_offset: 16
+      bit_size: 3
+    - name: CLK0_INV
+      description: >
+        Bit [19]: Invert the FSI clock 0 signal.
+      bit_offset: 19
+      bit_size: 1
+    - name: DATA0_DLY
+      description: >
+        Bits [22:20]: Delay of the FSI data 0 signal.
+      bit_offset: 20
+      bit_size: 3
+    - name: DATA0_INV
+      description: >
+        Bit [23]: Invert the FSI data 0 signal.
+      bit_offset: 23
+      bit_size: 1
+    - name: CLK1_DLY
+      description: >
+        Bits [26:24]: Delay of the FSI clock 1 signal.
+      bit_offset: 24
+      bit_size: 3
+    - name: CLK1_INV
+      description: >
+        Bit [27]: Invert the FSI clock 1 signal.
+      bit_offset: 27
+      bit_size: 1
+    - name: DATA1_DLY
+      description: >
+        Bits [30:28]: Delay of the FSI data 1 signal.
+      bit_offset: 28
+      bit_size: 3
+    - name: DATA1_INV
+      description: >
+        Bit [31]: Invert the FSI data 1 signal.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/FSI_OPB_OPB1_SIZE:
+  description: >
+    Size of the access on OPB1.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [1:0]: Size. Do not use 2.
+      bit_offset: 0
+      bit_size: 2
+      enum: FSI_OPB_SIZE
+
+fieldset/FSI_OPB_DMA_EN:
+  description: >
+    Allows DMA on the channels of OPB1.
+  fields:
+    - name: CH0
+      description: >
+        Bit [0]: Channel 0: 0 = off, 1 = on.
+      bit_offset: 0
+      bit_size: 1
+    - name: CH1
+      description: >
+        Bit [1]: Channel 1: 0 = off, 1 = on.
+      bit_offset: 1
+      bit_size: 1
+    - name: CH2
+      description: >
+        Bit [2]: Channel 2: 0 = off, 1 = on.
+      bit_offset: 2
+      bit_size: 1
+    - name: CH3
+      description: >
+        Bit [3]: Channel 3: 0 = off, 1 = on.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/FSI_OPB_CLK_GATE:
+  description: >
+    Clock source gating.
+  fields:
+    - name: GATE
+      description: >
+        Bit [0]: 0 = off, 1 = on.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/FSI_OPB_IRQ_CLEAR_ALL:
+  description: >
+    Clears all events at once.
+  fields:
+    - name: CLEAR
+      description: >
+        Bit [0]: Write 1 to clear every event of IRQ_STATUS. The bit returns
+        to 0 by itself.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/FSI_OPB_RETRY_COUNT:
+  description: >
+    OPB retries and direct access options.
+  fields:
+    - name: COUNT
+      description: >
+        Bits [15:0]: Retries.
+      bit_offset: 0
+      bit_size: 16
+    - name: IRQ_STATUS_MODE
+      description: >
+        Bits [17:16]: Record events in IRQ_STATUS although their IRQ_MASK bit
+        is clear: 0 = none, 1 = bits 17:16 only, 2 = bits 15:12 only, 3 = all.
+      bit_offset: 16
+      bit_size: 2
+    - name: CTRL_VIA_OPB0
+      description: >
+        Bit [18]: Access to the FSI control registers: 0 = direct on the AHB,
+        1 = through OPB0.
+      bit_offset: 18
+      bit_size: 1
+    - name: DMA_VIA_OPB0
+      description: >
+        Bit [19]: Access to the DMA window (CPUBDG): 0 = direct on the AHB, 1
+        = through OPB0.
+      bit_offset: 19
+      bit_size: 1
+    - name: AUTO_DMA_TO_OPB
+      description: >
+        Bit [20]: 1 = the DMA engine issues the OPB signals by itself and the
+        bridge turns them into FSI reads and writes.
+      bit_offset: 20
+      bit_size: 1
+
+fieldset/FSI_OPB_CMDQ_IRQ_EN:
+  description: >
+    Enables of the command queue and FSI error interrupts.
+  fields:
+    - name: EMPTY
+      description: >
+        Bit [0]: Command queue empty.
+      bit_offset: 0
+      bit_size: 1
+    - name: THRESHOLD
+      description: >
+        Bit [1]: Command queue above the threshold.
+      bit_offset: 1
+      bit_size: 1
+    - name: FULL
+      description: >
+        Bit [2]: Command queue full.
+      bit_offset: 2
+      bit_size: 1
+    - name: OVERFLOW
+      description: >
+        Bit [3]: Command queue overflow.
+      bit_offset: 3
+      bit_size: 1
+    - name: BUS_ERR
+      description: >
+        Bit [4]: FSI bus error.
+      bit_offset: 4
+      bit_size: 1
+    - name: RDATA_READY
+      description: >
+        Bit [5]: FSI bus read data ready.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/FSI_OPB_CMDQ_IRQ_STATUS:
+  description: >
+    Command queue and FSI error interrupt events. Write 1 to clear.
+  fields:
+    - name: EMPTY
+      description: >
+        Bit [0] (write 1 to clear): Command queue empty.
+      bit_offset: 0
+      bit_size: 1
+    - name: THRESHOLD
+      description: >
+        Bit [1] (write 1 to clear): Command queue above the threshold.
+      bit_offset: 1
+      bit_size: 1
+    - name: FULL
+      description: >
+        Bit [2] (write 1 to clear): Command queue full.
+      bit_offset: 2
+      bit_size: 1
+    - name: OVERFLOW
+      description: >
+        Bit [3] (write 1 to clear): Command queue overflow: the queue is full,
+        requests are still in flight on the AHB, and the current command meets
+        an FSI bus error.
+      bit_offset: 3
+      bit_size: 1
+    - name: BUS_ERR
+      description: >
+        Bit [4] (write 1 to clear): FSI bus error.
+      bit_offset: 4
+      bit_size: 1
+    - name: RDATA_READY
+      description: >
+        Bit [5] (write 1 to clear): FSI bus read data ready. Set while
+        OPB0_STATUS.RD_COUNT is not 0.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/FSI_OPB_OPB0_STATUS:
+  description: >
+    Result of the last access on OPB0.
+  fields:
+    - name: HW_ACK
+      description: >
+        Bit [0] (read-only): Acknowledge of a half-word access.
+      bit_offset: 0
+      bit_size: 1
+    - name: FW_ACK
+      description: >
+        Bit [1] (read-only): Acknowledge of a full-word access.
+      bit_offset: 1
+      bit_size: 1
+    - name: ERR_ACK
+      description: >
+        Bit [2] (read-only): The slave answered with an error.
+      bit_offset: 2
+      bit_size: 1
+    - name: RETRY
+      description: >
+        Bit [3] (read-only): The slave asked for a retry.
+      bit_offset: 3
+      bit_size: 1
+    - name: TIMEOUT
+      description: >
+        Bit [4] (read-only): The access timed out.
+      bit_offset: 4
+      bit_size: 1
+    - name: STOP_NUM
+      description: >
+        Bits [22:20] (read-only): Number of stopped commands minus 1.
+      bit_offset: 20
+      bit_size: 3
+    - name: STOP_READ_COUNT
+      description: >
+        Bits [27:23] (read-only): Words of the stopped commands read so far.
+        It counts reads of STOP_CMDQ.
+      bit_offset: 23
+      bit_size: 5
+    - name: RD_COUNT
+      description: >
+        Bits [31:28] (read-only): Number of FSI read results waiting in
+        OPB0_RDATA, 0 to 8.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/FSI_OPB_OPB1_DMA_STATUS:
+  description: >
+    DMA handshake state of OPB1, one bit per channel in each field.
+  fields:
+    - name: OPB_REQ
+      description: >
+        Bits [3:0] (read-only): Request, seen on the OPB side.
+      bit_offset: 0
+      bit_size: 4
+    - name: OPB_EOT
+      description: >
+        Bits [7:4] (read-only): End of transfer, seen on the OPB side.
+      bit_offset: 4
+      bit_size: 4
+    - name: APB_REQ
+      description: >
+        Bits [11:8] (read-only): Request, seen on the APB side.
+      bit_offset: 8
+      bit_size: 4
+    - name: APB_EOT
+      description: >
+        Bits [15:12] (read-only): End of transfer, seen on the APB side.
+      bit_offset: 12
+      bit_size: 4
+
+fieldset/FSI_OPB_OPB1_STATUS:
+  description: >
+    Result of the last access on OPB1.
+  fields:
+    - name: HW_ACK
+      description: >
+        Bit [0] (read-only): Acknowledge of a half-word access.
+      bit_offset: 0
+      bit_size: 1
+    - name: FW_ACK
+      description: >
+        Bit [1] (read-only): Acknowledge of a full-word access.
+      bit_offset: 1
+      bit_size: 1
+    - name: ERR_ACK
+      description: >
+        Bit [2] (read-only): The slave answered with an error.
+      bit_offset: 2
+      bit_size: 1
+    - name: RETRY
+      description: >
+        Bit [3] (read-only): The slave asked for a retry.
+      bit_offset: 3
+      bit_size: 1
+    - name: TIMEOUT
+      description: >
+        Bit [4] (read-only): The access timed out.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/FSI_OPB_DMA_FSI_ADDR:
+  description: >
+    Start address of a DMA channel on the FSI bus. It advances after each
+    double word that reaches the bus.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [22:2]: Word aligned address bits 22:2.
+      bit_offset: 2
+      bit_size: 21
+
+fieldset/FSI_OPB_DMA_DEBUG:
+  description: >
+    DMA debugging, not for normal use.
+  fields:
+    - name: DMA0_READ_OFF
+      description: >
+        Bit [0]: 1 = DMA 0 does not read into its FIFO.
+      bit_offset: 0
+      bit_size: 1
+    - name: DMA1_READ_OFF
+      description: >
+        Bit [1]: 1 = DMA 1 does not read into its FIFO.
+      bit_offset: 1
+      bit_size: 1
+    - name: DMA2_READ_OFF
+      description: >
+        Bit [2]: 1 = DMA 2 does not read into its FIFO.
+      bit_offset: 2
+      bit_size: 1
+    - name: DMA3_READ_OFF
+      description: >
+        Bit [3]: 1 = DMA 3 does not read into its FIFO.
+      bit_offset: 3
+      bit_size: 1
+    - name: DMA0_READ_REQ
+      description: >
+        Bit [4]: DMA 0 read request on OPB.
+      bit_offset: 4
+      bit_size: 1
+    - name: DMA1_READ_REQ
+      description: >
+        Bit [5]: DMA 1 read request on OPB.
+      bit_offset: 5
+      bit_size: 1
+    - name: DMA2_READ_REQ
+      description: >
+        Bit [6]: DMA 2 read request on OPB.
+      bit_offset: 6
+      bit_size: 1
+    - name: DMA3_READ_REQ
+      description: >
+        Bit [7]: DMA 3 read request on OPB.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/FSI_OPB_DMA_ADDR:
+  description: >
+    Memory address of a DMA channel.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [30:2]: Word aligned address bits 30:2.
+      bit_offset: 2
+      bit_size: 29
+
+fieldset/FSI_OPB_DMA_CTRL:
+  description: >
+    Direction and length of a DMA channel.
+  fields:
+    - name: COUNT
+      description: >
+        Bits [15:0]: Number of double words to move.
+      bit_offset: 0
+      bit_size: 16
+    - name: READ
+      description: >
+        Bit [16]: 0 = write to FSI (memory to FSI), 1 = read from FSI (FSI to
+        memory).
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/FSI_OPB_DMA_START:
+  description: >
+    Starts the DMA channels.
+  fields:
+    - name: CH0
+      description: >
+        Bit [0]: Start channel 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: CH1
+      description: >
+        Bit [1]: Start channel 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: CH2
+      description: >
+        Bit [2]: Start channel 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: CH3
+      description: >
+        Bit [3]: Start channel 3.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/FSI_OPB_CTRL:
+  description: >
+    Bus options.
+  fields:
+    - name: OPB0_ADDR_INV
+      description: >
+        Bit [0]: Reverse the bit order of the address of OPB0.
+      bit_offset: 0
+      bit_size: 1
+    - name: OPB0_WDATA_INV
+      description: >
+        Bit [1]: Reverse the bit order of the write data of OPB0.
+      bit_offset: 1
+      bit_size: 1
+    - name: OPB0_RDATA_INV
+      description: >
+        Bit [2]: Reverse the bit order of the read data of OPB0.
+      bit_offset: 2
+      bit_size: 1
+    - name: OPB1_ADDR_INV
+      description: >
+        Bit [4]: Reverse the bit order of the address of OPB1.
+      bit_offset: 4
+      bit_size: 1
+    - name: OPB1_WDATA_INV
+      description: >
+        Bit [5]: Reverse the bit order of the write data of OPB1.
+      bit_offset: 5
+      bit_size: 1
+    - name: OPB1_RDATA_INV
+      description: >
+        Bit [6]: Reverse the bit order of the read data of OPB1.
+      bit_offset: 6
+      bit_size: 1
+    - name: SEL_TRIG
+      description: >
+        Bit [8]: For debugging: a rising edge of OPB_SEL of either bus acts
+        like ENGINE_TRIG.
+      bit_offset: 8
+      bit_size: 1
+    - name: OAUTOTRI
+      description: >
+        Bit [9]: Option of the bus, no description given.
+      bit_offset: 9
+      bit_size: 1
+    - name: OAUTOINC
+      description: >
+        Bit [10]: Option of the bus, no description given.
+      bit_offset: 10
+      bit_size: 1
+
+fieldset/FSI_CTRL_MODE:
+  description: >
+    Mode of the FSI master.
+  fields:
+    - name: POLL_EN
+      description: >
+        Bit [0]: Port DMA and interrupt polling: 0 = off, 1 = on.
+      bit_offset: 0
+      bit_size: 1
+    - name: CRC_RETRY
+      description: >
+        Bit [1]: Retry of the bridge on a CRC error: 0 = off, 1 = on.
+      bit_offset: 1
+      bit_size: 1
+    - name: SHORT_ADDR
+      description: >
+        Bit [2]: Short address command: 0 = off, 1 = on.
+      bit_offset: 2
+      bit_size: 1
+    - name: PARITY_CHECK
+      description: >
+        Bit [3]: Parity check: 0 = off, 1 = on.
+      bit_offset: 3
+      bit_size: 1
+    - name: CLK_RATIO0
+      description: >
+        Bits [13:4]: Clock rate ratio 0.
+      bit_offset: 4
+      bit_size: 10
+    - name: CLK_RATIO1
+      description: >
+        Bits [23:14]: Clock rate ratio 1.
+      bit_offset: 14
+      bit_size: 10
+
+enum/FSI_OPB_SIZE:
+  description: >
+    Size of an OPB access.
+  bit_size: 2
+  variants:
+    - name: BYTE
+      description: >
+        Byte.
+      value: 0
+    - name: HALF
+      description: >
+        Half-word, 16 bits.
+      value: 1
+    - name: WORD
+      description: >
+        Word, 32 bits.
+      value: 3

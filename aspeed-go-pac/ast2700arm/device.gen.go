@@ -217,6 +217,14 @@ const (
 	Plda2Base = 0x12c15800
 	// PCIe Gen2 root complex of the I/O die
 	Plda3Base = 0x14c1c000
+	// FSI master 0
+	FSI0Base = 0x21800000
+	// FSI master 1
+	FSI1Base = 0x23800000
+	// Direct window to the control registers of FSI master 0
+	FSI0CtrlBase = 0x21000000
+	// Direct window to the control registers of FSI master 1
+	FSI1CtrlBase = 0x23000000
 )
 
 // Interrupt numbers.
