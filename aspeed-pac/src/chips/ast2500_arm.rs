@@ -127,6 +127,10 @@ pub const MAC1: mac_ast2500_v1::MAC = unsafe {
 pub const MAC2: mac_ast2500_v1::MAC = unsafe {
     mac_ast2500_v1::MAC::from_ptr(0x1e68_0000usize as _)
 };
+///USB 2.0 virtual hub
+pub const USBHUB: usbhub_ast2500_v1::USBHUB = unsafe {
+    usbhub_ast2500_v1::USBHUB::from_ptr(0x1e6a_0000usize as _)
+};
 ///SDRAM memory controller (SDMC)
 pub const SDMC: sdmc_ast2500_v1::SDMC = unsafe {
     sdmc_ast2500_v1::SDMC::from_ptr(0x1e6e_0000usize as _)
@@ -16525,6 +16529,3134 @@ pub mod uart_ast2500_v1 {
         #[inline(always)]
         fn from(val: UART_CHAR_LEN) -> u8 {
             UART_CHAR_LEN::to_bits(val)
+        }
+    }
+}
+pub mod usbhub_ast2500_v1 {
+    ///USB 2.0 virtual hub: global, interrupt and root hub registers.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for USBHUB {}
+    unsafe impl Sync for USBHUB {}
+    impl USBHUB {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Root function control: upstream connection, wake-up, PHY and test modes. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<USBHUB_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Root configuration. Reset 0.
+        #[inline(always)]
+        pub const fn CONF(self) -> crate::common::Reg<USBHUB_CONF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Interrupt enable. Reset 0.
+        #[inline(always)]
+        pub const fn IER(self) -> crate::common::Reg<USBHUB_IER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt status. Set by events whether or not they are enabled. Clear a bit by writing 1. Reset 0.
+        #[inline(always)]
+        pub const fn ISR(self) -> crate::common::Reg<USBHUB_ISR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Interrupts of pool endpoints on ACK, STALL, short packet or end of descriptor list. Reset 0.
+        #[inline(always)]
+        pub const fn EP_ACK_IER(
+            self,
+        ) -> crate::common::Reg<UsbhubEpBitsEn, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Interrupts of pool endpoints on NAK. Reset 0.
+        #[inline(always)]
+        pub const fn EP_NAK_IER(
+            self,
+        ) -> crate::common::Reg<UsbhubEpBitsEn, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Pool endpoints that sent ACK or STALL, got a short OUT packet, used a descriptor that asks for an interrupt or ran out of descriptors. Set whether or not enabled. Reset 0.
+        #[inline(always)]
+        pub const fn EP_ACK_ISR(
+            self,
+        ) -> crate::common::Reg<UsbhubEpBitsSts, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Pool endpoints that sent NAK. Set whether or not enabled. Reset 0.
+        #[inline(always)]
+        pub const fn EP_NAK_ISR(
+            self,
+        ) -> crate::common::Reg<UsbhubEpBitsSts, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Reset of the controllers. Only state is reset, registers keep their values. Set a bit to start the reset and clear it to end it. Reset 0x33F.
+        #[inline(always)]
+        pub const fn SW_RESET(
+            self,
+        ) -> crate::common::Reg<USBHUB_SW_RESET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Debug: state of the bus. Undefined after reset.
+        #[inline(always)]
+        pub const fn STATUS(
+            self,
+        ) -> crate::common::Reg<USBHUB_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Sets the data toggle of one pool endpoint. For control, bulk and interrupt endpoints only. Reads 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn EP_TOGGLE(
+            self,
+        ) -> crate::common::Reg<USBHUB_EP_TOGGLE, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Debug: counters of failed isochronous transactions, from missing buffer or data. Any write clears both. Reset 0.
+        #[inline(always)]
+        pub const fn ISO_FAIL(
+            self,
+        ) -> crate::common::Reg<USBHUB_ISO_FAIL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Control endpoint 0 of the hub. Reset 0.
+        #[inline(always)]
+        pub const fn EP0_CTRL(
+            self,
+        ) -> crate::common::Reg<USBHUB_EP0_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Address of the 64-byte data buffer of hub endpoint 0, aligned to 8 bytes. It serves IN and OUT. Undefined after reset.
+        #[inline(always)]
+        pub const fn EP0_BUF(
+            self,
+        ) -> crate::common::Reg<USBHUB_EP0_BUF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Hub endpoint 1, which reports port changes. Reset 0.
+        #[inline(always)]
+        pub const fn EP1_CTRL(
+            self,
+        ) -> crate::common::Reg<USBHUB_EP1_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Bitmap that hub endpoint 1 returns. While it is nonzero the host gets it, with all bits 0 the endpoint answers NAK. Reset 0.
+        #[inline(always)]
+        pub const fn EP1_CHANGE(
+            self,
+        ) -> crate::common::Reg<USBHUB_EP1_CHANGE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Eight-byte SETUP packet buffers as two words each. Words 0 and 1 are the hub, then devices 1 to 5 follow.
+        #[inline(always)]
+        pub const fn SETUP_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<USBHUB_VALUE32, crate::common::R> {
+            assert!(n < 12usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Downstream devices 1 to 5.
+        #[inline(always)]
+        pub const fn DEV(self, n: usize) -> USBHUB_DEV {
+            assert!(n < 5usize);
+            unsafe {
+                USBHUB_DEV::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Pool of programmable endpoints.
+        #[inline(always)]
+        pub const fn EP(self, n: usize) -> USBHUB_EP {
+            assert!(n < 15usize);
+            unsafe {
+                USBHUB_EP::from_ptr(
+                    self.ptr.wrapping_add(0x0200usize + n * 16usize) as _,
+                )
+            }
+        }
+    }
+    ///Downstream device controller. 5 of them from controller base + 0x100, 0x10 apart.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_DEV {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for USBHUB_DEV {}
+    unsafe impl Sync for USBHUB_DEV {}
+    impl USBHUB_DEV {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Device enable and interrupts. Reset 0.
+        #[inline(always)]
+        pub const fn EN_CTRL(
+            self,
+        ) -> crate::common::Reg<USBHUB_DEV_EN_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Endpoint 0 events. Set whether or not enabled. Clear a bit by writing 1. Reset 0.
+        #[inline(always)]
+        pub const fn ISR(self) -> crate::common::Reg<USBHUB_DEV_ISR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Control endpoint 0 of the device. Reset 0.
+        #[inline(always)]
+        pub const fn EP0_CTRL(
+            self,
+        ) -> crate::common::Reg<USBHUB_DEV_EP0_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Address of the 64-byte data buffer of endpoint 0, aligned to 8 bytes. It serves IN and OUT. Undefined after reset.
+        #[inline(always)]
+        pub const fn EP0_BUF(
+            self,
+        ) -> crate::common::Reg<USBHUB_DEV_EP0_BUF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+    }
+    ///Programmable endpoint of the pool. 15 of them from controller base + 0x200, 0x10 apart.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_EP {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for USBHUB_EP {}
+    unsafe impl Sync for USBHUB_EP {}
+    impl USBHUB_EP {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Endpoint setup. An endpoint is reset when it is disabled, and by the reset bits of its device or of the pool in SW_RESET (state only). Reset 0.
+        #[inline(always)]
+        pub const fn CONFIG(
+            self,
+        ) -> crate::common::Reg<USBHUB_EP_CONFIG, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Control of the descriptor list or single buffer. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_CTRL(
+            self,
+        ) -> crate::common::Reg<USBHUB_EP_DMA_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Address of the descriptor list (aligned to 8 bytes) or, without a list, of the data buffer. Undefined after reset.
+        #[inline(always)]
+        pub const fn DMA_ADDR(
+            self,
+        ) -> crate::common::Reg<USBHUB_EP_DMA_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Pointers of the descriptor list, and status. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_PTR(
+            self,
+        ) -> crate::common::Reg<USBHUB_EP_DMA_PTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+    }
+    ///Root configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_CONF(pub u32);
+    impl USBHUB_CONF {
+        ///Bits \[6:0\]: USB address of the hub. Change it between the SETUP and the status stage of a Set Address request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: USB address of the hub. Change it between the SETUP and the status stage of a Set Address request.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bits \[23:16\] (read-only): Debug: busy state of the 8 pages of 256 bytes that buffer IN data. Bit 16 is page 0. Pages 0 and 1 form a ring for the active endpoint and always read 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGE_BUSY(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Debug: busy state of the 8 pages of 256 bytes that buffer IN data. Bit 16 is page 0. Pages 0 and 1 form a ring for the active endpoint and always read 0.
+        #[inline(always)]
+        pub const fn set_PAGE_BUSY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for USBHUB_CONF {
+        #[inline(always)]
+        fn default() -> USBHUB_CONF {
+            USBHUB_CONF(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_CONF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_CONF")
+                .field("ADDR", &self.ADDR())
+                .field("PAGE_BUSY", &self.PAGE_BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_CONF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "USBHUB_CONF {{ ADDR: {=u8:?}, PAGE_BUSY: {=u8:?} }}", self.ADDR(),
+                self.PAGE_BUSY()
+            )
+        }
+    }
+    ///Root function control: upstream connection, wake-up, PHY and test modes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_CTRL(pub u32);
+    impl USBHUB_CTRL {
+        ///Bit \[0\]: Connect the upstream port: 0 = disconnected, 1 = connected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPSTREAM_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Connect the upstream port: 0 = disconnected, 1 = connected.
+        #[inline(always)]
+        pub const fn set_UPSTREAM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Speed of the upstream port: 0 = high or full speed, 1 = full speed only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FULL_SPEED_ONLY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Speed of the upstream port: 0 = high or full speed, 1 = full speed only.
+        #[inline(always)]
+        pub const fn set_FULL_SPEED_ONLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Stop the controller clock in suspend: 0 = no, 1 = yes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_STOP_CLK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Stop the controller clock in suspend: 0 = no, 1 = yes.
+        #[inline(always)]
+        pub const fn set_SUSPEND_STOP_CLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Send a remote wake-up by itself when a command from the firmware arrives in suspend.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_WAKEUP(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Send a remote wake-up by itself when a command from the firmware arrives in suspend.
+        #[inline(always)]
+        pub const fn set_AUTO_WAKEUP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Send a remote wake-up. Takes effect only in suspend. Cleared by hardware when the wake-up is over.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MANUAL_WAKEUP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Send a remote wake-up. Takes effect only in suspend. Cleared by hardware when the wake-up is over.
+        #[inline(always)]
+        pub const fn set_MANUAL_WAKEUP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Width of the remote wake-up pulse: 0 = 8 ms, 1 = 12 ms.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKEUP_WIDTH(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Width of the remote wake-up pulse: 0 = 8 ms, 1 = 12 ms.
+        #[inline(always)]
+        pub const fn set_WAKEUP_WIDTH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Debug: force the bus into the high speed state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FORCE_HS(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Debug: force the bus into the high speed state.
+        #[inline(always)]
+        pub const fn set_FORCE_HS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Debug: run the bus state timers 32 times faster.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FORCE_FAST_TIMER(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Debug: run the bus state timers 32 times faster.
+        #[inline(always)]
+        pub const fn set_FORCE_FAST_TIMER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[10:8\]: USB electrical test mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEST_MODE(&self) -> UsbhubTestMode {
+            let val = (self.0 >> 8usize) & 0x07;
+            UsbhubTestMode::from_bits(val as u8)
+        }
+        ///Bits \[10:8\]: USB electrical test mode.
+        #[inline(always)]
+        pub const fn set_TEST_MODE(&mut self, val: UsbhubTestMode) {
+            self.0 = (self.0 & !(0x07 << 8usize))
+                | (((val.to_bits() as u32) & 0x07) << 8usize);
+        }
+        ///Bit \[11\]: PHY reset: 0 = held in reset, 1 = released. Set it during bring-up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_RESET_DIS(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: PHY reset: 0 = held in reset, 1 = released. Set it during bring-up.
+        #[inline(always)]
+        pub const fn set_PHY_RESET_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: PHY self test: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BIST_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: PHY self test: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_BIST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Result of the PHY self test: 0 = passed, 1 = failed. Cleared when BIST_EN is cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BIST_FAIL(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Result of the PHY self test: 0 = passed, 1 = failed. Cleared when BIST_EN is cleared.
+        #[inline(always)]
+        pub const fn set_BIST_FAIL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Loopback test: 0 = running, 1 = finished. Cleared when the test mode is left.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOOPBACK_DONE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Loopback test: 0 = running, 1 = finished. Cleared when the test mode is left.
+        #[inline(always)]
+        pub const fn set_LOOPBACK_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Result of the loopback test: 0 = failed, 1 = passed. Cleared when the test mode is left.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOOPBACK_PASS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Result of the loopback test: 0 = failed, 1 = passed. Cleared when the test mode is left.
+        #[inline(always)]
+        pub const fn set_LOOPBACK_PASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Include a received SOF in the end check of a complete-split IN transaction: 0 = off, 1 = on. Set it for the Set Address cycle if the old address update method is used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPLIT_IN_SOF(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Include a received SOF in the end check of a complete-split IN transaction: 0 = off, 1 = on. Set it for the Set Address cycle if the old address update method is used.
+        #[inline(always)]
+        pub const fn set_SPLIT_IN_SOF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: When an isochronous IN endpoint has no data: 0 = send no reply, 1 = send an empty DATA0 packet. With no reply a later CSPLIT IN can still retry.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ISO_IN_NULL(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: When an isochronous IN endpoint has no data: 0 = send no reply, 1 = send an empty DATA0 packet. With no reply a later CSPLIT IN can still retry.
+        #[inline(always)]
+        pub const fn set_ISO_IN_NULL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Descriptor lists of all pool endpoints: 0 = 32 entries, 1 = 256 entries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LONG_LIST(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Descriptor lists of all pool endpoints: 0 = 32 entries, 1 = 256 entries.
+        #[inline(always)]
+        pub const fn set_LONG_LIST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Power down the FIFOs when idle: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_PWRDN_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Power down the FIFOs when idle: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_FIFO_PWRDN_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[23\]: 15 kOhm pull-down on D+: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DP_PULLDOWN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 15 kOhm pull-down on D+: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_DP_PULLDOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: 15 kOhm pull-down on D-: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DN_PULLDOWN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 15 kOhm pull-down on D-: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_DN_PULLDOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: PHY internal loopback test: 0 = off, 1 = on. Turn it on together with BIST_EN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_LOOPBACK_EN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: PHY internal loopback test: 0 = off, 1 = on. Turn it on together with BIST_EN.
+        #[inline(always)]
+        pub const fn set_PHY_LOOPBACK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[31\] (read-only): 1 = the PHY clock is running, 0 = it is stopped by the system control unit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_CLK_ON(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): 1 = the PHY clock is running, 0 = it is stopped by the system control unit.
+        #[inline(always)]
+        pub const fn set_PHY_CLK_ON(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for USBHUB_CTRL {
+        #[inline(always)]
+        fn default() -> USBHUB_CTRL {
+            USBHUB_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_CTRL")
+                .field("UPSTREAM_EN", &self.UPSTREAM_EN())
+                .field("FULL_SPEED_ONLY", &self.FULL_SPEED_ONLY())
+                .field("SUSPEND_STOP_CLK", &self.SUSPEND_STOP_CLK())
+                .field("AUTO_WAKEUP", &self.AUTO_WAKEUP())
+                .field("MANUAL_WAKEUP", &self.MANUAL_WAKEUP())
+                .field("WAKEUP_WIDTH", &self.WAKEUP_WIDTH())
+                .field("FORCE_HS", &self.FORCE_HS())
+                .field("FORCE_FAST_TIMER", &self.FORCE_FAST_TIMER())
+                .field("TEST_MODE", &self.TEST_MODE())
+                .field("PHY_RESET_DIS", &self.PHY_RESET_DIS())
+                .field("BIST_EN", &self.BIST_EN())
+                .field("BIST_FAIL", &self.BIST_FAIL())
+                .field("LOOPBACK_DONE", &self.LOOPBACK_DONE())
+                .field("LOOPBACK_PASS", &self.LOOPBACK_PASS())
+                .field("SPLIT_IN_SOF", &self.SPLIT_IN_SOF())
+                .field("ISO_IN_NULL", &self.ISO_IN_NULL())
+                .field("LONG_LIST", &self.LONG_LIST())
+                .field("FIFO_PWRDN_EN", &self.FIFO_PWRDN_EN())
+                .field("DP_PULLDOWN", &self.DP_PULLDOWN())
+                .field("DN_PULLDOWN", &self.DN_PULLDOWN())
+                .field("PHY_LOOPBACK_EN", &self.PHY_LOOPBACK_EN())
+                .field("PHY_CLK_ON", &self.PHY_CLK_ON())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_CTRL {{ UPSTREAM_EN: {=bool:?}, FULL_SPEED_ONLY: {=bool:?}, SUSPEND_STOP_CLK: {=bool:?}, AUTO_WAKEUP: {=bool:?}, MANUAL_WAKEUP: {=bool:?}, WAKEUP_WIDTH: {=bool:?}, FORCE_HS: {=bool:?}, FORCE_FAST_TIMER: {=bool:?}, TEST_MODE: {:?}, PHY_RESET_DIS: {=bool:?}, BIST_EN: {=bool:?}, BIST_FAIL: {=bool:?}, LOOPBACK_DONE: {=bool:?}, LOOPBACK_PASS: {=bool:?}, SPLIT_IN_SOF: {=bool:?}, ISO_IN_NULL: {=bool:?}, LONG_LIST: {=bool:?}, FIFO_PWRDN_EN: {=bool:?}, DP_PULLDOWN: {=bool:?}, DN_PULLDOWN: {=bool:?}, PHY_LOOPBACK_EN: {=bool:?}, PHY_CLK_ON: {=bool:?} }}",
+                self.UPSTREAM_EN(), self.FULL_SPEED_ONLY(), self.SUSPEND_STOP_CLK(), self
+                .AUTO_WAKEUP(), self.MANUAL_WAKEUP(), self.WAKEUP_WIDTH(), self
+                .FORCE_HS(), self.FORCE_FAST_TIMER(), self.TEST_MODE(), self
+                .PHY_RESET_DIS(), self.BIST_EN(), self.BIST_FAIL(), self.LOOPBACK_DONE(),
+                self.LOOPBACK_PASS(), self.SPLIT_IN_SOF(), self.ISO_IN_NULL(), self
+                .LONG_LIST(), self.FIFO_PWRDN_EN(), self.DP_PULLDOWN(), self
+                .DN_PULLDOWN(), self.PHY_LOOPBACK_EN(), self.PHY_CLK_ON()
+            )
+        }
+    }
+    ///Device enable and interrupts.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_DEV_EN_CTRL(pub u32);
+    impl USBHUB_DEV_EN_CTRL {
+        ///Bit \[0\]: Enable the port. Cleared by a bus reset on the upstream port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the port. Cleared by a bus reset on the upstream port.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Speed of the port: 0 = full or low speed, 1 = high speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Speed of the port: 0 = full or low speed, 1 = high speed.
+        #[inline(always)]
+        pub const fn set_HS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt when endpoint 0 receives a SETUP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_SETUP_IE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt when endpoint 0 receives a SETUP.
+        #[inline(always)]
+        pub const fn set_EP0_SETUP_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Interrupt when endpoint 0 finishes an OUT with ACK or STALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_OUT_ACK_IE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Interrupt when endpoint 0 finishes an OUT with ACK or STALL.
+        #[inline(always)]
+        pub const fn set_EP0_OUT_ACK_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Interrupt when endpoint 0 answers an OUT with NAK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_OUT_NAK_IE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Interrupt when endpoint 0 answers an OUT with NAK.
+        #[inline(always)]
+        pub const fn set_EP0_OUT_NAK_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Interrupt when endpoint 0 finishes an IN with ACK or STALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_IN_ACK_IE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Interrupt when endpoint 0 finishes an IN with ACK or STALL.
+        #[inline(always)]
+        pub const fn set_EP0_IN_ACK_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Interrupt when endpoint 0 answers an IN with NAK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_IN_NAK_IE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Interrupt when endpoint 0 answers an IN with NAK.
+        #[inline(always)]
+        pub const fn set_EP0_IN_NAK_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bits \[14:8\]: USB address of the device. Change it between the SETUP and the status stage of a Set Address request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: USB address of the device. Change it between the SETUP and the status stage of a Set Address request.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+    }
+    impl Default for USBHUB_DEV_EN_CTRL {
+        #[inline(always)]
+        fn default() -> USBHUB_DEV_EN_CTRL {
+            USBHUB_DEV_EN_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_DEV_EN_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_DEV_EN_CTRL")
+                .field("EN", &self.EN())
+                .field("HS", &self.HS())
+                .field("EP0_SETUP_IE", &self.EP0_SETUP_IE())
+                .field("EP0_OUT_ACK_IE", &self.EP0_OUT_ACK_IE())
+                .field("EP0_OUT_NAK_IE", &self.EP0_OUT_NAK_IE())
+                .field("EP0_IN_ACK_IE", &self.EP0_IN_ACK_IE())
+                .field("EP0_IN_NAK_IE", &self.EP0_IN_NAK_IE())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_DEV_EN_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_DEV_EN_CTRL {{ EN: {=bool:?}, HS: {=bool:?}, EP0_SETUP_IE: {=bool:?}, EP0_OUT_ACK_IE: {=bool:?}, EP0_OUT_NAK_IE: {=bool:?}, EP0_IN_ACK_IE: {=bool:?}, EP0_IN_NAK_IE: {=bool:?}, ADDR: {=u8:?} }}",
+                self.EN(), self.HS(), self.EP0_SETUP_IE(), self.EP0_OUT_ACK_IE(), self
+                .EP0_OUT_NAK_IE(), self.EP0_IN_ACK_IE(), self.EP0_IN_NAK_IE(), self
+                .ADDR()
+            )
+        }
+    }
+    ///Address of the 64-byte data buffer of endpoint 0, aligned to 8 bytes. It serves IN and OUT.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_DEV_EP0_BUF(pub u32);
+    impl USBHUB_DEV_EP0_BUF {
+        ///Bits \[29:3\]: Buffer address bits 29:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Buffer address bits 29:3.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for USBHUB_DEV_EP0_BUF {
+        #[inline(always)]
+        fn default() -> USBHUB_DEV_EP0_BUF {
+            USBHUB_DEV_EP0_BUF(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_DEV_EP0_BUF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_DEV_EP0_BUF").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_DEV_EP0_BUF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "USBHUB_DEV_EP0_BUF {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Control endpoint 0 of the device.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_DEV_EP0_CTRL(pub u32);
+    impl USBHUB_DEV_EP0_CTRL {
+        ///Bit \[0\]: Answer data and status stages with STALL. Hardware clears it at the next SETUP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STALL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Answer data and status stages with STALL. Hardware clears it at the next SETUP.
+        #[inline(always)]
+        pub const fn set_STALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Data is ready to send. Set it to answer an IN, hardware clears it after the data went out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_READY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Data is ready to send. Set it to answer an IN, hardware clears it after the data went out.
+        #[inline(always)]
+        pub const fn set_IN_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Buffer is ready to receive. Set it to accept an OUT, hardware clears it after the data came in. Do not set it together with IN_READY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_READY(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Buffer is ready to receive. Set it to accept an OUT, hardware clears it after the data came in. Do not set it together with IN_READY.
+        #[inline(always)]
+        pub const fn set_OUT_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[14:8\]: Number of bytes to send by IN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_COUNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Number of bytes to send by IN.
+        #[inline(always)]
+        pub const fn set_IN_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bits \[22:16\] (read-only): Number of bytes received by OUT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_COUNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\] (read-only): Number of bytes received by OUT.
+        #[inline(always)]
+        pub const fn set_OUT_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bits \[25:24\] (read-only): Debug: state of the transmit DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DMA_STATE(&self) -> UsbhubTxDmaState {
+            let val = (self.0 >> 24usize) & 0x03;
+            UsbhubTxDmaState::from_bits(val as u8)
+        }
+        ///Bits \[25:24\] (read-only): Debug: state of the transmit DMA.
+        #[inline(always)]
+        pub const fn set_TX_DMA_STATE(&mut self, val: UsbhubTxDmaState) {
+            self.0 = (self.0 & !(0x03 << 24usize))
+                | (((val.to_bits() as u32) & 0x03) << 24usize);
+        }
+        ///Bit \[26\] (read-only): Debug: in a start-split cycle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START_SPLIT(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): Debug: in a start-split cycle.
+        #[inline(always)]
+        pub const fn set_START_SPLIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): Debug: waiting for a normal IN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_WAIT(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): Debug: waiting for a normal IN.
+        #[inline(always)]
+        pub const fn set_IN_WAIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): Debug: waiting for a complete-split IN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CSPLIT_IN_WAIT(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Debug: waiting for a complete-split IN.
+        #[inline(always)]
+        pub const fn set_CSPLIT_IN_WAIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for USBHUB_DEV_EP0_CTRL {
+        #[inline(always)]
+        fn default() -> USBHUB_DEV_EP0_CTRL {
+            USBHUB_DEV_EP0_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_DEV_EP0_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_DEV_EP0_CTRL")
+                .field("STALL", &self.STALL())
+                .field("IN_READY", &self.IN_READY())
+                .field("OUT_READY", &self.OUT_READY())
+                .field("IN_COUNT", &self.IN_COUNT())
+                .field("OUT_COUNT", &self.OUT_COUNT())
+                .field("TX_DMA_STATE", &self.TX_DMA_STATE())
+                .field("START_SPLIT", &self.START_SPLIT())
+                .field("IN_WAIT", &self.IN_WAIT())
+                .field("CSPLIT_IN_WAIT", &self.CSPLIT_IN_WAIT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_DEV_EP0_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_DEV_EP0_CTRL {{ STALL: {=bool:?}, IN_READY: {=bool:?}, OUT_READY: {=bool:?}, IN_COUNT: {=u8:?}, OUT_COUNT: {=u8:?}, TX_DMA_STATE: {:?}, START_SPLIT: {=bool:?}, IN_WAIT: {=bool:?}, CSPLIT_IN_WAIT: {=bool:?} }}",
+                self.STALL(), self.IN_READY(), self.OUT_READY(), self.IN_COUNT(), self
+                .OUT_COUNT(), self.TX_DMA_STATE(), self.START_SPLIT(), self.IN_WAIT(),
+                self.CSPLIT_IN_WAIT()
+            )
+        }
+    }
+    ///Endpoint 0 events. Set whether or not enabled. Clear a bit by writing 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_DEV_ISR(pub u32);
+    impl USBHUB_DEV_ISR {
+        ///Bit \[0\] (write 1 to clear): SETUP received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_SETUP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): SETUP received.
+        #[inline(always)]
+        pub const fn set_EP0_SETUP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): OUT finished with ACK or STALL, or a PING answered with STALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_OUT_ACK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): OUT finished with ACK or STALL, or a PING answered with STALL.
+        #[inline(always)]
+        pub const fn set_EP0_OUT_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): OUT answered with NAK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_OUT_NAK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): OUT answered with NAK.
+        #[inline(always)]
+        pub const fn set_EP0_OUT_NAK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): IN finished with ACK or STALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_IN_ACK(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): IN finished with ACK or STALL.
+        #[inline(always)]
+        pub const fn set_EP0_IN_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): IN answered with NAK. With EP0_OUT_NAK it shows the stage of a control transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_IN_NAK(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): IN answered with NAK. With EP0_OUT_NAK it shows the stage of a control transfer.
+        #[inline(always)]
+        pub const fn set_EP0_IN_NAK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for USBHUB_DEV_ISR {
+        #[inline(always)]
+        fn default() -> USBHUB_DEV_ISR {
+            USBHUB_DEV_ISR(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_DEV_ISR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_DEV_ISR")
+                .field("EP0_SETUP", &self.EP0_SETUP())
+                .field("EP0_OUT_ACK", &self.EP0_OUT_ACK())
+                .field("EP0_OUT_NAK", &self.EP0_OUT_NAK())
+                .field("EP0_IN_ACK", &self.EP0_IN_ACK())
+                .field("EP0_IN_NAK", &self.EP0_IN_NAK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_DEV_ISR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_DEV_ISR {{ EP0_SETUP: {=bool:?}, EP0_OUT_ACK: {=bool:?}, EP0_OUT_NAK: {=bool:?}, EP0_IN_ACK: {=bool:?}, EP0_IN_NAK: {=bool:?} }}",
+                self.EP0_SETUP(), self.EP0_OUT_ACK(), self.EP0_OUT_NAK(), self
+                .EP0_IN_ACK(), self.EP0_IN_NAK()
+            )
+        }
+    }
+    ///Address of the 64-byte data buffer of hub endpoint 0, aligned to 8 bytes. It serves IN and OUT.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_EP0_BUF(pub u32);
+    impl USBHUB_EP0_BUF {
+        ///Bits \[29:3\]: Buffer address bits 29:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Buffer address bits 29:3.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for USBHUB_EP0_BUF {
+        #[inline(always)]
+        fn default() -> USBHUB_EP0_BUF {
+            USBHUB_EP0_BUF(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_EP0_BUF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_EP0_BUF").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_EP0_BUF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "USBHUB_EP0_BUF {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Control endpoint 0 of the hub.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_EP0_CTRL(pub u32);
+    impl USBHUB_EP0_CTRL {
+        ///Bit \[0\]: Answer data and status stages with STALL. Hardware clears it at the next SETUP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STALL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Answer data and status stages with STALL. Hardware clears it at the next SETUP.
+        #[inline(always)]
+        pub const fn set_STALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Data is ready to send. Set it to answer an IN, hardware clears it after the data went out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_READY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Data is ready to send. Set it to answer an IN, hardware clears it after the data went out.
+        #[inline(always)]
+        pub const fn set_IN_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Buffer is ready to receive. Set it to accept an OUT, hardware clears it after the data came in. Do not set it together with IN_READY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_READY(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Buffer is ready to receive. Set it to accept an OUT, hardware clears it after the data came in. Do not set it together with IN_READY.
+        #[inline(always)]
+        pub const fn set_OUT_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[14:8\]: Number of bytes to send by IN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_COUNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Number of bytes to send by IN.
+        #[inline(always)]
+        pub const fn set_IN_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+        ///Bits \[22:16\] (read-only): Number of bytes received by OUT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_COUNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\] (read-only): Number of bytes received by OUT.
+        #[inline(always)]
+        pub const fn set_OUT_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+    }
+    impl Default for USBHUB_EP0_CTRL {
+        #[inline(always)]
+        fn default() -> USBHUB_EP0_CTRL {
+            USBHUB_EP0_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_EP0_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_EP0_CTRL")
+                .field("STALL", &self.STALL())
+                .field("IN_READY", &self.IN_READY())
+                .field("OUT_READY", &self.OUT_READY())
+                .field("IN_COUNT", &self.IN_COUNT())
+                .field("OUT_COUNT", &self.OUT_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_EP0_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_EP0_CTRL {{ STALL: {=bool:?}, IN_READY: {=bool:?}, OUT_READY: {=bool:?}, IN_COUNT: {=u8:?}, OUT_COUNT: {=u8:?} }}",
+                self.STALL(), self.IN_READY(), self.OUT_READY(), self.IN_COUNT(), self
+                .OUT_COUNT()
+            )
+        }
+    }
+    ///Bitmap that hub endpoint 1 returns. While it is nonzero the host gets it, with all bits 0 the endpoint answers NAK.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_EP1_CHANGE(pub u32);
+    impl USBHUB_EP1_CHANGE {
+        ///Bit \[0\]: Change at the hub itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HUB(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Change at the hub itself.
+        #[inline(always)]
+        pub const fn set_HUB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Change at port 1 (device 1).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Change at port 1 (device 1).
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Change at port 2 (device 2).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Change at port 2 (device 2).
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Change at port 3 (device 3).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Change at port 3 (device 3).
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Change at port 4 (device 4).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Change at port 4 (device 4).
+        #[inline(always)]
+        pub const fn set_PORT4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Change at port 5 (device 5).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Change at port 5 (device 5).
+        #[inline(always)]
+        pub const fn set_PORT5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for USBHUB_EP1_CHANGE {
+        #[inline(always)]
+        fn default() -> USBHUB_EP1_CHANGE {
+            USBHUB_EP1_CHANGE(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_EP1_CHANGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_EP1_CHANGE")
+                .field("HUB", &self.HUB())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .field("PORT4", &self.PORT4())
+                .field("PORT5", &self.PORT5())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_EP1_CHANGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_EP1_CHANGE {{ HUB: {=bool:?}, PORT1: {=bool:?}, PORT2: {=bool:?}, PORT3: {=bool:?}, PORT4: {=bool:?}, PORT5: {=bool:?} }}",
+                self.HUB(), self.PORT1(), self.PORT2(), self.PORT3(), self.PORT4(), self
+                .PORT5()
+            )
+        }
+    }
+    ///Hub endpoint 1, which reports port changes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_EP1_CTRL(pub u32);
+    impl USBHUB_EP1_CTRL {
+        ///Bit \[0\]: Enable the endpoint.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the endpoint.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Answer polls with STALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STALL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Answer polls with STALL.
+        #[inline(always)]
+        pub const fn set_STALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Write 1 to set the data toggle back to DATA0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOGGLE_RESET(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Write 1 to set the data toggle back to DATA0.
+        #[inline(always)]
+        pub const fn set_TOGGLE_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for USBHUB_EP1_CTRL {
+        #[inline(always)]
+        fn default() -> USBHUB_EP1_CTRL {
+            USBHUB_EP1_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_EP1_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_EP1_CTRL")
+                .field("EN", &self.EN())
+                .field("STALL", &self.STALL())
+                .field("TOGGLE_RESET", &self.TOGGLE_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_EP1_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_EP1_CTRL {{ EN: {=bool:?}, STALL: {=bool:?}, TOGGLE_RESET: {=bool:?} }}",
+                self.EN(), self.STALL(), self.TOGGLE_RESET()
+            )
+        }
+    }
+    ///Endpoint setup. An endpoint is reset when it is disabled, and by the reset bits of its device or of the pool in SW_RESET (state only).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_EP_CONFIG(pub u32);
+    impl USBHUB_EP_CONFIG {
+        ///Bit \[0\]: Enable the endpoint. Disabling it resets it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the endpoint. Disabling it resets it.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[3:1\]: Device that owns the endpoint: 0 = root hub, 1 to 5 = downstream device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEVICE(&self) -> u8 {
+            let val = (self.0 >> 1usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[3:1\]: Device that owns the endpoint: 0 = root hub, 1 to 5 = downstream device.
+        #[inline(always)]
+        pub const fn set_DEVICE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 1usize)) | (((val as u32) & 0x07) << 1usize);
+        }
+        ///Bits \[6:4\]: Direction and transfer type. 0 and 1 disable the endpoint.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE(&self) -> UsbhubEpType {
+            let val = (self.0 >> 4usize) & 0x07;
+            UsbhubEpType::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Direction and transfer type. 0 and 1 disable the endpoint.
+        #[inline(always)]
+        pub const fn set_TYPE(&mut self, val: UsbhubEpType) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[11:8\]: Endpoint number as the host sees it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NUMBER(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Endpoint number as the host sees it.
+        #[inline(always)]
+        pub const fn set_NUMBER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bit \[12\]: Answer with STALL until cleared. Bulk and interrupt endpoints only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STALL(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Answer with STALL until cleared. Bulk and interrupt endpoints only.
+        #[inline(always)]
+        pub const fn set_STALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Automatic data toggle: 0 = on, 1 = off. Off: OUT ignores sequence errors, IN takes the PID from the descriptor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOGGLE_DIS(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Automatic data toggle: 0 = on, 1 = off. Off: OUT ignores sequence errors, IN takes the PID from the descriptor.
+        #[inline(always)]
+        pub const fn set_TOGGLE_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bits \[15:14\]: Isochronous: how many data stages (PIDs) of a high speed microframe there are, 0 = 1, 1 = 2, 2 or 3 = 3. Interrupt IN: 0 = fetch the next data after the transaction succeeded, 1 = fetch the next packet at once after sending one.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FETCH(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\]: Isochronous: how many data stages (PIDs) of a high speed microframe there are, 0 = 1, 1 = 2, 2 or 3 = 3. Interrupt IN: 0 = fetch the next data after the transaction succeeded, 1 = fetch the next packet at once after sending one.
+        #[inline(always)]
+        pub const fn set_FETCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[25:16\]: Largest packet in bytes, 0 = 1024. OUT: longer packets are refused with NAK. IN: size of one packet, used with BUF_MODE to pack several packets into one descriptor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_PACKET(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\]: Largest packet in bytes, 0 = 1024. OUT: longer packets are refused with NAK. IN: size of one packet, used with BUF_MODE to pack several packets into one descriptor.
+        #[inline(always)]
+        pub const fn set_MAX_PACKET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+        ///Bit \[27\]: Interrupt when a burst of transactions stops for more than one SOF period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LONG_IDLE_IE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Interrupt when a burst of transactions stops for more than one SOF period.
+        #[inline(always)]
+        pub const fn set_LONG_IDLE_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bits \[31:28\]: Interrupt when this many descriptors are left in the list, to give the firmware time to react. 0 = off. 256-entry lists only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PREEMPT_STAGES(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\]: Interrupt when this many descriptors are left in the list, to give the firmware time to react. 0 = off. 256-entry lists only.
+        #[inline(always)]
+        pub const fn set_PREEMPT_STAGES(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for USBHUB_EP_CONFIG {
+        #[inline(always)]
+        fn default() -> USBHUB_EP_CONFIG {
+            USBHUB_EP_CONFIG(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_EP_CONFIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_EP_CONFIG")
+                .field("EN", &self.EN())
+                .field("DEVICE", &self.DEVICE())
+                .field("TYPE", &self.TYPE())
+                .field("NUMBER", &self.NUMBER())
+                .field("STALL", &self.STALL())
+                .field("TOGGLE_DIS", &self.TOGGLE_DIS())
+                .field("FETCH", &self.FETCH())
+                .field("MAX_PACKET", &self.MAX_PACKET())
+                .field("LONG_IDLE_IE", &self.LONG_IDLE_IE())
+                .field("PREEMPT_STAGES", &self.PREEMPT_STAGES())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_EP_CONFIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_EP_CONFIG {{ EN: {=bool:?}, DEVICE: {=u8:?}, TYPE: {:?}, NUMBER: {=u8:?}, STALL: {=bool:?}, TOGGLE_DIS: {=bool:?}, FETCH: {=u8:?}, MAX_PACKET: {=u16:?}, LONG_IDLE_IE: {=bool:?}, PREEMPT_STAGES: {=u8:?} }}",
+                self.EN(), self.DEVICE(), self.TYPE(), self.NUMBER(), self.STALL(), self
+                .TOGGLE_DIS(), self.FETCH(), self.MAX_PACKET(), self.LONG_IDLE_IE(), self
+                .PREEMPT_STAGES()
+            )
+        }
+    }
+    ///Address of the descriptor list (aligned to 8 bytes) or, without a list, of the data buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_EP_DMA_ADDR(pub u32);
+    impl USBHUB_EP_DMA_ADDR {
+        ///Bits \[29:3\]: Address bits 29:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Address bits 29:3.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for USBHUB_EP_DMA_ADDR {
+        #[inline(always)]
+        fn default() -> USBHUB_EP_DMA_ADDR {
+            USBHUB_EP_DMA_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_EP_DMA_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_EP_DMA_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_EP_DMA_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "USBHUB_EP_DMA_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Control of the descriptor list or single buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_EP_DMA_CTRL(pub u32);
+    impl USBHUB_EP_DMA_CTRL {
+        ///Bit \[0\]: Descriptor list mode, as a ring of 32 or 256 entries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LIST_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Descriptor list mode, as a ring of 32 or 256 entries.
+        #[inline(always)]
+        pub const fn set_LIST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Single buffer mode. Writing 1 to WPTR in DMA_PTR starts a transfer, hardware clears it when done. Wins over LIST_EN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SINGLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Single buffer mode. Writing 1 to WPTR in DMA_PTR starts a transfer, hardware clears it when done. Wins over LIST_EN.
+        #[inline(always)]
+        pub const fn set_SINGLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Reset the descriptor handling and flush buffers while 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LIST_RESET(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Reset the descriptor handling and flush buffers while 1.
+        #[inline(always)]
+        pub const fn set_LIST_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: OUT: 0 = buffers anywhere, 1 = buffers one after the other, each MAX_PACKET long, for shorter delays. IN: 0 = one packet per descriptor, 1 = up to 8 packets or 4096 bytes in one descriptor. Reset the list after changing it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_MODE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: OUT: 0 = buffers anywhere, 1 = buffers one after the other, each MAX_PACKET long, for shorter delays. IN: 0 = one packet per descriptor, 1 = up to 8 packets or 4096 bytes in one descriptor. Reset the list after changing it.
+        #[inline(always)]
+        pub const fn set_BUF_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[7:4\] (read-only): Debug: state of the endpoint DMA. 0 and 8 are idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATE(&self) -> UsbhubEpState {
+            let val = (self.0 >> 4usize) & 0x0f;
+            UsbhubEpState::from_bits(val as u8)
+        }
+        ///Bits \[7:4\] (read-only): Debug: state of the endpoint DMA. 0 and 8 are idle.
+        #[inline(always)]
+        pub const fn set_STATE(&mut self, val: UsbhubEpState) {
+            self.0 = (self.0 & !(0x0f << 4usize))
+                | (((val.to_bits() as u32) & 0x0f) << 4usize);
+        }
+        ///Bit \[8\] (read-only): Debug: in a start-split cycle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START_SPLIT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Debug: in a start-split cycle.
+        #[inline(always)]
+        pub const fn set_START_SPLIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[10:9\] (read-only): Debug: automatic toggle count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOGGLE_COUNT(&self) -> u8 {
+            let val = (self.0 >> 9usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[10:9\] (read-only): Debug: automatic toggle count.
+        #[inline(always)]
+        pub const fn set_TOGGLE_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 9usize)) | (((val as u32) & 0x03) << 9usize);
+        }
+        ///Bit \[11\] (read-only): Debug: waiting for a complete-split IN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CSPLIT_IN_WAIT(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Debug: waiting for a complete-split IN.
+        #[inline(always)]
+        pub const fn set_CSPLIT_IN_WAIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Debug: the current descriptor asks for an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_FLAG(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Debug: the current descriptor asks for an interrupt.
+        #[inline(always)]
+        pub const fn set_IRQ_FLAG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Short packet received by OUT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHORT_IRQ(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Short packet received by OUT.
+        #[inline(always)]
+        pub const fn set_SHORT_IRQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): Few descriptors left in the list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PREEMPT_IRQ(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): Few descriptors left in the list.
+        #[inline(always)]
+        pub const fn set_PREEMPT_IRQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Burst of transactions stopped for more than one SOF period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LONG_IDLE_IRQ(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Burst of transactions stopped for more than one SOF period.
+        #[inline(always)]
+        pub const fn set_LONG_IDLE_IRQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[19:16\] (read-only): Debug: index of the IN buffer in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_INDEX(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\] (read-only): Debug: index of the IN buffer in use.
+        #[inline(always)]
+        pub const fn set_TX_INDEX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bit \[20\] (read-only): Debug: an IN buffer is in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_BUSY(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): Debug: an IN buffer is in use.
+        #[inline(always)]
+        pub const fn set_TX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for USBHUB_EP_DMA_CTRL {
+        #[inline(always)]
+        fn default() -> USBHUB_EP_DMA_CTRL {
+            USBHUB_EP_DMA_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_EP_DMA_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_EP_DMA_CTRL")
+                .field("LIST_EN", &self.LIST_EN())
+                .field("SINGLE", &self.SINGLE())
+                .field("LIST_RESET", &self.LIST_RESET())
+                .field("BUF_MODE", &self.BUF_MODE())
+                .field("STATE", &self.STATE())
+                .field("START_SPLIT", &self.START_SPLIT())
+                .field("TOGGLE_COUNT", &self.TOGGLE_COUNT())
+                .field("CSPLIT_IN_WAIT", &self.CSPLIT_IN_WAIT())
+                .field("IRQ_FLAG", &self.IRQ_FLAG())
+                .field("SHORT_IRQ", &self.SHORT_IRQ())
+                .field("PREEMPT_IRQ", &self.PREEMPT_IRQ())
+                .field("LONG_IDLE_IRQ", &self.LONG_IDLE_IRQ())
+                .field("TX_INDEX", &self.TX_INDEX())
+                .field("TX_BUSY", &self.TX_BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_EP_DMA_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_EP_DMA_CTRL {{ LIST_EN: {=bool:?}, SINGLE: {=bool:?}, LIST_RESET: {=bool:?}, BUF_MODE: {=bool:?}, STATE: {:?}, START_SPLIT: {=bool:?}, TOGGLE_COUNT: {=u8:?}, CSPLIT_IN_WAIT: {=bool:?}, IRQ_FLAG: {=bool:?}, SHORT_IRQ: {=bool:?}, PREEMPT_IRQ: {=bool:?}, LONG_IDLE_IRQ: {=bool:?}, TX_INDEX: {=u8:?}, TX_BUSY: {=bool:?} }}",
+                self.LIST_EN(), self.SINGLE(), self.LIST_RESET(), self.BUF_MODE(), self
+                .STATE(), self.START_SPLIT(), self.TOGGLE_COUNT(), self.CSPLIT_IN_WAIT(),
+                self.IRQ_FLAG(), self.SHORT_IRQ(), self.PREEMPT_IRQ(), self
+                .LONG_IDLE_IRQ(), self.TX_INDEX(), self.TX_BUSY()
+            )
+        }
+    }
+    ///Pointers of the descriptor list, and status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_EP_DMA_PTR(pub u32);
+    impl USBHUB_EP_DMA_PTR {
+        ///Bits \[7:0\]: Next descriptor the firmware writes. Descriptor WPTR is not valid yet. RPTR = WPTR means empty, WPTR = RPTR - 1 means full. Both pointers are cleared by a device or bus reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WPTR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Next descriptor the firmware writes. Descriptor WPTR is not valid yet. RPTR = WPTR means empty, WPTR = RPTR - 1 means full. Both pointers are cleared by a device or bus reset.
+        #[inline(always)]
+        pub const fn set_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Descriptor the DMA reads next. Writable only with the list disabled and single mode off. Read it until two reads agree. To set it: clear DMA_CTRL, wait for state 0 or 8, write, enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPTR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Descriptor the DMA reads next. Writable only with the list disabled and single mode off. Read it until two reads agree. To set it: clear DMA_CTRL, wait for state 0 or 8, write, enable.
+        #[inline(always)]
+        pub const fn set_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[26:16\]: Size in bytes. IN: of the packet to send. OUT, single mode: of the packet received, set by hardware. OUT, list mode: largest packet, a shorter one raises the ACK interrupt. Write it only while the list is disabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PACKET_SIZE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Size in bytes. IN: of the packet to send. OUT, single mode: of the packet received, set by hardware. OUT, list mode: largest packet, a shorter one raises the ACK interrupt. Write it only while the list is disabled.
+        #[inline(always)]
+        pub const fn set_PACKET_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+        ///Bits \[29:28\]: Data PID for the next transaction. Writable in single mode, IN, with automatic toggle off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOGGLE(&self) -> UsbhubDataPid {
+            let val = (self.0 >> 28usize) & 0x03;
+            UsbhubDataPid::from_bits(val as u8)
+        }
+        ///Bits \[29:28\]: Data PID for the next transaction. Writable in single mode, IN, with automatic toggle off.
+        #[inline(always)]
+        pub const fn set_TOGGLE(&mut self, val: UsbhubDataPid) {
+            self.0 = (self.0 & !(0x03 << 28usize))
+                | (((val.to_bits() as u32) & 0x03) << 28usize);
+        }
+        ///Bit \[30\] (write 1 to clear): Same flag as DMA_CTRL.LONG_IDLE_IRQ.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LONG_IDLE_IRQ(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write 1 to clear): Same flag as DMA_CTRL.LONG_IDLE_IRQ.
+        #[inline(always)]
+        pub const fn set_LONG_IDLE_IRQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): The list is empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EMPTY(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): The list is empty.
+        #[inline(always)]
+        pub const fn set_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for USBHUB_EP_DMA_PTR {
+        #[inline(always)]
+        fn default() -> USBHUB_EP_DMA_PTR {
+            USBHUB_EP_DMA_PTR(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_EP_DMA_PTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_EP_DMA_PTR")
+                .field("WPTR", &self.WPTR())
+                .field("RPTR", &self.RPTR())
+                .field("PACKET_SIZE", &self.PACKET_SIZE())
+                .field("TOGGLE", &self.TOGGLE())
+                .field("LONG_IDLE_IRQ", &self.LONG_IDLE_IRQ())
+                .field("EMPTY", &self.EMPTY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_EP_DMA_PTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_EP_DMA_PTR {{ WPTR: {=u8:?}, RPTR: {=u8:?}, PACKET_SIZE: {=u16:?}, TOGGLE: {:?}, LONG_IDLE_IRQ: {=bool:?}, EMPTY: {=bool:?} }}",
+                self.WPTR(), self.RPTR(), self.PACKET_SIZE(), self.TOGGLE(), self
+                .LONG_IDLE_IRQ(), self.EMPTY()
+            )
+        }
+    }
+    ///Sets the data toggle of one pool endpoint. For control, bulk and interrupt endpoints only. Reads 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_EP_TOGGLE(pub u32);
+    impl USBHUB_EP_TOGGLE {
+        ///Bits \[4:0\] (write-only): Pool endpoint, 0 to 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INDEX(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\] (write-only): Pool endpoint, 0 to 14.
+        #[inline(always)]
+        pub const fn set_INDEX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bit \[8\] (write-only): Value to set: 0 = DATA0, 1 = DATA1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write-only): Value to set: 0 = DATA0, 1 = DATA1.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for USBHUB_EP_TOGGLE {
+        #[inline(always)]
+        fn default() -> USBHUB_EP_TOGGLE {
+            USBHUB_EP_TOGGLE(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_EP_TOGGLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_EP_TOGGLE")
+                .field("INDEX", &self.INDEX())
+                .field("VALUE", &self.VALUE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_EP_TOGGLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "USBHUB_EP_TOGGLE {{ INDEX: {=u8:?}, VALUE: {=bool:?} }}", self
+                .INDEX(), self.VALUE()
+            )
+        }
+    }
+    ///Interrupt enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_IER(pub u32);
+    impl USBHUB_IER {
+        ///Bit \[0\]: Hub endpoint 0, SETUP packet received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_SETUP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Hub endpoint 0, SETUP packet received.
+        #[inline(always)]
+        pub const fn set_EP0_SETUP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Hub endpoint 0, OUT packet answered with ACK or STALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_OUT_ACK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Hub endpoint 0, OUT packet answered with ACK or STALL.
+        #[inline(always)]
+        pub const fn set_EP0_OUT_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Hub endpoint 0, OUT packet answered with NAK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_OUT_NAK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Hub endpoint 0, OUT packet answered with NAK.
+        #[inline(always)]
+        pub const fn set_EP0_OUT_NAK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Hub endpoint 0, IN packet sent with ACK or STALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_IN_ACK(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Hub endpoint 0, IN packet sent with ACK or STALL.
+        #[inline(always)]
+        pub const fn set_EP0_IN_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Hub endpoint 0, IN packet answered with NAK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_IN_NAK(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Hub endpoint 0, IN packet answered with NAK.
+        #[inline(always)]
+        pub const fn set_EP0_IN_NAK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Hub endpoint 1, IN packet sent with ACK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP1_IN_ACK(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Hub endpoint 1, IN packet sent with ACK.
+        #[inline(always)]
+        pub const fn set_EP1_IN_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Bus reset. Hardware drops the connection state, the firmware must do the same.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_RESET(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Bus reset. Hardware drops the connection state, the firmware must do the same.
+        #[inline(always)]
+        pub const fn set_BUS_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Entering suspend. Leave it off if the firmware has nothing to do on suspend.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Entering suspend. Leave it off if the firmware has nothing to do on suspend.
+        #[inline(always)]
+        pub const fn set_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Resume from suspend. Leave it off if the firmware has nothing to do on resume.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESUME(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Resume from suspend. Leave it off if the firmware has nothing to do on resume.
+        #[inline(always)]
+        pub const fn set_RESUME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Interrupt of device 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Interrupt of device 1.
+        #[inline(always)]
+        pub const fn set_DEV1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Interrupt of device 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Interrupt of device 2.
+        #[inline(always)]
+        pub const fn set_DEV2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Interrupt of device 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Interrupt of device 3.
+        #[inline(always)]
+        pub const fn set_DEV3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Interrupt of device 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Interrupt of device 4.
+        #[inline(always)]
+        pub const fn set_DEV4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Interrupt of device 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Interrupt of device 5.
+        #[inline(always)]
+        pub const fn set_DEV5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[16\]: Interrupts of the ACK or STALL status of the endpoint pool.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP_ACK(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Interrupts of the ACK or STALL status of the endpoint pool.
+        #[inline(always)]
+        pub const fn set_EP_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Interrupts of the NAK status of the endpoint pool.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP_NAK(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Interrupts of the NAK status of the endpoint pool.
+        #[inline(always)]
+        pub const fn set_EP_NAK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for USBHUB_IER {
+        #[inline(always)]
+        fn default() -> USBHUB_IER {
+            USBHUB_IER(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_IER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_IER")
+                .field("EP0_SETUP", &self.EP0_SETUP())
+                .field("EP0_OUT_ACK", &self.EP0_OUT_ACK())
+                .field("EP0_OUT_NAK", &self.EP0_OUT_NAK())
+                .field("EP0_IN_ACK", &self.EP0_IN_ACK())
+                .field("EP0_IN_NAK", &self.EP0_IN_NAK())
+                .field("EP1_IN_ACK", &self.EP1_IN_ACK())
+                .field("BUS_RESET", &self.BUS_RESET())
+                .field("SUSPEND", &self.SUSPEND())
+                .field("RESUME", &self.RESUME())
+                .field("DEV1", &self.DEV1())
+                .field("DEV2", &self.DEV2())
+                .field("DEV3", &self.DEV3())
+                .field("DEV4", &self.DEV4())
+                .field("DEV5", &self.DEV5())
+                .field("EP_ACK", &self.EP_ACK())
+                .field("EP_NAK", &self.EP_NAK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_IER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_IER {{ EP0_SETUP: {=bool:?}, EP0_OUT_ACK: {=bool:?}, EP0_OUT_NAK: {=bool:?}, EP0_IN_ACK: {=bool:?}, EP0_IN_NAK: {=bool:?}, EP1_IN_ACK: {=bool:?}, BUS_RESET: {=bool:?}, SUSPEND: {=bool:?}, RESUME: {=bool:?}, DEV1: {=bool:?}, DEV2: {=bool:?}, DEV3: {=bool:?}, DEV4: {=bool:?}, DEV5: {=bool:?}, EP_ACK: {=bool:?}, EP_NAK: {=bool:?} }}",
+                self.EP0_SETUP(), self.EP0_OUT_ACK(), self.EP0_OUT_NAK(), self
+                .EP0_IN_ACK(), self.EP0_IN_NAK(), self.EP1_IN_ACK(), self.BUS_RESET(),
+                self.SUSPEND(), self.RESUME(), self.DEV1(), self.DEV2(), self.DEV3(),
+                self.DEV4(), self.DEV5(), self.EP_ACK(), self.EP_NAK()
+            )
+        }
+    }
+    ///Debug: counters of failed isochronous transactions, from missing buffer or data. Any write clears both.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_ISO_FAIL(pub u32);
+    impl USBHUB_ISO_FAIL {
+        ///Bits \[9:0\]: Failed IN transactions.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IN_COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Failed IN transactions.
+        #[inline(always)]
+        pub const fn set_IN_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\]: Failed OUT transactions.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_COUNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\]: Failed OUT transactions.
+        #[inline(always)]
+        pub const fn set_OUT_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for USBHUB_ISO_FAIL {
+        #[inline(always)]
+        fn default() -> USBHUB_ISO_FAIL {
+            USBHUB_ISO_FAIL(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_ISO_FAIL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_ISO_FAIL")
+                .field("IN_COUNT", &self.IN_COUNT())
+                .field("OUT_COUNT", &self.OUT_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_ISO_FAIL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "USBHUB_ISO_FAIL {{ IN_COUNT: {=u16:?}, OUT_COUNT: {=u16:?} }}", self
+                .IN_COUNT(), self.OUT_COUNT()
+            )
+        }
+    }
+    ///Interrupt status. Set by events whether or not they are enabled. Clear a bit by writing 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_ISR(pub u32);
+    impl USBHUB_ISR {
+        ///Bit \[0\] (write 1 to clear): Hub endpoint 0 received a SETUP packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_SETUP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Hub endpoint 0 received a SETUP packet.
+        #[inline(always)]
+        pub const fn set_EP0_SETUP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Hub endpoint 0 finished an OUT with ACK or STALL, or answered a PING with STALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_OUT_ACK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Hub endpoint 0 finished an OUT with ACK or STALL, or answered a PING with STALL.
+        #[inline(always)]
+        pub const fn set_EP0_OUT_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Hub endpoint 0 answered an OUT or PING with NAK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_OUT_NAK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Hub endpoint 0 answered an OUT or PING with NAK.
+        #[inline(always)]
+        pub const fn set_EP0_OUT_NAK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Hub endpoint 0 finished an IN transaction with ACK or STALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_IN_ACK(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Hub endpoint 0 finished an IN transaction with ACK or STALL.
+        #[inline(always)]
+        pub const fn set_EP0_IN_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Hub endpoint 0 answered an IN with NAK. With EP0_OUT_NAK it shows the stage of a control transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP0_IN_NAK(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Hub endpoint 0 answered an IN with NAK. With EP0_OUT_NAK it shows the stage of a control transfer.
+        #[inline(always)]
+        pub const fn set_EP0_IN_NAK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Hub endpoint 1 finished an IN transaction with ACK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP1_IN_ACK(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Hub endpoint 1 finished an IN transaction with ACK.
+        #[inline(always)]
+        pub const fn set_EP1_IN_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): A bus reset happened.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_RESET(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): A bus reset happened.
+        #[inline(always)]
+        pub const fn set_BUS_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): The upstream port has entered suspend.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): The upstream port has entered suspend.
+        #[inline(always)]
+        pub const fn set_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): The upstream port has left suspend.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESUME(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): The upstream port has left suspend.
+        #[inline(always)]
+        pub const fn set_RESUME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Device 1 has an interrupt. See its own status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Device 1 has an interrupt. See its own status.
+        #[inline(always)]
+        pub const fn set_DEV1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Device 2 has an interrupt. See its own status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Device 2 has an interrupt. See its own status.
+        #[inline(always)]
+        pub const fn set_DEV2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Device 3 has an interrupt. See its own status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Device 3 has an interrupt. See its own status.
+        #[inline(always)]
+        pub const fn set_DEV3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Device 4 has an interrupt. See its own status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Device 4 has an interrupt. See its own status.
+        #[inline(always)]
+        pub const fn set_DEV4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Device 5 has an interrupt. See its own status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV5(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Device 5 has an interrupt. See its own status.
+        #[inline(always)]
+        pub const fn set_DEV5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[16\] (read-only): An endpoint of the pool sent ACK or STALL. See EP_ACK_ISR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP_ACK(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): An endpoint of the pool sent ACK or STALL. See EP_ACK_ISR.
+        #[inline(always)]
+        pub const fn set_EP_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): An endpoint of the pool sent NAK. See EP_NAK_ISR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP_NAK(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): An endpoint of the pool sent NAK. See EP_NAK_ISR.
+        #[inline(always)]
+        pub const fn set_EP_NAK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): The USB command bus is stuck.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_DEADLOCK(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): The USB command bus is stuck.
+        #[inline(always)]
+        pub const fn set_CMD_DEADLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+    }
+    impl Default for USBHUB_ISR {
+        #[inline(always)]
+        fn default() -> USBHUB_ISR {
+            USBHUB_ISR(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_ISR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_ISR")
+                .field("EP0_SETUP", &self.EP0_SETUP())
+                .field("EP0_OUT_ACK", &self.EP0_OUT_ACK())
+                .field("EP0_OUT_NAK", &self.EP0_OUT_NAK())
+                .field("EP0_IN_ACK", &self.EP0_IN_ACK())
+                .field("EP0_IN_NAK", &self.EP0_IN_NAK())
+                .field("EP1_IN_ACK", &self.EP1_IN_ACK())
+                .field("BUS_RESET", &self.BUS_RESET())
+                .field("SUSPEND", &self.SUSPEND())
+                .field("RESUME", &self.RESUME())
+                .field("DEV1", &self.DEV1())
+                .field("DEV2", &self.DEV2())
+                .field("DEV3", &self.DEV3())
+                .field("DEV4", &self.DEV4())
+                .field("DEV5", &self.DEV5())
+                .field("EP_ACK", &self.EP_ACK())
+                .field("EP_NAK", &self.EP_NAK())
+                .field("CMD_DEADLOCK", &self.CMD_DEADLOCK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_ISR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_ISR {{ EP0_SETUP: {=bool:?}, EP0_OUT_ACK: {=bool:?}, EP0_OUT_NAK: {=bool:?}, EP0_IN_ACK: {=bool:?}, EP0_IN_NAK: {=bool:?}, EP1_IN_ACK: {=bool:?}, BUS_RESET: {=bool:?}, SUSPEND: {=bool:?}, RESUME: {=bool:?}, DEV1: {=bool:?}, DEV2: {=bool:?}, DEV3: {=bool:?}, DEV4: {=bool:?}, DEV5: {=bool:?}, EP_ACK: {=bool:?}, EP_NAK: {=bool:?}, CMD_DEADLOCK: {=bool:?} }}",
+                self.EP0_SETUP(), self.EP0_OUT_ACK(), self.EP0_OUT_NAK(), self
+                .EP0_IN_ACK(), self.EP0_IN_NAK(), self.EP1_IN_ACK(), self.BUS_RESET(),
+                self.SUSPEND(), self.RESUME(), self.DEV1(), self.DEV2(), self.DEV3(),
+                self.DEV4(), self.DEV5(), self.EP_ACK(), self.EP_NAK(), self
+                .CMD_DEADLOCK()
+            )
+        }
+    }
+    ///Debug: state of the bus.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_STATUS(pub u32);
+    impl USBHUB_STATUS {
+        ///Bits \[6:0\]: Device address of the last transaction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LAST_ADDR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Device address of the last transaction.
+        #[inline(always)]
+        pub const fn set_LAST_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bits \[11:8\]: Endpoint number of the last transaction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LAST_EP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Endpoint number of the last transaction.
+        #[inline(always)]
+        pub const fn set_LAST_EP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[13:12\]: Transceiver mode: 0 = normal, 1 = not driving, 2 = no bit stuffing and no NRZI, 3 = reserved.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPMODE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[13:12\]: Transceiver mode: 0 = normal, 1 = not driving, 2 = no bit stuffing and no NRZI, 3 = reserved.
+        #[inline(always)]
+        pub const fn set_OPMODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
+        }
+        ///Bit \[14\]: Termination: 0 = high speed, 1 = full speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TERM_SELECT(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Termination: 0 = high speed, 1 = full speed.
+        #[inline(always)]
+        pub const fn set_TERM_SELECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Transceiver: 0 = high speed, 1 = full speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XCVR_SELECT(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Transceiver: 0 = high speed, 1 = full speed.
+        #[inline(always)]
+        pub const fn set_XCVR_SELECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[26:16\]: Last frame number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRAME(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\]: Last frame number.
+        #[inline(always)]
+        pub const fn set_FRAME(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+        ///Bit \[27\]: Speed: 0 = full, 1 = high. Read it after the first packet that follows a bus reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Speed: 0 = full, 1 = high. Read it after the first packet that follows a bus reset.
+        #[inline(always)]
+        pub const fn set_SPEED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: State of the D+ line.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE_DP(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: State of the D+ line.
+        #[inline(always)]
+        pub const fn set_LINE_DP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: State of the D- line.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE_DN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: State of the D- line.
+        #[inline(always)]
+        pub const fn set_LINE_DN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: In bus reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_RESET(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: In bus reset.
+        #[inline(always)]
+        pub const fn set_BUS_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: In suspend.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: In suspend.
+        #[inline(always)]
+        pub const fn set_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for USBHUB_STATUS {
+        #[inline(always)]
+        fn default() -> USBHUB_STATUS {
+            USBHUB_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_STATUS")
+                .field("LAST_ADDR", &self.LAST_ADDR())
+                .field("LAST_EP", &self.LAST_EP())
+                .field("OPMODE", &self.OPMODE())
+                .field("TERM_SELECT", &self.TERM_SELECT())
+                .field("XCVR_SELECT", &self.XCVR_SELECT())
+                .field("FRAME", &self.FRAME())
+                .field("SPEED", &self.SPEED())
+                .field("LINE_DP", &self.LINE_DP())
+                .field("LINE_DN", &self.LINE_DN())
+                .field("BUS_RESET", &self.BUS_RESET())
+                .field("SUSPEND", &self.SUSPEND())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_STATUS {{ LAST_ADDR: {=u8:?}, LAST_EP: {=u8:?}, OPMODE: {=u8:?}, TERM_SELECT: {=bool:?}, XCVR_SELECT: {=bool:?}, FRAME: {=u16:?}, SPEED: {=bool:?}, LINE_DP: {=bool:?}, LINE_DN: {=bool:?}, BUS_RESET: {=bool:?}, SUSPEND: {=bool:?} }}",
+                self.LAST_ADDR(), self.LAST_EP(), self.OPMODE(), self.TERM_SELECT(), self
+                .XCVR_SELECT(), self.FRAME(), self.SPEED(), self.LINE_DP(), self
+                .LINE_DN(), self.BUS_RESET(), self.SUSPEND()
+            )
+        }
+    }
+    ///Reset of the controllers. Only state is reset, registers keep their values. Set a bit to start the reset and clear it to end it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_SW_RESET(pub u32);
+    impl USBHUB_SW_RESET {
+        ///Bit \[0\]: Root hub.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROOT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Root hub.
+        #[inline(always)]
+        pub const fn set_ROOT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Device 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Device 1.
+        #[inline(always)]
+        pub const fn set_DEV1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Device 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Device 2.
+        #[inline(always)]
+        pub const fn set_DEV2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Device 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Device 3.
+        #[inline(always)]
+        pub const fn set_DEV3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Device 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Device 4.
+        #[inline(always)]
+        pub const fn set_DEV4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Device 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEV5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Device 5.
+        #[inline(always)]
+        pub const fn set_DEV5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[8\]: DMA controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: DMA controller.
+        #[inline(always)]
+        pub const fn set_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Endpoint pool.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP_POOL(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Endpoint pool.
+        #[inline(always)]
+        pub const fn set_EP_POOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for USBHUB_SW_RESET {
+        #[inline(always)]
+        fn default() -> USBHUB_SW_RESET {
+            USBHUB_SW_RESET(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_SW_RESET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_SW_RESET")
+                .field("ROOT", &self.ROOT())
+                .field("DEV1", &self.DEV1())
+                .field("DEV2", &self.DEV2())
+                .field("DEV3", &self.DEV3())
+                .field("DEV4", &self.DEV4())
+                .field("DEV5", &self.DEV5())
+                .field("DMA", &self.DMA())
+                .field("EP_POOL", &self.EP_POOL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_SW_RESET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "USBHUB_SW_RESET {{ ROOT: {=bool:?}, DEV1: {=bool:?}, DEV2: {=bool:?}, DEV3: {=bool:?}, DEV4: {=bool:?}, DEV5: {=bool:?}, DMA: {=bool:?}, EP_POOL: {=bool:?} }}",
+                self.ROOT(), self.DEV1(), self.DEV2(), self.DEV3(), self.DEV4(), self
+                .DEV5(), self.DMA(), self.EP_POOL()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct USBHUB_VALUE32(pub u32);
+    impl USBHUB_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for USBHUB_VALUE32 {
+        #[inline(always)]
+        fn default() -> USBHUB_VALUE32 {
+            USBHUB_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for USBHUB_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("USBHUB_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for USBHUB_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "USBHUB_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///One bit for each pool endpoint.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UsbhubEpBitsEn(pub u32);
+    impl UsbhubEpBitsEn {
+        ///Bits \[14:0\]: Bit n is pool endpoint n: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\]: Bit n is pool endpoint n: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_EP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+    }
+    impl Default for UsbhubEpBitsEn {
+        #[inline(always)]
+        fn default() -> UsbhubEpBitsEn {
+            UsbhubEpBitsEn(0)
+        }
+    }
+    impl core::fmt::Debug for UsbhubEpBitsEn {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UsbhubEpBitsEn").field("EP", &self.EP()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UsbhubEpBitsEn {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UsbhubEpBitsEn {{ EP: {=u16:?} }}", self.EP())
+        }
+    }
+    ///One bit for each pool endpoint.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UsbhubEpBitsSts(pub u32);
+    impl UsbhubEpBitsSts {
+        ///Bits \[14:0\] (write 1 to clear): Bit n is pool endpoint n. Clear it by writing 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EP(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\] (write 1 to clear): Bit n is pool endpoint n. Clear it by writing 1.
+        #[inline(always)]
+        pub const fn set_EP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+    }
+    impl Default for UsbhubEpBitsSts {
+        #[inline(always)]
+        fn default() -> UsbhubEpBitsSts {
+            UsbhubEpBitsSts(0)
+        }
+    }
+    impl core::fmt::Debug for UsbhubEpBitsSts {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UsbhubEpBitsSts").field("EP", &self.EP()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UsbhubEpBitsSts {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UsbhubEpBitsSts {{ EP: {=u16:?} }}", self.EP())
+        }
+    }
+    ///Data PID.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UsbhubDataPid {
+        ///DATA0.
+        DATA0 = 0x0,
+        ///DATA2.
+        DATA2 = 0x01,
+        ///DATA1.
+        DATA1 = 0x02,
+        ///MDATA.
+        MDATA = 0x03,
+    }
+    impl UsbhubDataPid {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UsbhubDataPid {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UsbhubDataPid {
+        #[inline(always)]
+        fn from(val: u8) -> UsbhubDataPid {
+            UsbhubDataPid::from_bits(val)
+        }
+    }
+    impl From<UsbhubDataPid> for u8 {
+        #[inline(always)]
+        fn from(val: UsbhubDataPid) -> u8 {
+            UsbhubDataPid::to_bits(val)
+        }
+    }
+    ///State of the endpoint DMA.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UsbhubEpState {
+        ///Receive idle.
+        RX_IDLE = 0x0,
+        ///Receive: reading the descriptor is requested.
+        RX_DESC_REQ = 0x01,
+        ///Receive: reading the descriptor is granted.
+        RX_DESC_GRANT = 0x02,
+        ///Receive: descriptor read and buffer ready.
+        RX_DESC_READY = 0x03,
+        ///OUT data comes in.
+        RX_DATA = 0x04,
+        ///Receive: OUT acknowledged, write back of the descriptor requested.
+        RX_WRITEBACK_REQ = 0x05,
+        ///Receive: write back granted.
+        RX_WRITEBACK_GRANT = 0x06,
+        ///Receive: DMA done.
+        RX_DONE = 0x07,
+        ///Transmit idle.
+        TX_IDLE = 0x08,
+        ///Transmit: reading the descriptor is requested.
+        TX_DESC_REQ = 0x09,
+        ///Transmit: reading the descriptor is granted.
+        TX_DESC_GRANT = 0x0a,
+        ///Transmit: descriptor read and buffer ready.
+        TX_DESC_READY = 0x0b,
+        ///Transmit: fetching IN data is requested.
+        TX_FETCH_REQ = 0x0c,
+        ///Transmit: IN data ready.
+        TX_DATA_READY = 0x0d,
+        ///IN data goes out.
+        TX_DATA = 0x0e,
+        ///Transmit: IN transaction done.
+        TX_DONE = 0x0f,
+    }
+    impl UsbhubEpState {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UsbhubEpState {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UsbhubEpState {
+        #[inline(always)]
+        fn from(val: u8) -> UsbhubEpState {
+            UsbhubEpState::from_bits(val)
+        }
+    }
+    impl From<UsbhubEpState> for u8 {
+        #[inline(always)]
+        fn from(val: UsbhubEpState) -> u8 {
+            UsbhubEpState::to_bits(val)
+        }
+    }
+    ///Direction and transfer type of a pool endpoint.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UsbhubEpType {
+        ///Disabled.
+        DISABLED = 0x0,
+        _RESERVED_1 = 0x01,
+        ///Bulk IN.
+        BULK_IN = 0x02,
+        ///Bulk OUT.
+        BULK_OUT = 0x03,
+        ///Interrupt IN.
+        INT_IN = 0x04,
+        ///Interrupt OUT.
+        INT_OUT = 0x05,
+        ///Isochronous IN.
+        ISO_IN = 0x06,
+        ///Isochronous OUT.
+        ISO_OUT = 0x07,
+    }
+    impl UsbhubEpType {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UsbhubEpType {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UsbhubEpType {
+        #[inline(always)]
+        fn from(val: u8) -> UsbhubEpType {
+            UsbhubEpType::from_bits(val)
+        }
+    }
+    impl From<UsbhubEpType> for u8 {
+        #[inline(always)]
+        fn from(val: UsbhubEpType) -> u8 {
+            UsbhubEpType::to_bits(val)
+        }
+    }
+    ///USB electrical test mode.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UsbhubTestMode {
+        ///Normal operation.
+        OFF = 0x0,
+        ///Constant J state.
+        TEST_J = 0x01,
+        ///Constant K state.
+        TEST_K = 0x02,
+        ///Both lines low, answers with NAK.
+        TEST_SE0_NAK = 0x03,
+        ///Send the test packet.
+        TEST_PACKET = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        ///Loop back, for debugging.
+        LOOPBACK = 0x07,
+    }
+    impl UsbhubTestMode {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UsbhubTestMode {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UsbhubTestMode {
+        #[inline(always)]
+        fn from(val: u8) -> UsbhubTestMode {
+            UsbhubTestMode::from_bits(val)
+        }
+    }
+    impl From<UsbhubTestMode> for u8 {
+        #[inline(always)]
+        fn from(val: UsbhubTestMode) -> u8 {
+            UsbhubTestMode::to_bits(val)
+        }
+    }
+    ///State of the transmit DMA.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UsbhubTxDmaState {
+        ///Idle.
+        IDLE = 0x0,
+        ///Waiting for data from memory.
+        REQUEST = 0x01,
+        ///Data fetched and ready.
+        READY = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl UsbhubTxDmaState {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UsbhubTxDmaState {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UsbhubTxDmaState {
+        #[inline(always)]
+        fn from(val: u8) -> UsbhubTxDmaState {
+            UsbhubTxDmaState::from_bits(val)
+        }
+    }
+    impl From<UsbhubTxDmaState> for u8 {
+        #[inline(always)]
+        fn from(val: UsbhubTxDmaState) -> u8 {
+            UsbhubTxDmaState::to_bits(val)
         }
     }
 }
