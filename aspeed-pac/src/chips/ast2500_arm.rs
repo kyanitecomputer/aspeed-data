@@ -115,6 +115,10 @@ pub const AHBC: ahbc_ast2500_v1::AHBC = unsafe {
 pub const FMC: fmc_ast2500_v1::FMC = unsafe {
     fmc_ast2500_v1::FMC::from_ptr(0x1e62_0000usize as _)
 };
+///Memory integrity check
+pub const MIC: mic_ast2500_v1::MIC = unsafe {
+    mic_ast2500_v1::MIC::from_ptr(0x1e64_0000usize as _)
+};
 ///SDRAM memory controller (SDMC)
 pub const SDMC: sdmc_ast2500_v1::SDMC = unsafe {
     sdmc_ast2500_v1::SDMC::from_ptr(0x1e6e_0000usize as _)
@@ -3461,6 +3465,664 @@ pub mod fmc_ast2500_v1 {
                 self.FILTER1_MODE(), self.FILTER2_MODE(), self.FILTER3_MODE(), self
                 .FILTER4_MODE(), self.FILTER5_MODE()
             )
+        }
+    }
+}
+pub mod mic_ast2500_v1 {
+    ///Memory integrity check controller.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for MIC {}
+    unsafe impl Sync for MIC {}
+    impl MIC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Base address of the control buffer, 8-byte aligned, address bits 29:3. The buffer holds 2 bits per page. Undefined after reset.
+        #[inline(always)]
+        pub const fn CTRL_BASE(
+            self,
+        ) -> crate::common::Reg<MIC_CTRL_BASE, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Base address of the checksum buffer, 8-byte aligned, address bits 29:3. The buffer holds one 32-bit checksum per page and must be cleared to 0 before the first run. Undefined after reset.
+        #[inline(always)]
+        pub const fn SUM_BASE(
+            self,
+        ) -> crate::common::Reg<MIC_SUM_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Scan speed. The engine issues one DRAM request per 1 + value cycles, so a larger value is slower. Undefined after reset.
+        #[inline(always)]
+        pub const fn RATE(self) -> crate::common::Reg<MIC_RATE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Number of pages to check, counted from page 0 at address 0, in 4 KiB pages. Must be a multiple of 16 minus 1 (15, 31, 47, ...). Write the count first with the engine off, read it back until it matches, then enable. Undefined after reset.
+        #[inline(always)]
+        pub const fn PAGES(self) -> crate::common::Reg<MIC_PAGES, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Stop one page and optionally store a tag in its checksum. Writing makes the engine skip the page when it reaches it. If the tag is not 0, the engine writes the tag, placed above the page number bits, into the checksum of that page. The page number must not exceed the page count. Undefined after reset.
+        #[inline(always)]
+        pub const fn STOP_PAGE(
+            self,
+        ) -> crate::common::Reg<MIC_STOP_PAGE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Error flags and interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<MIC_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///First page error. Undefined after reset.
+        #[inline(always)]
+        pub const fn FIRST_PAGE(
+            self,
+        ) -> crate::common::Reg<MIC_FIRST_PAGE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Second page error, recorded when a first error is still pending. Undefined after reset.
+        #[inline(always)]
+        pub const fn SECOND_PAGE(
+            self,
+        ) -> crate::common::Reg<MIC_SECOND_PAGE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Address mode. Reset 0.
+        #[inline(always)]
+        pub const fn FEATURE(
+            self,
+        ) -> crate::common::Reg<MIC_FEATURE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Engine enable for 1 GiB mode. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<MIC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+    }
+    ///Engine enable for 1 GiB mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC_CTRL(pub u32);
+    impl MIC_CTRL {
+        ///Bit \[31\]: 1 GiB mode: 0 = engine reset, 1 = running. Prepare both buffers and all other registers first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 GiB mode: 0 = engine reset, 1 = running. Prepare both buffers and all other registers first.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for MIC_CTRL {
+        #[inline(always)]
+        fn default() -> MIC_CTRL {
+            MIC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MIC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MIC_CTRL").field("ENABLE", &self.ENABLE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MIC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MIC_CTRL {{ ENABLE: {=bool:?} }}", self.ENABLE())
+        }
+    }
+    ///Base address of the control buffer, 8-byte aligned, address bits 29:3. The buffer holds 2 bits per page.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC_CTRL_BASE(pub u32);
+    impl MIC_CTRL_BASE {
+        ///Bits \[29:3\]: Address bits 29:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Address bits 29:3.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for MIC_CTRL_BASE {
+        #[inline(always)]
+        fn default() -> MIC_CTRL_BASE {
+            MIC_CTRL_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for MIC_CTRL_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MIC_CTRL_BASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MIC_CTRL_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MIC_CTRL_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Address mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC_FEATURE(pub u32);
+    impl MIC_FEATURE {
+        ///Bit \[31\]: 0 = 256 MiB mode, 1 = 1 GiB mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRAM_1G(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 0 = 256 MiB mode, 1 = 1 GiB mode.
+        #[inline(always)]
+        pub const fn set_DRAM_1G(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for MIC_FEATURE {
+        #[inline(always)]
+        fn default() -> MIC_FEATURE {
+            MIC_FEATURE(0)
+        }
+    }
+    impl core::fmt::Debug for MIC_FEATURE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MIC_FEATURE").field("DRAM_1G", &self.DRAM_1G()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MIC_FEATURE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MIC_FEATURE {{ DRAM_1G: {=bool:?} }}", self.DRAM_1G())
+        }
+    }
+    ///First page error.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC_FIRST_PAGE(pub u32);
+    impl MIC_FIRST_PAGE {
+        ///Bits \[17:0\] (read-only): Page number of the error (256 MiB mode uses bits 15:0).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\] (read-only): Page number of the error (256 MiB mode uses bits 15:0).
+        #[inline(always)]
+        pub const fn set_PAGE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+        ///Bit \[28\] (write 1 to clear): A page failed its check. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (write 1 to clear): A page failed its check. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[30\] (read-only): Mirror of STATUS.LOST_ERR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOST_ERR(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Mirror of STATUS.LOST_ERR.
+        #[inline(always)]
+        pub const fn set_LOST_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+    }
+    impl Default for MIC_FIRST_PAGE {
+        #[inline(always)]
+        fn default() -> MIC_FIRST_PAGE {
+            MIC_FIRST_PAGE(0)
+        }
+    }
+    impl core::fmt::Debug for MIC_FIRST_PAGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MIC_FIRST_PAGE")
+                .field("PAGE", &self.PAGE())
+                .field("ERR", &self.ERR())
+                .field("LOST_ERR", &self.LOST_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MIC_FIRST_PAGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MIC_FIRST_PAGE {{ PAGE: {=u32:?}, ERR: {=bool:?}, LOST_ERR: {=bool:?} }}",
+                self.PAGE(), self.ERR(), self.LOST_ERR()
+            )
+        }
+    }
+    ///Number of pages to check, counted from page 0 at address 0, in 4 KiB pages. Must be a multiple of 16 minus 1 (15, 31, 47, ...). Write the count first with the engine off, read it back until it matches, then enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC_PAGES(pub u32);
+    impl MIC_PAGES {
+        ///Bits \[27:12\]: Page count bits 15:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[27:12\]: Page count bits 15:0.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 12usize))
+                | (((val as u32) & 0xffff) << 12usize);
+        }
+        ///Bit \[28\]: 256 MiB mode: 0 = engine reset, 1 = running. Prepare both buffers and all other registers first. In 1 GiB mode this bit is page count bit 16 and the enable is in CTRL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 256 MiB mode: 0 = engine reset, 1 = running. Prepare both buffers and all other registers first. In 1 GiB mode this bit is page count bit 16 and the enable is in CTRL.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Page count bit 17. Used in 1 GiB mode only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT_HI(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Page count bit 17. Used in 1 GiB mode only.
+        #[inline(always)]
+        pub const fn set_COUNT_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for MIC_PAGES {
+        #[inline(always)]
+        fn default() -> MIC_PAGES {
+            MIC_PAGES(0)
+        }
+    }
+    impl core::fmt::Debug for MIC_PAGES {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MIC_PAGES")
+                .field("COUNT", &self.COUNT())
+                .field("ENABLE", &self.ENABLE())
+                .field("COUNT_HI", &self.COUNT_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MIC_PAGES {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MIC_PAGES {{ COUNT: {=u16:?}, ENABLE: {=bool:?}, COUNT_HI: {=bool:?} }}",
+                self.COUNT(), self.ENABLE(), self.COUNT_HI()
+            )
+        }
+    }
+    ///Scan speed. The engine issues one DRAM request per 1 + value cycles, so a larger value is slower.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC_RATE(pub u32);
+    impl MIC_RATE {
+        ///Bits \[15:0\]: Speed setting.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RATE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Speed setting.
+        #[inline(always)]
+        pub const fn set_RATE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for MIC_RATE {
+        #[inline(always)]
+        fn default() -> MIC_RATE {
+            MIC_RATE(0)
+        }
+    }
+    impl core::fmt::Debug for MIC_RATE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MIC_RATE").field("RATE", &self.RATE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MIC_RATE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MIC_RATE {{ RATE: {=u16:?} }}", self.RATE())
+        }
+    }
+    ///Second page error, recorded when a first error is still pending.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC_SECOND_PAGE(pub u32);
+    impl MIC_SECOND_PAGE {
+        ///Bits \[17:0\] (read-only): Page number of the error (256 MiB mode uses bits 15:0).
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[17:0\] (read-only): Page number of the error (256 MiB mode uses bits 15:0).
+        #[inline(always)]
+        pub const fn set_PAGE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 0usize))
+                | (((val as u32) & 0x0003_ffff) << 0usize);
+        }
+        ///Bit \[29\] (write 1 to clear): A second page failed its check. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (write 1 to clear): A second page failed its check. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): Mirror of STATUS.LOST_ERR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOST_ERR(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Mirror of STATUS.LOST_ERR.
+        #[inline(always)]
+        pub const fn set_LOST_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+    }
+    impl Default for MIC_SECOND_PAGE {
+        #[inline(always)]
+        fn default() -> MIC_SECOND_PAGE {
+            MIC_SECOND_PAGE(0)
+        }
+    }
+    impl core::fmt::Debug for MIC_SECOND_PAGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MIC_SECOND_PAGE")
+                .field("PAGE", &self.PAGE())
+                .field("ERR", &self.ERR())
+                .field("LOST_ERR", &self.LOST_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MIC_SECOND_PAGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MIC_SECOND_PAGE {{ PAGE: {=u32:?}, ERR: {=bool:?}, LOST_ERR: {=bool:?} }}",
+                self.PAGE(), self.ERR(), self.LOST_ERR()
+            )
+        }
+    }
+    ///Error flags and interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC_STATUS(pub u32);
+    impl MIC_STATUS {
+        ///Bits \[15:0\] (read-only): Page the engine is working on, bits 15:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Page the engine is working on, bits 15:0.
+        #[inline(always)]
+        pub const fn set_PAGE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[17:16\]: 256 MiB mode interrupt enables: bit 17 = raise interrupt on a second page error, bit 16 = raise interrupt on a first page error. In 1 GiB mode these are bits 17:16 of the current page number and read only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_MASK_256M(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\]: 256 MiB mode interrupt enables: bit 17 = raise interrupt on a second page error, bit 16 = raise interrupt on a first page error. In 1 GiB mode these are bits 17:16 of the current page number and read only.
+        #[inline(always)]
+        pub const fn set_INT_MASK_256M(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[27:26\]: 1 GiB mode interrupt enables: bit 27 = raise interrupt on a second page error, bit 26 = raise interrupt on a first page error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_MASK_1G(&self) -> u8 {
+            let val = (self.0 >> 26usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[27:26\]: 1 GiB mode interrupt enables: bit 27 = raise interrupt on a second page error, bit 26 = raise interrupt on a first page error.
+        #[inline(always)]
+        pub const fn set_INT_MASK_1G(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 26usize)) | (((val as u32) & 0x03) << 26usize);
+        }
+        ///Bit \[28\] (read-only): Same as FIRST_PAGE.ERR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIRST_ERR(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Same as FIRST_PAGE.ERR.
+        #[inline(always)]
+        pub const fn set_FIRST_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Same as SECOND_PAGE.ERR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SECOND_ERR(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Same as SECOND_PAGE.ERR.
+        #[inline(always)]
+        pub const fn set_SECOND_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): 1 = a lost page error was detected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOST_ERR(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): 1 = a lost page error was detected.
+        #[inline(always)]
+        pub const fn set_LOST_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+    }
+    impl Default for MIC_STATUS {
+        #[inline(always)]
+        fn default() -> MIC_STATUS {
+            MIC_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for MIC_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MIC_STATUS")
+                .field("PAGE", &self.PAGE())
+                .field("INT_MASK_256M", &self.INT_MASK_256M())
+                .field("INT_MASK_1G", &self.INT_MASK_1G())
+                .field("FIRST_ERR", &self.FIRST_ERR())
+                .field("SECOND_ERR", &self.SECOND_ERR())
+                .field("LOST_ERR", &self.LOST_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MIC_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MIC_STATUS {{ PAGE: {=u16:?}, INT_MASK_256M: {=u8:?}, INT_MASK_1G: {=u8:?}, FIRST_ERR: {=bool:?}, SECOND_ERR: {=bool:?}, LOST_ERR: {=bool:?} }}",
+                self.PAGE(), self.INT_MASK_256M(), self.INT_MASK_1G(), self.FIRST_ERR(),
+                self.SECOND_ERR(), self.LOST_ERR()
+            )
+        }
+    }
+    ///Stop one page and optionally store a tag in its checksum. Writing makes the engine skip the page when it reaches it. If the tag is not 0, the engine writes the tag, placed above the page number bits, into the checksum of that page. The page number must not exceed the page count.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC_STOP_PAGE(pub u32);
+    impl MIC_STOP_PAGE {
+        ///Bits \[15:0\]: Page number bits 15:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Page number bits 15:0.
+        #[inline(always)]
+        pub const fn set_PAGE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[17:16\]: 256 MiB mode: tag bits 1:0. 1 GiB mode: page number bits 17:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAGE_OR_TAG(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\]: 256 MiB mode: tag bits 1:0. 1 GiB mode: page number bits 17:16.
+        #[inline(always)]
+        pub const fn set_PAGE_OR_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[31:18\]: Tag bits in both modes. 256 MiB mode: tag bits 15:2. 1 GiB mode: tag bits 13:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG_HIGH(&self) -> u16 {
+            let val = (self.0 >> 18usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[31:18\]: Tag bits in both modes. 256 MiB mode: tag bits 15:2. 1 GiB mode: tag bits 13:0.
+        #[inline(always)]
+        pub const fn set_TAG_HIGH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 18usize))
+                | (((val as u32) & 0x3fff) << 18usize);
+        }
+    }
+    impl Default for MIC_STOP_PAGE {
+        #[inline(always)]
+        fn default() -> MIC_STOP_PAGE {
+            MIC_STOP_PAGE(0)
+        }
+    }
+    impl core::fmt::Debug for MIC_STOP_PAGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MIC_STOP_PAGE")
+                .field("PAGE", &self.PAGE())
+                .field("PAGE_OR_TAG", &self.PAGE_OR_TAG())
+                .field("TAG_HIGH", &self.TAG_HIGH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MIC_STOP_PAGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MIC_STOP_PAGE {{ PAGE: {=u16:?}, PAGE_OR_TAG: {=u8:?}, TAG_HIGH: {=u16:?} }}",
+                self.PAGE(), self.PAGE_OR_TAG(), self.TAG_HIGH()
+            )
+        }
+    }
+    ///Base address of the checksum buffer, 8-byte aligned, address bits 29:3. The buffer holds one 32-bit checksum per page and must be cleared to 0 before the first run.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MIC_SUM_BASE(pub u32);
+    impl MIC_SUM_BASE {
+        ///Bits \[29:3\]: Address bits 29:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[29:3\]: Address bits 29:3.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 3usize))
+                | (((val as u32) & 0x07ff_ffff) << 3usize);
+        }
+    }
+    impl Default for MIC_SUM_BASE {
+        #[inline(always)]
+        fn default() -> MIC_SUM_BASE {
+            MIC_SUM_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for MIC_SUM_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MIC_SUM_BASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MIC_SUM_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MIC_SUM_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
         }
     }
 }
