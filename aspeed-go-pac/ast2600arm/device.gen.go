@@ -7,6 +7,8 @@ package ast2600arm
 const (
 	// SDRAM memory controller (SDMC)
 	SDMCBase = 0x1e6e0000
+	// System control unit (SCU)
+	SCUBase = 0x1e6e2000
 	// UART5 (BMC debug UART, 16550, 4-byte stride)
 	UART5Base = 0x1e784000
 )
