@@ -59,6 +59,7 @@ block/UART:
     - name: LSR
       description: Line Status Register. TX/RX status flags.
       byte_offset: 0x14
+      access: Read
       fieldset: LSR
 
     - name: MSR

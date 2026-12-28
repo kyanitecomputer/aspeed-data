@@ -9844,7 +9844,7 @@ pub mod uart_v1 {
         }
         ///Line Status Register. TX/RX status flags.
         #[inline(always)]
-        pub const fn LSR(self) -> crate::common::Reg<LSR, crate::common::RW> {
+        pub const fn LSR(self) -> crate::common::Reg<LSR, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }
