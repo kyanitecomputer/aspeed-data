@@ -25,6 +25,8 @@ const (
 	SPI1Base = 0x14020000
 	// SPI flash controller 2
 	SPI2Base = 0x14030000
+	// Pass-through filter of the boot flash
+	FMCFilterBase = 0x14000400
 )
 
 // Interrupt numbers.
