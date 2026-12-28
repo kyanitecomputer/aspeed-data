@@ -29,6 +29,26 @@ peripherals:
     address: 0x12C00000
     description: "SDRAM controller"
 
+  - name:    DARB0
+    block:   darb_ast2700_v1::DARB
+    address: 0x12C01000
+    description: "Arbiter of DRAM port 1, 8 masters"
+
+  - name:    DARB1
+    block:   darb_ast2700_v1::DARB
+    address: 0x12C01100
+    description: "Arbiter of DRAM port 2, 8 masters"
+
+  - name:    DARB2
+    block:   darb_ast2700_v1::DARB
+    address: 0x12C01200
+    description: "Arbiter of DRAM port 3, 16 masters"
+
+  - name:    DARB3
+    block:   darb_ast2700_v1::DARB
+    address: 0x12C01300
+    description: "Arbiter of DRAM port 4, 4 masters"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

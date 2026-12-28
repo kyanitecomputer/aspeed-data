@@ -16,16 +16,16 @@ func (p Sdrammc) ReadProtect() SdrammcProtect { return SdrammcProtect(reg.Read32
 func (p Sdrammc) WriteProtect(v SdrammcProtect) { reg.Write32(p.Base, uint32(v)) }
 
 // ReadIntrSts reads INTR_STS: Interrupt status. A set bit is an event that has not been cleared. Reset 0.
-func (p Sdrammc) ReadIntrSts() Intr { return Intr(reg.Read32(p.Base + 0x4)) }
+func (p Sdrammc) ReadIntrSts() SdrammcIntr { return SdrammcIntr(reg.Read32(p.Base + 0x4)) }
 
 // WriteIntrClr writes INTR_CLR: Interrupt clear. Write 1 to clear the status bit. Reset 0.
-func (p Sdrammc) WriteIntrClr(v Intr) { reg.Write32(p.Base+0x8, uint32(v)) }
+func (p Sdrammc) WriteIntrClr(v SdrammcIntr) { reg.Write32(p.Base+0x8, uint32(v)) }
 
 // ReadIntrMask reads INTR_MASK: Interrupt mask. 0 = interrupt on, 1 = masked. Reset 0.
-func (p Sdrammc) ReadIntrMask() Intr { return Intr(reg.Read32(p.Base + 0xc)) }
+func (p Sdrammc) ReadIntrMask() SdrammcIntr { return SdrammcIntr(reg.Read32(p.Base + 0xc)) }
 
 // WriteIntrMask writes INTR_MASK.
-func (p Sdrammc) WriteIntrMask(v Intr) { reg.Write32(p.Base+0xc, uint32(v)) }
+func (p Sdrammc) WriteIntrMask(v SdrammcIntr) { reg.Write32(p.Base+0xc, uint32(v)) }
 
 // ReadMainConf reads MAIN_CONF: Main configuration (protected). Reset 0x20.
 func (p Sdrammc) ReadMainConf() MainConf { return MainConf(reg.Read32(p.Base + 0x10)) }
@@ -796,14 +796,14 @@ func (v GFXMemCtrl) Port3() uint16 { return uint16(v >> 16 & 0xffff) }
 // WithPort3 returns v with another Port3.
 func (v GFXMemCtrl) WithPort3(x uint16) GFXMemCtrl { return v&^(0xffff<<16) | GFXMemCtrl(x)&0xffff<<16 }
 
-// Intr: Interrupt events of the controller, one bit each. The same bits are in the status, clear and mask registers.
-type Intr uint32
+// SdrammcIntr: Interrupt events of the controller, one bit each. The same bits are in the status, clear and mask registers.
+type SdrammcIntr uint32
 
 // DdrphyInitDone returns bit [0]: The DDR PHY initialisation is done.
-func (v Intr) DdrphyInitDone() bool { return v&1 != 0 }
+func (v SdrammcIntr) DdrphyInitDone() bool { return v&1 != 0 }
 
 // WithDdrphyInitDone returns v with another DdrphyInitDone.
-func (v Intr) WithDdrphyInitDone(on bool) Intr {
+func (v SdrammcIntr) WithDdrphyInitDone(on bool) SdrammcIntr {
 	if on {
 		return v | 1
 	}
@@ -811,10 +811,10 @@ func (v Intr) WithDdrphyInitDone(on bool) Intr {
 }
 
 // MrDone returns bit [1]: A mode register command (MRS, MRW or MRR) was sent.
-func (v Intr) MrDone() bool { return v&(1<<1) != 0 }
+func (v SdrammcIntr) MrDone() bool { return v&(1<<1) != 0 }
 
 // WithMrDone returns v with another MrDone.
-func (v Intr) WithMrDone(on bool) Intr {
+func (v SdrammcIntr) WithMrDone(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<1
 	}
@@ -822,10 +822,10 @@ func (v Intr) WithMrDone(on bool) Intr {
 }
 
 // OversizeErr returns bit [2]: An access went beyond the configured DRAM size.
-func (v Intr) OversizeErr() bool { return v&(1<<2) != 0 }
+func (v SdrammcIntr) OversizeErr() bool { return v&(1<<2) != 0 }
 
 // WithOversizeErr returns v with another OversizeErr.
-func (v Intr) WithOversizeErr(on bool) Intr {
+func (v SdrammcIntr) WithOversizeErr(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<2
 	}
@@ -833,10 +833,10 @@ func (v Intr) WithOversizeErr(on bool) Intr {
 }
 
 // ProtErr returns bit [3]: An access hit a protected memory region.
-func (v Intr) ProtErr() bool { return v&(1<<3) != 0 }
+func (v SdrammcIntr) ProtErr() bool { return v&(1<<3) != 0 }
 
 // WithProtErr returns v with another ProtErr.
-func (v Intr) WithProtErr(on bool) Intr {
+func (v SdrammcIntr) WithProtErr(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<3
 	}
@@ -844,10 +844,10 @@ func (v Intr) WithProtErr(on bool) Intr {
 }
 
 // ECCErr returns bit [4]: An ECC error that could not be corrected was found.
-func (v Intr) ECCErr() bool { return v&(1<<4) != 0 }
+func (v SdrammcIntr) ECCErr() bool { return v&(1<<4) != 0 }
 
 // WithECCErr returns v with another ECCErr.
-func (v Intr) WithECCErr(on bool) Intr {
+func (v SdrammcIntr) WithECCErr(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<4
 	}
@@ -855,10 +855,10 @@ func (v Intr) WithECCErr(on bool) Intr {
 }
 
 // ECCRecovErr returns bit [5]: An ECC error was found and recovered.
-func (v Intr) ECCRecovErr() bool { return v&(1<<5) != 0 }
+func (v SdrammcIntr) ECCRecovErr() bool { return v&(1<<5) != 0 }
 
 // WithECCRecovErr returns v with another ECCRecovErr.
-func (v Intr) WithECCRecovErr(on bool) Intr {
+func (v SdrammcIntr) WithECCRecovErr(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<5
 	}
@@ -866,10 +866,10 @@ func (v Intr) WithECCRecovErr(on bool) Intr {
 }
 
 // MonitorDone returns bit [6]: A port bandwidth monitor timer ran out.
-func (v Intr) MonitorDone() bool { return v&(1<<6) != 0 }
+func (v SdrammcIntr) MonitorDone() bool { return v&(1<<6) != 0 }
 
 // WithMonitorDone returns v with another MonitorDone.
-func (v Intr) WithMonitorDone(on bool) Intr {
+func (v SdrammcIntr) WithMonitorDone(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<6
 	}
@@ -877,10 +877,10 @@ func (v Intr) WithMonitorDone(on bool) Intr {
 }
 
 // HrqTimeout returns bit [7]: A request in a high priority read queue timed out.
-func (v Intr) HrqTimeout() bool { return v&(1<<7) != 0 }
+func (v SdrammcIntr) HrqTimeout() bool { return v&(1<<7) != 0 }
 
 // WithHrqTimeout returns v with another HrqTimeout.
-func (v Intr) WithHrqTimeout(on bool) Intr {
+func (v SdrammcIntr) WithHrqTimeout(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<7
 	}
@@ -888,10 +888,10 @@ func (v Intr) WithHrqTimeout(on bool) Intr {
 }
 
 // BISTDone returns bit [8]: The built-in test is finished.
-func (v Intr) BISTDone() bool { return v&(1<<8) != 0 }
+func (v SdrammcIntr) BISTDone() bool { return v&(1<<8) != 0 }
 
 // WithBISTDone returns v with another BISTDone.
-func (v Intr) WithBISTDone(on bool) Intr {
+func (v SdrammcIntr) WithBISTDone(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<8
 	}
@@ -899,10 +899,10 @@ func (v Intr) WithBISTDone(on bool) Intr {
 }
 
 // ZqDone returns bit [9]: A manually started ZQ calibration is done.
-func (v Intr) ZqDone() bool { return v&(1<<9) != 0 }
+func (v SdrammcIntr) ZqDone() bool { return v&(1<<9) != 0 }
 
 // WithZqDone returns v with another ZqDone.
-func (v Intr) WithZqDone(on bool) Intr {
+func (v SdrammcIntr) WithZqDone(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<9
 	}
@@ -910,10 +910,10 @@ func (v Intr) WithZqDone(on bool) Intr {
 }
 
 // SelfRefDone returns bit [10]: Entry into or exit from self refresh is done.
-func (v Intr) SelfRefDone() bool { return v&(1<<10) != 0 }
+func (v SdrammcIntr) SelfRefDone() bool { return v&(1<<10) != 0 }
 
 // WithSelfRefDone returns v with another SelfRefDone.
-func (v Intr) WithSelfRefDone(on bool) Intr {
+func (v SdrammcIntr) WithSelfRefDone(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<10
 	}
@@ -921,10 +921,10 @@ func (v Intr) WithSelfRefDone(on bool) Intr {
 }
 
 // FreqChgDone returns bit [11]: Frequency change entry or exit is done.
-func (v Intr) FreqChgDone() bool { return v&(1<<11) != 0 }
+func (v SdrammcIntr) FreqChgDone() bool { return v&(1<<11) != 0 }
 
 // WithFreqChgDone returns v with another FreqChgDone.
-func (v Intr) WithFreqChgDone(on bool) Intr {
+func (v SdrammcIntr) WithFreqChgDone(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<11
 	}
@@ -932,10 +932,10 @@ func (v Intr) WithFreqChgDone(on bool) Intr {
 }
 
 // LpDone returns bit [12]: Low-power entry or exit on the command interface is done.
-func (v Intr) LpDone() bool { return v&(1<<12) != 0 }
+func (v SdrammcIntr) LpDone() bool { return v&(1<<12) != 0 }
 
 // WithLpDone returns v with another LpDone.
-func (v Intr) WithLpDone(on bool) Intr {
+func (v SdrammcIntr) WithLpDone(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<12
 	}
@@ -943,10 +943,10 @@ func (v Intr) WithLpDone(on bool) Intr {
 }
 
 // CtrlUpdateDone returns bit [13]: A DFI controller update or message request is done.
-func (v Intr) CtrlUpdateDone() bool { return v&(1<<13) != 0 }
+func (v SdrammcIntr) CtrlUpdateDone() bool { return v&(1<<13) != 0 }
 
 // WithCtrlUpdateDone returns v with another CtrlUpdateDone.
-func (v Intr) WithCtrlUpdateDone(on bool) Intr {
+func (v SdrammcIntr) WithCtrlUpdateDone(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<13
 	}
@@ -954,10 +954,10 @@ func (v Intr) WithCtrlUpdateDone(on bool) Intr {
 }
 
 // PHYMasterReq returns bit [14]: The PHY asked for a master or update handshake.
-func (v Intr) PHYMasterReq() bool { return v&(1<<14) != 0 }
+func (v SdrammcIntr) PHYMasterReq() bool { return v&(1<<14) != 0 }
 
 // WithPHYMasterReq returns v with another PHYMasterReq.
-func (v Intr) WithPHYMasterReq(on bool) Intr {
+func (v SdrammcIntr) WithPHYMasterReq(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<14
 	}
@@ -965,10 +965,10 @@ func (v Intr) WithPHYMasterReq(on bool) Intr {
 }
 
 // PHYErr returns bit [15]: The PHY raised its DFI error signal.
-func (v Intr) PHYErr() bool { return v&(1<<15) != 0 }
+func (v SdrammcIntr) PHYErr() bool { return v&(1<<15) != 0 }
 
 // WithPHYErr returns v with another PHYErr.
-func (v Intr) WithPHYErr(on bool) Intr {
+func (v SdrammcIntr) WithPHYErr(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<15
 	}
@@ -976,10 +976,10 @@ func (v Intr) WithPHYErr(on bool) Intr {
 }
 
 // PwrCtrlErr returns bit [16]: A power control operation went wrong or timed out.
-func (v Intr) PwrCtrlErr() bool { return v&(1<<16) != 0 }
+func (v SdrammcIntr) PwrCtrlErr() bool { return v&(1<<16) != 0 }
 
 // WithPwrCtrlErr returns v with another PwrCtrlErr.
-func (v Intr) WithPwrCtrlErr(on bool) Intr {
+func (v SdrammcIntr) WithPwrCtrlErr(on bool) SdrammcIntr {
 	if on {
 		return v | 1<<16
 	}
