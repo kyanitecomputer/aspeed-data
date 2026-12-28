@@ -511,6 +511,10 @@ pub const MCTP1: mctp_ast2700_v1::MCTP = unsafe {
 pub const GFX: gfx_ast2700_v1::GFX = unsafe {
     gfx_ast2700_v1::GFX::from_ptr(0x12c0_9000usize as _)
 };
+///eMMC boot controller
+pub const EMMC_BOOT: emmc_boot_ast2700_v1::EMMC_BOOT = unsafe {
+    emmc_boot_ast2700_v1::EMMC_BOOT::from_ptr(0x12c0_b000usize as _)
+};
 ///Controller of the SRAM with ECC
 pub const SMMC: smmc_ast2700_v1::SMMC = unsafe {
     smmc_ast2700_v1::SMMC::from_ptr(0x12c0_e000usize as _)
@@ -11446,6 +11450,382 @@ pub mod emmc_ast2700_v1 {
         #[inline(always)]
         fn from(val: EmmcUhsMode) -> u8 {
             EmmcUhsMode::to_bits(val)
+        }
+    }
+}
+pub mod emmc_boot_ast2700_v1 {
+    ///eMMC boot controller: reads the boot area of the eMMC card to memory.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_BOOT {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for EMMC_BOOT {}
+    unsafe impl Sync for EMMC_BOOT {}
+    impl EMMC_BOOT {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Destination address of the DMA. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_ADDR(
+            self,
+        ) -> crate::common::Reg<EMMC_BOOT_DMA_ADDR, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Length of the DMA. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_LEN(
+            self,
+        ) -> crate::common::Reg<EMMC_BOOT_DMA_LEN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Interrupt enables and status. Reset 0.
+        #[inline(always)]
+        pub const fn INT(self) -> crate::common::Reg<EMMC_BOOT_INT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Control of the boot sequence, and error and state readout. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(
+            self,
+        ) -> crate::common::Reg<EMMC_BOOT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+    }
+    ///Control of the boot sequence, and error and state readout.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_BOOT_CTRL(pub u32);
+    impl EMMC_BOOT_CTRL {
+        ///Bits \[7:0\] (read-only): Debug: state of the control logic.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_STATE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Debug: state of the control logic.
+        #[inline(always)]
+        pub const fn set_CTRL_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[11:8\] (read-only): Debug: state of the data path.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_STATE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\] (read-only): Debug: state of the data path.
+        #[inline(always)]
+        pub const fn set_DATA_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bit \[16\] (read-only): No acknowledge within 50 ms after the trigger.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACK_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): No acknowledge within 50 ms after the trigger.
+        #[inline(always)]
+        pub const fn set_ACK_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): No data within 1 second after the trigger.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): No data within 1 second after the trigger.
+        #[inline(always)]
+        pub const fn set_DATA_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): CRC error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): CRC error.
+        #[inline(always)]
+        pub const fn set_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[24\]: Start the DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Start the DMA.
+        #[inline(always)]
+        pub const fn set_DMA_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Send CMD0 with the argument 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD0_IDLE(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Send CMD0 with the argument 0.
+        #[inline(always)]
+        pub const fn set_CMD0_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Send CMD0 with the argument 0xF0F0F0F0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD0_BOOT(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Send CMD0 with the argument 0xF0F0F0F0.
+        #[inline(always)]
+        pub const fn set_CMD0_BOOT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[28\]: Connect the eMMC pins to the boot controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN_SWITCH(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Connect the eMMC pins to the boot controller.
+        #[inline(always)]
+        pub const fn set_PIN_SWITCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[30\]: Protection against writes to ENABLE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_PROT(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Protection against writes to ENABLE.
+        #[inline(always)]
+        pub const fn set_WRITE_PROT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Enable the boot engine. Protected by WRITE_PROT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable the boot engine. Protected by WRITE_PROT.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for EMMC_BOOT_CTRL {
+        #[inline(always)]
+        fn default() -> EMMC_BOOT_CTRL {
+            EMMC_BOOT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_BOOT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_BOOT_CTRL")
+                .field("CTRL_STATE", &self.CTRL_STATE())
+                .field("DATA_STATE", &self.DATA_STATE())
+                .field("ACK_TIMEOUT", &self.ACK_TIMEOUT())
+                .field("DATA_TIMEOUT", &self.DATA_TIMEOUT())
+                .field("CRC_ERR", &self.CRC_ERR())
+                .field("DMA_TRIGGER", &self.DMA_TRIGGER())
+                .field("CMD0_IDLE", &self.CMD0_IDLE())
+                .field("CMD0_BOOT", &self.CMD0_BOOT())
+                .field("PIN_SWITCH", &self.PIN_SWITCH())
+                .field("WRITE_PROT", &self.WRITE_PROT())
+                .field("ENABLE", &self.ENABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_BOOT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_BOOT_CTRL {{ CTRL_STATE: {=u8:?}, DATA_STATE: {=u8:?}, ACK_TIMEOUT: {=bool:?}, DATA_TIMEOUT: {=bool:?}, CRC_ERR: {=bool:?}, DMA_TRIGGER: {=bool:?}, CMD0_IDLE: {=bool:?}, CMD0_BOOT: {=bool:?}, PIN_SWITCH: {=bool:?}, WRITE_PROT: {=bool:?}, ENABLE: {=bool:?} }}",
+                self.CTRL_STATE(), self.DATA_STATE(), self.ACK_TIMEOUT(), self
+                .DATA_TIMEOUT(), self.CRC_ERR(), self.DMA_TRIGGER(), self.CMD0_IDLE(),
+                self.CMD0_BOOT(), self.PIN_SWITCH(), self.WRITE_PROT(), self.ENABLE()
+            )
+        }
+    }
+    ///Destination address of the DMA.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_BOOT_DMA_ADDR(pub u32);
+    impl EMMC_BOOT_DMA_ADDR {
+        ///Bits \[31:2\]: Address bits 31:2, so the address is aligned to 4 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Address bits 31:2, so the address is aligned to 4 bytes.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for EMMC_BOOT_DMA_ADDR {
+        #[inline(always)]
+        fn default() -> EMMC_BOOT_DMA_ADDR {
+            EMMC_BOOT_DMA_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_BOOT_DMA_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_BOOT_DMA_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_BOOT_DMA_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EMMC_BOOT_DMA_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Length of the DMA.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_BOOT_DMA_LEN(pub u32);
+    impl EMMC_BOOT_DMA_LEN {
+        ///Bits \[17:9\]: Number of 512-byte blocks to move, for example 4 = 2 KiB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 9usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[17:9\]: Number of 512-byte blocks to move, for example 4 = 2 KiB.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 9usize))
+                | (((val as u32) & 0x01ff) << 9usize);
+        }
+    }
+    impl Default for EMMC_BOOT_DMA_LEN {
+        #[inline(always)]
+        fn default() -> EMMC_BOOT_DMA_LEN {
+            EMMC_BOOT_DMA_LEN(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_BOOT_DMA_LEN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_BOOT_DMA_LEN").field("LEN", &self.LEN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_BOOT_DMA_LEN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EMMC_BOOT_DMA_LEN {{ LEN: {=u16:?} }}", self.LEN())
+        }
+    }
+    ///Interrupt enables and status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_BOOT_INT(pub u32);
+    impl EMMC_BOOT_INT {
+        ///Bit \[0\]: The DMA is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE_STATUS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The DMA is complete.
+        #[inline(always)]
+        pub const fn set_DONE_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: An error happened. See CTRL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_STATUS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: An error happened. See CTRL.
+        #[inline(always)]
+        pub const fn set_ERR_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[16\]: Interrupt when the DMA is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE_IE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Interrupt when the DMA is complete.
+        #[inline(always)]
+        pub const fn set_DONE_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Interrupt on an error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_IE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Interrupt on an error.
+        #[inline(always)]
+        pub const fn set_ERR_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for EMMC_BOOT_INT {
+        #[inline(always)]
+        fn default() -> EMMC_BOOT_INT {
+            EMMC_BOOT_INT(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_BOOT_INT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_BOOT_INT")
+                .field("DONE_STATUS", &self.DONE_STATUS())
+                .field("ERR_STATUS", &self.ERR_STATUS())
+                .field("DONE_IE", &self.DONE_IE())
+                .field("ERR_IE", &self.ERR_IE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_BOOT_INT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_BOOT_INT {{ DONE_STATUS: {=bool:?}, ERR_STATUS: {=bool:?}, DONE_IE: {=bool:?}, ERR_IE: {=bool:?} }}",
+                self.DONE_STATUS(), self.ERR_STATUS(), self.DONE_IE(), self.ERR_IE()
+            )
         }
     }
 }
