@@ -203,6 +203,11 @@ peripherals:
     address: 0x1E6E6000
     description: "SoC display controller"
 
+  - name:    GFX2D
+    block:   gfx2d_ast2400_v1::GFX2D
+    address: 0x1E760000
+    description: "2D engine"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
