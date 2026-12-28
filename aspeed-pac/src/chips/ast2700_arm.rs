@@ -571,6 +571,10 @@ pub const MAC1: mac_ast2700_v1::MAC = unsafe {
 pub const MAC2: mac_ast2700_v1::MAC = unsafe {
     mac_ast2700_v1::MAC::from_ptr(0x1407_0000usize as _)
 };
+///Common settings of the flash bridges
+pub const TAFSGC: tafsgc_ast2700_v1::TAFSGC = unsafe {
+    tafsgc_ast2700_v1::TAFSGC::from_ptr(0x140e_0000usize as _)
+};
 ///Privilege controller of the I/O die
 pub const PRIC1: pric1_ast2700_v1::PRIC1 = unsafe {
     pric1_ast2700_v1::PRIC1::from_ptr(0x1410_0000usize as _)
@@ -129555,6 +129559,88 @@ pub mod tafs_ast2700_v1 {
                 f,
                 "TAFS_WLOCK {{ LOCK_BASE: {=bool:?}, LOCK_CMD: {=bool:?}, LOCK_SPARE: {=u8:?} }}",
                 self.LOCK_BASE(), self.LOCK_CMD(), self.LOCK_SPARE()
+            )
+        }
+    }
+}
+pub mod tafsgc_ast2700_v1 {
+    ///Global settings of the TAFS/SAFS bridges.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TAFSGC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for TAFSGC {}
+    unsafe impl Sync for TAFSGC {}
+    impl TAFSGC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Fill value used when memory mode erases data for each eSPI controller. Reset 0.
+        #[inline(always)]
+        pub const fn ERASE_CTRL(
+            self,
+        ) -> crate::common::Reg<TAFSGC_ERASE_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc100usize) as _)
+            }
+        }
+    }
+    ///Fill value used when memory mode erases data for each eSPI controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TAFSGC_ERASE_CTRL(pub u32);
+    impl TAFSGC_ERASE_CTRL {
+        ///Bit \[1\]: eSPI controller 0: 0 = erase with zeros, 1 = erase with ones.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERASE0_ONES(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: eSPI controller 0: 0 = erase with zeros, 1 = erase with ones.
+        #[inline(always)]
+        pub const fn set_ERASE0_ONES(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[9\]: eSPI controller 1: 0 = erase with zeros, 1 = erase with ones.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERASE1_ONES(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: eSPI controller 1: 0 = erase with zeros, 1 = erase with ones.
+        #[inline(always)]
+        pub const fn set_ERASE1_ONES(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for TAFSGC_ERASE_CTRL {
+        #[inline(always)]
+        fn default() -> TAFSGC_ERASE_CTRL {
+            TAFSGC_ERASE_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for TAFSGC_ERASE_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TAFSGC_ERASE_CTRL")
+                .field("ERASE0_ONES", &self.ERASE0_ONES())
+                .field("ERASE1_ONES", &self.ERASE1_ONES())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TAFSGC_ERASE_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "TAFSGC_ERASE_CTRL {{ ERASE0_ONES: {=bool:?}, ERASE1_ONES: {=bool:?} }}",
+                self.ERASE0_ONES(), self.ERASE1_ONES()
             )
         }
     }

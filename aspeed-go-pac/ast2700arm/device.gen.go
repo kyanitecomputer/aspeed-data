@@ -149,6 +149,8 @@ const (
 	Tafs0Base = 0x14c38000
 	// Flash bridge of eSPI 1
 	Tafs1Base = 0x14c38200
+	// Common settings of the flash bridges
+	TafsgcBase = 0x140e0000
 )
 
 // Interrupt numbers.

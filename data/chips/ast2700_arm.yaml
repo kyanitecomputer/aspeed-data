@@ -379,6 +379,11 @@ peripherals:
     address: 0x14C38200
     description: "Flash bridge of eSPI 1"
 
+  - name:    TAFSGC
+    block:   tafsgc_ast2700_v1::TAFSGC
+    address: 0x140E0000
+    description: "Common settings of the flash bridges"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
