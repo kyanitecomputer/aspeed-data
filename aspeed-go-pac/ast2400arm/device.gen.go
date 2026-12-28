@@ -77,6 +77,8 @@ const (
 	GFXBase = 0x1e6e6000
 	// 2D engine
 	GFX2DBase = 0x1e760000
+	// Video engine
+	VideoBase = 0x1e700000
 )
 
 // Interrupt numbers.
