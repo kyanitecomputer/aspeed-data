@@ -4,458 +4,4501 @@ package ast2700bootmcu
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// SCU0: AST2700 System Control Unit 0 (SCU0), CPU-die. Base address: 0x12C02000. Controls silicon revision, hardware straps, system resets, clock stop, and PLL configuration for the CPU-die peripherals.
+// SCU0: System control unit of the CPU die: identification, straps, resets, clocks, PLLs, pin functions, coprocessors, scratch registers and protection.
 type SCU0 struct {
 	Base uintptr
 }
 
-// ReadSilRev reads SIL_REV: Silicon Revision ID Register (read-only). [31:24] = BMC generation (0x06 = AST2700 series). [23:16] = Hardware revision (0x00=A0, 0x01=A1). [15:8]  = EFUSE device ID (0x00=AST2750, 0x01=AST2700, 0x02=AST2720). [7:0]   = Compatibility ID (0x03).
+// ReadSilRev reads SIL_REV: Chip identification. Reset 0x06000003.
 func (p SCU0) ReadSilRev() SCU0SilRev { return SCU0SilRev(reg.Read32(p.Base)) }
 
-// ReadHwstrap1 reads HWSTRAP1: Hardware Strap Register 1. Reflects external strap pin state sampled at power-on. [4:2] = CPU/HPLL frequency selection. [8]   = disable backdoor.
+// ReadHwstrap1 reads HWSTRAP1: Hardware straps. Loaded from the OTP trap bits at boot, bit 0 from pin TXD5. Write 1 to set a bit. Writable where HWSTRAP1_LOCK and the secure registers allow it. Reset 0.
 func (p SCU0) ReadHwstrap1() SCU0Hwstrap1 { return SCU0Hwstrap1(reg.Read32(p.Base + 0x10)) }
 
-// ReadHwstrap1Clr reads HWSTRAP1_CLR: Hardware Strap 1 Clear Register (write-1-to-clear). Software can override strap bits by writing 1 to this register (clears corresponding HWSTRAP1 bit).
-func (p SCU0) ReadHwstrap1Clr() uint32 { return reg.Read32(p.Base + 0x14) }
+// WriteHwstrap1 writes HWSTRAP1.
+func (p SCU0) WriteHwstrap1(v SCU0Hwstrap1) { reg.Write32(p.Base+0x10, uint32(v)) }
 
-// WriteHwstrap1Clr writes HWSTRAP1_CLR.
-func (p SCU0) WriteHwstrap1Clr(v uint32) { reg.Write32(p.Base+0x14, v) }
+// WriteHwstrap1Clr writes HWSTRAP1_CLR: Clears the bits of HWSTRAP1 that are written as 1. Reset 0.
+func (p SCU0) WriteHwstrap1Clr(v SCU0Value32) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadHwstrap1Lock reads HWSTRAP1_LOCK: Hardware Strap 1 write-protection register.
-func (p SCU0) ReadHwstrap1Lock() uint32 { return reg.Read32(p.Base + 0x20) }
+// ReadHwstrap1Lock reads HWSTRAP1_LOCK: Write protection of HWSTRAP1, one bit per strap. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadHwstrap1Lock() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x20)) }
 
 // WriteHwstrap1Lock writes HWSTRAP1_LOCK.
-func (p SCU0) WriteHwstrap1Lock(v uint32) { reg.Write32(p.Base+0x20, v) }
+func (p SCU0) WriteHwstrap1Lock(v SCU0Value32) { reg.Write32(p.Base+0x20, uint32(v)) }
 
-// ReadHwstrap1Secure reads HWSTRAP1_SECURE n, 0 to 2: Hardware Strap 1 secure-control registers.
-func (p SCU0) ReadHwstrap1Secure(n int) uint32 { return reg.Read32(p.Base + 0x24 + index(n, 3)*0x4) }
+// ReadHwstrap1Secure reads HWSTRAP1_SECURE n, 0 to 2: Restricts the straps of HWSTRAP1 to a group of masters, one bit per strap. Register 0 allows the PSP secure world and BootMCU, 1 the SSP and BootMCU, 2 the TSP and BootMCU. A bit that all three leave at 0 can be written by every master. Reset 0.
+func (p SCU0) ReadHwstrap1Secure(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x24 + index(n, 3)*0x4))
+}
 
 // WriteHwstrap1Secure writes HWSTRAP1_SECURE n, 0 to 2.
-func (p SCU0) WriteHwstrap1Secure(n int, v uint32) { reg.Write32(p.Base+0x24+index(n, 3)*0x4, v) }
+func (p SCU0) WriteHwstrap1Secure(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x24+index(n, 3)*0x4, uint32(v))
+}
 
-// ReadOTPStrapExt reads OTP_STRAP_EXT n, 0 to 1: Extended OTP strap registers.
-func (p SCU0) ReadOTPStrapExt(n int) uint32 { return reg.Read32(p.Base + 0x30 + index(n, 2)*0x4) }
+// ReadOTPStrapExt reads OTP_STRAP_EXT n, 0 to 1: Extended strap values from the OTP, set 0 and set 1. Reset 0.
+func (p SCU0) ReadOTPStrapExt(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x30 + index(n, 2)*0x4))
+}
 
 // WriteOTPStrapExt writes OTP_STRAP_EXT n, 0 to 1.
-func (p SCU0) WriteOTPStrapExt(n int, v uint32) { reg.Write32(p.Base+0x30+index(n, 2)*0x4, v) }
+func (p SCU0) WriteOTPStrapExt(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x30+index(n, 2)*0x4, uint32(v))
+}
 
-// ReadResetLog reads RESET_LOG n, 0 to 11: System reset event log and secure-control registers.
-func (p SCU0) ReadResetLog(n int) uint32 { return reg.Read32(p.Base + 0x50 + index(n, 12)*0x4) }
-
-// WriteResetLog writes RESET_LOG n, 0 to 11.
-func (p SCU0) WriteResetLog(n int, v uint32) { reg.Write32(p.Base+0x50+index(n, 12)*0x4, v) }
-
-// ReadResetLog1 reads RESET_LOG1: Reset log register 1.
-func (p SCU0) ReadResetLog1() uint32 { return reg.Read32(p.Base + 0x50) }
+// ReadResetLog1 reads RESET_LOG1: Reset events, set 1. A bit is set when that reset happened. Write 1 to clear. Reset 0.
+func (p SCU0) ReadResetLog1() SCU0ResetLog1 { return SCU0ResetLog1(reg.Read32(p.Base + 0x50)) }
 
 // WriteResetLog1 writes RESET_LOG1.
-func (p SCU0) WriteResetLog1(v uint32) { reg.Write32(p.Base+0x50, v) }
+func (p SCU0) WriteResetLog1(v SCU0ResetLog1) { reg.Write32(p.Base+0x50, uint32(v)) }
 
-// ReadDebugMisc reads DEBUG_MISC n, 0 to 17: Probe, UART debug, miscellaneous, and free-run counter registers.
-func (p SCU0) ReadDebugMisc(n int) uint32 { return reg.Read32(p.Base + 0xa0 + index(n, 18)*0x4) }
+// ReadResetLog1Secure reads RESET_LOG1_SECURE n, 0 to 2: Restricts the bits of RESET_LOG1 to a group of masters, one bit per log bit. Register 0 allows the PSP secure world and BootMCU, 1 the SSP and BootMCU, 2 the TSP and BootMCU. Reset 0.
+func (p SCU0) ReadResetLog1Secure(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x54 + index(n, 3)*0x4))
+}
 
-// WriteDebugMisc writes DEBUG_MISC n, 0 to 17.
-func (p SCU0) WriteDebugMisc(n int, v uint32) { reg.Write32(p.Base+0xa0+index(n, 18)*0x4, v) }
+// WriteResetLog1Secure writes RESET_LOG1_SECURE n, 0 to 2.
+func (p SCU0) WriteResetLog1Secure(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x54+index(n, 3)*0x4, uint32(v))
+}
 
-// ReadPspCtrl reads PSP_CTRL n, 0 to 2: PSP processor control registers.
-func (p SCU0) ReadPspCtrl(n int) uint32 { return reg.Read32(p.Base + 0x100 + index(n, 3)*0x4) }
+// ReadResetLog2 reads RESET_LOG2: Reset events, set 2. Write 1 to clear. Reset 0.
+func (p SCU0) ReadResetLog2() SCU0ResetLog2 { return SCU0ResetLog2(reg.Read32(p.Base + 0x60)) }
 
-// WritePspCtrl writes PSP_CTRL n, 0 to 2.
-func (p SCU0) WritePspCtrl(n int, v uint32) { reg.Write32(p.Base+0x100+index(n, 3)*0x4, v) }
+// WriteResetLog2 writes RESET_LOG2.
+func (p SCU0) WriteResetLog2(v SCU0ResetLog2) { reg.Write32(p.Base+0x60, uint32(v)) }
 
-// ReadCa35Rel reads CA35_REL: CA35 core reset release register.
-func (p SCU0) ReadCa35Rel() uint32 { return reg.Read32(p.Base + 0x10c) }
+// ReadResetLog2Secure reads RESET_LOG2_SECURE n, 0 to 2: Restricts the bits of RESET_LOG2 to a group of masters, in the same way as RESET_LOG1_SECURE. Reset 0.
+func (p SCU0) ReadResetLog2Secure(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x64 + index(n, 3)*0x4))
+}
+
+// WriteResetLog2Secure writes RESET_LOG2_SECURE n, 0 to 2.
+func (p SCU0) WriteResetLog2Secure(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x64+index(n, 3)*0x4, uint32(v))
+}
+
+// ReadResetLog3 reads RESET_LOG3: Reset events of the watchdogs 0 to 7. Write 1 to clear. Per watchdog: SOC = SoC reset, FULL = full chip reset, PSP = PSP reset, SW = reset by software. Of watchdog 6 only the bits for SoC and full chip reset are known. Reset 0.
+func (p SCU0) ReadResetLog3() SCU0ResetLog3 { return SCU0ResetLog3(reg.Read32(p.Base + 0x70)) }
+
+// WriteResetLog3 writes RESET_LOG3.
+func (p SCU0) WriteResetLog3(v SCU0ResetLog3) { reg.Write32(p.Base+0x70, uint32(v)) }
+
+// ReadResetLog3Secure reads RESET_LOG3_SECURE n, 0 to 2: Restricts the bits of RESET_LOG3 to a group of masters, in the same way as RESET_LOG1_SECURE. Reset 0.
+func (p SCU0) ReadResetLog3Secure(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x74 + index(n, 3)*0x4))
+}
+
+// WriteResetLog3Secure writes RESET_LOG3_SECURE n, 0 to 2.
+func (p SCU0) WriteResetLog3Secure(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x74+index(n, 3)*0x4, uint32(v))
+}
+
+// ReadProbeSel reads PROBE_SEL: Debug probe: which internal signals are sent to GPIO pins. Reset 0.
+func (p SCU0) ReadProbeSel() SCU0ProbeSel { return SCU0ProbeSel(reg.Read32(p.Base + 0xa0)) }
+
+// WriteProbeSel writes PROBE_SEL.
+func (p SCU0) WriteProbeSel(v SCU0ProbeSel) { reg.Write32(p.Base+0xa0, uint32(v)) }
+
+// ReadProbeEn reads PROBE_EN: Debug probe: which bits of the selected signals are sent to GPIO pins. Reset 0.
+func (p SCU0) ReadProbeEn() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa4)) }
+
+// WriteProbeEn writes PROBE_EN.
+func (p SCU0) WriteProbeEn(v SCU0Value32) { reg.Write32(p.Base+0xa4, uint32(v)) }
+
+// ReadUARTDbgTimeout reads UART_DBG_TIMEOUT: Timeout of the debug port on a UART. Reset 0.
+func (p SCU0) ReadUARTDbgTimeout() SCU0UARTDbgTimeout {
+	return SCU0UARTDbgTimeout(reg.Read32(p.Base + 0xa8))
+}
+
+// WriteUARTDbgTimeout writes UART_DBG_TIMEOUT.
+func (p SCU0) WriteUARTDbgTimeout(v SCU0UARTDbgTimeout) { reg.Write32(p.Base+0xa8, uint32(v)) }
+
+// ReadUARTDbgBaud reads UART_DBG_BAUD: Baud rates of the debug port on a UART. Rate = (n + 1) * 1200 baud. Reset 0x00600001.
+func (p SCU0) ReadUARTDbgBaud() SCU0UARTDbgBaud { return SCU0UARTDbgBaud(reg.Read32(p.Base + 0xac)) }
+
+// WriteUARTDbgBaud writes UART_DBG_BAUD.
+func (p SCU0) WriteUARTDbgBaud(v SCU0UARTDbgBaud) { reg.Write32(p.Base+0xac, uint32(v)) }
+
+// ReadMiscCtrl reads MISC_CTRL: Miscellaneous control. BootMCU sets bit 0 after it has booted. Reset 0x400.
+func (p SCU0) ReadMiscCtrl() SCU0MiscCtrl { return SCU0MiscCtrl(reg.Read32(p.Base + 0xc0)) }
+
+// WriteMiscCtrl writes MISC_CTRL.
+func (p SCU0) WriteMiscCtrl(v SCU0MiscCtrl) { reg.Write32(p.Base+0xc0, uint32(v)) }
+
+// ReadDebugCtrl reads DEBUG_CTRL: Switches off debug paths and some functions. Reset 0.
+func (p SCU0) ReadDebugCtrl() SCU0DebugCtrl { return SCU0DebugCtrl(reg.Read32(p.Base + 0xc8)) }
+
+// WriteDebugCtrl writes DEBUG_CTRL.
+func (p SCU0) WriteDebugCtrl(v SCU0DebugCtrl) { reg.Write32(p.Base+0xc8, uint32(v)) }
+
+// ReadCounterLow reads COUNTER_LOW: Free running 25 MHz counter, low 32 bits. Reset by SRST#; can glitch while it counts, so read it twice. Reset 0.
+func (p SCU0) ReadCounterLow() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xe0)) }
+
+// ReadCounterHigh reads COUNTER_HIGH: Free running counter, high bits. The counter is 48 bits wide. Reset 0.
+func (p SCU0) ReadCounterHigh() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xe4)) }
+
+// ReadPspCtrl1 reads PSP_CTRL1: Control of the PSP (Cortex-A35 cores): bridge, L2 cache and debug. Reset 0x04000FC0.
+func (p SCU0) ReadPspCtrl1() SCU0PspCtrl1 { return SCU0PspCtrl1(reg.Read32(p.Base + 0x100)) }
+
+// WritePspCtrl1 writes PSP_CTRL1.
+func (p SCU0) WritePspCtrl1(v SCU0PspCtrl1) { reg.Write32(p.Base+0x100, uint32(v)) }
+
+// ReadPspCtrl2 reads PSP_CTRL2: Control of the PSP, part 2. Reset 0.
+func (p SCU0) ReadPspCtrl2() SCU0PspCtrl2 { return SCU0PspCtrl2(reg.Read32(p.Base + 0x104)) }
+
+// WritePspCtrl2 writes PSP_CTRL2.
+func (p SCU0) WritePspCtrl2(v SCU0PspCtrl2) { reg.Write32(p.Base+0x104, uint32(v)) }
+
+// ReadPspCtrl3 reads PSP_CTRL3: Control of the PSP, part 3. Reset 0.
+func (p SCU0) ReadPspCtrl3() SCU0PspCtrl3 { return SCU0PspCtrl3(reg.Read32(p.Base + 0x108)) }
+
+// WritePspCtrl3 writes PSP_CTRL3.
+func (p SCU0) WritePspCtrl3(v SCU0PspCtrl3) { reg.Write32(p.Base+0x108, uint32(v)) }
+
+// ReadCa35Rel reads CA35_REL: Release of the PSP from reset. Reset 0.
+func (p SCU0) ReadCa35Rel() SCU0Ca35Rel { return SCU0Ca35Rel(reg.Read32(p.Base + 0x10c)) }
 
 // WriteCa35Rel writes CA35_REL.
-func (p SCU0) WriteCa35Rel(v uint32) { reg.Write32(p.Base+0x10c, v) }
+func (p SCU0) WriteCa35Rel(v SCU0Ca35Rel) { reg.Write32(p.Base+0x10c, uint32(v)) }
 
-// ReadCa35Rvbar reads CA35_RVBAR n, 0 to 3: CA35 reset vector base address registers, one per core.
-func (p SCU0) ReadCa35Rvbar(n int) uint32 { return reg.Read32(p.Base + 0x110 + index(n, 4)*0x4) }
+// ReadCa35Rvbar reads CA35_RVBAR n, 0 to 3: Boot address of each PSP core: bits 35:4 of the address. Reset 0.
+func (p SCU0) ReadCa35Rvbar(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x110 + index(n, 4)*0x4))
+}
 
 // WriteCa35Rvbar writes CA35_RVBAR n, 0 to 3.
-func (p SCU0) WriteCa35Rvbar(n int, v uint32) { reg.Write32(p.Base+0x110+index(n, 4)*0x4, v) }
+func (p SCU0) WriteCa35Rvbar(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x110+index(n, 4)*0x4, uint32(v))
+}
 
-// ReadSSPCtrl reads SSP_CTRL: SSP coprocessor control register.
-func (p SCU0) ReadSSPCtrl() uint32 { return reg.Read32(p.Base + 0x120) }
+// ReadSSPCtrl0 reads SSP_CTRL0: Control of the SSP coprocessor (Cortex-M4F). Reset 0xFE.
+func (p SCU0) ReadSSPCtrl0() SCU0CoprocCtrl0 { return SCU0CoprocCtrl0(reg.Read32(p.Base + 0x120)) }
 
-// WriteSSPCtrl writes SSP_CTRL.
-func (p SCU0) WriteSSPCtrl(v uint32) { reg.Write32(p.Base+0x120, v) }
+// WriteSSPCtrl0 writes SSP_CTRL0.
+func (p SCU0) WriteSSPCtrl0(v SCU0CoprocCtrl0) { reg.Write32(p.Base+0x120, uint32(v)) }
 
-// ReadSSPDRAMRemap0 reads SSP_DRAM_REMAP0: SSP DRAM remap register 0.
-func (p SCU0) ReadSSPDRAMRemap0() uint32 { return reg.Read32(p.Base + 0x124) }
+// ReadSSPSRAMRemap reads SSP_SRAM_REMAP: Remap of SSP accesses into the system SRAM. Reset 0x40000000.
+func (p SCU0) ReadSSPSRAMRemap() SCU0SSPSRAMRemap {
+	return SCU0SSPSRAMRemap(reg.Read32(p.Base + 0x124))
+}
 
-// WriteSSPDRAMRemap0 writes SSP_DRAM_REMAP0.
-func (p SCU0) WriteSSPDRAMRemap0(v uint32) { reg.Write32(p.Base+0x124, v) }
+// WriteSSPSRAMRemap writes SSP_SRAM_REMAP.
+func (p SCU0) WriteSSPSRAMRemap(v SCU0SSPSRAMRemap) { reg.Write32(p.Base+0x124, uint32(v)) }
 
-// ReadSSPDRAMRemap1 reads SSP_DRAM_REMAP1: SSP DRAM remap register 1.
-func (p SCU0) ReadSSPDRAMRemap1() uint32 { return reg.Read32(p.Base + 0x128) }
+// ReadSSPDRAMRemap reads SSP_DRAM_REMAP: Remap of SSP accesses into DRAM. Reset 0x10000000.
+func (p SCU0) ReadSSPDRAMRemap() SCU0SSPDRAMRemap {
+	return SCU0SSPDRAMRemap(reg.Read32(p.Base + 0x128))
+}
 
-// WriteSSPDRAMRemap1 writes SSP_DRAM_REMAP1.
-func (p SCU0) WriteSSPDRAMRemap1(v uint32) { reg.Write32(p.Base+0x128, v) }
+// WriteSSPDRAMRemap writes SSP_DRAM_REMAP.
+func (p SCU0) WriteSSPDRAMRemap(v SCU0SSPDRAMRemap) { reg.Write32(p.Base+0x128, uint32(v)) }
 
-// ReadSSPCacheCtrl reads SSP_CACHE_CTRL n, 0 to 3: SSP cache control registers.
-func (p SCU0) ReadSSPCacheCtrl(n int) uint32 { return reg.Read32(p.Base + 0x12c + index(n, 4)*0x4) }
+// ReadSSPIcacheable reads SSP_ICACHEABLE: Cacheable regions for the SSP's instruction bus, one bit per region. Reset 0.
+func (p SCU0) ReadSSPIcacheable() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x12c)) }
 
-// WriteSSPCacheCtrl writes SSP_CACHE_CTRL n, 0 to 3.
-func (p SCU0) WriteSSPCacheCtrl(n int, v uint32) { reg.Write32(p.Base+0x12c+index(n, 4)*0x4, v) }
+// WriteSSPIcacheable writes SSP_ICACHEABLE.
+func (p SCU0) WriteSSPIcacheable(v SCU0Value32) { reg.Write32(p.Base+0x12c, uint32(v)) }
 
-// ReadSSPWindow reads SSP_WINDOW n, 0 to 5: SSP memory window registers.
-func (p SCU0) ReadSSPWindow(n int) uint32 { return reg.Read32(p.Base + 0x140 + index(n, 6)*0x4) }
+// ReadSSPDcacheable reads SSP_DCACHEABLE: Cacheable regions for the SSP's data bus, one bit per region. Reset 0.
+func (p SCU0) ReadSSPDcacheable() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x130)) }
 
-// WriteSSPWindow writes SSP_WINDOW n, 0 to 5.
-func (p SCU0) WriteSSPWindow(n int, v uint32) { reg.Write32(p.Base+0x140+index(n, 6)*0x4, v) }
+// WriteSSPDcacheable writes SSP_DCACHEABLE.
+func (p SCU0) WriteSSPDcacheable(v SCU0Value32) { reg.Write32(p.Base+0x130, uint32(v)) }
 
-// ReadTSPCtrl reads TSP_CTRL: TSP coprocessor control register.
-func (p SCU0) ReadTSPCtrl() uint32 { return reg.Read32(p.Base + 0x160) }
+// ReadSSPCacheInval reads SSP_CACHE_INVAL: Invalidation of single lines in the SSP caches. Reset 0.
+func (p SCU0) ReadSSPCacheInval() SCU0CoprocCacheInval {
+	return SCU0CoprocCacheInval(reg.Read32(p.Base + 0x134))
+}
 
-// WriteTSPCtrl writes TSP_CTRL.
-func (p SCU0) WriteTSPCtrl(v uint32) { reg.Write32(p.Base+0x160, v) }
+// WriteSSPCacheInval writes SSP_CACHE_INVAL.
+func (p SCU0) WriteSSPCacheInval(v SCU0CoprocCacheInval) { reg.Write32(p.Base+0x134, uint32(v)) }
 
-// ReadTSPDRAMRemap reads TSP_DRAM_REMAP: TSP DRAM remap register.
-func (p SCU0) ReadTSPDRAMRemap() uint32 { return reg.Read32(p.Base + 0x168) }
+// ReadSSPCacheCtrl reads SSP_CACHE_CTRL: Control of the SSP's caches and closely coupled memory. Reset 0.
+func (p SCU0) ReadSSPCacheCtrl() SCU0CoprocCacheCtrl {
+	return SCU0CoprocCacheCtrl(reg.Read32(p.Base + 0x138))
+}
+
+// WriteSSPCacheCtrl writes SSP_CACHE_CTRL.
+func (p SCU0) WriteSSPCacheCtrl(v SCU0CoprocCacheCtrl) { reg.Write32(p.Base+0x138, uint32(v)) }
+
+// ReadSSPTcmStart reads SSP_TCM_START: Window 0 of the SSP, to its tightly coupled memory: start. Reset 0.
+func (p SCU0) ReadSSPTcmStart() SCU0CoprocWindowStart {
+	return SCU0CoprocWindowStart(reg.Read32(p.Base + 0x140))
+}
+
+// WriteSSPTcmStart writes SSP_TCM_START.
+func (p SCU0) WriteSSPTcmStart(v SCU0CoprocWindowStart) { reg.Write32(p.Base+0x140, uint32(v)) }
+
+// ReadSSPTcmSize reads SSP_TCM_SIZE: Window 0 of the SSP, to its tightly coupled memory: size. Reset 0x2000.
+func (p SCU0) ReadSSPTcmSize() SCU0CoprocWindowSize {
+	return SCU0CoprocWindowSize(reg.Read32(p.Base + 0x144))
+}
+
+// WriteSSPTcmSize writes SSP_TCM_SIZE.
+func (p SCU0) WriteSSPTcmSize(v SCU0CoprocWindowSize) { reg.Write32(p.Base+0x144, uint32(v)) }
+
+// ReadSSPAHBStart reads SSP_AHB_START: Window 1 of the SSP, to the AHB: start. Reset 0x2000.
+func (p SCU0) ReadSSPAHBStart() SCU0CoprocWindowStart {
+	return SCU0CoprocWindowStart(reg.Read32(p.Base + 0x148))
+}
+
+// WriteSSPAHBStart writes SSP_AHB_START.
+func (p SCU0) WriteSSPAHBStart(v SCU0CoprocWindowStart) { reg.Write32(p.Base+0x148, uint32(v)) }
+
+// ReadSSPAHBSize reads SSP_AHB_SIZE: Window 1 of the SSP, to the AHB: size. Reset 0x40000.
+func (p SCU0) ReadSSPAHBSize() SCU0CoprocWindowSize {
+	return SCU0CoprocWindowSize(reg.Read32(p.Base + 0x14c))
+}
+
+// WriteSSPAHBSize writes SSP_AHB_SIZE.
+func (p SCU0) WriteSSPAHBSize(v SCU0CoprocWindowSize) { reg.Write32(p.Base+0x14c, uint32(v)) }
+
+// ReadSSPMemStart reads SSP_MEM_START: Window 2 of the SSP, to DRAM: start. Reset 0x42000.
+func (p SCU0) ReadSSPMemStart() SCU0CoprocWindowStart {
+	return SCU0CoprocWindowStart(reg.Read32(p.Base + 0x150))
+}
+
+// WriteSSPMemStart writes SSP_MEM_START.
+func (p SCU0) WriteSSPMemStart(v SCU0CoprocWindowStart) { reg.Write32(p.Base+0x150, uint32(v)) }
+
+// ReadSSPMemSize reads SSP_MEM_SIZE: Window 2 of the SSP, to DRAM: size. Reset 0x100000.
+func (p SCU0) ReadSSPMemSize() SCU0CoprocWindowSize {
+	return SCU0CoprocWindowSize(reg.Read32(p.Base + 0x154))
+}
+
+// WriteSSPMemSize writes SSP_MEM_SIZE.
+func (p SCU0) WriteSSPMemSize(v SCU0CoprocWindowSize) { reg.Write32(p.Base+0x154, uint32(v)) }
+
+// ReadTSPCtrl0 reads TSP_CTRL0: Control of the TSP coprocessor (Cortex-M4F). Reset 0xFE.
+func (p SCU0) ReadTSPCtrl0() SCU0CoprocCtrl0 { return SCU0CoprocCtrl0(reg.Read32(p.Base + 0x160)) }
+
+// WriteTSPCtrl0 writes TSP_CTRL0.
+func (p SCU0) WriteTSPCtrl0(v SCU0CoprocCtrl0) { reg.Write32(p.Base+0x160, uint32(v)) }
+
+// ReadTSPDRAMRemap reads TSP_DRAM_REMAP: Remap of TSP accesses into DRAM. Reset 0x10000000.
+func (p SCU0) ReadTSPDRAMRemap() SCU0TSPDRAMRemap {
+	return SCU0TSPDRAMRemap(reg.Read32(p.Base + 0x168))
+}
 
 // WriteTSPDRAMRemap writes TSP_DRAM_REMAP.
-func (p SCU0) WriteTSPDRAMRemap(v uint32) { reg.Write32(p.Base+0x168, v) }
+func (p SCU0) WriteTSPDRAMRemap(v SCU0TSPDRAMRemap) { reg.Write32(p.Base+0x168, uint32(v)) }
 
-// ReadTSPCacheCtrl reads TSP_CACHE_CTRL n, 0 to 3: TSP cache control registers.
-func (p SCU0) ReadTSPCacheCtrl(n int) uint32 { return reg.Read32(p.Base + 0x16c + index(n, 4)*0x4) }
+// ReadTSPIcacheable reads TSP_ICACHEABLE: Cacheable regions for the TSP's instruction bus, one bit per region. Reset 0.
+func (p SCU0) ReadTSPIcacheable() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x16c)) }
 
-// WriteTSPCacheCtrl writes TSP_CACHE_CTRL n, 0 to 3.
-func (p SCU0) WriteTSPCacheCtrl(n int, v uint32) { reg.Write32(p.Base+0x16c+index(n, 4)*0x4, v) }
+// WriteTSPIcacheable writes TSP_ICACHEABLE.
+func (p SCU0) WriteTSPIcacheable(v SCU0Value32) { reg.Write32(p.Base+0x16c, uint32(v)) }
 
-// ReadTSPWindow reads TSP_WINDOW n, 0 to 1: TSP memory window registers.
-func (p SCU0) ReadTSPWindow(n int) uint32 { return reg.Read32(p.Base + 0x190 + index(n, 2)*0x4) }
+// ReadTSPDcacheable reads TSP_DCACHEABLE: Cacheable regions for the TSP's data bus, one bit per region. Reset 0.
+func (p SCU0) ReadTSPDcacheable() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x170)) }
 
-// WriteTSPWindow writes TSP_WINDOW n, 0 to 1.
-func (p SCU0) WriteTSPWindow(n int, v uint32) { reg.Write32(p.Base+0x190+index(n, 2)*0x4, v) }
+// WriteTSPDcacheable writes TSP_DCACHEABLE.
+func (p SCU0) WriteTSPDcacheable(v SCU0Value32) { reg.Write32(p.Base+0x170, uint32(v)) }
 
-// ReadSCUIntr reads SCU_INTR n, 0 to 10: SCU and host interrupt enable/status/log registers.
-func (p SCU0) ReadSCUIntr(n int) uint32 { return reg.Read32(p.Base + 0x1c0 + index(n, 11)*0x4) }
+// ReadTSPCacheInval reads TSP_CACHE_INVAL: Invalidation of single lines in the TSP caches. Reset 0.
+func (p SCU0) ReadTSPCacheInval() SCU0CoprocCacheInval {
+	return SCU0CoprocCacheInval(reg.Read32(p.Base + 0x174))
+}
 
-// WriteSCUIntr writes SCU_INTR n, 0 to 10.
-func (p SCU0) WriteSCUIntr(n int, v uint32) { reg.Write32(p.Base+0x1c0+index(n, 11)*0x4, v) }
+// WriteTSPCacheInval writes TSP_CACHE_INVAL.
+func (p SCU0) WriteTSPCacheInval(v SCU0CoprocCacheInval) { reg.Write32(p.Base+0x174, uint32(v)) }
 
-// ReadRstCtrl1 reads RST_CTRL1: System Reset Control Register 1. Write 1 to assert reset to the corresponding peripheral. Write corresponding bit to RST_CLR1 to de-assert. Key bit: [1]=DDRPHY async reset — assert before PHY power sequence.
+// ReadTSPCacheCtrl reads TSP_CACHE_CTRL: Control of the TSP's caches and closely coupled memory. Reset 0.
+func (p SCU0) ReadTSPCacheCtrl() SCU0CoprocCacheCtrl {
+	return SCU0CoprocCacheCtrl(reg.Read32(p.Base + 0x178))
+}
+
+// WriteTSPCacheCtrl writes TSP_CACHE_CTRL.
+func (p SCU0) WriteTSPCacheCtrl(v SCU0CoprocCacheCtrl) { reg.Write32(p.Base+0x178, uint32(v)) }
+
+// ReadTSPMemSize reads TSP_MEM_SIZE: Window 2 of the TSP, to DRAM: size. Reset 0x100000.
+func (p SCU0) ReadTSPMemSize() SCU0TSPMemSize { return SCU0TSPMemSize(reg.Read32(p.Base + 0x194)) }
+
+// WriteTSPMemSize writes TSP_MEM_SIZE.
+func (p SCU0) WriteTSPMemSize(v SCU0TSPMemSize) { reg.Write32(p.Base+0x194, uint32(v)) }
+
+// ReadIntEn reads INT_EN: Interrupt enables of the SCU. Reset 0.
+func (p SCU0) ReadIntEn() SCU0IntEn { return SCU0IntEn(reg.Read32(p.Base + 0x1c0)) }
+
+// WriteIntEn writes INT_EN.
+func (p SCU0) WriteIntEn(v SCU0IntEn) { reg.Write32(p.Base+0x1c0, uint32(v)) }
+
+// ReadIntStatus reads INT_STATUS: Interrupt status of the SCU. Reset 0.
+func (p SCU0) ReadIntStatus() SCU0IntStatus { return SCU0IntStatus(reg.Read32(p.Base + 0x1c4)) }
+
+// WriteIntStatus writes INT_STATUS.
+func (p SCU0) WriteIntStatus(v SCU0IntStatus) { reg.Write32(p.Base+0x1c4, uint32(v)) }
+
+// ReadHost0IntEn reads HOST0_INT_EN: Interrupts for PCIe host 0: enables. Reset 0.
+func (p SCU0) ReadHost0IntEn() SCU0Host0IntEn { return SCU0Host0IntEn(reg.Read32(p.Base + 0x1d0)) }
+
+// WriteHost0IntEn writes HOST0_INT_EN.
+func (p SCU0) WriteHost0IntEn(v SCU0Host0IntEn) { reg.Write32(p.Base+0x1d0, uint32(v)) }
+
+// ReadHost0IntStatus reads HOST0_INT_STATUS: Interrupts for PCIe host 0: status. Reset 0.
+func (p SCU0) ReadHost0IntStatus() SCU0Host0IntStatus {
+	return SCU0Host0IntStatus(reg.Read32(p.Base + 0x1d4))
+}
+
+// WriteHost0IntStatus writes HOST0_INT_STATUS.
+func (p SCU0) WriteHost0IntStatus(v SCU0Host0IntStatus) { reg.Write32(p.Base+0x1d4, uint32(v)) }
+
+// ReadPerstLog reads PERST_LOG: Counter of PERST# events of PCIe 0. Reset 0.
+func (p SCU0) ReadPerstLog() SCU0PerstLog { return SCU0PerstLog(reg.Read32(p.Base + 0x1d8)) }
+
+// WritePerstLog writes PERST_LOG.
+func (p SCU0) WritePerstLog(v SCU0PerstLog) { reg.Write32(p.Base+0x1d8, uint32(v)) }
+
+// ReadHost1IntEn reads HOST1_INT_EN: Interrupts for PCIe host 1: enables. Reset 0.
+func (p SCU0) ReadHost1IntEn() SCU0Host1IntEn { return SCU0Host1IntEn(reg.Read32(p.Base + 0x1e0)) }
+
+// WriteHost1IntEn writes HOST1_INT_EN.
+func (p SCU0) WriteHost1IntEn(v SCU0Host1IntEn) { reg.Write32(p.Base+0x1e0, uint32(v)) }
+
+// ReadHost1IntStatus reads HOST1_INT_STATUS: Interrupts for PCIe host 1: status. Reset 0.
+func (p SCU0) ReadHost1IntStatus() SCU0Host1IntStatus {
+	return SCU0Host1IntStatus(reg.Read32(p.Base + 0x1e4))
+}
+
+// WriteHost1IntStatus writes HOST1_INT_STATUS.
+func (p SCU0) WriteHost1IntStatus(v SCU0Host1IntStatus) { reg.Write32(p.Base+0x1e4, uint32(v)) }
+
+// ReadRcrstLog reads RCRST_LOG: Counter of RCRST# events of PCIe 1. Reset 0.
+func (p SCU0) ReadRcrstLog() SCU0RcrstLog { return SCU0RcrstLog(reg.Read32(p.Base + 0x1e8)) }
+
+// WriteRcrstLog writes RCRST_LOG.
+func (p SCU0) WriteRcrstLog(v SCU0RcrstLog) { reg.Write32(p.Base+0x1e8, uint32(v)) }
+
+// ReadRstCtrl1 reads RST_CTRL1: Resets of the controllers, set 1. 1 holds the controller in reset, unless a field says otherwise. Write 1 to set a bit. Reset 0xFFC37FDC.
 func (p SCU0) ReadRstCtrl1() SCU0RstCtrl1 { return SCU0RstCtrl1(reg.Read32(p.Base + 0x200)) }
 
 // WriteRstCtrl1 writes RST_CTRL1.
 func (p SCU0) WriteRstCtrl1(v SCU0RstCtrl1) { reg.Write32(p.Base+0x200, uint32(v)) }
 
-// ReadRstClr1 reads RST_CLR1: System Reset Clear Register 1 (write-to-clear). Write 1 to de-assert the corresponding reset in RST_CTRL1.
-func (p SCU0) ReadRstClr1() SCU0RstCtrl1 { return SCU0RstCtrl1(reg.Read32(p.Base + 0x204)) }
-
-// WriteRstClr1 writes RST_CLR1.
+// WriteRstClr1 writes RST_CLR1: Clears the bits of RST_CTRL1 that are written as 1. Reset 0.
 func (p SCU0) WriteRstClr1(v SCU0RstCtrl1) { reg.Write32(p.Base+0x204, uint32(v)) }
 
-// ReadResetPolicy reads RESET_POLICY n, 0 to 10: Reset policy programming window.
-func (p SCU0) ReadResetPolicy(n int) uint32 { return reg.Read32(p.Base + 0x214 + index(n, 11)*0x4) }
+// ReadRstCtrl1Lock reads RST_CTRL1_LOCK: Write protection of RST_CTRL1, one bit per reset. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadRstCtrl1Lock() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x210)) }
 
-// WriteResetPolicy writes RESET_POLICY n, 0 to 10.
-func (p SCU0) WriteResetPolicy(n int, v uint32) { reg.Write32(p.Base+0x214+index(n, 11)*0x4, v) }
+// WriteRstCtrl1Lock writes RST_CTRL1_LOCK.
+func (p SCU0) WriteRstCtrl1Lock(v SCU0Value32) { reg.Write32(p.Base+0x210, uint32(v)) }
 
-// ReadRstCtrl2 reads RST_CTRL2: System Reset Control Register 2. Write 1 to assert reset to the corresponding peripheral.
+// ReadRstCtrl1Secure reads RST_CTRL1_SECURE n, 0 to 2: Restricts RST_CTRL1 to a group of masters, one bit per reset. Register 0 allows the PSP and BootMCU, 1 the SSP and BootMCU, 2 the TSP and BootMCU. Reset 0.
+func (p SCU0) ReadRstCtrl1Secure(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x214 + index(n, 3)*0x4))
+}
+
+// WriteRstCtrl1Secure writes RST_CTRL1_SECURE n, 0 to 2.
+func (p SCU0) WriteRstCtrl1Secure(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x214+index(n, 3)*0x4, uint32(v))
+}
+
+// ReadRstCtrl2 reads RST_CTRL2: Resets of the controllers, set 2. 1 holds the controller in reset. Write 1 to set a bit. Reset 0x1FFF.
 func (p SCU0) ReadRstCtrl2() SCU0RstCtrl2 { return SCU0RstCtrl2(reg.Read32(p.Base + 0x220)) }
 
 // WriteRstCtrl2 writes RST_CTRL2.
 func (p SCU0) WriteRstCtrl2(v SCU0RstCtrl2) { reg.Write32(p.Base+0x220, uint32(v)) }
 
-// ReadRstClr2 reads RST_CLR2: System Reset Clear Register 2 (write-to-clear). Write 1 to de-assert the corresponding reset in RST_CTRL2.
-func (p SCU0) ReadRstClr2() SCU0RstCtrl2 { return SCU0RstCtrl2(reg.Read32(p.Base + 0x224)) }
-
-// WriteRstClr2 writes RST_CLR2.
+// WriteRstClr2 writes RST_CLR2: Clears the bits of RST_CTRL2 that are written as 1. Reset 0.
 func (p SCU0) WriteRstClr2(v SCU0RstCtrl2) { reg.Write32(p.Base+0x224, uint32(v)) }
 
-// ReadClkgate1 reads CLKGATE1: Clock Gate Control Register 1. Write 1 to stop the corresponding peripheral clock. Read back to check current gate state (1 = clock stopped).
-func (p SCU0) ReadClkgate1() Clkgate1 { return Clkgate1(reg.Read32(p.Base + 0x240)) }
+// ReadRstCtrl2Lock reads RST_CTRL2_LOCK: Write protection of RST_CTRL2, one bit per reset. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadRstCtrl2Lock() SCU0RstCtrl2Lock {
+	return SCU0RstCtrl2Lock(reg.Read32(p.Base + 0x230))
+}
+
+// WriteRstCtrl2Lock writes RST_CTRL2_LOCK.
+func (p SCU0) WriteRstCtrl2Lock(v SCU0RstCtrl2Lock) { reg.Write32(p.Base+0x230, uint32(v)) }
+
+// ReadRstCtrl2Secure reads RST_CTRL2_SECURE n, 0 to 2: Restricts RST_CTRL2 to a group of masters, one bit per reset. Register 0 allows the PSP and BootMCU, 1 the SSP and BootMCU, 2 the TSP and BootMCU. Reset 0.
+func (p SCU0) ReadRstCtrl2Secure(n int) SCU0RstCtrl2Secure {
+	return SCU0RstCtrl2Secure(reg.Read32(p.Base + 0x234 + index(n, 3)*0x4))
+}
+
+// WriteRstCtrl2Secure writes RST_CTRL2_SECURE n, 0 to 2.
+func (p SCU0) WriteRstCtrl2Secure(n int, v SCU0RstCtrl2Secure) {
+	reg.Write32(p.Base+0x234+index(n, 3)*0x4, uint32(v))
+}
+
+// ReadClkgate1 reads CLKGATE1: Clock gates. 1 stops the clock, unless a field says otherwise. Write 1 to set a bit. Reset 0xFFFE7B8A.
+func (p SCU0) ReadClkgate1() SCU0Clkgate1 { return SCU0Clkgate1(reg.Read32(p.Base + 0x240)) }
 
 // WriteClkgate1 writes CLKGATE1.
-func (p SCU0) WriteClkgate1(v Clkgate1) { reg.Write32(p.Base+0x240, uint32(v)) }
+func (p SCU0) WriteClkgate1(v SCU0Clkgate1) { reg.Write32(p.Base+0x240, uint32(v)) }
 
-// ReadClkgate1Clr reads CLKGATE1_CLR: Clock Gate Clear Register 1 (write-1-to-enable). Write 1 to enable (un-gate) the corresponding peripheral clock. Used by BootMCU to enable UART12, DDR PHY, DP, UFS, and related clocks.
-func (p SCU0) ReadClkgate1Clr() Clkgate1 { return Clkgate1(reg.Read32(p.Base + 0x244)) }
+// WriteClkgate1Clr writes CLKGATE1_CLR: Clears the bits of CLKGATE1 that are written as 1. Reset 0.
+func (p SCU0) WriteClkgate1Clr(v SCU0Clkgate1) { reg.Write32(p.Base+0x244, uint32(v)) }
 
-// WriteClkgate1Clr writes CLKGATE1_CLR.
-func (p SCU0) WriteClkgate1Clr(v Clkgate1) { reg.Write32(p.Base+0x244, uint32(v)) }
+// ReadClkgate1Lock reads CLKGATE1_LOCK: Write protection of CLKGATE1, one bit per gate. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadClkgate1Lock() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x250)) }
 
-// ReadClockPolicy reads CLOCK_POLICY n, 0 to 13: Clock policy programming window.
-func (p SCU0) ReadClockPolicy(n int) uint32 { return reg.Read32(p.Base + 0x254 + index(n, 14)*0x4) }
+// WriteClkgate1Lock writes CLKGATE1_LOCK.
+func (p SCU0) WriteClkgate1Lock(v SCU0Value32) { reg.Write32(p.Base+0x250, uint32(v)) }
 
-// WriteClockPolicy writes CLOCK_POLICY n, 0 to 13.
-func (p SCU0) WriteClockPolicy(n int, v uint32) { reg.Write32(p.Base+0x254+index(n, 14)*0x4, v) }
-
-// ReadClockSelect reads CLOCK_SELECT n, 0 to 2: Clock selection registers 1-3.
-func (p SCU0) ReadClockSelect(n int) uint32 { return reg.Read32(p.Base + 0x280 + index(n, 3)*0x4) }
-
-// WriteClockSelect writes CLOCK_SELECT n, 0 to 2.
-func (p SCU0) WriteClockSelect(n int, v uint32) { reg.Write32(p.Base+0x280+index(n, 3)*0x4, v) }
-
-// ReadClockSelectPolicyLock reads CLOCK_SELECT_POLICY_LOCK n, 0 to 2: Clock-select policy lock registers.
-func (p SCU0) ReadClockSelectPolicyLock(n int) uint32 {
-	return reg.Read32(p.Base + 0x290 + index(n, 3)*0x4)
+// ReadClkgate1Secure reads CLKGATE1_SECURE n, 0 to 2: Restricts CLKGATE1 to a group of masters, one bit per gate. Register 0 allows the PSP secure world and BootMCU, 1 the SSP and BootMCU, 2 the TSP and BootMCU. Reset 0.
+func (p SCU0) ReadClkgate1Secure(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x254 + index(n, 3)*0x4))
 }
 
-// WriteClockSelectPolicyLock writes CLOCK_SELECT_POLICY_LOCK n, 0 to 2.
-func (p SCU0) WriteClockSelectPolicyLock(n int, v uint32) {
-	reg.Write32(p.Base+0x290+index(n, 3)*0x4, v)
+// WriteClkgate1Secure writes CLKGATE1_SECURE n, 0 to 2.
+func (p SCU0) WriteClkgate1Secure(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x254+index(n, 3)*0x4, uint32(v))
 }
 
-// ReadExtrstMask reads EXTRST_MASK n, 0 to 1: External reset mask registers.
-func (p SCU0) ReadExtrstMask(n int) uint32 { return reg.Read32(p.Base + 0x2f0 + index(n, 2)*0x4) }
+// ReadClockSelect1 reads CLOCK_SELECT1: Clock selection 1. Reset 0x75800000.
+func (p SCU0) ReadClockSelect1() SCU0ClockSelect1 {
+	return SCU0ClockSelect1(reg.Read32(p.Base + 0x280))
+}
 
-// WriteExtrstMask writes EXTRST_MASK n, 0 to 1.
-func (p SCU0) WriteExtrstMask(n int, v uint32) { reg.Write32(p.Base+0x2f0+index(n, 2)*0x4, v) }
+// WriteClockSelect1 writes CLOCK_SELECT1.
+func (p SCU0) WriteClockSelect1(v SCU0ClockSelect1) { reg.Write32(p.Base+0x280, uint32(v)) }
 
-// ReadHpllParam reads HPLL_PARAM: HPLL (Host PLL) Parameter Register. Primary PLL for CPU-die high-speed clocks. Typical: 1600 MHz (M=127, N=3, P=0 → 25×128/4/1 = 800 MHz → ×2 = 1600 MHz). [12:0]=M (multiplier−1), [18:13]=N (pre-divider−1), [22:19]=P (post-divider−1), [23]=off, [24]=bypass, [25]=reset.
-func (p SCU0) ReadHpllParam() SCU0PLLParam { return SCU0PLLParam(reg.Read32(p.Base + 0x300)) }
+// ReadClockSelect2 reads CLOCK_SELECT2: Clock selection 2. Reset 0x43400000.
+func (p SCU0) ReadClockSelect2() SCU0ClockSelect2 {
+	return SCU0ClockSelect2(reg.Read32(p.Base + 0x284))
+}
+
+// WriteClockSelect2 writes CLOCK_SELECT2.
+func (p SCU0) WriteClockSelect2(v SCU0ClockSelect2) { reg.Write32(p.Base+0x284, uint32(v)) }
+
+// ReadClockSelect3 reads CLOCK_SELECT3: Clock selection 3. Reset 0.
+func (p SCU0) ReadClockSelect3() SCU0ClockSelect3 {
+	return SCU0ClockSelect3(reg.Read32(p.Base + 0x288))
+}
+
+// WriteClockSelect3 writes CLOCK_SELECT3.
+func (p SCU0) WriteClockSelect3(v SCU0ClockSelect3) { reg.Write32(p.Base+0x288, uint32(v)) }
+
+// ReadClockSelect1Lock reads CLOCK_SELECT1_LOCK: Write protection of groups of bits of CLOCK_SELECT1. Write 1 to set a bit; only a reset clears it. Bit 14 is unknown. Reset 0.
+func (p SCU0) ReadClockSelect1Lock() SCU0ClockSelect1Groups {
+	return SCU0ClockSelect1Groups(reg.Read32(p.Base + 0x290))
+}
+
+// WriteClockSelect1Lock writes CLOCK_SELECT1_LOCK.
+func (p SCU0) WriteClockSelect1Lock(v SCU0ClockSelect1Groups) { reg.Write32(p.Base+0x290, uint32(v)) }
+
+// ReadClockSelect2Lock reads CLOCK_SELECT2_LOCK: Write protection of groups of bits of CLOCK_SELECT2. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadClockSelect2Lock() SCU0ClockSelect2Groups {
+	return SCU0ClockSelect2Groups(reg.Read32(p.Base + 0x294))
+}
+
+// WriteClockSelect2Lock writes CLOCK_SELECT2_LOCK.
+func (p SCU0) WriteClockSelect2Lock(v SCU0ClockSelect2Groups) { reg.Write32(p.Base+0x294, uint32(v)) }
+
+// ReadClockSelect3Lock reads CLOCK_SELECT3_LOCK: Write protection of groups of bits of CLOCK_SELECT3. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadClockSelect3Lock() SCU0ClockSelect3Groups {
+	return SCU0ClockSelect3Groups(reg.Read32(p.Base + 0x298))
+}
+
+// WriteClockSelect3Lock writes CLOCK_SELECT3_LOCK.
+func (p SCU0) WriteClockSelect3Lock(v SCU0ClockSelect3Groups) { reg.Write32(p.Base+0x298, uint32(v)) }
+
+// ReadClockSelect1Secure0 reads CLOCK_SELECT1_SECURE0: Restricts groups of bits of CLOCK_SELECT1 to the PSP secure world and BootMCU. Reset 0.
+func (p SCU0) ReadClockSelect1Secure0() SCU0ClockSelect1Groups {
+	return SCU0ClockSelect1Groups(reg.Read32(p.Base + 0x2a0))
+}
+
+// WriteClockSelect1Secure0 writes CLOCK_SELECT1_SECURE0.
+func (p SCU0) WriteClockSelect1Secure0(v SCU0ClockSelect1Groups) {
+	reg.Write32(p.Base+0x2a0, uint32(v))
+}
+
+// ReadClockSelect1Secure1 reads CLOCK_SELECT1_SECURE1: Restricts groups of bits of CLOCK_SELECT1 to the SSP and BootMCU. Reset 0.
+func (p SCU0) ReadClockSelect1Secure1() SCU0ClockSelect1Groups {
+	return SCU0ClockSelect1Groups(reg.Read32(p.Base + 0x2a4))
+}
+
+// WriteClockSelect1Secure1 writes CLOCK_SELECT1_SECURE1.
+func (p SCU0) WriteClockSelect1Secure1(v SCU0ClockSelect1Groups) {
+	reg.Write32(p.Base+0x2a4, uint32(v))
+}
+
+// ReadClockSelect1Secure2 reads CLOCK_SELECT1_SECURE2: Restricts groups of bits of CLOCK_SELECT1 to the TSP and BootMCU. Reset 0.
+func (p SCU0) ReadClockSelect1Secure2() SCU0ClockSelect1Groups {
+	return SCU0ClockSelect1Groups(reg.Read32(p.Base + 0x2a8))
+}
+
+// WriteClockSelect1Secure2 writes CLOCK_SELECT1_SECURE2.
+func (p SCU0) WriteClockSelect1Secure2(v SCU0ClockSelect1Groups) {
+	reg.Write32(p.Base+0x2a8, uint32(v))
+}
+
+// ReadClockSelect2Secure0 reads CLOCK_SELECT2_SECURE0: Restricts groups of bits of CLOCK_SELECT2 to the PSP and BootMCU. Reset 0.
+func (p SCU0) ReadClockSelect2Secure0() SCU0ClockSelect2Groups {
+	return SCU0ClockSelect2Groups(reg.Read32(p.Base + 0x2b0))
+}
+
+// WriteClockSelect2Secure0 writes CLOCK_SELECT2_SECURE0.
+func (p SCU0) WriteClockSelect2Secure0(v SCU0ClockSelect2Groups) {
+	reg.Write32(p.Base+0x2b0, uint32(v))
+}
+
+// ReadClockSelect2Secure1 reads CLOCK_SELECT2_SECURE1: Restricts groups of bits of CLOCK_SELECT2 to the SSP and BootMCU. Reset 0.
+func (p SCU0) ReadClockSelect2Secure1() SCU0ClockSelect2Groups {
+	return SCU0ClockSelect2Groups(reg.Read32(p.Base + 0x2b4))
+}
+
+// WriteClockSelect2Secure1 writes CLOCK_SELECT2_SECURE1.
+func (p SCU0) WriteClockSelect2Secure1(v SCU0ClockSelect2Groups) {
+	reg.Write32(p.Base+0x2b4, uint32(v))
+}
+
+// ReadClockSelect2Secure2 reads CLOCK_SELECT2_SECURE2: Restricts groups of bits of CLOCK_SELECT2 to the TSP and BootMCU. Reset 0.
+func (p SCU0) ReadClockSelect2Secure2() SCU0ClockSelect2Groups {
+	return SCU0ClockSelect2Groups(reg.Read32(p.Base + 0x2b8))
+}
+
+// WriteClockSelect2Secure2 writes CLOCK_SELECT2_SECURE2.
+func (p SCU0) WriteClockSelect2Secure2(v SCU0ClockSelect2Groups) {
+	reg.Write32(p.Base+0x2b8, uint32(v))
+}
+
+// ReadClockSelect3Secure0 reads CLOCK_SELECT3_SECURE0: Restricts groups of bits of CLOCK_SELECT3 to the PSP and BootMCU. Reset 0.
+func (p SCU0) ReadClockSelect3Secure0() SCU0ClockSelect3Groups {
+	return SCU0ClockSelect3Groups(reg.Read32(p.Base + 0x2c0))
+}
+
+// WriteClockSelect3Secure0 writes CLOCK_SELECT3_SECURE0.
+func (p SCU0) WriteClockSelect3Secure0(v SCU0ClockSelect3Groups) {
+	reg.Write32(p.Base+0x2c0, uint32(v))
+}
+
+// ReadClockSelect3Secure1 reads CLOCK_SELECT3_SECURE1: Restricts groups of bits of CLOCK_SELECT3 to the SSP and BootMCU. Reset 0.
+func (p SCU0) ReadClockSelect3Secure1() SCU0ClockSelect3Groups {
+	return SCU0ClockSelect3Groups(reg.Read32(p.Base + 0x2c4))
+}
+
+// WriteClockSelect3Secure1 writes CLOCK_SELECT3_SECURE1.
+func (p SCU0) WriteClockSelect3Secure1(v SCU0ClockSelect3Groups) {
+	reg.Write32(p.Base+0x2c4, uint32(v))
+}
+
+// ReadClockSelect3Secure2 reads CLOCK_SELECT3_SECURE2: Restricts groups of bits of CLOCK_SELECT3 to the TSP and BootMCU. Reset 0.
+func (p SCU0) ReadClockSelect3Secure2() SCU0ClockSelect3Groups {
+	return SCU0ClockSelect3Groups(reg.Read32(p.Base + 0x2c8))
+}
+
+// WriteClockSelect3Secure2 writes CLOCK_SELECT3_SECURE2.
+func (p SCU0) WriteClockSelect3Secure2(v SCU0ClockSelect3Groups) {
+	reg.Write32(p.Base+0x2c8, uint32(v))
+}
+
+// ReadExtrstMask1 reads EXTRST_MASK1: What the EXTRST# pin resets, set 1. 1 lets the pin reset the controller. Where the controller exists twice, the second one is named with 1. Reset 0x02071FF0.
+func (p SCU0) ReadExtrstMask1() SCU0ExtrstMask1 { return SCU0ExtrstMask1(reg.Read32(p.Base + 0x2f0)) }
+
+// WriteExtrstMask1 writes EXTRST_MASK1.
+func (p SCU0) WriteExtrstMask1(v SCU0ExtrstMask1) { reg.Write32(p.Base+0x2f0, uint32(v)) }
+
+// ReadExtrstMask2 reads EXTRST_MASK2: What the EXTRST# pin resets, set 2. 1 lets the pin reset the controller. Reset 0.
+func (p SCU0) ReadExtrstMask2() SCU0ExtrstMask2 { return SCU0ExtrstMask2(reg.Read32(p.Base + 0x2f4)) }
+
+// WriteExtrstMask2 writes EXTRST_MASK2.
+func (p SCU0) WriteExtrstMask2(v SCU0ExtrstMask2) { reg.Write32(p.Base+0x2f4, uint32(v)) }
+
+// ReadHpllParam reads HPLL_PARAM: H-PLL: clock of the CPUs. 2000 MHz after reset, unless the straps choose a fixed CPU clock. Reset 0x9F.
+func (p SCU0) ReadHpllParam() SCU0PLL { return SCU0PLL(reg.Read32(p.Base + 0x300)) }
 
 // WriteHpllParam writes HPLL_PARAM.
-func (p SCU0) WriteHpllParam(v SCU0PLLParam) { reg.Write32(p.Base+0x300, uint32(v)) }
+func (p SCU0) WriteHpllParam(v SCU0PLL) { reg.Write32(p.Base+0x300, uint32(v)) }
 
-// ReadHpllExt reads HPLL_EXT: HPLL Extended Register. [11:0]=BWADJ (bandwidth adjustment, set to M/2 for recommended operation). [31]=LOCK (read-only, 1 when PLL is locked to target frequency).
+// ReadHpllExt reads HPLL_EXT: H-PLL: bandwidth and lock. Reset 0x4F.
 func (p SCU0) ReadHpllExt() SCU0PLLExt { return SCU0PLLExt(reg.Read32(p.Base + 0x304)) }
 
 // WriteHpllExt writes HPLL_EXT.
 func (p SCU0) WriteHpllExt(v SCU0PLLExt) { reg.Write32(p.Base+0x304, uint32(v)) }
 
-// ReadDpllParam reads DPLL_PARAM: DPLL (Display PLL) Parameter Register. Used for DP and display pixel clocks. Same field layout as HPLL_PARAM.
-func (p SCU0) ReadDpllParam() SCU0PLLParam { return SCU0PLLParam(reg.Read32(p.Base + 0x308)) }
+// ReadDpllParam reads DPLL_PARAM: D-PLL: pixel clocks. Off after reset; 2000 MHz once on with the reset values. Reset 0x0080009F.
+func (p SCU0) ReadDpllParam() SCU0PLL { return SCU0PLL(reg.Read32(p.Base + 0x308)) }
 
 // WriteDpllParam writes DPLL_PARAM.
-func (p SCU0) WriteDpllParam(v SCU0PLLParam) { reg.Write32(p.Base+0x308, uint32(v)) }
+func (p SCU0) WriteDpllParam(v SCU0PLL) { reg.Write32(p.Base+0x308, uint32(v)) }
 
-// ReadDpllExt reads DPLL_EXT: DPLL Extended Register. Same layout as HPLL_EXT.
+// ReadDpllExt reads DPLL_EXT: D-PLL: bandwidth and lock. Reset 0x4F.
 func (p SCU0) ReadDpllExt() SCU0PLLExt { return SCU0PLLExt(reg.Read32(p.Base + 0x30c)) }
 
 // WriteDpllExt writes DPLL_EXT.
 func (p SCU0) WriteDpllExt(v SCU0PLLExt) { reg.Write32(p.Base+0x30c, uint32(v)) }
 
-// ReadMpllParam reads MPLL_PARAM: MPLL (Memory PLL) Parameter Register. Controls DRAM clock frequency. Example DDR4-3200 (1600 MHz): M=127, N=3, P=0. Same field layout as HPLL_PARAM.
-func (p SCU0) ReadMpllParam() SCU0PLLParam { return SCU0PLLParam(reg.Read32(p.Base + 0x310)) }
+// ReadMpllParam reads MPLL_PARAM: M-PLL: clock of the memory and the bus, 1600 MHz after reset. Output = 25 MHz * CLKF / (CLKR + 1) / (CLKOD + 1). The output before the post divider is 15 MHz to 3 GHz; the divided input is 10 kHz to 750 MHz. CLKOD + 1 is between 1 and 16. Reset 0x40.
+func (p SCU0) ReadMpllParam() SCU0MpllParam { return SCU0MpllParam(reg.Read32(p.Base + 0x310)) }
 
 // WriteMpllParam writes MPLL_PARAM.
-func (p SCU0) WriteMpllParam(v SCU0PLLParam) { reg.Write32(p.Base+0x310, uint32(v)) }
+func (p SCU0) WriteMpllParam(v SCU0MpllParam) { reg.Write32(p.Base+0x310, uint32(v)) }
 
-// ReadMpllExt reads MPLL_EXT: MPLL Extended Register. Same layout as HPLL_EXT.
-func (p SCU0) ReadMpllExt() SCU0PLLExt { return SCU0PLLExt(reg.Read32(p.Base + 0x314)) }
+// ReadMpllExt reads MPLL_EXT: M-PLL: lock. Reset 0.
+func (p SCU0) ReadMpllExt() SCU0MpllExt { return SCU0MpllExt(reg.Read32(p.Base + 0x314)) }
 
 // WriteMpllExt writes MPLL_EXT.
-func (p SCU0) WriteMpllExt(v SCU0PLLExt) { reg.Write32(p.Base+0x314, uint32(v)) }
+func (p SCU0) WriteMpllExt(v SCU0MpllExt) { reg.Write32(p.Base+0x314, uint32(v)) }
 
-// ReadDerivedClkParam reads DERIVED_CLK_PARAM n, 0 to 3: D1CLK, D2CLK, CRT1CLK and CRT2CLK parameter registers.
-func (p SCU0) ReadDerivedClkParam(n int) uint32 { return reg.Read32(p.Base + 0x320 + index(n, 4)*0x10) }
+// ReadD1clkParam reads D1CLK_PARAM: Pixel clock generator for VGA 0, also called D0CLK. Keep the reset value. The clock follows the display resolution. Output = XDCLK * R / (2 * N) when R is not 0, with N at least 2 * R. XDCLK is 1000 MHz, or 800 MHz if CLOCK_SELECT2.XDCLK_SRC is 1. Reset 0x10140000.
+func (p SCU0) ReadD1clkParam() SCU0Pixclk { return SCU0Pixclk(reg.Read32(p.Base + 0x320)) }
 
-// WriteDerivedClkParam writes DERIVED_CLK_PARAM n, 0 to 3.
-func (p SCU0) WriteDerivedClkParam(n int, v uint32) { reg.Write32(p.Base+0x320+index(n, 4)*0x10, v) }
+// WriteD1clkParam writes D1CLK_PARAM.
+func (p SCU0) WriteD1clkParam(v SCU0Pixclk) { reg.Write32(p.Base+0x320, uint32(v)) }
 
-// ReadFreqCounter reads FREQ_COUNTER n, 0 to 4: Frequency counter, comparison, delay-ring, and readback registers.
-func (p SCU0) ReadFreqCounter(n int) uint32 { return reg.Read32(p.Base + 0x3a0 + index(n, 5)*0x4) }
+// ReadD2clkParam reads D2CLK_PARAM: Pixel clock generator for VGA 1, also called D1CLK. Reset 0x10140000.
+func (p SCU0) ReadD2clkParam() SCU0Pixclk { return SCU0Pixclk(reg.Read32(p.Base + 0x330)) }
 
-// WriteFreqCounter writes FREQ_COUNTER n, 0 to 4.
-func (p SCU0) WriteFreqCounter(n int, v uint32) { reg.Write32(p.Base+0x3a0+index(n, 5)*0x4, v) }
+// WriteD2clkParam writes D2CLK_PARAM.
+func (p SCU0) WriteD2clkParam(v SCU0Pixclk) { reg.Write32(p.Base+0x330, uint32(v)) }
 
-// ReadPinmuxCtrl reads PINMUX_CTRL n, 0 to 5: Multi-function pin control registers.
-func (p SCU0) ReadPinmuxCtrl(n int) uint32 { return reg.Read32(p.Base + 0x400 + index(n, 6)*0x4) }
+// ReadCrt1clkParam reads CRT1CLK_PARAM: Clock generator of the CRT display 1. Must not be 0. Reset 0x00050002.
+func (p SCU0) ReadCrt1clkParam() SCU0PixclkCrt { return SCU0PixclkCrt(reg.Read32(p.Base + 0x340)) }
 
-// WritePinmuxCtrl writes PINMUX_CTRL n, 0 to 5.
-func (p SCU0) WritePinmuxCtrl(n int, v uint32) { reg.Write32(p.Base+0x400+index(n, 6)*0x4, v) }
+// WriteCrt1clkParam writes CRT1CLK_PARAM.
+func (p SCU0) WriteCrt1clkParam(v SCU0PixclkCrt) { reg.Write32(p.Base+0x340, uint32(v)) }
 
-// ReadPinmuxLock reads PINMUX_LOCK n, 0 to 4: Pinmux register lock registers.
-func (p SCU0) ReadPinmuxLock(n int) uint32 { return reg.Read32(p.Base + 0x420 + index(n, 5)*0x4) }
+// ReadCrt2clkParam reads CRT2CLK_PARAM: Clock generator of the CRT display 2. Must not be 0. Reset 0x00050002.
+func (p SCU0) ReadCrt2clkParam() SCU0PixclkCrt { return SCU0PixclkCrt(reg.Read32(p.Base + 0x350)) }
 
-// WritePinmuxLock writes PINMUX_LOCK n, 0 to 4.
-func (p SCU0) WritePinmuxLock(n int, v uint32) { reg.Write32(p.Base+0x420+index(n, 5)*0x4, v) }
+// WriteCrt2clkParam writes CRT2CLK_PARAM.
+func (p SCU0) WriteCrt2clkParam(v SCU0PixclkCrt) { reg.Write32(p.Base+0x350, uint32(v)) }
 
-// ReadIOCtrl reads IO_CTRL n, 0 to 14: GPIO/JTAG/UART/MISC IO control registers.
-func (p SCU0) ReadIOCtrl(n int) uint32 { return reg.Read32(p.Base + 0x480 + index(n, 15)*0x4) }
+// ReadMphyclkParam reads MPHYCLK_PARAM: Clock of the UFS PHY. Reset 0x4C.
+func (p SCU0) ReadMphyclkParam() SCU0MphyclkParam {
+	return SCU0MphyclkParam(reg.Read32(p.Base + 0x360))
+}
 
-// WriteIOCtrl writes IO_CTRL n, 0 to 14.
-func (p SCU0) WriteIOCtrl(n int, v uint32) { reg.Write32(p.Base+0x480+index(n, 15)*0x4, v) }
+// WriteMphyclkParam writes MPHYCLK_PARAM.
+func (p SCU0) WriteMphyclkParam(v SCU0MphyclkParam) { reg.Write32(p.Base+0x360, uint32(v)) }
 
-// ReadCPUSmpEp reads CPU_SMP_EP n, 0 to 3: CA35 SMP entry point registers, one 64-bit value per core.
-func (p SCU0) ReadCPUSmpEp(n int) uint32 { return reg.Read32(p.Base + 0x780 + index(n, 4)*0x8) }
+// ReadFreqCtrl reads FREQ_CTRL: Frequency counter and temperature detection. Reset 0.
+func (p SCU0) ReadFreqCtrl() SCU0FreqCtrl { return SCU0FreqCtrl(reg.Read32(p.Base + 0x3a0)) }
 
-// WriteCPUSmpEp writes CPU_SMP_EP n, 0 to 3.
-func (p SCU0) WriteCPUSmpEp(n int, v uint32) { reg.Write32(p.Base+0x780+index(n, 4)*0x8, v) }
+// WriteFreqCtrl writes FREQ_CTRL.
+func (p SCU0) WriteFreqCtrl(v SCU0FreqCtrl) { reg.Write32(p.Base+0x3a0, uint32(v)) }
 
-// ReadCPUScratch reads CPU_SCRATCH n, 0 to 3: CPU-die scratch registers used for SLI and boot handoff.
-func (p SCU0) ReadCPUScratch(n int) uint32 { return reg.Read32(p.Base + 0x7f0 + index(n, 4)*0x4) }
+// ReadFreqLow reads FREQ_LOW: Lower limit of the frequency measurement. Reset 0.
+func (p SCU0) ReadFreqLow() SCU0FreqLow { return SCU0FreqLow(reg.Read32(p.Base + 0x3a4)) }
 
-// WriteCPUScratch writes CPU_SCRATCH n, 0 to 3.
-func (p SCU0) WriteCPUScratch(n int, v uint32) { reg.Write32(p.Base+0x7f0+index(n, 4)*0x4, v) }
+// WriteFreqLow writes FREQ_LOW.
+func (p SCU0) WriteFreqLow(v SCU0FreqLow) { reg.Write32(p.Base+0x3a4, uint32(v)) }
 
-// ReadVGA0Handshake reads VGA0_HANDSHAKE n, 0 to 3: VGA0 function handshake registers.
-func (p SCU0) ReadVGA0Handshake(n int) uint32 { return reg.Read32(p.Base + 0x900 + index(n, 4)*0x4) }
+// ReadFreqHigh reads FREQ_HIGH: Upper limit of the frequency measurement. Reset 0.
+func (p SCU0) ReadFreqHigh() SCU0FreqHigh { return SCU0FreqHigh(reg.Read32(p.Base + 0x3a8)) }
+
+// WriteFreqHigh writes FREQ_HIGH.
+func (p SCU0) WriteFreqHigh(v SCU0FreqHigh) { reg.Write32(p.Base+0x3a8, uint32(v)) }
+
+// ReadFreqResult reads FREQ_RESULT: Result of the frequency measurement. Reset 0.
+func (p SCU0) ReadFreqResult() SCU0FreqResult { return SCU0FreqResult(reg.Read32(p.Base + 0x3b0)) }
+
+// ReadPinCtrl1 reads PIN_CTRL1: Pin functions 1: eMMC on the 1.8 V GPIO pins. 1 selects the function, 0 leaves the pin to its other uses. Reset 0.
+func (p SCU0) ReadPinCtrl1() SCU0PinCtrl1 { return SCU0PinCtrl1(reg.Read32(p.Base + 0x400)) }
+
+// WritePinCtrl1 writes PIN_CTRL1.
+func (p SCU0) WritePinCtrl1(v SCU0PinCtrl1) { reg.Write32(p.Base+0x400, uint32(v)) }
+
+// ReadPinCtrl2 reads PIN_CTRL2: Pin functions 2: SPI of the VGA BIOS flashes, DAC DDC and DisplayPort debugging. Bit 5 is unknown. Reset 0.
+func (p SCU0) ReadPinCtrl2() SCU0PinCtrl2 { return SCU0PinCtrl2(reg.Read32(p.Base + 0x404)) }
+
+// WritePinCtrl2 writes PIN_CTRL2.
+func (p SCU0) WritePinCtrl2(v SCU0PinCtrl2) { reg.Write32(p.Base+0x404, uint32(v)) }
+
+// ReadPinCtrl3 reads PIN_CTRL3: Pin functions 3: JTAG port routing and DisplayPort debugging. Reset 0.
+func (p SCU0) ReadPinCtrl3() SCU0PinCtrl3 { return SCU0PinCtrl3(reg.Read32(p.Base + 0x408)) }
+
+// WritePinCtrl3 writes PIN_CTRL3.
+func (p SCU0) WritePinCtrl3(v SCU0PinCtrl3) { reg.Write32(p.Base+0x408, uint32(v)) }
+
+// ReadUSBCtrl reads USB_CTRL: Use of the USB ports. Bits 13:11 are unknown. Reset 0xC000.
+func (p SCU0) ReadUSBCtrl() SCU0USBCtrl { return SCU0USBCtrl(reg.Read32(p.Base + 0x410)) }
+
+// WriteUSBCtrl writes USB_CTRL.
+func (p SCU0) WriteUSBCtrl(v SCU0USBCtrl) { reg.Write32(p.Base+0x410, uint32(v)) }
+
+// ReadPinmuxLock0 reads PINMUX_LOCK0: Write protection of PIN_CTRL1: bit n protects bit n. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadPinmuxLock0() SCU0PinmuxLock0 { return SCU0PinmuxLock0(reg.Read32(p.Base + 0x420)) }
+
+// WritePinmuxLock0 writes PINMUX_LOCK0.
+func (p SCU0) WritePinmuxLock0(v SCU0PinmuxLock0) { reg.Write32(p.Base+0x420, uint32(v)) }
+
+// ReadPinmuxLock1 reads PINMUX_LOCK1: Write protection of PIN_CTRL2: bit n protects bit n. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadPinmuxLock1() SCU0PinmuxLock1 { return SCU0PinmuxLock1(reg.Read32(p.Base + 0x424)) }
+
+// WritePinmuxLock1 writes PINMUX_LOCK1.
+func (p SCU0) WritePinmuxLock1(v SCU0PinmuxLock1) { reg.Write32(p.Base+0x424, uint32(v)) }
+
+// ReadPinmuxLock2 reads PINMUX_LOCK2: Write protection of PIN_CTRL3: bit n protects bit n. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadPinmuxLock2() SCU0PinmuxLock2 { return SCU0PinmuxLock2(reg.Read32(p.Base + 0x428)) }
+
+// WritePinmuxLock2 writes PINMUX_LOCK2.
+func (p SCU0) WritePinmuxLock2(v SCU0PinmuxLock2) { reg.Write32(p.Base+0x428, uint32(v)) }
+
+// ReadPinmuxLock3 reads PINMUX_LOCK3: Write protection of USB_CTRL: bit n protects bit n. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadPinmuxLock3() SCU0PinmuxLock3 { return SCU0PinmuxLock3(reg.Read32(p.Base + 0x430)) }
+
+// WritePinmuxLock3 writes PINMUX_LOCK3.
+func (p SCU0) WritePinmuxLock3(v SCU0PinmuxLock3) { reg.Write32(p.Base+0x430, uint32(v)) }
+
+// ReadPinmuxLock4 reads PINMUX_LOCK4: Write protection of VGA_CTRL: bit n protects bit n. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadPinmuxLock4() SCU0PinmuxLock4 { return SCU0PinmuxLock4(reg.Read32(p.Base + 0x434)) }
+
+// WritePinmuxLock4 writes PINMUX_LOCK4.
+func (p SCU0) WritePinmuxLock4(v SCU0PinmuxLock4) { reg.Write32(p.Base+0x434, uint32(v)) }
+
+// ReadGPIO18IOCtrl reads GPIO18_IO_CTRL n, 0 to 11: Pad settings of the 1.8 V GPIO pins A0 to A7 and B0 to B3. Reset 0.
+func (p SCU0) ReadGPIO18IOCtrl(n int) SCU0GPIO18IOCtrl {
+	return SCU0GPIO18IOCtrl(reg.Read32(p.Base + 0x480 + index(n, 12)*0x4))
+}
+
+// WriteGPIO18IOCtrl writes GPIO18_IO_CTRL n, 0 to 11.
+func (p SCU0) WriteGPIO18IOCtrl(n int, v SCU0GPIO18IOCtrl) {
+	reg.Write32(p.Base+0x480+index(n, 12)*0x4, uint32(v))
+}
+
+// ReadJTAGIOCtrl reads JTAG_IO_CTRL: Pad settings of the JTAG pins. Reset 0x33.
+func (p SCU0) ReadJTAGIOCtrl() SCU0JTAGIOCtrl { return SCU0JTAGIOCtrl(reg.Read32(p.Base + 0x4b0)) }
+
+// WriteJTAGIOCtrl writes JTAG_IO_CTRL.
+func (p SCU0) WriteJTAGIOCtrl(v SCU0JTAGIOCtrl) { reg.Write32(p.Base+0x4b0, uint32(v)) }
+
+// ReadUARTIOCtrl reads UART_IO_CTRL: Pad settings of the UART pins. Reset 0x33.
+func (p SCU0) ReadUARTIOCtrl() SCU0UARTIOCtrl { return SCU0UARTIOCtrl(reg.Read32(p.Base + 0x4b4)) }
+
+// WriteUARTIOCtrl writes UART_IO_CTRL.
+func (p SCU0) WriteUARTIOCtrl(v SCU0UARTIOCtrl) { reg.Write32(p.Base+0x4b4, uint32(v)) }
+
+// ReadMiscIOCtrl reads MISC_IO_CTRL: Pad settings of the miscellaneous pins. Reset 0x73.
+func (p SCU0) ReadMiscIOCtrl() SCU0MiscIOCtrl { return SCU0MiscIOCtrl(reg.Read32(p.Base + 0x4b8)) }
+
+// WriteMiscIOCtrl writes MISC_IO_CTRL.
+func (p SCU0) WriteMiscIOCtrl(v SCU0MiscIOCtrl) { reg.Write32(p.Base+0x4b8, uint32(v)) }
+
+// ReadPinmuxSecure0_0 reads PINMUX_SECURE0_0: Restricts PIN_CTRL1 to the PSP secure world and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure0_0() SCU0PinmuxSecure0_0 {
+	return SCU0PinmuxSecure0_0(reg.Read32(p.Base + 0x500))
+}
+
+// WritePinmuxSecure0_0 writes PINMUX_SECURE0_0.
+func (p SCU0) WritePinmuxSecure0_0(v SCU0PinmuxSecure0_0) { reg.Write32(p.Base+0x500, uint32(v)) }
+
+// ReadPinmuxSecure0_1 reads PINMUX_SECURE0_1: Restricts PIN_CTRL2 to the PSP secure world and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure0_1() SCU0PinmuxSecure0_1 {
+	return SCU0PinmuxSecure0_1(reg.Read32(p.Base + 0x504))
+}
+
+// WritePinmuxSecure0_1 writes PINMUX_SECURE0_1.
+func (p SCU0) WritePinmuxSecure0_1(v SCU0PinmuxSecure0_1) { reg.Write32(p.Base+0x504, uint32(v)) }
+
+// ReadPinmuxSecure0_2 reads PINMUX_SECURE0_2: Restricts PIN_CTRL3 to the PSP secure world and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure0_2() SCU0PinmuxSecure0_2 {
+	return SCU0PinmuxSecure0_2(reg.Read32(p.Base + 0x508))
+}
+
+// WritePinmuxSecure0_2 writes PINMUX_SECURE0_2.
+func (p SCU0) WritePinmuxSecure0_2(v SCU0PinmuxSecure0_2) { reg.Write32(p.Base+0x508, uint32(v)) }
+
+// ReadPinmuxSecure0_3 reads PINMUX_SECURE0_3: Restricts USB_CTRL to the PSP secure world and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure0_3() SCU0PinmuxSecure0_3 {
+	return SCU0PinmuxSecure0_3(reg.Read32(p.Base + 0x510))
+}
+
+// WritePinmuxSecure0_3 writes PINMUX_SECURE0_3.
+func (p SCU0) WritePinmuxSecure0_3(v SCU0PinmuxSecure0_3) { reg.Write32(p.Base+0x510, uint32(v)) }
+
+// ReadPinmuxSecure0_4 reads PINMUX_SECURE0_4: Restricts VGA_CTRL to the PSP secure world and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure0_4() SCU0PinmuxSecure0_4 {
+	return SCU0PinmuxSecure0_4(reg.Read32(p.Base + 0x514))
+}
+
+// WritePinmuxSecure0_4 writes PINMUX_SECURE0_4.
+func (p SCU0) WritePinmuxSecure0_4(v SCU0PinmuxSecure0_4) { reg.Write32(p.Base+0x514, uint32(v)) }
+
+// ReadPinmuxSecure1_0 reads PINMUX_SECURE1_0: Restricts PIN_CTRL1 to the SSP and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure1_0() SCU0PinmuxSecure1_0 {
+	return SCU0PinmuxSecure1_0(reg.Read32(p.Base + 0x600))
+}
+
+// WritePinmuxSecure1_0 writes PINMUX_SECURE1_0.
+func (p SCU0) WritePinmuxSecure1_0(v SCU0PinmuxSecure1_0) { reg.Write32(p.Base+0x600, uint32(v)) }
+
+// ReadPinmuxSecure1_1 reads PINMUX_SECURE1_1: Restricts PIN_CTRL2 to the SSP and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure1_1() SCU0PinmuxSecure1_1 {
+	return SCU0PinmuxSecure1_1(reg.Read32(p.Base + 0x604))
+}
+
+// WritePinmuxSecure1_1 writes PINMUX_SECURE1_1.
+func (p SCU0) WritePinmuxSecure1_1(v SCU0PinmuxSecure1_1) { reg.Write32(p.Base+0x604, uint32(v)) }
+
+// ReadPinmuxSecure1_2 reads PINMUX_SECURE1_2: Restricts PIN_CTRL3 to the SSP and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure1_2() SCU0PinmuxSecure1_2 {
+	return SCU0PinmuxSecure1_2(reg.Read32(p.Base + 0x608))
+}
+
+// WritePinmuxSecure1_2 writes PINMUX_SECURE1_2.
+func (p SCU0) WritePinmuxSecure1_2(v SCU0PinmuxSecure1_2) { reg.Write32(p.Base+0x608, uint32(v)) }
+
+// ReadPinmuxSecure1_3 reads PINMUX_SECURE1_3: Restricts USB_CTRL to the SSP and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure1_3() SCU0PinmuxSecure1_3 {
+	return SCU0PinmuxSecure1_3(reg.Read32(p.Base + 0x610))
+}
+
+// WritePinmuxSecure1_3 writes PINMUX_SECURE1_3.
+func (p SCU0) WritePinmuxSecure1_3(v SCU0PinmuxSecure1_3) { reg.Write32(p.Base+0x610, uint32(v)) }
+
+// ReadPinmuxSecure1_4 reads PINMUX_SECURE1_4: Restricts VGA_CTRL to the SSP and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure1_4() SCU0PinmuxSecure1_4 {
+	return SCU0PinmuxSecure1_4(reg.Read32(p.Base + 0x614))
+}
+
+// WritePinmuxSecure1_4 writes PINMUX_SECURE1_4.
+func (p SCU0) WritePinmuxSecure1_4(v SCU0PinmuxSecure1_4) { reg.Write32(p.Base+0x614, uint32(v)) }
+
+// ReadPinmuxSecure2_0 reads PINMUX_SECURE2_0: Restricts PIN_CTRL1 to the TSP and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure2_0() SCU0PinmuxSecure2_0 {
+	return SCU0PinmuxSecure2_0(reg.Read32(p.Base + 0x700))
+}
+
+// WritePinmuxSecure2_0 writes PINMUX_SECURE2_0.
+func (p SCU0) WritePinmuxSecure2_0(v SCU0PinmuxSecure2_0) { reg.Write32(p.Base+0x700, uint32(v)) }
+
+// ReadPinmuxSecure2_1 reads PINMUX_SECURE2_1: Restricts PIN_CTRL2 to the TSP and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure2_1() SCU0PinmuxSecure2_1 {
+	return SCU0PinmuxSecure2_1(reg.Read32(p.Base + 0x704))
+}
+
+// WritePinmuxSecure2_1 writes PINMUX_SECURE2_1.
+func (p SCU0) WritePinmuxSecure2_1(v SCU0PinmuxSecure2_1) { reg.Write32(p.Base+0x704, uint32(v)) }
+
+// ReadPinmuxSecure2_2 reads PINMUX_SECURE2_2: Restricts PIN_CTRL3 to the TSP and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure2_2() SCU0PinmuxSecure2_2 {
+	return SCU0PinmuxSecure2_2(reg.Read32(p.Base + 0x708))
+}
+
+// WritePinmuxSecure2_2 writes PINMUX_SECURE2_2.
+func (p SCU0) WritePinmuxSecure2_2(v SCU0PinmuxSecure2_2) { reg.Write32(p.Base+0x708, uint32(v)) }
+
+// ReadPinmuxSecure2_3 reads PINMUX_SECURE2_3: Restricts USB_CTRL to the TSP and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure2_3() SCU0PinmuxSecure2_3 {
+	return SCU0PinmuxSecure2_3(reg.Read32(p.Base + 0x710))
+}
+
+// WritePinmuxSecure2_3 writes PINMUX_SECURE2_3.
+func (p SCU0) WritePinmuxSecure2_3(v SCU0PinmuxSecure2_3) { reg.Write32(p.Base+0x710, uint32(v)) }
+
+// ReadPinmuxSecure2_4 reads PINMUX_SECURE2_4: Restricts VGA_CTRL to the TSP and BootMCU: bit n restricts bit n. Reset 0.
+func (p SCU0) ReadPinmuxSecure2_4() SCU0PinmuxSecure2_4 {
+	return SCU0PinmuxSecure2_4(reg.Read32(p.Base + 0x714))
+}
+
+// WritePinmuxSecure2_4 writes PINMUX_SECURE2_4.
+func (p SCU0) WritePinmuxSecure2_4(v SCU0PinmuxSecure2_4) { reg.Write32(p.Base+0x714, uint32(v)) }
+
+// ReadSmpScratch reads SMP_SCRATCH n, 0 to 11: Scratch registers kept for starting the CPU cores. Reset 0.
+func (p SCU0) ReadSmpScratch(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x780 + index(n, 12)*0x4))
+}
+
+// WriteSmpScratch writes SMP_SCRATCH n, 0 to 11.
+func (p SCU0) WriteSmpScratch(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x780+index(n, 12)*0x4, uint32(v))
+}
+
+// ReadCPUScratch reads CPU_SCRATCH n, 0 to 19: Scratch registers for software. Reset 0.
+func (p SCU0) ReadCPUScratch(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x7b0 + index(n, 20)*0x4))
+}
+
+// WriteCPUScratch writes CPU_SCRATCH n, 0 to 19.
+func (p SCU0) WriteCPUScratch(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x7b0+index(n, 20)*0x4, uint32(v))
+}
+
+// ReadEfuseCtrl reads EFUSE_CTRL: Control of the fuse controller. Reset 0.
+func (p SCU0) ReadEfuseCtrl() SCU0EfuseCtrl { return SCU0EfuseCtrl(reg.Read32(p.Base + 0x800)) }
+
+// WriteEfuseCtrl writes EFUSE_CTRL.
+func (p SCU0) WriteEfuseCtrl(v SCU0EfuseCtrl) { reg.Write32(p.Base+0x800, uint32(v)) }
+
+// ReadEfuseTiming reads EFUSE_TIMING: Timing of the fuse controller. Reset 0x0003E008.
+func (p SCU0) ReadEfuseTiming() SCU0EfuseTiming { return SCU0EfuseTiming(reg.Read32(p.Base + 0x804)) }
+
+// WriteEfuseTiming writes EFUSE_TIMING.
+func (p SCU0) WriteEfuseTiming(v SCU0EfuseTiming) { reg.Write32(p.Base+0x804, uint32(v)) }
+
+// ReadEfuseCmd reads EFUSE_CMD: Commands of the fuse controller. Reset 0.
+func (p SCU0) ReadEfuseCmd() SCU0EfuseCmd { return SCU0EfuseCmd(reg.Read32(p.Base + 0x808)) }
+
+// WriteEfuseCmd writes EFUSE_CMD.
+func (p SCU0) WriteEfuseCmd(v SCU0EfuseCmd) { reg.Write32(p.Base+0x808, uint32(v)) }
+
+// ReadEfuseRead reads EFUSE_READ: Fuse read data, for tests only. Reset 0.
+func (p SCU0) ReadEfuseRead() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x80c)) }
+
+// ReadEfuseConfig reads EFUSE_CONFIG: Product options that the fuses switch off, and CPU settings. Reset 0x00200000.
+func (p SCU0) ReadEfuseConfig() SCU0EfuseConfig { return SCU0EfuseConfig(reg.Read32(p.Base + 0x810)) }
+
+// ReadEfuseData reads EFUSE_DATA n, 0 to 15: Fuse data read back, 512 bits. Reset 0.
+func (p SCU0) ReadEfuseData(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x830 + index(n, 16)*0x4))
+}
+
+// ReadPspPcLo reads PSP_PC_LO n, 0 to 3: Program counter of PSP core 0 to 3, low 32 bits. Reset 0.
+func (p SCU0) ReadPspPcLo(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x880 + index(n, 4)*0x8))
+}
+
+// ReadPspPcHi reads PSP_PC_HI n, 0 to 3: Program counter of PSP core 0 to 3, high 32 bits. Reset 0.
+func (p SCU0) ReadPspPcHi(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x884 + index(n, 4)*0x8))
+}
+
+// ReadPspPmuEvent reads PSP_PMU_EVENT n, 0 to 3: PMU event bits of PSP core 0 to 3. Reset 0.
+func (p SCU0) ReadPspPmuEvent(n int) SCU0PspPmuEvent {
+	return SCU0PspPmuEvent(reg.Read32(p.Base + 0x8a0 + index(n, 4)*0x4))
+}
+
+// ReadPspDebug0 reads PSP_DEBUG0: Debug read-back of the PSP, part 0. Reset 0.
+func (p SCU0) ReadPspDebug0() SCU0PspDebug0 { return SCU0PspDebug0(reg.Read32(p.Base + 0x8b0)) }
+
+// ReadPspDebug1 reads PSP_DEBUG1: Debug read-back of the PSP, part 1. Reset 0.
+func (p SCU0) ReadPspDebug1() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x8b4)) }
+
+// ReadPspDebug2 reads PSP_DEBUG2: Debug read-back of the PSP, part 2. Reset 0.
+func (p SCU0) ReadPspDebug2() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x8b8)) }
+
+// ReadPspDebug3 reads PSP_DEBUG3: Debug read-back of the PSP, part 3. Reset 0.
+func (p SCU0) ReadPspDebug3() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0x8bc)) }
+
+// ReadVGA0Handshake reads VGA0_HANDSHAKE n, 0 to 3: Agreement between the BMC firmware and the VGA 0 BIOS, 128 bits; 0x5A in bits 31:24 of the first word means Linux has booted, bit 1 of it protects the BMC firmware, bit 0 asks for wide screen resolutions. The second word keeps the last interrupt number served. Reset 0.
+func (p SCU0) ReadVGA0Handshake(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x900 + index(n, 4)*0x4))
+}
 
 // WriteVGA0Handshake writes VGA0_HANDSHAKE n, 0 to 3.
-func (p SCU0) WriteVGA0Handshake(n int, v uint32) { reg.Write32(p.Base+0x900+index(n, 4)*0x4, v) }
+func (p SCU0) WriteVGA0Handshake(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x900+index(n, 4)*0x4, uint32(v))
+}
 
-// ReadVGA1Handshake reads VGA1_HANDSHAKE n, 0 to 3: VGA1 function handshake registers.
-func (p SCU0) ReadVGA1Handshake(n int) uint32 { return reg.Read32(p.Base + 0x910 + index(n, 4)*0x4) }
+// ReadVGA1Handshake reads VGA1_HANDSHAKE n, 0 to 3: Agreement between the BMC firmware and the VGA 1 BIOS, laid out like VGA0_HANDSHAKE. Reset 0.
+func (p SCU0) ReadVGA1Handshake(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x910 + index(n, 4)*0x4))
+}
 
 // WriteVGA1Handshake writes VGA1_HANDSHAKE n, 0 to 3.
-func (p SCU0) WriteVGA1Handshake(n int, v uint32) { reg.Write32(p.Base+0x910+index(n, 4)*0x4, v) }
+func (p SCU0) WriteVGA1Handshake(n int, v SCU0Value32) {
+	reg.Write32(p.Base+0x910+index(n, 4)*0x4, uint32(v))
+}
 
-// ReadVGA0Scratch reads VGA0_SCRATCH n, 0 to 7: VGA0 scratch registers.
-func (p SCU0) ReadVGA0Scratch(n int) uint32 { return reg.Read32(p.Base + 0x920 + index(n, 8)*0x4) }
+// ReadVGA0Scratch reads VGA0_SCRATCH n, 0 to 7: Scratch registers of VGA 0, 256 bits, read-only here. Reset 0.
+func (p SCU0) ReadVGA0Scratch(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x920 + index(n, 8)*0x4))
+}
 
-// WriteVGA0Scratch writes VGA0_SCRATCH n, 0 to 7.
-func (p SCU0) WriteVGA0Scratch(n int, v uint32) { reg.Write32(p.Base+0x920+index(n, 8)*0x4, v) }
+// ReadVGA1Scratch reads VGA1_SCRATCH n, 0 to 7: Scratch registers of VGA 1, 256 bits, read-only here. Reset 0.
+func (p SCU0) ReadVGA1Scratch(n int) SCU0Value32 {
+	return SCU0Value32(reg.Read32(p.Base + 0x940 + index(n, 8)*0x4))
+}
 
-// ReadVGA1Scratch reads VGA1_SCRATCH n, 0 to 7: VGA1 scratch registers.
-func (p SCU0) ReadVGA1Scratch(n int) uint32 { return reg.Read32(p.Base + 0x940 + index(n, 8)*0x4) }
+// ReadPCIE0Conf3 reads PCIE0_CONF3: Configuration of PCIe 0, part 3. Reset 0.
+func (p SCU0) ReadPCIE0Conf3() SCU0PCIE0Conf3 { return SCU0PCIE0Conf3(reg.Read32(p.Base + 0x970)) }
 
-// WriteVGA1Scratch writes VGA1_SCRATCH n, 0 to 7.
-func (p SCU0) WriteVGA1Scratch(n int, v uint32) { reg.Write32(p.Base+0x940+index(n, 8)*0x4, v) }
+// WritePCIE0Conf3 writes PCIE0_CONF3.
+func (p SCU0) WritePCIE0Conf3(v SCU0PCIE0Conf3) { reg.Write32(p.Base+0x970, uint32(v)) }
 
-// ReadPCIMisc reads PCI_MISC n, 0 to 63: SCU PCI miscellaneous registers.
-func (p SCU0) ReadPCIMisc(n int) uint32 { return reg.Read32(p.Base + 0xa00 + index(n, 64)*0x4) }
+// ReadPCIE2Ctrl4 reads PCIE2_CTRL4: Control of PCIe 2, part 4, with the same two bits as PCIE0_CONF3. Reset 0.
+func (p SCU0) ReadPCIE2Ctrl4() SCU0PCIE2Ctrl4 { return SCU0PCIE2Ctrl4(reg.Read32(p.Base + 0x9b0)) }
 
-// WritePCIMisc writes PCI_MISC n, 0 to 63.
-func (p SCU0) WritePCIMisc(n int, v uint32) { reg.Write32(p.Base+0xa00+index(n, 64)*0x4, v) }
+// WritePCIE2Ctrl4 writes PCIE2_CTRL4.
+func (p SCU0) WritePCIE2Ctrl4(v SCU0PCIE2Ctrl4) { reg.Write32(p.Base+0x9b0, uint32(v)) }
 
-// ReadPCI0Misc70 reads PCI0_MISC70: PCIe node 0 miscellaneous register 0x70.
-func (p SCU0) ReadPCI0Misc70() uint32 { return reg.Read32(p.Base + 0xa70) }
+// ReadPCI0VGADidvid reads PCI0_VGA_DIDVID: PCI device ID (31:16) and vendor ID (15:0) of the VGA function. Reset 0x20001a03.
+func (p SCU0) ReadPCI0VGADidvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa00)) }
+
+// WritePCI0VGADidvid writes PCI0_VGA_DIDVID.
+func (p SCU0) WritePCI0VGADidvid(v SCU0Value32) { reg.Write32(p.Base+0xa00, uint32(v)) }
+
+// ReadPCI0VGASidsvid reads PCI0_VGA_SIDSVID: Subsystem ID (31:16) and subsystem vendor ID (15:0) of the VGA function. Reset 0x20001a03.
+func (p SCU0) ReadPCI0VGASidsvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa04)) }
+
+// WritePCI0VGASidsvid writes PCI0_VGA_SIDSVID.
+func (p SCU0) WritePCI0VGASidsvid(v SCU0Value32) { reg.Write32(p.Base+0xa04, uint32(v)) }
+
+// ReadPCI0VGARid reads PCI0_VGA_RID: Class code (31:8) and revision ID (7:0) of the VGA function. Reset 0x70.
+func (p SCU0) ReadPCI0VGARid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa08)) }
+
+// WritePCI0VGARid writes PCI0_VGA_RID.
+func (p SCU0) WritePCI0VGARid(v SCU0Value32) { reg.Write32(p.Base+0xa08, uint32(v)) }
+
+// ReadPCI0VGASar0 reads PCI0_VGA_SAR0: Address register SAR0 of the VGA function. Reset 0xffc0000d.
+func (p SCU0) ReadPCI0VGASar0() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa0c)) }
+
+// WritePCI0VGASar0 writes PCI0_VGA_SAR0.
+func (p SCU0) WritePCI0VGASar0(v SCU0Value32) { reg.Write32(p.Base+0xa0c, uint32(v)) }
+
+// ReadPCI0BMCDidvid reads PCI0_BMC_DIDVID: PCI device ID (31:16) and vendor ID (15:0) of the BMC function. Reset 0x24021a03.
+func (p SCU0) ReadPCI0BMCDidvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa10)) }
+
+// WritePCI0BMCDidvid writes PCI0_BMC_DIDVID.
+func (p SCU0) WritePCI0BMCDidvid(v SCU0Value32) { reg.Write32(p.Base+0xa10, uint32(v)) }
+
+// ReadPCI0BMCSidsvid reads PCI0_BMC_SIDSVID: Subsystem ID (31:16) and subsystem vendor ID (15:0) of the BMC function. Reset 0x24021a03.
+func (p SCU0) ReadPCI0BMCSidsvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa14)) }
+
+// WritePCI0BMCSidsvid writes PCI0_BMC_SIDSVID.
+func (p SCU0) WritePCI0BMCSidsvid(v SCU0Value32) { reg.Write32(p.Base+0xa14, uint32(v)) }
+
+// ReadPCI0BMCRid reads PCI0_BMC_RID: Class code (31:8) and revision ID (7:0) of the BMC function. Reset 0xc070170.
+func (p SCU0) ReadPCI0BMCRid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa18)) }
+
+// WritePCI0BMCRid writes PCI0_BMC_RID.
+func (p SCU0) WritePCI0BMCRid(v SCU0Value32) { reg.Write32(p.Base+0xa18, uint32(v)) }
+
+// ReadPCI0BMCSar0 reads PCI0_BMC_SAR0: Address register SAR0 of the BMC function. Reset 0xffffff00.
+func (p SCU0) ReadPCI0BMCSar0() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa1c)) }
+
+// WritePCI0BMCSar0 writes PCI0_BMC_SAR0.
+func (p SCU0) WritePCI0BMCSar0(v SCU0Value32) { reg.Write32(p.Base+0xa1c, uint32(v)) }
+
+// ReadPCI0USB2Didvid reads PCI0_USB2_DIDVID: PCI device ID (31:16) and vendor ID (15:0) of the USB 2.0 function. Reset 0x26031a03.
+func (p SCU0) ReadPCI0USB2Didvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa20)) }
+
+// WritePCI0USB2Didvid writes PCI0_USB2_DIDVID.
+func (p SCU0) WritePCI0USB2Didvid(v SCU0Value32) { reg.Write32(p.Base+0xa20, uint32(v)) }
+
+// ReadPCI0USB2Sidsvid reads PCI0_USB2_SIDSVID: Subsystem ID (31:16) and subsystem vendor ID (15:0) of the USB 2.0 function. Reset 0x26031a03.
+func (p SCU0) ReadPCI0USB2Sidsvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa24)) }
+
+// WritePCI0USB2Sidsvid writes PCI0_USB2_SIDSVID.
+func (p SCU0) WritePCI0USB2Sidsvid(v SCU0Value32) { reg.Write32(p.Base+0xa24, uint32(v)) }
+
+// ReadPCI0USB2Rid reads PCI0_USB2_RID: Class code (31:8) and revision ID (7:0) of the USB 2.0 function. Reset 0xc032070.
+func (p SCU0) ReadPCI0USB2Rid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa28)) }
+
+// WritePCI0USB2Rid writes PCI0_USB2_RID.
+func (p SCU0) WritePCI0USB2Rid(v SCU0Value32) { reg.Write32(p.Base+0xa28, uint32(v)) }
+
+// ReadPCI0VGASar1 reads PCI0_VGA_SAR1: Address register SAR1 of the VGA function. Reset 0xffbfc007.
+func (p SCU0) ReadPCI0VGASar1() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa2c)) }
+
+// WritePCI0VGASar1 writes PCI0_VGA_SAR1.
+func (p SCU0) WritePCI0VGASar1(v SCU0Value32) { reg.Write32(p.Base+0xa2c, uint32(v)) }
+
+// ReadPCI0USB3Didvid reads PCI0_USB3_DIDVID: PCI device ID (31:16) and vendor ID (15:0) of the USB 3 function. Reset 0x27031a03.
+func (p SCU0) ReadPCI0USB3Didvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa30)) }
+
+// WritePCI0USB3Didvid writes PCI0_USB3_DIDVID.
+func (p SCU0) WritePCI0USB3Didvid(v SCU0Value32) { reg.Write32(p.Base+0xa30, uint32(v)) }
+
+// ReadPCI0USB3Sidsvid reads PCI0_USB3_SIDSVID: Subsystem ID (31:16) and subsystem vendor ID (15:0) of the USB 3 function. Reset 0x27031a03.
+func (p SCU0) ReadPCI0USB3Sidsvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa34)) }
+
+// WritePCI0USB3Sidsvid writes PCI0_USB3_SIDSVID.
+func (p SCU0) WritePCI0USB3Sidsvid(v SCU0Value32) { reg.Write32(p.Base+0xa34, uint32(v)) }
+
+// ReadPCI0USB3Rid reads PCI0_USB3_RID: Class code (31:8) and revision ID (7:0) of the USB 3 function. Reset 0xc033070.
+func (p SCU0) ReadPCI0USB3Rid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa38)) }
+
+// WritePCI0USB3Rid writes PCI0_USB3_RID.
+func (p SCU0) WritePCI0USB3Rid(v SCU0Value32) { reg.Write32(p.Base+0xa38, uint32(v)) }
+
+// ReadPCI0BMCSar1 reads PCI0_BMC_SAR1: Address register SAR1 of the BMC function. Reset 0xffffff00.
+func (p SCU0) ReadPCI0BMCSar1() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa3c)) }
+
+// WritePCI0BMCSar1 writes PCI0_BMC_SAR1.
+func (p SCU0) WritePCI0BMCSar1(v SCU0Value32) { reg.Write32(p.Base+0xa3c, uint32(v)) }
+
+// ReadPCI0MiscA40 reads PCI0_MISC_A40: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA40() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa40)) }
+
+// WritePCI0MiscA40 writes PCI0_MISC_A40.
+func (p SCU0) WritePCI0MiscA40(v SCU0Value32) { reg.Write32(p.Base+0xa40, uint32(v)) }
+
+// ReadPCI0MiscA44 reads PCI0_MISC_A44: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA44() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa44)) }
+
+// WritePCI0MiscA44 writes PCI0_MISC_A44.
+func (p SCU0) WritePCI0MiscA44(v SCU0Value32) { reg.Write32(p.Base+0xa44, uint32(v)) }
+
+// ReadPCI0MiscA48 reads PCI0_MISC_A48: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA48() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa48)) }
+
+// WritePCI0MiscA48 writes PCI0_MISC_A48.
+func (p SCU0) WritePCI0MiscA48(v SCU0Value32) { reg.Write32(p.Base+0xa48, uint32(v)) }
+
+// ReadPCI0MiscA4c reads PCI0_MISC_A4C: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA4c() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa4c)) }
+
+// WritePCI0MiscA4c writes PCI0_MISC_A4C.
+func (p SCU0) WritePCI0MiscA4c(v SCU0Value32) { reg.Write32(p.Base+0xa4c, uint32(v)) }
+
+// ReadPCI0MiscA50 reads PCI0_MISC_A50: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA50() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa50)) }
+
+// WritePCI0MiscA50 writes PCI0_MISC_A50.
+func (p SCU0) WritePCI0MiscA50(v SCU0Value32) { reg.Write32(p.Base+0xa50, uint32(v)) }
+
+// ReadPCI0MiscA54 reads PCI0_MISC_A54: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA54() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa54)) }
+
+// WritePCI0MiscA54 writes PCI0_MISC_A54.
+func (p SCU0) WritePCI0MiscA54(v SCU0Value32) { reg.Write32(p.Base+0xa54, uint32(v)) }
+
+// ReadPCI0MiscA58 reads PCI0_MISC_A58: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA58() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa58)) }
+
+// WritePCI0MiscA58 writes PCI0_MISC_A58.
+func (p SCU0) WritePCI0MiscA58(v SCU0Value32) { reg.Write32(p.Base+0xa58, uint32(v)) }
+
+// ReadPCI0MiscA5c reads PCI0_MISC_A5C: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA5c() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa5c)) }
+
+// WritePCI0MiscA5c writes PCI0_MISC_A5C.
+func (p SCU0) WritePCI0MiscA5c(v SCU0Value32) { reg.Write32(p.Base+0xa5c, uint32(v)) }
+
+// ReadPCI0EnDMAMCTPE2m reads PCI0_EN_DMA_MCTP_E2M: Enables of DMA, MCTP and E2M for PCIe node 0; the bit positions are unknown. Reset 1.
+func (p SCU0) ReadPCI0EnDMAMCTPE2m() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa60)) }
+
+// WritePCI0EnDMAMCTPE2m writes PCI0_EN_DMA_MCTP_E2M.
+func (p SCU0) WritePCI0EnDMAMCTPE2m(v SCU0Value32) { reg.Write32(p.Base+0xa60, uint32(v)) }
+
+// ReadPCI0RcDMA reads PCI0_RC_DMA: Address range that the root complex of node 0 decodes for DMA. Reset 0.
+func (p SCU0) ReadPCI0RcDMA() SCU0PCI0RcDMA { return SCU0PCI0RcDMA(reg.Read32(p.Base + 0xa64)) }
+
+// WritePCI0RcDMA writes PCI0_RC_DMA.
+func (p SCU0) WritePCI0RcDMA(v SCU0PCI0RcDMA) { reg.Write32(p.Base+0xa64, uint32(v)) }
+
+// ReadPCI0MiscA68 reads PCI0_MISC_A68: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA68() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa68)) }
+
+// WritePCI0MiscA68 writes PCI0_MISC_A68.
+func (p SCU0) WritePCI0MiscA68(v SCU0Value32) { reg.Write32(p.Base+0xa68, uint32(v)) }
+
+// ReadPCI0MiscA6c reads PCI0_MISC_A6C: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA6c() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa6c)) }
+
+// WritePCI0MiscA6c writes PCI0_MISC_A6C.
+func (p SCU0) WritePCI0MiscA6c(v SCU0Value32) { reg.Write32(p.Base+0xa6c, uint32(v)) }
+
+// ReadPCI0Misc70 reads PCI0_MISC70: Per-function enables of node 0. Each field has one bit for each of four functions. Reset 0x01010101.
+func (p SCU0) ReadPCI0Misc70() SCU0PCI0Misc70 { return SCU0PCI0Misc70(reg.Read32(p.Base + 0xa70)) }
 
 // WritePCI0Misc70 writes PCI0_MISC70.
-func (p SCU0) WritePCI0Misc70(v uint32) { reg.Write32(p.Base+0xa70, v) }
+func (p SCU0) WritePCI0Misc70(v SCU0PCI0Misc70) { reg.Write32(p.Base+0xa70, uint32(v)) }
 
-// ReadPCI1Misc70 reads PCI1_MISC70: PCIe node 1 miscellaneous register 0x70.
-func (p SCU0) ReadPCI1Misc70() uint32 { return reg.Read32(p.Base + 0xaf0) }
+// ReadPCI0Misc74 reads PCI0_MISC74: MSI settings of node 0. Reset 0x8.
+func (p SCU0) ReadPCI0Misc74() SCU0PCI0Misc74 { return SCU0PCI0Misc74(reg.Read32(p.Base + 0xa74)) }
+
+// WritePCI0Misc74 writes PCI0_MISC74.
+func (p SCU0) WritePCI0Misc74(v SCU0PCI0Misc74) { reg.Write32(p.Base+0xa74, uint32(v)) }
+
+// ReadPCI0Misc78 reads PCI0_MISC78: Decode options of node 0. Reset 0x8f0000.
+func (p SCU0) ReadPCI0Misc78() SCU0PCI0Misc78 { return SCU0PCI0Misc78(reg.Read32(p.Base + 0xa78)) }
+
+// WritePCI0Misc78 writes PCI0_MISC78.
+func (p SCU0) WritePCI0Misc78(v SCU0PCI0Misc78) { reg.Write32(p.Base+0xa78, uint32(v)) }
+
+// ReadPCI0MiscA7c reads PCI0_MISC_A7C: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI0MiscA7c() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa7c)) }
+
+// WritePCI0MiscA7c writes PCI0_MISC_A7C.
+func (p SCU0) WritePCI0MiscA7c(v SCU0Value32) { reg.Write32(p.Base+0xa7c, uint32(v)) }
+
+// ReadPCI1VGADidvid reads PCI1_VGA_DIDVID: PCI device ID (31:16) and vendor ID (15:0) of the VGA function. Reset 0x20001a03.
+func (p SCU0) ReadPCI1VGADidvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa80)) }
+
+// WritePCI1VGADidvid writes PCI1_VGA_DIDVID.
+func (p SCU0) WritePCI1VGADidvid(v SCU0Value32) { reg.Write32(p.Base+0xa80, uint32(v)) }
+
+// ReadPCI1VGASidsvid reads PCI1_VGA_SIDSVID: Subsystem ID (31:16) and subsystem vendor ID (15:0) of the VGA function. Reset 0x20001a03.
+func (p SCU0) ReadPCI1VGASidsvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa84)) }
+
+// WritePCI1VGASidsvid writes PCI1_VGA_SIDSVID.
+func (p SCU0) WritePCI1VGASidsvid(v SCU0Value32) { reg.Write32(p.Base+0xa84, uint32(v)) }
+
+// ReadPCI1VGARid reads PCI1_VGA_RID: Class code (31:8) and revision ID (7:0) of the VGA function. Reset 0x70.
+func (p SCU0) ReadPCI1VGARid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa88)) }
+
+// WritePCI1VGARid writes PCI1_VGA_RID.
+func (p SCU0) WritePCI1VGARid(v SCU0Value32) { reg.Write32(p.Base+0xa88, uint32(v)) }
+
+// ReadPCI1VGASar0 reads PCI1_VGA_SAR0: Address register SAR0 of the VGA function. Reset 0xffe0000d.
+func (p SCU0) ReadPCI1VGASar0() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa8c)) }
+
+// WritePCI1VGASar0 writes PCI1_VGA_SAR0.
+func (p SCU0) WritePCI1VGASar0(v SCU0Value32) { reg.Write32(p.Base+0xa8c, uint32(v)) }
+
+// ReadPCI1BMCDidvid reads PCI1_BMC_DIDVID: PCI device ID (31:16) and vendor ID (15:0) of the BMC function. Reset 0x24021a03.
+func (p SCU0) ReadPCI1BMCDidvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa90)) }
+
+// WritePCI1BMCDidvid writes PCI1_BMC_DIDVID.
+func (p SCU0) WritePCI1BMCDidvid(v SCU0Value32) { reg.Write32(p.Base+0xa90, uint32(v)) }
+
+// ReadPCI1BMCSidsvid reads PCI1_BMC_SIDSVID: Subsystem ID (31:16) and subsystem vendor ID (15:0) of the BMC function. Reset 0x24021a03.
+func (p SCU0) ReadPCI1BMCSidsvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa94)) }
+
+// WritePCI1BMCSidsvid writes PCI1_BMC_SIDSVID.
+func (p SCU0) WritePCI1BMCSidsvid(v SCU0Value32) { reg.Write32(p.Base+0xa94, uint32(v)) }
+
+// ReadPCI1BMCRid reads PCI1_BMC_RID: Class code (31:8) and revision ID (7:0) of the BMC function. Reset 0xc070170.
+func (p SCU0) ReadPCI1BMCRid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa98)) }
+
+// WritePCI1BMCRid writes PCI1_BMC_RID.
+func (p SCU0) WritePCI1BMCRid(v SCU0Value32) { reg.Write32(p.Base+0xa98, uint32(v)) }
+
+// ReadPCI1BMCSar0 reads PCI1_BMC_SAR0: Address register SAR0 of the BMC function. Reset 0xffffff00.
+func (p SCU0) ReadPCI1BMCSar0() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xa9c)) }
+
+// WritePCI1BMCSar0 writes PCI1_BMC_SAR0.
+func (p SCU0) WritePCI1BMCSar0(v SCU0Value32) { reg.Write32(p.Base+0xa9c, uint32(v)) }
+
+// ReadPCI1USB2Didvid reads PCI1_USB2_DIDVID: PCI device ID (31:16) and vendor ID (15:0) of the USB 2.0 function. Reset 0x26031a03.
+func (p SCU0) ReadPCI1USB2Didvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xaa0)) }
+
+// WritePCI1USB2Didvid writes PCI1_USB2_DIDVID.
+func (p SCU0) WritePCI1USB2Didvid(v SCU0Value32) { reg.Write32(p.Base+0xaa0, uint32(v)) }
+
+// ReadPCI1USB2Sidsvid reads PCI1_USB2_SIDSVID: Subsystem ID (31:16) and subsystem vendor ID (15:0) of the USB 2.0 function. Reset 0x26031a03.
+func (p SCU0) ReadPCI1USB2Sidsvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xaa4)) }
+
+// WritePCI1USB2Sidsvid writes PCI1_USB2_SIDSVID.
+func (p SCU0) WritePCI1USB2Sidsvid(v SCU0Value32) { reg.Write32(p.Base+0xaa4, uint32(v)) }
+
+// ReadPCI1USB2Rid reads PCI1_USB2_RID: Class code (31:8) and revision ID (7:0) of the USB 2.0 function. Reset 0xc032070.
+func (p SCU0) ReadPCI1USB2Rid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xaa8)) }
+
+// WritePCI1USB2Rid writes PCI1_USB2_RID.
+func (p SCU0) WritePCI1USB2Rid(v SCU0Value32) { reg.Write32(p.Base+0xaa8, uint32(v)) }
+
+// ReadPCI1VGASar1 reads PCI1_VGA_SAR1: Address register SAR1 of the VGA function. Reset 0xffbfc007.
+func (p SCU0) ReadPCI1VGASar1() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xaac)) }
+
+// WritePCI1VGASar1 writes PCI1_VGA_SAR1.
+func (p SCU0) WritePCI1VGASar1(v SCU0Value32) { reg.Write32(p.Base+0xaac, uint32(v)) }
+
+// ReadPCI1USB3Didvid reads PCI1_USB3_DIDVID: PCI device ID (31:16) and vendor ID (15:0) of the USB 3 function. Reset 0x27031a03.
+func (p SCU0) ReadPCI1USB3Didvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xab0)) }
+
+// WritePCI1USB3Didvid writes PCI1_USB3_DIDVID.
+func (p SCU0) WritePCI1USB3Didvid(v SCU0Value32) { reg.Write32(p.Base+0xab0, uint32(v)) }
+
+// ReadPCI1USB3Sidsvid reads PCI1_USB3_SIDSVID: Subsystem ID (31:16) and subsystem vendor ID (15:0) of the USB 3 function. Reset 0x27031a03.
+func (p SCU0) ReadPCI1USB3Sidsvid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xab4)) }
+
+// WritePCI1USB3Sidsvid writes PCI1_USB3_SIDSVID.
+func (p SCU0) WritePCI1USB3Sidsvid(v SCU0Value32) { reg.Write32(p.Base+0xab4, uint32(v)) }
+
+// ReadPCI1USB3Rid reads PCI1_USB3_RID: Class code (31:8) and revision ID (7:0) of the USB 3 function. Reset 0xc033070.
+func (p SCU0) ReadPCI1USB3Rid() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xab8)) }
+
+// WritePCI1USB3Rid writes PCI1_USB3_RID.
+func (p SCU0) WritePCI1USB3Rid(v SCU0Value32) { reg.Write32(p.Base+0xab8, uint32(v)) }
+
+// ReadPCI1BMCSar1 reads PCI1_BMC_SAR1: Address register SAR1 of the BMC function. Reset 0xffffff00.
+func (p SCU0) ReadPCI1BMCSar1() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xabc)) }
+
+// WritePCI1BMCSar1 writes PCI1_BMC_SAR1.
+func (p SCU0) WritePCI1BMCSar1(v SCU0Value32) { reg.Write32(p.Base+0xabc, uint32(v)) }
+
+// ReadPCI1MiscAc0 reads PCI1_MISC_AC0: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscAc0() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xac0)) }
+
+// WritePCI1MiscAc0 writes PCI1_MISC_AC0.
+func (p SCU0) WritePCI1MiscAc0(v SCU0Value32) { reg.Write32(p.Base+0xac0, uint32(v)) }
+
+// ReadPCI1MiscAc4 reads PCI1_MISC_AC4: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscAc4() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xac4)) }
+
+// WritePCI1MiscAc4 writes PCI1_MISC_AC4.
+func (p SCU0) WritePCI1MiscAc4(v SCU0Value32) { reg.Write32(p.Base+0xac4, uint32(v)) }
+
+// ReadPCI1MiscAc8 reads PCI1_MISC_AC8: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscAc8() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xac8)) }
+
+// WritePCI1MiscAc8 writes PCI1_MISC_AC8.
+func (p SCU0) WritePCI1MiscAc8(v SCU0Value32) { reg.Write32(p.Base+0xac8, uint32(v)) }
+
+// ReadPCI1MiscAcc reads PCI1_MISC_ACC: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscAcc() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xacc)) }
+
+// WritePCI1MiscAcc writes PCI1_MISC_ACC.
+func (p SCU0) WritePCI1MiscAcc(v SCU0Value32) { reg.Write32(p.Base+0xacc, uint32(v)) }
+
+// ReadPCI1MiscAd0 reads PCI1_MISC_AD0: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscAd0() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xad0)) }
+
+// WritePCI1MiscAd0 writes PCI1_MISC_AD0.
+func (p SCU0) WritePCI1MiscAd0(v SCU0Value32) { reg.Write32(p.Base+0xad0, uint32(v)) }
+
+// ReadPCI1MiscAd4 reads PCI1_MISC_AD4: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscAd4() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xad4)) }
+
+// WritePCI1MiscAd4 writes PCI1_MISC_AD4.
+func (p SCU0) WritePCI1MiscAd4(v SCU0Value32) { reg.Write32(p.Base+0xad4, uint32(v)) }
+
+// ReadPCI1MiscAd8 reads PCI1_MISC_AD8: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscAd8() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xad8)) }
+
+// WritePCI1MiscAd8 writes PCI1_MISC_AD8.
+func (p SCU0) WritePCI1MiscAd8(v SCU0Value32) { reg.Write32(p.Base+0xad8, uint32(v)) }
+
+// ReadPCI1MiscADC reads PCI1_MISC_ADC: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscADC() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xadc)) }
+
+// WritePCI1MiscADC writes PCI1_MISC_ADC.
+func (p SCU0) WritePCI1MiscADC(v SCU0Value32) { reg.Write32(p.Base+0xadc, uint32(v)) }
+
+// ReadPCI1EnDMAMCTPE2m reads PCI1_EN_DMA_MCTP_E2M: Enables of DMA, MCTP and E2M for PCIe node 1; the bit positions are unknown. Reset 1.
+func (p SCU0) ReadPCI1EnDMAMCTPE2m() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xae0)) }
+
+// WritePCI1EnDMAMCTPE2m writes PCI1_EN_DMA_MCTP_E2M.
+func (p SCU0) WritePCI1EnDMAMCTPE2m(v SCU0Value32) { reg.Write32(p.Base+0xae0, uint32(v)) }
+
+// ReadPCI1RcDMA reads PCI1_RC_DMA: Address range that the root complex of node 1 decodes for DMA. Reset 0.
+func (p SCU0) ReadPCI1RcDMA() SCU0PCI1RcDMA { return SCU0PCI1RcDMA(reg.Read32(p.Base + 0xae4)) }
+
+// WritePCI1RcDMA writes PCI1_RC_DMA.
+func (p SCU0) WritePCI1RcDMA(v SCU0PCI1RcDMA) { reg.Write32(p.Base+0xae4, uint32(v)) }
+
+// ReadPCI1MiscAe8 reads PCI1_MISC_AE8: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscAe8() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xae8)) }
+
+// WritePCI1MiscAe8 writes PCI1_MISC_AE8.
+func (p SCU0) WritePCI1MiscAe8(v SCU0Value32) { reg.Write32(p.Base+0xae8, uint32(v)) }
+
+// ReadPCI1MiscAec reads PCI1_MISC_AEC: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscAec() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xaec)) }
+
+// WritePCI1MiscAec writes PCI1_MISC_AEC.
+func (p SCU0) WritePCI1MiscAec(v SCU0Value32) { reg.Write32(p.Base+0xaec, uint32(v)) }
+
+// ReadPCI1Misc70 reads PCI1_MISC70: Per-function enables of node 1. Each field has one bit for each of four functions. Reset 0x01010101.
+func (p SCU0) ReadPCI1Misc70() SCU0PCI1Misc70 { return SCU0PCI1Misc70(reg.Read32(p.Base + 0xaf0)) }
 
 // WritePCI1Misc70 writes PCI1_MISC70.
-func (p SCU0) WritePCI1Misc70(v uint32) { reg.Write32(p.Base+0xaf0, v) }
+func (p SCU0) WritePCI1Misc70(v SCU0PCI1Misc70) { reg.Write32(p.Base+0xaf0, uint32(v)) }
 
-// ReadWriteSecure0 reads WRITE_SECURE0 n, 0 to 21: Write secure-control set 0 registers.
-func (p SCU0) ReadWriteSecure0(n int) uint32 { return reg.Read32(p.Base + 0xb00 + index(n, 22)*0x4) }
+// ReadPCI1Misc74 reads PCI1_MISC74: MSI settings of node 1. Reset 0x8.
+func (p SCU0) ReadPCI1Misc74() SCU0PCI1Misc74 { return SCU0PCI1Misc74(reg.Read32(p.Base + 0xaf4)) }
 
-// WriteWriteSecure0 writes WRITE_SECURE0 n, 0 to 21.
-func (p SCU0) WriteWriteSecure0(n int, v uint32) { reg.Write32(p.Base+0xb00+index(n, 22)*0x4, v) }
+// WritePCI1Misc74 writes PCI1_MISC74.
+func (p SCU0) WritePCI1Misc74(v SCU0PCI1Misc74) { reg.Write32(p.Base+0xaf4, uint32(v)) }
 
-// ReadWriteSecure1 reads WRITE_SECURE1 n, 0 to 21: Write secure-control set 1 registers.
-func (p SCU0) ReadWriteSecure1(n int) uint32 { return reg.Read32(p.Base + 0xc00 + index(n, 22)*0x4) }
+// ReadPCI1Misc78 reads PCI1_MISC78: Decode options of node 1. Reset 0x808f0000.
+func (p SCU0) ReadPCI1Misc78() SCU0PCI1Misc78 { return SCU0PCI1Misc78(reg.Read32(p.Base + 0xaf8)) }
 
-// WriteWriteSecure1 writes WRITE_SECURE1 n, 0 to 21.
-func (p SCU0) WriteWriteSecure1(n int, v uint32) { reg.Write32(p.Base+0xc00+index(n, 22)*0x4, v) }
+// WritePCI1Misc78 writes PCI1_MISC78.
+func (p SCU0) WritePCI1Misc78(v SCU0PCI1Misc78) { reg.Write32(p.Base+0xaf8, uint32(v)) }
 
-// ReadWriteSecure2 reads WRITE_SECURE2 n, 0 to 21: Write secure-control set 2 registers.
-func (p SCU0) ReadWriteSecure2(n int) uint32 { return reg.Read32(p.Base + 0xd00 + index(n, 22)*0x4) }
+// ReadPCI1MiscAfc reads PCI1_MISC_AFC: Purpose unknown. Reset 0.
+func (p SCU0) ReadPCI1MiscAfc() SCU0Value32 { return SCU0Value32(reg.Read32(p.Base + 0xafc)) }
 
-// WriteWriteSecure2 writes WRITE_SECURE2 n, 0 to 21.
-func (p SCU0) WriteWriteSecure2(n int, v uint32) { reg.Write32(p.Base+0xd00+index(n, 22)*0x4, v) }
+// WritePCI1MiscAfc writes PCI1_MISC_AFC.
+func (p SCU0) WritePCI1MiscAfc(v SCU0Value32) { reg.Write32(p.Base+0xafc, uint32(v)) }
 
-// ReadWriteProtect reads WRITE_PROTECT n, 0 to 31: Write-protection registers.
-func (p SCU0) ReadWriteProtect(n int) uint32 { return reg.Read32(p.Base + 0xe00 + index(n, 32)*0x4) }
+// ReadWriteSecure0_0 reads WRITE_SECURE0_0: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_0() SCU0WriteSecure0 {
+	return SCU0WriteSecure0(reg.Read32(p.Base + 0xb00))
+}
 
-// WriteWriteProtect writes WRITE_PROTECT n, 0 to 31.
-func (p SCU0) WriteWriteProtect(n int, v uint32) { reg.Write32(p.Base+0xe00+index(n, 32)*0x4, v) }
+// WriteWriteSecure0_0 writes WRITE_SECURE0_0.
+func (p SCU0) WriteWriteSecure0_0(v SCU0WriteSecure0) { reg.Write32(p.Base+0xb00, uint32(v)) }
 
-// ReadResetPolicyLock reads RESET_POLICY_LOCK: Reset and clock policy lock register.
-func (p SCU0) ReadResetPolicyLock() uint32 { return reg.Read32(p.Base + 0xe10) }
+// ReadWriteSecure0_1 reads WRITE_SECURE0_1: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_1() SCU0WriteSecure1 {
+	return SCU0WriteSecure1(reg.Read32(p.Base + 0xb04))
+}
 
-// WriteResetPolicyLock writes RESET_POLICY_LOCK.
-func (p SCU0) WriteResetPolicyLock(v uint32) { reg.Write32(p.Base+0xe10, v) }
+// WriteWriteSecure0_1 writes WRITE_SECURE0_1.
+func (p SCU0) WriteWriteSecure0_1(v SCU0WriteSecure1) { reg.Write32(p.Base+0xb04, uint32(v)) }
 
-// ReadResetSourceCtrl reads RESET_SOURCE_CTRL n, 0 to 31: Reset source control registers.
-func (p SCU0) ReadResetSourceCtrl(n int) uint32 { return reg.Read32(p.Base + 0xf00 + index(n, 32)*0x4) }
+// ReadWriteSecure0_2 reads WRITE_SECURE0_2: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_2() SCU0WriteSecure2 {
+	return SCU0WriteSecure2(reg.Read32(p.Base + 0xb08))
+}
 
-// WriteResetSourceCtrl writes RESET_SOURCE_CTRL n, 0 to 31.
-func (p SCU0) WriteResetSourceCtrl(n int, v uint32) { reg.Write32(p.Base+0xf00+index(n, 32)*0x4, v) }
+// WriteWriteSecure0_2 writes WRITE_SECURE0_2.
+func (p SCU0) WriteWriteSecure0_2(v SCU0WriteSecure2) { reg.Write32(p.Base+0xb08, uint32(v)) }
 
-// Clkgate1: Clock gate control register 1. Shared layout for CLKGATE1 (stop) and CLKGATE1_CLR (enable). Bit n = 1 stops (CLKGATE1) or enables (CLKGATE1_CLR) the clock for the corresponding peripheral.
-type Clkgate1 uint32
+// ReadWriteSecure0_3 reads WRITE_SECURE0_3: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_3() SCU0WriteSecure3 {
+	return SCU0WriteSecure3(reg.Read32(p.Base + 0xb0c))
+}
 
-// Ddrphy returns DDRPHY: DDR PHY clock gate. Write 1 to CLKGATE1_CLR (bit 11) to enable the PHY clock before starting DDR training.
-func (v Clkgate1) Ddrphy() bool { return v&(1<<11) != 0 }
+// WriteWriteSecure0_3 writes WRITE_SECURE0_3.
+func (p SCU0) WriteWriteSecure0_3(v SCU0WriteSecure3) { reg.Write32(p.Base+0xb0c, uint32(v)) }
+
+// ReadWriteSecure0_5 reads WRITE_SECURE0_5: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_5() SCU0WriteSecure5 {
+	return SCU0WriteSecure5(reg.Read32(p.Base + 0xb14))
+}
+
+// WriteWriteSecure0_5 writes WRITE_SECURE0_5.
+func (p SCU0) WriteWriteSecure0_5(v SCU0WriteSecure5) { reg.Write32(p.Base+0xb14, uint32(v)) }
+
+// ReadWriteSecure0_6 reads WRITE_SECURE0_6: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_6() SCU0WriteSecure6 {
+	return SCU0WriteSecure6(reg.Read32(p.Base + 0xb18))
+}
+
+// WriteWriteSecure0_6 writes WRITE_SECURE0_6.
+func (p SCU0) WriteWriteSecure0_6(v SCU0WriteSecure6) { reg.Write32(p.Base+0xb18, uint32(v)) }
+
+// ReadWriteSecure0_7 reads WRITE_SECURE0_7: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_7() SCU0WriteSecure7 {
+	return SCU0WriteSecure7(reg.Read32(p.Base + 0xb1c))
+}
+
+// WriteWriteSecure0_7 writes WRITE_SECURE0_7.
+func (p SCU0) WriteWriteSecure0_7(v SCU0WriteSecure7) { reg.Write32(p.Base+0xb1c, uint32(v)) }
+
+// ReadWriteSecure0_8 reads WRITE_SECURE0_8: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_8() SCU0WriteSecure8 {
+	return SCU0WriteSecure8(reg.Read32(p.Base + 0xb20))
+}
+
+// WriteWriteSecure0_8 writes WRITE_SECURE0_8.
+func (p SCU0) WriteWriteSecure0_8(v SCU0WriteSecure8) { reg.Write32(p.Base+0xb20, uint32(v)) }
+
+// ReadWriteSecure0_9 reads WRITE_SECURE0_9: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_9() SCU0WriteSecure9 {
+	return SCU0WriteSecure9(reg.Read32(p.Base + 0xb24))
+}
+
+// WriteWriteSecure0_9 writes WRITE_SECURE0_9.
+func (p SCU0) WriteWriteSecure0_9(v SCU0WriteSecure9) { reg.Write32(p.Base+0xb24, uint32(v)) }
+
+// ReadWriteSecure0_15 reads WRITE_SECURE0_15: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_15() SCU0WriteSecure15 {
+	return SCU0WriteSecure15(reg.Read32(p.Base + 0xb3c))
+}
+
+// WriteWriteSecure0_15 writes WRITE_SECURE0_15.
+func (p SCU0) WriteWriteSecure0_15(v SCU0WriteSecure15) { reg.Write32(p.Base+0xb3c, uint32(v)) }
+
+// ReadWriteSecure0_16 reads WRITE_SECURE0_16: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_16() SCU0WriteSecure16 {
+	return SCU0WriteSecure16(reg.Read32(p.Base + 0xb40))
+}
+
+// WriteWriteSecure0_16 writes WRITE_SECURE0_16.
+func (p SCU0) WriteWriteSecure0_16(v SCU0WriteSecure16) { reg.Write32(p.Base+0xb40, uint32(v)) }
+
+// ReadWriteSecure0_18 reads WRITE_SECURE0_18: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_18() SCU0WriteSecure18 {
+	return SCU0WriteSecure18(reg.Read32(p.Base + 0xb48))
+}
+
+// WriteWriteSecure0_18 writes WRITE_SECURE0_18.
+func (p SCU0) WriteWriteSecure0_18(v SCU0WriteSecure18) { reg.Write32(p.Base+0xb48, uint32(v)) }
+
+// ReadWriteSecure0_19 reads WRITE_SECURE0_19: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_19() SCU0WriteSecure19 {
+	return SCU0WriteSecure19(reg.Read32(p.Base + 0xb4c))
+}
+
+// WriteWriteSecure0_19 writes WRITE_SECURE0_19.
+func (p SCU0) WriteWriteSecure0_19(v SCU0WriteSecure19) { reg.Write32(p.Base+0xb4c, uint32(v)) }
+
+// ReadWriteSecure0_20 reads WRITE_SECURE0_20: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_20() SCU0WriteSecure20 {
+	return SCU0WriteSecure20(reg.Read32(p.Base + 0xb50))
+}
+
+// WriteWriteSecure0_20 writes WRITE_SECURE0_20.
+func (p SCU0) WriteWriteSecure0_20(v SCU0WriteSecure20) { reg.Write32(p.Base+0xb50, uint32(v)) }
+
+// ReadWriteSecure0_21 reads WRITE_SECURE0_21: Restricts the registers that the bits name to the PSP secure world and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure0_21() SCU0WriteSecure21 {
+	return SCU0WriteSecure21(reg.Read32(p.Base + 0xb54))
+}
+
+// WriteWriteSecure0_21 writes WRITE_SECURE0_21.
+func (p SCU0) WriteWriteSecure0_21(v SCU0WriteSecure21) { reg.Write32(p.Base+0xb54, uint32(v)) }
+
+// ReadWriteSecure1_0 reads WRITE_SECURE1_0: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_0() SCU0WriteSecure0 {
+	return SCU0WriteSecure0(reg.Read32(p.Base + 0xc00))
+}
+
+// WriteWriteSecure1_0 writes WRITE_SECURE1_0.
+func (p SCU0) WriteWriteSecure1_0(v SCU0WriteSecure0) { reg.Write32(p.Base+0xc00, uint32(v)) }
+
+// ReadWriteSecure1_1 reads WRITE_SECURE1_1: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_1() SCU0WriteSecure1 {
+	return SCU0WriteSecure1(reg.Read32(p.Base + 0xc04))
+}
+
+// WriteWriteSecure1_1 writes WRITE_SECURE1_1.
+func (p SCU0) WriteWriteSecure1_1(v SCU0WriteSecure1) { reg.Write32(p.Base+0xc04, uint32(v)) }
+
+// ReadWriteSecure1_2 reads WRITE_SECURE1_2: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_2() SCU0WriteSecure2 {
+	return SCU0WriteSecure2(reg.Read32(p.Base + 0xc08))
+}
+
+// WriteWriteSecure1_2 writes WRITE_SECURE1_2.
+func (p SCU0) WriteWriteSecure1_2(v SCU0WriteSecure2) { reg.Write32(p.Base+0xc08, uint32(v)) }
+
+// ReadWriteSecure1_3 reads WRITE_SECURE1_3: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_3() SCU0WriteSecure3 {
+	return SCU0WriteSecure3(reg.Read32(p.Base + 0xc0c))
+}
+
+// WriteWriteSecure1_3 writes WRITE_SECURE1_3.
+func (p SCU0) WriteWriteSecure1_3(v SCU0WriteSecure3) { reg.Write32(p.Base+0xc0c, uint32(v)) }
+
+// ReadWriteSecure1_5 reads WRITE_SECURE1_5: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_5() SCU0WriteSecure5 {
+	return SCU0WriteSecure5(reg.Read32(p.Base + 0xc14))
+}
+
+// WriteWriteSecure1_5 writes WRITE_SECURE1_5.
+func (p SCU0) WriteWriteSecure1_5(v SCU0WriteSecure5) { reg.Write32(p.Base+0xc14, uint32(v)) }
+
+// ReadWriteSecure1_6 reads WRITE_SECURE1_6: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_6() SCU0WriteSecure6 {
+	return SCU0WriteSecure6(reg.Read32(p.Base + 0xc18))
+}
+
+// WriteWriteSecure1_6 writes WRITE_SECURE1_6.
+func (p SCU0) WriteWriteSecure1_6(v SCU0WriteSecure6) { reg.Write32(p.Base+0xc18, uint32(v)) }
+
+// ReadWriteSecure1_7 reads WRITE_SECURE1_7: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_7() SCU0WriteSecure7 {
+	return SCU0WriteSecure7(reg.Read32(p.Base + 0xc1c))
+}
+
+// WriteWriteSecure1_7 writes WRITE_SECURE1_7.
+func (p SCU0) WriteWriteSecure1_7(v SCU0WriteSecure7) { reg.Write32(p.Base+0xc1c, uint32(v)) }
+
+// ReadWriteSecure1_8 reads WRITE_SECURE1_8: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_8() SCU0WriteSecure8 {
+	return SCU0WriteSecure8(reg.Read32(p.Base + 0xc20))
+}
+
+// WriteWriteSecure1_8 writes WRITE_SECURE1_8.
+func (p SCU0) WriteWriteSecure1_8(v SCU0WriteSecure8) { reg.Write32(p.Base+0xc20, uint32(v)) }
+
+// ReadWriteSecure1_9 reads WRITE_SECURE1_9: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_9() SCU0WriteSecure9 {
+	return SCU0WriteSecure9(reg.Read32(p.Base + 0xc24))
+}
+
+// WriteWriteSecure1_9 writes WRITE_SECURE1_9.
+func (p SCU0) WriteWriteSecure1_9(v SCU0WriteSecure9) { reg.Write32(p.Base+0xc24, uint32(v)) }
+
+// ReadWriteSecure1_15 reads WRITE_SECURE1_15: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_15() SCU0WriteSecure15 {
+	return SCU0WriteSecure15(reg.Read32(p.Base + 0xc3c))
+}
+
+// WriteWriteSecure1_15 writes WRITE_SECURE1_15.
+func (p SCU0) WriteWriteSecure1_15(v SCU0WriteSecure15) { reg.Write32(p.Base+0xc3c, uint32(v)) }
+
+// ReadWriteSecure1_16 reads WRITE_SECURE1_16: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_16() SCU0WriteSecure16 {
+	return SCU0WriteSecure16(reg.Read32(p.Base + 0xc40))
+}
+
+// WriteWriteSecure1_16 writes WRITE_SECURE1_16.
+func (p SCU0) WriteWriteSecure1_16(v SCU0WriteSecure16) { reg.Write32(p.Base+0xc40, uint32(v)) }
+
+// ReadWriteSecure1_18 reads WRITE_SECURE1_18: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_18() SCU0WriteSecure18 {
+	return SCU0WriteSecure18(reg.Read32(p.Base + 0xc48))
+}
+
+// WriteWriteSecure1_18 writes WRITE_SECURE1_18.
+func (p SCU0) WriteWriteSecure1_18(v SCU0WriteSecure18) { reg.Write32(p.Base+0xc48, uint32(v)) }
+
+// ReadWriteSecure1_19 reads WRITE_SECURE1_19: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_19() SCU0WriteSecure19 {
+	return SCU0WriteSecure19(reg.Read32(p.Base + 0xc4c))
+}
+
+// WriteWriteSecure1_19 writes WRITE_SECURE1_19.
+func (p SCU0) WriteWriteSecure1_19(v SCU0WriteSecure19) { reg.Write32(p.Base+0xc4c, uint32(v)) }
+
+// ReadWriteSecure1_20 reads WRITE_SECURE1_20: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_20() SCU0WriteSecure20 {
+	return SCU0WriteSecure20(reg.Read32(p.Base + 0xc50))
+}
+
+// WriteWriteSecure1_20 writes WRITE_SECURE1_20.
+func (p SCU0) WriteWriteSecure1_20(v SCU0WriteSecure20) { reg.Write32(p.Base+0xc50, uint32(v)) }
+
+// ReadWriteSecure1_21 reads WRITE_SECURE1_21: Restricts the registers that the bits name to the SSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure1_21() SCU0WriteSecure21 {
+	return SCU0WriteSecure21(reg.Read32(p.Base + 0xc54))
+}
+
+// WriteWriteSecure1_21 writes WRITE_SECURE1_21.
+func (p SCU0) WriteWriteSecure1_21(v SCU0WriteSecure21) { reg.Write32(p.Base+0xc54, uint32(v)) }
+
+// ReadWriteSecure2_0 reads WRITE_SECURE2_0: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_0() SCU0WriteSecure0 {
+	return SCU0WriteSecure0(reg.Read32(p.Base + 0xd00))
+}
+
+// WriteWriteSecure2_0 writes WRITE_SECURE2_0.
+func (p SCU0) WriteWriteSecure2_0(v SCU0WriteSecure0) { reg.Write32(p.Base+0xd00, uint32(v)) }
+
+// ReadWriteSecure2_1 reads WRITE_SECURE2_1: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_1() SCU0WriteSecure1 {
+	return SCU0WriteSecure1(reg.Read32(p.Base + 0xd04))
+}
+
+// WriteWriteSecure2_1 writes WRITE_SECURE2_1.
+func (p SCU0) WriteWriteSecure2_1(v SCU0WriteSecure1) { reg.Write32(p.Base+0xd04, uint32(v)) }
+
+// ReadWriteSecure2_2 reads WRITE_SECURE2_2: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_2() SCU0WriteSecure2 {
+	return SCU0WriteSecure2(reg.Read32(p.Base + 0xd08))
+}
+
+// WriteWriteSecure2_2 writes WRITE_SECURE2_2.
+func (p SCU0) WriteWriteSecure2_2(v SCU0WriteSecure2) { reg.Write32(p.Base+0xd08, uint32(v)) }
+
+// ReadWriteSecure2_3 reads WRITE_SECURE2_3: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_3() SCU0WriteSecure3 {
+	return SCU0WriteSecure3(reg.Read32(p.Base + 0xd0c))
+}
+
+// WriteWriteSecure2_3 writes WRITE_SECURE2_3.
+func (p SCU0) WriteWriteSecure2_3(v SCU0WriteSecure3) { reg.Write32(p.Base+0xd0c, uint32(v)) }
+
+// ReadWriteSecure2_5 reads WRITE_SECURE2_5: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_5() SCU0WriteSecure5 {
+	return SCU0WriteSecure5(reg.Read32(p.Base + 0xd14))
+}
+
+// WriteWriteSecure2_5 writes WRITE_SECURE2_5.
+func (p SCU0) WriteWriteSecure2_5(v SCU0WriteSecure5) { reg.Write32(p.Base+0xd14, uint32(v)) }
+
+// ReadWriteSecure2_6 reads WRITE_SECURE2_6: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_6() SCU0WriteSecure6 {
+	return SCU0WriteSecure6(reg.Read32(p.Base + 0xd18))
+}
+
+// WriteWriteSecure2_6 writes WRITE_SECURE2_6.
+func (p SCU0) WriteWriteSecure2_6(v SCU0WriteSecure6) { reg.Write32(p.Base+0xd18, uint32(v)) }
+
+// ReadWriteSecure2_7 reads WRITE_SECURE2_7: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_7() SCU0WriteSecure7 {
+	return SCU0WriteSecure7(reg.Read32(p.Base + 0xd1c))
+}
+
+// WriteWriteSecure2_7 writes WRITE_SECURE2_7.
+func (p SCU0) WriteWriteSecure2_7(v SCU0WriteSecure7) { reg.Write32(p.Base+0xd1c, uint32(v)) }
+
+// ReadWriteSecure2_8 reads WRITE_SECURE2_8: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_8() SCU0WriteSecure8 {
+	return SCU0WriteSecure8(reg.Read32(p.Base + 0xd20))
+}
+
+// WriteWriteSecure2_8 writes WRITE_SECURE2_8.
+func (p SCU0) WriteWriteSecure2_8(v SCU0WriteSecure8) { reg.Write32(p.Base+0xd20, uint32(v)) }
+
+// ReadWriteSecure2_9 reads WRITE_SECURE2_9: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_9() SCU0WriteSecure9 {
+	return SCU0WriteSecure9(reg.Read32(p.Base + 0xd24))
+}
+
+// WriteWriteSecure2_9 writes WRITE_SECURE2_9.
+func (p SCU0) WriteWriteSecure2_9(v SCU0WriteSecure9) { reg.Write32(p.Base+0xd24, uint32(v)) }
+
+// ReadWriteSecure2_15 reads WRITE_SECURE2_15: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_15() SCU0WriteSecure15 {
+	return SCU0WriteSecure15(reg.Read32(p.Base + 0xd3c))
+}
+
+// WriteWriteSecure2_15 writes WRITE_SECURE2_15.
+func (p SCU0) WriteWriteSecure2_15(v SCU0WriteSecure15) { reg.Write32(p.Base+0xd3c, uint32(v)) }
+
+// ReadWriteSecure2_16 reads WRITE_SECURE2_16: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_16() SCU0WriteSecure16 {
+	return SCU0WriteSecure16(reg.Read32(p.Base + 0xd40))
+}
+
+// WriteWriteSecure2_16 writes WRITE_SECURE2_16.
+func (p SCU0) WriteWriteSecure2_16(v SCU0WriteSecure16) { reg.Write32(p.Base+0xd40, uint32(v)) }
+
+// ReadWriteSecure2_18 reads WRITE_SECURE2_18: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_18() SCU0WriteSecure18 {
+	return SCU0WriteSecure18(reg.Read32(p.Base + 0xd48))
+}
+
+// WriteWriteSecure2_18 writes WRITE_SECURE2_18.
+func (p SCU0) WriteWriteSecure2_18(v SCU0WriteSecure18) { reg.Write32(p.Base+0xd48, uint32(v)) }
+
+// ReadWriteSecure2_19 reads WRITE_SECURE2_19: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_19() SCU0WriteSecure19 {
+	return SCU0WriteSecure19(reg.Read32(p.Base + 0xd4c))
+}
+
+// WriteWriteSecure2_19 writes WRITE_SECURE2_19.
+func (p SCU0) WriteWriteSecure2_19(v SCU0WriteSecure19) { reg.Write32(p.Base+0xd4c, uint32(v)) }
+
+// ReadWriteSecure2_20 reads WRITE_SECURE2_20: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_20() SCU0WriteSecure20 {
+	return SCU0WriteSecure20(reg.Read32(p.Base + 0xd50))
+}
+
+// WriteWriteSecure2_20 writes WRITE_SECURE2_20.
+func (p SCU0) WriteWriteSecure2_20(v SCU0WriteSecure20) { reg.Write32(p.Base+0xd50, uint32(v)) }
+
+// ReadWriteSecure2_21 reads WRITE_SECURE2_21: Restricts the registers that the bits name to the TSP and BootMCU. Set a bit to restrict the register; a register that all three sets leave alone can be written by every master. Reset 0.
+func (p SCU0) ReadWriteSecure2_21() SCU0WriteSecure21TSP {
+	return SCU0WriteSecure21TSP(reg.Read32(p.Base + 0xd54))
+}
+
+// WriteWriteSecure2_21 writes WRITE_SECURE2_21.
+func (p SCU0) WriteWriteSecure2_21(v SCU0WriteSecure21TSP) { reg.Write32(p.Base+0xd54, uint32(v)) }
+
+// ReadWriteProtect0 reads WRITE_PROTECT_0: Write protection of registers, part 0. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect0() SCU0WriteProtect0 {
+	return SCU0WriteProtect0(reg.Read32(p.Base + 0xe00))
+}
+
+// WriteWriteProtect0 writes WRITE_PROTECT_0.
+func (p SCU0) WriteWriteProtect0(v SCU0WriteProtect0) { reg.Write32(p.Base+0xe00, uint32(v)) }
+
+// ReadWriteProtect1 reads WRITE_PROTECT_1: Write protection of registers, part 1. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect1() SCU0WriteProtect1 {
+	return SCU0WriteProtect1(reg.Read32(p.Base + 0xe04))
+}
+
+// WriteWriteProtect1 writes WRITE_PROTECT_1.
+func (p SCU0) WriteWriteProtect1(v SCU0WriteProtect1) { reg.Write32(p.Base+0xe04, uint32(v)) }
+
+// ReadWriteProtect2 reads WRITE_PROTECT_2: Write protection of registers, part 2. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect2() SCU0WriteProtect2 {
+	return SCU0WriteProtect2(reg.Read32(p.Base + 0xe08))
+}
+
+// WriteWriteProtect2 writes WRITE_PROTECT_2.
+func (p SCU0) WriteWriteProtect2(v SCU0WriteProtect2) { reg.Write32(p.Base+0xe08, uint32(v)) }
+
+// ReadWriteProtect3 reads WRITE_PROTECT_3: Write protection of registers, part 3. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect3() SCU0WriteProtect3 {
+	return SCU0WriteProtect3(reg.Read32(p.Base + 0xe0c))
+}
+
+// WriteWriteProtect3 writes WRITE_PROTECT_3.
+func (p SCU0) WriteWriteProtect3(v SCU0WriteProtect3) { reg.Write32(p.Base+0xe0c, uint32(v)) }
+
+// ReadWriteProtect4 reads WRITE_PROTECT_4: Write protection of registers, part 4. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect4() SCU0WriteProtect4 {
+	return SCU0WriteProtect4(reg.Read32(p.Base + 0xe10))
+}
+
+// WriteWriteProtect4 writes WRITE_PROTECT_4.
+func (p SCU0) WriteWriteProtect4(v SCU0WriteProtect4) { reg.Write32(p.Base+0xe10, uint32(v)) }
+
+// ReadWriteProtect5 reads WRITE_PROTECT_5: Write protection of registers, part 5. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect5() SCU0WriteProtect5 {
+	return SCU0WriteProtect5(reg.Read32(p.Base + 0xe14))
+}
+
+// WriteWriteProtect5 writes WRITE_PROTECT_5.
+func (p SCU0) WriteWriteProtect5(v SCU0WriteProtect5) { reg.Write32(p.Base+0xe14, uint32(v)) }
+
+// ReadWriteProtect6 reads WRITE_PROTECT_6: Write protection of registers, part 6. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect6() SCU0WriteProtect6 {
+	return SCU0WriteProtect6(reg.Read32(p.Base + 0xe18))
+}
+
+// WriteWriteProtect6 writes WRITE_PROTECT_6.
+func (p SCU0) WriteWriteProtect6(v SCU0WriteProtect6) { reg.Write32(p.Base+0xe18, uint32(v)) }
+
+// ReadWriteProtect7 reads WRITE_PROTECT_7: Write protection of registers, part 7. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect7() SCU0WriteProtect7 {
+	return SCU0WriteProtect7(reg.Read32(p.Base + 0xe1c))
+}
+
+// WriteWriteProtect7 writes WRITE_PROTECT_7.
+func (p SCU0) WriteWriteProtect7(v SCU0WriteProtect7) { reg.Write32(p.Base+0xe1c, uint32(v)) }
+
+// ReadWriteProtect8 reads WRITE_PROTECT_8: Write protection of registers, part 8. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect8() SCU0WriteProtect8 {
+	return SCU0WriteProtect8(reg.Read32(p.Base + 0xe20))
+}
+
+// WriteWriteProtect8 writes WRITE_PROTECT_8.
+func (p SCU0) WriteWriteProtect8(v SCU0WriteProtect8) { reg.Write32(p.Base+0xe20, uint32(v)) }
+
+// ReadWriteProtect9 reads WRITE_PROTECT_9: Write protection of registers, part 9. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect9() SCU0WriteProtect9 {
+	return SCU0WriteProtect9(reg.Read32(p.Base + 0xe24))
+}
+
+// WriteWriteProtect9 writes WRITE_PROTECT_9.
+func (p SCU0) WriteWriteProtect9(v SCU0WriteProtect9) { reg.Write32(p.Base+0xe24, uint32(v)) }
+
+// ReadWriteProtect10 reads WRITE_PROTECT_10: Write protection of registers, part 10. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect10() SCU0WriteProtect10 {
+	return SCU0WriteProtect10(reg.Read32(p.Base + 0xe28))
+}
+
+// WriteWriteProtect10 writes WRITE_PROTECT_10.
+func (p SCU0) WriteWriteProtect10(v SCU0WriteProtect10) { reg.Write32(p.Base+0xe28, uint32(v)) }
+
+// ReadWriteProtect12 reads WRITE_PROTECT_12: Write protection of registers, part 12. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect12() SCU0WriteProtect12 {
+	return SCU0WriteProtect12(reg.Read32(p.Base + 0xe30))
+}
+
+// WriteWriteProtect12 writes WRITE_PROTECT_12.
+func (p SCU0) WriteWriteProtect12(v SCU0WriteProtect12) { reg.Write32(p.Base+0xe30, uint32(v)) }
+
+// ReadWriteProtect14 reads WRITE_PROTECT_14: Write protection of registers, part 14. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect14() SCU0WriteProtect14 {
+	return SCU0WriteProtect14(reg.Read32(p.Base + 0xe38))
+}
+
+// WriteWriteProtect14 writes WRITE_PROTECT_14.
+func (p SCU0) WriteWriteProtect14(v SCU0WriteProtect14) { reg.Write32(p.Base+0xe38, uint32(v)) }
+
+// ReadWriteProtect15 reads WRITE_PROTECT_15: Write protection of registers, part 15. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect15() SCU0WriteProtect15 {
+	return SCU0WriteProtect15(reg.Read32(p.Base + 0xe3c))
+}
+
+// WriteWriteProtect15 writes WRITE_PROTECT_15.
+func (p SCU0) WriteWriteProtect15(v SCU0WriteProtect15) { reg.Write32(p.Base+0xe3c, uint32(v)) }
+
+// ReadWriteProtect16 reads WRITE_PROTECT_16: Write protection of registers, part 16. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect16() SCU0WriteProtect16 {
+	return SCU0WriteProtect16(reg.Read32(p.Base + 0xe40))
+}
+
+// WriteWriteProtect16 writes WRITE_PROTECT_16.
+func (p SCU0) WriteWriteProtect16(v SCU0WriteProtect16) { reg.Write32(p.Base+0xe40, uint32(v)) }
+
+// ReadWriteProtect18 reads WRITE_PROTECT_18: Write protection of registers, part 18. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect18() SCU0WriteProtect18 {
+	return SCU0WriteProtect18(reg.Read32(p.Base + 0xe48))
+}
+
+// WriteWriteProtect18 writes WRITE_PROTECT_18.
+func (p SCU0) WriteWriteProtect18(v SCU0WriteProtect18) { reg.Write32(p.Base+0xe48, uint32(v)) }
+
+// ReadWriteProtect19 reads WRITE_PROTECT_19: Write protection of registers, part 19. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect19() SCU0WriteProtect19 {
+	return SCU0WriteProtect19(reg.Read32(p.Base + 0xe4c))
+}
+
+// WriteWriteProtect19 writes WRITE_PROTECT_19.
+func (p SCU0) WriteWriteProtect19(v SCU0WriteProtect19) { reg.Write32(p.Base+0xe4c, uint32(v)) }
+
+// ReadWriteProtect20 reads WRITE_PROTECT_20: Write protection of registers, part 20. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect20() SCU0WriteProtect20 {
+	return SCU0WriteProtect20(reg.Read32(p.Base + 0xe50))
+}
+
+// WriteWriteProtect20 writes WRITE_PROTECT_20.
+func (p SCU0) WriteWriteProtect20(v SCU0WriteProtect20) { reg.Write32(p.Base+0xe50, uint32(v)) }
+
+// ReadWriteProtect21 reads WRITE_PROTECT_21: Write protection of registers, part 21. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect21() SCU0WriteProtect21 {
+	return SCU0WriteProtect21(reg.Read32(p.Base + 0xe54))
+}
+
+// WriteWriteProtect21 writes WRITE_PROTECT_21.
+func (p SCU0) WriteWriteProtect21(v SCU0WriteProtect21) { reg.Write32(p.Base+0xe54, uint32(v)) }
+
+// ReadWriteProtect22 reads WRITE_PROTECT_22: Write protection of registers, part 22. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect22() SCU0WriteProtect22 {
+	return SCU0WriteProtect22(reg.Read32(p.Base + 0xed8))
+}
+
+// WriteWriteProtect22 writes WRITE_PROTECT_22.
+func (p SCU0) WriteWriteProtect22(v SCU0WriteProtect22) { reg.Write32(p.Base+0xed8, uint32(v)) }
+
+// ReadWriteProtect24 reads WRITE_PROTECT_24: Write protection of registers, part 24. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect24() SCU0WriteProtect24 {
+	return SCU0WriteProtect24(reg.Read32(p.Base + 0xee0))
+}
+
+// WriteWriteProtect24 writes WRITE_PROTECT_24.
+func (p SCU0) WriteWriteProtect24(v SCU0WriteProtect24) { reg.Write32(p.Base+0xee0, uint32(v)) }
+
+// ReadWriteProtect26 reads WRITE_PROTECT_26: Write protection of registers, part 26. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect26() SCU0WriteProtect26 {
+	return SCU0WriteProtect26(reg.Read32(p.Base + 0xee8))
+}
+
+// WriteWriteProtect26 writes WRITE_PROTECT_26.
+func (p SCU0) WriteWriteProtect26(v SCU0WriteProtect26) { reg.Write32(p.Base+0xee8, uint32(v)) }
+
+// ReadWriteProtect28 reads WRITE_PROTECT_28: Write protection of registers, part 28. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect28() SCU0WriteProtect28 {
+	return SCU0WriteProtect28(reg.Read32(p.Base + 0xef0))
+}
+
+// WriteWriteProtect28 writes WRITE_PROTECT_28.
+func (p SCU0) WriteWriteProtect28(v SCU0WriteProtect28) { reg.Write32(p.Base+0xef0, uint32(v)) }
+
+// ReadWriteProtect29 reads WRITE_PROTECT_29: Write protection of registers, part 29. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect29() SCU0WriteProtect29 {
+	return SCU0WriteProtect29(reg.Read32(p.Base + 0xef4))
+}
+
+// WriteWriteProtect29 writes WRITE_PROTECT_29.
+func (p SCU0) WriteWriteProtect29(v SCU0WriteProtect29) { reg.Write32(p.Base+0xef4, uint32(v)) }
+
+// ReadWriteProtect30 reads WRITE_PROTECT_30: Write protection of registers, part 30. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect30() SCU0WriteProtect30 {
+	return SCU0WriteProtect30(reg.Read32(p.Base + 0xef8))
+}
+
+// WriteWriteProtect30 writes WRITE_PROTECT_30.
+func (p SCU0) WriteWriteProtect30(v SCU0WriteProtect30) { reg.Write32(p.Base+0xef8, uint32(v)) }
+
+// ReadWriteProtect31 reads WRITE_PROTECT_31: Write protection of registers, part 31. Write 1 to set a bit; only a reset clears it. Reset 0.
+func (p SCU0) ReadWriteProtect31() SCU0WriteProtect31 {
+	return SCU0WriteProtect31(reg.Read32(p.Base + 0xefc))
+}
+
+// WriteWriteProtect31 writes WRITE_PROTECT_31.
+func (p SCU0) WriteWriteProtect31(v SCU0WriteProtect31) { reg.Write32(p.Base+0xefc, uint32(v)) }
+
+// ReadResetSourceCtrl0 reads RESET_SOURCE_CTRL_0: Reset sources, part 0: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl0() SCU0ResetSourceCtrl0 {
+	return SCU0ResetSourceCtrl0(reg.Read32(p.Base + 0xf00))
+}
+
+// WriteResetSourceCtrl0 writes RESET_SOURCE_CTRL_0.
+func (p SCU0) WriteResetSourceCtrl0(v SCU0ResetSourceCtrl0) { reg.Write32(p.Base+0xf00, uint32(v)) }
+
+// ReadResetSourceCtrl1 reads RESET_SOURCE_CTRL_1: Reset sources, part 1: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl1() SCU0ResetSourceCtrl1 {
+	return SCU0ResetSourceCtrl1(reg.Read32(p.Base + 0xf04))
+}
+
+// WriteResetSourceCtrl1 writes RESET_SOURCE_CTRL_1.
+func (p SCU0) WriteResetSourceCtrl1(v SCU0ResetSourceCtrl1) { reg.Write32(p.Base+0xf04, uint32(v)) }
+
+// ReadResetSourceCtrl2 reads RESET_SOURCE_CTRL_2: Reset sources, part 2: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl2() SCU0ResetSourceCtrl2 {
+	return SCU0ResetSourceCtrl2(reg.Read32(p.Base + 0xf08))
+}
+
+// WriteResetSourceCtrl2 writes RESET_SOURCE_CTRL_2.
+func (p SCU0) WriteResetSourceCtrl2(v SCU0ResetSourceCtrl2) { reg.Write32(p.Base+0xf08, uint32(v)) }
+
+// ReadResetSourceCtrl3 reads RESET_SOURCE_CTRL_3: Reset sources, part 3: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl3() SCU0ResetSourceCtrl3 {
+	return SCU0ResetSourceCtrl3(reg.Read32(p.Base + 0xf0c))
+}
+
+// WriteResetSourceCtrl3 writes RESET_SOURCE_CTRL_3.
+func (p SCU0) WriteResetSourceCtrl3(v SCU0ResetSourceCtrl3) { reg.Write32(p.Base+0xf0c, uint32(v)) }
+
+// ReadResetSourceCtrl4 reads RESET_SOURCE_CTRL_4: Reset sources, part 4: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl4() SCU0ResetSourceCtrl4 {
+	return SCU0ResetSourceCtrl4(reg.Read32(p.Base + 0xf10))
+}
+
+// WriteResetSourceCtrl4 writes RESET_SOURCE_CTRL_4.
+func (p SCU0) WriteResetSourceCtrl4(v SCU0ResetSourceCtrl4) { reg.Write32(p.Base+0xf10, uint32(v)) }
+
+// ReadResetSourceCtrl5 reads RESET_SOURCE_CTRL_5: Reset sources, part 5: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl5() SCU0ResetSourceCtrl5 {
+	return SCU0ResetSourceCtrl5(reg.Read32(p.Base + 0xf14))
+}
+
+// WriteResetSourceCtrl5 writes RESET_SOURCE_CTRL_5.
+func (p SCU0) WriteResetSourceCtrl5(v SCU0ResetSourceCtrl5) { reg.Write32(p.Base+0xf14, uint32(v)) }
+
+// ReadResetSourceCtrl6 reads RESET_SOURCE_CTRL_6: Reset sources, part 6: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl6() SCU0ResetSourceCtrl6 {
+	return SCU0ResetSourceCtrl6(reg.Read32(p.Base + 0xf18))
+}
+
+// WriteResetSourceCtrl6 writes RESET_SOURCE_CTRL_6.
+func (p SCU0) WriteResetSourceCtrl6(v SCU0ResetSourceCtrl6) { reg.Write32(p.Base+0xf18, uint32(v)) }
+
+// ReadResetSourceCtrl7 reads RESET_SOURCE_CTRL_7: Reset sources, part 7: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl7() SCU0ResetSourceCtrl7 {
+	return SCU0ResetSourceCtrl7(reg.Read32(p.Base + 0xf1c))
+}
+
+// WriteResetSourceCtrl7 writes RESET_SOURCE_CTRL_7.
+func (p SCU0) WriteResetSourceCtrl7(v SCU0ResetSourceCtrl7) { reg.Write32(p.Base+0xf1c, uint32(v)) }
+
+// ReadResetSourceCtrl8 reads RESET_SOURCE_CTRL_8: Reset sources, part 8: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl8() SCU0ResetSourceCtrl8 {
+	return SCU0ResetSourceCtrl8(reg.Read32(p.Base + 0xf20))
+}
+
+// WriteResetSourceCtrl8 writes RESET_SOURCE_CTRL_8.
+func (p SCU0) WriteResetSourceCtrl8(v SCU0ResetSourceCtrl8) { reg.Write32(p.Base+0xf20, uint32(v)) }
+
+// ReadResetSourceCtrl9 reads RESET_SOURCE_CTRL_9: Reset sources, part 9: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl9() SCU0ResetSourceCtrl9 {
+	return SCU0ResetSourceCtrl9(reg.Read32(p.Base + 0xf24))
+}
+
+// WriteResetSourceCtrl9 writes RESET_SOURCE_CTRL_9.
+func (p SCU0) WriteResetSourceCtrl9(v SCU0ResetSourceCtrl9) { reg.Write32(p.Base+0xf24, uint32(v)) }
+
+// ReadResetSourceCtrl10 reads RESET_SOURCE_CTRL_10: Reset sources, part 10: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl10() SCU0ResetSourceCtrl10 {
+	return SCU0ResetSourceCtrl10(reg.Read32(p.Base + 0xf28))
+}
+
+// WriteResetSourceCtrl10 writes RESET_SOURCE_CTRL_10.
+func (p SCU0) WriteResetSourceCtrl10(v SCU0ResetSourceCtrl10) { reg.Write32(p.Base+0xf28, uint32(v)) }
+
+// ReadResetSourceCtrl12 reads RESET_SOURCE_CTRL_12: Reset sources, part 12: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl12() SCU0ResetSourceCtrl12 {
+	return SCU0ResetSourceCtrl12(reg.Read32(p.Base + 0xf30))
+}
+
+// WriteResetSourceCtrl12 writes RESET_SOURCE_CTRL_12.
+func (p SCU0) WriteResetSourceCtrl12(v SCU0ResetSourceCtrl12) { reg.Write32(p.Base+0xf30, uint32(v)) }
+
+// ReadResetSourceCtrl14 reads RESET_SOURCE_CTRL_14: Reset sources, part 14: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl14() SCU0ResetSourceCtrl14 {
+	return SCU0ResetSourceCtrl14(reg.Read32(p.Base + 0xf38))
+}
+
+// WriteResetSourceCtrl14 writes RESET_SOURCE_CTRL_14.
+func (p SCU0) WriteResetSourceCtrl14(v SCU0ResetSourceCtrl14) { reg.Write32(p.Base+0xf38, uint32(v)) }
+
+// ReadResetSourceCtrl15 reads RESET_SOURCE_CTRL_15: Reset sources, part 15: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl15() SCU0ResetSourceCtrl15 {
+	return SCU0ResetSourceCtrl15(reg.Read32(p.Base + 0xf3c))
+}
+
+// WriteResetSourceCtrl15 writes RESET_SOURCE_CTRL_15.
+func (p SCU0) WriteResetSourceCtrl15(v SCU0ResetSourceCtrl15) { reg.Write32(p.Base+0xf3c, uint32(v)) }
+
+// ReadResetSourceCtrl16 reads RESET_SOURCE_CTRL_16: Reset sources, part 16: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl16() SCU0ResetSourceCtrl16 {
+	return SCU0ResetSourceCtrl16(reg.Read32(p.Base + 0xf40))
+}
+
+// WriteResetSourceCtrl16 writes RESET_SOURCE_CTRL_16.
+func (p SCU0) WriteResetSourceCtrl16(v SCU0ResetSourceCtrl16) { reg.Write32(p.Base+0xf40, uint32(v)) }
+
+// ReadResetSourceCtrl18 reads RESET_SOURCE_CTRL_18: Reset sources, part 18: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl18() SCU0ResetSourceCtrl18 {
+	return SCU0ResetSourceCtrl18(reg.Read32(p.Base + 0xf48))
+}
+
+// WriteResetSourceCtrl18 writes RESET_SOURCE_CTRL_18.
+func (p SCU0) WriteResetSourceCtrl18(v SCU0ResetSourceCtrl18) { reg.Write32(p.Base+0xf48, uint32(v)) }
+
+// ReadResetSourceCtrl19 reads RESET_SOURCE_CTRL_19: Reset sources, part 19: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl19() SCU0ResetSourceCtrl19 {
+	return SCU0ResetSourceCtrl19(reg.Read32(p.Base + 0xf4c))
+}
+
+// WriteResetSourceCtrl19 writes RESET_SOURCE_CTRL_19.
+func (p SCU0) WriteResetSourceCtrl19(v SCU0ResetSourceCtrl19) { reg.Write32(p.Base+0xf4c, uint32(v)) }
+
+// ReadResetSourceCtrl20 reads RESET_SOURCE_CTRL_20: Reset sources, part 20: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl20() SCU0ResetSourceCtrl20 {
+	return SCU0ResetSourceCtrl20(reg.Read32(p.Base + 0xf50))
+}
+
+// WriteResetSourceCtrl20 writes RESET_SOURCE_CTRL_20.
+func (p SCU0) WriteResetSourceCtrl20(v SCU0ResetSourceCtrl20) { reg.Write32(p.Base+0xf50, uint32(v)) }
+
+// ReadResetSourceCtrl21 reads RESET_SOURCE_CTRL_21: Reset sources, part 21: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl21() SCU0ResetSourceCtrl21 {
+	return SCU0ResetSourceCtrl21(reg.Read32(p.Base + 0xf54))
+}
+
+// WriteResetSourceCtrl21 writes RESET_SOURCE_CTRL_21.
+func (p SCU0) WriteResetSourceCtrl21(v SCU0ResetSourceCtrl21) { reg.Write32(p.Base+0xf54, uint32(v)) }
+
+// ReadResetSourceCtrl22 reads RESET_SOURCE_CTRL_22: Reset sources, part 22: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl22() SCU0ResetSourceCtrl22 {
+	return SCU0ResetSourceCtrl22(reg.Read32(p.Base + 0xfd8))
+}
+
+// WriteResetSourceCtrl22 writes RESET_SOURCE_CTRL_22.
+func (p SCU0) WriteResetSourceCtrl22(v SCU0ResetSourceCtrl22) { reg.Write32(p.Base+0xfd8, uint32(v)) }
+
+// ReadResetSourceCtrl24 reads RESET_SOURCE_CTRL_24: Reset sources, part 24: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl24() SCU0ResetSourceCtrl24 {
+	return SCU0ResetSourceCtrl24(reg.Read32(p.Base + 0xfe0))
+}
+
+// WriteResetSourceCtrl24 writes RESET_SOURCE_CTRL_24.
+func (p SCU0) WriteResetSourceCtrl24(v SCU0ResetSourceCtrl24) { reg.Write32(p.Base+0xfe0, uint32(v)) }
+
+// ReadResetSourceCtrl26 reads RESET_SOURCE_CTRL_26: Reset sources, part 26: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl26() SCU0ResetSourceCtrl26 {
+	return SCU0ResetSourceCtrl26(reg.Read32(p.Base + 0xfe8))
+}
+
+// WriteResetSourceCtrl26 writes RESET_SOURCE_CTRL_26.
+func (p SCU0) WriteResetSourceCtrl26(v SCU0ResetSourceCtrl26) { reg.Write32(p.Base+0xfe8, uint32(v)) }
+
+// ReadResetSourceCtrl28 reads RESET_SOURCE_CTRL_28: Reset sources, part 28: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl28() SCU0ResetSourceCtrl28 {
+	return SCU0ResetSourceCtrl28(reg.Read32(p.Base + 0xff0))
+}
+
+// WriteResetSourceCtrl28 writes RESET_SOURCE_CTRL_28.
+func (p SCU0) WriteResetSourceCtrl28(v SCU0ResetSourceCtrl28) { reg.Write32(p.Base+0xff0, uint32(v)) }
+
+// ReadResetSourceCtrl29 reads RESET_SOURCE_CTRL_29: Reset sources, part 29: 1 lets the BMC reset (RstBMC) also reset the register of the bit. Reset 0.
+func (p SCU0) ReadResetSourceCtrl29() SCU0ResetSourceCtrl29 {
+	return SCU0ResetSourceCtrl29(reg.Read32(p.Base + 0xff4))
+}
+
+// WriteResetSourceCtrl29 writes RESET_SOURCE_CTRL_29.
+func (p SCU0) WriteResetSourceCtrl29(v SCU0ResetSourceCtrl29) { reg.Write32(p.Base+0xff4, uint32(v)) }
+
+// SCU0Ca35Rel: Release of the PSP from reset.
+type SCU0Ca35Rel uint32
+
+// Release returns bit [0] (write-only): Write 1 to release the PSP from reset.
+func (v SCU0Ca35Rel) Release() bool { return v&1 != 0 }
+
+// WithRelease returns v with another Release.
+func (v SCU0Ca35Rel) WithRelease(on bool) SCU0Ca35Rel {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Reset returns bit [1] (read-only): Reset of the PSP, read back.
+func (v SCU0Ca35Rel) Reset() bool { return v&(1<<1) != 0 }
+
+// WithReset returns v with another Reset.
+func (v SCU0Ca35Rel) WithReset(on bool) SCU0Ca35Rel {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// ResetHold returns bit [2] (read-only): Reset hold of the PSP, read back.
+func (v SCU0Ca35Rel) ResetHold() bool { return v&(1<<2) != 0 }
+
+// WithResetHold returns v with another ResetHold.
+func (v SCU0Ca35Rel) WithResetHold(on bool) SCU0Ca35Rel {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// ResetSrc returns bit [3] (read-only): Reset sources of the PSP, read back.
+func (v SCU0Ca35Rel) ResetSrc() bool { return v&(1<<3) != 0 }
+
+// WithResetSrc returns v with another ResetSrc.
+func (v SCU0Ca35Rel) WithResetSrc(on bool) SCU0Ca35Rel {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SCU0Clkgate1: Clock gates. 1 stops the clock, unless a field says otherwise.
+type SCU0Clkgate1 uint32
+
+// Mclk returns bit [0]: MCLK, the memory clock.
+func (v SCU0Clkgate1) Mclk() bool { return v&1 != 0 }
+
+// WithMclk returns v with another Mclk.
+func (v SCU0Clkgate1) WithMclk(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VeEclk returns bit [1]: Video engine, ECLK.
+func (v SCU0Clkgate1) VeEclk() bool { return v&(1<<1) != 0 }
+
+// WithVeEclk returns v with another VeEclk.
+func (v SCU0Clkgate1) WithVeEclk(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// G2d returns bit [2]: 2D engines 0 and 1.
+func (v SCU0Clkgate1) G2d() bool { return v&(1<<2) != 0 }
+
+// WithG2d returns v with another G2d.
+func (v SCU0Clkgate1) WithG2d(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// VeVclk returns bit [3]: Video engine, VCLK.
+func (v SCU0Clkgate1) VeVclk() bool { return v&(1<<3) != 0 }
+
+// WithVeVclk returns v with another VeVclk.
+func (v SCU0Clkgate1) WithVeVclk(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Bclk returns bit [4]: BCLK, the clock of the P-bus.
+func (v SCU0Clkgate1) Bclk() bool { return v&(1<<4) != 0 }
+
+// WithBclk returns v with another Bclk.
+func (v SCU0Clkgate1) WithBclk(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// VGA0 returns bit [5]: VGA 0.
+func (v SCU0Clkgate1) VGA0() bool { return v&(1<<5) != 0 }
+
+// WithVGA0 returns v with another VGA0.
+func (v SCU0Clkgate1) WithVGA0(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Refclk returns bit [6]: Reference clock.
+func (v SCU0Clkgate1) Refclk() bool { return v&(1<<6) != 0 }
+
+// WithRefclk returns v with another Refclk.
+func (v SCU0Clkgate1) WithRefclk(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// EHCI returns bit [7]: EHCI controller.
+func (v SCU0Clkgate1) EHCI() bool { return v&(1<<7) != 0 }
+
+// WithEHCI returns v with another EHCI.
+func (v SCU0Clkgate1) WithEHCI(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// USB11 returns bit [9]: USB 1.1 controller.
+func (v SCU0Clkgate1) USB11() bool { return v&(1<<9) != 0 }
+
+// WithUSB11 returns v with another USB11.
+func (v SCU0Clkgate1) WithUSB11(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// VGA1 returns bit [10]: VGA 1.
+func (v SCU0Clkgate1) VGA1() bool { return v&(1<<10) != 0 }
+
+// WithVGA1 returns v with another VGA1.
+func (v SCU0Clkgate1) WithVGA1(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Ddrphy returns bit [11]: DDR PHY.
+func (v SCU0Clkgate1) Ddrphy() bool { return v&(1<<11) != 0 }
 
 // WithDdrphy returns v with another Ddrphy.
-func (v Clkgate1) WithDdrphy(on bool) Clkgate1 {
+func (v SCU0Clkgate1) WithDdrphy(on bool) SCU0Clkgate1 {
 	if on {
 		return v | 1<<11
 	}
 	return v &^ (1 << 11)
 }
 
-// E2m0 returns E2M0: E2M PCIe-to-AXI bridge 0 clock gate.
-func (v Clkgate1) E2m0() bool { return v&(1<<12) != 0 }
+// E2m0 returns bit [12]: E2M 0 bridge.
+func (v SCU0Clkgate1) E2m0() bool { return v&(1<<12) != 0 }
 
 // WithE2m0 returns v with another E2m0.
-func (v Clkgate1) WithE2m0(on bool) Clkgate1 {
+func (v SCU0Clkgate1) WithE2m0(on bool) SCU0Clkgate1 {
 	if on {
 		return v | 1<<12
 	}
 	return v &^ (1 << 12)
 }
 
-// UART12 returns UART12: UART12 clock gate. Write 1 to CLKGATE1_CLR (bit 15) to enable the UART12 clock before using the console UART.
-func (v Clkgate1) UART12() bool { return v&(1<<15) != 0 }
+// HACE returns bit [13]: Hash and crypto engine.
+func (v SCU0Clkgate1) HACE() bool { return v&(1<<13) != 0 }
 
-// WithUART12 returns v with another UART12.
-func (v Clkgate1) WithUART12(on bool) Clkgate1 {
+// WithHACE returns v with another HACE.
+func (v SCU0Clkgate1) WithHACE(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// USB0En returns bit [14]: USB 0 controller, with reversed meaning: 0 = stopped, 1 = running.
+func (v SCU0Clkgate1) USB0En() bool { return v&(1<<14) != 0 }
+
+// WithUSB0En returns v with another USB0En.
+func (v SCU0Clkgate1) WithUSB0En(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// UART4 returns bit [15]: UART 4.
+func (v SCU0Clkgate1) UART4() bool { return v&(1<<15) != 0 }
+
+// WithUART4 returns v with another UART4.
+func (v SCU0Clkgate1) WithUART4(on bool) SCU0Clkgate1 {
 	if on {
 		return v | 1<<15
 	}
 	return v &^ (1 << 15)
 }
 
-// Dac returns DAC: DAC (video) clock gate.
-func (v Clkgate1) Dac() bool { return v&(1<<17) != 0 }
+// SLI returns bit [16]: SLI controller.
+func (v SCU0Clkgate1) SLI() bool { return v&(1<<16) != 0 }
+
+// WithSLI returns v with another SLI.
+func (v SCU0Clkgate1) WithSLI(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Dac returns bit [17]: Display DAC.
+func (v SCU0Clkgate1) Dac() bool { return v&(1<<17) != 0 }
 
 // WithDac returns v with another Dac.
-func (v Clkgate1) WithDac(on bool) Clkgate1 {
+func (v SCU0Clkgate1) WithDac(on bool) SCU0Clkgate1 {
 	if on {
 		return v | 1<<17
 	}
 	return v &^ (1 << 17)
 }
 
-// DP returns DP: DisplayPort controller clock gate.
-func (v Clkgate1) DP() bool { return v&(1<<18) != 0 }
+// DP returns bit [18]: DisplayPort controller.
+func (v SCU0Clkgate1) DP() bool { return v&(1<<18) != 0 }
 
 // WithDP returns v with another DP.
-func (v Clkgate1) WithDP(on bool) Clkgate1 {
+func (v SCU0Clkgate1) WithDP(on bool) SCU0Clkgate1 {
 	if on {
 		return v | 1<<18
 	}
 	return v &^ (1 << 18)
 }
 
-// E2m1 returns E2M1: E2M PCIe-to-AXI bridge 1 clock gate.
-func (v Clkgate1) E2m1() bool { return v&(1<<19) != 0 }
+// E2m1 returns bit [19]: E2M 1 bridge.
+func (v SCU0Clkgate1) E2m1() bool { return v&(1<<19) != 0 }
 
 // WithE2m1 returns v with another E2m1.
-func (v Clkgate1) WithE2m1(on bool) Clkgate1 {
+func (v SCU0Clkgate1) WithE2m1(on bool) SCU0Clkgate1 {
 	if on {
 		return v | 1<<19
 	}
 	return v &^ (1 << 19)
 }
 
-// UFS returns UFS: UFS host controller clock gate.
-func (v Clkgate1) UFS() bool { return v&(1<<26) != 0 }
+// Crt returns bit [20]: CRT display controller.
+func (v SCU0Clkgate1) Crt() bool { return v&(1<<20) != 0 }
+
+// WithCrt returns v with another Crt.
+func (v SCU0Clkgate1) WithCrt(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Crt2clk returns bit [21]: Second CRT clock.
+func (v SCU0Clkgate1) Crt2clk() bool { return v&(1<<21) != 0 }
+
+// WithCrt2clk returns v with another Crt2clk.
+func (v SCU0Clkgate1) WithCrt2clk(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Ecdsa returns bit [23]: ECDSA engine.
+func (v SCU0Clkgate1) Ecdsa() bool { return v&(1<<23) != 0 }
+
+// WithEcdsa returns v with another Ecdsa.
+func (v SCU0Clkgate1) WithEcdsa(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// RSA returns bit [24]: RSA engine.
+func (v SCU0Clkgate1) RSA() bool { return v&(1<<24) != 0 }
+
+// WithRSA returns v with another RSA.
+func (v SCU0Clkgate1) WithRSA(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Rvas0 returns bit [25]: RVAS 0.
+func (v SCU0Clkgate1) Rvas0() bool { return v&(1<<25) != 0 }
+
+// WithRvas0 returns v with another Rvas0.
+func (v SCU0Clkgate1) WithRvas0(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// UFS returns bit [26]: UFS controller.
+func (v SCU0Clkgate1) UFS() bool { return v&(1<<26) != 0 }
 
 // WithUFS returns v with another UFS.
-func (v Clkgate1) WithUFS(on bool) Clkgate1 {
+func (v SCU0Clkgate1) WithUFS(on bool) SCU0Clkgate1 {
 	if on {
 		return v | 1<<26
 	}
 	return v &^ (1 << 26)
 }
 
-// EMMC returns EMMC: eMMC host controller clock gate.
-func (v Clkgate1) EMMC() bool { return v&(1<<27) != 0 }
+// EMMC returns bit [27]: eMMC controller.
+func (v SCU0Clkgate1) EMMC() bool { return v&(1<<27) != 0 }
 
 // WithEMMC returns v with another EMMC.
-func (v Clkgate1) WithEMMC(on bool) Clkgate1 {
+func (v SCU0Clkgate1) WithEMMC(on bool) SCU0Clkgate1 {
 	if on {
 		return v | 1<<27
 	}
 	return v &^ (1 << 27)
 }
 
-// SCU0Hwstrap1: SCU0 Hardware Strap Register 1. Sampled at power-on from external pins.
+// Rvas1 returns bit [28]: RVAS 1.
+func (v SCU0Clkgate1) Rvas1() bool { return v&(1<<28) != 0 }
+
+// WithRvas1 returns v with another Rvas1.
+func (v SCU0Clkgate1) WithRvas1(on bool) SCU0Clkgate1 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// SCU0ClockSelect1: Clock selection 1.
+type SCU0ClockSelect1 uint32
+
+// E2m0Src returns bit [2]: E2M 0 clock: 0 = M-PLL / 4, 1 = H-PLL / 4.
+func (v SCU0ClockSelect1) E2m0Src() bool { return v&(1<<2) != 0 }
+
+// WithE2m0Src returns v with another E2m0Src.
+func (v SCU0ClockSelect1) WithE2m0Src(on bool) SCU0ClockSelect1 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// E2m1Src returns bit [3]: E2M 1 clock: 0 = M-PLL / 4, 1 = H-PLL / 4.
+func (v SCU0ClockSelect1) E2m1Src() bool { return v&(1<<3) != 0 }
+
+// WithE2m1Src returns v with another E2m1Src.
+func (v SCU0ClockSelect1) WithE2m1Src(on bool) SCU0ClockSelect1 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// EMMCSrc returns bit [11]: eMMC clock source: 0 = M-PLL / 4, 1 = H-PLL / 4.
+func (v SCU0ClockSelect1) EMMCSrc() bool { return v&(1<<11) != 0 }
+
+// WithEMMCSrc returns v with another EMMCSrc.
+func (v SCU0ClockSelect1) WithEMMCSrc(on bool) SCU0ClockSelect1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// EMMCDiv returns bits [14:12]: eMMC clock: eMMC clock source / (2n + 2).
+func (v SCU0ClockSelect1) EMMCDiv() uint8 { return uint8(v >> 12 & 0x7) }
+
+// WithEMMCDiv returns v with another EMMCDiv.
+func (v SCU0ClockSelect1) WithEMMCDiv(x uint8) SCU0ClockSelect1 {
+	return v&^(0x7<<12) | SCU0ClockSelect1(x)&0x7<<12
+}
+
+// BclkDiv returns bits [22:20]: P-bus clock: M-PLL / (4n + 4).
+func (v SCU0ClockSelect1) BclkDiv() uint8 { return uint8(v >> 20 & 0x7) }
+
+// WithBclkDiv returns v with another BclkDiv.
+func (v SCU0ClockSelect1) WithBclkDiv(x uint8) SCU0ClockSelect1 {
+	return v&^(0x7<<20) | SCU0ClockSelect1(x)&0x7<<20
+}
+
+// PclkDiv returns bits [25:23]: APB clock: AXI clock source / (2n + 2); the source is M-PLL / 2, 800 MHz, by default.
+func (v SCU0ClockSelect1) PclkDiv() uint8 { return uint8(v >> 23 & 0x7) }
+
+// WithPclkDiv returns v with another PclkDiv.
+func (v SCU0ClockSelect1) WithPclkDiv(x uint8) SCU0ClockSelect1 {
+	return v&^(0x7<<23) | SCU0ClockSelect1(x)&0x7<<23
+}
+
+// VlinkClkDiv returns bits [28:26]: Video link engine clock: H-PLL / n, 0 and 1 divide by 2.
+func (v SCU0ClockSelect1) VlinkClkDiv() uint8 { return uint8(v >> 26 & 0x7) }
+
+// WithVlinkClkDiv returns v with another VlinkClkDiv.
+func (v SCU0ClockSelect1) WithVlinkClkDiv(x uint8) SCU0ClockSelect1 {
+	return v&^(0x7<<26) | SCU0ClockSelect1(x)&0x7<<26
+}
+
+// VencClkDiv returns bits [31:29]: Video codec clock: M-PLL / (2n + 2), 0 and 1 divide by 4.
+func (v SCU0ClockSelect1) VencClkDiv() uint8 { return uint8(v >> 29 & 0x7) }
+
+// WithVencClkDiv returns v with another VencClkDiv.
+func (v SCU0ClockSelect1) WithVencClkDiv(x uint8) SCU0ClockSelect1 {
+	return v&^(0x7<<29) | SCU0ClockSelect1(x)&0x7<<29
+}
+
+// SCU0ClockSelect1Groups: Protection of groups of bits of CLOCK_SELECT1, one bit per group.
+type SCU0ClockSelect1Groups uint32
+
+// Bits0_0 returns bit [0]: Bit 0 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits0_0() bool { return v&1 != 0 }
+
+// WithBits0_0 returns v with another Bits0_0.
+func (v SCU0ClockSelect1Groups) WithBits0_0(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Bits1_1 returns bit [1]: Bit 1 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits1_1() bool { return v&(1<<1) != 0 }
+
+// WithBits1_1 returns v with another Bits1_1.
+func (v SCU0ClockSelect1Groups) WithBits1_1(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Bits3_2 returns bit [2]: Bits 3:2 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits3_2() bool { return v&(1<<2) != 0 }
+
+// WithBits3_2 returns v with another Bits3_2.
+func (v SCU0ClockSelect1Groups) WithBits3_2(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Bits6_4 returns bit [3]: Bits 6:4 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits6_4() bool { return v&(1<<3) != 0 }
+
+// WithBits6_4 returns v with another Bits6_4.
+func (v SCU0ClockSelect1Groups) WithBits6_4(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Bits7_7 returns bit [4]: Bit 7 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits7_7() bool { return v&(1<<4) != 0 }
+
+// WithBits7_7 returns v with another Bits7_7.
+func (v SCU0ClockSelect1Groups) WithBits7_7(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Bits10_8 returns bit [5]: Bits 10:8 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits10_8() bool { return v&(1<<5) != 0 }
+
+// WithBits10_8 returns v with another Bits10_8.
+func (v SCU0ClockSelect1Groups) WithBits10_8(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Bits11_11 returns bit [6]: Bit 11 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits11_11() bool { return v&(1<<6) != 0 }
+
+// WithBits11_11 returns v with another Bits11_11.
+func (v SCU0ClockSelect1Groups) WithBits11_11(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Bits14_12 returns bit [7]: Bits 14:12 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits14_12() bool { return v&(1<<7) != 0 }
+
+// WithBits14_12 returns v with another Bits14_12.
+func (v SCU0ClockSelect1Groups) WithBits14_12(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Bits15_15 returns bit [8]: Bit 15 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits15_15() bool { return v&(1<<8) != 0 }
+
+// WithBits15_15 returns v with another Bits15_15.
+func (v SCU0ClockSelect1Groups) WithBits15_15(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Bits18_16 returns bit [9]: Bits 18:16 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits18_16() bool { return v&(1<<9) != 0 }
+
+// WithBits18_16 returns v with another Bits18_16.
+func (v SCU0ClockSelect1Groups) WithBits18_16(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Bits19_19 returns bit [10]: Bit 19 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits19_19() bool { return v&(1<<10) != 0 }
+
+// WithBits19_19 returns v with another Bits19_19.
+func (v SCU0ClockSelect1Groups) WithBits19_19(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Bits22_20 returns bit [11]: Bits 22:20 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits22_20() bool { return v&(1<<11) != 0 }
+
+// WithBits22_20 returns v with another Bits22_20.
+func (v SCU0ClockSelect1Groups) WithBits22_20(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Bits25_23 returns bit [12]: Bits 25:23 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits25_23() bool { return v&(1<<12) != 0 }
+
+// WithBits25_23 returns v with another Bits25_23.
+func (v SCU0ClockSelect1Groups) WithBits25_23(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Bits28_26 returns bit [13]: Bits 28:26 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits28_26() bool { return v&(1<<13) != 0 }
+
+// WithBits28_26 returns v with another Bits28_26.
+func (v SCU0ClockSelect1Groups) WithBits28_26(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Bits31_29 returns bit [15]: Bits 31:29 of CLOCK_SELECT1.
+func (v SCU0ClockSelect1Groups) Bits31_29() bool { return v&(1<<15) != 0 }
+
+// WithBits31_29 returns v with another Bits31_29.
+func (v SCU0ClockSelect1Groups) WithBits31_29(on bool) SCU0ClockSelect1Groups {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// SCU0ClockSelect2: Clock selection 2.
+type SCU0ClockSelect2 uint32
+
+// VclkSrc returns bits [13:11]: Source of the video capture clock.
+func (v SCU0ClockSelect2) VclkSrc() SCU0VclkSrc { return SCU0VclkSrc(v >> 11 & 0x7) }
+
+// WithVclkSrc returns v with another VclkSrc.
+func (v SCU0ClockSelect2) WithVclkSrc(x SCU0VclkSrc) SCU0ClockSelect2 {
+	return v&^(0x7<<11) | SCU0ClockSelect2(x)&0x7<<11
+}
+
+// UART5_192mhz returns bit [14]: UART 5: 0 = 24 MHz, 1 = 192 MHz.
+func (v SCU0ClockSelect2) UART5_192mhz() bool { return v&(1<<14) != 0 }
+
+// WithUART5_192mhz returns v with another UART5_192mhz.
+func (v SCU0ClockSelect2) WithUART5_192mhz(on bool) SCU0ClockSelect2 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// UARTDbg192mhz returns bit [15]: Debug port of the UARTs: 0 = 24 MHz, 1 = 192 MHz.
+func (v SCU0ClockSelect2) UARTDbg192mhz() bool { return v&(1<<15) != 0 }
+
+// WithUARTDbg192mhz returns v with another UARTDbg192mhz.
+func (v SCU0ClockSelect2) WithUARTDbg192mhz(on bool) SCU0ClockSelect2 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// MphyClkSrc returns bits [19:18]: Clock source of the UFS PHY, before its divider.
+func (v SCU0ClockSelect2) MphyClkSrc() SCU0MphyClkSrc { return SCU0MphyClkSrc(v >> 18 & 0x3) }
+
+// WithMphyClkSrc returns v with another MphyClkSrc.
+func (v SCU0ClockSelect2) WithMphyClkSrc(x SCU0MphyClkSrc) SCU0ClockSelect2 {
+	return v&^(0x3<<18) | SCU0ClockSelect2(x)&0x3<<18
+}
+
+// USBPHYRefclk returns bits [23:20]: Internal 20 MHz reference of the USB 2.0 PHY: bit 3 = PLL (0 = M-PLL, 1 = H-PLL), bits 2:0 = n from 0 to 5 divide by 16 * (n + 1). Other values are reserved.
+func (v SCU0ClockSelect2) USBPHYRefclk() uint8 { return uint8(v >> 20 & 0xf) }
+
+// WithUSBPHYRefclk returns v with another USBPHYRefclk.
+func (v SCU0ClockSelect2) WithUSBPHYRefclk(x uint8) SCU0ClockSelect2 {
+	return v&^(0xf<<20) | SCU0ClockSelect2(x)&0xf<<20
+}
+
+// PCIERefclk returns bits [27:24]: Internal 100 MHz PCIe reference: bit 3 = PLL (0 = M-PLL, 1 = H-PLL), bits 2:0 = n from 1 to 5 divide by 4n + 4. Other values are reserved.
+func (v SCU0ClockSelect2) PCIERefclk() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithPCIERefclk returns v with another PCIERefclk.
+func (v SCU0ClockSelect2) WithPCIERefclk(x uint8) SCU0ClockSelect2 {
+	return v&^(0xf<<24) | SCU0ClockSelect2(x)&0xf<<24
+}
+
+// VUART192mhz returns bit [28]: Virtual UART on PCIe and LPC: 0 = 24 MHz, 1 = 192 MHz.
+func (v SCU0ClockSelect2) VUART192mhz() bool { return v&(1<<28) != 0 }
+
+// WithVUART192mhz returns v with another VUART192mhz.
+func (v SCU0ClockSelect2) WithVUART192mhz(on bool) SCU0ClockSelect2 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// XdclkSrc returns bit [29]: Source of the high rate display clock XDCLK: 0 = H-PLL / 2, 1 = M-PLL / 2.
+func (v SCU0ClockSelect2) XdclkSrc() bool { return v&(1<<29) != 0 }
+
+// WithXdclkSrc returns v with another XdclkSrc.
+func (v SCU0ClockSelect2) WithXdclkSrc(on bool) SCU0ClockSelect2 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// UARTDiv13 returns bit [30]: UART clock divided by 13: 0 = no, 1 = yes (the clock is 24 MHz, or 192 MHz if UART5_192MHZ is 1).
+func (v SCU0ClockSelect2) UARTDiv13() bool { return v&(1<<30) != 0 }
+
+// WithUARTDiv13 returns v with another UARTDiv13.
+func (v SCU0ClockSelect2) WithUARTDiv13(on bool) SCU0ClockSelect2 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// SCU0ClockSelect2Groups: Protection of groups of bits of CLOCK_SELECT2, one bit per group.
+type SCU0ClockSelect2Groups uint32
+
+// Bits5_0 returns bit [0]: Bits 5:0 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits5_0() bool { return v&1 != 0 }
+
+// WithBits5_0 returns v with another Bits5_0.
+func (v SCU0ClockSelect2Groups) WithBits5_0(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Bits10_6 returns bit [1]: Bits 10:6 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits10_6() bool { return v&(1<<1) != 0 }
+
+// WithBits10_6 returns v with another Bits10_6.
+func (v SCU0ClockSelect2Groups) WithBits10_6(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Bits13_11 returns bit [2]: Bits 13:11 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits13_11() bool { return v&(1<<2) != 0 }
+
+// WithBits13_11 returns v with another Bits13_11.
+func (v SCU0ClockSelect2Groups) WithBits13_11(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Bits14_14 returns bit [3]: Bit 14 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits14_14() bool { return v&(1<<3) != 0 }
+
+// WithBits14_14 returns v with another Bits14_14.
+func (v SCU0ClockSelect2Groups) WithBits14_14(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Bits15_15 returns bit [4]: Bit 15 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits15_15() bool { return v&(1<<4) != 0 }
+
+// WithBits15_15 returns v with another Bits15_15.
+func (v SCU0ClockSelect2Groups) WithBits15_15(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Bits16_16 returns bit [5]: Bit 16 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits16_16() bool { return v&(1<<5) != 0 }
+
+// WithBits16_16 returns v with another Bits16_16.
+func (v SCU0ClockSelect2Groups) WithBits16_16(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Bits17_17 returns bit [6]: Bit 17 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits17_17() bool { return v&(1<<6) != 0 }
+
+// WithBits17_17 returns v with another Bits17_17.
+func (v SCU0ClockSelect2Groups) WithBits17_17(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Bits19_18 returns bit [7]: Bits 19:18 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits19_18() bool { return v&(1<<7) != 0 }
+
+// WithBits19_18 returns v with another Bits19_18.
+func (v SCU0ClockSelect2Groups) WithBits19_18(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Bits23_20 returns bit [8]: Bits 23:20 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits23_20() bool { return v&(1<<8) != 0 }
+
+// WithBits23_20 returns v with another Bits23_20.
+func (v SCU0ClockSelect2Groups) WithBits23_20(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Bits27_24 returns bit [9]: Bits 27:24 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits27_24() bool { return v&(1<<9) != 0 }
+
+// WithBits27_24 returns v with another Bits27_24.
+func (v SCU0ClockSelect2Groups) WithBits27_24(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Bits28_28 returns bit [10]: Bit 28 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits28_28() bool { return v&(1<<10) != 0 }
+
+// WithBits28_28 returns v with another Bits28_28.
+func (v SCU0ClockSelect2Groups) WithBits28_28(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Bits29_29 returns bit [11]: Bit 29 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits29_29() bool { return v&(1<<11) != 0 }
+
+// WithBits29_29 returns v with another Bits29_29.
+func (v SCU0ClockSelect2Groups) WithBits29_29(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Bits30_30 returns bit [12]: Bit 30 of CLOCK_SELECT2.
+func (v SCU0ClockSelect2Groups) Bits30_30() bool { return v&(1<<12) != 0 }
+
+// WithBits30_30 returns v with another Bits30_30.
+func (v SCU0ClockSelect2Groups) WithBits30_30(on bool) SCU0ClockSelect2Groups {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// SCU0ClockSelect3: Clock selection 3.
+type SCU0ClockSelect3 uint32
+
+// VGA0Src returns bit [12]: Source of the VGA 0 display clock when it comes from the DisplayPort PHY: 0 = D-PLL, 1 = D1CLK.
+func (v SCU0ClockSelect3) VGA0Src() bool { return v&(1<<12) != 0 }
+
+// WithVGA0Src returns v with another VGA0Src.
+func (v SCU0ClockSelect3) WithVGA0Src(on bool) SCU0ClockSelect3 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// VGA1Src returns bit [13]: Source of the VGA 1 display clock when it comes from the DisplayPort PHY: 0 = D-PLL, 1 = D2CLK.
+func (v SCU0ClockSelect3) VGA1Src() bool { return v&(1<<13) != 0 }
+
+// WithVGA1Src returns v with another VGA1Src.
+func (v SCU0ClockSelect3) WithVGA1Src(on bool) SCU0ClockSelect3 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// CrtSrc returns bit [14]: Source of the CRT display clock when it comes from the DisplayPort PHY: 0 = D-PLL, 1 = CRT1CLK.
+func (v SCU0ClockSelect3) CrtSrc() bool { return v&(1<<14) != 0 }
+
+// WithCrtSrc returns v with another CrtSrc.
+func (v SCU0ClockSelect3) WithCrtSrc(on bool) SCU0ClockSelect3 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// DisplaySrc returns bit [15]: Source of the display clock: 0 = D-PLL, 1 = CRT2CLK.
+func (v SCU0ClockSelect3) DisplaySrc() bool { return v&(1<<15) != 0 }
+
+// WithDisplaySrc returns v with another DisplaySrc.
+func (v SCU0ClockSelect3) WithDisplaySrc(on bool) SCU0ClockSelect3 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// SCU0ClockSelect3Groups: Protection of groups of bits of CLOCK_SELECT3, one bit per group.
+type SCU0ClockSelect3Groups uint32
+
+// Bits11_0 returns bit [0]: Bits 11:0 of CLOCK_SELECT3.
+func (v SCU0ClockSelect3Groups) Bits11_0() bool { return v&1 != 0 }
+
+// WithBits11_0 returns v with another Bits11_0.
+func (v SCU0ClockSelect3Groups) WithBits11_0(on bool) SCU0ClockSelect3Groups {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Bits17_12 returns bit [1]: Bits 17:12 of CLOCK_SELECT3.
+func (v SCU0ClockSelect3Groups) Bits17_12() bool { return v&(1<<1) != 0 }
+
+// WithBits17_12 returns v with another Bits17_12.
+func (v SCU0ClockSelect3Groups) WithBits17_12(on bool) SCU0ClockSelect3Groups {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SCU0CoprocCacheCtrl: Control of the caches and the closely coupled memory of a coprocessor. Bits 5:2 are unknown.
+type SCU0CoprocCacheCtrl uint32
+
+// DcacheEn returns bit [0]: Enable the data cache.
+func (v SCU0CoprocCacheCtrl) DcacheEn() bool { return v&1 != 0 }
+
+// WithDcacheEn returns v with another DcacheEn.
+func (v SCU0CoprocCacheCtrl) WithDcacheEn(on bool) SCU0CoprocCacheCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// IcacheEn returns bit [1]: Enable the instruction cache.
+func (v SCU0CoprocCacheCtrl) IcacheEn() bool { return v&(1<<1) != 0 }
+
+// WithIcacheEn returns v with another IcacheEn.
+func (v SCU0CoprocCacheCtrl) WithIcacheEn(on bool) SCU0CoprocCacheCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// CcmMode returns bit [6]: Mode of the closely coupled memory.
+func (v SCU0CoprocCacheCtrl) CcmMode() bool { return v&(1<<6) != 0 }
+
+// WithCcmMode returns v with another CcmMode.
+func (v SCU0CoprocCacheCtrl) WithCcmMode(on bool) SCU0CoprocCacheCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// CcmMaster returns bit [7]: Master of the closely coupled memory.
+func (v SCU0CoprocCacheCtrl) CcmMaster() bool { return v&(1<<7) != 0 }
+
+// WithCcmMaster returns v with another CcmMaster.
+func (v SCU0CoprocCacheCtrl) WithCcmMaster(on bool) SCU0CoprocCacheCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SCU0CoprocCacheInval: Invalidation of single cache lines of a coprocessor.
+type SCU0CoprocCacheInval uint32
+
+// IAddr returns bits [10:0]: Address of the instruction cache line.
+func (v SCU0CoprocCacheInval) IAddr() uint16 { return uint16(v & 0x7ff) }
+
+// WithIAddr returns v with another IAddr.
+func (v SCU0CoprocCacheInval) WithIAddr(x uint16) SCU0CoprocCacheInval {
+	return v&^0x7ff | SCU0CoprocCacheInval(x)&0x7ff
+}
+
+// IInval returns bit [15]: Invalidate the instruction cache line at I_ADDR.
+func (v SCU0CoprocCacheInval) IInval() bool { return v&(1<<15) != 0 }
+
+// WithIInval returns v with another IInval.
+func (v SCU0CoprocCacheInval) WithIInval(on bool) SCU0CoprocCacheInval {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// DAddr returns bits [26:16]: Address of the data cache line.
+func (v SCU0CoprocCacheInval) DAddr() uint16 { return uint16(v >> 16 & 0x7ff) }
+
+// WithDAddr returns v with another DAddr.
+func (v SCU0CoprocCacheInval) WithDAddr(x uint16) SCU0CoprocCacheInval {
+	return v&^(0x7ff<<16) | SCU0CoprocCacheInval(x)&0x7ff<<16
+}
+
+// DInval returns bit [31]: Invalidate the data cache line at D_ADDR.
+func (v SCU0CoprocCacheInval) DInval() bool { return v&(1<<31) != 0 }
+
+// WithDInval returns v with another DInval.
+func (v SCU0CoprocCacheInval) WithDInval(on bool) SCU0CoprocCacheInval {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0CoprocCtrl0: Control of a coprocessor. Bit 1 stays 1: the reset of the SSP is in RST_CTRL1, that of the TSP in RST_CTRL2.
+type SCU0CoprocCtrl0 uint32
+
+// Enable returns bit [0] (write-only): Write 1 to start the coprocessor.
+func (v SCU0CoprocCtrl0) Enable() bool { return v&1 != 0 }
+
+// WithEnable returns v with another Enable.
+func (v SCU0CoprocCtrl0) WithEnable(on bool) SCU0CoprocCtrl0 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// DebugEn returns bit [2]: Debug mode of the coprocessor.
+func (v SCU0CoprocCtrl0) DebugEn() bool { return v&(1<<2) != 0 }
+
+// WithDebugEn returns v with another DebugEn.
+func (v SCU0CoprocCtrl0) WithDebugEn(on bool) SCU0CoprocCtrl0 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Dbgen returns bit [3]: Invasive debug enable.
+func (v SCU0CoprocCtrl0) Dbgen() bool { return v&(1<<3) != 0 }
+
+// WithDbgen returns v with another Dbgen.
+func (v SCU0CoprocCtrl0) WithDbgen(on bool) SCU0CoprocCtrl0 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Niden returns bit [4]: Non-invasive debug enable.
+func (v SCU0CoprocCtrl0) Niden() bool { return v&(1<<4) != 0 }
+
+// WithNiden returns v with another Niden.
+func (v SCU0CoprocCtrl0) WithNiden(on bool) SCU0CoprocCtrl0 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// SRAMSlp returns bit [5]: Put the SRAM into sleep mode.
+func (v SCU0CoprocCtrl0) SRAMSlp() bool { return v&(1<<5) != 0 }
+
+// WithSRAMSlp returns v with another SRAMSlp.
+func (v SCU0CoprocCtrl0) WithSRAMSlp(on bool) SCU0CoprocCtrl0 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SRAMDslp returns bit [6]: Put the SRAM into deep sleep mode.
+func (v SCU0CoprocCtrl0) SRAMDslp() bool { return v&(1<<6) != 0 }
+
+// WithSRAMDslp returns v with another SRAMDslp.
+func (v SCU0CoprocCtrl0) WithSRAMDslp(on bool) SCU0CoprocCtrl0 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// SRAMSD returns bit [7]: Put the SRAM into standby mode.
+func (v SCU0CoprocCtrl0) SRAMSD() bool { return v&(1<<7) != 0 }
+
+// WithSRAMSD returns v with another SRAMSD.
+func (v SCU0CoprocCtrl0) WithSRAMSD(on bool) SCU0CoprocCtrl0 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Reset returns bit [8] (read-only): Reset of the coprocessor, read back.
+func (v SCU0CoprocCtrl0) Reset() bool { return v&(1<<8) != 0 }
+
+// WithReset returns v with another Reset.
+func (v SCU0CoprocCtrl0) WithReset(on bool) SCU0CoprocCtrl0 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// ResetHold returns bit [9] (read-only): Reset hold of the coprocessor, read back.
+func (v SCU0CoprocCtrl0) ResetHold() bool { return v&(1<<9) != 0 }
+
+// WithResetHold returns v with another ResetHold.
+func (v SCU0CoprocCtrl0) WithResetHold(on bool) SCU0CoprocCtrl0 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// ResetSrc returns bit [10] (read-only): Reset sources of the coprocessor, read back.
+func (v SCU0CoprocCtrl0) ResetSrc() bool { return v&(1<<10) != 0 }
+
+// WithResetSrc returns v with another ResetSrc.
+func (v SCU0CoprocCtrl0) WithResetSrc(on bool) SCU0CoprocCtrl0 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SCU0CoprocWindowSize: Size of a memory window of a coprocessor.
+type SCU0CoprocWindowSize uint32
+
+// Size returns bits [29:0]: Size of the window.
+func (v SCU0CoprocWindowSize) Size() uint32 { return uint32(v & 0x3fffffff) }
+
+// WithSize returns v with another Size.
+func (v SCU0CoprocWindowSize) WithSize(x uint32) SCU0CoprocWindowSize {
+	return v&^0x3fffffff | SCU0CoprocWindowSize(x)&0x3fffffff
+}
+
+// SCU0CoprocWindowStart: Start of a memory window of a coprocessor.
+type SCU0CoprocWindowStart uint32
+
+// Start returns bits [29:0]: Start address of the window.
+func (v SCU0CoprocWindowStart) Start() uint32 { return uint32(v & 0x3fffffff) }
+
+// WithStart returns v with another Start.
+func (v SCU0CoprocWindowStart) WithStart(x uint32) SCU0CoprocWindowStart {
+	return v&^0x3fffffff | SCU0CoprocWindowStart(x)&0x3fffffff
+}
+
+// SCU0DebugCtrl: Switches off debug paths and some functions.
+type SCU0DebugCtrl uint32
+
+// UARTDbgDis returns bit [1]: Disable the debug port of the UARTs.
+func (v SCU0DebugCtrl) UARTDbgDis() bool { return v&(1<<1) != 0 }
+
+// WithUARTDbgDis returns v with another UARTDbgDis.
+func (v SCU0DebugCtrl) WithUARTDbgDis(on bool) SCU0DebugCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// XDMAHostDis returns bit [2]: Disable the host interface of the XDMA.
+func (v SCU0DebugCtrl) XDMAHostDis() bool { return v&(1<<2) != 0 }
+
+// WithXDMAHostDis returns v with another XDMAHostDis.
+func (v SCU0DebugCtrl) WithXDMAHostDis(on bool) SCU0DebugCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PCIETraceDis returns bit [5]: Disable the trace buffer of the PCIe bus.
+func (v SCU0DebugCtrl) PCIETraceDis() bool { return v&(1<<5) != 0 }
+
+// WithPCIETraceDis returns v with another PCIETraceDis.
+func (v SCU0DebugCtrl) WithPCIETraceDis(on bool) SCU0DebugCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// L2aDis returns bit [7]: Disable L2A.
+func (v SCU0DebugCtrl) L2aDis() bool { return v&(1<<7) != 0 }
+
+// WithL2aDis returns v with another L2aDis.
+func (v SCU0DebugCtrl) WithL2aDis(on bool) SCU0DebugCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// XDMAVGADis returns bit [8]: Disable the XDMA of the VGA.
+func (v SCU0DebugCtrl) XDMAVGADis() bool { return v&(1<<8) != 0 }
+
+// WithXDMAVGADis returns v with another XDMAVGADis.
+func (v SCU0DebugCtrl) WithXDMAVGADis(on bool) SCU0DebugCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// WDTResetForceDis returns bit [9]: Force the system reset of the watchdogs off. Does the same as strap WDT_FULL_RESET_DIS; set it together with bit 7 of SCU1 0C8.
+func (v SCU0DebugCtrl) WDTResetForceDis() bool { return v&(1<<9) != 0 }
+
+// WithWDTResetForceDis returns v with another WDTResetForceDis.
+func (v SCU0DebugCtrl) WithWDTResetForceDis(on bool) SCU0DebugCtrl {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// RSAKeyReadDis returns bit [10]: Make the RSA engine's memory write-only so that its private key cannot be read back.
+func (v SCU0DebugCtrl) RSAKeyReadDis() bool { return v&(1<<10) != 0 }
+
+// WithRSAKeyReadDis returns v with another RSAKeyReadDis.
+func (v SCU0DebugCtrl) WithRSAKeyReadDis(on bool) SCU0DebugCtrl {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// TestPortDis returns bit [12]: Disable the test port.
+func (v SCU0DebugCtrl) TestPortDis() bool { return v&(1<<12) != 0 }
+
+// WithTestPortDis returns v with another TestPortDis.
+func (v SCU0DebugCtrl) WithTestPortDis(on bool) SCU0DebugCtrl {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// SCU0EfuseCmd: Commands of the fuse controller.
+type SCU0EfuseCmd uint32
+
+// Load returns bit [0] (write-only): Load the fuses into the latches.
+func (v SCU0EfuseCmd) Load() bool { return v&1 != 0 }
+
+// WithLoad returns v with another Load.
+func (v SCU0EfuseCmd) WithLoad(on bool) SCU0EfuseCmd {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Test1 returns bit [1] (write-only): For tests only.
+func (v SCU0EfuseCmd) Test1() bool { return v&(1<<1) != 0 }
+
+// WithTest1 returns v with another Test1.
+func (v SCU0EfuseCmd) WithTest1(on bool) SCU0EfuseCmd {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Test2 returns bit [2] (write-only): For tests only.
+func (v SCU0EfuseCmd) Test2() bool { return v&(1<<2) != 0 }
+
+// WithTest2 returns v with another Test2.
+func (v SCU0EfuseCmd) WithTest2(on bool) SCU0EfuseCmd {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Test3 returns bit [3] (write-only): For tests only.
+func (v SCU0EfuseCmd) Test3() bool { return v&(1<<3) != 0 }
+
+// WithTest3 returns v with another Test3.
+func (v SCU0EfuseCmd) WithTest3(on bool) SCU0EfuseCmd {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SCU0EfuseConfig: Product options that the fuses switch off, and CPU settings.
+type SCU0EfuseConfig uint32
+
+// CPUSpeed returns bits [1:0]: CPU speed grade.
+func (v SCU0EfuseConfig) CPUSpeed() uint8 { return uint8(v & 0x3) }
+
+// WithCPUSpeed returns v with another CPUSpeed.
+func (v SCU0EfuseConfig) WithCPUSpeed(x uint8) SCU0EfuseConfig {
+	return v&^0x3 | SCU0EfuseConfig(x)&0x3
+}
+
+// ChipID returns bits [4:2]: Chip ID.
+func (v SCU0EfuseConfig) ChipID() uint8 { return uint8(v >> 2 & 0x7) }
+
+// WithChipID returns v with another ChipID.
+func (v SCU0EfuseConfig) WithChipID(x uint8) SCU0EfuseConfig {
+	return v&^(0x7<<2) | SCU0EfuseConfig(x)&0x7<<2
+}
+
+// PspCores returns bits [6:5]: Number of PSP cores.
+func (v SCU0EfuseConfig) PspCores() SCU0PspCores { return SCU0PspCores(v >> 5 & 0x3) }
+
+// WithPspCores returns v with another PspCores.
+func (v SCU0EfuseConfig) WithPspCores(x SCU0PspCores) SCU0EfuseConfig {
+	return v&^(0x3<<5) | SCU0EfuseConfig(x)&0x3<<5
+}
+
+// PspAutoboot returns bit [7]: The PSP boots by itself.
+func (v SCU0EfuseConfig) PspAutoboot() bool { return v&(1<<7) != 0 }
+
+// WithPspAutoboot returns v with another PspAutoboot.
+func (v SCU0EfuseConfig) WithPspAutoboot(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SSPDis returns bit [8]: The SSP is disabled.
+func (v SCU0EfuseConfig) SSPDis() bool { return v&(1<<8) != 0 }
+
+// WithSSPDis returns v with another SSPDis.
+func (v SCU0EfuseConfig) WithSSPDis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// TSPDis returns bit [9]: The TSP is disabled.
+func (v SCU0EfuseConfig) TSPDis() bool { return v&(1<<9) != 0 }
+
+// WithTSPDis returns v with another TSPDis.
+func (v SCU0EfuseConfig) WithTSPDis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PCIE0Dis returns bit [10]: PCIe 0 mode is disabled.
+func (v SCU0EfuseConfig) PCIE0Dis() bool { return v&(1<<10) != 0 }
+
+// WithPCIE0Dis returns v with another PCIE0Dis.
+func (v SCU0EfuseConfig) WithPCIE0Dis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCIE1Dis returns bit [11]: PCIe 1 mode is disabled.
+func (v SCU0EfuseConfig) PCIE1Dis() bool { return v&(1<<11) != 0 }
+
+// WithPCIE1Dis returns v with another PCIE1Dis.
+func (v SCU0EfuseConfig) WithPCIE1Dis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// DualHostDis returns bit [12]: Dual host mode is disabled.
+func (v SCU0EfuseConfig) DualHostDis() bool { return v&(1<<12) != 0 }
+
+// WithDualHostDis returns v with another DualHostDis.
+func (v SCU0EfuseConfig) WithDualHostDis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// VeDis returns bit [13]: The video engine is disabled.
+func (v SCU0EfuseConfig) VeDis() bool { return v&(1<<13) != 0 }
+
+// WithVeDis returns v with another VeDis.
+func (v SCU0EfuseConfig) WithVeDis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RvasDis returns bit [14]: RVAS is disabled.
+func (v SCU0EfuseConfig) RvasDis() bool { return v&(1<<14) != 0 }
+
+// WithRvasDis returns v with another RvasDis.
+func (v SCU0EfuseConfig) WithRvasDis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// VGA0Dis returns bit [15]: VGA 0 is disabled.
+func (v SCU0EfuseConfig) VGA0Dis() bool { return v&(1<<15) != 0 }
+
+// WithVGA0Dis returns v with another VGA0Dis.
+func (v SCU0EfuseConfig) WithVGA0Dis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// VGA1Dis returns bit [16]: VGA 1 is disabled.
+func (v SCU0EfuseConfig) VGA1Dis() bool { return v&(1<<16) != 0 }
+
+// WithVGA1Dis returns v with another VGA1Dis.
+func (v SCU0EfuseConfig) WithVGA1Dis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Xhci0Dis returns bit [17]: XHCI 0 is disabled.
+func (v SCU0EfuseConfig) Xhci0Dis() bool { return v&(1<<17) != 0 }
+
+// WithXhci0Dis returns v with another Xhci0Dis.
+func (v SCU0EfuseConfig) WithXhci0Dis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Xhci1Dis returns bit [18]: XHCI 1 is disabled.
+func (v SCU0EfuseConfig) Xhci1Dis() bool { return v&(1<<18) != 0 }
+
+// WithXhci1Dis returns v with another Xhci1Dis.
+func (v SCU0EfuseConfig) WithXhci1Dis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// DPDis returns bit [19]: DisplayPort is disabled.
+func (v SCU0EfuseConfig) DPDis() bool { return v&(1<<19) != 0 }
+
+// WithDPDis returns v with another DPDis.
+func (v SCU0EfuseConfig) WithDPDis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// UFSDis returns bit [20]: UFS is disabled.
+func (v SCU0EfuseConfig) UFSDis() bool { return v&(1<<20) != 0 }
+
+// WithUFSDis returns v with another UFSDis.
+func (v SCU0EfuseConfig) WithUFSDis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// UFSExtDis returns bit [21]: The extended UFS features are disabled.
+func (v SCU0EfuseConfig) UFSExtDis() bool { return v&(1<<21) != 0 }
+
+// WithUFSExtDis returns v with another UFSExtDis.
+func (v SCU0EfuseConfig) WithUFSExtDis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// TppDis returns bit [22]: The test pattern port is disabled.
+func (v SCU0EfuseConfig) TppDis() bool { return v&(1<<22) != 0 }
+
+// WithTppDis returns v with another TppDis.
+func (v SCU0EfuseConfig) WithTppDis(on bool) SCU0EfuseConfig {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// SCU0EfuseCtrl: Control of the fuse controller.
+type SCU0EfuseCtrl uint32
+
+// Ctrl returns bits [19:0]: Control bits.
+func (v SCU0EfuseCtrl) Ctrl() uint32 { return uint32(v & 0xfffff) }
+
+// WithCtrl returns v with another Ctrl.
+func (v SCU0EfuseCtrl) WithCtrl(x uint32) SCU0EfuseCtrl { return v&^0xfffff | SCU0EfuseCtrl(x)&0xfffff }
+
+// LockRead returns bit [20]: Lock reading of the fuses. Write 1 to set; only a reset clears it.
+func (v SCU0EfuseCtrl) LockRead() bool { return v&(1<<20) != 0 }
+
+// WithLockRead returns v with another LockRead.
+func (v SCU0EfuseCtrl) WithLockRead(on bool) SCU0EfuseCtrl {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// LockProgram returns bit [21]: Lock programming of the fuses. Write 1 to set; only a reset clears it.
+func (v SCU0EfuseCtrl) LockProgram() bool { return v&(1<<21) != 0 }
+
+// WithLockProgram returns v with another LockProgram.
+func (v SCU0EfuseCtrl) WithLockProgram(on bool) SCU0EfuseCtrl {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Status0 returns bit [28] (read-only): Status of the fuse controller.
+func (v SCU0EfuseCtrl) Status0() bool { return v&(1<<28) != 0 }
+
+// WithStatus0 returns v with another Status0.
+func (v SCU0EfuseCtrl) WithStatus0(on bool) SCU0EfuseCtrl {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Status1 returns bit [29] (read-only): Status of the fuse controller.
+func (v SCU0EfuseCtrl) Status1() bool { return v&(1<<29) != 0 }
+
+// WithStatus1 returns v with another Status1.
+func (v SCU0EfuseCtrl) WithStatus1(on bool) SCU0EfuseCtrl {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// SCU0EfuseTiming: Timing of the fuse controller.
+type SCU0EfuseTiming uint32
+
+// Timing returns bits [23:0]: Timing parameters.
+func (v SCU0EfuseTiming) Timing() uint32 { return uint32(v & 0xffffff) }
+
+// WithTiming returns v with another Timing.
+func (v SCU0EfuseTiming) WithTiming(x uint32) SCU0EfuseTiming {
+	return v&^0xffffff | SCU0EfuseTiming(x)&0xffffff
+}
+
+// SCU0ExtrstMask1: What the EXTRST# pin resets, set 1. 1 lets the pin reset the controller. Where the controller exists twice, the second one is named with 1.
+type SCU0ExtrstMask1 uint32
+
+// DRAM returns bit [1]: DRAM controller.
+func (v SCU0ExtrstMask1) DRAM() bool { return v&(1<<1) != 0 }
+
+// WithDRAM returns v with another DRAM.
+func (v SCU0ExtrstMask1) WithDRAM(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// AHB returns bit [2]: AHB bus and SLI.
+func (v SCU0ExtrstMask1) AHB() bool { return v&(1<<2) != 0 }
+
+// WithAHB returns v with another AHB.
+func (v SCU0ExtrstMask1) WithAHB(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// EHCI returns bit [3]: EHCI controller.
+func (v SCU0ExtrstMask1) EHCI() bool { return v&(1<<3) != 0 }
+
+// WithEHCI returns v with another EHCI.
+func (v SCU0ExtrstMask1) WithEHCI(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// HACE returns bit [4]: Hash and crypto engine.
+func (v SCU0ExtrstMask1) HACE() bool { return v&(1<<4) != 0 }
+
+// WithHACE returns v with another HACE.
+func (v SCU0ExtrstMask1) WithHACE(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// SOC returns bit [5]: UART, watchdog, timer and UART DMA.
+func (v SCU0ExtrstMask1) SOC() bool { return v&(1<<5) != 0 }
+
+// WithSOC returns v with another SOC.
+func (v SCU0ExtrstMask1) WithSOC(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Ve returns bit [6]: Video engine.
+func (v SCU0ExtrstMask1) Ve() bool { return v&(1<<6) != 0 }
+
+// WithVe returns v with another Ve.
+func (v SCU0ExtrstMask1) WithVe(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// G2d returns bit [7]: 2D engine.
+func (v SCU0ExtrstMask1) G2d() bool { return v&(1<<7) != 0 }
+
+// WithG2d returns v with another G2d.
+func (v SCU0ExtrstMask1) WithG2d(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Rvas0 returns bit [8]: RVAS 0.
+func (v SCU0ExtrstMask1) Rvas0() bool { return v&(1<<8) != 0 }
+
+// WithRvas0 returns v with another Rvas0.
+func (v SCU0ExtrstMask1) WithRvas0(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Rvas1 returns bit [9]: RVAS 1.
+func (v SCU0ExtrstMask1) Rvas1() bool { return v&(1<<9) != 0 }
+
+// WithRvas1 returns v with another Rvas1.
+func (v SCU0ExtrstMask1) WithRvas1(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// GPIO returns bit [10]: GPIO controller.
+func (v SCU0ExtrstMask1) GPIO() bool { return v&(1<<10) != 0 }
+
+// WithGPIO returns v with another GPIO.
+func (v SCU0ExtrstMask1) WithGPIO(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SSP returns bit [11]: SSP coprocessor.
+func (v SCU0ExtrstMask1) SSP() bool { return v&(1<<11) != 0 }
+
+// WithSSP returns v with another SSP.
+func (v SCU0ExtrstMask1) WithSSP(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// TSP returns bit [12]: TSP coprocessor.
+func (v SCU0ExtrstMask1) TSP() bool { return v&(1<<12) != 0 }
+
+// WithTSP returns v with another TSP.
+func (v SCU0ExtrstMask1) WithTSP(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Crt1 returns bit [13]: CRT display controller 1.
+func (v SCU0ExtrstMask1) Crt1() bool { return v&(1<<13) != 0 }
+
+// WithCrt1 returns v with another Crt1.
+func (v SCU0ExtrstMask1) WithCrt1(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// USB20 returns bit [14]: USB 2.0 controllers.
+func (v SCU0ExtrstMask1) USB20() bool { return v&(1<<14) != 0 }
+
+// WithUSB20 returns v with another USB20.
+func (v SCU0ExtrstMask1) WithUSB20(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// USB11 returns bit [15]: USB 1.1 controller.
+func (v SCU0ExtrstMask1) USB11() bool { return v&(1<<15) != 0 }
+
+// WithUSB11 returns v with another USB11.
+func (v SCU0ExtrstMask1) WithUSB11(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// UFS returns bit [16]: UFS controller.
+func (v SCU0ExtrstMask1) UFS() bool { return v&(1<<16) != 0 }
+
+// WithUFS returns v with another UFS.
+func (v SCU0ExtrstMask1) WithUFS(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// EMMC returns bit [17]: eMMC controller.
+func (v SCU0ExtrstMask1) EMMC() bool { return v&(1<<17) != 0 }
+
+// WithEMMC returns v with another EMMC.
+func (v SCU0ExtrstMask1) WithEMMC(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// H2X1 returns bit [18]: AHB to PCIe 1 bridge.
+func (v SCU0ExtrstMask1) H2X1() bool { return v&(1<<18) != 0 }
+
+// WithH2X1 returns v with another H2X1.
+func (v SCU0ExtrstMask1) WithH2X1(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// XDMA0 returns bit [22]: XDMA 0.
+func (v SCU0ExtrstMask1) XDMA0() bool { return v&(1<<22) != 0 }
+
+// WithXDMA0 returns v with another XDMA0.
+func (v SCU0ExtrstMask1) WithXDMA0(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// MCTP1 returns bit [23]: MCTP 1.
+func (v SCU0ExtrstMask1) MCTP1() bool { return v&(1<<23) != 0 }
+
+// WithMCTP1 returns v with another MCTP1.
+func (v SCU0ExtrstMask1) WithMCTP1(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// MCTP0 returns bit [24]: MCTP 0.
+func (v SCU0ExtrstMask1) MCTP0() bool { return v&(1<<24) != 0 }
+
+// WithMCTP0 returns v with another MCTP0.
+func (v SCU0ExtrstMask1) WithMCTP0(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// JTAG returns bit [25]: JTAG master.
+func (v SCU0ExtrstMask1) JTAG() bool { return v&(1<<25) != 0 }
+
+// WithJTAG returns v with another JTAG.
+func (v SCU0ExtrstMask1) WithJTAG(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// ECC returns bit [26]: ECC engine.
+func (v SCU0ExtrstMask1) ECC() bool { return v&(1<<26) != 0 }
+
+// WithECC returns v with another ECC.
+func (v SCU0ExtrstMask1) WithECC(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// XDMA1 returns bit [27]: XDMA 1.
+func (v SCU0ExtrstMask1) XDMA1() bool { return v&(1<<27) != 0 }
+
+// WithXDMA1 returns v with another XDMA1.
+func (v SCU0ExtrstMask1) WithXDMA1(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// DP returns bit [28]: DisplayPort controller.
+func (v SCU0ExtrstMask1) DP() bool { return v&(1<<28) != 0 }
+
+// WithDP returns v with another DP.
+func (v SCU0ExtrstMask1) WithDP(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// DPMCU returns bit [29]: DisplayPort microcontroller.
+func (v SCU0ExtrstMask1) DPMCU() bool { return v&(1<<29) != 0 }
+
+// WithDPMCU returns v with another DPMCU.
+func (v SCU0ExtrstMask1) WithDPMCU(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// H2X0 returns bit [31]: AHB to PCIe 0 bridge.
+func (v SCU0ExtrstMask1) H2X0() bool { return v&(1<<31) != 0 }
+
+// WithH2X0 returns v with another H2X0.
+func (v SCU0ExtrstMask1) WithH2X0(on bool) SCU0ExtrstMask1 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0ExtrstMask2: What the EXTRST# pin resets, set 2. 1 lets the pin reset the controller.
+type SCU0ExtrstMask2 uint32
+
+// USB3AHost returns bit [0]: USB 3 port A, host.
+func (v SCU0ExtrstMask2) USB3AHost() bool { return v&1 != 0 }
+
+// WithUSB3AHost returns v with another USB3AHost.
+func (v SCU0ExtrstMask2) WithUSB3AHost(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// USB3AVhub3 returns bit [1]: USB 3 port A, virtual hub 3.
+func (v SCU0ExtrstMask2) USB3AVhub3() bool { return v&(1<<1) != 0 }
+
+// WithUSB3AVhub3 returns v with another USB3AVhub3.
+func (v SCU0ExtrstMask2) WithUSB3AVhub3(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// USB3AVhub2 returns bit [2]: USB 3 port A, virtual hub 2.
+func (v SCU0ExtrstMask2) USB3AVhub2() bool { return v&(1<<2) != 0 }
+
+// WithUSB3AVhub2 returns v with another USB3AVhub2.
+func (v SCU0ExtrstMask2) WithUSB3AVhub2(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// USB3BHost returns bit [3]: USB 3 port B, host.
+func (v SCU0ExtrstMask2) USB3BHost() bool { return v&(1<<3) != 0 }
+
+// WithUSB3BHost returns v with another USB3BHost.
+func (v SCU0ExtrstMask2) WithUSB3BHost(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// USB3BVhub3 returns bit [4]: USB 3 port B, virtual hub 3.
+func (v SCU0ExtrstMask2) USB3BVhub3() bool { return v&(1<<4) != 0 }
+
+// WithUSB3BVhub3 returns v with another USB3BVhub3.
+func (v SCU0ExtrstMask2) WithUSB3BVhub3(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// USB3BVhub2 returns bit [5]: USB 3 port B, virtual hub 2.
+func (v SCU0ExtrstMask2) USB3BVhub2() bool { return v&(1<<5) != 0 }
+
+// WithUSB3BVhub2 returns v with another USB3BVhub2.
+func (v SCU0ExtrstMask2) WithUSB3BVhub2(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Sm3 returns bit [6]: SM3 engine.
+func (v SCU0ExtrstMask2) Sm3() bool { return v&(1<<6) != 0 }
+
+// WithSm3 returns v with another Sm3.
+func (v SCU0ExtrstMask2) WithSm3(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Sm4 returns bit [7]: SM4 engine.
+func (v SCU0ExtrstMask2) Sm4() bool { return v&(1<<7) != 0 }
+
+// WithSm4 returns v with another Sm4.
+func (v SCU0ExtrstMask2) WithSm4(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SHA3 returns bit [8]: SHA3 engine.
+func (v SCU0ExtrstMask2) SHA3() bool { return v&(1<<8) != 0 }
+
+// WithSHA3 returns v with another SHA3.
+func (v SCU0ExtrstMask2) WithSHA3(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RSA returns bit [9]: RSA engine.
+func (v SCU0ExtrstMask2) RSA() bool { return v&(1<<9) != 0 }
+
+// WithRSA returns v with another RSA.
+func (v SCU0ExtrstMask2) WithRSA(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// E2m0 returns bit [10]: E2M 0 bridge.
+func (v SCU0ExtrstMask2) E2m0() bool { return v&(1<<10) != 0 }
+
+// WithE2m0 returns v with another E2m0.
+func (v SCU0ExtrstMask2) WithE2m0(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// E2m1 returns bit [11]: E2M 1 bridge.
+func (v SCU0ExtrstMask2) E2m1() bool { return v&(1<<11) != 0 }
+
+// WithE2m1 returns v with another E2m1.
+func (v SCU0ExtrstMask2) WithE2m1(on bool) SCU0ExtrstMask2 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SCU0FreqCtrl: Frequency counter and temperature detection.
+type SCU0FreqCtrl uint32
+
+// RingOscEn returns bit [0]: Enable the ring oscillator.
+func (v SCU0FreqCtrl) RingOscEn() bool { return v&1 != 0 }
+
+// WithRingOscEn returns v with another RingOscEn.
+func (v SCU0FreqCtrl) WithRingOscEn(on bool) SCU0FreqCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// OscCounterEn returns bit [1]: Enable the oscillator counter.
+func (v SCU0FreqCtrl) OscCounterEn() bool { return v&(1<<1) != 0 }
+
+// WithOscCounterEn returns v with another OscCounterEn.
+func (v SCU0FreqCtrl) WithOscCounterEn(on bool) SCU0FreqCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// ClkSel returns bits [5:2]: Clock to measure.
+func (v SCU0FreqCtrl) ClkSel() uint8 { return uint8(v >> 2 & 0xf) }
+
+// WithClkSel returns v with another ClkSel.
+func (v SCU0FreqCtrl) WithClkSel(x uint8) SCU0FreqCtrl { return v&^(0xf<<2) | SCU0FreqCtrl(x)&0xf<<2 }
+
+// Done returns bit [6] (read-only): The frequency measurement is finished.
+func (v SCU0FreqCtrl) Done() bool { return v&(1<<6) != 0 }
+
+// WithDone returns v with another Done.
+func (v SCU0FreqCtrl) WithDone(on bool) SCU0FreqCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Compare returns bit [7] (read-only): Result of the frequency measurement: inside the limits.
+func (v SCU0FreqCtrl) Compare() bool { return v&(1<<7) != 0 }
+
+// WithCompare returns v with another Compare.
+func (v SCU0FreqCtrl) WithCompare(on bool) SCU0FreqCtrl {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// OscPinEn returns bit [8]: Send the oscillator counter result to a pin.
+func (v SCU0FreqCtrl) OscPinEn() bool { return v&(1<<8) != 0 }
+
+// WithOscPinEn returns v with another OscPinEn.
+func (v SCU0FreqCtrl) WithOscPinEn(on bool) SCU0FreqCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// DelayStages returns bits [15:9]: Number of stages of the delay ring (DLY16 and DLY32).
+func (v SCU0FreqCtrl) DelayStages() uint8 { return uint8(v >> 9 & 0x7f) }
+
+// WithDelayStages returns v with another DelayStages.
+func (v SCU0FreqCtrl) WithDelayStages(x uint8) SCU0FreqCtrl {
+	return v&^(0x7f<<9) | SCU0FreqCtrl(x)&0x7f<<9
+}
+
+// TemperEn returns bit [16]: Enable temperature detection.
+func (v SCU0FreqCtrl) TemperEn() bool { return v&(1<<16) != 0 }
+
+// WithTemperEn returns v with another TemperEn.
+func (v SCU0FreqCtrl) WithTemperEn(on bool) SCU0FreqCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// TemperPeriod returns bits [20:17]: Length of the temperature detection period.
+func (v SCU0FreqCtrl) TemperPeriod() SCU0TemperPeriod { return SCU0TemperPeriod(v >> 17 & 0xf) }
+
+// WithTemperPeriod returns v with another TemperPeriod.
+func (v SCU0FreqCtrl) WithTemperPeriod(x SCU0TemperPeriod) SCU0FreqCtrl {
+	return v&^(0xf<<17) | SCU0FreqCtrl(x)&0xf<<17
+}
+
+// ExtraClkSel returns bits [23:21]: Extra clock sources for the frequency measurement.
+func (v SCU0FreqCtrl) ExtraClkSel() uint8 { return uint8(v >> 21 & 0x7) }
+
+// WithExtraClkSel returns v with another ExtraClkSel.
+func (v SCU0FreqCtrl) WithExtraClkSel(x uint8) SCU0FreqCtrl {
+	return v&^(0x7<<21) | SCU0FreqCtrl(x)&0x7<<21
+}
+
+// SCU0FreqHigh: Upper limit of the frequency measurement.
+type SCU0FreqHigh uint32
+
+// Limit returns bits [17:0]: Upper limit of the oscillator counter.
+func (v SCU0FreqHigh) Limit() uint32 { return uint32(v & 0x3ffff) }
+
+// WithLimit returns v with another Limit.
+func (v SCU0FreqHigh) WithLimit(x uint32) SCU0FreqHigh { return v&^0x3ffff | SCU0FreqHigh(x)&0x3ffff }
+
+// SCU0FreqLow: Lower limit of the frequency measurement.
+type SCU0FreqLow uint32
+
+// Limit returns bits [17:0]: Lower limit of the oscillator counter.
+func (v SCU0FreqLow) Limit() uint32 { return uint32(v & 0x3ffff) }
+
+// WithLimit returns v with another Limit.
+func (v SCU0FreqLow) WithLimit(x uint32) SCU0FreqLow { return v&^0x3ffff | SCU0FreqLow(x)&0x3ffff }
+
+// SCU0FreqResult: Result of the frequency measurement.
+type SCU0FreqResult uint32
+
+// Count returns bits [17:0]: Value of the measurement counter.
+func (v SCU0FreqResult) Count() uint32 { return uint32(v & 0x3ffff) }
+
+// WithCount returns v with another Count.
+func (v SCU0FreqResult) WithCount(x uint32) SCU0FreqResult {
+	return v&^0x3ffff | SCU0FreqResult(x)&0x3ffff
+}
+
+// SCU0GPIO18IOCtrl: Pad settings of the 1.8 V GPIO pins A0 to A7 and B0 to B3.
+type SCU0GPIO18IOCtrl uint32
+
+// Drive returns bits [3:0]: Drive strength.
+func (v SCU0GPIO18IOCtrl) Drive() uint8 { return uint8(v & 0xf) }
+
+// WithDrive returns v with another Drive.
+func (v SCU0GPIO18IOCtrl) WithDrive(x uint8) SCU0GPIO18IOCtrl {
+	return v&^0xf | SCU0GPIO18IOCtrl(x)&0xf
+}
+
+// PullUp returns bit [4]: Pull resistor: 0 = down, 1 = up.
+func (v SCU0GPIO18IOCtrl) PullUp() bool { return v&(1<<4) != 0 }
+
+// WithPullUp returns v with another PullUp.
+func (v SCU0GPIO18IOCtrl) WithPullUp(on bool) SCU0GPIO18IOCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PullEn returns bit [5]: Enable the pull resistor.
+func (v SCU0GPIO18IOCtrl) PullEn() bool { return v&(1<<5) != 0 }
+
+// WithPullEn returns v with another PullEn.
+func (v SCU0GPIO18IOCtrl) WithPullEn(on bool) SCU0GPIO18IOCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SchmittEn returns bit [6]: Enable the Schmitt trigger.
+func (v SCU0GPIO18IOCtrl) SchmittEn() bool { return v&(1<<6) != 0 }
+
+// WithSchmittEn returns v with another SchmittEn.
+func (v SCU0GPIO18IOCtrl) WithSchmittEn(on bool) SCU0GPIO18IOCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// SCU0Host0IntEn: Interrupts for PCIe host 0: enables.
+type SCU0Host0IntEn uint32
+
+// VGACursor returns bit [0]: VGA 0 cursor changed.
+func (v SCU0Host0IntEn) VGACursor() bool { return v&1 != 0 }
+
+// WithVGACursor returns v with another VGACursor.
+func (v SCU0Host0IntEn) WithVGACursor(on bool) SCU0Host0IntEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGAScratch returns bit [1]: VGA 0 scratch register changed.
+func (v SCU0Host0IntEn) VGAScratch() bool { return v&(1<<1) != 0 }
+
+// WithVGAScratch returns v with another VGAScratch.
+func (v SCU0Host0IntEn) WithVGAScratch(on bool) SCU0Host0IntEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PerstRise returns bit [2]: PERST# goes from low to high.
+func (v SCU0Host0IntEn) PerstRise() bool { return v&(1<<2) != 0 }
+
+// WithPerstRise returns v with another PerstRise.
+func (v SCU0Host0IntEn) WithPerstRise(on bool) SCU0Host0IntEn {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PerstFall returns bit [3]: PERST# goes from high to low.
+func (v SCU0Host0IntEn) PerstFall() bool { return v&(1<<3) != 0 }
+
+// WithPerstFall returns v with another PerstFall.
+func (v SCU0Host0IntEn) WithPerstFall(on bool) SCU0Host0IntEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// BMCToHost returns bit [4]: Interrupt from the BMC to the host.
+func (v SCU0Host0IntEn) BMCToHost() bool { return v&(1<<4) != 0 }
+
+// WithBMCToHost returns v with another BMCToHost.
+func (v SCU0Host0IntEn) WithBMCToHost(on bool) SCU0Host0IntEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// SCU0Host0IntStatus: Interrupts for PCIe host 0: status.
+type SCU0Host0IntStatus uint32
+
+// VGACursor returns bit [0] (write 1 to clear): VGA 0 cursor changed. Write 1 to clear.
+func (v SCU0Host0IntStatus) VGACursor() bool { return v&1 != 0 }
+
+// WithVGACursor returns v with another VGACursor.
+func (v SCU0Host0IntStatus) WithVGACursor(on bool) SCU0Host0IntStatus {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGAScratch returns bit [1] (write 1 to clear): VGA 0 scratch register changed. Write 1 to clear.
+func (v SCU0Host0IntStatus) VGAScratch() bool { return v&(1<<1) != 0 }
+
+// WithVGAScratch returns v with another VGAScratch.
+func (v SCU0Host0IntStatus) WithVGAScratch(on bool) SCU0Host0IntStatus {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PerstRise returns bit [2] (write 1 to clear): PERST# went from low to high. Write 1 to clear.
+func (v SCU0Host0IntStatus) PerstRise() bool { return v&(1<<2) != 0 }
+
+// WithPerstRise returns v with another PerstRise.
+func (v SCU0Host0IntStatus) WithPerstRise(on bool) SCU0Host0IntStatus {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PerstFall returns bit [3] (write 1 to clear): PERST# went from high to low. Write 1 to clear.
+func (v SCU0Host0IntStatus) PerstFall() bool { return v&(1<<3) != 0 }
+
+// WithPerstFall returns v with another PerstFall.
+func (v SCU0Host0IntStatus) WithPerstFall(on bool) SCU0Host0IntStatus {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SCU0Host1IntEn: Interrupts for PCIe host 1: enables.
+type SCU0Host1IntEn uint32
+
+// VGACursor returns bit [0]: VGA 1 cursor changed.
+func (v SCU0Host1IntEn) VGACursor() bool { return v&1 != 0 }
+
+// WithVGACursor returns v with another VGACursor.
+func (v SCU0Host1IntEn) WithVGACursor(on bool) SCU0Host1IntEn {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGAScratch returns bit [1]: VGA 1 scratch register changed.
+func (v SCU0Host1IntEn) VGAScratch() bool { return v&(1<<1) != 0 }
+
+// WithVGAScratch returns v with another VGAScratch.
+func (v SCU0Host1IntEn) WithVGAScratch(on bool) SCU0Host1IntEn {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// RcrstRise returns bit [2]: RCRST# goes from low to high.
+func (v SCU0Host1IntEn) RcrstRise() bool { return v&(1<<2) != 0 }
+
+// WithRcrstRise returns v with another RcrstRise.
+func (v SCU0Host1IntEn) WithRcrstRise(on bool) SCU0Host1IntEn {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// RcrstFall returns bit [3]: RCRST# goes from high to low.
+func (v SCU0Host1IntEn) RcrstFall() bool { return v&(1<<3) != 0 }
+
+// WithRcrstFall returns v with another RcrstFall.
+func (v SCU0Host1IntEn) WithRcrstFall(on bool) SCU0Host1IntEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// BMCToHost returns bit [4]: Interrupt from the BMC to the host.
+func (v SCU0Host1IntEn) BMCToHost() bool { return v&(1<<4) != 0 }
+
+// WithBMCToHost returns v with another BMCToHost.
+func (v SCU0Host1IntEn) WithBMCToHost(on bool) SCU0Host1IntEn {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// SCU0Host1IntStatus: Interrupts for PCIe host 1: status.
+type SCU0Host1IntStatus uint32
+
+// VGACursor returns bit [0] (write 1 to clear): VGA 1 cursor changed. Write 1 to clear.
+func (v SCU0Host1IntStatus) VGACursor() bool { return v&1 != 0 }
+
+// WithVGACursor returns v with another VGACursor.
+func (v SCU0Host1IntStatus) WithVGACursor(on bool) SCU0Host1IntStatus {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGAScratch returns bit [1] (write 1 to clear): VGA 1 scratch register changed. Write 1 to clear.
+func (v SCU0Host1IntStatus) VGAScratch() bool { return v&(1<<1) != 0 }
+
+// WithVGAScratch returns v with another VGAScratch.
+func (v SCU0Host1IntStatus) WithVGAScratch(on bool) SCU0Host1IntStatus {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// RcrstRise returns bit [2] (write 1 to clear): RCRST# went from low to high. Write 1 to clear.
+func (v SCU0Host1IntStatus) RcrstRise() bool { return v&(1<<2) != 0 }
+
+// WithRcrstRise returns v with another RcrstRise.
+func (v SCU0Host1IntStatus) WithRcrstRise(on bool) SCU0Host1IntStatus {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// RcrstFall returns bit [3] (write 1 to clear): RCRST# went from high to low. Write 1 to clear.
+func (v SCU0Host1IntStatus) RcrstFall() bool { return v&(1<<3) != 0 }
+
+// WithRcrstFall returns v with another RcrstFall.
+func (v SCU0Host1IntStatus) WithRcrstFall(on bool) SCU0Host1IntStatus {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SCU0Hwstrap1: Hardware straps. Loaded from the OTP trap bits at boot, bit 0 from pin TXD5. Write 1 to set a bit. Writable where HWSTRAP1_LOCK and the secure registers allow it.
 type SCU0Hwstrap1 uint32
 
-// DisPspBoot returns DIS_PSP_BOOT: Disable PSP (CA35) auto-boot from reset.
+// DisPspBoot returns bit [0]: Do not start the PSP.
 func (v SCU0Hwstrap1) DisPspBoot() bool { return v&1 != 0 }
 
 // WithDisPspBoot returns v with another DisPspBoot.
@@ -466,7 +4509,7 @@ func (v SCU0Hwstrap1) WithDisPspBoot(on bool) SCU0Hwstrap1 {
 	return v &^ 1
 }
 
-// PspAutoboot returns PSP_AUTOBOOT: Enable CA35 PSP auto-boot.
+// PspAutoboot returns bit [1]: Let the PSP boot from the BSPI flash on its own.
 func (v SCU0Hwstrap1) PspAutoboot() bool { return v&(1<<1) != 0 }
 
 // WithPspAutoboot returns v with another PspAutoboot.
@@ -477,13 +4520,15 @@ func (v SCU0Hwstrap1) WithPspAutoboot(on bool) SCU0Hwstrap1 {
 	return v &^ (1 << 1)
 }
 
-// HpllFreq returns HPLL_FREQ: CPU/HPLL frequency selection.
-func (v SCU0Hwstrap1) HpllFreq() uint8 { return uint8(v >> 2 & 0x7) }
+// HpllFreq returns bits [4:2]: CPU clock and, where the setting says so, the H-PLL frequency. The AXI clock of the PSP is half the CPU clock, that of USB and UFS is M-PLL / 4.
+func (v SCU0Hwstrap1) HpllFreq() SCU0CPUClk { return SCU0CPUClk(v >> 2 & 0x7) }
 
 // WithHpllFreq returns v with another HpllFreq.
-func (v SCU0Hwstrap1) WithHpllFreq(x uint8) SCU0Hwstrap1 { return v&^(0x7<<2) | SCU0Hwstrap1(x)&0x7<<2 }
+func (v SCU0Hwstrap1) WithHpllFreq(x SCU0CPUClk) SCU0Hwstrap1 {
+	return v&^(0x7<<2) | SCU0Hwstrap1(x)&0x7<<2
+}
 
-// AHBClkSel returns AHB_CLK_SEL: AHB clock divider select (relative to HPLL).
+// AHBClkSel returns bits [6:5]: AHB clock = source / n: 0 = 6, 1 = 5, 2 = 4, 3 = 7.
 func (v SCU0Hwstrap1) AHBClkSel() uint8 { return uint8(v >> 5 & 0x3) }
 
 // WithAHBClkSel returns v with another AHBClkSel.
@@ -491,7 +4536,18 @@ func (v SCU0Hwstrap1) WithAHBClkSel(x uint8) SCU0Hwstrap1 {
 	return v&^(0x3<<5) | SCU0Hwstrap1(x)&0x3<<5
 }
 
-// DisBackdoor returns DIS_BACKDOOR: Disable debug back-door access.
+// HclkSrc returns bit [7]: Source of the AHB clock: 0 = M-PLL, 1 = H-PLL.
+func (v SCU0Hwstrap1) HclkSrc() bool { return v&(1<<7) != 0 }
+
+// WithHclkSrc returns v with another HclkSrc.
+func (v SCU0Hwstrap1) WithHclkSrc(on bool) SCU0Hwstrap1 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// DisBackdoor returns bit [8]: Disable all backdoors.
 func (v SCU0Hwstrap1) DisBackdoor() bool { return v&(1<<8) != 0 }
 
 // WithDisBackdoor returns v with another DisBackdoor.
@@ -502,16 +4558,1310 @@ func (v SCU0Hwstrap1) WithDisBackdoor(on bool) SCU0Hwstrap1 {
 	return v &^ (1 << 8)
 }
 
-// SCU0PLLExt: PLL extended register (bandwidth adjustment and lock status).
+// TSPResetSrc returns bit [9]: Reset pin of the TSP: 0 = SSPRST#, 1 = RCRST#.
+func (v SCU0Hwstrap1) TSPResetSrc() bool { return v&(1<<9) != 0 }
+
+// WithTSPResetSrc returns v with another TSPResetSrc.
+func (v SCU0Hwstrap1) WithTSPResetSrc(on bool) SCU0Hwstrap1 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PspJTAGDis returns bit [16]: Disable all debugging of the PSP, secure or not: DBGEN, NIDEN, SPNIDEN and SPIDEN are forced to 0.
+func (v SCU0Hwstrap1) PspJTAGDis() bool { return v&(1<<16) != 0 }
+
+// WithPspJTAGDis returns v with another PspJTAGDis.
+func (v SCU0Hwstrap1) WithPspJTAGDis(on bool) SCU0Hwstrap1 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// VGAROMExpEn returns bit [17]: Enable the expansion ROM of the VGA.
+func (v SCU0Hwstrap1) VGAROMExpEn() bool { return v&(1<<17) != 0 }
+
+// WithVGAROMExpEn returns v with another VGAROMExpEn.
+func (v SCU0Hwstrap1) WithVGAROMExpEn(on bool) SCU0Hwstrap1 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// VGAClassVideo returns bit [18]: PCI class of the VGA: 0 = VGA device, 1 = video device.
+func (v SCU0Hwstrap1) VGAClassVideo() bool { return v&(1<<18) != 0 }
+
+// WithVGAClassVideo returns v with another VGAClassVideo.
+func (v SCU0Hwstrap1) WithVGAClassVideo(on bool) SCU0Hwstrap1 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// EMMCBootFast returns bit [20]: Boot from the eMMC at high speed.
+func (v SCU0Hwstrap1) EMMCBootFast() bool { return v&(1<<20) != 0 }
+
+// WithEMMCBootFast returns v with another EMMCBootFast.
+func (v SCU0Hwstrap1) WithEMMCBootFast(on bool) SCU0Hwstrap1 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// XhciDevEn returns bit [21]: Enable the XHCI device.
+func (v SCU0Hwstrap1) XhciDevEn() bool { return v&(1<<21) != 0 }
+
+// WithXhciDevEn returns v with another XhciDevEn.
+func (v SCU0Hwstrap1) WithXhciDevEn(on bool) SCU0Hwstrap1 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PspSecureJTAGDis returns bit [22]: Disable debugging of the PSP's secure world: the secure debug enables SPNIDEN and SPIDEN are forced to 0.
+func (v SCU0Hwstrap1) PspSecureJTAGDis() bool { return v&(1<<22) != 0 }
+
+// WithPspSecureJTAGDis returns v with another PspSecureJTAGDis.
+func (v SCU0Hwstrap1) WithPspSecureJTAGDis(on bool) SCU0Hwstrap1 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// WDTFullResetDis returns bit [25]: Do not let watchdogs reset the full chip.
+func (v SCU0Hwstrap1) WDTFullResetDis() bool { return v&(1<<25) != 0 }
+
+// WithWDTFullResetDis returns v with another WDTFullResetDis.
+func (v SCU0Hwstrap1) WithWDTFullResetDis(on bool) SCU0Hwstrap1 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// RvasDis returns bit [30]: Disable remote video (RVAS).
+func (v SCU0Hwstrap1) RvasDis() bool { return v&(1<<30) != 0 }
+
+// WithRvasDis returns v with another RvasDis.
+func (v SCU0Hwstrap1) WithRvasDis(on bool) SCU0Hwstrap1 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// SCU0IntEn: Interrupt enables of the SCU.
+type SCU0IntEn uint32
+
+// TemperAlert returns bit [3]: Interrupt when a temperature alert is detected.
+func (v SCU0IntEn) TemperAlert() bool { return v&(1<<3) != 0 }
+
+// WithTemperAlert returns v with another TemperAlert.
+func (v SCU0IntEn) WithTemperAlert(on bool) SCU0IntEn {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SCU0IntStatus: Interrupt status of the SCU.
+type SCU0IntStatus uint32
+
+// TemperAlert returns bit [3] (write 1 to clear): Temperature alert detected. Write 1 to clear.
+func (v SCU0IntStatus) TemperAlert() bool { return v&(1<<3) != 0 }
+
+// WithTemperAlert returns v with another TemperAlert.
+func (v SCU0IntStatus) WithTemperAlert(on bool) SCU0IntStatus {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// SCU0JTAGIOCtrl: Pad settings of the JTAG pins.
+type SCU0JTAGIOCtrl uint32
+
+// Ctrl returns bits [6:0]: Settings, meaning unknown.
+func (v SCU0JTAGIOCtrl) Ctrl() uint8 { return uint8(v & 0x7f) }
+
+// WithCtrl returns v with another Ctrl.
+func (v SCU0JTAGIOCtrl) WithCtrl(x uint8) SCU0JTAGIOCtrl { return v&^0x7f | SCU0JTAGIOCtrl(x)&0x7f }
+
+// SCU0MiscCtrl: Miscellaneous control. BootMCU sets bit 0 after it has booted.
+type SCU0MiscCtrl uint32
+
+// VideoClass returns bit [0]: PCIe class: 0 = VGA device, 1 = video device.
+func (v SCU0MiscCtrl) VideoClass() bool { return v&1 != 0 }
+
+// WithVideoClass returns v with another VideoClass.
+func (v SCU0MiscCtrl) WithVideoClass(on bool) SCU0MiscCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGA0DisplayOff returns bit [1]: Stop the CRT display of VGA 0 from reading memory, to save bandwidth when no local display is used.
+func (v SCU0MiscCtrl) VGA0DisplayOff() bool { return v&(1<<1) != 0 }
+
+// WithVGA0DisplayOff returns v with another VGA0DisplayOff.
+func (v SCU0MiscCtrl) WithVGA0DisplayOff(on bool) SCU0MiscCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// VGA1DisplayOff returns bit [2]: Stop the CRT display of VGA 1 from reading memory, to save bandwidth when no local display is used.
+func (v SCU0MiscCtrl) VGA1DisplayOff() bool { return v&(1<<2) != 0 }
+
+// WithVGA1DisplayOff returns v with another VGA1DisplayOff.
+func (v SCU0MiscCtrl) WithVGA1DisplayOff(on bool) SCU0MiscCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// G2dBMC returns bit [3]: 2D engine is controlled by the BMC.
+func (v SCU0MiscCtrl) G2dBMC() bool { return v&(1<<3) != 0 }
+
+// WithG2dBMC returns v with another G2dBMC.
+func (v SCU0MiscCtrl) WithG2dBMC(on bool) SCU0MiscCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// XDMAResetSrc returns bit [4]: Reset of the XDMA engine: 0 = from PCIe, 1 = from the BMC (recommended).
+func (v SCU0MiscCtrl) XDMAResetSrc() bool { return v&(1<<4) != 0 }
+
+// WithXDMAResetSrc returns v with another XDMAResetSrc.
+func (v SCU0MiscCtrl) WithXDMAResetSrc(on bool) SCU0MiscCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// WDTSnoopEn returns bit [5]: Watch the watchdog registers for changes.
+func (v SCU0MiscCtrl) WDTSnoopEn() bool { return v&(1<<5) != 0 }
+
+// WithWDTSnoopEn returns v with another WDTSnoopEn.
+func (v SCU0MiscCtrl) WithWDTSnoopEn(on bool) SCU0MiscCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// DPResetSrc returns bit [11]: PCIe whose reset also resets the DisplayPort controller: 0 = first, 1 = second.
+func (v SCU0MiscCtrl) DPResetSrc() bool { return v&(1<<11) != 0 }
+
+// WithDPResetSrc returns v with another DPResetSrc.
+func (v SCU0MiscCtrl) WithDPResetSrc(on bool) SCU0MiscCtrl {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SCU0MiscIOCtrl: Pad settings of the miscellaneous pins.
+type SCU0MiscIOCtrl uint32
+
+// Ctrl returns bits [6:0]: Settings, meaning unknown.
+func (v SCU0MiscIOCtrl) Ctrl() uint8 { return uint8(v & 0x7f) }
+
+// WithCtrl returns v with another Ctrl.
+func (v SCU0MiscIOCtrl) WithCtrl(x uint8) SCU0MiscIOCtrl { return v&^0x7f | SCU0MiscIOCtrl(x)&0x7f }
+
+// SCU0MphyclkParam: Clock of the UFS PHY.
+type SCU0MphyclkParam uint32
+
+// UFSClk returns bits [7:0]: Setting for the UFS; keep the reset value.
+func (v SCU0MphyclkParam) UFSClk() uint8 { return uint8(v & 0xff) }
+
+// WithUFSClk returns v with another UFSClk.
+func (v SCU0MphyclkParam) WithUFSClk(x uint8) SCU0MphyclkParam {
+	return v&^0xff | SCU0MphyclkParam(x)&0xff
+}
+
+// SCU0MpllExt: M-PLL: lock.
+type SCU0MpllExt uint32
+
+// Lock returns bit [31] (read-only): The PLL has locked.
+func (v SCU0MpllExt) Lock() bool { return v&(1<<31) != 0 }
+
+// WithLock returns v with another Lock.
+func (v SCU0MpllExt) WithLock(on bool) SCU0MpllExt {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0MpllParam: M-PLL: clock of the memory and the bus, 1600 MHz after reset. Output = 25 MHz * CLKF / (CLKR + 1) / (CLKOD + 1). The output before the post divider is 15 MHz to 3 GHz; the divided input is 10 kHz to 750 MHz. CLKOD + 1 is between 1 and 16.
+type SCU0MpllParam uint32
+
+// Clkf returns bits [12:0]: Feedback divider, multiplies by CLKF.
+func (v SCU0MpllParam) Clkf() uint16 { return uint16(v & 0x1fff) }
+
+// WithClkf returns v with another Clkf.
+func (v SCU0MpllParam) WithClkf(x uint16) SCU0MpllParam { return v&^0x1fff | SCU0MpllParam(x)&0x1fff }
+
+// Clkr returns bits [18:13]: Reference divider, divides by CLKR + 1.
+func (v SCU0MpllParam) Clkr() uint8 { return uint8(v >> 13 & 0x3f) }
+
+// WithClkr returns v with another Clkr.
+func (v SCU0MpllParam) WithClkr(x uint8) SCU0MpllParam {
+	return v&^(0x3f<<13) | SCU0MpllParam(x)&0x3f<<13
+}
+
+// Clkod returns bits [22:19]: Output divider, divides by CLKOD + 1.
+func (v SCU0MpllParam) Clkod() uint8 { return uint8(v >> 19 & 0xf) }
+
+// WithClkod returns v with another Clkod.
+func (v SCU0MpllParam) WithClkod(x uint8) SCU0MpllParam {
+	return v&^(0xf<<19) | SCU0MpllParam(x)&0xf<<19
+}
+
+// Off returns bit [23]: Power the PLL down.
+func (v SCU0MpllParam) Off() bool { return v&(1<<23) != 0 }
+
+// WithOff returns v with another Off.
+func (v SCU0MpllParam) WithOff(on bool) SCU0MpllParam {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Bypass returns bit [24]: Output the 25 MHz input instead.
+func (v SCU0MpllParam) Bypass() bool { return v&(1<<24) != 0 }
+
+// WithBypass returns v with another Bypass.
+func (v SCU0MpllParam) WithBypass(on bool) SCU0MpllParam {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Reset returns bit [25]: Hold the PLL in reset.
+func (v SCU0MpllParam) Reset() bool { return v&(1<<25) != 0 }
+
+// WithReset returns v with another Reset.
+func (v SCU0MpllParam) WithReset(on bool) SCU0MpllParam {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SCU0PCI0Misc70: Per-function enables of node 0. Each field has one bit for each of four functions.
+type SCU0PCI0Misc70 uint32
+
+// DevEn returns bits [3:0]: Enable the function.
+func (v SCU0PCI0Misc70) DevEn() uint8 { return uint8(v & 0xf) }
+
+// WithDevEn returns v with another DevEn.
+func (v SCU0PCI0Misc70) WithDevEn(x uint8) SCU0PCI0Misc70 { return v&^0xf | SCU0PCI0Misc70(x)&0xf }
+
+// MasterEn returns bits [11:8]: Enable bus mastering.
+func (v SCU0PCI0Misc70) MasterEn() uint8 { return uint8(v >> 8 & 0xf) }
+
+// WithMasterEn returns v with another MasterEn.
+func (v SCU0PCI0Misc70) WithMasterEn(x uint8) SCU0PCI0Misc70 {
+	return v&^(0xf<<8) | SCU0PCI0Misc70(x)&0xf<<8
+}
+
+// IntaEn returns bits [19:16]: Enable INTA.
+func (v SCU0PCI0Misc70) IntaEn() uint8 { return uint8(v >> 16 & 0xf) }
+
+// WithIntaEn returns v with another IntaEn.
+func (v SCU0PCI0Misc70) WithIntaEn(x uint8) SCU0PCI0Misc70 {
+	return v&^(0xf<<16) | SCU0PCI0Misc70(x)&0xf<<16
+}
+
+// MSIEn returns bits [27:24]: Enable MSI.
+func (v SCU0PCI0Misc70) MSIEn() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithMSIEn returns v with another MSIEn.
+func (v SCU0PCI0Misc70) WithMSIEn(x uint8) SCU0PCI0Misc70 {
+	return v&^(0xf<<24) | SCU0PCI0Misc70(x)&0xf<<24
+}
+
+// SCU0PCI0Misc74: MSI settings of node 0.
+type SCU0PCI0Misc74 uint32
+
+// MSI64Enc returns bits [15:0]: MSI 64-bit encoding settings, four bits for each of four functions.
+func (v SCU0PCI0Misc74) MSI64Enc() uint16 { return uint16(v & 0xffff) }
+
+// WithMSI64Enc returns v with another MSI64Enc.
+func (v SCU0PCI0Misc74) WithMSI64Enc(x uint16) SCU0PCI0Misc74 {
+	return v&^0xffff | SCU0PCI0Misc74(x)&0xffff
+}
+
+// SCU0PCI0Misc78: Decode options of node 0.
+type SCU0PCI0Misc78 uint32
+
+// Fetch returns bits [1:0]: Fetch option, meaning unknown.
+func (v SCU0PCI0Misc78) Fetch() uint8 { return uint8(v & 0x3) }
+
+// WithFetch returns v with another Fetch.
+func (v SCU0PCI0Misc78) WithFetch(x uint8) SCU0PCI0Misc78 { return v&^0x3 | SCU0PCI0Misc78(x)&0x3 }
+
+// StdIO returns bit [16]: Decode option StdIO, meaning unknown.
+func (v SCU0PCI0Misc78) StdIO() bool { return v&(1<<16) != 0 }
+
+// WithStdIO returns v with another StdIO.
+func (v SCU0PCI0Misc78) WithStdIO(on bool) SCU0PCI0Misc78 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Rio returns bit [17]: Decode option RIO, meaning unknown.
+func (v SCU0PCI0Misc78) Rio() bool { return v&(1<<17) != 0 }
+
+// WithRio returns v with another Rio.
+func (v SCU0PCI0Misc78) WithRio(on bool) SCU0PCI0Misc78 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Sub returns bit [18]: Decode option Sub, meaning unknown.
+func (v SCU0PCI0Misc78) Sub() bool { return v&(1<<18) != 0 }
+
+// WithSub returns v with another Sub.
+func (v SCU0PCI0Misc78) WithSub(on bool) SCU0PCI0Misc78 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Lin returns bit [19]: Decode option Lin, meaning unknown.
+func (v SCU0PCI0Misc78) Lin() bool { return v&(1<<19) != 0 }
+
+// WithLin returns v with another Lin.
+func (v SCU0PCI0Misc78) WithLin(on bool) SCU0PCI0Misc78 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Vrom returns bit [20]: Decode the VGA ROM.
+func (v SCU0PCI0Misc78) Vrom() bool { return v&(1<<20) != 0 }
+
+// WithVrom returns v with another Vrom.
+func (v SCU0PCI0Misc78) WithVrom(on bool) SCU0PCI0Misc78 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Vrom128k returns bit [21]: The VGA ROM is 128 KiB.
+func (v SCU0PCI0Misc78) Vrom128k() bool { return v&(1<<21) != 0 }
+
+// WithVrom128k returns v with another Vrom128k.
+func (v SCU0PCI0Misc78) WithVrom128k(on bool) SCU0PCI0Misc78 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// IntTl returns bit [23]: Decode option IntTL, meaning unknown.
+func (v SCU0PCI0Misc78) IntTl() bool { return v&(1<<23) != 0 }
+
+// WithIntTl returns v with another IntTl.
+func (v SCU0PCI0Misc78) WithIntTl(on bool) SCU0PCI0Misc78 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// RouteNode1 returns bit [31]: Devices are routed to node 1.
+func (v SCU0PCI0Misc78) RouteNode1() bool { return v&(1<<31) != 0 }
+
+// WithRouteNode1 returns v with another RouteNode1.
+func (v SCU0PCI0Misc78) WithRouteNode1(on bool) SCU0PCI0Misc78 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0PCI0RcDMA: Address range that the root complex of node 0 decodes for DMA.
+type SCU0PCI0RcDMA uint32
+
+// Base returns bits [7:0]: Base, bits 33:26 of the address.
+func (v SCU0PCI0RcDMA) Base() uint8 { return uint8(v & 0xff) }
+
+// WithBase returns v with another Base.
+func (v SCU0PCI0RcDMA) WithBase(x uint8) SCU0PCI0RcDMA { return v&^0xff | SCU0PCI0RcDMA(x)&0xff }
+
+// Limit returns bits [15:8]: Limit, bits 33:26 of the address.
+func (v SCU0PCI0RcDMA) Limit() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithLimit returns v with another Limit.
+func (v SCU0PCI0RcDMA) WithLimit(x uint8) SCU0PCI0RcDMA {
+	return v&^(0xff<<8) | SCU0PCI0RcDMA(x)&0xff<<8
+}
+
+// SCU0PCI1Misc70: Per-function enables of node 1. Each field has one bit for each of four functions.
+type SCU0PCI1Misc70 uint32
+
+// DevEn returns bits [3:0]: Enable the function.
+func (v SCU0PCI1Misc70) DevEn() uint8 { return uint8(v & 0xf) }
+
+// WithDevEn returns v with another DevEn.
+func (v SCU0PCI1Misc70) WithDevEn(x uint8) SCU0PCI1Misc70 { return v&^0xf | SCU0PCI1Misc70(x)&0xf }
+
+// MasterEn returns bits [11:8]: Enable bus mastering.
+func (v SCU0PCI1Misc70) MasterEn() uint8 { return uint8(v >> 8 & 0xf) }
+
+// WithMasterEn returns v with another MasterEn.
+func (v SCU0PCI1Misc70) WithMasterEn(x uint8) SCU0PCI1Misc70 {
+	return v&^(0xf<<8) | SCU0PCI1Misc70(x)&0xf<<8
+}
+
+// IntaEn returns bits [19:16]: Enable INTA.
+func (v SCU0PCI1Misc70) IntaEn() uint8 { return uint8(v >> 16 & 0xf) }
+
+// WithIntaEn returns v with another IntaEn.
+func (v SCU0PCI1Misc70) WithIntaEn(x uint8) SCU0PCI1Misc70 {
+	return v&^(0xf<<16) | SCU0PCI1Misc70(x)&0xf<<16
+}
+
+// MSIEn returns bits [27:24]: Enable MSI.
+func (v SCU0PCI1Misc70) MSIEn() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithMSIEn returns v with another MSIEn.
+func (v SCU0PCI1Misc70) WithMSIEn(x uint8) SCU0PCI1Misc70 {
+	return v&^(0xf<<24) | SCU0PCI1Misc70(x)&0xf<<24
+}
+
+// SCU0PCI1Misc74: MSI settings of node 1.
+type SCU0PCI1Misc74 uint32
+
+// MSI64Enc returns bits [15:0]: MSI 64-bit encoding settings, four bits for each of four functions.
+func (v SCU0PCI1Misc74) MSI64Enc() uint16 { return uint16(v & 0xffff) }
+
+// WithMSI64Enc returns v with another MSI64Enc.
+func (v SCU0PCI1Misc74) WithMSI64Enc(x uint16) SCU0PCI1Misc74 {
+	return v&^0xffff | SCU0PCI1Misc74(x)&0xffff
+}
+
+// SCU0PCI1Misc78: Decode options of node 1.
+type SCU0PCI1Misc78 uint32
+
+// Fetch returns bits [1:0]: Fetch option, meaning unknown.
+func (v SCU0PCI1Misc78) Fetch() uint8 { return uint8(v & 0x3) }
+
+// WithFetch returns v with another Fetch.
+func (v SCU0PCI1Misc78) WithFetch(x uint8) SCU0PCI1Misc78 { return v&^0x3 | SCU0PCI1Misc78(x)&0x3 }
+
+// StdIO returns bit [16]: Decode option StdIO, meaning unknown.
+func (v SCU0PCI1Misc78) StdIO() bool { return v&(1<<16) != 0 }
+
+// WithStdIO returns v with another StdIO.
+func (v SCU0PCI1Misc78) WithStdIO(on bool) SCU0PCI1Misc78 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Rio returns bit [17]: Decode option RIO, meaning unknown.
+func (v SCU0PCI1Misc78) Rio() bool { return v&(1<<17) != 0 }
+
+// WithRio returns v with another Rio.
+func (v SCU0PCI1Misc78) WithRio(on bool) SCU0PCI1Misc78 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Sub returns bit [18]: Decode option Sub, meaning unknown.
+func (v SCU0PCI1Misc78) Sub() bool { return v&(1<<18) != 0 }
+
+// WithSub returns v with another Sub.
+func (v SCU0PCI1Misc78) WithSub(on bool) SCU0PCI1Misc78 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Lin returns bit [19]: Decode option Lin, meaning unknown.
+func (v SCU0PCI1Misc78) Lin() bool { return v&(1<<19) != 0 }
+
+// WithLin returns v with another Lin.
+func (v SCU0PCI1Misc78) WithLin(on bool) SCU0PCI1Misc78 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Vrom returns bit [20]: Decode the VGA ROM.
+func (v SCU0PCI1Misc78) Vrom() bool { return v&(1<<20) != 0 }
+
+// WithVrom returns v with another Vrom.
+func (v SCU0PCI1Misc78) WithVrom(on bool) SCU0PCI1Misc78 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Vrom128k returns bit [21]: The VGA ROM is 128 KiB.
+func (v SCU0PCI1Misc78) Vrom128k() bool { return v&(1<<21) != 0 }
+
+// WithVrom128k returns v with another Vrom128k.
+func (v SCU0PCI1Misc78) WithVrom128k(on bool) SCU0PCI1Misc78 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// IntTl returns bit [23]: Decode option IntTL, meaning unknown.
+func (v SCU0PCI1Misc78) IntTl() bool { return v&(1<<23) != 0 }
+
+// WithIntTl returns v with another IntTl.
+func (v SCU0PCI1Misc78) WithIntTl(on bool) SCU0PCI1Misc78 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// RouteNode1 returns bit [31]: Devices are routed to node 1.
+func (v SCU0PCI1Misc78) RouteNode1() bool { return v&(1<<31) != 0 }
+
+// WithRouteNode1 returns v with another RouteNode1.
+func (v SCU0PCI1Misc78) WithRouteNode1(on bool) SCU0PCI1Misc78 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0PCI1RcDMA: Address range that the root complex of node 1 decodes for DMA.
+type SCU0PCI1RcDMA uint32
+
+// Base returns bits [23:16]: Base, bits 33:26 of the address.
+func (v SCU0PCI1RcDMA) Base() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithBase returns v with another Base.
+func (v SCU0PCI1RcDMA) WithBase(x uint8) SCU0PCI1RcDMA {
+	return v&^(0xff<<16) | SCU0PCI1RcDMA(x)&0xff<<16
+}
+
+// Limit returns bits [31:24]: Limit, bits 33:26 of the address.
+func (v SCU0PCI1RcDMA) Limit() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithLimit returns v with another Limit.
+func (v SCU0PCI1RcDMA) WithLimit(x uint8) SCU0PCI1RcDMA {
+	return v&^(0xff<<24) | SCU0PCI1RcDMA(x)&0xff<<24
+}
+
+// SCU0PCIE0Conf3: Configuration of PCIe 0, part 3.
+type SCU0PCIE0Conf3 uint32
+
+// E2lEn returns bit [15]: Enable E2L.
+func (v SCU0PCIE0Conf3) E2lEn() bool { return v&(1<<15) != 0 }
+
+// WithE2lEn returns v with another E2lEn.
+func (v SCU0PCIE0Conf3) WithE2lEn(on bool) SCU0PCIE0Conf3 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// LPCDecodeEn returns bit [21]: Decode memory-mapped LPC accesses on the BMC device.
+func (v SCU0PCIE0Conf3) LPCDecodeEn() bool { return v&(1<<21) != 0 }
+
+// WithLPCDecodeEn returns v with another LPCDecodeEn.
+func (v SCU0PCIE0Conf3) WithLPCDecodeEn(on bool) SCU0PCIE0Conf3 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// SCU0PCIE2Ctrl4: Control of PCIe 2, part 4, with the same two bits as PCIE0_CONF3.
+type SCU0PCIE2Ctrl4 uint32
+
+// E2lEn returns bit [15]: Enable E2L.
+func (v SCU0PCIE2Ctrl4) E2lEn() bool { return v&(1<<15) != 0 }
+
+// WithE2lEn returns v with another E2lEn.
+func (v SCU0PCIE2Ctrl4) WithE2lEn(on bool) SCU0PCIE2Ctrl4 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// LPCDecodeEn returns bit [21]: Decode memory-mapped LPC accesses on the BMC device.
+func (v SCU0PCIE2Ctrl4) LPCDecodeEn() bool { return v&(1<<21) != 0 }
+
+// WithLPCDecodeEn returns v with another LPCDecodeEn.
+func (v SCU0PCIE2Ctrl4) WithLPCDecodeEn(on bool) SCU0PCIE2Ctrl4 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// SCU0PerstLog: Counter of PERST# events of PCIe 0.
+type SCU0PerstLog uint32
+
+// Count returns bits [3:0] (read-only): Number of PERST# resets seen.
+func (v SCU0PerstLog) Count() uint8 { return uint8(v & 0xf) }
+
+// WithCount returns v with another Count.
+func (v SCU0PerstLog) WithCount(x uint8) SCU0PerstLog { return v&^0xf | SCU0PerstLog(x)&0xf }
+
+// CountClear returns bit [4] (write-only): Write 0 to clear COUNT.
+func (v SCU0PerstLog) CountClear() bool { return v&(1<<4) != 0 }
+
+// WithCountClear returns v with another CountClear.
+func (v SCU0PerstLog) WithCountClear(on bool) SCU0PerstLog {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// SCU0PinmuxLock0: Write protection of PIN_CTRL1: bit n protects bit n. Write 1 to set a bit; only a reset clears it.
+type SCU0PinmuxLock0 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxLock0) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxLock0) WithProtect(x uint16) SCU0PinmuxLock0 {
+	return v&^0xfff | SCU0PinmuxLock0(x)&0xfff
+}
+
+// SCU0PinmuxLock1: Write protection of PIN_CTRL2: bit n protects bit n. Write 1 to set a bit; only a reset clears it.
+type SCU0PinmuxLock1 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxLock1) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxLock1) WithProtect(x uint16) SCU0PinmuxLock1 {
+	return v&^0xfff | SCU0PinmuxLock1(x)&0xfff
+}
+
+// SCU0PinmuxLock2: Write protection of PIN_CTRL3: bit n protects bit n. Write 1 to set a bit; only a reset clears it.
+type SCU0PinmuxLock2 uint32
+
+// Protect returns bits [5:0]: Protection bits.
+func (v SCU0PinmuxLock2) Protect() uint8 { return uint8(v & 0x3f) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxLock2) WithProtect(x uint8) SCU0PinmuxLock2 {
+	return v&^0x3f | SCU0PinmuxLock2(x)&0x3f
+}
+
+// SCU0PinmuxLock3: Write protection of USB_CTRL: bit n protects bit n. Write 1 to set a bit; only a reset clears it.
+type SCU0PinmuxLock3 uint32
+
+// Protect returns bits [13:0]: Protection bits.
+func (v SCU0PinmuxLock3) Protect() uint16 { return uint16(v & 0x3fff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxLock3) WithProtect(x uint16) SCU0PinmuxLock3 {
+	return v&^0x3fff | SCU0PinmuxLock3(x)&0x3fff
+}
+
+// SCU0PinmuxLock4: Write protection of VGA_CTRL: bit n protects bit n. Write 1 to set a bit; only a reset clears it.
+type SCU0PinmuxLock4 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxLock4) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxLock4) WithProtect(x uint16) SCU0PinmuxLock4 {
+	return v&^0xfff | SCU0PinmuxLock4(x)&0xfff
+}
+
+// SCU0PinmuxSecure0_0: Restricts PIN_CTRL1 to the PSP secure world and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure0_0 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxSecure0_0) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure0_0) WithProtect(x uint16) SCU0PinmuxSecure0_0 {
+	return v&^0xfff | SCU0PinmuxSecure0_0(x)&0xfff
+}
+
+// SCU0PinmuxSecure0_1: Restricts PIN_CTRL2 to the PSP secure world and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure0_1 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxSecure0_1) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure0_1) WithProtect(x uint16) SCU0PinmuxSecure0_1 {
+	return v&^0xfff | SCU0PinmuxSecure0_1(x)&0xfff
+}
+
+// SCU0PinmuxSecure0_2: Restricts PIN_CTRL3 to the PSP secure world and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure0_2 uint32
+
+// Protect returns bits [5:0]: Protection bits.
+func (v SCU0PinmuxSecure0_2) Protect() uint8 { return uint8(v & 0x3f) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure0_2) WithProtect(x uint8) SCU0PinmuxSecure0_2 {
+	return v&^0x3f | SCU0PinmuxSecure0_2(x)&0x3f
+}
+
+// SCU0PinmuxSecure0_3: Restricts USB_CTRL to the PSP secure world and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure0_3 uint32
+
+// Protect returns bits [13:0]: Protection bits.
+func (v SCU0PinmuxSecure0_3) Protect() uint16 { return uint16(v & 0x3fff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure0_3) WithProtect(x uint16) SCU0PinmuxSecure0_3 {
+	return v&^0x3fff | SCU0PinmuxSecure0_3(x)&0x3fff
+}
+
+// SCU0PinmuxSecure0_4: Restricts VGA_CTRL to the PSP secure world and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure0_4 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxSecure0_4) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure0_4) WithProtect(x uint16) SCU0PinmuxSecure0_4 {
+	return v&^0xfff | SCU0PinmuxSecure0_4(x)&0xfff
+}
+
+// SCU0PinmuxSecure1_0: Restricts PIN_CTRL1 to the SSP and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure1_0 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxSecure1_0) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure1_0) WithProtect(x uint16) SCU0PinmuxSecure1_0 {
+	return v&^0xfff | SCU0PinmuxSecure1_0(x)&0xfff
+}
+
+// SCU0PinmuxSecure1_1: Restricts PIN_CTRL2 to the SSP and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure1_1 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxSecure1_1) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure1_1) WithProtect(x uint16) SCU0PinmuxSecure1_1 {
+	return v&^0xfff | SCU0PinmuxSecure1_1(x)&0xfff
+}
+
+// SCU0PinmuxSecure1_2: Restricts PIN_CTRL3 to the SSP and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure1_2 uint32
+
+// Protect returns bits [5:0]: Protection bits.
+func (v SCU0PinmuxSecure1_2) Protect() uint8 { return uint8(v & 0x3f) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure1_2) WithProtect(x uint8) SCU0PinmuxSecure1_2 {
+	return v&^0x3f | SCU0PinmuxSecure1_2(x)&0x3f
+}
+
+// SCU0PinmuxSecure1_3: Restricts USB_CTRL to the SSP and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure1_3 uint32
+
+// Protect returns bits [13:0]: Protection bits.
+func (v SCU0PinmuxSecure1_3) Protect() uint16 { return uint16(v & 0x3fff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure1_3) WithProtect(x uint16) SCU0PinmuxSecure1_3 {
+	return v&^0x3fff | SCU0PinmuxSecure1_3(x)&0x3fff
+}
+
+// SCU0PinmuxSecure1_4: Restricts VGA_CTRL to the SSP and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure1_4 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxSecure1_4) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure1_4) WithProtect(x uint16) SCU0PinmuxSecure1_4 {
+	return v&^0xfff | SCU0PinmuxSecure1_4(x)&0xfff
+}
+
+// SCU0PinmuxSecure2_0: Restricts PIN_CTRL1 to the TSP and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure2_0 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxSecure2_0) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure2_0) WithProtect(x uint16) SCU0PinmuxSecure2_0 {
+	return v&^0xfff | SCU0PinmuxSecure2_0(x)&0xfff
+}
+
+// SCU0PinmuxSecure2_1: Restricts PIN_CTRL2 to the TSP and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure2_1 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxSecure2_1) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure2_1) WithProtect(x uint16) SCU0PinmuxSecure2_1 {
+	return v&^0xfff | SCU0PinmuxSecure2_1(x)&0xfff
+}
+
+// SCU0PinmuxSecure2_2: Restricts PIN_CTRL3 to the TSP and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure2_2 uint32
+
+// Protect returns bits [5:0]: Protection bits.
+func (v SCU0PinmuxSecure2_2) Protect() uint8 { return uint8(v & 0x3f) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure2_2) WithProtect(x uint8) SCU0PinmuxSecure2_2 {
+	return v&^0x3f | SCU0PinmuxSecure2_2(x)&0x3f
+}
+
+// SCU0PinmuxSecure2_3: Restricts USB_CTRL to the TSP and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure2_3 uint32
+
+// Protect returns bits [13:0]: Protection bits.
+func (v SCU0PinmuxSecure2_3) Protect() uint16 { return uint16(v & 0x3fff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure2_3) WithProtect(x uint16) SCU0PinmuxSecure2_3 {
+	return v&^0x3fff | SCU0PinmuxSecure2_3(x)&0x3fff
+}
+
+// SCU0PinmuxSecure2_4: Restricts VGA_CTRL to the TSP and BootMCU: bit n restricts bit n.
+type SCU0PinmuxSecure2_4 uint32
+
+// Protect returns bits [11:0]: Protection bits.
+func (v SCU0PinmuxSecure2_4) Protect() uint16 { return uint16(v & 0xfff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0PinmuxSecure2_4) WithProtect(x uint16) SCU0PinmuxSecure2_4 {
+	return v&^0xfff | SCU0PinmuxSecure2_4(x)&0xfff
+}
+
+// SCU0PinCtrl1: Pin functions 1: eMMC on the 1.8 V GPIO pins. 1 selects the function, 0 leaves the pin to its other uses.
+type SCU0PinCtrl1 uint32
+
+// EMMCClk returns bit [0]: Use GPIO18A0 as eMMC CLK.
+func (v SCU0PinCtrl1) EMMCClk() bool { return v&1 != 0 }
+
+// WithEMMCClk returns v with another EMMCClk.
+func (v SCU0PinCtrl1) WithEMMCClk(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// EMMCCmd returns bit [1]: Use GPIO18A1 as eMMC CMD.
+func (v SCU0PinCtrl1) EMMCCmd() bool { return v&(1<<1) != 0 }
+
+// WithEMMCCmd returns v with another EMMCCmd.
+func (v SCU0PinCtrl1) WithEMMCCmd(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// EMMCDat0 returns bit [2]: Use GPIO18A2 as eMMC DAT0.
+func (v SCU0PinCtrl1) EMMCDat0() bool { return v&(1<<2) != 0 }
+
+// WithEMMCDat0 returns v with another EMMCDat0.
+func (v SCU0PinCtrl1) WithEMMCDat0(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// EMMCDat1 returns bit [3]: Use GPIO18A3 as eMMC DAT1.
+func (v SCU0PinCtrl1) EMMCDat1() bool { return v&(1<<3) != 0 }
+
+// WithEMMCDat1 returns v with another EMMCDat1.
+func (v SCU0PinCtrl1) WithEMMCDat1(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// EMMCDat2 returns bit [4]: Use GPIO18A4 as eMMC DAT2.
+func (v SCU0PinCtrl1) EMMCDat2() bool { return v&(1<<4) != 0 }
+
+// WithEMMCDat2 returns v with another EMMCDat2.
+func (v SCU0PinCtrl1) WithEMMCDat2(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// EMMCDat3 returns bit [5]: Use GPIO18A5 as eMMC DAT3.
+func (v SCU0PinCtrl1) EMMCDat3() bool { return v&(1<<5) != 0 }
+
+// WithEMMCDat3 returns v with another EMMCDat3.
+func (v SCU0PinCtrl1) WithEMMCDat3(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// EMMCCd returns bit [6]: Use GPIO18A6 as eMMC CD.
+func (v SCU0PinCtrl1) EMMCCd() bool { return v&(1<<6) != 0 }
+
+// WithEMMCCd returns v with another EMMCCd.
+func (v SCU0PinCtrl1) WithEMMCCd(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// EMMCWp returns bit [7]: Use GPIO18A7 as eMMC WP.
+func (v SCU0PinCtrl1) EMMCWp() bool { return v&(1<<7) != 0 }
+
+// WithEMMCWp returns v with another EMMCWp.
+func (v SCU0PinCtrl1) WithEMMCWp(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// EMMCDat4 returns bit [8]: Use GPIO18B0 as eMMC DAT4.
+func (v SCU0PinCtrl1) EMMCDat4() bool { return v&(1<<8) != 0 }
+
+// WithEMMCDat4 returns v with another EMMCDat4.
+func (v SCU0PinCtrl1) WithEMMCDat4(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// EMMCDat5 returns bit [9]: Use GPIO18B1 as eMMC DAT5.
+func (v SCU0PinCtrl1) EMMCDat5() bool { return v&(1<<9) != 0 }
+
+// WithEMMCDat5 returns v with another EMMCDat5.
+func (v SCU0PinCtrl1) WithEMMCDat5(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// EMMCDat6 returns bit [10]: Use GPIO18B2 as eMMC DAT6.
+func (v SCU0PinCtrl1) EMMCDat6() bool { return v&(1<<10) != 0 }
+
+// WithEMMCDat6 returns v with another EMMCDat6.
+func (v SCU0PinCtrl1) WithEMMCDat6(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// EMMCDat7 returns bit [11]: Use GPIO18B3 as eMMC DAT7.
+func (v SCU0PinCtrl1) EMMCDat7() bool { return v&(1<<11) != 0 }
+
+// WithEMMCDat7 returns v with another EMMCDat7.
+func (v SCU0PinCtrl1) WithEMMCDat7(on bool) SCU0PinCtrl1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SCU0PinCtrl2: Pin functions 2: SPI of the VGA BIOS flashes, DAC DDC and DisplayPort debugging. Bit 5 is unknown.
+type SCU0PinCtrl2 uint32
+
+// VGA1SPICs returns bit [0]: Use GPIO18A0 as SPI chip select of the VGA 1 BIOS flash.
+func (v SCU0PinCtrl2) VGA1SPICs() bool { return v&1 != 0 }
+
+// WithVGA1SPICs returns v with another VGA1SPICs.
+func (v SCU0PinCtrl2) WithVGA1SPICs(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGA1SPICk returns bit [1]: Use GPIO18A1 as SPI clock of the VGA 1 BIOS flash.
+func (v SCU0PinCtrl2) VGA1SPICk() bool { return v&(1<<1) != 0 }
+
+// WithVGA1SPICk returns v with another VGA1SPICk.
+func (v SCU0PinCtrl2) WithVGA1SPICk(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// VGA1SPIMosi returns bit [2]: Use GPIO18A2 as SPI MOSI of the VGA 1 BIOS flash.
+func (v SCU0PinCtrl2) VGA1SPIMosi() bool { return v&(1<<2) != 0 }
+
+// WithVGA1SPIMosi returns v with another VGA1SPIMosi.
+func (v SCU0PinCtrl2) WithVGA1SPIMosi(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// VGA1SPIMiso returns bit [3]: Use GPIO18A3 as SPI MISO of the VGA 1 BIOS flash.
+func (v SCU0PinCtrl2) VGA1SPIMiso() bool { return v&(1<<3) != 0 }
+
+// WithVGA1SPIMiso returns v with another VGA1SPIMiso.
+func (v SCU0PinCtrl2) WithVGA1SPIMiso(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// DPAuxDbg2 returns bit [4]: Use GPIO18A4 as DisplayPort AUX debug signal 2.
+func (v SCU0PinCtrl2) DPAuxDbg2() bool { return v&(1<<4) != 0 }
+
+// WithDPAuxDbg2 returns v with another DPAuxDbg2.
+func (v SCU0PinCtrl2) WithDPAuxDbg2(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// VGA0SPICs returns bit [6]: Use GPIO18A6 as SPI chip select of the VGA 0 BIOS flash.
+func (v SCU0PinCtrl2) VGA0SPICs() bool { return v&(1<<6) != 0 }
+
+// WithVGA0SPICs returns v with another VGA0SPICs.
+func (v SCU0PinCtrl2) WithVGA0SPICs(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// VGA0SPICk returns bit [7]: Use GPIO18A7 as SPI clock of the VGA 0 BIOS flash.
+func (v SCU0PinCtrl2) VGA0SPICk() bool { return v&(1<<7) != 0 }
+
+// WithVGA0SPICk returns v with another VGA0SPICk.
+func (v SCU0PinCtrl2) WithVGA0SPICk(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// VGA0SPIMosi returns bit [8]: Use GPIO18B0 as SPI MOSI of the VGA 0 BIOS flash.
+func (v SCU0PinCtrl2) VGA0SPIMosi() bool { return v&(1<<8) != 0 }
+
+// WithVGA0SPIMosi returns v with another VGA0SPIMosi.
+func (v SCU0PinCtrl2) WithVGA0SPIMosi(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// VGA0SPIMiso returns bit [9]: Use GPIO18B1 as SPI MISO of the VGA 0 BIOS flash.
+func (v SCU0PinCtrl2) VGA0SPIMiso() bool { return v&(1<<9) != 0 }
+
+// WithVGA0SPIMiso returns v with another VGA0SPIMiso.
+func (v SCU0PinCtrl2) WithVGA0SPIMiso(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// DacDdcclk returns bit [10]: Use GPIO18B2 as DDCCLK for the DAC output.
+func (v SCU0PinCtrl2) DacDdcclk() bool { return v&(1<<10) != 0 }
+
+// WithDacDdcclk returns v with another DacDdcclk.
+func (v SCU0PinCtrl2) WithDacDdcclk(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// DacDdcdat returns bit [11]: Use GPIO18B3 as DDCDAT for the DAC output.
+func (v SCU0PinCtrl2) DacDdcdat() bool { return v&(1<<11) != 0 }
+
+// WithDacDdcdat returns v with another DacDdcdat.
+func (v SCU0PinCtrl2) WithDacDdcdat(on bool) SCU0PinCtrl2 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SCU0PinCtrl3: Pin functions 3: JTAG port routing and DisplayPort debugging.
+type SCU0PinCtrl3 uint32
+
+// DPAuxDbg0 returns bit [0]: Use GPIOB2 as DisplayPort AUX debug signal 0.
+func (v SCU0PinCtrl3) DPAuxDbg0() bool { return v&1 != 0 }
+
+// WithDPAuxDbg0 returns v with another DPAuxDbg0.
+func (v SCU0PinCtrl3) WithDPAuxDbg0(on bool) SCU0PinCtrl3 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// DPAuxDbg1 returns bit [1]: Use GPIOB3 as DisplayPort AUX debug signal 1.
+func (v SCU0PinCtrl3) DPAuxDbg1() bool { return v&(1<<1) != 0 }
+
+// WithDPAuxDbg1 returns v with another DPAuxDbg1.
+func (v SCU0PinCtrl3) WithDPAuxDbg1(on bool) SCU0PinCtrl3 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// JTAGMode returns bits [12:5]: Which target the JTAG port leads to.
+func (v SCU0PinCtrl3) JTAGMode() SCU0JTAGMode { return SCU0JTAGMode(v >> 5 & 0xff) }
+
+// WithJTAGMode returns v with another JTAGMode.
+func (v SCU0PinCtrl3) WithJTAGMode(x SCU0JTAGMode) SCU0PinCtrl3 {
+	return v&^(0xff<<5) | SCU0PinCtrl3(x)&0xff<<5
+}
+
+// SCU0Pixclk: Parameters of a pixel clock generator. Output = XDCLK * R / (2 * N) when R is not 0, with N at least 2 * R.
+type SCU0Pixclk uint32
+
+// R returns bits [15:0]: Multiplier.
+func (v SCU0Pixclk) R() uint16 { return uint16(v & 0xffff) }
+
+// WithR returns v with another R.
+func (v SCU0Pixclk) WithR(x uint16) SCU0Pixclk { return v&^0xffff | SCU0Pixclk(x)&0xffff }
+
+// N returns bits [31:16]: Divisor.
+func (v SCU0Pixclk) N() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithN returns v with another N.
+func (v SCU0Pixclk) WithN(x uint16) SCU0Pixclk { return v&^(0xffff<<16) | SCU0Pixclk(x)&0xffff<<16 }
+
+// SCU0PixclkCrt: Parameters of a CRT clock generator. Output = XDCLK * R / (2 * N), with N at least R.
+type SCU0PixclkCrt uint32
+
+// R returns bits [15:0]: Multiplier.
+func (v SCU0PixclkCrt) R() uint16 { return uint16(v & 0xffff) }
+
+// WithR returns v with another R.
+func (v SCU0PixclkCrt) WithR(x uint16) SCU0PixclkCrt { return v&^0xffff | SCU0PixclkCrt(x)&0xffff }
+
+// N returns bits [31:16]: Divisor.
+func (v SCU0PixclkCrt) N() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithN returns v with another N.
+func (v SCU0PixclkCrt) WithN(x uint16) SCU0PixclkCrt {
+	return v&^(0xffff<<16) | SCU0PixclkCrt(x)&0xffff<<16
+}
+
+// SCU0PLL: Parameters of the H-PLL and the D-PLL. Output = 25 MHz * (M + 1) / (2 * (N + 1)) / (P + 1). P + 1 is between 1 and 8. The output before the post divider is 400 MHz to 2 GHz; the divided input is 244 kHz to 2 GHz.
+type SCU0PLL uint32
+
+// M returns bits [12:0]: Multiplier.
+func (v SCU0PLL) M() uint16 { return uint16(v & 0x1fff) }
+
+// WithM returns v with another M.
+func (v SCU0PLL) WithM(x uint16) SCU0PLL { return v&^0x1fff | SCU0PLL(x)&0x1fff }
+
+// N returns bits [18:13]: Reference divider.
+func (v SCU0PLL) N() uint8 { return uint8(v >> 13 & 0x3f) }
+
+// WithN returns v with another N.
+func (v SCU0PLL) WithN(x uint8) SCU0PLL { return v&^(0x3f<<13) | SCU0PLL(x)&0x3f<<13 }
+
+// P returns bits [22:19]: Post divider.
+func (v SCU0PLL) P() uint8 { return uint8(v >> 19 & 0xf) }
+
+// WithP returns v with another P.
+func (v SCU0PLL) WithP(x uint8) SCU0PLL { return v&^(0xf<<19) | SCU0PLL(x)&0xf<<19 }
+
+// Off returns bit [23]: Power the PLL down.
+func (v SCU0PLL) Off() bool { return v&(1<<23) != 0 }
+
+// WithOff returns v with another Off.
+func (v SCU0PLL) WithOff(on bool) SCU0PLL {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Bypass returns bit [24]: Output the 25 MHz input instead.
+func (v SCU0PLL) Bypass() bool { return v&(1<<24) != 0 }
+
+// WithBypass returns v with another Bypass.
+func (v SCU0PLL) WithBypass(on bool) SCU0PLL {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Reset returns bit [25]: Hold the PLL in reset.
+func (v SCU0PLL) Reset() bool { return v&(1<<25) != 0 }
+
+// WithReset returns v with another Reset.
+func (v SCU0PLL) WithReset(on bool) SCU0PLL {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// SCU0PLLExt: More parameters of the H-PLL and the D-PLL.
 type SCU0PLLExt uint32
 
-// Bwadj returns BWADJ: PLL bandwidth adjustment. Set to M/2 (PLL_PARAM.M / 2) for recommended loop bandwidth. Controls VCO loop filter characteristics.
+// Bwadj returns bits [11:0]: Bandwidth: normally (M + 1) / 2 - 1.
 func (v SCU0PLLExt) Bwadj() uint16 { return uint16(v & 0xfff) }
 
 // WithBwadj returns v with another Bwadj.
 func (v SCU0PLLExt) WithBwadj(x uint16) SCU0PLLExt { return v&^0xfff | SCU0PLLExt(x)&0xfff }
 
-// Lock returns LOCK: PLL lock indicator (read-only). 1 = PLL has acquired lock at the programmed frequency. Wait for LOCK=1 after de-asserting PLL RESET before using the clock.
+// Lock returns bit [31] (read-only): The PLL has locked.
 func (v SCU0PLLExt) Lock() bool { return v&(1<<31) != 0 }
 
 // WithLock returns v with another Lock.
@@ -522,64 +5872,4932 @@ func (v SCU0PLLExt) WithLock(on bool) SCU0PLLExt {
 	return v &^ (1 << 31)
 }
 
-// SCU0PLLParam: PLL parameter register (shared layout for HPLL, DPLL, MPLL). F_out = 25 MHz × (M+1) / (N+1) / (P+1). Set OFF=0, BYPASS=0, RESET=0 for normal operation. Sequence: set RESET=1, program M/N/P, clear RESET=0, poll PLL_EXT.LOCK.
-type SCU0PLLParam uint32
+// SCU0ProbeSel: Debug probe: which internal signals are sent to GPIO pins.
+type SCU0ProbeSel uint32
 
-// M returns M: PLL multiplier minus 1. F_vco = 25 MHz × (M+1) / (N+1). Valid range: 0–8191.
-func (v SCU0PLLParam) M() uint16 { return uint16(v & 0x1fff) }
+// Sel returns bits [4:0]: Signal group.
+func (v SCU0ProbeSel) Sel() uint8 { return uint8(v & 0x1f) }
 
-// WithM returns v with another M.
-func (v SCU0PLLParam) WithM(x uint16) SCU0PLLParam { return v&^0x1fff | SCU0PLLParam(x)&0x1fff }
+// WithSel returns v with another Sel.
+func (v SCU0ProbeSel) WithSel(x uint8) SCU0ProbeSel { return v&^0x1f | SCU0ProbeSel(x)&0x1f }
 
-// N returns N: PLL pre-divider minus 1. Valid range: 0–63.
-func (v SCU0PLLParam) N() uint8 { return uint8(v >> 13 & 0x3f) }
+// SCU0PspCtrl1: Control of the PSP (Cortex-A35 cores): bridge, L2 cache and debug.
+type SCU0PspCtrl1 uint32
 
-// WithN returns v with another N.
-func (v SCU0PLLParam) WithN(x uint8) SCU0PLLParam { return v&^(0x3f<<13) | SCU0PLLParam(x)&0x3f<<13 }
+// Clusterid returns bits [3:0]: Cluster ID of the cores.
+func (v SCU0PspCtrl1) Clusterid() uint8 { return uint8(v & 0xf) }
 
-// P returns P: PLL post-divider minus 1. F_out = F_vco / (P+1). Valid range: 0–15.
-func (v SCU0PLLParam) P() uint8 { return uint8(v >> 19 & 0xf) }
+// WithClusterid returns v with another Clusterid.
+func (v SCU0PspCtrl1) WithClusterid(x uint8) SCU0PspCtrl1 { return v&^0xf | SCU0PspCtrl1(x)&0xf }
 
-// WithP returns v with another P.
-func (v SCU0PLLParam) WithP(x uint8) SCU0PLLParam { return v&^(0xf<<19) | SCU0PLLParam(x)&0xf<<19 }
+// Cfgsdisable returns bit [4]: Disable writes to the secure interrupt controller configuration.
+func (v SCU0PspCtrl1) Cfgsdisable() bool { return v&(1<<4) != 0 }
 
-// Off returns OFF: PLL power off. 1 = PLL powered down (no output clock). 0 = PLL operating normally.
-func (v SCU0PLLParam) Off() bool { return v&(1<<23) != 0 }
+// WithCfgsdisable returns v with another Cfgsdisable.
+func (v SCU0PspCtrl1) WithCfgsdisable(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
 
-// WithOff returns v with another Off.
-func (v SCU0PLLParam) WithOff(on bool) SCU0PLLParam {
+// Cp15sdisable returns bit [5]: Disable writes to the secure CP15 registers.
+func (v SCU0PspCtrl1) Cp15sdisable() bool { return v&(1<<5) != 0 }
+
+// WithCp15sdisable returns v with another Cp15sdisable.
+func (v SCU0PspCtrl1) WithCp15sdisable(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Spniden returns bit [6]: Non-invasive debug enable in the secure world.
+func (v SCU0PspCtrl1) Spniden() bool { return v&(1<<6) != 0 }
+
+// WithSpniden returns v with another Spniden.
+func (v SCU0PspCtrl1) WithSpniden(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Niden returns bit [7]: Non-invasive debug enable.
+func (v SCU0PspCtrl1) Niden() bool { return v&(1<<7) != 0 }
+
+// WithNiden returns v with another Niden.
+func (v SCU0PspCtrl1) WithNiden(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Spiden returns bit [8]: Invasive debug enable in the secure world.
+func (v SCU0PspCtrl1) Spiden() bool { return v&(1<<8) != 0 }
+
+// WithSpiden returns v with another Spiden.
+func (v SCU0PspCtrl1) WithSpiden(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Dbgen returns bit [9]: Invasive debug enable.
+func (v SCU0PspCtrl1) Dbgen() bool { return v&(1<<9) != 0 }
+
+// WithDbgen returns v with another Dbgen.
+func (v SCU0PspCtrl1) WithDbgen(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// CsDbgen returns bit [10]: CoreSight invasive debug enable.
+func (v SCU0PspCtrl1) CsDbgen() bool { return v&(1<<10) != 0 }
+
+// WithCsDbgen returns v with another CsDbgen.
+func (v SCU0PspCtrl1) WithCsDbgen(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// CsNiden returns bit [11]: CoreSight non-invasive debug enable.
+func (v SCU0PspCtrl1) CsNiden() bool { return v&(1<<11) != 0 }
+
+// WithCsNiden returns v with another CsNiden.
+func (v SCU0PspCtrl1) WithCsNiden(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// L2TestMode returns bit [12]: L2 cache test mode.
+func (v SCU0PspCtrl1) L2TestMode() bool { return v&(1<<12) != 0 }
+
+// WithL2TestMode returns v with another L2TestMode.
+func (v SCU0PspCtrl1) WithL2TestMode(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// L2TestRnm returns bit [13]: L2 cache test setting RNM.
+func (v SCU0PspCtrl1) L2TestRnm() bool { return v&(1<<13) != 0 }
+
+// WithL2TestRnm returns v with another L2TestRnm.
+func (v SCU0PspCtrl1) WithL2TestRnm(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// L2Rme returns bit [14]: L2 cache setting RME.
+func (v SCU0PspCtrl1) L2Rme() bool { return v&(1<<14) != 0 }
+
+// WithL2Rme returns v with another L2Rme.
+func (v SCU0PspCtrl1) WithL2Rme(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// L2Rm returns bits [18:15]: L2 cache setting RM.
+func (v SCU0PspCtrl1) L2Rm() uint8 { return uint8(v >> 15 & 0xf) }
+
+// WithL2Rm returns v with another L2Rm.
+func (v SCU0PspCtrl1) WithL2Rm(x uint8) SCU0PspCtrl1 { return v&^(0xf<<15) | SCU0PspCtrl1(x)&0xf<<15 }
+
+// L2Ls returns bit [19]: L2 cache setting LS.
+func (v SCU0PspCtrl1) L2Ls() bool { return v&(1<<19) != 0 }
+
+// WithL2Ls returns v with another L2Ls.
+func (v SCU0PspCtrl1) WithL2Ls(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// L2Bc1 returns bit [20]: L2 cache setting BC1.
+func (v SCU0PspCtrl1) L2Bc1() bool { return v&(1<<20) != 0 }
+
+// WithL2Bc1 returns v with another L2Bc1.
+func (v SCU0PspCtrl1) WithL2Bc1(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// L2Bc2 returns bit [21]: L2 cache setting BC2.
+func (v SCU0PspCtrl1) L2Bc2() bool { return v&(1<<21) != 0 }
+
+// WithL2Bc2 returns v with another L2Bc2.
+func (v SCU0PspCtrl1) WithL2Bc2(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// L2Tsvalue returns bit [22]: L2 cache setting TSVALUE.
+func (v SCU0PspCtrl1) L2Tsvalue() bool { return v&(1<<22) != 0 }
+
+// WithL2Tsvalue returns v with another L2Tsvalue.
+func (v SCU0PspCtrl1) WithL2Tsvalue(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// BridgeReadDelay returns bits [25:23]: Read delay of the bridge.
+func (v SCU0PspCtrl1) BridgeReadDelay() uint8 { return uint8(v >> 23 & 0x7) }
+
+// WithBridgeReadDelay returns v with another BridgeReadDelay.
+func (v SCU0PspCtrl1) WithBridgeReadDelay(x uint8) SCU0PspCtrl1 {
+	return v&^(0x7<<23) | SCU0PspCtrl1(x)&0x7<<23
+}
+
+// BridgeWbe0En returns bit [26]: Enable the bridge's write byte enable 0 check.
+func (v SCU0PspCtrl1) BridgeWbe0En() bool { return v&(1<<26) != 0 }
+
+// WithBridgeWbe0En returns v with another BridgeWbe0En.
+func (v SCU0PspCtrl1) WithBridgeWbe0En(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// BridgeOooOff returns bit [27]: Switch off out-of-order handling in the bridge.
+func (v SCU0PspCtrl1) BridgeOooOff() bool { return v&(1<<27) != 0 }
+
+// WithBridgeOooOff returns v with another BridgeOooOff.
+func (v SCU0PspCtrl1) WithBridgeOooOff(on bool) SCU0PspCtrl1 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// SCU0PspCtrl2: Control of the PSP, part 2.
+type SCU0PspCtrl2 uint32
+
+// BridgeWbe0IntEn returns bit [0]: Interrupt when the bridge sees write byte enable 0.
+func (v SCU0PspCtrl2) BridgeWbe0IntEn() bool { return v&1 != 0 }
+
+// WithBridgeWbe0IntEn returns v with another BridgeWbe0IntEn.
+func (v SCU0PspCtrl2) WithBridgeWbe0IntEn(on bool) SCU0PspCtrl2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SCU0PspCtrl3: Control of the PSP, part 3.
+type SCU0PspCtrl3 uint32
+
+// BridgeWbe0IntClr returns bit [0]: Clear the interrupt of the bridge's write byte enable 0 check.
+func (v SCU0PspCtrl3) BridgeWbe0IntClr() bool { return v&1 != 0 }
+
+// WithBridgeWbe0IntClr returns v with another BridgeWbe0IntClr.
+func (v SCU0PspCtrl3) WithBridgeWbe0IntClr(on bool) SCU0PspCtrl3 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SCU0PspDebug0: Debug read-back of the PSP, part 0.
+type SCU0PspDebug0 uint32
+
+// Value returns bits [3:0]: Value.
+func (v SCU0PspDebug0) Value() uint8 { return uint8(v & 0xf) }
+
+// WithValue returns v with another Value.
+func (v SCU0PspDebug0) WithValue(x uint8) SCU0PspDebug0 { return v&^0xf | SCU0PspDebug0(x)&0xf }
+
+// SCU0PspPmuEvent: PMU event bits of PSP core 0 to 3.
+type SCU0PspPmuEvent uint32
+
+// Events returns bits [29:0]: Event bits.
+func (v SCU0PspPmuEvent) Events() uint32 { return uint32(v & 0x3fffffff) }
+
+// WithEvents returns v with another Events.
+func (v SCU0PspPmuEvent) WithEvents(x uint32) SCU0PspPmuEvent {
+	return v&^0x3fffffff | SCU0PspPmuEvent(x)&0x3fffffff
+}
+
+// SCU0RcrstLog: Counter of RCRST# events of PCIe 1.
+type SCU0RcrstLog uint32
+
+// Count returns bits [3:0] (read-only): Number of RCRST# resets seen.
+func (v SCU0RcrstLog) Count() uint8 { return uint8(v & 0xf) }
+
+// WithCount returns v with another Count.
+func (v SCU0RcrstLog) WithCount(x uint8) SCU0RcrstLog { return v&^0xf | SCU0RcrstLog(x)&0xf }
+
+// CountClear returns bit [4] (write-only): Write 0 to clear COUNT.
+func (v SCU0RcrstLog) CountClear() bool { return v&(1<<4) != 0 }
+
+// WithCountClear returns v with another CountClear.
+func (v SCU0RcrstLog) WithCountClear(on bool) SCU0RcrstLog {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// SCU0ResetLog1: Reset events, set 1. A bit is set when that reset happened. Write 1 to clear.
+type SCU0ResetLog1 uint32
+
+// SrstPin returns bit [0] (write 1 to clear): Reset by pin SRST#.
+func (v SCU0ResetLog1) SrstPin() bool { return v&1 != 0 }
+
+// WithSrstPin returns v with another SrstPin.
+func (v SCU0ResetLog1) WithSrstPin(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// ExtrstPin returns bit [1] (write 1 to clear): Reset by pin EXTRST#.
+func (v SCU0ResetLog1) ExtrstPin() bool { return v&(1<<1) != 0 }
+
+// WithExtrstPin returns v with another ExtrstPin.
+func (v SCU0ResetLog1) WithExtrstPin(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Mmc returns bit [3] (write 1 to clear): MMC controller reset.
+func (v SCU0ResetLog1) Mmc() bool { return v&(1<<3) != 0 }
+
+// WithMmc returns v with another Mmc.
+func (v SCU0ResetLog1) WithMmc(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PerstPin returns bit [4] (write 1 to clear): Reset by pin PERST#.
+func (v SCU0ResetLog1) PerstPin() bool { return v&(1<<4) != 0 }
+
+// WithPerstPin returns v with another PerstPin.
+func (v SCU0ResetLog1) WithPerstPin(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RcrstPin returns bit [5] (write 1 to clear): Reset by pin RCRST#.
+func (v SCU0ResetLog1) RcrstPin() bool { return v&(1<<5) != 0 }
+
+// WithRcrstPin returns v with another RcrstPin.
+func (v SCU0ResetLog1) WithRcrstPin(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SsprstPin returns bit [6] (write 1 to clear): Reset by pin SSPRST#.
+func (v SCU0ResetLog1) SsprstPin() bool { return v&(1<<6) != 0 }
+
+// WithSsprstPin returns v with another SsprstPin.
+func (v SCU0ResetLog1) WithSsprstPin(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// BspiBootWDT returns bit [7] (write 1 to clear): Reset by the watchdog of the BSPI boot.
+func (v SCU0ResetLog1) BspiBootWDT() bool { return v&(1<<7) != 0 }
+
+// WithBspiBootWDT returns v with another BspiBootWDT.
+func (v SCU0ResetLog1) WithBspiBootWDT(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SrstOrWDT returns bit [8] (write 1 to clear): Reset by pin SRST# or by the full chip watchdog.
+func (v SCU0ResetLog1) SrstOrWDT() bool { return v&(1<<8) != 0 }
+
+// WithSrstOrWDT returns v with another SrstOrWDT.
+func (v SCU0ResetLog1) WithSrstOrWDT(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PinTrap returns bit [9] (write 1 to clear): Pin trap and OTP trap reset.
+func (v SCU0ResetLog1) PinTrap() bool { return v&(1<<9) != 0 }
+
+// WithPinTrap returns v with another PinTrap.
+func (v SCU0ResetLog1) WithPinTrap(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PLL returns bit [10] (write 1 to clear): PLL reset.
+func (v SCU0ResetLog1) PLL() bool { return v&(1<<10) != 0 }
+
+// WithPLL returns v with another PLL.
+func (v SCU0ResetLog1) WithPLL(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PwrstPin returns bit [11] (write 1 to clear): Reset by pin PWRST#.
+func (v SCU0ResetLog1) PwrstPin() bool { return v&(1<<11) != 0 }
+
+// WithPwrstPin returns v with another PwrstPin.
+func (v SCU0ResetLog1) WithPwrstPin(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Psp returns bit [12] (write 1 to clear): PSP reset.
+func (v SCU0ResetLog1) Psp() bool { return v&(1<<12) != 0 }
+
+// WithPsp returns v with another Psp.
+func (v SCU0ResetLog1) WithPsp(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// SOC returns bit [13] (write 1 to clear): SoC controllers reset.
+func (v SCU0ResetLog1) SOC() bool { return v&(1<<13) != 0 }
+
+// WithSOC returns v with another SOC.
+func (v SCU0ResetLog1) WithSOC(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// AHB returns bit [14] (write 1 to clear): AHB bus reset.
+func (v SCU0ResetLog1) AHB() bool { return v&(1<<14) != 0 }
+
+// WithAHB returns v with another AHB.
+func (v SCU0ResetLog1) WithAHB(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SLI returns bit [15] (write 1 to clear): SLI internal bridge reset.
+func (v SCU0ResetLog1) SLI() bool { return v&(1<<15) != 0 }
+
+// WithSLI returns v with another SLI.
+func (v SCU0ResetLog1) WithSLI(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// USB11 returns bit [16] (write 1 to clear): USB 1.1 host controller reset.
+func (v SCU0ResetLog1) USB11() bool { return v&(1<<16) != 0 }
+
+// WithUSB11 returns v with another USB11.
+func (v SCU0ResetLog1) WithUSB11(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// USB0Bus returns bit [17] (write 1 to clear): USB 0 MBUS and AHB bus reset.
+func (v SCU0ResetLog1) USB0Bus() bool { return v&(1<<17) != 0 }
+
+// WithUSB0Bus returns v with another USB0Bus.
+func (v SCU0ResetLog1) WithUSB0Bus(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// USB0Vhub returns bit [18] (write 1 to clear): USB 0 virtual hub reset.
+func (v SCU0ResetLog1) USB0Vhub() bool { return v&(1<<18) != 0 }
+
+// WithUSB0Vhub returns v with another USB0Vhub.
+func (v SCU0ResetLog1) WithUSB0Vhub(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// USB1Bus returns bit [19] (write 1 to clear): USB 1 MBUS and AHB bus reset.
+func (v SCU0ResetLog1) USB1Bus() bool { return v&(1<<19) != 0 }
+
+// WithUSB1Bus returns v with another USB1Bus.
+func (v SCU0ResetLog1) WithUSB1Bus(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// USB1Vhub returns bit [20] (write 1 to clear): USB 1 virtual hub reset.
+func (v SCU0ResetLog1) USB1Vhub() bool { return v&(1<<20) != 0 }
+
+// WithUSB1Vhub returns v with another USB1Vhub.
+func (v SCU0ResetLog1) WithUSB1Vhub(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Ve returns bit [21] (write 1 to clear): Video engine reset.
+func (v SCU0ResetLog1) Ve() bool { return v&(1<<21) != 0 }
+
+// WithVe returns v with another Ve.
+func (v SCU0ResetLog1) WithVe(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Rvas0 returns bit [22] (write 1 to clear): RVAS 0 reset.
+func (v SCU0ResetLog1) Rvas0() bool { return v&(1<<22) != 0 }
+
+// WithRvas0 returns v with another Rvas0.
+func (v SCU0ResetLog1) WithRvas0(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// XDMA0 returns bit [23] (write 1 to clear): XDMA 0 reset.
+func (v SCU0ResetLog1) XDMA0() bool { return v&(1<<23) != 0 }
+
+// WithXDMA0 returns v with another XDMA0.
+func (v SCU0ResetLog1) WithXDMA0(on bool) SCU0ResetLog1 {
 	if on {
 		return v | 1<<23
 	}
 	return v &^ (1 << 23)
 }
 
-// Bypass returns BYPASS: PLL bypass. 1 = PLL output is bypassed; reference clock (25 MHz) drives output.
-func (v SCU0PLLParam) Bypass() bool { return v&(1<<24) != 0 }
+// XDMA1 returns bit [24] (write 1 to clear): XDMA 1 reset.
+func (v SCU0ResetLog1) XDMA1() bool { return v&(1<<24) != 0 }
 
-// WithBypass returns v with another Bypass.
-func (v SCU0PLLParam) WithBypass(on bool) SCU0PLLParam {
+// WithXDMA1 returns v with another XDMA1.
+func (v SCU0ResetLog1) WithXDMA1(on bool) SCU0ResetLog1 {
 	if on {
 		return v | 1<<24
 	}
 	return v &^ (1 << 24)
 }
 
-// Reset returns RESET: PLL reset. 1 = PLL held in reset (use while reprogramming M/N/P). 0 = PLL operating; wait for LOCK before use.
-func (v SCU0PLLParam) Reset() bool { return v&(1<<25) != 0 }
+// DP returns bit [25] (write 1 to clear): DisplayPort controller reset.
+func (v SCU0ResetLog1) DP() bool { return v&(1<<25) != 0 }
 
-// WithReset returns v with another Reset.
-func (v SCU0PLLParam) WithReset(on bool) SCU0PLLParam {
+// WithDP returns v with another DP.
+func (v SCU0ResetLog1) WithDP(on bool) SCU0ResetLog1 {
 	if on {
 		return v | 1<<25
 	}
 	return v &^ (1 << 25)
 }
 
-// SCU0RstCtrl1: System Reset Control 1 / Clear 1. Used by both RST_CTRL1 (assert reset) and RST_CLR1 (de-assert reset).
+// DPMCU returns bit [26] (write 1 to clear): DisplayPort microcontroller reset.
+func (v SCU0ResetLog1) DPMCU() bool { return v&(1<<26) != 0 }
+
+// WithDPMCU returns v with another DPMCU.
+func (v SCU0ResetLog1) WithDPMCU(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// H2X0 returns bit [28] (write 1 to clear): AHB to PCIe 0 bridge reset.
+func (v SCU0ResetLog1) H2X0() bool { return v&(1<<28) != 0 }
+
+// WithH2X0 returns v with another H2X0.
+func (v SCU0ResetLog1) WithH2X0(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// MSI0 returns bit [30] (write 1 to clear): MSI controller reset.
+func (v SCU0ResetLog1) MSI0() bool { return v&(1<<30) != 0 }
+
+// WithMSI0 returns v with another MSI0.
+func (v SCU0ResetLog1) WithMSI0(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// EMMC returns bit [31] (write 1 to clear): eMMC controller reset.
+func (v SCU0ResetLog1) EMMC() bool { return v&(1<<31) != 0 }
+
+// WithEMMC returns v with another EMMC.
+func (v SCU0ResetLog1) WithEMMC(on bool) SCU0ResetLog1 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0ResetLog2: Reset events, set 2. Write 1 to clear.
+type SCU0ResetLog2 uint32
+
+// GPIO18 returns bit [0] (write 1 to clear): GPIO controller of the 1.8 V pins reset.
+func (v SCU0ResetLog2) GPIO18() bool { return v&1 != 0 }
+
+// WithGPIO18 returns v with another GPIO18.
+func (v SCU0ResetLog2) WithGPIO18(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// Jtagm0 returns bit [1] (write 1 to clear): JTAG master 0 reset.
+func (v SCU0ResetLog2) Jtagm0() bool { return v&(1<<1) != 0 }
+
+// WithJtagm0 returns v with another Jtagm0.
+func (v SCU0ResetLog2) WithJtagm0(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Mmc returns bit [2] (write 1 to clear): MMC controller reset.
+func (v SCU0ResetLog2) Mmc() bool { return v&(1<<2) != 0 }
+
+// WithMmc returns v with another Mmc.
+func (v SCU0ResetLog2) WithMmc(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// SSP returns bit [3] (write 1 to clear): SSP reset.
+func (v SCU0ResetLog2) SSP() bool { return v&(1<<3) != 0 }
+
+// WithSSP returns v with another SSP.
+func (v SCU0ResetLog2) WithSSP(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// HACE returns bit [4] (write 1 to clear): Hash and crypto engine reset.
+func (v SCU0ResetLog2) HACE() bool { return v&(1<<4) != 0 }
+
+// WithHACE returns v with another HACE.
+func (v SCU0ResetLog2) WithHACE(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Crt returns bit [5] (write 1 to clear): CRT controller reset.
+func (v SCU0ResetLog2) Crt() bool { return v&(1<<5) != 0 }
+
+// WithCrt returns v with another Crt.
+func (v SCU0ResetLog2) WithCrt(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// G2d returns bit [6] (write 1 to clear): 2D engine reset.
+func (v SCU0ResetLog2) G2d() bool { return v&(1<<6) != 0 }
+
+// WithG2d returns v with another G2d.
+func (v SCU0ResetLog2) WithG2d(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// UART4 returns bit [7] (write 1 to clear): UART 4 reset.
+func (v SCU0ResetLog2) UART4() bool { return v&(1<<7) != 0 }
+
+// WithUART4 returns v with another UART4.
+func (v SCU0ResetLog2) WithUART4(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Uartdbg returns bit [8] (write 1 to clear): Debug UART reset.
+func (v SCU0ResetLog2) Uartdbg() bool { return v&(1<<8) != 0 }
+
+// WithUartdbg returns v with another Uartdbg.
+func (v SCU0ResetLog2) WithUartdbg(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// TSP returns bit [9] (write 1 to clear): TSP reset.
+func (v SCU0ResetLog2) TSP() bool { return v&(1<<9) != 0 }
+
+// WithTSP returns v with another TSP.
+func (v SCU0ResetLog2) WithTSP(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// MCTP0 returns bit [10] (write 1 to clear): MCTP 0 reset.
+func (v SCU0ResetLog2) MCTP0() bool { return v&(1<<10) != 0 }
+
+// WithMCTP0 returns v with another MCTP0.
+func (v SCU0ResetLog2) WithMCTP0(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// MCTP1 returns bit [11] (write 1 to clear): MCTP 1 reset.
+func (v SCU0ResetLog2) MCTP1() bool { return v&(1<<11) != 0 }
+
+// WithMCTP1 returns v with another MCTP1.
+func (v SCU0ResetLog2) WithMCTP1(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// H2X1 returns bit [12] (write 1 to clear): AHB to PCIe 1 bridge reset.
+func (v SCU0ResetLog2) H2X1() bool { return v&(1<<12) != 0 }
+
+// WithH2X1 returns v with another H2X1.
+func (v SCU0ResetLog2) WithH2X1(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// UFS returns bit [13] (write 1 to clear): UFS controller reset.
+func (v SCU0ResetLog2) UFS() bool { return v&(1<<13) != 0 }
+
+// WithUFS returns v with another UFS.
+func (v SCU0ResetLog2) WithUFS(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// G2d1 returns bit [14] (write 1 to clear): 2D engine 1 reset.
+func (v SCU0ResetLog2) G2d1() bool { return v&(1<<14) != 0 }
+
+// WithG2d1 returns v with another G2d1.
+func (v SCU0ResetLog2) WithG2d1(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Sm3 returns bit [15] (write 1 to clear): SM3 engine reset.
+func (v SCU0ResetLog2) Sm3() bool { return v&(1<<15) != 0 }
+
+// WithSm3 returns v with another Sm3.
+func (v SCU0ResetLog2) WithSm3(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Sm4 returns bit [16] (write 1 to clear): SM4 engine reset.
+func (v SCU0ResetLog2) Sm4() bool { return v&(1<<16) != 0 }
+
+// WithSm4 returns v with another Sm4.
+func (v SCU0ResetLog2) WithSm4(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// RSA returns bit [17] (write 1 to clear): RSA engine reset.
+func (v SCU0ResetLog2) RSA() bool { return v&(1<<17) != 0 }
+
+// WithRSA returns v with another RSA.
+func (v SCU0ResetLog2) WithRSA(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// SHA3 returns bit [18] (write 1 to clear): SHA3 engine reset.
+func (v SCU0ResetLog2) SHA3() bool { return v&(1<<18) != 0 }
+
+// WithSHA3 returns v with another SHA3.
+func (v SCU0ResetLog2) WithSHA3(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// ECC returns bit [19] (write 1 to clear): ECC engine reset.
+func (v SCU0ResetLog2) ECC() bool { return v&(1<<19) != 0 }
+
+// WithECC returns v with another ECC.
+func (v SCU0ResetLog2) WithECC(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// E2m0 returns bit [20] (write 1 to clear): E2M 0 bridge reset.
+func (v SCU0ResetLog2) E2m0() bool { return v&(1<<20) != 0 }
+
+// WithE2m0 returns v with another E2m0.
+func (v SCU0ResetLog2) WithE2m0(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// E2m1 returns bit [21] (write 1 to clear): E2M 1 bridge reset.
+func (v SCU0ResetLog2) E2m1() bool { return v&(1<<21) != 0 }
+
+// WithE2m1 returns v with another E2m1.
+func (v SCU0ResetLog2) WithE2m1(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// TsprstPin returns bit [22] (write 1 to clear): Reset by pin TSPRST#.
+func (v SCU0ResetLog2) TsprstPin() bool { return v&(1<<22) != 0 }
+
+// WithTsprstPin returns v with another TsprstPin.
+func (v SCU0ResetLog2) WithTsprstPin(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Rvas1 returns bit [23] (write 1 to clear): RVAS 1 reset.
+func (v SCU0ResetLog2) Rvas1() bool { return v&(1<<23) != 0 }
+
+// WithRvas1 returns v with another Rvas1.
+func (v SCU0ResetLog2) WithRvas1(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// MSI1 returns bit [24] (write 1 to clear): MSI controller 1 reset.
+func (v SCU0ResetLog2) MSI1() bool { return v&(1<<24) != 0 }
+
+// WithMSI1 returns v with another MSI1.
+func (v SCU0ResetLog2) WithMSI1(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// USB3Av2 returns bit [25] (write 1 to clear): USB 3 port A virtual hub reset.
+func (v SCU0ResetLog2) USB3Av2() bool { return v&(1<<25) != 0 }
+
+// WithUSB3Av2 returns v with another USB3Av2.
+func (v SCU0ResetLog2) WithUSB3Av2(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// USB3Av3 returns bit [26] (write 1 to clear): USB 3 port A configuration registers reset.
+func (v SCU0ResetLog2) USB3Av3() bool { return v&(1<<26) != 0 }
+
+// WithUSB3Av3 returns v with another USB3Av3.
+func (v SCU0ResetLog2) WithUSB3Av3(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// USB3Ah returns bit [27] (write 1 to clear): USB 3 port A host reset.
+func (v SCU0ResetLog2) USB3Ah() bool { return v&(1<<27) != 0 }
+
+// WithUSB3Ah returns v with another USB3Ah.
+func (v SCU0ResetLog2) WithUSB3Ah(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// USB3Bv2 returns bit [28] (write 1 to clear): USB 3 port B virtual hub reset.
+func (v SCU0ResetLog2) USB3Bv2() bool { return v&(1<<28) != 0 }
+
+// WithUSB3Bv2 returns v with another USB3Bv2.
+func (v SCU0ResetLog2) WithUSB3Bv2(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// USB3Bv3 returns bit [29] (write 1 to clear): USB 3 port B configuration registers reset.
+func (v SCU0ResetLog2) USB3Bv3() bool { return v&(1<<29) != 0 }
+
+// WithUSB3Bv3 returns v with another USB3Bv3.
+func (v SCU0ResetLog2) WithUSB3Bv3(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// USB3Bh returns bit [30] (write 1 to clear): USB 3 port B host reset.
+func (v SCU0ResetLog2) USB3Bh() bool { return v&(1<<30) != 0 }
+
+// WithUSB3Bh returns v with another USB3Bh.
+func (v SCU0ResetLog2) WithUSB3Bh(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Abr returns bit [31] (write 1 to clear): Alternate boot reset.
+func (v SCU0ResetLog2) Abr() bool { return v&(1<<31) != 0 }
+
+// WithAbr returns v with another Abr.
+func (v SCU0ResetLog2) WithAbr(on bool) SCU0ResetLog2 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0ResetLog3: Reset events of the watchdogs 0 to 7. Write 1 to clear. Per watchdog: SOC = SoC reset, FULL = full chip reset, PSP = PSP reset, SW = reset by software. Of watchdog 6 only the bits for SoC and full chip reset are known.
+type SCU0ResetLog3 uint32
+
+// WDT0SOC returns bit [0] (write 1 to clear): Watchdog 0: SoC reset.
+func (v SCU0ResetLog3) WDT0SOC() bool { return v&1 != 0 }
+
+// WithWDT0SOC returns v with another WDT0SOC.
+func (v SCU0ResetLog3) WithWDT0SOC(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WDT0Full returns bit [1] (write 1 to clear): Watchdog 0: full chip reset.
+func (v SCU0ResetLog3) WDT0Full() bool { return v&(1<<1) != 0 }
+
+// WithWDT0Full returns v with another WDT0Full.
+func (v SCU0ResetLog3) WithWDT0Full(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// WDT0Psp returns bit [2] (write 1 to clear): Watchdog 0: PSP reset.
+func (v SCU0ResetLog3) WDT0Psp() bool { return v&(1<<2) != 0 }
+
+// WithWDT0Psp returns v with another WDT0Psp.
+func (v SCU0ResetLog3) WithWDT0Psp(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WDT0Sw returns bit [3] (write 1 to clear): Watchdog 0: reset by software.
+func (v SCU0ResetLog3) WDT0Sw() bool { return v&(1<<3) != 0 }
+
+// WithWDT0Sw returns v with another WDT0Sw.
+func (v SCU0ResetLog3) WithWDT0Sw(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// WDT1SOC returns bit [4] (write 1 to clear): Watchdog 1: SoC reset.
+func (v SCU0ResetLog3) WDT1SOC() bool { return v&(1<<4) != 0 }
+
+// WithWDT1SOC returns v with another WDT1SOC.
+func (v SCU0ResetLog3) WithWDT1SOC(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// WDT1Full returns bit [5] (write 1 to clear): Watchdog 1: full chip reset.
+func (v SCU0ResetLog3) WDT1Full() bool { return v&(1<<5) != 0 }
+
+// WithWDT1Full returns v with another WDT1Full.
+func (v SCU0ResetLog3) WithWDT1Full(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// WDT1Psp returns bit [6] (write 1 to clear): Watchdog 1: PSP reset.
+func (v SCU0ResetLog3) WDT1Psp() bool { return v&(1<<6) != 0 }
+
+// WithWDT1Psp returns v with another WDT1Psp.
+func (v SCU0ResetLog3) WithWDT1Psp(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// WDT1Sw returns bit [7] (write 1 to clear): Watchdog 1: reset by software.
+func (v SCU0ResetLog3) WDT1Sw() bool { return v&(1<<7) != 0 }
+
+// WithWDT1Sw returns v with another WDT1Sw.
+func (v SCU0ResetLog3) WithWDT1Sw(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// WDT2SOC returns bit [8] (write 1 to clear): Watchdog 2: SoC reset.
+func (v SCU0ResetLog3) WDT2SOC() bool { return v&(1<<8) != 0 }
+
+// WithWDT2SOC returns v with another WDT2SOC.
+func (v SCU0ResetLog3) WithWDT2SOC(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// WDT2Full returns bit [9] (write 1 to clear): Watchdog 2: full chip reset.
+func (v SCU0ResetLog3) WDT2Full() bool { return v&(1<<9) != 0 }
+
+// WithWDT2Full returns v with another WDT2Full.
+func (v SCU0ResetLog3) WithWDT2Full(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// WDT2Psp returns bit [10] (write 1 to clear): Watchdog 2: PSP reset.
+func (v SCU0ResetLog3) WDT2Psp() bool { return v&(1<<10) != 0 }
+
+// WithWDT2Psp returns v with another WDT2Psp.
+func (v SCU0ResetLog3) WithWDT2Psp(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// WDT2Sw returns bit [11] (write 1 to clear): Watchdog 2: reset by software.
+func (v SCU0ResetLog3) WDT2Sw() bool { return v&(1<<11) != 0 }
+
+// WithWDT2Sw returns v with another WDT2Sw.
+func (v SCU0ResetLog3) WithWDT2Sw(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// WDT3SOC returns bit [12] (write 1 to clear): Watchdog 3: SoC reset.
+func (v SCU0ResetLog3) WDT3SOC() bool { return v&(1<<12) != 0 }
+
+// WithWDT3SOC returns v with another WDT3SOC.
+func (v SCU0ResetLog3) WithWDT3SOC(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// WDT3Full returns bit [13] (write 1 to clear): Watchdog 3: full chip reset.
+func (v SCU0ResetLog3) WDT3Full() bool { return v&(1<<13) != 0 }
+
+// WithWDT3Full returns v with another WDT3Full.
+func (v SCU0ResetLog3) WithWDT3Full(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// WDT3Psp returns bit [14] (write 1 to clear): Watchdog 3: PSP reset.
+func (v SCU0ResetLog3) WDT3Psp() bool { return v&(1<<14) != 0 }
+
+// WithWDT3Psp returns v with another WDT3Psp.
+func (v SCU0ResetLog3) WithWDT3Psp(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// WDT3Sw returns bit [15] (write 1 to clear): Watchdog 3: reset by software.
+func (v SCU0ResetLog3) WDT3Sw() bool { return v&(1<<15) != 0 }
+
+// WithWDT3Sw returns v with another WDT3Sw.
+func (v SCU0ResetLog3) WithWDT3Sw(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// WDT4SOC returns bit [16] (write 1 to clear): Watchdog 4: SoC reset.
+func (v SCU0ResetLog3) WDT4SOC() bool { return v&(1<<16) != 0 }
+
+// WithWDT4SOC returns v with another WDT4SOC.
+func (v SCU0ResetLog3) WithWDT4SOC(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// WDT4Full returns bit [17] (write 1 to clear): Watchdog 4: full chip reset.
+func (v SCU0ResetLog3) WDT4Full() bool { return v&(1<<17) != 0 }
+
+// WithWDT4Full returns v with another WDT4Full.
+func (v SCU0ResetLog3) WithWDT4Full(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// WDT4Psp returns bit [18] (write 1 to clear): Watchdog 4: PSP reset.
+func (v SCU0ResetLog3) WDT4Psp() bool { return v&(1<<18) != 0 }
+
+// WithWDT4Psp returns v with another WDT4Psp.
+func (v SCU0ResetLog3) WithWDT4Psp(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// WDT4Sw returns bit [19] (write 1 to clear): Watchdog 4: reset by software.
+func (v SCU0ResetLog3) WDT4Sw() bool { return v&(1<<19) != 0 }
+
+// WithWDT4Sw returns v with another WDT4Sw.
+func (v SCU0ResetLog3) WithWDT4Sw(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// WDT5SOC returns bit [20] (write 1 to clear): Watchdog 5: SoC reset.
+func (v SCU0ResetLog3) WDT5SOC() bool { return v&(1<<20) != 0 }
+
+// WithWDT5SOC returns v with another WDT5SOC.
+func (v SCU0ResetLog3) WithWDT5SOC(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// WDT5Full returns bit [21] (write 1 to clear): Watchdog 5: full chip reset.
+func (v SCU0ResetLog3) WDT5Full() bool { return v&(1<<21) != 0 }
+
+// WithWDT5Full returns v with another WDT5Full.
+func (v SCU0ResetLog3) WithWDT5Full(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// WDT5Psp returns bit [22] (write 1 to clear): Watchdog 5: PSP reset.
+func (v SCU0ResetLog3) WDT5Psp() bool { return v&(1<<22) != 0 }
+
+// WithWDT5Psp returns v with another WDT5Psp.
+func (v SCU0ResetLog3) WithWDT5Psp(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// WDT5Sw returns bit [23] (write 1 to clear): Watchdog 5: reset by software.
+func (v SCU0ResetLog3) WDT5Sw() bool { return v&(1<<23) != 0 }
+
+// WithWDT5Sw returns v with another WDT5Sw.
+func (v SCU0ResetLog3) WithWDT5Sw(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// WDT6SOC returns bit [26] (write 1 to clear): Watchdog 6: SoC reset.
+func (v SCU0ResetLog3) WDT6SOC() bool { return v&(1<<26) != 0 }
+
+// WithWDT6SOC returns v with another WDT6SOC.
+func (v SCU0ResetLog3) WithWDT6SOC(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// WDT6Full returns bit [27] (write 1 to clear): Watchdog 6: full chip reset.
+func (v SCU0ResetLog3) WDT6Full() bool { return v&(1<<27) != 0 }
+
+// WithWDT6Full returns v with another WDT6Full.
+func (v SCU0ResetLog3) WithWDT6Full(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// WDT7Psp returns bit [28] (write 1 to clear): Watchdog 7: PSP reset.
+func (v SCU0ResetLog3) WDT7Psp() bool { return v&(1<<28) != 0 }
+
+// WithWDT7Psp returns v with another WDT7Psp.
+func (v SCU0ResetLog3) WithWDT7Psp(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// WDT7Sw returns bit [29] (write 1 to clear): Watchdog 7: reset by software.
+func (v SCU0ResetLog3) WDT7Sw() bool { return v&(1<<29) != 0 }
+
+// WithWDT7Sw returns v with another WDT7Sw.
+func (v SCU0ResetLog3) WithWDT7Sw(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// WDT7SOC returns bit [30] (write 1 to clear): Watchdog 7: SoC reset.
+func (v SCU0ResetLog3) WDT7SOC() bool { return v&(1<<30) != 0 }
+
+// WithWDT7SOC returns v with another WDT7SOC.
+func (v SCU0ResetLog3) WithWDT7SOC(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// WDT7Full returns bit [31] (write 1 to clear): Watchdog 7: full chip reset.
+func (v SCU0ResetLog3) WDT7Full() bool { return v&(1<<31) != 0 }
+
+// WithWDT7Full returns v with another WDT7Full.
+func (v SCU0ResetLog3) WithWDT7Full(on bool) SCU0ResetLog3 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0ResetSourceCtrl0: Reset sources, part 0: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl0 uint32
+
+// Hwstrap1 returns bit [4]: RstBMC also resets register HWSTRAP1.
+func (v SCU0ResetSourceCtrl0) Hwstrap1() bool { return v&(1<<4) != 0 }
+
+// WithHwstrap1 returns v with another Hwstrap1.
+func (v SCU0ResetSourceCtrl0) WithHwstrap1(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Hwstrap1Lock returns bit [8]: RstBMC also resets register HWSTRAP1_LOCK.
+func (v SCU0ResetSourceCtrl0) Hwstrap1Lock() bool { return v&(1<<8) != 0 }
+
+// WithHwstrap1Lock returns v with another Hwstrap1Lock.
+func (v SCU0ResetSourceCtrl0) WithHwstrap1Lock(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Hwstrap1Secure0 returns bit [9]: RstBMC also resets register HWSTRAP1_SECURE0.
+func (v SCU0ResetSourceCtrl0) Hwstrap1Secure0() bool { return v&(1<<9) != 0 }
+
+// WithHwstrap1Secure0 returns v with another Hwstrap1Secure0.
+func (v SCU0ResetSourceCtrl0) WithHwstrap1Secure0(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Hwstrap1Secure1 returns bit [10]: RstBMC also resets register HWSTRAP1_SECURE1.
+func (v SCU0ResetSourceCtrl0) Hwstrap1Secure1() bool { return v&(1<<10) != 0 }
+
+// WithHwstrap1Secure1 returns v with another Hwstrap1Secure1.
+func (v SCU0ResetSourceCtrl0) WithHwstrap1Secure1(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Hwstrap1Secure2 returns bit [11]: RstBMC also resets register HWSTRAP1_SECURE2.
+func (v SCU0ResetSourceCtrl0) Hwstrap1Secure2() bool { return v&(1<<11) != 0 }
+
+// WithHwstrap1Secure2 returns v with another Hwstrap1Secure2.
+func (v SCU0ResetSourceCtrl0) WithHwstrap1Secure2(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// OTPStrapExt0 returns bit [12]: RstBMC also resets register OTP_STRAP_EXT0.
+func (v SCU0ResetSourceCtrl0) OTPStrapExt0() bool { return v&(1<<12) != 0 }
+
+// WithOTPStrapExt0 returns v with another OTPStrapExt0.
+func (v SCU0ResetSourceCtrl0) WithOTPStrapExt0(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// OTPStrapExt1 returns bit [13]: RstBMC also resets register OTP_STRAP_EXT1.
+func (v SCU0ResetSourceCtrl0) OTPStrapExt1() bool { return v&(1<<13) != 0 }
+
+// WithOTPStrapExt1 returns v with another OTPStrapExt1.
+func (v SCU0ResetSourceCtrl0) WithOTPStrapExt1(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// ResetLog1Secure0 returns bit [21]: RstBMC also resets register RESET_LOG1_SECURE0.
+func (v SCU0ResetSourceCtrl0) ResetLog1Secure0() bool { return v&(1<<21) != 0 }
+
+// WithResetLog1Secure0 returns v with another ResetLog1Secure0.
+func (v SCU0ResetSourceCtrl0) WithResetLog1Secure0(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// ResetLog1Secure1 returns bit [22]: RstBMC also resets register RESET_LOG1_SECURE1.
+func (v SCU0ResetSourceCtrl0) ResetLog1Secure1() bool { return v&(1<<22) != 0 }
+
+// WithResetLog1Secure1 returns v with another ResetLog1Secure1.
+func (v SCU0ResetSourceCtrl0) WithResetLog1Secure1(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// ResetLog1Secure2 returns bit [23]: RstBMC also resets register RESET_LOG1_SECURE2.
+func (v SCU0ResetSourceCtrl0) ResetLog1Secure2() bool { return v&(1<<23) != 0 }
+
+// WithResetLog1Secure2 returns v with another ResetLog1Secure2.
+func (v SCU0ResetSourceCtrl0) WithResetLog1Secure2(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// ResetLog2Secure0 returns bit [25]: RstBMC also resets register RESET_LOG2_SECURE0.
+func (v SCU0ResetSourceCtrl0) ResetLog2Secure0() bool { return v&(1<<25) != 0 }
+
+// WithResetLog2Secure0 returns v with another ResetLog2Secure0.
+func (v SCU0ResetSourceCtrl0) WithResetLog2Secure0(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// ResetLog2Secure1 returns bit [26]: RstBMC also resets register RESET_LOG2_SECURE1.
+func (v SCU0ResetSourceCtrl0) ResetLog2Secure1() bool { return v&(1<<26) != 0 }
+
+// WithResetLog2Secure1 returns v with another ResetLog2Secure1.
+func (v SCU0ResetSourceCtrl0) WithResetLog2Secure1(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// ResetLog2Secure2 returns bit [27]: RstBMC also resets register RESET_LOG2_SECURE2.
+func (v SCU0ResetSourceCtrl0) ResetLog2Secure2() bool { return v&(1<<27) != 0 }
+
+// WithResetLog2Secure2 returns v with another ResetLog2Secure2.
+func (v SCU0ResetSourceCtrl0) WithResetLog2Secure2(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// ResetLog3Secure0 returns bit [29]: RstBMC also resets register RESET_LOG3_SECURE0.
+func (v SCU0ResetSourceCtrl0) ResetLog3Secure0() bool { return v&(1<<29) != 0 }
+
+// WithResetLog3Secure0 returns v with another ResetLog3Secure0.
+func (v SCU0ResetSourceCtrl0) WithResetLog3Secure0(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// ResetLog3Secure1 returns bit [30]: RstBMC also resets register RESET_LOG3_SECURE1.
+func (v SCU0ResetSourceCtrl0) ResetLog3Secure1() bool { return v&(1<<30) != 0 }
+
+// WithResetLog3Secure1 returns v with another ResetLog3Secure1.
+func (v SCU0ResetSourceCtrl0) WithResetLog3Secure1(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// ResetLog3Secure2 returns bit [31]: RstBMC also resets register RESET_LOG3_SECURE2.
+func (v SCU0ResetSourceCtrl0) ResetLog3Secure2() bool { return v&(1<<31) != 0 }
+
+// WithResetLog3Secure2 returns v with another ResetLog3Secure2.
+func (v SCU0ResetSourceCtrl0) WithResetLog3Secure2(on bool) SCU0ResetSourceCtrl0 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0ResetSourceCtrl1: Reset sources, part 1: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl1 uint32
+
+// ProbeSel returns bit [8]: RstBMC also resets register PROBE_SEL.
+func (v SCU0ResetSourceCtrl1) ProbeSel() bool { return v&(1<<8) != 0 }
+
+// WithProbeSel returns v with another ProbeSel.
+func (v SCU0ResetSourceCtrl1) WithProbeSel(on bool) SCU0ResetSourceCtrl1 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// ProbeEn returns bit [9]: RstBMC also resets register PROBE_EN.
+func (v SCU0ResetSourceCtrl1) ProbeEn() bool { return v&(1<<9) != 0 }
+
+// WithProbeEn returns v with another ProbeEn.
+func (v SCU0ResetSourceCtrl1) WithProbeEn(on bool) SCU0ResetSourceCtrl1 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// UARTDbgTimeout returns bit [10]: RstBMC also resets register UART_DBG_TIMEOUT.
+func (v SCU0ResetSourceCtrl1) UARTDbgTimeout() bool { return v&(1<<10) != 0 }
+
+// WithUARTDbgTimeout returns v with another UARTDbgTimeout.
+func (v SCU0ResetSourceCtrl1) WithUARTDbgTimeout(on bool) SCU0ResetSourceCtrl1 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// UARTDbgBaud returns bit [11]: RstBMC also resets register UART_DBG_BAUD.
+func (v SCU0ResetSourceCtrl1) UARTDbgBaud() bool { return v&(1<<11) != 0 }
+
+// WithUARTDbgBaud returns v with another UARTDbgBaud.
+func (v SCU0ResetSourceCtrl1) WithUARTDbgBaud(on bool) SCU0ResetSourceCtrl1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// MiscCtrl returns bit [16]: RstBMC also resets register MISC_CTRL.
+func (v SCU0ResetSourceCtrl1) MiscCtrl() bool { return v&(1<<16) != 0 }
+
+// WithMiscCtrl returns v with another MiscCtrl.
+func (v SCU0ResetSourceCtrl1) WithMiscCtrl(on bool) SCU0ResetSourceCtrl1 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// DebugCtrl returns bit [18]: RstBMC also resets register DEBUG_CTRL.
+func (v SCU0ResetSourceCtrl1) DebugCtrl() bool { return v&(1<<18) != 0 }
+
+// WithDebugCtrl returns v with another DebugCtrl.
+func (v SCU0ResetSourceCtrl1) WithDebugCtrl(on bool) SCU0ResetSourceCtrl1 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// SCU0ResetSourceCtrl10: Reset sources, part 10: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl10 uint32
+
+// PinmuxSecure0_0 returns bit [0]: RstBMC also resets register PINMUX_SECURE0_0.
+func (v SCU0ResetSourceCtrl10) PinmuxSecure0_0() bool { return v&1 != 0 }
+
+// WithPinmuxSecure0_0 returns v with another PinmuxSecure0_0.
+func (v SCU0ResetSourceCtrl10) WithPinmuxSecure0_0(on bool) SCU0ResetSourceCtrl10 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PinmuxSecure0_1 returns bit [1]: RstBMC also resets register PINMUX_SECURE0_1.
+func (v SCU0ResetSourceCtrl10) PinmuxSecure0_1() bool { return v&(1<<1) != 0 }
+
+// WithPinmuxSecure0_1 returns v with another PinmuxSecure0_1.
+func (v SCU0ResetSourceCtrl10) WithPinmuxSecure0_1(on bool) SCU0ResetSourceCtrl10 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PinmuxSecure0_2 returns bit [2]: RstBMC also resets register PINMUX_SECURE0_2.
+func (v SCU0ResetSourceCtrl10) PinmuxSecure0_2() bool { return v&(1<<2) != 0 }
+
+// WithPinmuxSecure0_2 returns v with another PinmuxSecure0_2.
+func (v SCU0ResetSourceCtrl10) WithPinmuxSecure0_2(on bool) SCU0ResetSourceCtrl10 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PinmuxSecure0_3 returns bit [4]: RstBMC also resets register PINMUX_SECURE0_3.
+func (v SCU0ResetSourceCtrl10) PinmuxSecure0_3() bool { return v&(1<<4) != 0 }
+
+// WithPinmuxSecure0_3 returns v with another PinmuxSecure0_3.
+func (v SCU0ResetSourceCtrl10) WithPinmuxSecure0_3(on bool) SCU0ResetSourceCtrl10 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PinmuxSecure0_4 returns bit [5]: RstBMC also resets register PINMUX_SECURE0_4.
+func (v SCU0ResetSourceCtrl10) PinmuxSecure0_4() bool { return v&(1<<5) != 0 }
+
+// WithPinmuxSecure0_4 returns v with another PinmuxSecure0_4.
+func (v SCU0ResetSourceCtrl10) WithPinmuxSecure0_4(on bool) SCU0ResetSourceCtrl10 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SCU0ResetSourceCtrl12: Reset sources, part 12: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl12 uint32
+
+// PinmuxSecure1_0 returns bit [0]: RstBMC also resets register PINMUX_SECURE1_0.
+func (v SCU0ResetSourceCtrl12) PinmuxSecure1_0() bool { return v&1 != 0 }
+
+// WithPinmuxSecure1_0 returns v with another PinmuxSecure1_0.
+func (v SCU0ResetSourceCtrl12) WithPinmuxSecure1_0(on bool) SCU0ResetSourceCtrl12 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PinmuxSecure1_1 returns bit [1]: RstBMC also resets register PINMUX_SECURE1_1.
+func (v SCU0ResetSourceCtrl12) PinmuxSecure1_1() bool { return v&(1<<1) != 0 }
+
+// WithPinmuxSecure1_1 returns v with another PinmuxSecure1_1.
+func (v SCU0ResetSourceCtrl12) WithPinmuxSecure1_1(on bool) SCU0ResetSourceCtrl12 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PinmuxSecure1_2 returns bit [2]: RstBMC also resets register PINMUX_SECURE1_2.
+func (v SCU0ResetSourceCtrl12) PinmuxSecure1_2() bool { return v&(1<<2) != 0 }
+
+// WithPinmuxSecure1_2 returns v with another PinmuxSecure1_2.
+func (v SCU0ResetSourceCtrl12) WithPinmuxSecure1_2(on bool) SCU0ResetSourceCtrl12 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PinmuxSecure1_3 returns bit [4]: RstBMC also resets register PINMUX_SECURE1_3.
+func (v SCU0ResetSourceCtrl12) PinmuxSecure1_3() bool { return v&(1<<4) != 0 }
+
+// WithPinmuxSecure1_3 returns v with another PinmuxSecure1_3.
+func (v SCU0ResetSourceCtrl12) WithPinmuxSecure1_3(on bool) SCU0ResetSourceCtrl12 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PinmuxSecure1_4 returns bit [5]: RstBMC also resets register PINMUX_SECURE1_4.
+func (v SCU0ResetSourceCtrl12) PinmuxSecure1_4() bool { return v&(1<<5) != 0 }
+
+// WithPinmuxSecure1_4 returns v with another PinmuxSecure1_4.
+func (v SCU0ResetSourceCtrl12) WithPinmuxSecure1_4(on bool) SCU0ResetSourceCtrl12 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SCU0ResetSourceCtrl14: Reset sources, part 14: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl14 uint32
+
+// PinmuxSecure2_0 returns bit [0]: RstBMC also resets register PINMUX_SECURE2_0.
+func (v SCU0ResetSourceCtrl14) PinmuxSecure2_0() bool { return v&1 != 0 }
+
+// WithPinmuxSecure2_0 returns v with another PinmuxSecure2_0.
+func (v SCU0ResetSourceCtrl14) WithPinmuxSecure2_0(on bool) SCU0ResetSourceCtrl14 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PinmuxSecure2_1 returns bit [1]: RstBMC also resets register PINMUX_SECURE2_1.
+func (v SCU0ResetSourceCtrl14) PinmuxSecure2_1() bool { return v&(1<<1) != 0 }
+
+// WithPinmuxSecure2_1 returns v with another PinmuxSecure2_1.
+func (v SCU0ResetSourceCtrl14) WithPinmuxSecure2_1(on bool) SCU0ResetSourceCtrl14 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PinmuxSecure2_2 returns bit [2]: RstBMC also resets register PINMUX_SECURE2_2.
+func (v SCU0ResetSourceCtrl14) PinmuxSecure2_2() bool { return v&(1<<2) != 0 }
+
+// WithPinmuxSecure2_2 returns v with another PinmuxSecure2_2.
+func (v SCU0ResetSourceCtrl14) WithPinmuxSecure2_2(on bool) SCU0ResetSourceCtrl14 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PinmuxSecure2_3 returns bit [4]: RstBMC also resets register PINMUX_SECURE2_3.
+func (v SCU0ResetSourceCtrl14) PinmuxSecure2_3() bool { return v&(1<<4) != 0 }
+
+// WithPinmuxSecure2_3 returns v with another PinmuxSecure2_3.
+func (v SCU0ResetSourceCtrl14) WithPinmuxSecure2_3(on bool) SCU0ResetSourceCtrl14 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PinmuxSecure2_4 returns bit [5]: RstBMC also resets register PINMUX_SECURE2_4.
+func (v SCU0ResetSourceCtrl14) PinmuxSecure2_4() bool { return v&(1<<5) != 0 }
+
+// WithPinmuxSecure2_4 returns v with another PinmuxSecure2_4.
+func (v SCU0ResetSourceCtrl14) WithPinmuxSecure2_4(on bool) SCU0ResetSourceCtrl14 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SCU0ResetSourceCtrl15: Reset sources, part 15: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl15 uint32
+
+// SmpScratch0_3 returns bit [0]: RstBMC also resets registers SMP_SCRATCH0 to SMP_SCRATCH3.
+func (v SCU0ResetSourceCtrl15) SmpScratch0_3() bool { return v&1 != 0 }
+
+// WithSmpScratch0_3 returns v with another SmpScratch0_3.
+func (v SCU0ResetSourceCtrl15) WithSmpScratch0_3(on bool) SCU0ResetSourceCtrl15 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SmpScratch4_7 returns bit [1]: RstBMC also resets registers SMP_SCRATCH4 to SMP_SCRATCH7.
+func (v SCU0ResetSourceCtrl15) SmpScratch4_7() bool { return v&(1<<1) != 0 }
+
+// WithSmpScratch4_7 returns v with another SmpScratch4_7.
+func (v SCU0ResetSourceCtrl15) WithSmpScratch4_7(on bool) SCU0ResetSourceCtrl15 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SmpScratch8_11 returns bit [2]: RstBMC also resets registers SMP_SCRATCH8 to SMP_SCRATCH11.
+func (v SCU0ResetSourceCtrl15) SmpScratch8_11() bool { return v&(1<<2) != 0 }
+
+// WithSmpScratch8_11 returns v with another SmpScratch8_11.
+func (v SCU0ResetSourceCtrl15) WithSmpScratch8_11(on bool) SCU0ResetSourceCtrl15 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// CPUScratch0_3 returns bit [3]: RstBMC also resets registers CPU_SCRATCH0 to CPU_SCRATCH3.
+func (v SCU0ResetSourceCtrl15) CPUScratch0_3() bool { return v&(1<<3) != 0 }
+
+// WithCPUScratch0_3 returns v with another CPUScratch0_3.
+func (v SCU0ResetSourceCtrl15) WithCPUScratch0_3(on bool) SCU0ResetSourceCtrl15 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// CPUScratch4_7 returns bit [4]: RstBMC also resets registers CPU_SCRATCH4 to CPU_SCRATCH7.
+func (v SCU0ResetSourceCtrl15) CPUScratch4_7() bool { return v&(1<<4) != 0 }
+
+// WithCPUScratch4_7 returns v with another CPUScratch4_7.
+func (v SCU0ResetSourceCtrl15) WithCPUScratch4_7(on bool) SCU0ResetSourceCtrl15 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// CPUScratch8_11 returns bit [5]: RstBMC also resets registers CPU_SCRATCH8 to CPU_SCRATCH11.
+func (v SCU0ResetSourceCtrl15) CPUScratch8_11() bool { return v&(1<<5) != 0 }
+
+// WithCPUScratch8_11 returns v with another CPUScratch8_11.
+func (v SCU0ResetSourceCtrl15) WithCPUScratch8_11(on bool) SCU0ResetSourceCtrl15 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// CPUScratch12_15 returns bit [6]: RstBMC also resets registers CPU_SCRATCH12 to CPU_SCRATCH15.
+func (v SCU0ResetSourceCtrl15) CPUScratch12_15() bool { return v&(1<<6) != 0 }
+
+// WithCPUScratch12_15 returns v with another CPUScratch12_15.
+func (v SCU0ResetSourceCtrl15) WithCPUScratch12_15(on bool) SCU0ResetSourceCtrl15 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// CPUScratch16_19 returns bit [7]: RstBMC also resets registers CPU_SCRATCH16 to CPU_SCRATCH19.
+func (v SCU0ResetSourceCtrl15) CPUScratch16_19() bool { return v&(1<<7) != 0 }
+
+// WithCPUScratch16_19 returns v with another CPUScratch16_19.
+func (v SCU0ResetSourceCtrl15) WithCPUScratch16_19(on bool) SCU0ResetSourceCtrl15 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SCU0ResetSourceCtrl16: Reset sources, part 16: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl16 uint32
+
+// EfuseCtrl returns bit [0]: RstBMC also resets register EFUSE_CTRL.
+func (v SCU0ResetSourceCtrl16) EfuseCtrl() bool { return v&1 != 0 }
+
+// WithEfuseCtrl returns v with another EfuseCtrl.
+func (v SCU0ResetSourceCtrl16) WithEfuseCtrl(on bool) SCU0ResetSourceCtrl16 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// EfuseTiming returns bit [1]: RstBMC also resets register EFUSE_TIMING.
+func (v SCU0ResetSourceCtrl16) EfuseTiming() bool { return v&(1<<1) != 0 }
+
+// WithEfuseTiming returns v with another EfuseTiming.
+func (v SCU0ResetSourceCtrl16) WithEfuseTiming(on bool) SCU0ResetSourceCtrl16 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SCU0ResetSourceCtrl18: Reset sources, part 18: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl18 uint32
+
+// VGA0Handshake0 returns bit [0]: RstBMC also resets register VGA0_HANDSHAKE0.
+func (v SCU0ResetSourceCtrl18) VGA0Handshake0() bool { return v&1 != 0 }
+
+// WithVGA0Handshake0 returns v with another VGA0Handshake0.
+func (v SCU0ResetSourceCtrl18) WithVGA0Handshake0(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGA0Handshake1 returns bit [1]: RstBMC also resets register VGA0_HANDSHAKE1.
+func (v SCU0ResetSourceCtrl18) VGA0Handshake1() bool { return v&(1<<1) != 0 }
+
+// WithVGA0Handshake1 returns v with another VGA0Handshake1.
+func (v SCU0ResetSourceCtrl18) WithVGA0Handshake1(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// VGA0Handshake2 returns bit [2]: RstBMC also resets register VGA0_HANDSHAKE2.
+func (v SCU0ResetSourceCtrl18) VGA0Handshake2() bool { return v&(1<<2) != 0 }
+
+// WithVGA0Handshake2 returns v with another VGA0Handshake2.
+func (v SCU0ResetSourceCtrl18) WithVGA0Handshake2(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// VGA0Handshake3 returns bit [3]: RstBMC also resets register VGA0_HANDSHAKE3.
+func (v SCU0ResetSourceCtrl18) VGA0Handshake3() bool { return v&(1<<3) != 0 }
+
+// WithVGA0Handshake3 returns v with another VGA0Handshake3.
+func (v SCU0ResetSourceCtrl18) WithVGA0Handshake3(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// VGA1Handshake0 returns bit [4]: RstBMC also resets register VGA1_HANDSHAKE0.
+func (v SCU0ResetSourceCtrl18) VGA1Handshake0() bool { return v&(1<<4) != 0 }
+
+// WithVGA1Handshake0 returns v with another VGA1Handshake0.
+func (v SCU0ResetSourceCtrl18) WithVGA1Handshake0(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// VGA1Handshake1 returns bit [5]: RstBMC also resets register VGA1_HANDSHAKE1.
+func (v SCU0ResetSourceCtrl18) VGA1Handshake1() bool { return v&(1<<5) != 0 }
+
+// WithVGA1Handshake1 returns v with another VGA1Handshake1.
+func (v SCU0ResetSourceCtrl18) WithVGA1Handshake1(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// VGA1Handshake2 returns bit [6]: RstBMC also resets register VGA1_HANDSHAKE2.
+func (v SCU0ResetSourceCtrl18) VGA1Handshake2() bool { return v&(1<<6) != 0 }
+
+// WithVGA1Handshake2 returns v with another VGA1Handshake2.
+func (v SCU0ResetSourceCtrl18) WithVGA1Handshake2(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// VGA1Handshake3 returns bit [7]: RstBMC also resets register VGA1_HANDSHAKE3.
+func (v SCU0ResetSourceCtrl18) VGA1Handshake3() bool { return v&(1<<7) != 0 }
+
+// WithVGA1Handshake3 returns v with another VGA1Handshake3.
+func (v SCU0ResetSourceCtrl18) WithVGA1Handshake3(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Reg960 returns bit [24]: RstBMC also resets the register at offset 0x960, which is unknown.
+func (v SCU0ResetSourceCtrl18) Reg960() bool { return v&(1<<24) != 0 }
+
+// WithReg960 returns v with another Reg960.
+func (v SCU0ResetSourceCtrl18) WithReg960(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Reg964 returns bit [25]: RstBMC also resets the register at offset 0x964, which is unknown.
+func (v SCU0ResetSourceCtrl18) Reg964() bool { return v&(1<<25) != 0 }
+
+// WithReg964 returns v with another Reg964.
+func (v SCU0ResetSourceCtrl18) WithReg964(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Reg968 returns bit [26]: RstBMC also resets the register at offset 0x968, which is unknown.
+func (v SCU0ResetSourceCtrl18) Reg968() bool { return v&(1<<26) != 0 }
+
+// WithReg968 returns v with another Reg968.
+func (v SCU0ResetSourceCtrl18) WithReg968(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PCIE0Conf3 returns bit [28]: RstBMC also resets register PCIE0_CONF3.
+func (v SCU0ResetSourceCtrl18) PCIE0Conf3() bool { return v&(1<<28) != 0 }
+
+// WithPCIE0Conf3 returns v with another PCIE0Conf3.
+func (v SCU0ResetSourceCtrl18) WithPCIE0Conf3(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Reg974 returns bit [29]: RstBMC also resets the register at offset 0x974, which is unknown.
+func (v SCU0ResetSourceCtrl18) Reg974() bool { return v&(1<<29) != 0 }
+
+// WithReg974 returns v with another Reg974.
+func (v SCU0ResetSourceCtrl18) WithReg974(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Reg978 returns bit [30]: RstBMC also resets the register at offset 0x978, which is unknown.
+func (v SCU0ResetSourceCtrl18) Reg978() bool { return v&(1<<30) != 0 }
+
+// WithReg978 returns v with another Reg978.
+func (v SCU0ResetSourceCtrl18) WithReg978(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Reg97c returns bit [31]: RstBMC also resets the register at offset 0x97c, which is unknown.
+func (v SCU0ResetSourceCtrl18) Reg97c() bool { return v&(1<<31) != 0 }
+
+// WithReg97c returns v with another Reg97c.
+func (v SCU0ResetSourceCtrl18) WithReg97c(on bool) SCU0ResetSourceCtrl18 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0ResetSourceCtrl19: Reset sources, part 19: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl19 uint32
+
+// Reg990 returns bit [4]: RstBMC also resets the register at offset 0x990, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg990() bool { return v&(1<<4) != 0 }
+
+// WithReg990 returns v with another Reg990.
+func (v SCU0ResetSourceCtrl19) WithReg990(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Reg994 returns bit [5]: RstBMC also resets the register at offset 0x994, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg994() bool { return v&(1<<5) != 0 }
+
+// WithReg994 returns v with another Reg994.
+func (v SCU0ResetSourceCtrl19) WithReg994(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Reg998 returns bit [6]: RstBMC also resets the register at offset 0x998, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg998() bool { return v&(1<<6) != 0 }
+
+// WithReg998 returns v with another Reg998.
+func (v SCU0ResetSourceCtrl19) WithReg998(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Reg9a0 returns bit [8]: RstBMC also resets the register at offset 0x9a0, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg9a0() bool { return v&(1<<8) != 0 }
+
+// WithReg9a0 returns v with another Reg9a0.
+func (v SCU0ResetSourceCtrl19) WithReg9a0(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Reg9a4 returns bit [9]: RstBMC also resets the register at offset 0x9a4, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg9a4() bool { return v&(1<<9) != 0 }
+
+// WithReg9a4 returns v with another Reg9a4.
+func (v SCU0ResetSourceCtrl19) WithReg9a4(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Reg9a8 returns bit [10]: RstBMC also resets the register at offset 0x9a8, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg9a8() bool { return v&(1<<10) != 0 }
+
+// WithReg9a8 returns v with another Reg9a8.
+func (v SCU0ResetSourceCtrl19) WithReg9a8(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCIE2Ctrl4 returns bit [12]: RstBMC also resets register PCIE2_CTRL4.
+func (v SCU0ResetSourceCtrl19) PCIE2Ctrl4() bool { return v&(1<<12) != 0 }
+
+// WithPCIE2Ctrl4 returns v with another PCIE2Ctrl4.
+func (v SCU0ResetSourceCtrl19) WithPCIE2Ctrl4(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Reg9b4 returns bit [13]: RstBMC also resets the register at offset 0x9b4, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg9b4() bool { return v&(1<<13) != 0 }
+
+// WithReg9b4 returns v with another Reg9b4.
+func (v SCU0ResetSourceCtrl19) WithReg9b4(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Reg9b8 returns bit [14]: RstBMC also resets the register at offset 0x9b8, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg9b8() bool { return v&(1<<14) != 0 }
+
+// WithReg9b8 returns v with another Reg9b8.
+func (v SCU0ResetSourceCtrl19) WithReg9b8(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Reg9bc returns bit [15]: RstBMC also resets the register at offset 0x9bc, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg9bc() bool { return v&(1<<15) != 0 }
+
+// WithReg9bc returns v with another Reg9bc.
+func (v SCU0ResetSourceCtrl19) WithReg9bc(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Reg9d0 returns bit [20]: RstBMC also resets the register at offset 0x9d0, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg9d0() bool { return v&(1<<20) != 0 }
+
+// WithReg9d0 returns v with another Reg9d0.
+func (v SCU0ResetSourceCtrl19) WithReg9d0(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Reg9d4 returns bit [21]: RstBMC also resets the register at offset 0x9d4, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg9d4() bool { return v&(1<<21) != 0 }
+
+// WithReg9d4 returns v with another Reg9d4.
+func (v SCU0ResetSourceCtrl19) WithReg9d4(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Reg9d8 returns bit [22]: RstBMC also resets the register at offset 0x9d8, which is unknown.
+func (v SCU0ResetSourceCtrl19) Reg9d8() bool { return v&(1<<22) != 0 }
+
+// WithReg9d8 returns v with another Reg9d8.
+func (v SCU0ResetSourceCtrl19) WithReg9d8(on bool) SCU0ResetSourceCtrl19 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// SCU0ResetSourceCtrl2: Reset sources, part 2: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl2 uint32
+
+// PspCtrl1 returns bit [0]: RstBMC also resets register PSP_CTRL1.
+func (v SCU0ResetSourceCtrl2) PspCtrl1() bool { return v&1 != 0 }
+
+// WithPspCtrl1 returns v with another PspCtrl1.
+func (v SCU0ResetSourceCtrl2) WithPspCtrl1(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PspCtrl2 returns bit [1]: RstBMC also resets register PSP_CTRL2.
+func (v SCU0ResetSourceCtrl2) PspCtrl2() bool { return v&(1<<1) != 0 }
+
+// WithPspCtrl2 returns v with another PspCtrl2.
+func (v SCU0ResetSourceCtrl2) WithPspCtrl2(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PspCtrl3 returns bit [2]: RstBMC also resets register PSP_CTRL3.
+func (v SCU0ResetSourceCtrl2) PspCtrl3() bool { return v&(1<<2) != 0 }
+
+// WithPspCtrl3 returns v with another PspCtrl3.
+func (v SCU0ResetSourceCtrl2) WithPspCtrl3(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Ca35Rel returns bit [3]: RstBMC also resets register CA35_REL.
+func (v SCU0ResetSourceCtrl2) Ca35Rel() bool { return v&(1<<3) != 0 }
+
+// WithCa35Rel returns v with another Ca35Rel.
+func (v SCU0ResetSourceCtrl2) WithCa35Rel(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Ca35Rvbar0 returns bit [4]: RstBMC also resets register CA35_RVBAR0.
+func (v SCU0ResetSourceCtrl2) Ca35Rvbar0() bool { return v&(1<<4) != 0 }
+
+// WithCa35Rvbar0 returns v with another Ca35Rvbar0.
+func (v SCU0ResetSourceCtrl2) WithCa35Rvbar0(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Ca35Rvbar1 returns bit [5]: RstBMC also resets register CA35_RVBAR1.
+func (v SCU0ResetSourceCtrl2) Ca35Rvbar1() bool { return v&(1<<5) != 0 }
+
+// WithCa35Rvbar1 returns v with another Ca35Rvbar1.
+func (v SCU0ResetSourceCtrl2) WithCa35Rvbar1(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Ca35Rvbar2 returns bit [6]: RstBMC also resets register CA35_RVBAR2.
+func (v SCU0ResetSourceCtrl2) Ca35Rvbar2() bool { return v&(1<<6) != 0 }
+
+// WithCa35Rvbar2 returns v with another Ca35Rvbar2.
+func (v SCU0ResetSourceCtrl2) WithCa35Rvbar2(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Ca35Rvbar3 returns bit [7]: RstBMC also resets register CA35_RVBAR3.
+func (v SCU0ResetSourceCtrl2) Ca35Rvbar3() bool { return v&(1<<7) != 0 }
+
+// WithCa35Rvbar3 returns v with another Ca35Rvbar3.
+func (v SCU0ResetSourceCtrl2) WithCa35Rvbar3(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SSPCtrl0 returns bit [8]: RstBMC also resets register SSP_CTRL0.
+func (v SCU0ResetSourceCtrl2) SSPCtrl0() bool { return v&(1<<8) != 0 }
+
+// WithSSPCtrl0 returns v with another SSPCtrl0.
+func (v SCU0ResetSourceCtrl2) WithSSPCtrl0(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// SSPSRAMRemap returns bit [9]: RstBMC also resets register SSP_SRAM_REMAP.
+func (v SCU0ResetSourceCtrl2) SSPSRAMRemap() bool { return v&(1<<9) != 0 }
+
+// WithSSPSRAMRemap returns v with another SSPSRAMRemap.
+func (v SCU0ResetSourceCtrl2) WithSSPSRAMRemap(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// SSPDRAMRemap returns bit [10]: RstBMC also resets register SSP_DRAM_REMAP.
+func (v SCU0ResetSourceCtrl2) SSPDRAMRemap() bool { return v&(1<<10) != 0 }
+
+// WithSSPDRAMRemap returns v with another SSPDRAMRemap.
+func (v SCU0ResetSourceCtrl2) WithSSPDRAMRemap(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SSPIcacheable returns bit [11]: RstBMC also resets register SSP_ICACHEABLE.
+func (v SCU0ResetSourceCtrl2) SSPIcacheable() bool { return v&(1<<11) != 0 }
+
+// WithSSPIcacheable returns v with another SSPIcacheable.
+func (v SCU0ResetSourceCtrl2) WithSSPIcacheable(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SSPDcacheable returns bit [12]: RstBMC also resets register SSP_DCACHEABLE.
+func (v SCU0ResetSourceCtrl2) SSPDcacheable() bool { return v&(1<<12) != 0 }
+
+// WithSSPDcacheable returns v with another SSPDcacheable.
+func (v SCU0ResetSourceCtrl2) WithSSPDcacheable(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// SSPCacheInval returns bit [13]: RstBMC also resets register SSP_CACHE_INVAL.
+func (v SCU0ResetSourceCtrl2) SSPCacheInval() bool { return v&(1<<13) != 0 }
+
+// WithSSPCacheInval returns v with another SSPCacheInval.
+func (v SCU0ResetSourceCtrl2) WithSSPCacheInval(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SSPCacheCtrl returns bit [14]: RstBMC also resets register SSP_CACHE_CTRL.
+func (v SCU0ResetSourceCtrl2) SSPCacheCtrl() bool { return v&(1<<14) != 0 }
+
+// WithSSPCacheCtrl returns v with another SSPCacheCtrl.
+func (v SCU0ResetSourceCtrl2) WithSSPCacheCtrl(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SSPTcmStart returns bit [16]: RstBMC also resets register SSP_TCM_START.
+func (v SCU0ResetSourceCtrl2) SSPTcmStart() bool { return v&(1<<16) != 0 }
+
+// WithSSPTcmStart returns v with another SSPTcmStart.
+func (v SCU0ResetSourceCtrl2) WithSSPTcmStart(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// SSPTcmSize returns bit [17]: RstBMC also resets register SSP_TCM_SIZE.
+func (v SCU0ResetSourceCtrl2) SSPTcmSize() bool { return v&(1<<17) != 0 }
+
+// WithSSPTcmSize returns v with another SSPTcmSize.
+func (v SCU0ResetSourceCtrl2) WithSSPTcmSize(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// SSPAHBStart returns bit [18]: RstBMC also resets register SSP_AHB_START.
+func (v SCU0ResetSourceCtrl2) SSPAHBStart() bool { return v&(1<<18) != 0 }
+
+// WithSSPAHBStart returns v with another SSPAHBStart.
+func (v SCU0ResetSourceCtrl2) WithSSPAHBStart(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// SSPAHBSize returns bit [19]: RstBMC also resets register SSP_AHB_SIZE.
+func (v SCU0ResetSourceCtrl2) SSPAHBSize() bool { return v&(1<<19) != 0 }
+
+// WithSSPAHBSize returns v with another SSPAHBSize.
+func (v SCU0ResetSourceCtrl2) WithSSPAHBSize(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// SSPMemStart returns bit [20]: RstBMC also resets register SSP_MEM_START.
+func (v SCU0ResetSourceCtrl2) SSPMemStart() bool { return v&(1<<20) != 0 }
+
+// WithSSPMemStart returns v with another SSPMemStart.
+func (v SCU0ResetSourceCtrl2) WithSSPMemStart(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// SSPMemSize returns bit [21]: RstBMC also resets register SSP_MEM_SIZE.
+func (v SCU0ResetSourceCtrl2) SSPMemSize() bool { return v&(1<<21) != 0 }
+
+// WithSSPMemSize returns v with another SSPMemSize.
+func (v SCU0ResetSourceCtrl2) WithSSPMemSize(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// TSPCtrl0 returns bit [24]: RstBMC also resets register TSP_CTRL0.
+func (v SCU0ResetSourceCtrl2) TSPCtrl0() bool { return v&(1<<24) != 0 }
+
+// WithTSPCtrl0 returns v with another TSPCtrl0.
+func (v SCU0ResetSourceCtrl2) WithTSPCtrl0(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TSPDRAMRemap returns bit [26]: RstBMC also resets register TSP_DRAM_REMAP.
+func (v SCU0ResetSourceCtrl2) TSPDRAMRemap() bool { return v&(1<<26) != 0 }
+
+// WithTSPDRAMRemap returns v with another TSPDRAMRemap.
+func (v SCU0ResetSourceCtrl2) WithTSPDRAMRemap(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// TSPIcacheable returns bit [27]: RstBMC also resets register TSP_ICACHEABLE.
+func (v SCU0ResetSourceCtrl2) TSPIcacheable() bool { return v&(1<<27) != 0 }
+
+// WithTSPIcacheable returns v with another TSPIcacheable.
+func (v SCU0ResetSourceCtrl2) WithTSPIcacheable(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// TSPDcacheable returns bit [28]: RstBMC also resets register TSP_DCACHEABLE.
+func (v SCU0ResetSourceCtrl2) TSPDcacheable() bool { return v&(1<<28) != 0 }
+
+// WithTSPDcacheable returns v with another TSPDcacheable.
+func (v SCU0ResetSourceCtrl2) WithTSPDcacheable(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// TSPCacheInval returns bit [29]: RstBMC also resets register TSP_CACHE_INVAL.
+func (v SCU0ResetSourceCtrl2) TSPCacheInval() bool { return v&(1<<29) != 0 }
+
+// WithTSPCacheInval returns v with another TSPCacheInval.
+func (v SCU0ResetSourceCtrl2) WithTSPCacheInval(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// TSPCacheCtrl returns bit [30]: RstBMC also resets register TSP_CACHE_CTRL.
+func (v SCU0ResetSourceCtrl2) TSPCacheCtrl() bool { return v&(1<<30) != 0 }
+
+// WithTSPCacheCtrl returns v with another TSPCacheCtrl.
+func (v SCU0ResetSourceCtrl2) WithTSPCacheCtrl(on bool) SCU0ResetSourceCtrl2 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// SCU0ResetSourceCtrl20: Reset sources, part 20: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl20 uint32
+
+// PCI0VGADidvid returns bit [0]: RstBMC also resets register PCI0_VGA_DIDVID.
+func (v SCU0ResetSourceCtrl20) PCI0VGADidvid() bool { return v&1 != 0 }
+
+// WithPCI0VGADidvid returns v with another PCI0VGADidvid.
+func (v SCU0ResetSourceCtrl20) WithPCI0VGADidvid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PCI0VGASidsvid returns bit [1]: RstBMC also resets register PCI0_VGA_SIDSVID.
+func (v SCU0ResetSourceCtrl20) PCI0VGASidsvid() bool { return v&(1<<1) != 0 }
+
+// WithPCI0VGASidsvid returns v with another PCI0VGASidsvid.
+func (v SCU0ResetSourceCtrl20) WithPCI0VGASidsvid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PCI0VGARid returns bit [2]: RstBMC also resets register PCI0_VGA_RID.
+func (v SCU0ResetSourceCtrl20) PCI0VGARid() bool { return v&(1<<2) != 0 }
+
+// WithPCI0VGARid returns v with another PCI0VGARid.
+func (v SCU0ResetSourceCtrl20) WithPCI0VGARid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PCI0VGASar0 returns bit [3]: RstBMC also resets register PCI0_VGA_SAR0.
+func (v SCU0ResetSourceCtrl20) PCI0VGASar0() bool { return v&(1<<3) != 0 }
+
+// WithPCI0VGASar0 returns v with another PCI0VGASar0.
+func (v SCU0ResetSourceCtrl20) WithPCI0VGASar0(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PCI0BMCDidvid returns bit [4]: RstBMC also resets register PCI0_BMC_DIDVID.
+func (v SCU0ResetSourceCtrl20) PCI0BMCDidvid() bool { return v&(1<<4) != 0 }
+
+// WithPCI0BMCDidvid returns v with another PCI0BMCDidvid.
+func (v SCU0ResetSourceCtrl20) WithPCI0BMCDidvid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PCI0BMCSidsvid returns bit [5]: RstBMC also resets register PCI0_BMC_SIDSVID.
+func (v SCU0ResetSourceCtrl20) PCI0BMCSidsvid() bool { return v&(1<<5) != 0 }
+
+// WithPCI0BMCSidsvid returns v with another PCI0BMCSidsvid.
+func (v SCU0ResetSourceCtrl20) WithPCI0BMCSidsvid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PCI0BMCRid returns bit [6]: RstBMC also resets register PCI0_BMC_RID.
+func (v SCU0ResetSourceCtrl20) PCI0BMCRid() bool { return v&(1<<6) != 0 }
+
+// WithPCI0BMCRid returns v with another PCI0BMCRid.
+func (v SCU0ResetSourceCtrl20) WithPCI0BMCRid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PCI0BMCSar0 returns bit [7]: RstBMC also resets register PCI0_BMC_SAR0.
+func (v SCU0ResetSourceCtrl20) PCI0BMCSar0() bool { return v&(1<<7) != 0 }
+
+// WithPCI0BMCSar0 returns v with another PCI0BMCSar0.
+func (v SCU0ResetSourceCtrl20) WithPCI0BMCSar0(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// PCI0USB2Didvid returns bit [8]: RstBMC also resets register PCI0_USB2_DIDVID.
+func (v SCU0ResetSourceCtrl20) PCI0USB2Didvid() bool { return v&(1<<8) != 0 }
+
+// WithPCI0USB2Didvid returns v with another PCI0USB2Didvid.
+func (v SCU0ResetSourceCtrl20) WithPCI0USB2Didvid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PCI0USB2Sidsvid returns bit [9]: RstBMC also resets register PCI0_USB2_SIDSVID.
+func (v SCU0ResetSourceCtrl20) PCI0USB2Sidsvid() bool { return v&(1<<9) != 0 }
+
+// WithPCI0USB2Sidsvid returns v with another PCI0USB2Sidsvid.
+func (v SCU0ResetSourceCtrl20) WithPCI0USB2Sidsvid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PCI0USB2Rid returns bit [10]: RstBMC also resets register PCI0_USB2_RID.
+func (v SCU0ResetSourceCtrl20) PCI0USB2Rid() bool { return v&(1<<10) != 0 }
+
+// WithPCI0USB2Rid returns v with another PCI0USB2Rid.
+func (v SCU0ResetSourceCtrl20) WithPCI0USB2Rid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCI0VGASar1 returns bit [11]: RstBMC also resets register PCI0_VGA_SAR1.
+func (v SCU0ResetSourceCtrl20) PCI0VGASar1() bool { return v&(1<<11) != 0 }
+
+// WithPCI0VGASar1 returns v with another PCI0VGASar1.
+func (v SCU0ResetSourceCtrl20) WithPCI0VGASar1(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// PCI0USB3Didvid returns bit [12]: RstBMC also resets register PCI0_USB3_DIDVID.
+func (v SCU0ResetSourceCtrl20) PCI0USB3Didvid() bool { return v&(1<<12) != 0 }
+
+// WithPCI0USB3Didvid returns v with another PCI0USB3Didvid.
+func (v SCU0ResetSourceCtrl20) WithPCI0USB3Didvid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// PCI0USB3Sidsvid returns bit [13]: RstBMC also resets register PCI0_USB3_SIDSVID.
+func (v SCU0ResetSourceCtrl20) PCI0USB3Sidsvid() bool { return v&(1<<13) != 0 }
+
+// WithPCI0USB3Sidsvid returns v with another PCI0USB3Sidsvid.
+func (v SCU0ResetSourceCtrl20) WithPCI0USB3Sidsvid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// PCI0USB3Rid returns bit [14]: RstBMC also resets register PCI0_USB3_RID.
+func (v SCU0ResetSourceCtrl20) PCI0USB3Rid() bool { return v&(1<<14) != 0 }
+
+// WithPCI0USB3Rid returns v with another PCI0USB3Rid.
+func (v SCU0ResetSourceCtrl20) WithPCI0USB3Rid(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// PCI0BMCSar1 returns bit [15]: RstBMC also resets register PCI0_BMC_SAR1.
+func (v SCU0ResetSourceCtrl20) PCI0BMCSar1() bool { return v&(1<<15) != 0 }
+
+// WithPCI0BMCSar1 returns v with another PCI0BMCSar1.
+func (v SCU0ResetSourceCtrl20) WithPCI0BMCSar1(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// PCI0MiscA40 returns bit [16]: RstBMC also resets register PCI0_MISC_A40.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA40() bool { return v&(1<<16) != 0 }
+
+// WithPCI0MiscA40 returns v with another PCI0MiscA40.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA40(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// PCI0MiscA44 returns bit [17]: RstBMC also resets register PCI0_MISC_A44.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA44() bool { return v&(1<<17) != 0 }
+
+// WithPCI0MiscA44 returns v with another PCI0MiscA44.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA44(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// PCI0MiscA48 returns bit [18]: RstBMC also resets register PCI0_MISC_A48.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA48() bool { return v&(1<<18) != 0 }
+
+// WithPCI0MiscA48 returns v with another PCI0MiscA48.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA48(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// PCI0MiscA4c returns bit [19]: RstBMC also resets register PCI0_MISC_A4C.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA4c() bool { return v&(1<<19) != 0 }
+
+// WithPCI0MiscA4c returns v with another PCI0MiscA4c.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA4c(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// PCI0MiscA50 returns bit [20]: RstBMC also resets register PCI0_MISC_A50.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA50() bool { return v&(1<<20) != 0 }
+
+// WithPCI0MiscA50 returns v with another PCI0MiscA50.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA50(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// PCI0MiscA54 returns bit [21]: RstBMC also resets register PCI0_MISC_A54.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA54() bool { return v&(1<<21) != 0 }
+
+// WithPCI0MiscA54 returns v with another PCI0MiscA54.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA54(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PCI0MiscA58 returns bit [22]: RstBMC also resets register PCI0_MISC_A58.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA58() bool { return v&(1<<22) != 0 }
+
+// WithPCI0MiscA58 returns v with another PCI0MiscA58.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA58(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// PCI0MiscA5c returns bit [23]: RstBMC also resets register PCI0_MISC_A5C.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA5c() bool { return v&(1<<23) != 0 }
+
+// WithPCI0MiscA5c returns v with another PCI0MiscA5c.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA5c(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// PCI0EnDMAMCTPE2m returns bit [24]: RstBMC also resets register PCI0_EN_DMA_MCTP_E2M.
+func (v SCU0ResetSourceCtrl20) PCI0EnDMAMCTPE2m() bool { return v&(1<<24) != 0 }
+
+// WithPCI0EnDMAMCTPE2m returns v with another PCI0EnDMAMCTPE2m.
+func (v SCU0ResetSourceCtrl20) WithPCI0EnDMAMCTPE2m(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// PCI0RcDMA returns bit [25]: RstBMC also resets register PCI0_RC_DMA.
+func (v SCU0ResetSourceCtrl20) PCI0RcDMA() bool { return v&(1<<25) != 0 }
+
+// WithPCI0RcDMA returns v with another PCI0RcDMA.
+func (v SCU0ResetSourceCtrl20) WithPCI0RcDMA(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// PCI0MiscA68 returns bit [26]: RstBMC also resets register PCI0_MISC_A68.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA68() bool { return v&(1<<26) != 0 }
+
+// WithPCI0MiscA68 returns v with another PCI0MiscA68.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA68(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PCI0MiscA6c returns bit [27]: RstBMC also resets register PCI0_MISC_A6C.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA6c() bool { return v&(1<<27) != 0 }
+
+// WithPCI0MiscA6c returns v with another PCI0MiscA6c.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA6c(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// PCI0Misc70 returns bit [28]: RstBMC also resets register PCI0_MISC70.
+func (v SCU0ResetSourceCtrl20) PCI0Misc70() bool { return v&(1<<28) != 0 }
+
+// WithPCI0Misc70 returns v with another PCI0Misc70.
+func (v SCU0ResetSourceCtrl20) WithPCI0Misc70(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// PCI0Misc74 returns bit [29]: RstBMC also resets register PCI0_MISC74.
+func (v SCU0ResetSourceCtrl20) PCI0Misc74() bool { return v&(1<<29) != 0 }
+
+// WithPCI0Misc74 returns v with another PCI0Misc74.
+func (v SCU0ResetSourceCtrl20) WithPCI0Misc74(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PCI0Misc78 returns bit [30]: RstBMC also resets register PCI0_MISC78.
+func (v SCU0ResetSourceCtrl20) PCI0Misc78() bool { return v&(1<<30) != 0 }
+
+// WithPCI0Misc78 returns v with another PCI0Misc78.
+func (v SCU0ResetSourceCtrl20) WithPCI0Misc78(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// PCI0MiscA7c returns bit [31]: RstBMC also resets register PCI0_MISC_A7C.
+func (v SCU0ResetSourceCtrl20) PCI0MiscA7c() bool { return v&(1<<31) != 0 }
+
+// WithPCI0MiscA7c returns v with another PCI0MiscA7c.
+func (v SCU0ResetSourceCtrl20) WithPCI0MiscA7c(on bool) SCU0ResetSourceCtrl20 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0ResetSourceCtrl21: Reset sources, part 21: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl21 uint32
+
+// PCI1VGADidvid returns bit [0]: RstBMC also resets register PCI1_VGA_DIDVID.
+func (v SCU0ResetSourceCtrl21) PCI1VGADidvid() bool { return v&1 != 0 }
+
+// WithPCI1VGADidvid returns v with another PCI1VGADidvid.
+func (v SCU0ResetSourceCtrl21) WithPCI1VGADidvid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PCI1VGASidsvid returns bit [1]: RstBMC also resets register PCI1_VGA_SIDSVID.
+func (v SCU0ResetSourceCtrl21) PCI1VGASidsvid() bool { return v&(1<<1) != 0 }
+
+// WithPCI1VGASidsvid returns v with another PCI1VGASidsvid.
+func (v SCU0ResetSourceCtrl21) WithPCI1VGASidsvid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PCI1VGARid returns bit [2]: RstBMC also resets register PCI1_VGA_RID.
+func (v SCU0ResetSourceCtrl21) PCI1VGARid() bool { return v&(1<<2) != 0 }
+
+// WithPCI1VGARid returns v with another PCI1VGARid.
+func (v SCU0ResetSourceCtrl21) WithPCI1VGARid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PCI1VGASar0 returns bit [3]: RstBMC also resets register PCI1_VGA_SAR0.
+func (v SCU0ResetSourceCtrl21) PCI1VGASar0() bool { return v&(1<<3) != 0 }
+
+// WithPCI1VGASar0 returns v with another PCI1VGASar0.
+func (v SCU0ResetSourceCtrl21) WithPCI1VGASar0(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PCI1BMCDidvid returns bit [4]: RstBMC also resets register PCI1_BMC_DIDVID.
+func (v SCU0ResetSourceCtrl21) PCI1BMCDidvid() bool { return v&(1<<4) != 0 }
+
+// WithPCI1BMCDidvid returns v with another PCI1BMCDidvid.
+func (v SCU0ResetSourceCtrl21) WithPCI1BMCDidvid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PCI1BMCSidsvid returns bit [5]: RstBMC also resets register PCI1_BMC_SIDSVID.
+func (v SCU0ResetSourceCtrl21) PCI1BMCSidsvid() bool { return v&(1<<5) != 0 }
+
+// WithPCI1BMCSidsvid returns v with another PCI1BMCSidsvid.
+func (v SCU0ResetSourceCtrl21) WithPCI1BMCSidsvid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PCI1BMCRid returns bit [6]: RstBMC also resets register PCI1_BMC_RID.
+func (v SCU0ResetSourceCtrl21) PCI1BMCRid() bool { return v&(1<<6) != 0 }
+
+// WithPCI1BMCRid returns v with another PCI1BMCRid.
+func (v SCU0ResetSourceCtrl21) WithPCI1BMCRid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PCI1BMCSar0 returns bit [7]: RstBMC also resets register PCI1_BMC_SAR0.
+func (v SCU0ResetSourceCtrl21) PCI1BMCSar0() bool { return v&(1<<7) != 0 }
+
+// WithPCI1BMCSar0 returns v with another PCI1BMCSar0.
+func (v SCU0ResetSourceCtrl21) WithPCI1BMCSar0(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// PCI1USB2Didvid returns bit [8]: RstBMC also resets register PCI1_USB2_DIDVID.
+func (v SCU0ResetSourceCtrl21) PCI1USB2Didvid() bool { return v&(1<<8) != 0 }
+
+// WithPCI1USB2Didvid returns v with another PCI1USB2Didvid.
+func (v SCU0ResetSourceCtrl21) WithPCI1USB2Didvid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PCI1USB2Sidsvid returns bit [9]: RstBMC also resets register PCI1_USB2_SIDSVID.
+func (v SCU0ResetSourceCtrl21) PCI1USB2Sidsvid() bool { return v&(1<<9) != 0 }
+
+// WithPCI1USB2Sidsvid returns v with another PCI1USB2Sidsvid.
+func (v SCU0ResetSourceCtrl21) WithPCI1USB2Sidsvid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PCI1USB2Rid returns bit [10]: RstBMC also resets register PCI1_USB2_RID.
+func (v SCU0ResetSourceCtrl21) PCI1USB2Rid() bool { return v&(1<<10) != 0 }
+
+// WithPCI1USB2Rid returns v with another PCI1USB2Rid.
+func (v SCU0ResetSourceCtrl21) WithPCI1USB2Rid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCI1VGASar1 returns bit [11]: RstBMC also resets register PCI1_VGA_SAR1.
+func (v SCU0ResetSourceCtrl21) PCI1VGASar1() bool { return v&(1<<11) != 0 }
+
+// WithPCI1VGASar1 returns v with another PCI1VGASar1.
+func (v SCU0ResetSourceCtrl21) WithPCI1VGASar1(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// PCI1USB3Didvid returns bit [12]: RstBMC also resets register PCI1_USB3_DIDVID.
+func (v SCU0ResetSourceCtrl21) PCI1USB3Didvid() bool { return v&(1<<12) != 0 }
+
+// WithPCI1USB3Didvid returns v with another PCI1USB3Didvid.
+func (v SCU0ResetSourceCtrl21) WithPCI1USB3Didvid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// PCI1USB3Sidsvid returns bit [13]: RstBMC also resets register PCI1_USB3_SIDSVID.
+func (v SCU0ResetSourceCtrl21) PCI1USB3Sidsvid() bool { return v&(1<<13) != 0 }
+
+// WithPCI1USB3Sidsvid returns v with another PCI1USB3Sidsvid.
+func (v SCU0ResetSourceCtrl21) WithPCI1USB3Sidsvid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// PCI1USB3Rid returns bit [14]: RstBMC also resets register PCI1_USB3_RID.
+func (v SCU0ResetSourceCtrl21) PCI1USB3Rid() bool { return v&(1<<14) != 0 }
+
+// WithPCI1USB3Rid returns v with another PCI1USB3Rid.
+func (v SCU0ResetSourceCtrl21) WithPCI1USB3Rid(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// PCI1BMCSar1 returns bit [15]: RstBMC also resets register PCI1_BMC_SAR1.
+func (v SCU0ResetSourceCtrl21) PCI1BMCSar1() bool { return v&(1<<15) != 0 }
+
+// WithPCI1BMCSar1 returns v with another PCI1BMCSar1.
+func (v SCU0ResetSourceCtrl21) WithPCI1BMCSar1(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// PCI1MiscAc0 returns bit [16]: RstBMC also resets register PCI1_MISC_AC0.
+func (v SCU0ResetSourceCtrl21) PCI1MiscAc0() bool { return v&(1<<16) != 0 }
+
+// WithPCI1MiscAc0 returns v with another PCI1MiscAc0.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscAc0(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// PCI1MiscAc4 returns bit [17]: RstBMC also resets register PCI1_MISC_AC4.
+func (v SCU0ResetSourceCtrl21) PCI1MiscAc4() bool { return v&(1<<17) != 0 }
+
+// WithPCI1MiscAc4 returns v with another PCI1MiscAc4.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscAc4(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// PCI1MiscAc8 returns bit [18]: RstBMC also resets register PCI1_MISC_AC8.
+func (v SCU0ResetSourceCtrl21) PCI1MiscAc8() bool { return v&(1<<18) != 0 }
+
+// WithPCI1MiscAc8 returns v with another PCI1MiscAc8.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscAc8(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// PCI1MiscAcc returns bit [19]: RstBMC also resets register PCI1_MISC_ACC.
+func (v SCU0ResetSourceCtrl21) PCI1MiscAcc() bool { return v&(1<<19) != 0 }
+
+// WithPCI1MiscAcc returns v with another PCI1MiscAcc.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscAcc(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// PCI1MiscAd0 returns bit [20]: RstBMC also resets register PCI1_MISC_AD0.
+func (v SCU0ResetSourceCtrl21) PCI1MiscAd0() bool { return v&(1<<20) != 0 }
+
+// WithPCI1MiscAd0 returns v with another PCI1MiscAd0.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscAd0(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// PCI1MiscAd4 returns bit [21]: RstBMC also resets register PCI1_MISC_AD4.
+func (v SCU0ResetSourceCtrl21) PCI1MiscAd4() bool { return v&(1<<21) != 0 }
+
+// WithPCI1MiscAd4 returns v with another PCI1MiscAd4.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscAd4(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PCI1MiscAd8 returns bit [22]: RstBMC also resets register PCI1_MISC_AD8.
+func (v SCU0ResetSourceCtrl21) PCI1MiscAd8() bool { return v&(1<<22) != 0 }
+
+// WithPCI1MiscAd8 returns v with another PCI1MiscAd8.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscAd8(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// PCI1MiscADC returns bit [23]: RstBMC also resets register PCI1_MISC_ADC.
+func (v SCU0ResetSourceCtrl21) PCI1MiscADC() bool { return v&(1<<23) != 0 }
+
+// WithPCI1MiscADC returns v with another PCI1MiscADC.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscADC(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// PCI1EnDMAMCTPE2m returns bit [24]: RstBMC also resets register PCI1_EN_DMA_MCTP_E2M.
+func (v SCU0ResetSourceCtrl21) PCI1EnDMAMCTPE2m() bool { return v&(1<<24) != 0 }
+
+// WithPCI1EnDMAMCTPE2m returns v with another PCI1EnDMAMCTPE2m.
+func (v SCU0ResetSourceCtrl21) WithPCI1EnDMAMCTPE2m(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// PCI1RcDMA returns bit [25]: RstBMC also resets register PCI1_RC_DMA.
+func (v SCU0ResetSourceCtrl21) PCI1RcDMA() bool { return v&(1<<25) != 0 }
+
+// WithPCI1RcDMA returns v with another PCI1RcDMA.
+func (v SCU0ResetSourceCtrl21) WithPCI1RcDMA(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// PCI1MiscAe8 returns bit [26]: RstBMC also resets register PCI1_MISC_AE8.
+func (v SCU0ResetSourceCtrl21) PCI1MiscAe8() bool { return v&(1<<26) != 0 }
+
+// WithPCI1MiscAe8 returns v with another PCI1MiscAe8.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscAe8(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PCI1MiscAec returns bit [27]: RstBMC also resets register PCI1_MISC_AEC.
+func (v SCU0ResetSourceCtrl21) PCI1MiscAec() bool { return v&(1<<27) != 0 }
+
+// WithPCI1MiscAec returns v with another PCI1MiscAec.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscAec(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// PCI1Misc70 returns bit [28]: RstBMC also resets register PCI1_MISC70.
+func (v SCU0ResetSourceCtrl21) PCI1Misc70() bool { return v&(1<<28) != 0 }
+
+// WithPCI1Misc70 returns v with another PCI1Misc70.
+func (v SCU0ResetSourceCtrl21) WithPCI1Misc70(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// PCI1Misc74 returns bit [29]: RstBMC also resets register PCI1_MISC74.
+func (v SCU0ResetSourceCtrl21) PCI1Misc74() bool { return v&(1<<29) != 0 }
+
+// WithPCI1Misc74 returns v with another PCI1Misc74.
+func (v SCU0ResetSourceCtrl21) WithPCI1Misc74(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PCI1Misc78 returns bit [30]: RstBMC also resets register PCI1_MISC78.
+func (v SCU0ResetSourceCtrl21) PCI1Misc78() bool { return v&(1<<30) != 0 }
+
+// WithPCI1Misc78 returns v with another PCI1Misc78.
+func (v SCU0ResetSourceCtrl21) WithPCI1Misc78(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// PCI1MiscAfc returns bit [31]: RstBMC also resets register PCI1_MISC_AFC.
+func (v SCU0ResetSourceCtrl21) PCI1MiscAfc() bool { return v&(1<<31) != 0 }
+
+// WithPCI1MiscAfc returns v with another PCI1MiscAfc.
+func (v SCU0ResetSourceCtrl21) WithPCI1MiscAfc(on bool) SCU0ResetSourceCtrl21 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0ResetSourceCtrl22: Reset sources, part 22: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl22 uint32
+
+// WriteSecure0_0 returns bit [0]: RstBMC also resets register WRITE_SECURE0_0.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_0() bool { return v&1 != 0 }
+
+// WithWriteSecure0_0 returns v with another WriteSecure0_0.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_0(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WriteSecure0_1 returns bit [1]: RstBMC also resets register WRITE_SECURE0_1.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_1() bool { return v&(1<<1) != 0 }
+
+// WithWriteSecure0_1 returns v with another WriteSecure0_1.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_1(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// WriteSecure0_2 returns bit [2]: RstBMC also resets register WRITE_SECURE0_2.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_2() bool { return v&(1<<2) != 0 }
+
+// WithWriteSecure0_2 returns v with another WriteSecure0_2.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_2(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WriteSecure0_3 returns bit [3]: RstBMC also resets register WRITE_SECURE0_3.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_3() bool { return v&(1<<3) != 0 }
+
+// WithWriteSecure0_3 returns v with another WriteSecure0_3.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_3(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// WriteSecure0_5 returns bit [5]: RstBMC also resets register WRITE_SECURE0_5.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_5() bool { return v&(1<<5) != 0 }
+
+// WithWriteSecure0_5 returns v with another WriteSecure0_5.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_5(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// WriteSecure0_6 returns bit [6]: RstBMC also resets register WRITE_SECURE0_6.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_6() bool { return v&(1<<6) != 0 }
+
+// WithWriteSecure0_6 returns v with another WriteSecure0_6.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_6(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// WriteSecure0_7 returns bit [7]: RstBMC also resets register WRITE_SECURE0_7.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_7() bool { return v&(1<<7) != 0 }
+
+// WithWriteSecure0_7 returns v with another WriteSecure0_7.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_7(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// WriteSecure0_8 returns bit [8]: RstBMC also resets register WRITE_SECURE0_8.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_8() bool { return v&(1<<8) != 0 }
+
+// WithWriteSecure0_8 returns v with another WriteSecure0_8.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_8(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// WriteSecure0_9 returns bit [9]: RstBMC also resets register WRITE_SECURE0_9.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_9() bool { return v&(1<<9) != 0 }
+
+// WithWriteSecure0_9 returns v with another WriteSecure0_9.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_9(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// WriteSecure0_15 returns bit [15]: RstBMC also resets register WRITE_SECURE0_15.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_15() bool { return v&(1<<15) != 0 }
+
+// WithWriteSecure0_15 returns v with another WriteSecure0_15.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_15(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// WriteSecure0_16 returns bit [16]: RstBMC also resets register WRITE_SECURE0_16.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_16() bool { return v&(1<<16) != 0 }
+
+// WithWriteSecure0_16 returns v with another WriteSecure0_16.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_16(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// WriteSecure0_18 returns bit [18]: RstBMC also resets register WRITE_SECURE0_18.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_18() bool { return v&(1<<18) != 0 }
+
+// WithWriteSecure0_18 returns v with another WriteSecure0_18.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_18(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// WriteSecure0_19 returns bit [19]: RstBMC also resets register WRITE_SECURE0_19.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_19() bool { return v&(1<<19) != 0 }
+
+// WithWriteSecure0_19 returns v with another WriteSecure0_19.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_19(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// WriteSecure0_20 returns bit [20]: RstBMC also resets register WRITE_SECURE0_20.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_20() bool { return v&(1<<20) != 0 }
+
+// WithWriteSecure0_20 returns v with another WriteSecure0_20.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_20(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// WriteSecure0_21 returns bit [21]: RstBMC also resets register WRITE_SECURE0_21.
+func (v SCU0ResetSourceCtrl22) WriteSecure0_21() bool { return v&(1<<21) != 0 }
+
+// WithWriteSecure0_21 returns v with another WriteSecure0_21.
+func (v SCU0ResetSourceCtrl22) WithWriteSecure0_21(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// RegB74 returns bit [29]: RstBMC also resets the register at offset 0xb74, which is unknown.
+func (v SCU0ResetSourceCtrl22) RegB74() bool { return v&(1<<29) != 0 }
+
+// WithRegB74 returns v with another RegB74.
+func (v SCU0ResetSourceCtrl22) WithRegB74(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// RegB78 returns bit [30]: RstBMC also resets the register at offset 0xb78, which is unknown.
+func (v SCU0ResetSourceCtrl22) RegB78() bool { return v&(1<<30) != 0 }
+
+// WithRegB78 returns v with another RegB78.
+func (v SCU0ResetSourceCtrl22) WithRegB78(on bool) SCU0ResetSourceCtrl22 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// SCU0ResetSourceCtrl24: Reset sources, part 24: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl24 uint32
+
+// WriteSecure1_0 returns bit [0]: RstBMC also resets register WRITE_SECURE1_0.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_0() bool { return v&1 != 0 }
+
+// WithWriteSecure1_0 returns v with another WriteSecure1_0.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_0(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WriteSecure1_1 returns bit [1]: RstBMC also resets register WRITE_SECURE1_1.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_1() bool { return v&(1<<1) != 0 }
+
+// WithWriteSecure1_1 returns v with another WriteSecure1_1.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_1(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// WriteSecure1_2 returns bit [2]: RstBMC also resets register WRITE_SECURE1_2.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_2() bool { return v&(1<<2) != 0 }
+
+// WithWriteSecure1_2 returns v with another WriteSecure1_2.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_2(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WriteSecure1_3 returns bit [3]: RstBMC also resets register WRITE_SECURE1_3.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_3() bool { return v&(1<<3) != 0 }
+
+// WithWriteSecure1_3 returns v with another WriteSecure1_3.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_3(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// WriteSecure1_5 returns bit [5]: RstBMC also resets register WRITE_SECURE1_5.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_5() bool { return v&(1<<5) != 0 }
+
+// WithWriteSecure1_5 returns v with another WriteSecure1_5.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_5(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// WriteSecure1_6 returns bit [6]: RstBMC also resets register WRITE_SECURE1_6.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_6() bool { return v&(1<<6) != 0 }
+
+// WithWriteSecure1_6 returns v with another WriteSecure1_6.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_6(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// WriteSecure1_7 returns bit [7]: RstBMC also resets register WRITE_SECURE1_7.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_7() bool { return v&(1<<7) != 0 }
+
+// WithWriteSecure1_7 returns v with another WriteSecure1_7.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_7(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// WriteSecure1_8 returns bit [8]: RstBMC also resets register WRITE_SECURE1_8.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_8() bool { return v&(1<<8) != 0 }
+
+// WithWriteSecure1_8 returns v with another WriteSecure1_8.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_8(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// WriteSecure1_9 returns bit [9]: RstBMC also resets register WRITE_SECURE1_9.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_9() bool { return v&(1<<9) != 0 }
+
+// WithWriteSecure1_9 returns v with another WriteSecure1_9.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_9(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// WriteSecure1_15 returns bit [15]: RstBMC also resets register WRITE_SECURE1_15.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_15() bool { return v&(1<<15) != 0 }
+
+// WithWriteSecure1_15 returns v with another WriteSecure1_15.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_15(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// WriteSecure1_16 returns bit [16]: RstBMC also resets register WRITE_SECURE1_16.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_16() bool { return v&(1<<16) != 0 }
+
+// WithWriteSecure1_16 returns v with another WriteSecure1_16.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_16(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// WriteSecure1_18 returns bit [18]: RstBMC also resets register WRITE_SECURE1_18.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_18() bool { return v&(1<<18) != 0 }
+
+// WithWriteSecure1_18 returns v with another WriteSecure1_18.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_18(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// WriteSecure1_19 returns bit [19]: RstBMC also resets register WRITE_SECURE1_19.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_19() bool { return v&(1<<19) != 0 }
+
+// WithWriteSecure1_19 returns v with another WriteSecure1_19.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_19(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// WriteSecure1_20 returns bit [20]: RstBMC also resets register WRITE_SECURE1_20.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_20() bool { return v&(1<<20) != 0 }
+
+// WithWriteSecure1_20 returns v with another WriteSecure1_20.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_20(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// WriteSecure1_21 returns bit [21]: RstBMC also resets register WRITE_SECURE1_21.
+func (v SCU0ResetSourceCtrl24) WriteSecure1_21() bool { return v&(1<<21) != 0 }
+
+// WithWriteSecure1_21 returns v with another WriteSecure1_21.
+func (v SCU0ResetSourceCtrl24) WithWriteSecure1_21(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// RegC74 returns bit [29]: RstBMC also resets the register at offset 0xc74, which is unknown.
+func (v SCU0ResetSourceCtrl24) RegC74() bool { return v&(1<<29) != 0 }
+
+// WithRegC74 returns v with another RegC74.
+func (v SCU0ResetSourceCtrl24) WithRegC74(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// RegC78 returns bit [30]: RstBMC also resets the register at offset 0xc78, which is unknown.
+func (v SCU0ResetSourceCtrl24) RegC78() bool { return v&(1<<30) != 0 }
+
+// WithRegC78 returns v with another RegC78.
+func (v SCU0ResetSourceCtrl24) WithRegC78(on bool) SCU0ResetSourceCtrl24 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// SCU0ResetSourceCtrl26: Reset sources, part 26: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl26 uint32
+
+// WriteSecure2_0 returns bit [0]: RstBMC also resets register WRITE_SECURE2_0.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_0() bool { return v&1 != 0 }
+
+// WithWriteSecure2_0 returns v with another WriteSecure2_0.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_0(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WriteSecure2_1 returns bit [1]: RstBMC also resets register WRITE_SECURE2_1.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_1() bool { return v&(1<<1) != 0 }
+
+// WithWriteSecure2_1 returns v with another WriteSecure2_1.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_1(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// WriteSecure2_2 returns bit [2]: RstBMC also resets register WRITE_SECURE2_2.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_2() bool { return v&(1<<2) != 0 }
+
+// WithWriteSecure2_2 returns v with another WriteSecure2_2.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_2(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WriteSecure2_3 returns bit [3]: RstBMC also resets register WRITE_SECURE2_3.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_3() bool { return v&(1<<3) != 0 }
+
+// WithWriteSecure2_3 returns v with another WriteSecure2_3.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_3(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// WriteSecure2_5 returns bit [5]: RstBMC also resets register WRITE_SECURE2_5.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_5() bool { return v&(1<<5) != 0 }
+
+// WithWriteSecure2_5 returns v with another WriteSecure2_5.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_5(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// WriteSecure2_6 returns bit [6]: RstBMC also resets register WRITE_SECURE2_6.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_6() bool { return v&(1<<6) != 0 }
+
+// WithWriteSecure2_6 returns v with another WriteSecure2_6.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_6(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// WriteSecure2_7 returns bit [7]: RstBMC also resets register WRITE_SECURE2_7.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_7() bool { return v&(1<<7) != 0 }
+
+// WithWriteSecure2_7 returns v with another WriteSecure2_7.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_7(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// WriteSecure2_8 returns bit [8]: RstBMC also resets register WRITE_SECURE2_8.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_8() bool { return v&(1<<8) != 0 }
+
+// WithWriteSecure2_8 returns v with another WriteSecure2_8.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_8(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// WriteSecure2_9 returns bit [9]: RstBMC also resets register WRITE_SECURE2_9.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_9() bool { return v&(1<<9) != 0 }
+
+// WithWriteSecure2_9 returns v with another WriteSecure2_9.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_9(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// WriteSecure2_15 returns bit [15]: RstBMC also resets register WRITE_SECURE2_15.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_15() bool { return v&(1<<15) != 0 }
+
+// WithWriteSecure2_15 returns v with another WriteSecure2_15.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_15(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// WriteSecure2_16 returns bit [16]: RstBMC also resets register WRITE_SECURE2_16.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_16() bool { return v&(1<<16) != 0 }
+
+// WithWriteSecure2_16 returns v with another WriteSecure2_16.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_16(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// WriteSecure2_18 returns bit [18]: RstBMC also resets register WRITE_SECURE2_18.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_18() bool { return v&(1<<18) != 0 }
+
+// WithWriteSecure2_18 returns v with another WriteSecure2_18.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_18(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// WriteSecure2_19 returns bit [19]: RstBMC also resets register WRITE_SECURE2_19.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_19() bool { return v&(1<<19) != 0 }
+
+// WithWriteSecure2_19 returns v with another WriteSecure2_19.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_19(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// WriteSecure2_20 returns bit [20]: RstBMC also resets register WRITE_SECURE2_20.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_20() bool { return v&(1<<20) != 0 }
+
+// WithWriteSecure2_20 returns v with another WriteSecure2_20.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_20(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// WriteSecure2_21 returns bit [21]: RstBMC also resets register WRITE_SECURE2_21.
+func (v SCU0ResetSourceCtrl26) WriteSecure2_21() bool { return v&(1<<21) != 0 }
+
+// WithWriteSecure2_21 returns v with another WriteSecure2_21.
+func (v SCU0ResetSourceCtrl26) WithWriteSecure2_21(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// RegD74 returns bit [29]: RstBMC also resets the register at offset 0xd74, which is unknown.
+func (v SCU0ResetSourceCtrl26) RegD74() bool { return v&(1<<29) != 0 }
+
+// WithRegD74 returns v with another RegD74.
+func (v SCU0ResetSourceCtrl26) WithRegD74(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// RegD78 returns bit [30]: RstBMC also resets the register at offset 0xd78, which is unknown.
+func (v SCU0ResetSourceCtrl26) RegD78() bool { return v&(1<<30) != 0 }
+
+// WithRegD78 returns v with another RegD78.
+func (v SCU0ResetSourceCtrl26) WithRegD78(on bool) SCU0ResetSourceCtrl26 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// SCU0ResetSourceCtrl28: Reset sources, part 28: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl28 uint32
+
+// WriteProtect0 returns bit [0]: RstBMC also resets register WRITE_PROTECT_0.
+func (v SCU0ResetSourceCtrl28) WriteProtect0() bool { return v&1 != 0 }
+
+// WithWriteProtect0 returns v with another WriteProtect0.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect0(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WriteProtect1 returns bit [1]: RstBMC also resets register WRITE_PROTECT_1.
+func (v SCU0ResetSourceCtrl28) WriteProtect1() bool { return v&(1<<1) != 0 }
+
+// WithWriteProtect1 returns v with another WriteProtect1.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect1(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// WriteProtect2 returns bit [2]: RstBMC also resets register WRITE_PROTECT_2.
+func (v SCU0ResetSourceCtrl28) WriteProtect2() bool { return v&(1<<2) != 0 }
+
+// WithWriteProtect2 returns v with another WriteProtect2.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect2(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WriteProtect3 returns bit [3]: RstBMC also resets register WRITE_PROTECT_3.
+func (v SCU0ResetSourceCtrl28) WriteProtect3() bool { return v&(1<<3) != 0 }
+
+// WithWriteProtect3 returns v with another WriteProtect3.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect3(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// WriteProtect4 returns bit [4]: RstBMC also resets register WRITE_PROTECT_4.
+func (v SCU0ResetSourceCtrl28) WriteProtect4() bool { return v&(1<<4) != 0 }
+
+// WithWriteProtect4 returns v with another WriteProtect4.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect4(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// WriteProtect5 returns bit [5]: RstBMC also resets register WRITE_PROTECT_5.
+func (v SCU0ResetSourceCtrl28) WriteProtect5() bool { return v&(1<<5) != 0 }
+
+// WithWriteProtect5 returns v with another WriteProtect5.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect5(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// WriteProtect6 returns bit [6]: RstBMC also resets register WRITE_PROTECT_6.
+func (v SCU0ResetSourceCtrl28) WriteProtect6() bool { return v&(1<<6) != 0 }
+
+// WithWriteProtect6 returns v with another WriteProtect6.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect6(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// WriteProtect7 returns bit [7]: RstBMC also resets register WRITE_PROTECT_7.
+func (v SCU0ResetSourceCtrl28) WriteProtect7() bool { return v&(1<<7) != 0 }
+
+// WithWriteProtect7 returns v with another WriteProtect7.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect7(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// WriteProtect8 returns bit [8]: RstBMC also resets register WRITE_PROTECT_8.
+func (v SCU0ResetSourceCtrl28) WriteProtect8() bool { return v&(1<<8) != 0 }
+
+// WithWriteProtect8 returns v with another WriteProtect8.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect8(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// WriteProtect9 returns bit [9]: RstBMC also resets register WRITE_PROTECT_9.
+func (v SCU0ResetSourceCtrl28) WriteProtect9() bool { return v&(1<<9) != 0 }
+
+// WithWriteProtect9 returns v with another WriteProtect9.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect9(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// WriteProtect10 returns bit [10]: RstBMC also resets register WRITE_PROTECT_10.
+func (v SCU0ResetSourceCtrl28) WriteProtect10() bool { return v&(1<<10) != 0 }
+
+// WithWriteProtect10 returns v with another WriteProtect10.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect10(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// WriteProtect12 returns bit [12]: RstBMC also resets register WRITE_PROTECT_12.
+func (v SCU0ResetSourceCtrl28) WriteProtect12() bool { return v&(1<<12) != 0 }
+
+// WithWriteProtect12 returns v with another WriteProtect12.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect12(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// WriteProtect14 returns bit [14]: RstBMC also resets register WRITE_PROTECT_14.
+func (v SCU0ResetSourceCtrl28) WriteProtect14() bool { return v&(1<<14) != 0 }
+
+// WithWriteProtect14 returns v with another WriteProtect14.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect14(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// WriteProtect15 returns bit [15]: RstBMC also resets register WRITE_PROTECT_15.
+func (v SCU0ResetSourceCtrl28) WriteProtect15() bool { return v&(1<<15) != 0 }
+
+// WithWriteProtect15 returns v with another WriteProtect15.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect15(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// WriteProtect16 returns bit [16]: RstBMC also resets register WRITE_PROTECT_16.
+func (v SCU0ResetSourceCtrl28) WriteProtect16() bool { return v&(1<<16) != 0 }
+
+// WithWriteProtect16 returns v with another WriteProtect16.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect16(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// WriteProtect18 returns bit [18]: RstBMC also resets register WRITE_PROTECT_18.
+func (v SCU0ResetSourceCtrl28) WriteProtect18() bool { return v&(1<<18) != 0 }
+
+// WithWriteProtect18 returns v with another WriteProtect18.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect18(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// WriteProtect19 returns bit [19]: RstBMC also resets register WRITE_PROTECT_19.
+func (v SCU0ResetSourceCtrl28) WriteProtect19() bool { return v&(1<<19) != 0 }
+
+// WithWriteProtect19 returns v with another WriteProtect19.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect19(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// WriteProtect20 returns bit [20]: RstBMC also resets register WRITE_PROTECT_20.
+func (v SCU0ResetSourceCtrl28) WriteProtect20() bool { return v&(1<<20) != 0 }
+
+// WithWriteProtect20 returns v with another WriteProtect20.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect20(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// WriteProtect21 returns bit [21]: RstBMC also resets register WRITE_PROTECT_21.
+func (v SCU0ResetSourceCtrl28) WriteProtect21() bool { return v&(1<<21) != 0 }
+
+// WithWriteProtect21 returns v with another WriteProtect21.
+func (v SCU0ResetSourceCtrl28) WithWriteProtect21(on bool) SCU0ResetSourceCtrl28 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// SCU0ResetSourceCtrl29: Reset sources, part 29: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl29 uint32
+
+// WriteProtect22 returns bit [22]: RstBMC also resets register WRITE_PROTECT_22.
+func (v SCU0ResetSourceCtrl29) WriteProtect22() bool { return v&(1<<22) != 0 }
+
+// WithWriteProtect22 returns v with another WriteProtect22.
+func (v SCU0ResetSourceCtrl29) WithWriteProtect22(on bool) SCU0ResetSourceCtrl29 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// WriteProtect24 returns bit [24]: RstBMC also resets register WRITE_PROTECT_24.
+func (v SCU0ResetSourceCtrl29) WriteProtect24() bool { return v&(1<<24) != 0 }
+
+// WithWriteProtect24 returns v with another WriteProtect24.
+func (v SCU0ResetSourceCtrl29) WithWriteProtect24(on bool) SCU0ResetSourceCtrl29 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// WriteProtect26 returns bit [26]: RstBMC also resets register WRITE_PROTECT_26.
+func (v SCU0ResetSourceCtrl29) WriteProtect26() bool { return v&(1<<26) != 0 }
+
+// WithWriteProtect26 returns v with another WriteProtect26.
+func (v SCU0ResetSourceCtrl29) WithWriteProtect26(on bool) SCU0ResetSourceCtrl29 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// WriteProtect28 returns bit [28]: RstBMC also resets register WRITE_PROTECT_28.
+func (v SCU0ResetSourceCtrl29) WriteProtect28() bool { return v&(1<<28) != 0 }
+
+// WithWriteProtect28 returns v with another WriteProtect28.
+func (v SCU0ResetSourceCtrl29) WithWriteProtect28(on bool) SCU0ResetSourceCtrl29 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// WriteProtect29 returns bit [29]: RstBMC also resets register WRITE_PROTECT_29.
+func (v SCU0ResetSourceCtrl29) WriteProtect29() bool { return v&(1<<29) != 0 }
+
+// WithWriteProtect29 returns v with another WriteProtect29.
+func (v SCU0ResetSourceCtrl29) WithWriteProtect29(on bool) SCU0ResetSourceCtrl29 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// WriteProtect30 returns bit [30]: RstBMC also resets register WRITE_PROTECT_30.
+func (v SCU0ResetSourceCtrl29) WriteProtect30() bool { return v&(1<<30) != 0 }
+
+// WithWriteProtect30 returns v with another WriteProtect30.
+func (v SCU0ResetSourceCtrl29) WithWriteProtect30(on bool) SCU0ResetSourceCtrl29 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// WriteProtect31 returns bit [31]: RstBMC also resets register WRITE_PROTECT_31.
+func (v SCU0ResetSourceCtrl29) WriteProtect31() bool { return v&(1<<31) != 0 }
+
+// WithWriteProtect31 returns v with another WriteProtect31.
+func (v SCU0ResetSourceCtrl29) WithWriteProtect31(on bool) SCU0ResetSourceCtrl29 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0ResetSourceCtrl3: Reset sources, part 3: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl3 uint32
+
+// TSPMemSize returns bit [5]: RstBMC also resets register TSP_MEM_SIZE.
+func (v SCU0ResetSourceCtrl3) TSPMemSize() bool { return v&(1<<5) != 0 }
+
+// WithTSPMemSize returns v with another TSPMemSize.
+func (v SCU0ResetSourceCtrl3) WithTSPMemSize(on bool) SCU0ResetSourceCtrl3 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// IntEn returns bit [16]: RstBMC also resets register INT_EN.
+func (v SCU0ResetSourceCtrl3) IntEn() bool { return v&(1<<16) != 0 }
+
+// WithIntEn returns v with another IntEn.
+func (v SCU0ResetSourceCtrl3) WithIntEn(on bool) SCU0ResetSourceCtrl3 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// IntStatus returns bit [17]: RstBMC also resets register INT_STATUS.
+func (v SCU0ResetSourceCtrl3) IntStatus() bool { return v&(1<<17) != 0 }
+
+// WithIntStatus returns v with another IntStatus.
+func (v SCU0ResetSourceCtrl3) WithIntStatus(on bool) SCU0ResetSourceCtrl3 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Host0IntEn returns bit [20]: RstBMC also resets register HOST0_INT_EN.
+func (v SCU0ResetSourceCtrl3) Host0IntEn() bool { return v&(1<<20) != 0 }
+
+// WithHost0IntEn returns v with another Host0IntEn.
+func (v SCU0ResetSourceCtrl3) WithHost0IntEn(on bool) SCU0ResetSourceCtrl3 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Host0IntStatus returns bit [21]: RstBMC also resets register HOST0_INT_STATUS.
+func (v SCU0ResetSourceCtrl3) Host0IntStatus() bool { return v&(1<<21) != 0 }
+
+// WithHost0IntStatus returns v with another Host0IntStatus.
+func (v SCU0ResetSourceCtrl3) WithHost0IntStatus(on bool) SCU0ResetSourceCtrl3 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PerstLog returns bit [22]: RstBMC also resets register PERST_LOG.
+func (v SCU0ResetSourceCtrl3) PerstLog() bool { return v&(1<<22) != 0 }
+
+// WithPerstLog returns v with another PerstLog.
+func (v SCU0ResetSourceCtrl3) WithPerstLog(on bool) SCU0ResetSourceCtrl3 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Host1IntEn returns bit [24]: RstBMC also resets register HOST1_INT_EN.
+func (v SCU0ResetSourceCtrl3) Host1IntEn() bool { return v&(1<<24) != 0 }
+
+// WithHost1IntEn returns v with another Host1IntEn.
+func (v SCU0ResetSourceCtrl3) WithHost1IntEn(on bool) SCU0ResetSourceCtrl3 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Host1IntStatus returns bit [25]: RstBMC also resets register HOST1_INT_STATUS.
+func (v SCU0ResetSourceCtrl3) Host1IntStatus() bool { return v&(1<<25) != 0 }
+
+// WithHost1IntStatus returns v with another Host1IntStatus.
+func (v SCU0ResetSourceCtrl3) WithHost1IntStatus(on bool) SCU0ResetSourceCtrl3 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// RcrstLog returns bit [26]: RstBMC also resets register RCRST_LOG.
+func (v SCU0ResetSourceCtrl3) RcrstLog() bool { return v&(1<<26) != 0 }
+
+// WithRcrstLog returns v with another RcrstLog.
+func (v SCU0ResetSourceCtrl3) WithRcrstLog(on bool) SCU0ResetSourceCtrl3 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// SCU0ResetSourceCtrl4: Reset sources, part 4: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl4 uint32
+
+// RstCtrl1 returns bit [0]: RstBMC also resets register RST_CTRL1.
+func (v SCU0ResetSourceCtrl4) RstCtrl1() bool { return v&1 != 0 }
+
+// WithRstCtrl1 returns v with another RstCtrl1.
+func (v SCU0ResetSourceCtrl4) WithRstCtrl1(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// RstCtrl1Lock returns bit [4]: RstBMC also resets register RST_CTRL1_LOCK.
+func (v SCU0ResetSourceCtrl4) RstCtrl1Lock() bool { return v&(1<<4) != 0 }
+
+// WithRstCtrl1Lock returns v with another RstCtrl1Lock.
+func (v SCU0ResetSourceCtrl4) WithRstCtrl1Lock(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RstCtrl1Secure0 returns bit [5]: RstBMC also resets register RST_CTRL1_SECURE0.
+func (v SCU0ResetSourceCtrl4) RstCtrl1Secure0() bool { return v&(1<<5) != 0 }
+
+// WithRstCtrl1Secure0 returns v with another RstCtrl1Secure0.
+func (v SCU0ResetSourceCtrl4) WithRstCtrl1Secure0(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RstCtrl1Secure1 returns bit [6]: RstBMC also resets register RST_CTRL1_SECURE1.
+func (v SCU0ResetSourceCtrl4) RstCtrl1Secure1() bool { return v&(1<<6) != 0 }
+
+// WithRstCtrl1Secure1 returns v with another RstCtrl1Secure1.
+func (v SCU0ResetSourceCtrl4) WithRstCtrl1Secure1(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// RstCtrl1Secure2 returns bit [7]: RstBMC also resets register RST_CTRL1_SECURE2.
+func (v SCU0ResetSourceCtrl4) RstCtrl1Secure2() bool { return v&(1<<7) != 0 }
+
+// WithRstCtrl1Secure2 returns v with another RstCtrl1Secure2.
+func (v SCU0ResetSourceCtrl4) WithRstCtrl1Secure2(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// RstCtrl2 returns bit [8]: RstBMC also resets register RST_CTRL2.
+func (v SCU0ResetSourceCtrl4) RstCtrl2() bool { return v&(1<<8) != 0 }
+
+// WithRstCtrl2 returns v with another RstCtrl2.
+func (v SCU0ResetSourceCtrl4) WithRstCtrl2(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// RstCtrl2Lock returns bit [12]: RstBMC also resets register RST_CTRL2_LOCK.
+func (v SCU0ResetSourceCtrl4) RstCtrl2Lock() bool { return v&(1<<12) != 0 }
+
+// WithRstCtrl2Lock returns v with another RstCtrl2Lock.
+func (v SCU0ResetSourceCtrl4) WithRstCtrl2Lock(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// RstCtrl2Secure0 returns bit [13]: RstBMC also resets register RST_CTRL2_SECURE0.
+func (v SCU0ResetSourceCtrl4) RstCtrl2Secure0() bool { return v&(1<<13) != 0 }
+
+// WithRstCtrl2Secure0 returns v with another RstCtrl2Secure0.
+func (v SCU0ResetSourceCtrl4) WithRstCtrl2Secure0(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RstCtrl2Secure1 returns bit [14]: RstBMC also resets register RST_CTRL2_SECURE1.
+func (v SCU0ResetSourceCtrl4) RstCtrl2Secure1() bool { return v&(1<<14) != 0 }
+
+// WithRstCtrl2Secure1 returns v with another RstCtrl2Secure1.
+func (v SCU0ResetSourceCtrl4) WithRstCtrl2Secure1(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RstCtrl2Secure2 returns bit [15]: RstBMC also resets register RST_CTRL2_SECURE2.
+func (v SCU0ResetSourceCtrl4) RstCtrl2Secure2() bool { return v&(1<<15) != 0 }
+
+// WithRstCtrl2Secure2 returns v with another RstCtrl2Secure2.
+func (v SCU0ResetSourceCtrl4) WithRstCtrl2Secure2(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Clkgate1 returns bit [16]: RstBMC also resets register CLKGATE1.
+func (v SCU0ResetSourceCtrl4) Clkgate1() bool { return v&(1<<16) != 0 }
+
+// WithClkgate1 returns v with another Clkgate1.
+func (v SCU0ResetSourceCtrl4) WithClkgate1(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Clkgate1Lock returns bit [20]: RstBMC also resets register CLKGATE1_LOCK.
+func (v SCU0ResetSourceCtrl4) Clkgate1Lock() bool { return v&(1<<20) != 0 }
+
+// WithClkgate1Lock returns v with another Clkgate1Lock.
+func (v SCU0ResetSourceCtrl4) WithClkgate1Lock(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Clkgate1Secure0 returns bit [21]: RstBMC also resets register CLKGATE1_SECURE0.
+func (v SCU0ResetSourceCtrl4) Clkgate1Secure0() bool { return v&(1<<21) != 0 }
+
+// WithClkgate1Secure0 returns v with another Clkgate1Secure0.
+func (v SCU0ResetSourceCtrl4) WithClkgate1Secure0(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Clkgate1Secure1 returns bit [22]: RstBMC also resets register CLKGATE1_SECURE1.
+func (v SCU0ResetSourceCtrl4) Clkgate1Secure1() bool { return v&(1<<22) != 0 }
+
+// WithClkgate1Secure1 returns v with another Clkgate1Secure1.
+func (v SCU0ResetSourceCtrl4) WithClkgate1Secure1(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Clkgate1Secure2 returns bit [23]: RstBMC also resets register CLKGATE1_SECURE2.
+func (v SCU0ResetSourceCtrl4) Clkgate1Secure2() bool { return v&(1<<23) != 0 }
+
+// WithClkgate1Secure2 returns v with another Clkgate1Secure2.
+func (v SCU0ResetSourceCtrl4) WithClkgate1Secure2(on bool) SCU0ResetSourceCtrl4 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// SCU0ResetSourceCtrl5: Reset sources, part 5: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl5 uint32
+
+// ClockSelect1 returns bit [0]: RstBMC also resets register CLOCK_SELECT1.
+func (v SCU0ResetSourceCtrl5) ClockSelect1() bool { return v&1 != 0 }
+
+// WithClockSelect1 returns v with another ClockSelect1.
+func (v SCU0ResetSourceCtrl5) WithClockSelect1(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// ClockSelect2 returns bit [1]: RstBMC also resets register CLOCK_SELECT2.
+func (v SCU0ResetSourceCtrl5) ClockSelect2() bool { return v&(1<<1) != 0 }
+
+// WithClockSelect2 returns v with another ClockSelect2.
+func (v SCU0ResetSourceCtrl5) WithClockSelect2(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// ClockSelect3 returns bit [2]: RstBMC also resets register CLOCK_SELECT3.
+func (v SCU0ResetSourceCtrl5) ClockSelect3() bool { return v&(1<<2) != 0 }
+
+// WithClockSelect3 returns v with another ClockSelect3.
+func (v SCU0ResetSourceCtrl5) WithClockSelect3(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// ClockSelect1Lock returns bit [4]: RstBMC also resets register CLOCK_SELECT1_LOCK.
+func (v SCU0ResetSourceCtrl5) ClockSelect1Lock() bool { return v&(1<<4) != 0 }
+
+// WithClockSelect1Lock returns v with another ClockSelect1Lock.
+func (v SCU0ResetSourceCtrl5) WithClockSelect1Lock(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// ClockSelect2Lock returns bit [5]: RstBMC also resets register CLOCK_SELECT2_LOCK.
+func (v SCU0ResetSourceCtrl5) ClockSelect2Lock() bool { return v&(1<<5) != 0 }
+
+// WithClockSelect2Lock returns v with another ClockSelect2Lock.
+func (v SCU0ResetSourceCtrl5) WithClockSelect2Lock(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// ClockSelect3Lock returns bit [6]: RstBMC also resets register CLOCK_SELECT3_LOCK.
+func (v SCU0ResetSourceCtrl5) ClockSelect3Lock() bool { return v&(1<<6) != 0 }
+
+// WithClockSelect3Lock returns v with another ClockSelect3Lock.
+func (v SCU0ResetSourceCtrl5) WithClockSelect3Lock(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// ClockSelect1Secure0 returns bit [8]: RstBMC also resets register CLOCK_SELECT1_SECURE0.
+func (v SCU0ResetSourceCtrl5) ClockSelect1Secure0() bool { return v&(1<<8) != 0 }
+
+// WithClockSelect1Secure0 returns v with another ClockSelect1Secure0.
+func (v SCU0ResetSourceCtrl5) WithClockSelect1Secure0(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// ClockSelect1Secure1 returns bit [9]: RstBMC also resets register CLOCK_SELECT1_SECURE1.
+func (v SCU0ResetSourceCtrl5) ClockSelect1Secure1() bool { return v&(1<<9) != 0 }
+
+// WithClockSelect1Secure1 returns v with another ClockSelect1Secure1.
+func (v SCU0ResetSourceCtrl5) WithClockSelect1Secure1(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// ClockSelect1Secure2 returns bit [10]: RstBMC also resets register CLOCK_SELECT1_SECURE2.
+func (v SCU0ResetSourceCtrl5) ClockSelect1Secure2() bool { return v&(1<<10) != 0 }
+
+// WithClockSelect1Secure2 returns v with another ClockSelect1Secure2.
+func (v SCU0ResetSourceCtrl5) WithClockSelect1Secure2(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// ClockSelect2Secure0 returns bit [12]: RstBMC also resets register CLOCK_SELECT2_SECURE0.
+func (v SCU0ResetSourceCtrl5) ClockSelect2Secure0() bool { return v&(1<<12) != 0 }
+
+// WithClockSelect2Secure0 returns v with another ClockSelect2Secure0.
+func (v SCU0ResetSourceCtrl5) WithClockSelect2Secure0(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// ClockSelect2Secure1 returns bit [13]: RstBMC also resets register CLOCK_SELECT2_SECURE1.
+func (v SCU0ResetSourceCtrl5) ClockSelect2Secure1() bool { return v&(1<<13) != 0 }
+
+// WithClockSelect2Secure1 returns v with another ClockSelect2Secure1.
+func (v SCU0ResetSourceCtrl5) WithClockSelect2Secure1(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// ClockSelect2Secure2 returns bit [14]: RstBMC also resets register CLOCK_SELECT2_SECURE2.
+func (v SCU0ResetSourceCtrl5) ClockSelect2Secure2() bool { return v&(1<<14) != 0 }
+
+// WithClockSelect2Secure2 returns v with another ClockSelect2Secure2.
+func (v SCU0ResetSourceCtrl5) WithClockSelect2Secure2(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// ClockSelect3Secure0 returns bit [16]: RstBMC also resets register CLOCK_SELECT3_SECURE0.
+func (v SCU0ResetSourceCtrl5) ClockSelect3Secure0() bool { return v&(1<<16) != 0 }
+
+// WithClockSelect3Secure0 returns v with another ClockSelect3Secure0.
+func (v SCU0ResetSourceCtrl5) WithClockSelect3Secure0(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// ClockSelect3Secure1 returns bit [17]: RstBMC also resets register CLOCK_SELECT3_SECURE1.
+func (v SCU0ResetSourceCtrl5) ClockSelect3Secure1() bool { return v&(1<<17) != 0 }
+
+// WithClockSelect3Secure1 returns v with another ClockSelect3Secure1.
+func (v SCU0ResetSourceCtrl5) WithClockSelect3Secure1(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// ClockSelect3Secure2 returns bit [18]: RstBMC also resets register CLOCK_SELECT3_SECURE2.
+func (v SCU0ResetSourceCtrl5) ClockSelect3Secure2() bool { return v&(1<<18) != 0 }
+
+// WithClockSelect3Secure2 returns v with another ClockSelect3Secure2.
+func (v SCU0ResetSourceCtrl5) WithClockSelect3Secure2(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// ExtrstMask1 returns bit [28]: RstBMC also resets register EXTRST_MASK1.
+func (v SCU0ResetSourceCtrl5) ExtrstMask1() bool { return v&(1<<28) != 0 }
+
+// WithExtrstMask1 returns v with another ExtrstMask1.
+func (v SCU0ResetSourceCtrl5) WithExtrstMask1(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// ExtrstMask2 returns bit [29]: RstBMC also resets register EXTRST_MASK2.
+func (v SCU0ResetSourceCtrl5) ExtrstMask2() bool { return v&(1<<29) != 0 }
+
+// WithExtrstMask2 returns v with another ExtrstMask2.
+func (v SCU0ResetSourceCtrl5) WithExtrstMask2(on bool) SCU0ResetSourceCtrl5 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// SCU0ResetSourceCtrl6: Reset sources, part 6: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl6 uint32
+
+// HpllParam returns bit [0]: RstBMC also resets register HPLL_PARAM.
+func (v SCU0ResetSourceCtrl6) HpllParam() bool { return v&1 != 0 }
+
+// WithHpllParam returns v with another HpllParam.
+func (v SCU0ResetSourceCtrl6) WithHpllParam(on bool) SCU0ResetSourceCtrl6 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// HpllExt returns bit [1]: RstBMC also resets register HPLL_EXT.
+func (v SCU0ResetSourceCtrl6) HpllExt() bool { return v&(1<<1) != 0 }
+
+// WithHpllExt returns v with another HpllExt.
+func (v SCU0ResetSourceCtrl6) WithHpllExt(on bool) SCU0ResetSourceCtrl6 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// DpllParam returns bit [2]: RstBMC also resets register DPLL_PARAM.
+func (v SCU0ResetSourceCtrl6) DpllParam() bool { return v&(1<<2) != 0 }
+
+// WithDpllParam returns v with another DpllParam.
+func (v SCU0ResetSourceCtrl6) WithDpllParam(on bool) SCU0ResetSourceCtrl6 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// DpllExt returns bit [3]: RstBMC also resets register DPLL_EXT.
+func (v SCU0ResetSourceCtrl6) DpllExt() bool { return v&(1<<3) != 0 }
+
+// WithDpllExt returns v with another DpllExt.
+func (v SCU0ResetSourceCtrl6) WithDpllExt(on bool) SCU0ResetSourceCtrl6 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// MpllParam returns bit [4]: RstBMC also resets register MPLL_PARAM.
+func (v SCU0ResetSourceCtrl6) MpllParam() bool { return v&(1<<4) != 0 }
+
+// WithMpllParam returns v with another MpllParam.
+func (v SCU0ResetSourceCtrl6) WithMpllParam(on bool) SCU0ResetSourceCtrl6 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// D1clkParam returns bit [8]: RstBMC also resets register D1CLK_PARAM.
+func (v SCU0ResetSourceCtrl6) D1clkParam() bool { return v&(1<<8) != 0 }
+
+// WithD1clkParam returns v with another D1clkParam.
+func (v SCU0ResetSourceCtrl6) WithD1clkParam(on bool) SCU0ResetSourceCtrl6 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// D2clkParam returns bit [12]: RstBMC also resets register D2CLK_PARAM.
+func (v SCU0ResetSourceCtrl6) D2clkParam() bool { return v&(1<<12) != 0 }
+
+// WithD2clkParam returns v with another D2clkParam.
+func (v SCU0ResetSourceCtrl6) WithD2clkParam(on bool) SCU0ResetSourceCtrl6 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Crt1clkParam returns bit [16]: RstBMC also resets register CRT1CLK_PARAM.
+func (v SCU0ResetSourceCtrl6) Crt1clkParam() bool { return v&(1<<16) != 0 }
+
+// WithCrt1clkParam returns v with another Crt1clkParam.
+func (v SCU0ResetSourceCtrl6) WithCrt1clkParam(on bool) SCU0ResetSourceCtrl6 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Crt2clkParam returns bit [20]: RstBMC also resets register CRT2CLK_PARAM.
+func (v SCU0ResetSourceCtrl6) Crt2clkParam() bool { return v&(1<<20) != 0 }
+
+// WithCrt2clkParam returns v with another Crt2clkParam.
+func (v SCU0ResetSourceCtrl6) WithCrt2clkParam(on bool) SCU0ResetSourceCtrl6 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// MphyclkParam returns bit [24]: RstBMC also resets register MPHYCLK_PARAM.
+func (v SCU0ResetSourceCtrl6) MphyclkParam() bool { return v&(1<<24) != 0 }
+
+// WithMphyclkParam returns v with another MphyclkParam.
+func (v SCU0ResetSourceCtrl6) WithMphyclkParam(on bool) SCU0ResetSourceCtrl6 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// SCU0ResetSourceCtrl7: Reset sources, part 7: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl7 uint32
+
+// FreqCtrl returns bit [8]: RstBMC also resets register FREQ_CTRL.
+func (v SCU0ResetSourceCtrl7) FreqCtrl() bool { return v&(1<<8) != 0 }
+
+// WithFreqCtrl returns v with another FreqCtrl.
+func (v SCU0ResetSourceCtrl7) WithFreqCtrl(on bool) SCU0ResetSourceCtrl7 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// FreqLow returns bit [9]: RstBMC also resets register FREQ_LOW.
+func (v SCU0ResetSourceCtrl7) FreqLow() bool { return v&(1<<9) != 0 }
+
+// WithFreqLow returns v with another FreqLow.
+func (v SCU0ResetSourceCtrl7) WithFreqLow(on bool) SCU0ResetSourceCtrl7 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// FreqHigh returns bit [10]: RstBMC also resets register FREQ_HIGH.
+func (v SCU0ResetSourceCtrl7) FreqHigh() bool { return v&(1<<10) != 0 }
+
+// WithFreqHigh returns v with another FreqHigh.
+func (v SCU0ResetSourceCtrl7) WithFreqHigh(on bool) SCU0ResetSourceCtrl7 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Reg3ac returns bit [11]: RstBMC also resets the register at offset 0x3ac, which is unknown.
+func (v SCU0ResetSourceCtrl7) Reg3ac() bool { return v&(1<<11) != 0 }
+
+// WithReg3ac returns v with another Reg3ac.
+func (v SCU0ResetSourceCtrl7) WithReg3ac(on bool) SCU0ResetSourceCtrl7 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SCU0ResetSourceCtrl8: Reset sources, part 8: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl8 uint32
+
+// PinCtrl1 returns bit [0]: RstBMC also resets register PIN_CTRL1.
+func (v SCU0ResetSourceCtrl8) PinCtrl1() bool { return v&1 != 0 }
+
+// WithPinCtrl1 returns v with another PinCtrl1.
+func (v SCU0ResetSourceCtrl8) WithPinCtrl1(on bool) SCU0ResetSourceCtrl8 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PinCtrl2 returns bit [1]: RstBMC also resets register PIN_CTRL2.
+func (v SCU0ResetSourceCtrl8) PinCtrl2() bool { return v&(1<<1) != 0 }
+
+// WithPinCtrl2 returns v with another PinCtrl2.
+func (v SCU0ResetSourceCtrl8) WithPinCtrl2(on bool) SCU0ResetSourceCtrl8 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PinCtrl3 returns bit [2]: RstBMC also resets register PIN_CTRL3.
+func (v SCU0ResetSourceCtrl8) PinCtrl3() bool { return v&(1<<2) != 0 }
+
+// WithPinCtrl3 returns v with another PinCtrl3.
+func (v SCU0ResetSourceCtrl8) WithPinCtrl3(on bool) SCU0ResetSourceCtrl8 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// USBCtrl returns bit [4]: RstBMC also resets register USB_CTRL.
+func (v SCU0ResetSourceCtrl8) USBCtrl() bool { return v&(1<<4) != 0 }
+
+// WithUSBCtrl returns v with another USBCtrl.
+func (v SCU0ResetSourceCtrl8) WithUSBCtrl(on bool) SCU0ResetSourceCtrl8 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Reg414 returns bit [5]: RstBMC also resets the register at offset 0x414, which is unknown.
+func (v SCU0ResetSourceCtrl8) Reg414() bool { return v&(1<<5) != 0 }
+
+// WithReg414 returns v with another Reg414.
+func (v SCU0ResetSourceCtrl8) WithReg414(on bool) SCU0ResetSourceCtrl8 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PinmuxLock0 returns bit [8]: RstBMC also resets register PINMUX_LOCK0.
+func (v SCU0ResetSourceCtrl8) PinmuxLock0() bool { return v&(1<<8) != 0 }
+
+// WithPinmuxLock0 returns v with another PinmuxLock0.
+func (v SCU0ResetSourceCtrl8) WithPinmuxLock0(on bool) SCU0ResetSourceCtrl8 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PinmuxLock1 returns bit [9]: RstBMC also resets register PINMUX_LOCK1.
+func (v SCU0ResetSourceCtrl8) PinmuxLock1() bool { return v&(1<<9) != 0 }
+
+// WithPinmuxLock1 returns v with another PinmuxLock1.
+func (v SCU0ResetSourceCtrl8) WithPinmuxLock1(on bool) SCU0ResetSourceCtrl8 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PinmuxLock2 returns bit [10]: RstBMC also resets register PINMUX_LOCK2.
+func (v SCU0ResetSourceCtrl8) PinmuxLock2() bool { return v&(1<<10) != 0 }
+
+// WithPinmuxLock2 returns v with another PinmuxLock2.
+func (v SCU0ResetSourceCtrl8) WithPinmuxLock2(on bool) SCU0ResetSourceCtrl8 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PinmuxLock3 returns bit [12]: RstBMC also resets register PINMUX_LOCK3.
+func (v SCU0ResetSourceCtrl8) PinmuxLock3() bool { return v&(1<<12) != 0 }
+
+// WithPinmuxLock3 returns v with another PinmuxLock3.
+func (v SCU0ResetSourceCtrl8) WithPinmuxLock3(on bool) SCU0ResetSourceCtrl8 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// PinmuxLock4 returns bit [13]: RstBMC also resets register PINMUX_LOCK4.
+func (v SCU0ResetSourceCtrl8) PinmuxLock4() bool { return v&(1<<13) != 0 }
+
+// WithPinmuxLock4 returns v with another PinmuxLock4.
+func (v SCU0ResetSourceCtrl8) WithPinmuxLock4(on bool) SCU0ResetSourceCtrl8 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SCU0ResetSourceCtrl9: Reset sources, part 9: 1 lets the BMC reset (RstBMC) also reset the register of the bit.
+type SCU0ResetSourceCtrl9 uint32
+
+// GPIO18IOCtrl0 returns bit [0]: RstBMC also resets register GPIO18_IO_CTRL0.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl0() bool { return v&1 != 0 }
+
+// WithGPIO18IOCtrl0 returns v with another GPIO18IOCtrl0.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl0(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// GPIO18IOCtrl1 returns bit [1]: RstBMC also resets register GPIO18_IO_CTRL1.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl1() bool { return v&(1<<1) != 0 }
+
+// WithGPIO18IOCtrl1 returns v with another GPIO18IOCtrl1.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl1(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// GPIO18IOCtrl2 returns bit [2]: RstBMC also resets register GPIO18_IO_CTRL2.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl2() bool { return v&(1<<2) != 0 }
+
+// WithGPIO18IOCtrl2 returns v with another GPIO18IOCtrl2.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl2(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// GPIO18IOCtrl3 returns bit [3]: RstBMC also resets register GPIO18_IO_CTRL3.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl3() bool { return v&(1<<3) != 0 }
+
+// WithGPIO18IOCtrl3 returns v with another GPIO18IOCtrl3.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl3(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// GPIO18IOCtrl4 returns bit [4]: RstBMC also resets register GPIO18_IO_CTRL4.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl4() bool { return v&(1<<4) != 0 }
+
+// WithGPIO18IOCtrl4 returns v with another GPIO18IOCtrl4.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl4(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// GPIO18IOCtrl5 returns bit [5]: RstBMC also resets register GPIO18_IO_CTRL5.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl5() bool { return v&(1<<5) != 0 }
+
+// WithGPIO18IOCtrl5 returns v with another GPIO18IOCtrl5.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl5(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// GPIO18IOCtrl6 returns bit [6]: RstBMC also resets register GPIO18_IO_CTRL6.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl6() bool { return v&(1<<6) != 0 }
+
+// WithGPIO18IOCtrl6 returns v with another GPIO18IOCtrl6.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl6(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// GPIO18IOCtrl7 returns bit [7]: RstBMC also resets register GPIO18_IO_CTRL7.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl7() bool { return v&(1<<7) != 0 }
+
+// WithGPIO18IOCtrl7 returns v with another GPIO18IOCtrl7.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl7(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// GPIO18IOCtrl8 returns bit [8]: RstBMC also resets register GPIO18_IO_CTRL8.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl8() bool { return v&(1<<8) != 0 }
+
+// WithGPIO18IOCtrl8 returns v with another GPIO18IOCtrl8.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl8(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// GPIO18IOCtrl9 returns bit [9]: RstBMC also resets register GPIO18_IO_CTRL9.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl9() bool { return v&(1<<9) != 0 }
+
+// WithGPIO18IOCtrl9 returns v with another GPIO18IOCtrl9.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl9(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// GPIO18IOCtrl10 returns bit [10]: RstBMC also resets register GPIO18_IO_CTRL10.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl10() bool { return v&(1<<10) != 0 }
+
+// WithGPIO18IOCtrl10 returns v with another GPIO18IOCtrl10.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl10(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// GPIO18IOCtrl11 returns bit [11]: RstBMC also resets register GPIO18_IO_CTRL11.
+func (v SCU0ResetSourceCtrl9) GPIO18IOCtrl11() bool { return v&(1<<11) != 0 }
+
+// WithGPIO18IOCtrl11 returns v with another GPIO18IOCtrl11.
+func (v SCU0ResetSourceCtrl9) WithGPIO18IOCtrl11(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// JTAGIOCtrl returns bit [12]: RstBMC also resets register JTAG_IO_CTRL.
+func (v SCU0ResetSourceCtrl9) JTAGIOCtrl() bool { return v&(1<<12) != 0 }
+
+// WithJTAGIOCtrl returns v with another JTAGIOCtrl.
+func (v SCU0ResetSourceCtrl9) WithJTAGIOCtrl(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// UARTIOCtrl returns bit [13]: RstBMC also resets register UART_IO_CTRL.
+func (v SCU0ResetSourceCtrl9) UARTIOCtrl() bool { return v&(1<<13) != 0 }
+
+// WithUARTIOCtrl returns v with another UARTIOCtrl.
+func (v SCU0ResetSourceCtrl9) WithUARTIOCtrl(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// MiscIOCtrl returns bit [14]: RstBMC also resets register MISC_IO_CTRL.
+func (v SCU0ResetSourceCtrl9) MiscIOCtrl() bool { return v&(1<<14) != 0 }
+
+// WithMiscIOCtrl returns v with another MiscIOCtrl.
+func (v SCU0ResetSourceCtrl9) WithMiscIOCtrl(on bool) SCU0ResetSourceCtrl9 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SCU0RstCtrl1: Resets of the controllers, set 1. 1 holds the controller in reset, unless a field says otherwise.
 type SCU0RstCtrl1 uint32
 
-// Mmc returns MMC: eMMC controller reset.
+// Mmc returns bit [0]: MMC controller.
 func (v SCU0RstCtrl1) Mmc() bool { return v&1 != 0 }
 
 // WithMmc returns v with another Mmc.
@@ -590,7 +10808,7 @@ func (v SCU0RstCtrl1) WithMmc(on bool) SCU0RstCtrl1 {
 	return v &^ 1
 }
 
-// Ddrphy returns DDRPHY: DDR PHY async reset. Assert (RST_CTRL1.DDRPHY=1) before PHY power-on sequence. De-assert (RST_CLR1.DDRPHY=1) after PHY power is stable.
+// Ddrphy returns bit [1]: DDR PHY.
 func (v SCU0RstCtrl1) Ddrphy() bool { return v&(1<<1) != 0 }
 
 // WithDdrphy returns v with another Ddrphy.
@@ -601,7 +10819,40 @@ func (v SCU0RstCtrl1) WithDdrphy(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 1)
 }
 
-// SOCCtrl returns SOC_CTRL: SoC control logic reset.
+// RSA returns bit [2]: RSA engine.
+func (v SCU0RstCtrl1) RSA() bool { return v&(1<<2) != 0 }
+
+// WithRSA returns v with another RSA.
+func (v SCU0RstCtrl1) WithRSA(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// SHA3 returns bit [3]: SHA3 engine.
+func (v SCU0RstCtrl1) SHA3() bool { return v&(1<<3) != 0 }
+
+// WithSHA3 returns v with another SHA3.
+func (v SCU0RstCtrl1) WithSHA3(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// HACE returns bit [4]: Hash and crypto engine.
+func (v SCU0RstCtrl1) HACE() bool { return v&(1<<4) != 0 }
+
+// WithHACE returns v with another HACE.
+func (v SCU0RstCtrl1) WithHACE(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// SOCCtrl returns bit [5]: SoC controllers.
 func (v SCU0RstCtrl1) SOCCtrl() bool { return v&(1<<5) != 0 }
 
 // WithSOCCtrl returns v with another SOCCtrl.
@@ -612,7 +10863,7 @@ func (v SCU0RstCtrl1) WithSOCCtrl(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 5)
 }
 
-// Ve returns VE: Video Engine reset.
+// Ve returns bit [6]: Video engine.
 func (v SCU0RstCtrl1) Ve() bool { return v&(1<<6) != 0 }
 
 // WithVe returns v with another Ve.
@@ -623,7 +10874,18 @@ func (v SCU0RstCtrl1) WithVe(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 6)
 }
 
-// Rvas0 returns RVAS0: Remote Virtual Access Server 0 reset.
+// G2d returns bit [7]: 2D engines 0 and 1. Counts only when the 2D engine is in client mode (MISC_CTRL.G2D_BMC).
+func (v SCU0RstCtrl1) G2d() bool { return v&(1<<7) != 0 }
+
+// WithG2d returns v with another G2d.
+func (v SCU0RstCtrl1) WithG2d(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Rvas0 returns bit [9]: RVAS 0.
 func (v SCU0RstCtrl1) Rvas0() bool { return v&(1<<9) != 0 }
 
 // WithRvas0 returns v with another Rvas0.
@@ -634,7 +10896,40 @@ func (v SCU0RstCtrl1) WithRvas0(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 9)
 }
 
-// Crt returns CRT: CRT display controller reset.
+// Rvas1 returns bit [10]: RVAS 1.
+func (v SCU0RstCtrl1) Rvas1() bool { return v&(1<<10) != 0 }
+
+// WithRvas1 returns v with another Rvas1.
+func (v SCU0RstCtrl1) WithRvas1(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Sm3 returns bit [11]: SM3 engine.
+func (v SCU0RstCtrl1) Sm3() bool { return v&(1<<11) != 0 }
+
+// WithSm3 returns v with another Sm3.
+func (v SCU0RstCtrl1) WithSm3(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// Sm4 returns bit [12]: SM4 engine.
+func (v SCU0RstCtrl1) Sm4() bool { return v&(1<<12) != 0 }
+
+// WithSm4 returns v with another Sm4.
+func (v SCU0RstCtrl1) WithSm4(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Crt returns bit [13]: CRT display controller.
 func (v SCU0RstCtrl1) Crt() bool { return v&(1<<13) != 0 }
 
 // WithCrt returns v with another Crt.
@@ -645,7 +10940,29 @@ func (v SCU0RstCtrl1) WithCrt(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 13)
 }
 
-// UFS returns UFS: UFS controller reset.
+// ECC returns bit [14]: ECC engine.
+func (v SCU0RstCtrl1) ECC() bool { return v&(1<<14) != 0 }
+
+// WithECC returns v with another ECC.
+func (v SCU0RstCtrl1) WithECC(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// DPPerstEn returns bit [15]: Let PERST# or RCRST# also reset the DisplayPort controller; MISC_CTRL.DP_RESET_SRC picks which.
+func (v SCU0RstCtrl1) DPPerstEn() bool { return v&(1<<15) != 0 }
+
+// WithDPPerstEn returns v with another DPPerstEn.
+func (v SCU0RstCtrl1) WithDPPerstEn(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// UFS returns bit [16]: UFS controller.
 func (v SCU0RstCtrl1) UFS() bool { return v&(1<<16) != 0 }
 
 // WithUFS returns v with another UFS.
@@ -656,7 +10973,7 @@ func (v SCU0RstCtrl1) WithUFS(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 16)
 }
 
-// EMMC returns EMMC: eMMC host controller reset.
+// EMMC returns bit [17]: eMMC controller.
 func (v SCU0RstCtrl1) EMMC() bool { return v&(1<<17) != 0 }
 
 // WithEMMC returns v with another EMMC.
@@ -667,7 +10984,84 @@ func (v SCU0RstCtrl1) WithEMMC(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 17)
 }
 
-// XDMA0 returns XDMA0: XDMA channel 0 reset.
+// Perst1OutLow returns bit [18]: Level of RCRST# of PCIe 1: 0 = high, 1 = low.
+func (v SCU0RstCtrl1) Perst1OutLow() bool { return v&(1<<18) != 0 }
+
+// WithPerst1OutLow returns v with another Perst1OutLow.
+func (v SCU0RstCtrl1) WithPerst1OutLow(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Perst1OutEn returns bit [19]: Drive the RCRST# pin of PCIe 1.
+func (v SCU0RstCtrl1) Perst1OutEn() bool { return v&(1<<19) != 0 }
+
+// WithPerst1OutEn returns v with another Perst1OutEn.
+func (v SCU0RstCtrl1) WithPerst1OutEn(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// Perst0OutLow returns bit [20]: Level of PERST# of PCIe 0: 0 = high, 1 = low.
+func (v SCU0RstCtrl1) Perst0OutLow() bool { return v&(1<<20) != 0 }
+
+// WithPerst0OutLow returns v with another Perst0OutLow.
+func (v SCU0RstCtrl1) WithPerst0OutLow(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Perst0OutEn returns bit [21]: Drive the PERST# pin of PCIe 0.
+func (v SCU0RstCtrl1) Perst0OutEn() bool { return v&(1<<21) != 0 }
+
+// WithPerst0OutEn returns v with another Perst0OutEn.
+func (v SCU0RstCtrl1) WithPerst0OutEn(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// JTAGMaster returns bit [22]: JTAG master. This bit also selects the JTAG interface mode.
+func (v SCU0RstCtrl1) JTAGMaster() bool { return v&(1<<22) != 0 }
+
+// WithJTAGMaster returns v with another JTAGMaster.
+func (v SCU0RstCtrl1) WithJTAGMaster(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// MCTP0 returns bit [23]: MCTP 0.
+func (v SCU0RstCtrl1) MCTP0() bool { return v&(1<<23) != 0 }
+
+// WithMCTP0 returns v with another MCTP0.
+func (v SCU0RstCtrl1) WithMCTP0(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// MCTP1 returns bit [24]: MCTP 1.
+func (v SCU0RstCtrl1) MCTP1() bool { return v&(1<<24) != 0 }
+
+// WithMCTP1 returns v with another MCTP1.
+func (v SCU0RstCtrl1) WithMCTP1(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// XDMA0 returns bit [25]: XDMA 0.
 func (v SCU0RstCtrl1) XDMA0() bool { return v&(1<<25) != 0 }
 
 // WithXDMA0 returns v with another XDMA0.
@@ -678,7 +11072,29 @@ func (v SCU0RstCtrl1) WithXDMA0(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 25)
 }
 
-// DP returns DP: DisplayPort controller reset.
+// XDMA1 returns bit [26]: XDMA 1.
+func (v SCU0RstCtrl1) XDMA1() bool { return v&(1<<26) != 0 }
+
+// WithXDMA1 returns v with another XDMA1.
+func (v SCU0RstCtrl1) WithXDMA1(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// H2X1 returns bit [27]: AHB to PCIe 1 bridge.
+func (v SCU0RstCtrl1) H2X1() bool { return v&(1<<27) != 0 }
+
+// WithH2X1 returns v with another H2X1.
+func (v SCU0RstCtrl1) WithH2X1(on bool) SCU0RstCtrl1 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// DP returns bit [28]: DisplayPort controller.
 func (v SCU0RstCtrl1) DP() bool { return v&(1<<28) != 0 }
 
 // WithDP returns v with another DP.
@@ -689,7 +11105,7 @@ func (v SCU0RstCtrl1) WithDP(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 28)
 }
 
-// DPMCU returns DPMCU: DP MCU (display coprocessor) reset.
+// DPMCU returns bit [29]: DisplayPort microcontroller.
 func (v SCU0RstCtrl1) DPMCU() bool { return v&(1<<29) != 0 }
 
 // WithDPMCU returns v with another DPMCU.
@@ -700,7 +11116,7 @@ func (v SCU0RstCtrl1) WithDPMCU(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 29)
 }
 
-// SSP returns SSP: SSP (Cortex-M4F security coprocessor) reset.
+// SSP returns bit [30]: SSP coprocessor.
 func (v SCU0RstCtrl1) SSP() bool { return v&(1<<30) != 0 }
 
 // WithSSP returns v with another SSP.
@@ -711,7 +11127,7 @@ func (v SCU0RstCtrl1) WithSSP(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 30)
 }
 
-// H2X0 returns H2X0: Host-to-BMC bridge 0 reset.
+// H2X0 returns bit [31]: AHB to PCIe 0 bridge.
 func (v SCU0RstCtrl1) H2X0() bool { return v&(1<<31) != 0 }
 
 // WithH2X0 returns v with another H2X0.
@@ -722,10 +11138,120 @@ func (v SCU0RstCtrl1) WithH2X0(on bool) SCU0RstCtrl1 {
 	return v &^ (1 << 31)
 }
 
-// SCU0RstCtrl2: System Reset Control 2 / Clear 2. Used by both RST_CTRL2 (assert reset) and RST_CLR2 (de-assert reset).
+// SCU0RstCtrl2: Resets of the controllers, set 2. 1 holds the controller in reset.
 type SCU0RstCtrl2 uint32
 
-// E2m0 returns E2M0: PCIe E2M bridge 0 reset.
+// USB0Vhub2 returns bit [0]: USB 0 (port A) second virtual hub.
+func (v SCU0RstCtrl2) USB0Vhub2() bool { return v&1 != 0 }
+
+// WithUSB0Vhub2 returns v with another USB0Vhub2.
+func (v SCU0RstCtrl2) WithUSB0Vhub2(on bool) SCU0RstCtrl2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// USB0Cfg returns bit [1]: USB 0 (port A) USB 3 configuration registers.
+func (v SCU0RstCtrl2) USB0Cfg() bool { return v&(1<<1) != 0 }
+
+// WithUSB0Cfg returns v with another USB0Cfg.
+func (v SCU0RstCtrl2) WithUSB0Cfg(on bool) SCU0RstCtrl2 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// USB0Xhci returns bit [2]: USB 0 (port A) XHCI controller.
+func (v SCU0RstCtrl2) USB0Xhci() bool { return v&(1<<2) != 0 }
+
+// WithUSB0Xhci returns v with another USB0Xhci.
+func (v SCU0RstCtrl2) WithUSB0Xhci(on bool) SCU0RstCtrl2 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// USB1Vhub2 returns bit [3]: USB 1 (port B) second virtual hub.
+func (v SCU0RstCtrl2) USB1Vhub2() bool { return v&(1<<3) != 0 }
+
+// WithUSB1Vhub2 returns v with another USB1Vhub2.
+func (v SCU0RstCtrl2) WithUSB1Vhub2(on bool) SCU0RstCtrl2 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// USB1Cfg returns bit [4]: USB 1 (port B) USB 3 configuration registers.
+func (v SCU0RstCtrl2) USB1Cfg() bool { return v&(1<<4) != 0 }
+
+// WithUSB1Cfg returns v with another USB1Cfg.
+func (v SCU0RstCtrl2) WithUSB1Cfg(on bool) SCU0RstCtrl2 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// USB1Xhci returns bit [5]: USB 1 (port B) XHCI controller.
+func (v SCU0RstCtrl2) USB1Xhci() bool { return v&(1<<5) != 0 }
+
+// WithUSB1Xhci returns v with another USB1Xhci.
+func (v SCU0RstCtrl2) WithUSB1Xhci(on bool) SCU0RstCtrl2 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// USB0Bus returns bit [6]: USB 0 (port A): AHB and MBUS side, virtual hub and the BMC path of the EHCI.
+func (v SCU0RstCtrl2) USB0Bus() bool { return v&(1<<6) != 0 }
+
+// WithUSB0Bus returns v with another USB0Bus.
+func (v SCU0RstCtrl2) WithUSB0Bus(on bool) SCU0RstCtrl2 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// USB1Bus returns bit [7]: USB 1 (port B): AHB and MBUS side, virtual hub and the BMC path of the EHCI.
+func (v SCU0RstCtrl2) USB1Bus() bool { return v&(1<<7) != 0 }
+
+// WithUSB1Bus returns v with another USB1Bus.
+func (v SCU0RstCtrl2) WithUSB1Bus(on bool) SCU0RstCtrl2 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// USB11 returns bit [8]: USB 1.1 controller.
+func (v SCU0RstCtrl2) USB11() bool { return v&(1<<8) != 0 }
+
+// WithUSB11 returns v with another USB11.
+func (v SCU0RstCtrl2) WithUSB11(on bool) SCU0RstCtrl2 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// TSP returns bit [9]: TSP coprocessor.
+func (v SCU0RstCtrl2) TSP() bool { return v&(1<<9) != 0 }
+
+// WithTSP returns v with another TSP.
+func (v SCU0RstCtrl2) WithTSP(on bool) SCU0RstCtrl2 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// E2m0 returns bit [10]: E2M 0 bridge.
 func (v SCU0RstCtrl2) E2m0() bool { return v&(1<<10) != 0 }
 
 // WithE2m0 returns v with another E2m0.
@@ -736,7 +11262,7 @@ func (v SCU0RstCtrl2) WithE2m0(on bool) SCU0RstCtrl2 {
 	return v &^ (1 << 10)
 }
 
-// E2m1 returns E2M1: PCIe E2M bridge 1 reset.
+// E2m1 returns bit [11]: E2M 1 bridge.
 func (v SCU0RstCtrl2) E2m1() bool { return v&(1<<11) != 0 }
 
 // WithE2m1 returns v with another E2m1.
@@ -747,7 +11273,7 @@ func (v SCU0RstCtrl2) WithE2m1(on bool) SCU0RstCtrl2 {
 	return v &^ (1 << 11)
 }
 
-// Vlink returns VLINK: Video link reset.
+// Vlink returns bit [12]: Video link engine.
 func (v SCU0RstCtrl2) Vlink() bool { return v&(1<<12) != 0 }
 
 // WithVlink returns v with another Vlink.
@@ -758,29 +11284,6621 @@ func (v SCU0RstCtrl2) WithVlink(on bool) SCU0RstCtrl2 {
 	return v &^ (1 << 12)
 }
 
-// SCU0SilRev: Silicon revision ID fields.
+// SCU0RstCtrl2Lock: Write protection of RST_CTRL2, one bit per reset. Write 1 to set a bit; only a reset clears it.
+type SCU0RstCtrl2Lock uint32
+
+// Protect returns bits [12:0]: Protection bits.
+func (v SCU0RstCtrl2Lock) Protect() uint16 { return uint16(v & 0x1fff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0RstCtrl2Lock) WithProtect(x uint16) SCU0RstCtrl2Lock {
+	return v&^0x1fff | SCU0RstCtrl2Lock(x)&0x1fff
+}
+
+// SCU0RstCtrl2Secure: Restricts RST_CTRL2 to a group of masters, one bit per reset. Register 0 allows the PSP and BootMCU, 1 the SSP and BootMCU, 2 the TSP and BootMCU.
+type SCU0RstCtrl2Secure uint32
+
+// Protect returns bits [12:0]: Protection bits.
+func (v SCU0RstCtrl2Secure) Protect() uint16 { return uint16(v & 0x1fff) }
+
+// WithProtect returns v with another Protect.
+func (v SCU0RstCtrl2Secure) WithProtect(x uint16) SCU0RstCtrl2Secure {
+	return v&^0x1fff | SCU0RstCtrl2Secure(x)&0x1fff
+}
+
+// SCU0SilRev: Chip identification.
 type SCU0SilRev uint32
 
-// CompatID returns COMPAT_ID: Compatibility ID (always 0x03 for AST2700 family).
+// CompatID returns bits [7:0] (read-only): Fixed value 3, for software compatibility.
 func (v SCU0SilRev) CompatID() uint8 { return uint8(v & 0xff) }
 
 // WithCompatID returns v with another CompatID.
 func (v SCU0SilRev) WithCompatID(x uint8) SCU0SilRev { return v&^0xff | SCU0SilRev(x)&0xff }
 
-// DeviceID returns DEVICE_ID: EFUSE device identifier. 0x00=AST2750, 0x01=AST2700, 0x02=AST2720.
+// DeviceID returns bits [15:8] (read-only): Product variant (fuse option): 0 = AST2750, 1 = AST2700, 2 = AST2720.
 func (v SCU0SilRev) DeviceID() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithDeviceID returns v with another DeviceID.
 func (v SCU0SilRev) WithDeviceID(x uint8) SCU0SilRev { return v&^(0xff<<8) | SCU0SilRev(x)&0xff<<8 }
 
-// HwRev returns HW_REV: Hardware revision. 0x00=A0 silicon, 0x01=A1 silicon.
+// HwRev returns bits [23:16] (read-only): Hardware revision, one part of the silicon step.
 func (v SCU0SilRev) HwRev() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithHwRev returns v with another HwRev.
 func (v SCU0SilRev) WithHwRev(x uint8) SCU0SilRev { return v&^(0xff<<16) | SCU0SilRev(x)&0xff<<16 }
 
-// BMCGen returns BMC_GEN: BMC generation identifier. 0x06=AST2700 series (G7).
+// BMCGen returns bits [31:24] (read-only): Chip generation: 6 on the AST2700 series.
 func (v SCU0SilRev) BMCGen() uint8 { return uint8(v >> 24 & 0xff) }
 
 // WithBMCGen returns v with another BMCGen.
 func (v SCU0SilRev) WithBMCGen(x uint8) SCU0SilRev { return v&^(0xff<<24) | SCU0SilRev(x)&0xff<<24 }
+
+// SCU0SSPDRAMRemap: Remap of SSP accesses into DRAM.
+type SCU0SSPDRAMRemap uint32
+
+// Base returns bits [30:0]: The SSP's instruction and data bus addresses in the DRAM region are moved by BASE * 16.
+func (v SCU0SSPDRAMRemap) Base() uint32 { return uint32(v & 0x7fffffff) }
+
+// WithBase returns v with another Base.
+func (v SCU0SSPDRAMRemap) WithBase(x uint32) SCU0SSPDRAMRemap {
+	return v&^0x7fffffff | SCU0SSPDRAMRemap(x)&0x7fffffff
+}
+
+// SCU0SSPSRAMRemap: Remap of SSP accesses into the system SRAM.
+type SCU0SSPSRAMRemap uint32
+
+// Base returns bits [30:0]: The SSP's instruction and data bus addresses in the system SRAM region are moved by BASE * 16.
+func (v SCU0SSPSRAMRemap) Base() uint32 { return uint32(v & 0x7fffffff) }
+
+// WithBase returns v with another Base.
+func (v SCU0SSPSRAMRemap) WithBase(x uint32) SCU0SSPSRAMRemap {
+	return v&^0x7fffffff | SCU0SSPSRAMRemap(x)&0x7fffffff
+}
+
+// SCU0TSPDRAMRemap: Remap of TSP accesses into DRAM.
+type SCU0TSPDRAMRemap uint32
+
+// Base returns bits [30:0]: The TSP's instruction and data bus addresses in the DRAM region are moved by BASE * 16.
+func (v SCU0TSPDRAMRemap) Base() uint32 { return uint32(v & 0x7fffffff) }
+
+// WithBase returns v with another Base.
+func (v SCU0TSPDRAMRemap) WithBase(x uint32) SCU0TSPDRAMRemap {
+	return v&^0x7fffffff | SCU0TSPDRAMRemap(x)&0x7fffffff
+}
+
+// SCU0TSPMemSize: Window 2 of the TSP, to DRAM: size.
+type SCU0TSPMemSize uint32
+
+// Size returns bits [29:0]: Size of the window.
+func (v SCU0TSPMemSize) Size() uint32 { return uint32(v & 0x3fffffff) }
+
+// WithSize returns v with another Size.
+func (v SCU0TSPMemSize) WithSize(x uint32) SCU0TSPMemSize {
+	return v&^0x3fffffff | SCU0TSPMemSize(x)&0x3fffffff
+}
+
+// SCU0UARTDbgBaud: Baud rates of the debug port on a UART. Rate = (n + 1) * 1200 baud.
+type SCU0UARTDbgBaud uint32
+
+// PasswordDiv returns bits [15:0]: n while the port waits for the password.
+func (v SCU0UARTDbgBaud) PasswordDiv() uint16 { return uint16(v & 0xffff) }
+
+// WithPasswordDiv returns v with another PasswordDiv.
+func (v SCU0UARTDbgBaud) WithPasswordDiv(x uint16) SCU0UARTDbgBaud {
+	return v&^0xffff | SCU0UARTDbgBaud(x)&0xffff
+}
+
+// HighSpeedDiv returns bits [31:16]: n for the fast mode.
+func (v SCU0UARTDbgBaud) HighSpeedDiv() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithHighSpeedDiv returns v with another HighSpeedDiv.
+func (v SCU0UARTDbgBaud) WithHighSpeedDiv(x uint16) SCU0UARTDbgBaud {
+	return v&^(0xffff<<16) | SCU0UARTDbgBaud(x)&0xffff<<16
+}
+
+// SCU0UARTDbgTimeout: Timeout of the debug port on a UART.
+type SCU0UARTDbgTimeout uint32
+
+// Timeout returns bits [16:0]: Timeout in seconds.
+func (v SCU0UARTDbgTimeout) Timeout() uint32 { return uint32(v & 0x1ffff) }
+
+// WithTimeout returns v with another Timeout.
+func (v SCU0UARTDbgTimeout) WithTimeout(x uint32) SCU0UARTDbgTimeout {
+	return v&^0x1ffff | SCU0UARTDbgTimeout(x)&0x1ffff
+}
+
+// TimeoutMode returns bit [17]: When the timeout counts: 0 = while the debug mode is on, 1 = while the port is idle.
+func (v SCU0UARTDbgTimeout) TimeoutMode() bool { return v&(1<<17) != 0 }
+
+// WithTimeoutMode returns v with another TimeoutMode.
+func (v SCU0UARTDbgTimeout) WithTimeoutMode(on bool) SCU0UARTDbgTimeout {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// SCU0UARTIOCtrl: Pad settings of the UART pins.
+type SCU0UARTIOCtrl uint32
+
+// Ctrl returns bits [6:0]: Settings, meaning unknown.
+func (v SCU0UARTIOCtrl) Ctrl() uint8 { return uint8(v & 0x7f) }
+
+// WithCtrl returns v with another Ctrl.
+func (v SCU0UARTIOCtrl) WithCtrl(x uint8) SCU0UARTIOCtrl { return v&^0x7f | SCU0UARTIOCtrl(x)&0x7f }
+
+// SCU0USBCtrl: Use of the USB ports. Bits 13:11 are unknown.
+type SCU0USBCtrl uint32
+
+// Port1U3Mode returns bits [1:0]: Data path of the USB 3 part of port 1.
+func (v SCU0USBCtrl) Port1U3Mode() SCU0USBU3Mode { return SCU0USBU3Mode(v & 0x3) }
+
+// WithPort1U3Mode returns v with another Port1U3Mode.
+func (v SCU0USBCtrl) WithPort1U3Mode(x SCU0USBU3Mode) SCU0USBCtrl { return v&^0x3 | SCU0USBCtrl(x)&0x3 }
+
+// Port1U2Mode returns bits [3:2]: Data path of the USB 2.0 part of port 1.
+func (v SCU0USBCtrl) Port1U2Mode() SCU0USBU2Mode { return SCU0USBU2Mode(v >> 2 & 0x3) }
+
+// WithPort1U2Mode returns v with another Port1U2Mode.
+func (v SCU0USBCtrl) WithPort1U2Mode(x SCU0USBU2Mode) SCU0USBCtrl {
+	return v&^(0x3<<2) | SCU0USBCtrl(x)&0x3<<2
+}
+
+// Port2U3Mode returns bits [5:4]: Data path of the USB 3 part of port 2.
+func (v SCU0USBCtrl) Port2U3Mode() SCU0USBU3Mode { return SCU0USBU3Mode(v >> 4 & 0x3) }
+
+// WithPort2U3Mode returns v with another Port2U3Mode.
+func (v SCU0USBCtrl) WithPort2U3Mode(x SCU0USBU3Mode) SCU0USBCtrl {
+	return v&^(0x3<<4) | SCU0USBCtrl(x)&0x3<<4
+}
+
+// Port2U2Mode returns bits [7:6]: Data path of the USB 2.0 part of port 2.
+func (v SCU0USBCtrl) Port2U2Mode() SCU0USBU2Mode { return SCU0USBU2Mode(v >> 6 & 0x3) }
+
+// WithPort2U2Mode returns v with another Port2U2Mode.
+func (v SCU0USBCtrl) WithPort2U2Mode(x SCU0USBU2Mode) SCU0USBCtrl {
+	return v&^(0x3<<6) | SCU0USBCtrl(x)&0x3<<6
+}
+
+// Port1XhciBMC returns bit [9]: XHCI of port 1: 0 = on PCIe, 1 = of the BMC.
+func (v SCU0USBCtrl) Port1XhciBMC() bool { return v&(1<<9) != 0 }
+
+// WithPort1XhciBMC returns v with another Port1XhciBMC.
+func (v SCU0USBCtrl) WithPort1XhciBMC(on bool) SCU0USBCtrl {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Port2XhciBMC returns bit [10]: XHCI of port 2: 0 = on PCIe, 1 = of the BMC.
+func (v SCU0USBCtrl) Port2XhciBMC() bool { return v&(1<<10) != 0 }
+
+// WithPort2XhciBMC returns v with another Port2XhciBMC.
+func (v SCU0USBCtrl) WithPort2XhciBMC(on bool) SCU0USBCtrl {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Port1EHCIEecp returns bit [14]: EECP function of the EHCI of port 1.
+func (v SCU0USBCtrl) Port1EHCIEecp() bool { return v&(1<<14) != 0 }
+
+// WithPort1EHCIEecp returns v with another Port1EHCIEecp.
+func (v SCU0USBCtrl) WithPort1EHCIEecp(on bool) SCU0USBCtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Port2EHCIEecp returns bit [15]: EECP function of the EHCI of port 2.
+func (v SCU0USBCtrl) Port2EHCIEecp() bool { return v&(1<<15) != 0 }
+
+// WithPort2EHCIEecp returns v with another Port2EHCIEecp.
+func (v SCU0USBCtrl) WithPort2EHCIEecp(on bool) SCU0USBCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// USB31PHY1RefPad returns bit [16]: Reference clock of the USB 3.1 PHY of port 1: 0 = internal, 1 = pad.
+func (v SCU0USBCtrl) USB31PHY1RefPad() bool { return v&(1<<16) != 0 }
+
+// WithUSB31PHY1RefPad returns v with another USB31PHY1RefPad.
+func (v SCU0USBCtrl) WithUSB31PHY1RefPad(on bool) SCU0USBCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// USB31PHY2RefPad returns bit [17]: Reference clock of the USB 3.1 PHY of port 2: 0 = internal, 1 = pad.
+func (v SCU0USBCtrl) USB31PHY2RefPad() bool { return v&(1<<17) != 0 }
+
+// WithUSB31PHY2RefPad returns v with another USB31PHY2RefPad.
+func (v SCU0USBCtrl) WithUSB31PHY2RefPad(on bool) SCU0USBCtrl {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// VhubU2SRAMPort returns bit [18]: Port whose USB 2.0 virtual hub uses the SRAM: 0 = port 1, 1 = port 2.
+func (v SCU0USBCtrl) VhubU2SRAMPort() bool { return v&(1<<18) != 0 }
+
+// WithVhubU2SRAMPort returns v with another VhubU2SRAMPort.
+func (v SCU0USBCtrl) WithVhubU2SRAMPort(on bool) SCU0USBCtrl {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Port1Rate returns bits [23:22]: Rate between the PCIe EHCI and the virtual hub of port 1.
+func (v SCU0USBCtrl) Port1Rate() SCU0USBRate { return SCU0USBRate(v >> 22 & 0x3) }
+
+// WithPort1Rate returns v with another Port1Rate.
+func (v SCU0USBCtrl) WithPort1Rate(x SCU0USBRate) SCU0USBCtrl {
+	return v&^(0x3<<22) | SCU0USBCtrl(x)&0x3<<22
+}
+
+// Port1Mode returns bits [25:24]: Mode of USB port 1.
+func (v SCU0USBCtrl) Port1Mode() SCU0USBPortMode { return SCU0USBPortMode(v >> 24 & 0x3) }
+
+// WithPort1Mode returns v with another Port1Mode.
+func (v SCU0USBCtrl) WithPort1Mode(x SCU0USBPortMode) SCU0USBCtrl {
+	return v&^(0x3<<24) | SCU0USBCtrl(x)&0x3<<24
+}
+
+// Port2Rate returns bits [27:26]: Rate between the PCIe EHCI and the virtual hub of port 2.
+func (v SCU0USBCtrl) Port2Rate() SCU0USBRate { return SCU0USBRate(v >> 26 & 0x3) }
+
+// WithPort2Rate returns v with another Port2Rate.
+func (v SCU0USBCtrl) WithPort2Rate(x SCU0USBRate) SCU0USBCtrl {
+	return v&^(0x3<<26) | SCU0USBCtrl(x)&0x3<<26
+}
+
+// Port2Mode returns bits [29:28]: Mode of USB port 2.
+func (v SCU0USBCtrl) Port2Mode() SCU0USBPortMode { return SCU0USBPortMode(v >> 28 & 0x3) }
+
+// WithPort2Mode returns v with another Port2Mode.
+func (v SCU0USBCtrl) WithPort2Mode(x SCU0USBPortMode) SCU0USBCtrl {
+	return v&^(0x3<<28) | SCU0USBCtrl(x)&0x3<<28
+}
+
+// SCU0Value32: A plain 32-bit value.
+type SCU0Value32 uint32
+
+// Value returns VALUE: The register value.
+func (v SCU0Value32) Value() uint32 { return uint32(v) }
+
+// WithValue returns v with another Value.
+func (v SCU0Value32) WithValue(x uint32) SCU0Value32 { return SCU0Value32(x) }
+
+// SCU0WriteProtect0: Write protection of registers, part 0. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect0 uint32
+
+// Hwstrap1Lock returns bit [8]: Write protect register HWSTRAP1_LOCK.
+func (v SCU0WriteProtect0) Hwstrap1Lock() bool { return v&(1<<8) != 0 }
+
+// WithHwstrap1Lock returns v with another Hwstrap1Lock.
+func (v SCU0WriteProtect0) WithHwstrap1Lock(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Hwstrap1Secure0 returns bit [9]: Write protect register HWSTRAP1_SECURE0.
+func (v SCU0WriteProtect0) Hwstrap1Secure0() bool { return v&(1<<9) != 0 }
+
+// WithHwstrap1Secure0 returns v with another Hwstrap1Secure0.
+func (v SCU0WriteProtect0) WithHwstrap1Secure0(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Hwstrap1Secure1 returns bit [10]: Write protect register HWSTRAP1_SECURE1.
+func (v SCU0WriteProtect0) Hwstrap1Secure1() bool { return v&(1<<10) != 0 }
+
+// WithHwstrap1Secure1 returns v with another Hwstrap1Secure1.
+func (v SCU0WriteProtect0) WithHwstrap1Secure1(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Hwstrap1Secure2 returns bit [11]: Write protect register HWSTRAP1_SECURE2.
+func (v SCU0WriteProtect0) Hwstrap1Secure2() bool { return v&(1<<11) != 0 }
+
+// WithHwstrap1Secure2 returns v with another Hwstrap1Secure2.
+func (v SCU0WriteProtect0) WithHwstrap1Secure2(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// OTPStrapExt0 returns bit [12]: Write protect register OTP_STRAP_EXT0.
+func (v SCU0WriteProtect0) OTPStrapExt0() bool { return v&(1<<12) != 0 }
+
+// WithOTPStrapExt0 returns v with another OTPStrapExt0.
+func (v SCU0WriteProtect0) WithOTPStrapExt0(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// OTPStrapExt1 returns bit [13]: Write protect register OTP_STRAP_EXT1.
+func (v SCU0WriteProtect0) OTPStrapExt1() bool { return v&(1<<13) != 0 }
+
+// WithOTPStrapExt1 returns v with another OTPStrapExt1.
+func (v SCU0WriteProtect0) WithOTPStrapExt1(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// ResetLog1 returns bit [20]: Write protect register RESET_LOG1.
+func (v SCU0WriteProtect0) ResetLog1() bool { return v&(1<<20) != 0 }
+
+// WithResetLog1 returns v with another ResetLog1.
+func (v SCU0WriteProtect0) WithResetLog1(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// ResetLog1Secure0 returns bit [21]: Write protect register RESET_LOG1_SECURE0.
+func (v SCU0WriteProtect0) ResetLog1Secure0() bool { return v&(1<<21) != 0 }
+
+// WithResetLog1Secure0 returns v with another ResetLog1Secure0.
+func (v SCU0WriteProtect0) WithResetLog1Secure0(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// ResetLog1Secure1 returns bit [22]: Write protect register RESET_LOG1_SECURE1.
+func (v SCU0WriteProtect0) ResetLog1Secure1() bool { return v&(1<<22) != 0 }
+
+// WithResetLog1Secure1 returns v with another ResetLog1Secure1.
+func (v SCU0WriteProtect0) WithResetLog1Secure1(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// ResetLog1Secure2 returns bit [23]: Write protect register RESET_LOG1_SECURE2.
+func (v SCU0WriteProtect0) ResetLog1Secure2() bool { return v&(1<<23) != 0 }
+
+// WithResetLog1Secure2 returns v with another ResetLog1Secure2.
+func (v SCU0WriteProtect0) WithResetLog1Secure2(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// ResetLog2 returns bit [24]: Write protect register RESET_LOG2.
+func (v SCU0WriteProtect0) ResetLog2() bool { return v&(1<<24) != 0 }
+
+// WithResetLog2 returns v with another ResetLog2.
+func (v SCU0WriteProtect0) WithResetLog2(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// ResetLog2Secure0 returns bit [25]: Write protect register RESET_LOG2_SECURE0.
+func (v SCU0WriteProtect0) ResetLog2Secure0() bool { return v&(1<<25) != 0 }
+
+// WithResetLog2Secure0 returns v with another ResetLog2Secure0.
+func (v SCU0WriteProtect0) WithResetLog2Secure0(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// ResetLog2Secure1 returns bit [26]: Write protect register RESET_LOG2_SECURE1.
+func (v SCU0WriteProtect0) ResetLog2Secure1() bool { return v&(1<<26) != 0 }
+
+// WithResetLog2Secure1 returns v with another ResetLog2Secure1.
+func (v SCU0WriteProtect0) WithResetLog2Secure1(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// ResetLog2Secure2 returns bit [27]: Write protect register RESET_LOG2_SECURE2.
+func (v SCU0WriteProtect0) ResetLog2Secure2() bool { return v&(1<<27) != 0 }
+
+// WithResetLog2Secure2 returns v with another ResetLog2Secure2.
+func (v SCU0WriteProtect0) WithResetLog2Secure2(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// ResetLog3 returns bit [28]: Write protect register RESET_LOG3.
+func (v SCU0WriteProtect0) ResetLog3() bool { return v&(1<<28) != 0 }
+
+// WithResetLog3 returns v with another ResetLog3.
+func (v SCU0WriteProtect0) WithResetLog3(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// ResetLog3Secure0 returns bit [29]: Write protect register RESET_LOG3_SECURE0.
+func (v SCU0WriteProtect0) ResetLog3Secure0() bool { return v&(1<<29) != 0 }
+
+// WithResetLog3Secure0 returns v with another ResetLog3Secure0.
+func (v SCU0WriteProtect0) WithResetLog3Secure0(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// ResetLog3Secure1 returns bit [30]: Write protect register RESET_LOG3_SECURE1.
+func (v SCU0WriteProtect0) ResetLog3Secure1() bool { return v&(1<<30) != 0 }
+
+// WithResetLog3Secure1 returns v with another ResetLog3Secure1.
+func (v SCU0WriteProtect0) WithResetLog3Secure1(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// ResetLog3Secure2 returns bit [31]: Write protect register RESET_LOG3_SECURE2.
+func (v SCU0WriteProtect0) ResetLog3Secure2() bool { return v&(1<<31) != 0 }
+
+// WithResetLog3Secure2 returns v with another ResetLog3Secure2.
+func (v SCU0WriteProtect0) WithResetLog3Secure2(on bool) SCU0WriteProtect0 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0WriteProtect1: Write protection of registers, part 1. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect1 uint32
+
+// ProbeSel returns bit [8]: Write protect register PROBE_SEL.
+func (v SCU0WriteProtect1) ProbeSel() bool { return v&(1<<8) != 0 }
+
+// WithProbeSel returns v with another ProbeSel.
+func (v SCU0WriteProtect1) WithProbeSel(on bool) SCU0WriteProtect1 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// ProbeEn returns bit [9]: Write protect register PROBE_EN.
+func (v SCU0WriteProtect1) ProbeEn() bool { return v&(1<<9) != 0 }
+
+// WithProbeEn returns v with another ProbeEn.
+func (v SCU0WriteProtect1) WithProbeEn(on bool) SCU0WriteProtect1 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// UARTDbgTimeout returns bit [10]: Write protect register UART_DBG_TIMEOUT.
+func (v SCU0WriteProtect1) UARTDbgTimeout() bool { return v&(1<<10) != 0 }
+
+// WithUARTDbgTimeout returns v with another UARTDbgTimeout.
+func (v SCU0WriteProtect1) WithUARTDbgTimeout(on bool) SCU0WriteProtect1 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// UARTDbgBaud returns bit [11]: Write protect register UART_DBG_BAUD.
+func (v SCU0WriteProtect1) UARTDbgBaud() bool { return v&(1<<11) != 0 }
+
+// WithUARTDbgBaud returns v with another UARTDbgBaud.
+func (v SCU0WriteProtect1) WithUARTDbgBaud(on bool) SCU0WriteProtect1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// MiscCtrl returns bit [16]: Write protect register MISC_CTRL.
+func (v SCU0WriteProtect1) MiscCtrl() bool { return v&(1<<16) != 0 }
+
+// WithMiscCtrl returns v with another MiscCtrl.
+func (v SCU0WriteProtect1) WithMiscCtrl(on bool) SCU0WriteProtect1 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// DebugCtrl returns bit [18]: Write protect register DEBUG_CTRL.
+func (v SCU0WriteProtect1) DebugCtrl() bool { return v&(1<<18) != 0 }
+
+// WithDebugCtrl returns v with another DebugCtrl.
+func (v SCU0WriteProtect1) WithDebugCtrl(on bool) SCU0WriteProtect1 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// SCU0WriteProtect10: Write protection of registers, part 10. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect10 uint32
+
+// PinmuxSecure0_0 returns bit [0]: Write protect register PINMUX_SECURE0_0.
+func (v SCU0WriteProtect10) PinmuxSecure0_0() bool { return v&1 != 0 }
+
+// WithPinmuxSecure0_0 returns v with another PinmuxSecure0_0.
+func (v SCU0WriteProtect10) WithPinmuxSecure0_0(on bool) SCU0WriteProtect10 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PinmuxSecure0_1 returns bit [1]: Write protect register PINMUX_SECURE0_1.
+func (v SCU0WriteProtect10) PinmuxSecure0_1() bool { return v&(1<<1) != 0 }
+
+// WithPinmuxSecure0_1 returns v with another PinmuxSecure0_1.
+func (v SCU0WriteProtect10) WithPinmuxSecure0_1(on bool) SCU0WriteProtect10 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PinmuxSecure0_2 returns bit [2]: Write protect register PINMUX_SECURE0_2.
+func (v SCU0WriteProtect10) PinmuxSecure0_2() bool { return v&(1<<2) != 0 }
+
+// WithPinmuxSecure0_2 returns v with another PinmuxSecure0_2.
+func (v SCU0WriteProtect10) WithPinmuxSecure0_2(on bool) SCU0WriteProtect10 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PinmuxSecure0_3 returns bit [4]: Write protect register PINMUX_SECURE0_3.
+func (v SCU0WriteProtect10) PinmuxSecure0_3() bool { return v&(1<<4) != 0 }
+
+// WithPinmuxSecure0_3 returns v with another PinmuxSecure0_3.
+func (v SCU0WriteProtect10) WithPinmuxSecure0_3(on bool) SCU0WriteProtect10 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PinmuxSecure0_4 returns bit [5]: Write protect register PINMUX_SECURE0_4.
+func (v SCU0WriteProtect10) PinmuxSecure0_4() bool { return v&(1<<5) != 0 }
+
+// WithPinmuxSecure0_4 returns v with another PinmuxSecure0_4.
+func (v SCU0WriteProtect10) WithPinmuxSecure0_4(on bool) SCU0WriteProtect10 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SCU0WriteProtect12: Write protection of registers, part 12. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect12 uint32
+
+// PinmuxSecure1_0 returns bit [0]: Write protect register PINMUX_SECURE1_0.
+func (v SCU0WriteProtect12) PinmuxSecure1_0() bool { return v&1 != 0 }
+
+// WithPinmuxSecure1_0 returns v with another PinmuxSecure1_0.
+func (v SCU0WriteProtect12) WithPinmuxSecure1_0(on bool) SCU0WriteProtect12 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PinmuxSecure1_1 returns bit [1]: Write protect register PINMUX_SECURE1_1.
+func (v SCU0WriteProtect12) PinmuxSecure1_1() bool { return v&(1<<1) != 0 }
+
+// WithPinmuxSecure1_1 returns v with another PinmuxSecure1_1.
+func (v SCU0WriteProtect12) WithPinmuxSecure1_1(on bool) SCU0WriteProtect12 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PinmuxSecure1_2 returns bit [2]: Write protect register PINMUX_SECURE1_2.
+func (v SCU0WriteProtect12) PinmuxSecure1_2() bool { return v&(1<<2) != 0 }
+
+// WithPinmuxSecure1_2 returns v with another PinmuxSecure1_2.
+func (v SCU0WriteProtect12) WithPinmuxSecure1_2(on bool) SCU0WriteProtect12 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PinmuxSecure1_3 returns bit [4]: Write protect register PINMUX_SECURE1_3.
+func (v SCU0WriteProtect12) PinmuxSecure1_3() bool { return v&(1<<4) != 0 }
+
+// WithPinmuxSecure1_3 returns v with another PinmuxSecure1_3.
+func (v SCU0WriteProtect12) WithPinmuxSecure1_3(on bool) SCU0WriteProtect12 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PinmuxSecure1_4 returns bit [5]: Write protect register PINMUX_SECURE1_4.
+func (v SCU0WriteProtect12) PinmuxSecure1_4() bool { return v&(1<<5) != 0 }
+
+// WithPinmuxSecure1_4 returns v with another PinmuxSecure1_4.
+func (v SCU0WriteProtect12) WithPinmuxSecure1_4(on bool) SCU0WriteProtect12 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SCU0WriteProtect14: Write protection of registers, part 14. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect14 uint32
+
+// PinmuxSecure2_0 returns bit [0]: Write protect register PINMUX_SECURE2_0.
+func (v SCU0WriteProtect14) PinmuxSecure2_0() bool { return v&1 != 0 }
+
+// WithPinmuxSecure2_0 returns v with another PinmuxSecure2_0.
+func (v SCU0WriteProtect14) WithPinmuxSecure2_0(on bool) SCU0WriteProtect14 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PinmuxSecure2_1 returns bit [1]: Write protect register PINMUX_SECURE2_1.
+func (v SCU0WriteProtect14) PinmuxSecure2_1() bool { return v&(1<<1) != 0 }
+
+// WithPinmuxSecure2_1 returns v with another PinmuxSecure2_1.
+func (v SCU0WriteProtect14) WithPinmuxSecure2_1(on bool) SCU0WriteProtect14 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PinmuxSecure2_2 returns bit [2]: Write protect register PINMUX_SECURE2_2.
+func (v SCU0WriteProtect14) PinmuxSecure2_2() bool { return v&(1<<2) != 0 }
+
+// WithPinmuxSecure2_2 returns v with another PinmuxSecure2_2.
+func (v SCU0WriteProtect14) WithPinmuxSecure2_2(on bool) SCU0WriteProtect14 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PinmuxSecure2_3 returns bit [4]: Write protect register PINMUX_SECURE2_3.
+func (v SCU0WriteProtect14) PinmuxSecure2_3() bool { return v&(1<<4) != 0 }
+
+// WithPinmuxSecure2_3 returns v with another PinmuxSecure2_3.
+func (v SCU0WriteProtect14) WithPinmuxSecure2_3(on bool) SCU0WriteProtect14 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PinmuxSecure2_4 returns bit [5]: Write protect register PINMUX_SECURE2_4.
+func (v SCU0WriteProtect14) PinmuxSecure2_4() bool { return v&(1<<5) != 0 }
+
+// WithPinmuxSecure2_4 returns v with another PinmuxSecure2_4.
+func (v SCU0WriteProtect14) WithPinmuxSecure2_4(on bool) SCU0WriteProtect14 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// SCU0WriteProtect15: Write protection of registers, part 15. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect15 uint32
+
+// SmpScratch0_3 returns bit [0]: Write protect registers SMP_SCRATCH0 to SMP_SCRATCH3.
+func (v SCU0WriteProtect15) SmpScratch0_3() bool { return v&1 != 0 }
+
+// WithSmpScratch0_3 returns v with another SmpScratch0_3.
+func (v SCU0WriteProtect15) WithSmpScratch0_3(on bool) SCU0WriteProtect15 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SmpScratch4_7 returns bit [1]: Write protect registers SMP_SCRATCH4 to SMP_SCRATCH7.
+func (v SCU0WriteProtect15) SmpScratch4_7() bool { return v&(1<<1) != 0 }
+
+// WithSmpScratch4_7 returns v with another SmpScratch4_7.
+func (v SCU0WriteProtect15) WithSmpScratch4_7(on bool) SCU0WriteProtect15 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SmpScratch8_11 returns bit [2]: Write protect registers SMP_SCRATCH8 to SMP_SCRATCH11.
+func (v SCU0WriteProtect15) SmpScratch8_11() bool { return v&(1<<2) != 0 }
+
+// WithSmpScratch8_11 returns v with another SmpScratch8_11.
+func (v SCU0WriteProtect15) WithSmpScratch8_11(on bool) SCU0WriteProtect15 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// CPUScratch0_3 returns bit [3]: Write protect registers CPU_SCRATCH0 to CPU_SCRATCH3.
+func (v SCU0WriteProtect15) CPUScratch0_3() bool { return v&(1<<3) != 0 }
+
+// WithCPUScratch0_3 returns v with another CPUScratch0_3.
+func (v SCU0WriteProtect15) WithCPUScratch0_3(on bool) SCU0WriteProtect15 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// CPUScratch4_7 returns bit [4]: Write protect registers CPU_SCRATCH4 to CPU_SCRATCH7.
+func (v SCU0WriteProtect15) CPUScratch4_7() bool { return v&(1<<4) != 0 }
+
+// WithCPUScratch4_7 returns v with another CPUScratch4_7.
+func (v SCU0WriteProtect15) WithCPUScratch4_7(on bool) SCU0WriteProtect15 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// CPUScratch8_11 returns bit [5]: Write protect registers CPU_SCRATCH8 to CPU_SCRATCH11.
+func (v SCU0WriteProtect15) CPUScratch8_11() bool { return v&(1<<5) != 0 }
+
+// WithCPUScratch8_11 returns v with another CPUScratch8_11.
+func (v SCU0WriteProtect15) WithCPUScratch8_11(on bool) SCU0WriteProtect15 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// CPUScratch12_15 returns bit [6]: Write protect registers CPU_SCRATCH12 to CPU_SCRATCH15.
+func (v SCU0WriteProtect15) CPUScratch12_15() bool { return v&(1<<6) != 0 }
+
+// WithCPUScratch12_15 returns v with another CPUScratch12_15.
+func (v SCU0WriteProtect15) WithCPUScratch12_15(on bool) SCU0WriteProtect15 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// CPUScratch16_19 returns bit [7]: Write protect registers CPU_SCRATCH16 to CPU_SCRATCH19.
+func (v SCU0WriteProtect15) CPUScratch16_19() bool { return v&(1<<7) != 0 }
+
+// WithCPUScratch16_19 returns v with another CPUScratch16_19.
+func (v SCU0WriteProtect15) WithCPUScratch16_19(on bool) SCU0WriteProtect15 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SCU0WriteProtect16: Write protection of registers, part 16. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect16 uint32
+
+// EfuseCtrl returns bit [0]: Write protect register EFUSE_CTRL.
+func (v SCU0WriteProtect16) EfuseCtrl() bool { return v&1 != 0 }
+
+// WithEfuseCtrl returns v with another EfuseCtrl.
+func (v SCU0WriteProtect16) WithEfuseCtrl(on bool) SCU0WriteProtect16 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// EfuseTiming returns bit [1]: Write protect register EFUSE_TIMING.
+func (v SCU0WriteProtect16) EfuseTiming() bool { return v&(1<<1) != 0 }
+
+// WithEfuseTiming returns v with another EfuseTiming.
+func (v SCU0WriteProtect16) WithEfuseTiming(on bool) SCU0WriteProtect16 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// EfuseCmd returns bit [2]: Write protect register EFUSE_CMD.
+func (v SCU0WriteProtect16) EfuseCmd() bool { return v&(1<<2) != 0 }
+
+// WithEfuseCmd returns v with another EfuseCmd.
+func (v SCU0WriteProtect16) WithEfuseCmd(on bool) SCU0WriteProtect16 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// SCU0WriteProtect18: Write protection of registers, part 18. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect18 uint32
+
+// VGA0Handshake0 returns bit [0]: Write protect register VGA0_HANDSHAKE0.
+func (v SCU0WriteProtect18) VGA0Handshake0() bool { return v&1 != 0 }
+
+// WithVGA0Handshake0 returns v with another VGA0Handshake0.
+func (v SCU0WriteProtect18) WithVGA0Handshake0(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGA0Handshake1 returns bit [1]: Write protect register VGA0_HANDSHAKE1.
+func (v SCU0WriteProtect18) VGA0Handshake1() bool { return v&(1<<1) != 0 }
+
+// WithVGA0Handshake1 returns v with another VGA0Handshake1.
+func (v SCU0WriteProtect18) WithVGA0Handshake1(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// VGA0Handshake2 returns bit [2]: Write protect register VGA0_HANDSHAKE2.
+func (v SCU0WriteProtect18) VGA0Handshake2() bool { return v&(1<<2) != 0 }
+
+// WithVGA0Handshake2 returns v with another VGA0Handshake2.
+func (v SCU0WriteProtect18) WithVGA0Handshake2(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// VGA0Handshake3 returns bit [3]: Write protect register VGA0_HANDSHAKE3.
+func (v SCU0WriteProtect18) VGA0Handshake3() bool { return v&(1<<3) != 0 }
+
+// WithVGA0Handshake3 returns v with another VGA0Handshake3.
+func (v SCU0WriteProtect18) WithVGA0Handshake3(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// VGA1Handshake0 returns bit [4]: Write protect register VGA1_HANDSHAKE0.
+func (v SCU0WriteProtect18) VGA1Handshake0() bool { return v&(1<<4) != 0 }
+
+// WithVGA1Handshake0 returns v with another VGA1Handshake0.
+func (v SCU0WriteProtect18) WithVGA1Handshake0(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// VGA1Handshake1 returns bit [5]: Write protect register VGA1_HANDSHAKE1.
+func (v SCU0WriteProtect18) VGA1Handshake1() bool { return v&(1<<5) != 0 }
+
+// WithVGA1Handshake1 returns v with another VGA1Handshake1.
+func (v SCU0WriteProtect18) WithVGA1Handshake1(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// VGA1Handshake2 returns bit [6]: Write protect register VGA1_HANDSHAKE2.
+func (v SCU0WriteProtect18) VGA1Handshake2() bool { return v&(1<<6) != 0 }
+
+// WithVGA1Handshake2 returns v with another VGA1Handshake2.
+func (v SCU0WriteProtect18) WithVGA1Handshake2(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// VGA1Handshake3 returns bit [7]: Write protect register VGA1_HANDSHAKE3.
+func (v SCU0WriteProtect18) VGA1Handshake3() bool { return v&(1<<7) != 0 }
+
+// WithVGA1Handshake3 returns v with another VGA1Handshake3.
+func (v SCU0WriteProtect18) WithVGA1Handshake3(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Reg960 returns bit [24]: Write protect the register at offset 0x960, which is unknown.
+func (v SCU0WriteProtect18) Reg960() bool { return v&(1<<24) != 0 }
+
+// WithReg960 returns v with another Reg960.
+func (v SCU0WriteProtect18) WithReg960(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Reg964 returns bit [25]: Write protect the register at offset 0x964, which is unknown.
+func (v SCU0WriteProtect18) Reg964() bool { return v&(1<<25) != 0 }
+
+// WithReg964 returns v with another Reg964.
+func (v SCU0WriteProtect18) WithReg964(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Reg968 returns bit [26]: Write protect the register at offset 0x968, which is unknown.
+func (v SCU0WriteProtect18) Reg968() bool { return v&(1<<26) != 0 }
+
+// WithReg968 returns v with another Reg968.
+func (v SCU0WriteProtect18) WithReg968(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PCIE0Conf3 returns bit [28]: Write protect register PCIE0_CONF3.
+func (v SCU0WriteProtect18) PCIE0Conf3() bool { return v&(1<<28) != 0 }
+
+// WithPCIE0Conf3 returns v with another PCIE0Conf3.
+func (v SCU0WriteProtect18) WithPCIE0Conf3(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Reg974 returns bit [29]: Write protect the register at offset 0x974, which is unknown.
+func (v SCU0WriteProtect18) Reg974() bool { return v&(1<<29) != 0 }
+
+// WithReg974 returns v with another Reg974.
+func (v SCU0WriteProtect18) WithReg974(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Reg978 returns bit [30]: Write protect the register at offset 0x978, which is unknown.
+func (v SCU0WriteProtect18) Reg978() bool { return v&(1<<30) != 0 }
+
+// WithReg978 returns v with another Reg978.
+func (v SCU0WriteProtect18) WithReg978(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Reg97c returns bit [31]: Write protect the register at offset 0x97c, which is unknown.
+func (v SCU0WriteProtect18) Reg97c() bool { return v&(1<<31) != 0 }
+
+// WithReg97c returns v with another Reg97c.
+func (v SCU0WriteProtect18) WithReg97c(on bool) SCU0WriteProtect18 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0WriteProtect19: Write protection of registers, part 19. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect19 uint32
+
+// Reg990 returns bit [4]: Write protect the register at offset 0x990, which is unknown.
+func (v SCU0WriteProtect19) Reg990() bool { return v&(1<<4) != 0 }
+
+// WithReg990 returns v with another Reg990.
+func (v SCU0WriteProtect19) WithReg990(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Reg994 returns bit [5]: Write protect the register at offset 0x994, which is unknown.
+func (v SCU0WriteProtect19) Reg994() bool { return v&(1<<5) != 0 }
+
+// WithReg994 returns v with another Reg994.
+func (v SCU0WriteProtect19) WithReg994(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Reg998 returns bit [6]: Write protect the register at offset 0x998, which is unknown.
+func (v SCU0WriteProtect19) Reg998() bool { return v&(1<<6) != 0 }
+
+// WithReg998 returns v with another Reg998.
+func (v SCU0WriteProtect19) WithReg998(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Reg9a0 returns bit [8]: Write protect the register at offset 0x9a0, which is unknown.
+func (v SCU0WriteProtect19) Reg9a0() bool { return v&(1<<8) != 0 }
+
+// WithReg9a0 returns v with another Reg9a0.
+func (v SCU0WriteProtect19) WithReg9a0(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Reg9a4 returns bit [9]: Write protect the register at offset 0x9a4, which is unknown.
+func (v SCU0WriteProtect19) Reg9a4() bool { return v&(1<<9) != 0 }
+
+// WithReg9a4 returns v with another Reg9a4.
+func (v SCU0WriteProtect19) WithReg9a4(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Reg9a8 returns bit [10]: Write protect the register at offset 0x9a8, which is unknown.
+func (v SCU0WriteProtect19) Reg9a8() bool { return v&(1<<10) != 0 }
+
+// WithReg9a8 returns v with another Reg9a8.
+func (v SCU0WriteProtect19) WithReg9a8(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCIE2Ctrl4 returns bit [12]: Write protect register PCIE2_CTRL4.
+func (v SCU0WriteProtect19) PCIE2Ctrl4() bool { return v&(1<<12) != 0 }
+
+// WithPCIE2Ctrl4 returns v with another PCIE2Ctrl4.
+func (v SCU0WriteProtect19) WithPCIE2Ctrl4(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Reg9b4 returns bit [13]: Write protect the register at offset 0x9b4, which is unknown.
+func (v SCU0WriteProtect19) Reg9b4() bool { return v&(1<<13) != 0 }
+
+// WithReg9b4 returns v with another Reg9b4.
+func (v SCU0WriteProtect19) WithReg9b4(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Reg9b8 returns bit [14]: Write protect the register at offset 0x9b8, which is unknown.
+func (v SCU0WriteProtect19) Reg9b8() bool { return v&(1<<14) != 0 }
+
+// WithReg9b8 returns v with another Reg9b8.
+func (v SCU0WriteProtect19) WithReg9b8(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Reg9bc returns bit [15]: Write protect the register at offset 0x9bc, which is unknown.
+func (v SCU0WriteProtect19) Reg9bc() bool { return v&(1<<15) != 0 }
+
+// WithReg9bc returns v with another Reg9bc.
+func (v SCU0WriteProtect19) WithReg9bc(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Reg9d0 returns bit [20]: Write protect the register at offset 0x9d0, which is unknown.
+func (v SCU0WriteProtect19) Reg9d0() bool { return v&(1<<20) != 0 }
+
+// WithReg9d0 returns v with another Reg9d0.
+func (v SCU0WriteProtect19) WithReg9d0(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Reg9d4 returns bit [21]: Write protect the register at offset 0x9d4, which is unknown.
+func (v SCU0WriteProtect19) Reg9d4() bool { return v&(1<<21) != 0 }
+
+// WithReg9d4 returns v with another Reg9d4.
+func (v SCU0WriteProtect19) WithReg9d4(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Reg9d8 returns bit [22]: Write protect the register at offset 0x9d8, which is unknown.
+func (v SCU0WriteProtect19) Reg9d8() bool { return v&(1<<22) != 0 }
+
+// WithReg9d8 returns v with another Reg9d8.
+func (v SCU0WriteProtect19) WithReg9d8(on bool) SCU0WriteProtect19 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// SCU0WriteProtect2: Write protection of registers, part 2. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect2 uint32
+
+// PspCtrl1 returns bit [0]: Write protect register PSP_CTRL1.
+func (v SCU0WriteProtect2) PspCtrl1() bool { return v&1 != 0 }
+
+// WithPspCtrl1 returns v with another PspCtrl1.
+func (v SCU0WriteProtect2) WithPspCtrl1(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PspCtrl2 returns bit [1]: Write protect register PSP_CTRL2.
+func (v SCU0WriteProtect2) PspCtrl2() bool { return v&(1<<1) != 0 }
+
+// WithPspCtrl2 returns v with another PspCtrl2.
+func (v SCU0WriteProtect2) WithPspCtrl2(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PspCtrl3 returns bit [2]: Write protect register PSP_CTRL3.
+func (v SCU0WriteProtect2) PspCtrl3() bool { return v&(1<<2) != 0 }
+
+// WithPspCtrl3 returns v with another PspCtrl3.
+func (v SCU0WriteProtect2) WithPspCtrl3(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Ca35Rel returns bit [3]: Write protect register CA35_REL.
+func (v SCU0WriteProtect2) Ca35Rel() bool { return v&(1<<3) != 0 }
+
+// WithCa35Rel returns v with another Ca35Rel.
+func (v SCU0WriteProtect2) WithCa35Rel(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Ca35Rvbar0 returns bit [4]: Write protect register CA35_RVBAR0.
+func (v SCU0WriteProtect2) Ca35Rvbar0() bool { return v&(1<<4) != 0 }
+
+// WithCa35Rvbar0 returns v with another Ca35Rvbar0.
+func (v SCU0WriteProtect2) WithCa35Rvbar0(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Ca35Rvbar1 returns bit [5]: Write protect register CA35_RVBAR1.
+func (v SCU0WriteProtect2) Ca35Rvbar1() bool { return v&(1<<5) != 0 }
+
+// WithCa35Rvbar1 returns v with another Ca35Rvbar1.
+func (v SCU0WriteProtect2) WithCa35Rvbar1(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Ca35Rvbar2 returns bit [6]: Write protect register CA35_RVBAR2.
+func (v SCU0WriteProtect2) Ca35Rvbar2() bool { return v&(1<<6) != 0 }
+
+// WithCa35Rvbar2 returns v with another Ca35Rvbar2.
+func (v SCU0WriteProtect2) WithCa35Rvbar2(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Ca35Rvbar3 returns bit [7]: Write protect register CA35_RVBAR3.
+func (v SCU0WriteProtect2) Ca35Rvbar3() bool { return v&(1<<7) != 0 }
+
+// WithCa35Rvbar3 returns v with another Ca35Rvbar3.
+func (v SCU0WriteProtect2) WithCa35Rvbar3(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SSPCtrl0 returns bit [8]: Write protect register SSP_CTRL0.
+func (v SCU0WriteProtect2) SSPCtrl0() bool { return v&(1<<8) != 0 }
+
+// WithSSPCtrl0 returns v with another SSPCtrl0.
+func (v SCU0WriteProtect2) WithSSPCtrl0(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// SSPSRAMRemap returns bit [9]: Write protect register SSP_SRAM_REMAP.
+func (v SCU0WriteProtect2) SSPSRAMRemap() bool { return v&(1<<9) != 0 }
+
+// WithSSPSRAMRemap returns v with another SSPSRAMRemap.
+func (v SCU0WriteProtect2) WithSSPSRAMRemap(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// SSPDRAMRemap returns bit [10]: Write protect register SSP_DRAM_REMAP.
+func (v SCU0WriteProtect2) SSPDRAMRemap() bool { return v&(1<<10) != 0 }
+
+// WithSSPDRAMRemap returns v with another SSPDRAMRemap.
+func (v SCU0WriteProtect2) WithSSPDRAMRemap(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SSPIcacheable returns bit [11]: Write protect register SSP_ICACHEABLE.
+func (v SCU0WriteProtect2) SSPIcacheable() bool { return v&(1<<11) != 0 }
+
+// WithSSPIcacheable returns v with another SSPIcacheable.
+func (v SCU0WriteProtect2) WithSSPIcacheable(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SSPDcacheable returns bit [12]: Write protect register SSP_DCACHEABLE.
+func (v SCU0WriteProtect2) SSPDcacheable() bool { return v&(1<<12) != 0 }
+
+// WithSSPDcacheable returns v with another SSPDcacheable.
+func (v SCU0WriteProtect2) WithSSPDcacheable(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// SSPCacheInval returns bit [13]: Write protect register SSP_CACHE_INVAL.
+func (v SCU0WriteProtect2) SSPCacheInval() bool { return v&(1<<13) != 0 }
+
+// WithSSPCacheInval returns v with another SSPCacheInval.
+func (v SCU0WriteProtect2) WithSSPCacheInval(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SSPCacheCtrl returns bit [14]: Write protect register SSP_CACHE_CTRL.
+func (v SCU0WriteProtect2) SSPCacheCtrl() bool { return v&(1<<14) != 0 }
+
+// WithSSPCacheCtrl returns v with another SSPCacheCtrl.
+func (v SCU0WriteProtect2) WithSSPCacheCtrl(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SSPTcmStart returns bit [16]: Write protect register SSP_TCM_START.
+func (v SCU0WriteProtect2) SSPTcmStart() bool { return v&(1<<16) != 0 }
+
+// WithSSPTcmStart returns v with another SSPTcmStart.
+func (v SCU0WriteProtect2) WithSSPTcmStart(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// SSPTcmSize returns bit [17]: Write protect register SSP_TCM_SIZE.
+func (v SCU0WriteProtect2) SSPTcmSize() bool { return v&(1<<17) != 0 }
+
+// WithSSPTcmSize returns v with another SSPTcmSize.
+func (v SCU0WriteProtect2) WithSSPTcmSize(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// SSPAHBStart returns bit [18]: Write protect register SSP_AHB_START.
+func (v SCU0WriteProtect2) SSPAHBStart() bool { return v&(1<<18) != 0 }
+
+// WithSSPAHBStart returns v with another SSPAHBStart.
+func (v SCU0WriteProtect2) WithSSPAHBStart(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// SSPAHBSize returns bit [19]: Write protect register SSP_AHB_SIZE.
+func (v SCU0WriteProtect2) SSPAHBSize() bool { return v&(1<<19) != 0 }
+
+// WithSSPAHBSize returns v with another SSPAHBSize.
+func (v SCU0WriteProtect2) WithSSPAHBSize(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// SSPMemStart returns bit [20]: Write protect register SSP_MEM_START.
+func (v SCU0WriteProtect2) SSPMemStart() bool { return v&(1<<20) != 0 }
+
+// WithSSPMemStart returns v with another SSPMemStart.
+func (v SCU0WriteProtect2) WithSSPMemStart(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// SSPMemSize returns bit [21]: Write protect register SSP_MEM_SIZE.
+func (v SCU0WriteProtect2) SSPMemSize() bool { return v&(1<<21) != 0 }
+
+// WithSSPMemSize returns v with another SSPMemSize.
+func (v SCU0WriteProtect2) WithSSPMemSize(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// TSPCtrl0 returns bit [24]: Write protect register TSP_CTRL0.
+func (v SCU0WriteProtect2) TSPCtrl0() bool { return v&(1<<24) != 0 }
+
+// WithTSPCtrl0 returns v with another TSPCtrl0.
+func (v SCU0WriteProtect2) WithTSPCtrl0(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TSPDRAMRemap returns bit [26]: Write protect register TSP_DRAM_REMAP.
+func (v SCU0WriteProtect2) TSPDRAMRemap() bool { return v&(1<<26) != 0 }
+
+// WithTSPDRAMRemap returns v with another TSPDRAMRemap.
+func (v SCU0WriteProtect2) WithTSPDRAMRemap(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// TSPIcacheable returns bit [27]: Write protect register TSP_ICACHEABLE.
+func (v SCU0WriteProtect2) TSPIcacheable() bool { return v&(1<<27) != 0 }
+
+// WithTSPIcacheable returns v with another TSPIcacheable.
+func (v SCU0WriteProtect2) WithTSPIcacheable(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// TSPDcacheable returns bit [28]: Write protect register TSP_DCACHEABLE.
+func (v SCU0WriteProtect2) TSPDcacheable() bool { return v&(1<<28) != 0 }
+
+// WithTSPDcacheable returns v with another TSPDcacheable.
+func (v SCU0WriteProtect2) WithTSPDcacheable(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// TSPCacheInval returns bit [29]: Write protect register TSP_CACHE_INVAL.
+func (v SCU0WriteProtect2) TSPCacheInval() bool { return v&(1<<29) != 0 }
+
+// WithTSPCacheInval returns v with another TSPCacheInval.
+func (v SCU0WriteProtect2) WithTSPCacheInval(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// TSPCacheCtrl returns bit [30]: Write protect register TSP_CACHE_CTRL.
+func (v SCU0WriteProtect2) TSPCacheCtrl() bool { return v&(1<<30) != 0 }
+
+// WithTSPCacheCtrl returns v with another TSPCacheCtrl.
+func (v SCU0WriteProtect2) WithTSPCacheCtrl(on bool) SCU0WriteProtect2 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// SCU0WriteProtect20: Write protection of registers, part 20. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect20 uint32
+
+// PCI0VGADidvid returns bit [0]: Write protect register PCI0_VGA_DIDVID.
+func (v SCU0WriteProtect20) PCI0VGADidvid() bool { return v&1 != 0 }
+
+// WithPCI0VGADidvid returns v with another PCI0VGADidvid.
+func (v SCU0WriteProtect20) WithPCI0VGADidvid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PCI0VGASidsvid returns bit [1]: Write protect register PCI0_VGA_SIDSVID.
+func (v SCU0WriteProtect20) PCI0VGASidsvid() bool { return v&(1<<1) != 0 }
+
+// WithPCI0VGASidsvid returns v with another PCI0VGASidsvid.
+func (v SCU0WriteProtect20) WithPCI0VGASidsvid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PCI0VGARid returns bit [2]: Write protect register PCI0_VGA_RID.
+func (v SCU0WriteProtect20) PCI0VGARid() bool { return v&(1<<2) != 0 }
+
+// WithPCI0VGARid returns v with another PCI0VGARid.
+func (v SCU0WriteProtect20) WithPCI0VGARid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PCI0VGASar0 returns bit [3]: Write protect register PCI0_VGA_SAR0.
+func (v SCU0WriteProtect20) PCI0VGASar0() bool { return v&(1<<3) != 0 }
+
+// WithPCI0VGASar0 returns v with another PCI0VGASar0.
+func (v SCU0WriteProtect20) WithPCI0VGASar0(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PCI0BMCDidvid returns bit [4]: Write protect register PCI0_BMC_DIDVID.
+func (v SCU0WriteProtect20) PCI0BMCDidvid() bool { return v&(1<<4) != 0 }
+
+// WithPCI0BMCDidvid returns v with another PCI0BMCDidvid.
+func (v SCU0WriteProtect20) WithPCI0BMCDidvid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PCI0BMCSidsvid returns bit [5]: Write protect register PCI0_BMC_SIDSVID.
+func (v SCU0WriteProtect20) PCI0BMCSidsvid() bool { return v&(1<<5) != 0 }
+
+// WithPCI0BMCSidsvid returns v with another PCI0BMCSidsvid.
+func (v SCU0WriteProtect20) WithPCI0BMCSidsvid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PCI0BMCRid returns bit [6]: Write protect register PCI0_BMC_RID.
+func (v SCU0WriteProtect20) PCI0BMCRid() bool { return v&(1<<6) != 0 }
+
+// WithPCI0BMCRid returns v with another PCI0BMCRid.
+func (v SCU0WriteProtect20) WithPCI0BMCRid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PCI0BMCSar0 returns bit [7]: Write protect register PCI0_BMC_SAR0.
+func (v SCU0WriteProtect20) PCI0BMCSar0() bool { return v&(1<<7) != 0 }
+
+// WithPCI0BMCSar0 returns v with another PCI0BMCSar0.
+func (v SCU0WriteProtect20) WithPCI0BMCSar0(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// PCI0USB2Didvid returns bit [8]: Write protect register PCI0_USB2_DIDVID.
+func (v SCU0WriteProtect20) PCI0USB2Didvid() bool { return v&(1<<8) != 0 }
+
+// WithPCI0USB2Didvid returns v with another PCI0USB2Didvid.
+func (v SCU0WriteProtect20) WithPCI0USB2Didvid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PCI0USB2Sidsvid returns bit [9]: Write protect register PCI0_USB2_SIDSVID.
+func (v SCU0WriteProtect20) PCI0USB2Sidsvid() bool { return v&(1<<9) != 0 }
+
+// WithPCI0USB2Sidsvid returns v with another PCI0USB2Sidsvid.
+func (v SCU0WriteProtect20) WithPCI0USB2Sidsvid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PCI0USB2Rid returns bit [10]: Write protect register PCI0_USB2_RID.
+func (v SCU0WriteProtect20) PCI0USB2Rid() bool { return v&(1<<10) != 0 }
+
+// WithPCI0USB2Rid returns v with another PCI0USB2Rid.
+func (v SCU0WriteProtect20) WithPCI0USB2Rid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCI0VGASar1 returns bit [11]: Write protect register PCI0_VGA_SAR1.
+func (v SCU0WriteProtect20) PCI0VGASar1() bool { return v&(1<<11) != 0 }
+
+// WithPCI0VGASar1 returns v with another PCI0VGASar1.
+func (v SCU0WriteProtect20) WithPCI0VGASar1(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// PCI0USB3Didvid returns bit [12]: Write protect register PCI0_USB3_DIDVID.
+func (v SCU0WriteProtect20) PCI0USB3Didvid() bool { return v&(1<<12) != 0 }
+
+// WithPCI0USB3Didvid returns v with another PCI0USB3Didvid.
+func (v SCU0WriteProtect20) WithPCI0USB3Didvid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// PCI0USB3Sidsvid returns bit [13]: Write protect register PCI0_USB3_SIDSVID.
+func (v SCU0WriteProtect20) PCI0USB3Sidsvid() bool { return v&(1<<13) != 0 }
+
+// WithPCI0USB3Sidsvid returns v with another PCI0USB3Sidsvid.
+func (v SCU0WriteProtect20) WithPCI0USB3Sidsvid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// PCI0USB3Rid returns bit [14]: Write protect register PCI0_USB3_RID.
+func (v SCU0WriteProtect20) PCI0USB3Rid() bool { return v&(1<<14) != 0 }
+
+// WithPCI0USB3Rid returns v with another PCI0USB3Rid.
+func (v SCU0WriteProtect20) WithPCI0USB3Rid(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// PCI0BMCSar1 returns bit [15]: Write protect register PCI0_BMC_SAR1.
+func (v SCU0WriteProtect20) PCI0BMCSar1() bool { return v&(1<<15) != 0 }
+
+// WithPCI0BMCSar1 returns v with another PCI0BMCSar1.
+func (v SCU0WriteProtect20) WithPCI0BMCSar1(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// PCI0MiscA40 returns bit [16]: Write protect register PCI0_MISC_A40.
+func (v SCU0WriteProtect20) PCI0MiscA40() bool { return v&(1<<16) != 0 }
+
+// WithPCI0MiscA40 returns v with another PCI0MiscA40.
+func (v SCU0WriteProtect20) WithPCI0MiscA40(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// PCI0MiscA44 returns bit [17]: Write protect register PCI0_MISC_A44.
+func (v SCU0WriteProtect20) PCI0MiscA44() bool { return v&(1<<17) != 0 }
+
+// WithPCI0MiscA44 returns v with another PCI0MiscA44.
+func (v SCU0WriteProtect20) WithPCI0MiscA44(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// PCI0MiscA48 returns bit [18]: Write protect register PCI0_MISC_A48.
+func (v SCU0WriteProtect20) PCI0MiscA48() bool { return v&(1<<18) != 0 }
+
+// WithPCI0MiscA48 returns v with another PCI0MiscA48.
+func (v SCU0WriteProtect20) WithPCI0MiscA48(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// PCI0MiscA4c returns bit [19]: Write protect register PCI0_MISC_A4C.
+func (v SCU0WriteProtect20) PCI0MiscA4c() bool { return v&(1<<19) != 0 }
+
+// WithPCI0MiscA4c returns v with another PCI0MiscA4c.
+func (v SCU0WriteProtect20) WithPCI0MiscA4c(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// PCI0MiscA50 returns bit [20]: Write protect register PCI0_MISC_A50.
+func (v SCU0WriteProtect20) PCI0MiscA50() bool { return v&(1<<20) != 0 }
+
+// WithPCI0MiscA50 returns v with another PCI0MiscA50.
+func (v SCU0WriteProtect20) WithPCI0MiscA50(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// PCI0MiscA54 returns bit [21]: Write protect register PCI0_MISC_A54.
+func (v SCU0WriteProtect20) PCI0MiscA54() bool { return v&(1<<21) != 0 }
+
+// WithPCI0MiscA54 returns v with another PCI0MiscA54.
+func (v SCU0WriteProtect20) WithPCI0MiscA54(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PCI0MiscA58 returns bit [22]: Write protect register PCI0_MISC_A58.
+func (v SCU0WriteProtect20) PCI0MiscA58() bool { return v&(1<<22) != 0 }
+
+// WithPCI0MiscA58 returns v with another PCI0MiscA58.
+func (v SCU0WriteProtect20) WithPCI0MiscA58(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// PCI0MiscA5c returns bit [23]: Write protect register PCI0_MISC_A5C.
+func (v SCU0WriteProtect20) PCI0MiscA5c() bool { return v&(1<<23) != 0 }
+
+// WithPCI0MiscA5c returns v with another PCI0MiscA5c.
+func (v SCU0WriteProtect20) WithPCI0MiscA5c(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// PCI0EnDMAMCTPE2m returns bit [24]: Write protect register PCI0_EN_DMA_MCTP_E2M.
+func (v SCU0WriteProtect20) PCI0EnDMAMCTPE2m() bool { return v&(1<<24) != 0 }
+
+// WithPCI0EnDMAMCTPE2m returns v with another PCI0EnDMAMCTPE2m.
+func (v SCU0WriteProtect20) WithPCI0EnDMAMCTPE2m(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// PCI0RcDMA returns bit [25]: Write protect register PCI0_RC_DMA.
+func (v SCU0WriteProtect20) PCI0RcDMA() bool { return v&(1<<25) != 0 }
+
+// WithPCI0RcDMA returns v with another PCI0RcDMA.
+func (v SCU0WriteProtect20) WithPCI0RcDMA(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// PCI0MiscA68 returns bit [26]: Write protect register PCI0_MISC_A68.
+func (v SCU0WriteProtect20) PCI0MiscA68() bool { return v&(1<<26) != 0 }
+
+// WithPCI0MiscA68 returns v with another PCI0MiscA68.
+func (v SCU0WriteProtect20) WithPCI0MiscA68(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PCI0MiscA6c returns bit [27]: Write protect register PCI0_MISC_A6C.
+func (v SCU0WriteProtect20) PCI0MiscA6c() bool { return v&(1<<27) != 0 }
+
+// WithPCI0MiscA6c returns v with another PCI0MiscA6c.
+func (v SCU0WriteProtect20) WithPCI0MiscA6c(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// PCI0Misc70 returns bit [28]: Write protect register PCI0_MISC70.
+func (v SCU0WriteProtect20) PCI0Misc70() bool { return v&(1<<28) != 0 }
+
+// WithPCI0Misc70 returns v with another PCI0Misc70.
+func (v SCU0WriteProtect20) WithPCI0Misc70(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// PCI0Misc74 returns bit [29]: Write protect register PCI0_MISC74.
+func (v SCU0WriteProtect20) PCI0Misc74() bool { return v&(1<<29) != 0 }
+
+// WithPCI0Misc74 returns v with another PCI0Misc74.
+func (v SCU0WriteProtect20) WithPCI0Misc74(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PCI0Misc78 returns bit [30]: Write protect register PCI0_MISC78.
+func (v SCU0WriteProtect20) PCI0Misc78() bool { return v&(1<<30) != 0 }
+
+// WithPCI0Misc78 returns v with another PCI0Misc78.
+func (v SCU0WriteProtect20) WithPCI0Misc78(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// PCI0MiscA7c returns bit [31]: Write protect register PCI0_MISC_A7C.
+func (v SCU0WriteProtect20) PCI0MiscA7c() bool { return v&(1<<31) != 0 }
+
+// WithPCI0MiscA7c returns v with another PCI0MiscA7c.
+func (v SCU0WriteProtect20) WithPCI0MiscA7c(on bool) SCU0WriteProtect20 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0WriteProtect21: Write protection of registers, part 21. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect21 uint32
+
+// PCI1VGADidvid returns bit [0]: Write protect register PCI1_VGA_DIDVID.
+func (v SCU0WriteProtect21) PCI1VGADidvid() bool { return v&1 != 0 }
+
+// WithPCI1VGADidvid returns v with another PCI1VGADidvid.
+func (v SCU0WriteProtect21) WithPCI1VGADidvid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PCI1VGASidsvid returns bit [1]: Write protect register PCI1_VGA_SIDSVID.
+func (v SCU0WriteProtect21) PCI1VGASidsvid() bool { return v&(1<<1) != 0 }
+
+// WithPCI1VGASidsvid returns v with another PCI1VGASidsvid.
+func (v SCU0WriteProtect21) WithPCI1VGASidsvid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PCI1VGARid returns bit [2]: Write protect register PCI1_VGA_RID.
+func (v SCU0WriteProtect21) PCI1VGARid() bool { return v&(1<<2) != 0 }
+
+// WithPCI1VGARid returns v with another PCI1VGARid.
+func (v SCU0WriteProtect21) WithPCI1VGARid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PCI1VGASar0 returns bit [3]: Write protect register PCI1_VGA_SAR0.
+func (v SCU0WriteProtect21) PCI1VGASar0() bool { return v&(1<<3) != 0 }
+
+// WithPCI1VGASar0 returns v with another PCI1VGASar0.
+func (v SCU0WriteProtect21) WithPCI1VGASar0(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PCI1BMCDidvid returns bit [4]: Write protect register PCI1_BMC_DIDVID.
+func (v SCU0WriteProtect21) PCI1BMCDidvid() bool { return v&(1<<4) != 0 }
+
+// WithPCI1BMCDidvid returns v with another PCI1BMCDidvid.
+func (v SCU0WriteProtect21) WithPCI1BMCDidvid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PCI1BMCSidsvid returns bit [5]: Write protect register PCI1_BMC_SIDSVID.
+func (v SCU0WriteProtect21) PCI1BMCSidsvid() bool { return v&(1<<5) != 0 }
+
+// WithPCI1BMCSidsvid returns v with another PCI1BMCSidsvid.
+func (v SCU0WriteProtect21) WithPCI1BMCSidsvid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PCI1BMCRid returns bit [6]: Write protect register PCI1_BMC_RID.
+func (v SCU0WriteProtect21) PCI1BMCRid() bool { return v&(1<<6) != 0 }
+
+// WithPCI1BMCRid returns v with another PCI1BMCRid.
+func (v SCU0WriteProtect21) WithPCI1BMCRid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PCI1BMCSar0 returns bit [7]: Write protect register PCI1_BMC_SAR0.
+func (v SCU0WriteProtect21) PCI1BMCSar0() bool { return v&(1<<7) != 0 }
+
+// WithPCI1BMCSar0 returns v with another PCI1BMCSar0.
+func (v SCU0WriteProtect21) WithPCI1BMCSar0(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// PCI1USB2Didvid returns bit [8]: Write protect register PCI1_USB2_DIDVID.
+func (v SCU0WriteProtect21) PCI1USB2Didvid() bool { return v&(1<<8) != 0 }
+
+// WithPCI1USB2Didvid returns v with another PCI1USB2Didvid.
+func (v SCU0WriteProtect21) WithPCI1USB2Didvid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PCI1USB2Sidsvid returns bit [9]: Write protect register PCI1_USB2_SIDSVID.
+func (v SCU0WriteProtect21) PCI1USB2Sidsvid() bool { return v&(1<<9) != 0 }
+
+// WithPCI1USB2Sidsvid returns v with another PCI1USB2Sidsvid.
+func (v SCU0WriteProtect21) WithPCI1USB2Sidsvid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PCI1USB2Rid returns bit [10]: Write protect register PCI1_USB2_RID.
+func (v SCU0WriteProtect21) PCI1USB2Rid() bool { return v&(1<<10) != 0 }
+
+// WithPCI1USB2Rid returns v with another PCI1USB2Rid.
+func (v SCU0WriteProtect21) WithPCI1USB2Rid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCI1VGASar1 returns bit [11]: Write protect register PCI1_VGA_SAR1.
+func (v SCU0WriteProtect21) PCI1VGASar1() bool { return v&(1<<11) != 0 }
+
+// WithPCI1VGASar1 returns v with another PCI1VGASar1.
+func (v SCU0WriteProtect21) WithPCI1VGASar1(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// PCI1USB3Didvid returns bit [12]: Write protect register PCI1_USB3_DIDVID.
+func (v SCU0WriteProtect21) PCI1USB3Didvid() bool { return v&(1<<12) != 0 }
+
+// WithPCI1USB3Didvid returns v with another PCI1USB3Didvid.
+func (v SCU0WriteProtect21) WithPCI1USB3Didvid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// PCI1USB3Sidsvid returns bit [13]: Write protect register PCI1_USB3_SIDSVID.
+func (v SCU0WriteProtect21) PCI1USB3Sidsvid() bool { return v&(1<<13) != 0 }
+
+// WithPCI1USB3Sidsvid returns v with another PCI1USB3Sidsvid.
+func (v SCU0WriteProtect21) WithPCI1USB3Sidsvid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// PCI1USB3Rid returns bit [14]: Write protect register PCI1_USB3_RID.
+func (v SCU0WriteProtect21) PCI1USB3Rid() bool { return v&(1<<14) != 0 }
+
+// WithPCI1USB3Rid returns v with another PCI1USB3Rid.
+func (v SCU0WriteProtect21) WithPCI1USB3Rid(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// PCI1BMCSar1 returns bit [15]: Write protect register PCI1_BMC_SAR1.
+func (v SCU0WriteProtect21) PCI1BMCSar1() bool { return v&(1<<15) != 0 }
+
+// WithPCI1BMCSar1 returns v with another PCI1BMCSar1.
+func (v SCU0WriteProtect21) WithPCI1BMCSar1(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// PCI1MiscAc0 returns bit [16]: Write protect register PCI1_MISC_AC0.
+func (v SCU0WriteProtect21) PCI1MiscAc0() bool { return v&(1<<16) != 0 }
+
+// WithPCI1MiscAc0 returns v with another PCI1MiscAc0.
+func (v SCU0WriteProtect21) WithPCI1MiscAc0(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// PCI1MiscAc4 returns bit [17]: Write protect register PCI1_MISC_AC4.
+func (v SCU0WriteProtect21) PCI1MiscAc4() bool { return v&(1<<17) != 0 }
+
+// WithPCI1MiscAc4 returns v with another PCI1MiscAc4.
+func (v SCU0WriteProtect21) WithPCI1MiscAc4(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// PCI1MiscAc8 returns bit [18]: Write protect register PCI1_MISC_AC8.
+func (v SCU0WriteProtect21) PCI1MiscAc8() bool { return v&(1<<18) != 0 }
+
+// WithPCI1MiscAc8 returns v with another PCI1MiscAc8.
+func (v SCU0WriteProtect21) WithPCI1MiscAc8(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// PCI1MiscAcc returns bit [19]: Write protect register PCI1_MISC_ACC.
+func (v SCU0WriteProtect21) PCI1MiscAcc() bool { return v&(1<<19) != 0 }
+
+// WithPCI1MiscAcc returns v with another PCI1MiscAcc.
+func (v SCU0WriteProtect21) WithPCI1MiscAcc(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// PCI1MiscAd0 returns bit [20]: Write protect register PCI1_MISC_AD0.
+func (v SCU0WriteProtect21) PCI1MiscAd0() bool { return v&(1<<20) != 0 }
+
+// WithPCI1MiscAd0 returns v with another PCI1MiscAd0.
+func (v SCU0WriteProtect21) WithPCI1MiscAd0(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// PCI1MiscAd4 returns bit [21]: Write protect register PCI1_MISC_AD4.
+func (v SCU0WriteProtect21) PCI1MiscAd4() bool { return v&(1<<21) != 0 }
+
+// WithPCI1MiscAd4 returns v with another PCI1MiscAd4.
+func (v SCU0WriteProtect21) WithPCI1MiscAd4(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PCI1MiscAd8 returns bit [22]: Write protect register PCI1_MISC_AD8.
+func (v SCU0WriteProtect21) PCI1MiscAd8() bool { return v&(1<<22) != 0 }
+
+// WithPCI1MiscAd8 returns v with another PCI1MiscAd8.
+func (v SCU0WriteProtect21) WithPCI1MiscAd8(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// PCI1MiscADC returns bit [23]: Write protect register PCI1_MISC_ADC.
+func (v SCU0WriteProtect21) PCI1MiscADC() bool { return v&(1<<23) != 0 }
+
+// WithPCI1MiscADC returns v with another PCI1MiscADC.
+func (v SCU0WriteProtect21) WithPCI1MiscADC(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// PCI1EnDMAMCTPE2m returns bit [24]: Write protect register PCI1_EN_DMA_MCTP_E2M.
+func (v SCU0WriteProtect21) PCI1EnDMAMCTPE2m() bool { return v&(1<<24) != 0 }
+
+// WithPCI1EnDMAMCTPE2m returns v with another PCI1EnDMAMCTPE2m.
+func (v SCU0WriteProtect21) WithPCI1EnDMAMCTPE2m(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// PCI1RcDMA returns bit [25]: Write protect register PCI1_RC_DMA.
+func (v SCU0WriteProtect21) PCI1RcDMA() bool { return v&(1<<25) != 0 }
+
+// WithPCI1RcDMA returns v with another PCI1RcDMA.
+func (v SCU0WriteProtect21) WithPCI1RcDMA(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// PCI1MiscAe8 returns bit [26]: Write protect register PCI1_MISC_AE8.
+func (v SCU0WriteProtect21) PCI1MiscAe8() bool { return v&(1<<26) != 0 }
+
+// WithPCI1MiscAe8 returns v with another PCI1MiscAe8.
+func (v SCU0WriteProtect21) WithPCI1MiscAe8(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PCI1MiscAec returns bit [27]: Write protect register PCI1_MISC_AEC.
+func (v SCU0WriteProtect21) PCI1MiscAec() bool { return v&(1<<27) != 0 }
+
+// WithPCI1MiscAec returns v with another PCI1MiscAec.
+func (v SCU0WriteProtect21) WithPCI1MiscAec(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// PCI1Misc70 returns bit [28]: Write protect register PCI1_MISC70.
+func (v SCU0WriteProtect21) PCI1Misc70() bool { return v&(1<<28) != 0 }
+
+// WithPCI1Misc70 returns v with another PCI1Misc70.
+func (v SCU0WriteProtect21) WithPCI1Misc70(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// PCI1Misc74 returns bit [29]: Write protect register PCI1_MISC74.
+func (v SCU0WriteProtect21) PCI1Misc74() bool { return v&(1<<29) != 0 }
+
+// WithPCI1Misc74 returns v with another PCI1Misc74.
+func (v SCU0WriteProtect21) WithPCI1Misc74(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PCI1Misc78 returns bit [30]: Write protect register PCI1_MISC78.
+func (v SCU0WriteProtect21) PCI1Misc78() bool { return v&(1<<30) != 0 }
+
+// WithPCI1Misc78 returns v with another PCI1Misc78.
+func (v SCU0WriteProtect21) WithPCI1Misc78(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// PCI1MiscAfc returns bit [31]: Write protect register PCI1_MISC_AFC.
+func (v SCU0WriteProtect21) PCI1MiscAfc() bool { return v&(1<<31) != 0 }
+
+// WithPCI1MiscAfc returns v with another PCI1MiscAfc.
+func (v SCU0WriteProtect21) WithPCI1MiscAfc(on bool) SCU0WriteProtect21 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0WriteProtect22: Write protection of registers, part 22. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect22 uint32
+
+// WriteSecure0_0 returns bit [0]: Write protect register WRITE_SECURE0_0.
+func (v SCU0WriteProtect22) WriteSecure0_0() bool { return v&1 != 0 }
+
+// WithWriteSecure0_0 returns v with another WriteSecure0_0.
+func (v SCU0WriteProtect22) WithWriteSecure0_0(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WriteSecure0_1 returns bit [1]: Write protect register WRITE_SECURE0_1.
+func (v SCU0WriteProtect22) WriteSecure0_1() bool { return v&(1<<1) != 0 }
+
+// WithWriteSecure0_1 returns v with another WriteSecure0_1.
+func (v SCU0WriteProtect22) WithWriteSecure0_1(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// WriteSecure0_2 returns bit [2]: Write protect register WRITE_SECURE0_2.
+func (v SCU0WriteProtect22) WriteSecure0_2() bool { return v&(1<<2) != 0 }
+
+// WithWriteSecure0_2 returns v with another WriteSecure0_2.
+func (v SCU0WriteProtect22) WithWriteSecure0_2(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WriteSecure0_3 returns bit [3]: Write protect register WRITE_SECURE0_3.
+func (v SCU0WriteProtect22) WriteSecure0_3() bool { return v&(1<<3) != 0 }
+
+// WithWriteSecure0_3 returns v with another WriteSecure0_3.
+func (v SCU0WriteProtect22) WithWriteSecure0_3(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// WriteSecure0_5 returns bit [5]: Write protect register WRITE_SECURE0_5.
+func (v SCU0WriteProtect22) WriteSecure0_5() bool { return v&(1<<5) != 0 }
+
+// WithWriteSecure0_5 returns v with another WriteSecure0_5.
+func (v SCU0WriteProtect22) WithWriteSecure0_5(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// WriteSecure0_6 returns bit [6]: Write protect register WRITE_SECURE0_6.
+func (v SCU0WriteProtect22) WriteSecure0_6() bool { return v&(1<<6) != 0 }
+
+// WithWriteSecure0_6 returns v with another WriteSecure0_6.
+func (v SCU0WriteProtect22) WithWriteSecure0_6(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// WriteSecure0_7 returns bit [7]: Write protect register WRITE_SECURE0_7.
+func (v SCU0WriteProtect22) WriteSecure0_7() bool { return v&(1<<7) != 0 }
+
+// WithWriteSecure0_7 returns v with another WriteSecure0_7.
+func (v SCU0WriteProtect22) WithWriteSecure0_7(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// WriteSecure0_8 returns bit [8]: Write protect register WRITE_SECURE0_8.
+func (v SCU0WriteProtect22) WriteSecure0_8() bool { return v&(1<<8) != 0 }
+
+// WithWriteSecure0_8 returns v with another WriteSecure0_8.
+func (v SCU0WriteProtect22) WithWriteSecure0_8(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// WriteSecure0_9 returns bit [9]: Write protect register WRITE_SECURE0_9.
+func (v SCU0WriteProtect22) WriteSecure0_9() bool { return v&(1<<9) != 0 }
+
+// WithWriteSecure0_9 returns v with another WriteSecure0_9.
+func (v SCU0WriteProtect22) WithWriteSecure0_9(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// WriteSecure0_15 returns bit [15]: Write protect register WRITE_SECURE0_15.
+func (v SCU0WriteProtect22) WriteSecure0_15() bool { return v&(1<<15) != 0 }
+
+// WithWriteSecure0_15 returns v with another WriteSecure0_15.
+func (v SCU0WriteProtect22) WithWriteSecure0_15(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// WriteSecure0_16 returns bit [16]: Write protect register WRITE_SECURE0_16.
+func (v SCU0WriteProtect22) WriteSecure0_16() bool { return v&(1<<16) != 0 }
+
+// WithWriteSecure0_16 returns v with another WriteSecure0_16.
+func (v SCU0WriteProtect22) WithWriteSecure0_16(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// WriteSecure0_18 returns bit [18]: Write protect register WRITE_SECURE0_18.
+func (v SCU0WriteProtect22) WriteSecure0_18() bool { return v&(1<<18) != 0 }
+
+// WithWriteSecure0_18 returns v with another WriteSecure0_18.
+func (v SCU0WriteProtect22) WithWriteSecure0_18(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// WriteSecure0_19 returns bit [19]: Write protect register WRITE_SECURE0_19.
+func (v SCU0WriteProtect22) WriteSecure0_19() bool { return v&(1<<19) != 0 }
+
+// WithWriteSecure0_19 returns v with another WriteSecure0_19.
+func (v SCU0WriteProtect22) WithWriteSecure0_19(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// WriteSecure0_20 returns bit [20]: Write protect register WRITE_SECURE0_20.
+func (v SCU0WriteProtect22) WriteSecure0_20() bool { return v&(1<<20) != 0 }
+
+// WithWriteSecure0_20 returns v with another WriteSecure0_20.
+func (v SCU0WriteProtect22) WithWriteSecure0_20(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// WriteSecure0_21 returns bit [21]: Write protect register WRITE_SECURE0_21.
+func (v SCU0WriteProtect22) WriteSecure0_21() bool { return v&(1<<21) != 0 }
+
+// WithWriteSecure0_21 returns v with another WriteSecure0_21.
+func (v SCU0WriteProtect22) WithWriteSecure0_21(on bool) SCU0WriteProtect22 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// SCU0WriteProtect24: Write protection of registers, part 24. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect24 uint32
+
+// WriteSecure1_0 returns bit [0]: Write protect register WRITE_SECURE1_0.
+func (v SCU0WriteProtect24) WriteSecure1_0() bool { return v&1 != 0 }
+
+// WithWriteSecure1_0 returns v with another WriteSecure1_0.
+func (v SCU0WriteProtect24) WithWriteSecure1_0(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WriteSecure1_1 returns bit [1]: Write protect register WRITE_SECURE1_1.
+func (v SCU0WriteProtect24) WriteSecure1_1() bool { return v&(1<<1) != 0 }
+
+// WithWriteSecure1_1 returns v with another WriteSecure1_1.
+func (v SCU0WriteProtect24) WithWriteSecure1_1(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// WriteSecure1_2 returns bit [2]: Write protect register WRITE_SECURE1_2.
+func (v SCU0WriteProtect24) WriteSecure1_2() bool { return v&(1<<2) != 0 }
+
+// WithWriteSecure1_2 returns v with another WriteSecure1_2.
+func (v SCU0WriteProtect24) WithWriteSecure1_2(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WriteSecure1_3 returns bit [3]: Write protect register WRITE_SECURE1_3.
+func (v SCU0WriteProtect24) WriteSecure1_3() bool { return v&(1<<3) != 0 }
+
+// WithWriteSecure1_3 returns v with another WriteSecure1_3.
+func (v SCU0WriteProtect24) WithWriteSecure1_3(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// WriteSecure1_5 returns bit [5]: Write protect register WRITE_SECURE1_5.
+func (v SCU0WriteProtect24) WriteSecure1_5() bool { return v&(1<<5) != 0 }
+
+// WithWriteSecure1_5 returns v with another WriteSecure1_5.
+func (v SCU0WriteProtect24) WithWriteSecure1_5(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// WriteSecure1_6 returns bit [6]: Write protect register WRITE_SECURE1_6.
+func (v SCU0WriteProtect24) WriteSecure1_6() bool { return v&(1<<6) != 0 }
+
+// WithWriteSecure1_6 returns v with another WriteSecure1_6.
+func (v SCU0WriteProtect24) WithWriteSecure1_6(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// WriteSecure1_7 returns bit [7]: Write protect register WRITE_SECURE1_7.
+func (v SCU0WriteProtect24) WriteSecure1_7() bool { return v&(1<<7) != 0 }
+
+// WithWriteSecure1_7 returns v with another WriteSecure1_7.
+func (v SCU0WriteProtect24) WithWriteSecure1_7(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// WriteSecure1_8 returns bit [8]: Write protect register WRITE_SECURE1_8.
+func (v SCU0WriteProtect24) WriteSecure1_8() bool { return v&(1<<8) != 0 }
+
+// WithWriteSecure1_8 returns v with another WriteSecure1_8.
+func (v SCU0WriteProtect24) WithWriteSecure1_8(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// WriteSecure1_9 returns bit [9]: Write protect register WRITE_SECURE1_9.
+func (v SCU0WriteProtect24) WriteSecure1_9() bool { return v&(1<<9) != 0 }
+
+// WithWriteSecure1_9 returns v with another WriteSecure1_9.
+func (v SCU0WriteProtect24) WithWriteSecure1_9(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// WriteSecure1_15 returns bit [15]: Write protect register WRITE_SECURE1_15.
+func (v SCU0WriteProtect24) WriteSecure1_15() bool { return v&(1<<15) != 0 }
+
+// WithWriteSecure1_15 returns v with another WriteSecure1_15.
+func (v SCU0WriteProtect24) WithWriteSecure1_15(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// WriteSecure1_16 returns bit [16]: Write protect register WRITE_SECURE1_16.
+func (v SCU0WriteProtect24) WriteSecure1_16() bool { return v&(1<<16) != 0 }
+
+// WithWriteSecure1_16 returns v with another WriteSecure1_16.
+func (v SCU0WriteProtect24) WithWriteSecure1_16(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// WriteSecure1_18 returns bit [18]: Write protect register WRITE_SECURE1_18.
+func (v SCU0WriteProtect24) WriteSecure1_18() bool { return v&(1<<18) != 0 }
+
+// WithWriteSecure1_18 returns v with another WriteSecure1_18.
+func (v SCU0WriteProtect24) WithWriteSecure1_18(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// WriteSecure1_19 returns bit [19]: Write protect register WRITE_SECURE1_19.
+func (v SCU0WriteProtect24) WriteSecure1_19() bool { return v&(1<<19) != 0 }
+
+// WithWriteSecure1_19 returns v with another WriteSecure1_19.
+func (v SCU0WriteProtect24) WithWriteSecure1_19(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// WriteSecure1_20 returns bit [20]: Write protect register WRITE_SECURE1_20.
+func (v SCU0WriteProtect24) WriteSecure1_20() bool { return v&(1<<20) != 0 }
+
+// WithWriteSecure1_20 returns v with another WriteSecure1_20.
+func (v SCU0WriteProtect24) WithWriteSecure1_20(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// WriteSecure1_21 returns bit [21]: Write protect register WRITE_SECURE1_21.
+func (v SCU0WriteProtect24) WriteSecure1_21() bool { return v&(1<<21) != 0 }
+
+// WithWriteSecure1_21 returns v with another WriteSecure1_21.
+func (v SCU0WriteProtect24) WithWriteSecure1_21(on bool) SCU0WriteProtect24 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// SCU0WriteProtect26: Write protection of registers, part 26. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect26 uint32
+
+// WriteSecure2_0 returns bit [0]: Write protect register WRITE_SECURE2_0.
+func (v SCU0WriteProtect26) WriteSecure2_0() bool { return v&1 != 0 }
+
+// WithWriteSecure2_0 returns v with another WriteSecure2_0.
+func (v SCU0WriteProtect26) WithWriteSecure2_0(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WriteSecure2_1 returns bit [1]: Write protect register WRITE_SECURE2_1.
+func (v SCU0WriteProtect26) WriteSecure2_1() bool { return v&(1<<1) != 0 }
+
+// WithWriteSecure2_1 returns v with another WriteSecure2_1.
+func (v SCU0WriteProtect26) WithWriteSecure2_1(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// WriteSecure2_2 returns bit [2]: Write protect register WRITE_SECURE2_2.
+func (v SCU0WriteProtect26) WriteSecure2_2() bool { return v&(1<<2) != 0 }
+
+// WithWriteSecure2_2 returns v with another WriteSecure2_2.
+func (v SCU0WriteProtect26) WithWriteSecure2_2(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WriteSecure2_3 returns bit [3]: Write protect register WRITE_SECURE2_3.
+func (v SCU0WriteProtect26) WriteSecure2_3() bool { return v&(1<<3) != 0 }
+
+// WithWriteSecure2_3 returns v with another WriteSecure2_3.
+func (v SCU0WriteProtect26) WithWriteSecure2_3(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// WriteSecure2_5 returns bit [5]: Write protect register WRITE_SECURE2_5.
+func (v SCU0WriteProtect26) WriteSecure2_5() bool { return v&(1<<5) != 0 }
+
+// WithWriteSecure2_5 returns v with another WriteSecure2_5.
+func (v SCU0WriteProtect26) WithWriteSecure2_5(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// WriteSecure2_6 returns bit [6]: Write protect register WRITE_SECURE2_6.
+func (v SCU0WriteProtect26) WriteSecure2_6() bool { return v&(1<<6) != 0 }
+
+// WithWriteSecure2_6 returns v with another WriteSecure2_6.
+func (v SCU0WriteProtect26) WithWriteSecure2_6(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// WriteSecure2_7 returns bit [7]: Write protect register WRITE_SECURE2_7.
+func (v SCU0WriteProtect26) WriteSecure2_7() bool { return v&(1<<7) != 0 }
+
+// WithWriteSecure2_7 returns v with another WriteSecure2_7.
+func (v SCU0WriteProtect26) WithWriteSecure2_7(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// WriteSecure2_8 returns bit [8]: Write protect register WRITE_SECURE2_8.
+func (v SCU0WriteProtect26) WriteSecure2_8() bool { return v&(1<<8) != 0 }
+
+// WithWriteSecure2_8 returns v with another WriteSecure2_8.
+func (v SCU0WriteProtect26) WithWriteSecure2_8(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// WriteSecure2_9 returns bit [9]: Write protect register WRITE_SECURE2_9.
+func (v SCU0WriteProtect26) WriteSecure2_9() bool { return v&(1<<9) != 0 }
+
+// WithWriteSecure2_9 returns v with another WriteSecure2_9.
+func (v SCU0WriteProtect26) WithWriteSecure2_9(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// WriteSecure2_15 returns bit [15]: Write protect register WRITE_SECURE2_15.
+func (v SCU0WriteProtect26) WriteSecure2_15() bool { return v&(1<<15) != 0 }
+
+// WithWriteSecure2_15 returns v with another WriteSecure2_15.
+func (v SCU0WriteProtect26) WithWriteSecure2_15(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// WriteSecure2_16 returns bit [16]: Write protect register WRITE_SECURE2_16.
+func (v SCU0WriteProtect26) WriteSecure2_16() bool { return v&(1<<16) != 0 }
+
+// WithWriteSecure2_16 returns v with another WriteSecure2_16.
+func (v SCU0WriteProtect26) WithWriteSecure2_16(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// WriteSecure2_18 returns bit [18]: Write protect register WRITE_SECURE2_18.
+func (v SCU0WriteProtect26) WriteSecure2_18() bool { return v&(1<<18) != 0 }
+
+// WithWriteSecure2_18 returns v with another WriteSecure2_18.
+func (v SCU0WriteProtect26) WithWriteSecure2_18(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// WriteSecure2_19 returns bit [19]: Write protect register WRITE_SECURE2_19.
+func (v SCU0WriteProtect26) WriteSecure2_19() bool { return v&(1<<19) != 0 }
+
+// WithWriteSecure2_19 returns v with another WriteSecure2_19.
+func (v SCU0WriteProtect26) WithWriteSecure2_19(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// WriteSecure2_20 returns bit [20]: Write protect register WRITE_SECURE2_20.
+func (v SCU0WriteProtect26) WriteSecure2_20() bool { return v&(1<<20) != 0 }
+
+// WithWriteSecure2_20 returns v with another WriteSecure2_20.
+func (v SCU0WriteProtect26) WithWriteSecure2_20(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// WriteSecure2_21 returns bit [21]: Write protect register WRITE_SECURE2_21.
+func (v SCU0WriteProtect26) WriteSecure2_21() bool { return v&(1<<21) != 0 }
+
+// WithWriteSecure2_21 returns v with another WriteSecure2_21.
+func (v SCU0WriteProtect26) WithWriteSecure2_21(on bool) SCU0WriteProtect26 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// SCU0WriteProtect28: Write protection of registers, part 28. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect28 uint32
+
+// WriteProtect0 returns bit [0]: Write protect register WRITE_PROTECT_0.
+func (v SCU0WriteProtect28) WriteProtect0() bool { return v&1 != 0 }
+
+// WithWriteProtect0 returns v with another WriteProtect0.
+func (v SCU0WriteProtect28) WithWriteProtect0(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// WriteProtect1 returns bit [1]: Write protect register WRITE_PROTECT_1.
+func (v SCU0WriteProtect28) WriteProtect1() bool { return v&(1<<1) != 0 }
+
+// WithWriteProtect1 returns v with another WriteProtect1.
+func (v SCU0WriteProtect28) WithWriteProtect1(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// WriteProtect2 returns bit [2]: Write protect register WRITE_PROTECT_2.
+func (v SCU0WriteProtect28) WriteProtect2() bool { return v&(1<<2) != 0 }
+
+// WithWriteProtect2 returns v with another WriteProtect2.
+func (v SCU0WriteProtect28) WithWriteProtect2(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// WriteProtect3 returns bit [3]: Write protect register WRITE_PROTECT_3.
+func (v SCU0WriteProtect28) WriteProtect3() bool { return v&(1<<3) != 0 }
+
+// WithWriteProtect3 returns v with another WriteProtect3.
+func (v SCU0WriteProtect28) WithWriteProtect3(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// WriteProtect4 returns bit [4]: Write protect register WRITE_PROTECT_4.
+func (v SCU0WriteProtect28) WriteProtect4() bool { return v&(1<<4) != 0 }
+
+// WithWriteProtect4 returns v with another WriteProtect4.
+func (v SCU0WriteProtect28) WithWriteProtect4(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// WriteProtect5 returns bit [5]: Write protect register WRITE_PROTECT_5.
+func (v SCU0WriteProtect28) WriteProtect5() bool { return v&(1<<5) != 0 }
+
+// WithWriteProtect5 returns v with another WriteProtect5.
+func (v SCU0WriteProtect28) WithWriteProtect5(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// WriteProtect6 returns bit [6]: Write protect register WRITE_PROTECT_6.
+func (v SCU0WriteProtect28) WriteProtect6() bool { return v&(1<<6) != 0 }
+
+// WithWriteProtect6 returns v with another WriteProtect6.
+func (v SCU0WriteProtect28) WithWriteProtect6(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// WriteProtect7 returns bit [7]: Write protect register WRITE_PROTECT_7.
+func (v SCU0WriteProtect28) WriteProtect7() bool { return v&(1<<7) != 0 }
+
+// WithWriteProtect7 returns v with another WriteProtect7.
+func (v SCU0WriteProtect28) WithWriteProtect7(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// WriteProtect8 returns bit [8]: Write protect register WRITE_PROTECT_8.
+func (v SCU0WriteProtect28) WriteProtect8() bool { return v&(1<<8) != 0 }
+
+// WithWriteProtect8 returns v with another WriteProtect8.
+func (v SCU0WriteProtect28) WithWriteProtect8(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// WriteProtect9 returns bit [9]: Write protect register WRITE_PROTECT_9.
+func (v SCU0WriteProtect28) WriteProtect9() bool { return v&(1<<9) != 0 }
+
+// WithWriteProtect9 returns v with another WriteProtect9.
+func (v SCU0WriteProtect28) WithWriteProtect9(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// WriteProtect10 returns bit [10]: Write protect register WRITE_PROTECT_10.
+func (v SCU0WriteProtect28) WriteProtect10() bool { return v&(1<<10) != 0 }
+
+// WithWriteProtect10 returns v with another WriteProtect10.
+func (v SCU0WriteProtect28) WithWriteProtect10(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// WriteProtect12 returns bit [12]: Write protect register WRITE_PROTECT_12.
+func (v SCU0WriteProtect28) WriteProtect12() bool { return v&(1<<12) != 0 }
+
+// WithWriteProtect12 returns v with another WriteProtect12.
+func (v SCU0WriteProtect28) WithWriteProtect12(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// WriteProtect14 returns bit [14]: Write protect register WRITE_PROTECT_14.
+func (v SCU0WriteProtect28) WriteProtect14() bool { return v&(1<<14) != 0 }
+
+// WithWriteProtect14 returns v with another WriteProtect14.
+func (v SCU0WriteProtect28) WithWriteProtect14(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// WriteProtect15 returns bit [15]: Write protect register WRITE_PROTECT_15.
+func (v SCU0WriteProtect28) WriteProtect15() bool { return v&(1<<15) != 0 }
+
+// WithWriteProtect15 returns v with another WriteProtect15.
+func (v SCU0WriteProtect28) WithWriteProtect15(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// WriteProtect16 returns bit [16]: Write protect register WRITE_PROTECT_16.
+func (v SCU0WriteProtect28) WriteProtect16() bool { return v&(1<<16) != 0 }
+
+// WithWriteProtect16 returns v with another WriteProtect16.
+func (v SCU0WriteProtect28) WithWriteProtect16(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// WriteProtect18 returns bit [18]: Write protect register WRITE_PROTECT_18.
+func (v SCU0WriteProtect28) WriteProtect18() bool { return v&(1<<18) != 0 }
+
+// WithWriteProtect18 returns v with another WriteProtect18.
+func (v SCU0WriteProtect28) WithWriteProtect18(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// WriteProtect19 returns bit [19]: Write protect register WRITE_PROTECT_19.
+func (v SCU0WriteProtect28) WriteProtect19() bool { return v&(1<<19) != 0 }
+
+// WithWriteProtect19 returns v with another WriteProtect19.
+func (v SCU0WriteProtect28) WithWriteProtect19(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// WriteProtect20 returns bit [20]: Write protect register WRITE_PROTECT_20.
+func (v SCU0WriteProtect28) WriteProtect20() bool { return v&(1<<20) != 0 }
+
+// WithWriteProtect20 returns v with another WriteProtect20.
+func (v SCU0WriteProtect28) WithWriteProtect20(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// WriteProtect21 returns bit [21]: Write protect register WRITE_PROTECT_21.
+func (v SCU0WriteProtect28) WriteProtect21() bool { return v&(1<<21) != 0 }
+
+// WithWriteProtect21 returns v with another WriteProtect21.
+func (v SCU0WriteProtect28) WithWriteProtect21(on bool) SCU0WriteProtect28 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// SCU0WriteProtect29: Write protection of registers, part 29. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect29 uint32
+
+// WriteProtect22 returns bit [22]: Write protect register WRITE_PROTECT_22.
+func (v SCU0WriteProtect29) WriteProtect22() bool { return v&(1<<22) != 0 }
+
+// WithWriteProtect22 returns v with another WriteProtect22.
+func (v SCU0WriteProtect29) WithWriteProtect22(on bool) SCU0WriteProtect29 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// WriteProtect24 returns bit [24]: Write protect register WRITE_PROTECT_24.
+func (v SCU0WriteProtect29) WriteProtect24() bool { return v&(1<<24) != 0 }
+
+// WithWriteProtect24 returns v with another WriteProtect24.
+func (v SCU0WriteProtect29) WithWriteProtect24(on bool) SCU0WriteProtect29 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// WriteProtect26 returns bit [26]: Write protect register WRITE_PROTECT_26.
+func (v SCU0WriteProtect29) WriteProtect26() bool { return v&(1<<26) != 0 }
+
+// WithWriteProtect26 returns v with another WriteProtect26.
+func (v SCU0WriteProtect29) WithWriteProtect26(on bool) SCU0WriteProtect29 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// WriteProtect28 returns bit [28]: Write protect register WRITE_PROTECT_28.
+func (v SCU0WriteProtect29) WriteProtect28() bool { return v&(1<<28) != 0 }
+
+// WithWriteProtect28 returns v with another WriteProtect28.
+func (v SCU0WriteProtect29) WithWriteProtect28(on bool) SCU0WriteProtect29 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// WriteProtect29 returns bit [29]: Write protect register WRITE_PROTECT_29.
+func (v SCU0WriteProtect29) WriteProtect29() bool { return v&(1<<29) != 0 }
+
+// WithWriteProtect29 returns v with another WriteProtect29.
+func (v SCU0WriteProtect29) WithWriteProtect29(on bool) SCU0WriteProtect29 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// WriteProtect30 returns bit [30]: Write protect register WRITE_PROTECT_30.
+func (v SCU0WriteProtect29) WriteProtect30() bool { return v&(1<<30) != 0 }
+
+// WithWriteProtect30 returns v with another WriteProtect30.
+func (v SCU0WriteProtect29) WithWriteProtect30(on bool) SCU0WriteProtect29 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// WriteProtect31 returns bit [31]: Write protect register WRITE_PROTECT_31.
+func (v SCU0WriteProtect29) WriteProtect31() bool { return v&(1<<31) != 0 }
+
+// WithWriteProtect31 returns v with another WriteProtect31.
+func (v SCU0WriteProtect29) WithWriteProtect31(on bool) SCU0WriteProtect29 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0WriteProtect3: Write protection of registers, part 3. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect3 uint32
+
+// TSPMemSize returns bit [5]: Write protect register TSP_MEM_SIZE.
+func (v SCU0WriteProtect3) TSPMemSize() bool { return v&(1<<5) != 0 }
+
+// WithTSPMemSize returns v with another TSPMemSize.
+func (v SCU0WriteProtect3) WithTSPMemSize(on bool) SCU0WriteProtect3 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// IntEn returns bit [16]: Write protect register INT_EN.
+func (v SCU0WriteProtect3) IntEn() bool { return v&(1<<16) != 0 }
+
+// WithIntEn returns v with another IntEn.
+func (v SCU0WriteProtect3) WithIntEn(on bool) SCU0WriteProtect3 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// IntStatus returns bit [17]: Write protect register INT_STATUS.
+func (v SCU0WriteProtect3) IntStatus() bool { return v&(1<<17) != 0 }
+
+// WithIntStatus returns v with another IntStatus.
+func (v SCU0WriteProtect3) WithIntStatus(on bool) SCU0WriteProtect3 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Host0IntEn returns bit [20]: Write protect register HOST0_INT_EN.
+func (v SCU0WriteProtect3) Host0IntEn() bool { return v&(1<<20) != 0 }
+
+// WithHost0IntEn returns v with another Host0IntEn.
+func (v SCU0WriteProtect3) WithHost0IntEn(on bool) SCU0WriteProtect3 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Host0IntStatus returns bit [21]: Write protect register HOST0_INT_STATUS.
+func (v SCU0WriteProtect3) Host0IntStatus() bool { return v&(1<<21) != 0 }
+
+// WithHost0IntStatus returns v with another Host0IntStatus.
+func (v SCU0WriteProtect3) WithHost0IntStatus(on bool) SCU0WriteProtect3 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PerstLog returns bit [22]: Write protect register PERST_LOG.
+func (v SCU0WriteProtect3) PerstLog() bool { return v&(1<<22) != 0 }
+
+// WithPerstLog returns v with another PerstLog.
+func (v SCU0WriteProtect3) WithPerstLog(on bool) SCU0WriteProtect3 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Host1IntEn returns bit [24]: Write protect register HOST1_INT_EN.
+func (v SCU0WriteProtect3) Host1IntEn() bool { return v&(1<<24) != 0 }
+
+// WithHost1IntEn returns v with another Host1IntEn.
+func (v SCU0WriteProtect3) WithHost1IntEn(on bool) SCU0WriteProtect3 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Host1IntStatus returns bit [25]: Write protect register HOST1_INT_STATUS.
+func (v SCU0WriteProtect3) Host1IntStatus() bool { return v&(1<<25) != 0 }
+
+// WithHost1IntStatus returns v with another Host1IntStatus.
+func (v SCU0WriteProtect3) WithHost1IntStatus(on bool) SCU0WriteProtect3 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// RcrstLog returns bit [26]: Write protect register RCRST_LOG.
+func (v SCU0WriteProtect3) RcrstLog() bool { return v&(1<<26) != 0 }
+
+// WithRcrstLog returns v with another RcrstLog.
+func (v SCU0WriteProtect3) WithRcrstLog(on bool) SCU0WriteProtect3 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// SCU0WriteProtect30: Write protection of registers, part 30. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect30 uint32
+
+// ResetSourceCtrl0 returns bit [0]: Write protect register RESET_SOURCE_CTRL_0.
+func (v SCU0WriteProtect30) ResetSourceCtrl0() bool { return v&1 != 0 }
+
+// WithResetSourceCtrl0 returns v with another ResetSourceCtrl0.
+func (v SCU0WriteProtect30) WithResetSourceCtrl0(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// ResetSourceCtrl1 returns bit [1]: Write protect register RESET_SOURCE_CTRL_1.
+func (v SCU0WriteProtect30) ResetSourceCtrl1() bool { return v&(1<<1) != 0 }
+
+// WithResetSourceCtrl1 returns v with another ResetSourceCtrl1.
+func (v SCU0WriteProtect30) WithResetSourceCtrl1(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// ResetSourceCtrl2 returns bit [2]: Write protect register RESET_SOURCE_CTRL_2.
+func (v SCU0WriteProtect30) ResetSourceCtrl2() bool { return v&(1<<2) != 0 }
+
+// WithResetSourceCtrl2 returns v with another ResetSourceCtrl2.
+func (v SCU0WriteProtect30) WithResetSourceCtrl2(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// ResetSourceCtrl3 returns bit [3]: Write protect register RESET_SOURCE_CTRL_3.
+func (v SCU0WriteProtect30) ResetSourceCtrl3() bool { return v&(1<<3) != 0 }
+
+// WithResetSourceCtrl3 returns v with another ResetSourceCtrl3.
+func (v SCU0WriteProtect30) WithResetSourceCtrl3(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// ResetSourceCtrl4 returns bit [4]: Write protect register RESET_SOURCE_CTRL_4.
+func (v SCU0WriteProtect30) ResetSourceCtrl4() bool { return v&(1<<4) != 0 }
+
+// WithResetSourceCtrl4 returns v with another ResetSourceCtrl4.
+func (v SCU0WriteProtect30) WithResetSourceCtrl4(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// ResetSourceCtrl5 returns bit [5]: Write protect register RESET_SOURCE_CTRL_5.
+func (v SCU0WriteProtect30) ResetSourceCtrl5() bool { return v&(1<<5) != 0 }
+
+// WithResetSourceCtrl5 returns v with another ResetSourceCtrl5.
+func (v SCU0WriteProtect30) WithResetSourceCtrl5(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// ResetSourceCtrl6 returns bit [6]: Write protect register RESET_SOURCE_CTRL_6.
+func (v SCU0WriteProtect30) ResetSourceCtrl6() bool { return v&(1<<6) != 0 }
+
+// WithResetSourceCtrl6 returns v with another ResetSourceCtrl6.
+func (v SCU0WriteProtect30) WithResetSourceCtrl6(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// ResetSourceCtrl7 returns bit [7]: Write protect register RESET_SOURCE_CTRL_7.
+func (v SCU0WriteProtect30) ResetSourceCtrl7() bool { return v&(1<<7) != 0 }
+
+// WithResetSourceCtrl7 returns v with another ResetSourceCtrl7.
+func (v SCU0WriteProtect30) WithResetSourceCtrl7(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// ResetSourceCtrl8 returns bit [8]: Write protect register RESET_SOURCE_CTRL_8.
+func (v SCU0WriteProtect30) ResetSourceCtrl8() bool { return v&(1<<8) != 0 }
+
+// WithResetSourceCtrl8 returns v with another ResetSourceCtrl8.
+func (v SCU0WriteProtect30) WithResetSourceCtrl8(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// ResetSourceCtrl9 returns bit [9]: Write protect register RESET_SOURCE_CTRL_9.
+func (v SCU0WriteProtect30) ResetSourceCtrl9() bool { return v&(1<<9) != 0 }
+
+// WithResetSourceCtrl9 returns v with another ResetSourceCtrl9.
+func (v SCU0WriteProtect30) WithResetSourceCtrl9(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// ResetSourceCtrl10 returns bit [10]: Write protect register RESET_SOURCE_CTRL_10.
+func (v SCU0WriteProtect30) ResetSourceCtrl10() bool { return v&(1<<10) != 0 }
+
+// WithResetSourceCtrl10 returns v with another ResetSourceCtrl10.
+func (v SCU0WriteProtect30) WithResetSourceCtrl10(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// ResetSourceCtrl12 returns bit [12]: Write protect register RESET_SOURCE_CTRL_12.
+func (v SCU0WriteProtect30) ResetSourceCtrl12() bool { return v&(1<<12) != 0 }
+
+// WithResetSourceCtrl12 returns v with another ResetSourceCtrl12.
+func (v SCU0WriteProtect30) WithResetSourceCtrl12(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// ResetSourceCtrl14 returns bit [14]: Write protect register RESET_SOURCE_CTRL_14.
+func (v SCU0WriteProtect30) ResetSourceCtrl14() bool { return v&(1<<14) != 0 }
+
+// WithResetSourceCtrl14 returns v with another ResetSourceCtrl14.
+func (v SCU0WriteProtect30) WithResetSourceCtrl14(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// ResetSourceCtrl15 returns bit [15]: Write protect register RESET_SOURCE_CTRL_15.
+func (v SCU0WriteProtect30) ResetSourceCtrl15() bool { return v&(1<<15) != 0 }
+
+// WithResetSourceCtrl15 returns v with another ResetSourceCtrl15.
+func (v SCU0WriteProtect30) WithResetSourceCtrl15(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// ResetSourceCtrl16 returns bit [16]: Write protect register RESET_SOURCE_CTRL_16.
+func (v SCU0WriteProtect30) ResetSourceCtrl16() bool { return v&(1<<16) != 0 }
+
+// WithResetSourceCtrl16 returns v with another ResetSourceCtrl16.
+func (v SCU0WriteProtect30) WithResetSourceCtrl16(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// ResetSourceCtrl18 returns bit [18]: Write protect register RESET_SOURCE_CTRL_18.
+func (v SCU0WriteProtect30) ResetSourceCtrl18() bool { return v&(1<<18) != 0 }
+
+// WithResetSourceCtrl18 returns v with another ResetSourceCtrl18.
+func (v SCU0WriteProtect30) WithResetSourceCtrl18(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// ResetSourceCtrl19 returns bit [19]: Write protect register RESET_SOURCE_CTRL_19.
+func (v SCU0WriteProtect30) ResetSourceCtrl19() bool { return v&(1<<19) != 0 }
+
+// WithResetSourceCtrl19 returns v with another ResetSourceCtrl19.
+func (v SCU0WriteProtect30) WithResetSourceCtrl19(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// ResetSourceCtrl20 returns bit [20]: Write protect register RESET_SOURCE_CTRL_20.
+func (v SCU0WriteProtect30) ResetSourceCtrl20() bool { return v&(1<<20) != 0 }
+
+// WithResetSourceCtrl20 returns v with another ResetSourceCtrl20.
+func (v SCU0WriteProtect30) WithResetSourceCtrl20(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// ResetSourceCtrl21 returns bit [21]: Write protect register RESET_SOURCE_CTRL_21.
+func (v SCU0WriteProtect30) ResetSourceCtrl21() bool { return v&(1<<21) != 0 }
+
+// WithResetSourceCtrl21 returns v with another ResetSourceCtrl21.
+func (v SCU0WriteProtect30) WithResetSourceCtrl21(on bool) SCU0WriteProtect30 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// SCU0WriteProtect31: Write protection of registers, part 31. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect31 uint32
+
+// ResetSourceCtrl22 returns bit [22]: Write protect register RESET_SOURCE_CTRL_22.
+func (v SCU0WriteProtect31) ResetSourceCtrl22() bool { return v&(1<<22) != 0 }
+
+// WithResetSourceCtrl22 returns v with another ResetSourceCtrl22.
+func (v SCU0WriteProtect31) WithResetSourceCtrl22(on bool) SCU0WriteProtect31 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// ResetSourceCtrl24 returns bit [24]: Write protect register RESET_SOURCE_CTRL_24.
+func (v SCU0WriteProtect31) ResetSourceCtrl24() bool { return v&(1<<24) != 0 }
+
+// WithResetSourceCtrl24 returns v with another ResetSourceCtrl24.
+func (v SCU0WriteProtect31) WithResetSourceCtrl24(on bool) SCU0WriteProtect31 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// ResetSourceCtrl26 returns bit [26]: Write protect register RESET_SOURCE_CTRL_26.
+func (v SCU0WriteProtect31) ResetSourceCtrl26() bool { return v&(1<<26) != 0 }
+
+// WithResetSourceCtrl26 returns v with another ResetSourceCtrl26.
+func (v SCU0WriteProtect31) WithResetSourceCtrl26(on bool) SCU0WriteProtect31 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// ResetSourceCtrl28 returns bit [28]: Write protect register RESET_SOURCE_CTRL_28.
+func (v SCU0WriteProtect31) ResetSourceCtrl28() bool { return v&(1<<28) != 0 }
+
+// WithResetSourceCtrl28 returns v with another ResetSourceCtrl28.
+func (v SCU0WriteProtect31) WithResetSourceCtrl28(on bool) SCU0WriteProtect31 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// ResetSourceCtrl29 returns bit [29]: Write protect register RESET_SOURCE_CTRL_29.
+func (v SCU0WriteProtect31) ResetSourceCtrl29() bool { return v&(1<<29) != 0 }
+
+// WithResetSourceCtrl29 returns v with another ResetSourceCtrl29.
+func (v SCU0WriteProtect31) WithResetSourceCtrl29(on bool) SCU0WriteProtect31 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// SCU0WriteProtect4: Write protection of registers, part 4. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect4 uint32
+
+// RstCtrl1Lock returns bit [4]: Write protect register RST_CTRL1_LOCK.
+func (v SCU0WriteProtect4) RstCtrl1Lock() bool { return v&(1<<4) != 0 }
+
+// WithRstCtrl1Lock returns v with another RstCtrl1Lock.
+func (v SCU0WriteProtect4) WithRstCtrl1Lock(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// RstCtrl1Secure0 returns bit [5]: Write protect register RST_CTRL1_SECURE0.
+func (v SCU0WriteProtect4) RstCtrl1Secure0() bool { return v&(1<<5) != 0 }
+
+// WithRstCtrl1Secure0 returns v with another RstCtrl1Secure0.
+func (v SCU0WriteProtect4) WithRstCtrl1Secure0(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// RstCtrl1Secure1 returns bit [6]: Write protect register RST_CTRL1_SECURE1.
+func (v SCU0WriteProtect4) RstCtrl1Secure1() bool { return v&(1<<6) != 0 }
+
+// WithRstCtrl1Secure1 returns v with another RstCtrl1Secure1.
+func (v SCU0WriteProtect4) WithRstCtrl1Secure1(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// RstCtrl1Secure2 returns bit [7]: Write protect register RST_CTRL1_SECURE2.
+func (v SCU0WriteProtect4) RstCtrl1Secure2() bool { return v&(1<<7) != 0 }
+
+// WithRstCtrl1Secure2 returns v with another RstCtrl1Secure2.
+func (v SCU0WriteProtect4) WithRstCtrl1Secure2(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// RstCtrl2Lock returns bit [12]: Write protect register RST_CTRL2_LOCK.
+func (v SCU0WriteProtect4) RstCtrl2Lock() bool { return v&(1<<12) != 0 }
+
+// WithRstCtrl2Lock returns v with another RstCtrl2Lock.
+func (v SCU0WriteProtect4) WithRstCtrl2Lock(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// RstCtrl2Secure0 returns bit [13]: Write protect register RST_CTRL2_SECURE0.
+func (v SCU0WriteProtect4) RstCtrl2Secure0() bool { return v&(1<<13) != 0 }
+
+// WithRstCtrl2Secure0 returns v with another RstCtrl2Secure0.
+func (v SCU0WriteProtect4) WithRstCtrl2Secure0(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// RstCtrl2Secure1 returns bit [14]: Write protect register RST_CTRL2_SECURE1.
+func (v SCU0WriteProtect4) RstCtrl2Secure1() bool { return v&(1<<14) != 0 }
+
+// WithRstCtrl2Secure1 returns v with another RstCtrl2Secure1.
+func (v SCU0WriteProtect4) WithRstCtrl2Secure1(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// RstCtrl2Secure2 returns bit [15]: Write protect register RST_CTRL2_SECURE2.
+func (v SCU0WriteProtect4) RstCtrl2Secure2() bool { return v&(1<<15) != 0 }
+
+// WithRstCtrl2Secure2 returns v with another RstCtrl2Secure2.
+func (v SCU0WriteProtect4) WithRstCtrl2Secure2(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Clkgate1Lock returns bit [20]: Write protect register CLKGATE1_LOCK.
+func (v SCU0WriteProtect4) Clkgate1Lock() bool { return v&(1<<20) != 0 }
+
+// WithClkgate1Lock returns v with another Clkgate1Lock.
+func (v SCU0WriteProtect4) WithClkgate1Lock(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Clkgate1Secure0 returns bit [21]: Write protect register CLKGATE1_SECURE0.
+func (v SCU0WriteProtect4) Clkgate1Secure0() bool { return v&(1<<21) != 0 }
+
+// WithClkgate1Secure0 returns v with another Clkgate1Secure0.
+func (v SCU0WriteProtect4) WithClkgate1Secure0(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Clkgate1Secure1 returns bit [22]: Write protect register CLKGATE1_SECURE1.
+func (v SCU0WriteProtect4) Clkgate1Secure1() bool { return v&(1<<22) != 0 }
+
+// WithClkgate1Secure1 returns v with another Clkgate1Secure1.
+func (v SCU0WriteProtect4) WithClkgate1Secure1(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Clkgate1Secure2 returns bit [23]: Write protect register CLKGATE1_SECURE2.
+func (v SCU0WriteProtect4) Clkgate1Secure2() bool { return v&(1<<23) != 0 }
+
+// WithClkgate1Secure2 returns v with another Clkgate1Secure2.
+func (v SCU0WriteProtect4) WithClkgate1Secure2(on bool) SCU0WriteProtect4 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// SCU0WriteProtect5: Write protection of registers, part 5. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect5 uint32
+
+// ClockSelect1Lock returns bit [4]: Write protect register CLOCK_SELECT1_LOCK.
+func (v SCU0WriteProtect5) ClockSelect1Lock() bool { return v&(1<<4) != 0 }
+
+// WithClockSelect1Lock returns v with another ClockSelect1Lock.
+func (v SCU0WriteProtect5) WithClockSelect1Lock(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// ClockSelect2Lock returns bit [5]: Write protect register CLOCK_SELECT2_LOCK.
+func (v SCU0WriteProtect5) ClockSelect2Lock() bool { return v&(1<<5) != 0 }
+
+// WithClockSelect2Lock returns v with another ClockSelect2Lock.
+func (v SCU0WriteProtect5) WithClockSelect2Lock(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// ClockSelect3Lock returns bit [6]: Write protect register CLOCK_SELECT3_LOCK.
+func (v SCU0WriteProtect5) ClockSelect3Lock() bool { return v&(1<<6) != 0 }
+
+// WithClockSelect3Lock returns v with another ClockSelect3Lock.
+func (v SCU0WriteProtect5) WithClockSelect3Lock(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// ClockSelect1Secure0 returns bit [8]: Write protect register CLOCK_SELECT1_SECURE0.
+func (v SCU0WriteProtect5) ClockSelect1Secure0() bool { return v&(1<<8) != 0 }
+
+// WithClockSelect1Secure0 returns v with another ClockSelect1Secure0.
+func (v SCU0WriteProtect5) WithClockSelect1Secure0(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// ClockSelect1Secure1 returns bit [9]: Write protect register CLOCK_SELECT1_SECURE1.
+func (v SCU0WriteProtect5) ClockSelect1Secure1() bool { return v&(1<<9) != 0 }
+
+// WithClockSelect1Secure1 returns v with another ClockSelect1Secure1.
+func (v SCU0WriteProtect5) WithClockSelect1Secure1(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// ClockSelect1Secure2 returns bit [10]: Write protect register CLOCK_SELECT1_SECURE2.
+func (v SCU0WriteProtect5) ClockSelect1Secure2() bool { return v&(1<<10) != 0 }
+
+// WithClockSelect1Secure2 returns v with another ClockSelect1Secure2.
+func (v SCU0WriteProtect5) WithClockSelect1Secure2(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// ClockSelect2Secure0 returns bit [12]: Write protect register CLOCK_SELECT2_SECURE0.
+func (v SCU0WriteProtect5) ClockSelect2Secure0() bool { return v&(1<<12) != 0 }
+
+// WithClockSelect2Secure0 returns v with another ClockSelect2Secure0.
+func (v SCU0WriteProtect5) WithClockSelect2Secure0(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// ClockSelect2Secure1 returns bit [13]: Write protect register CLOCK_SELECT2_SECURE1.
+func (v SCU0WriteProtect5) ClockSelect2Secure1() bool { return v&(1<<13) != 0 }
+
+// WithClockSelect2Secure1 returns v with another ClockSelect2Secure1.
+func (v SCU0WriteProtect5) WithClockSelect2Secure1(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// ClockSelect2Secure2 returns bit [14]: Write protect register CLOCK_SELECT2_SECURE2.
+func (v SCU0WriteProtect5) ClockSelect2Secure2() bool { return v&(1<<14) != 0 }
+
+// WithClockSelect2Secure2 returns v with another ClockSelect2Secure2.
+func (v SCU0WriteProtect5) WithClockSelect2Secure2(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// ClockSelect3Secure0 returns bit [16]: Write protect register CLOCK_SELECT3_SECURE0.
+func (v SCU0WriteProtect5) ClockSelect3Secure0() bool { return v&(1<<16) != 0 }
+
+// WithClockSelect3Secure0 returns v with another ClockSelect3Secure0.
+func (v SCU0WriteProtect5) WithClockSelect3Secure0(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// ClockSelect3Secure1 returns bit [17]: Write protect register CLOCK_SELECT3_SECURE1.
+func (v SCU0WriteProtect5) ClockSelect3Secure1() bool { return v&(1<<17) != 0 }
+
+// WithClockSelect3Secure1 returns v with another ClockSelect3Secure1.
+func (v SCU0WriteProtect5) WithClockSelect3Secure1(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// ClockSelect3Secure2 returns bit [18]: Write protect register CLOCK_SELECT3_SECURE2.
+func (v SCU0WriteProtect5) ClockSelect3Secure2() bool { return v&(1<<18) != 0 }
+
+// WithClockSelect3Secure2 returns v with another ClockSelect3Secure2.
+func (v SCU0WriteProtect5) WithClockSelect3Secure2(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// ExtrstMask1 returns bit [28]: Write protect register EXTRST_MASK1.
+func (v SCU0WriteProtect5) ExtrstMask1() bool { return v&(1<<28) != 0 }
+
+// WithExtrstMask1 returns v with another ExtrstMask1.
+func (v SCU0WriteProtect5) WithExtrstMask1(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// ExtrstMask2 returns bit [29]: Write protect register EXTRST_MASK2.
+func (v SCU0WriteProtect5) ExtrstMask2() bool { return v&(1<<29) != 0 }
+
+// WithExtrstMask2 returns v with another ExtrstMask2.
+func (v SCU0WriteProtect5) WithExtrstMask2(on bool) SCU0WriteProtect5 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// SCU0WriteProtect6: Write protection of registers, part 6. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect6 uint32
+
+// HpllParam returns bit [0]: Write protect register HPLL_PARAM.
+func (v SCU0WriteProtect6) HpllParam() bool { return v&1 != 0 }
+
+// WithHpllParam returns v with another HpllParam.
+func (v SCU0WriteProtect6) WithHpllParam(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// HpllExt returns bit [1]: Write protect register HPLL_EXT.
+func (v SCU0WriteProtect6) HpllExt() bool { return v&(1<<1) != 0 }
+
+// WithHpllExt returns v with another HpllExt.
+func (v SCU0WriteProtect6) WithHpllExt(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// DpllParam returns bit [2]: Write protect register DPLL_PARAM.
+func (v SCU0WriteProtect6) DpllParam() bool { return v&(1<<2) != 0 }
+
+// WithDpllParam returns v with another DpllParam.
+func (v SCU0WriteProtect6) WithDpllParam(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// DpllExt returns bit [3]: Write protect register DPLL_EXT.
+func (v SCU0WriteProtect6) DpllExt() bool { return v&(1<<3) != 0 }
+
+// WithDpllExt returns v with another DpllExt.
+func (v SCU0WriteProtect6) WithDpllExt(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// MpllParam returns bit [4]: Write protect register MPLL_PARAM.
+func (v SCU0WriteProtect6) MpllParam() bool { return v&(1<<4) != 0 }
+
+// WithMpllParam returns v with another MpllParam.
+func (v SCU0WriteProtect6) WithMpllParam(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// MpllExt returns bit [5]: Write protect register MPLL_EXT.
+func (v SCU0WriteProtect6) MpllExt() bool { return v&(1<<5) != 0 }
+
+// WithMpllExt returns v with another MpllExt.
+func (v SCU0WriteProtect6) WithMpllExt(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// D1clkParam returns bit [8]: Write protect register D1CLK_PARAM.
+func (v SCU0WriteProtect6) D1clkParam() bool { return v&(1<<8) != 0 }
+
+// WithD1clkParam returns v with another D1clkParam.
+func (v SCU0WriteProtect6) WithD1clkParam(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// D2clkParam returns bit [12]: Write protect register D2CLK_PARAM.
+func (v SCU0WriteProtect6) D2clkParam() bool { return v&(1<<12) != 0 }
+
+// WithD2clkParam returns v with another D2clkParam.
+func (v SCU0WriteProtect6) WithD2clkParam(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Crt1clkParam returns bit [16]: Write protect register CRT1CLK_PARAM.
+func (v SCU0WriteProtect6) Crt1clkParam() bool { return v&(1<<16) != 0 }
+
+// WithCrt1clkParam returns v with another Crt1clkParam.
+func (v SCU0WriteProtect6) WithCrt1clkParam(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Crt2clkParam returns bit [20]: Write protect register CRT2CLK_PARAM.
+func (v SCU0WriteProtect6) Crt2clkParam() bool { return v&(1<<20) != 0 }
+
+// WithCrt2clkParam returns v with another Crt2clkParam.
+func (v SCU0WriteProtect6) WithCrt2clkParam(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// MphyclkParam returns bit [24]: Write protect register MPHYCLK_PARAM.
+func (v SCU0WriteProtect6) MphyclkParam() bool { return v&(1<<24) != 0 }
+
+// WithMphyclkParam returns v with another MphyclkParam.
+func (v SCU0WriteProtect6) WithMphyclkParam(on bool) SCU0WriteProtect6 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// SCU0WriteProtect7: Write protection of registers, part 7. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect7 uint32
+
+// FreqCtrl returns bit [8]: Write protect register FREQ_CTRL.
+func (v SCU0WriteProtect7) FreqCtrl() bool { return v&(1<<8) != 0 }
+
+// WithFreqCtrl returns v with another FreqCtrl.
+func (v SCU0WriteProtect7) WithFreqCtrl(on bool) SCU0WriteProtect7 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// FreqLow returns bit [9]: Write protect register FREQ_LOW.
+func (v SCU0WriteProtect7) FreqLow() bool { return v&(1<<9) != 0 }
+
+// WithFreqLow returns v with another FreqLow.
+func (v SCU0WriteProtect7) WithFreqLow(on bool) SCU0WriteProtect7 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// FreqHigh returns bit [10]: Write protect register FREQ_HIGH.
+func (v SCU0WriteProtect7) FreqHigh() bool { return v&(1<<10) != 0 }
+
+// WithFreqHigh returns v with another FreqHigh.
+func (v SCU0WriteProtect7) WithFreqHigh(on bool) SCU0WriteProtect7 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Reg3ac returns bit [11]: Write protect the register at offset 0x3ac, which is unknown.
+func (v SCU0WriteProtect7) Reg3ac() bool { return v&(1<<11) != 0 }
+
+// WithReg3ac returns v with another Reg3ac.
+func (v SCU0WriteProtect7) WithReg3ac(on bool) SCU0WriteProtect7 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SCU0WriteProtect8: Write protection of registers, part 8. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect8 uint32
+
+// PinmuxLock0 returns bit [8]: Write protect register PINMUX_LOCK0.
+func (v SCU0WriteProtect8) PinmuxLock0() bool { return v&(1<<8) != 0 }
+
+// WithPinmuxLock0 returns v with another PinmuxLock0.
+func (v SCU0WriteProtect8) WithPinmuxLock0(on bool) SCU0WriteProtect8 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PinmuxLock1 returns bit [9]: Write protect register PINMUX_LOCK1.
+func (v SCU0WriteProtect8) PinmuxLock1() bool { return v&(1<<9) != 0 }
+
+// WithPinmuxLock1 returns v with another PinmuxLock1.
+func (v SCU0WriteProtect8) WithPinmuxLock1(on bool) SCU0WriteProtect8 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PinmuxLock2 returns bit [10]: Write protect register PINMUX_LOCK2.
+func (v SCU0WriteProtect8) PinmuxLock2() bool { return v&(1<<10) != 0 }
+
+// WithPinmuxLock2 returns v with another PinmuxLock2.
+func (v SCU0WriteProtect8) WithPinmuxLock2(on bool) SCU0WriteProtect8 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PinmuxLock3 returns bit [12]: Write protect register PINMUX_LOCK3.
+func (v SCU0WriteProtect8) PinmuxLock3() bool { return v&(1<<12) != 0 }
+
+// WithPinmuxLock3 returns v with another PinmuxLock3.
+func (v SCU0WriteProtect8) WithPinmuxLock3(on bool) SCU0WriteProtect8 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// PinmuxLock4 returns bit [13]: Write protect register PINMUX_LOCK4.
+func (v SCU0WriteProtect8) PinmuxLock4() bool { return v&(1<<13) != 0 }
+
+// WithPinmuxLock4 returns v with another PinmuxLock4.
+func (v SCU0WriteProtect8) WithPinmuxLock4(on bool) SCU0WriteProtect8 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SCU0WriteProtect9: Write protection of registers, part 9. Write 1 to set a bit; only a reset clears it.
+type SCU0WriteProtect9 uint32
+
+// GPIO18IOCtrl0 returns bit [0]: Write protect register GPIO18_IO_CTRL0.
+func (v SCU0WriteProtect9) GPIO18IOCtrl0() bool { return v&1 != 0 }
+
+// WithGPIO18IOCtrl0 returns v with another GPIO18IOCtrl0.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl0(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// GPIO18IOCtrl1 returns bit [1]: Write protect register GPIO18_IO_CTRL1.
+func (v SCU0WriteProtect9) GPIO18IOCtrl1() bool { return v&(1<<1) != 0 }
+
+// WithGPIO18IOCtrl1 returns v with another GPIO18IOCtrl1.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl1(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// GPIO18IOCtrl2 returns bit [2]: Write protect register GPIO18_IO_CTRL2.
+func (v SCU0WriteProtect9) GPIO18IOCtrl2() bool { return v&(1<<2) != 0 }
+
+// WithGPIO18IOCtrl2 returns v with another GPIO18IOCtrl2.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl2(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// GPIO18IOCtrl3 returns bit [3]: Write protect register GPIO18_IO_CTRL3.
+func (v SCU0WriteProtect9) GPIO18IOCtrl3() bool { return v&(1<<3) != 0 }
+
+// WithGPIO18IOCtrl3 returns v with another GPIO18IOCtrl3.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl3(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// GPIO18IOCtrl4 returns bit [4]: Write protect register GPIO18_IO_CTRL4.
+func (v SCU0WriteProtect9) GPIO18IOCtrl4() bool { return v&(1<<4) != 0 }
+
+// WithGPIO18IOCtrl4 returns v with another GPIO18IOCtrl4.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl4(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// GPIO18IOCtrl5 returns bit [5]: Write protect register GPIO18_IO_CTRL5.
+func (v SCU0WriteProtect9) GPIO18IOCtrl5() bool { return v&(1<<5) != 0 }
+
+// WithGPIO18IOCtrl5 returns v with another GPIO18IOCtrl5.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl5(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// GPIO18IOCtrl6 returns bit [6]: Write protect register GPIO18_IO_CTRL6.
+func (v SCU0WriteProtect9) GPIO18IOCtrl6() bool { return v&(1<<6) != 0 }
+
+// WithGPIO18IOCtrl6 returns v with another GPIO18IOCtrl6.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl6(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// GPIO18IOCtrl7 returns bit [7]: Write protect register GPIO18_IO_CTRL7.
+func (v SCU0WriteProtect9) GPIO18IOCtrl7() bool { return v&(1<<7) != 0 }
+
+// WithGPIO18IOCtrl7 returns v with another GPIO18IOCtrl7.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl7(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// GPIO18IOCtrl8 returns bit [8]: Write protect register GPIO18_IO_CTRL8.
+func (v SCU0WriteProtect9) GPIO18IOCtrl8() bool { return v&(1<<8) != 0 }
+
+// WithGPIO18IOCtrl8 returns v with another GPIO18IOCtrl8.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl8(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// GPIO18IOCtrl9 returns bit [9]: Write protect register GPIO18_IO_CTRL9.
+func (v SCU0WriteProtect9) GPIO18IOCtrl9() bool { return v&(1<<9) != 0 }
+
+// WithGPIO18IOCtrl9 returns v with another GPIO18IOCtrl9.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl9(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// GPIO18IOCtrl10 returns bit [10]: Write protect register GPIO18_IO_CTRL10.
+func (v SCU0WriteProtect9) GPIO18IOCtrl10() bool { return v&(1<<10) != 0 }
+
+// WithGPIO18IOCtrl10 returns v with another GPIO18IOCtrl10.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl10(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// GPIO18IOCtrl11 returns bit [11]: Write protect register GPIO18_IO_CTRL11.
+func (v SCU0WriteProtect9) GPIO18IOCtrl11() bool { return v&(1<<11) != 0 }
+
+// WithGPIO18IOCtrl11 returns v with another GPIO18IOCtrl11.
+func (v SCU0WriteProtect9) WithGPIO18IOCtrl11(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// JTAGIOCtrl returns bit [12]: Write protect register JTAG_IO_CTRL.
+func (v SCU0WriteProtect9) JTAGIOCtrl() bool { return v&(1<<12) != 0 }
+
+// WithJTAGIOCtrl returns v with another JTAGIOCtrl.
+func (v SCU0WriteProtect9) WithJTAGIOCtrl(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// UARTIOCtrl returns bit [13]: Write protect register UART_IO_CTRL.
+func (v SCU0WriteProtect9) UARTIOCtrl() bool { return v&(1<<13) != 0 }
+
+// WithUARTIOCtrl returns v with another UARTIOCtrl.
+func (v SCU0WriteProtect9) WithUARTIOCtrl(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// MiscIOCtrl returns bit [14]: Write protect register MISC_IO_CTRL.
+func (v SCU0WriteProtect9) MiscIOCtrl() bool { return v&(1<<14) != 0 }
+
+// WithMiscIOCtrl returns v with another MiscIOCtrl.
+func (v SCU0WriteProtect9) WithMiscIOCtrl(on bool) SCU0WriteProtect9 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SCU0WriteSecure0: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure0 uint32
+
+// OTPStrapExt0 returns bit [12]: Restrict register OTP_STRAP_EXT0.
+func (v SCU0WriteSecure0) OTPStrapExt0() bool { return v&(1<<12) != 0 }
+
+// WithOTPStrapExt0 returns v with another OTPStrapExt0.
+func (v SCU0WriteSecure0) WithOTPStrapExt0(on bool) SCU0WriteSecure0 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// OTPStrapExt1 returns bit [13]: Restrict register OTP_STRAP_EXT1.
+func (v SCU0WriteSecure0) OTPStrapExt1() bool { return v&(1<<13) != 0 }
+
+// WithOTPStrapExt1 returns v with another OTPStrapExt1.
+func (v SCU0WriteSecure0) WithOTPStrapExt1(on bool) SCU0WriteSecure0 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SCU0WriteSecure1: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure1 uint32
+
+// ProbeSel returns bit [8]: Restrict register PROBE_SEL.
+func (v SCU0WriteSecure1) ProbeSel() bool { return v&(1<<8) != 0 }
+
+// WithProbeSel returns v with another ProbeSel.
+func (v SCU0WriteSecure1) WithProbeSel(on bool) SCU0WriteSecure1 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// ProbeEn returns bit [9]: Restrict register PROBE_EN.
+func (v SCU0WriteSecure1) ProbeEn() bool { return v&(1<<9) != 0 }
+
+// WithProbeEn returns v with another ProbeEn.
+func (v SCU0WriteSecure1) WithProbeEn(on bool) SCU0WriteSecure1 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// UARTDbgTimeout returns bit [10]: Restrict register UART_DBG_TIMEOUT.
+func (v SCU0WriteSecure1) UARTDbgTimeout() bool { return v&(1<<10) != 0 }
+
+// WithUARTDbgTimeout returns v with another UARTDbgTimeout.
+func (v SCU0WriteSecure1) WithUARTDbgTimeout(on bool) SCU0WriteSecure1 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// UARTDbgBaud returns bit [11]: Restrict register UART_DBG_BAUD.
+func (v SCU0WriteSecure1) UARTDbgBaud() bool { return v&(1<<11) != 0 }
+
+// WithUARTDbgBaud returns v with another UARTDbgBaud.
+func (v SCU0WriteSecure1) WithUARTDbgBaud(on bool) SCU0WriteSecure1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// MiscCtrl returns bit [16]: Restrict register MISC_CTRL.
+func (v SCU0WriteSecure1) MiscCtrl() bool { return v&(1<<16) != 0 }
+
+// WithMiscCtrl returns v with another MiscCtrl.
+func (v SCU0WriteSecure1) WithMiscCtrl(on bool) SCU0WriteSecure1 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// DebugCtrl returns bit [18]: Restrict register DEBUG_CTRL.
+func (v SCU0WriteSecure1) DebugCtrl() bool { return v&(1<<18) != 0 }
+
+// WithDebugCtrl returns v with another DebugCtrl.
+func (v SCU0WriteSecure1) WithDebugCtrl(on bool) SCU0WriteSecure1 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// SCU0WriteSecure15: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure15 uint32
+
+// SmpScratch0_3 returns bit [0]: Restrict registers SMP_SCRATCH0 to SMP_SCRATCH3.
+func (v SCU0WriteSecure15) SmpScratch0_3() bool { return v&1 != 0 }
+
+// WithSmpScratch0_3 returns v with another SmpScratch0_3.
+func (v SCU0WriteSecure15) WithSmpScratch0_3(on bool) SCU0WriteSecure15 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// SmpScratch4_7 returns bit [1]: Restrict registers SMP_SCRATCH4 to SMP_SCRATCH7.
+func (v SCU0WriteSecure15) SmpScratch4_7() bool { return v&(1<<1) != 0 }
+
+// WithSmpScratch4_7 returns v with another SmpScratch4_7.
+func (v SCU0WriteSecure15) WithSmpScratch4_7(on bool) SCU0WriteSecure15 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SmpScratch8_11 returns bit [2]: Restrict registers SMP_SCRATCH8 to SMP_SCRATCH11.
+func (v SCU0WriteSecure15) SmpScratch8_11() bool { return v&(1<<2) != 0 }
+
+// WithSmpScratch8_11 returns v with another SmpScratch8_11.
+func (v SCU0WriteSecure15) WithSmpScratch8_11(on bool) SCU0WriteSecure15 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// CPUScratch0_3 returns bit [3]: Restrict registers CPU_SCRATCH0 to CPU_SCRATCH3.
+func (v SCU0WriteSecure15) CPUScratch0_3() bool { return v&(1<<3) != 0 }
+
+// WithCPUScratch0_3 returns v with another CPUScratch0_3.
+func (v SCU0WriteSecure15) WithCPUScratch0_3(on bool) SCU0WriteSecure15 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// CPUScratch4_7 returns bit [4]: Restrict registers CPU_SCRATCH4 to CPU_SCRATCH7.
+func (v SCU0WriteSecure15) CPUScratch4_7() bool { return v&(1<<4) != 0 }
+
+// WithCPUScratch4_7 returns v with another CPUScratch4_7.
+func (v SCU0WriteSecure15) WithCPUScratch4_7(on bool) SCU0WriteSecure15 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// CPUScratch8_11 returns bit [5]: Restrict registers CPU_SCRATCH8 to CPU_SCRATCH11.
+func (v SCU0WriteSecure15) CPUScratch8_11() bool { return v&(1<<5) != 0 }
+
+// WithCPUScratch8_11 returns v with another CPUScratch8_11.
+func (v SCU0WriteSecure15) WithCPUScratch8_11(on bool) SCU0WriteSecure15 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// CPUScratch12_15 returns bit [6]: Restrict registers CPU_SCRATCH12 to CPU_SCRATCH15.
+func (v SCU0WriteSecure15) CPUScratch12_15() bool { return v&(1<<6) != 0 }
+
+// WithCPUScratch12_15 returns v with another CPUScratch12_15.
+func (v SCU0WriteSecure15) WithCPUScratch12_15(on bool) SCU0WriteSecure15 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// CPUScratch16_19 returns bit [7]: Restrict registers CPU_SCRATCH16 to CPU_SCRATCH19.
+func (v SCU0WriteSecure15) CPUScratch16_19() bool { return v&(1<<7) != 0 }
+
+// WithCPUScratch16_19 returns v with another CPUScratch16_19.
+func (v SCU0WriteSecure15) WithCPUScratch16_19(on bool) SCU0WriteSecure15 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SCU0WriteSecure16: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure16 uint32
+
+// EfuseCtrl returns bit [0]: Restrict register EFUSE_CTRL.
+func (v SCU0WriteSecure16) EfuseCtrl() bool { return v&1 != 0 }
+
+// WithEfuseCtrl returns v with another EfuseCtrl.
+func (v SCU0WriteSecure16) WithEfuseCtrl(on bool) SCU0WriteSecure16 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// EfuseTiming returns bit [1]: Restrict register EFUSE_TIMING.
+func (v SCU0WriteSecure16) EfuseTiming() bool { return v&(1<<1) != 0 }
+
+// WithEfuseTiming returns v with another EfuseTiming.
+func (v SCU0WriteSecure16) WithEfuseTiming(on bool) SCU0WriteSecure16 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SCU0WriteSecure18: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure18 uint32
+
+// VGA0Handshake0 returns bit [0]: Restrict register VGA0_HANDSHAKE0.
+func (v SCU0WriteSecure18) VGA0Handshake0() bool { return v&1 != 0 }
+
+// WithVGA0Handshake0 returns v with another VGA0Handshake0.
+func (v SCU0WriteSecure18) WithVGA0Handshake0(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VGA0Handshake1 returns bit [1]: Restrict register VGA0_HANDSHAKE1.
+func (v SCU0WriteSecure18) VGA0Handshake1() bool { return v&(1<<1) != 0 }
+
+// WithVGA0Handshake1 returns v with another VGA0Handshake1.
+func (v SCU0WriteSecure18) WithVGA0Handshake1(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// VGA0Handshake2 returns bit [2]: Restrict register VGA0_HANDSHAKE2.
+func (v SCU0WriteSecure18) VGA0Handshake2() bool { return v&(1<<2) != 0 }
+
+// WithVGA0Handshake2 returns v with another VGA0Handshake2.
+func (v SCU0WriteSecure18) WithVGA0Handshake2(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// VGA0Handshake3 returns bit [3]: Restrict register VGA0_HANDSHAKE3.
+func (v SCU0WriteSecure18) VGA0Handshake3() bool { return v&(1<<3) != 0 }
+
+// WithVGA0Handshake3 returns v with another VGA0Handshake3.
+func (v SCU0WriteSecure18) WithVGA0Handshake3(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// VGA1Handshake0 returns bit [4]: Restrict register VGA1_HANDSHAKE0.
+func (v SCU0WriteSecure18) VGA1Handshake0() bool { return v&(1<<4) != 0 }
+
+// WithVGA1Handshake0 returns v with another VGA1Handshake0.
+func (v SCU0WriteSecure18) WithVGA1Handshake0(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// VGA1Handshake1 returns bit [5]: Restrict register VGA1_HANDSHAKE1.
+func (v SCU0WriteSecure18) VGA1Handshake1() bool { return v&(1<<5) != 0 }
+
+// WithVGA1Handshake1 returns v with another VGA1Handshake1.
+func (v SCU0WriteSecure18) WithVGA1Handshake1(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// VGA1Handshake2 returns bit [6]: Restrict register VGA1_HANDSHAKE2.
+func (v SCU0WriteSecure18) VGA1Handshake2() bool { return v&(1<<6) != 0 }
+
+// WithVGA1Handshake2 returns v with another VGA1Handshake2.
+func (v SCU0WriteSecure18) WithVGA1Handshake2(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// VGA1Handshake3 returns bit [7]: Restrict register VGA1_HANDSHAKE3.
+func (v SCU0WriteSecure18) VGA1Handshake3() bool { return v&(1<<7) != 0 }
+
+// WithVGA1Handshake3 returns v with another VGA1Handshake3.
+func (v SCU0WriteSecure18) WithVGA1Handshake3(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// Reg960 returns bit [24]: Restrict the register at offset 0x960, which is unknown.
+func (v SCU0WriteSecure18) Reg960() bool { return v&(1<<24) != 0 }
+
+// WithReg960 returns v with another Reg960.
+func (v SCU0WriteSecure18) WithReg960(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Reg964 returns bit [25]: Restrict the register at offset 0x964, which is unknown.
+func (v SCU0WriteSecure18) Reg964() bool { return v&(1<<25) != 0 }
+
+// WithReg964 returns v with another Reg964.
+func (v SCU0WriteSecure18) WithReg964(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// Reg968 returns bit [26]: Restrict the register at offset 0x968, which is unknown.
+func (v SCU0WriteSecure18) Reg968() bool { return v&(1<<26) != 0 }
+
+// WithReg968 returns v with another Reg968.
+func (v SCU0WriteSecure18) WithReg968(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PCIE0Conf3 returns bit [28]: Restrict register PCIE0_CONF3.
+func (v SCU0WriteSecure18) PCIE0Conf3() bool { return v&(1<<28) != 0 }
+
+// WithPCIE0Conf3 returns v with another PCIE0Conf3.
+func (v SCU0WriteSecure18) WithPCIE0Conf3(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Reg974 returns bit [29]: Restrict the register at offset 0x974, which is unknown.
+func (v SCU0WriteSecure18) Reg974() bool { return v&(1<<29) != 0 }
+
+// WithReg974 returns v with another Reg974.
+func (v SCU0WriteSecure18) WithReg974(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// Reg978 returns bit [30]: Restrict the register at offset 0x978, which is unknown.
+func (v SCU0WriteSecure18) Reg978() bool { return v&(1<<30) != 0 }
+
+// WithReg978 returns v with another Reg978.
+func (v SCU0WriteSecure18) WithReg978(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// Reg97c returns bit [31]: Restrict the register at offset 0x97c, which is unknown.
+func (v SCU0WriteSecure18) Reg97c() bool { return v&(1<<31) != 0 }
+
+// WithReg97c returns v with another Reg97c.
+func (v SCU0WriteSecure18) WithReg97c(on bool) SCU0WriteSecure18 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0WriteSecure19: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure19 uint32
+
+// Reg990 returns bit [4]: Restrict the register at offset 0x990, which is unknown.
+func (v SCU0WriteSecure19) Reg990() bool { return v&(1<<4) != 0 }
+
+// WithReg990 returns v with another Reg990.
+func (v SCU0WriteSecure19) WithReg990(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Reg994 returns bit [5]: Restrict the register at offset 0x994, which is unknown.
+func (v SCU0WriteSecure19) Reg994() bool { return v&(1<<5) != 0 }
+
+// WithReg994 returns v with another Reg994.
+func (v SCU0WriteSecure19) WithReg994(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Reg998 returns bit [6]: Restrict the register at offset 0x998, which is unknown.
+func (v SCU0WriteSecure19) Reg998() bool { return v&(1<<6) != 0 }
+
+// WithReg998 returns v with another Reg998.
+func (v SCU0WriteSecure19) WithReg998(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Reg9a0 returns bit [8]: Restrict the register at offset 0x9a0, which is unknown.
+func (v SCU0WriteSecure19) Reg9a0() bool { return v&(1<<8) != 0 }
+
+// WithReg9a0 returns v with another Reg9a0.
+func (v SCU0WriteSecure19) WithReg9a0(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Reg9a4 returns bit [9]: Restrict the register at offset 0x9a4, which is unknown.
+func (v SCU0WriteSecure19) Reg9a4() bool { return v&(1<<9) != 0 }
+
+// WithReg9a4 returns v with another Reg9a4.
+func (v SCU0WriteSecure19) WithReg9a4(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// Reg9a8 returns bit [10]: Restrict the register at offset 0x9a8, which is unknown.
+func (v SCU0WriteSecure19) Reg9a8() bool { return v&(1<<10) != 0 }
+
+// WithReg9a8 returns v with another Reg9a8.
+func (v SCU0WriteSecure19) WithReg9a8(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCIE2Ctrl4 returns bit [12]: Restrict register PCIE2_CTRL4.
+func (v SCU0WriteSecure19) PCIE2Ctrl4() bool { return v&(1<<12) != 0 }
+
+// WithPCIE2Ctrl4 returns v with another PCIE2Ctrl4.
+func (v SCU0WriteSecure19) WithPCIE2Ctrl4(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Reg9b4 returns bit [13]: Restrict the register at offset 0x9b4, which is unknown.
+func (v SCU0WriteSecure19) Reg9b4() bool { return v&(1<<13) != 0 }
+
+// WithReg9b4 returns v with another Reg9b4.
+func (v SCU0WriteSecure19) WithReg9b4(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// Reg9b8 returns bit [14]: Restrict the register at offset 0x9b8, which is unknown.
+func (v SCU0WriteSecure19) Reg9b8() bool { return v&(1<<14) != 0 }
+
+// WithReg9b8 returns v with another Reg9b8.
+func (v SCU0WriteSecure19) WithReg9b8(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// Reg9bc returns bit [15]: Restrict the register at offset 0x9bc, which is unknown.
+func (v SCU0WriteSecure19) Reg9bc() bool { return v&(1<<15) != 0 }
+
+// WithReg9bc returns v with another Reg9bc.
+func (v SCU0WriteSecure19) WithReg9bc(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Reg9d0 returns bit [20]: Restrict the register at offset 0x9d0, which is unknown.
+func (v SCU0WriteSecure19) Reg9d0() bool { return v&(1<<20) != 0 }
+
+// WithReg9d0 returns v with another Reg9d0.
+func (v SCU0WriteSecure19) WithReg9d0(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Reg9d4 returns bit [21]: Restrict the register at offset 0x9d4, which is unknown.
+func (v SCU0WriteSecure19) Reg9d4() bool { return v&(1<<21) != 0 }
+
+// WithReg9d4 returns v with another Reg9d4.
+func (v SCU0WriteSecure19) WithReg9d4(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// Reg9d8 returns bit [22]: Restrict the register at offset 0x9d8, which is unknown.
+func (v SCU0WriteSecure19) Reg9d8() bool { return v&(1<<22) != 0 }
+
+// WithReg9d8 returns v with another Reg9d8.
+func (v SCU0WriteSecure19) WithReg9d8(on bool) SCU0WriteSecure19 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// SCU0WriteSecure2: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure2 uint32
+
+// PspCtrl1 returns bit [0]: Restrict register PSP_CTRL1.
+func (v SCU0WriteSecure2) PspCtrl1() bool { return v&1 != 0 }
+
+// WithPspCtrl1 returns v with another PspCtrl1.
+func (v SCU0WriteSecure2) WithPspCtrl1(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PspCtrl2 returns bit [1]: Restrict register PSP_CTRL2.
+func (v SCU0WriteSecure2) PspCtrl2() bool { return v&(1<<1) != 0 }
+
+// WithPspCtrl2 returns v with another PspCtrl2.
+func (v SCU0WriteSecure2) WithPspCtrl2(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PspCtrl3 returns bit [2]: Restrict register PSP_CTRL3.
+func (v SCU0WriteSecure2) PspCtrl3() bool { return v&(1<<2) != 0 }
+
+// WithPspCtrl3 returns v with another PspCtrl3.
+func (v SCU0WriteSecure2) WithPspCtrl3(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// Ca35Rel returns bit [3]: Restrict register CA35_REL.
+func (v SCU0WriteSecure2) Ca35Rel() bool { return v&(1<<3) != 0 }
+
+// WithCa35Rel returns v with another Ca35Rel.
+func (v SCU0WriteSecure2) WithCa35Rel(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// Ca35Rvbar0 returns bit [4]: Restrict register CA35_RVBAR0.
+func (v SCU0WriteSecure2) Ca35Rvbar0() bool { return v&(1<<4) != 0 }
+
+// WithCa35Rvbar0 returns v with another Ca35Rvbar0.
+func (v SCU0WriteSecure2) WithCa35Rvbar0(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// Ca35Rvbar1 returns bit [5]: Restrict register CA35_RVBAR1.
+func (v SCU0WriteSecure2) Ca35Rvbar1() bool { return v&(1<<5) != 0 }
+
+// WithCa35Rvbar1 returns v with another Ca35Rvbar1.
+func (v SCU0WriteSecure2) WithCa35Rvbar1(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// Ca35Rvbar2 returns bit [6]: Restrict register CA35_RVBAR2.
+func (v SCU0WriteSecure2) Ca35Rvbar2() bool { return v&(1<<6) != 0 }
+
+// WithCa35Rvbar2 returns v with another Ca35Rvbar2.
+func (v SCU0WriteSecure2) WithCa35Rvbar2(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Ca35Rvbar3 returns bit [7]: Restrict register CA35_RVBAR3.
+func (v SCU0WriteSecure2) Ca35Rvbar3() bool { return v&(1<<7) != 0 }
+
+// WithCa35Rvbar3 returns v with another Ca35Rvbar3.
+func (v SCU0WriteSecure2) WithCa35Rvbar3(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// SSPCtrl0 returns bit [8]: Restrict register SSP_CTRL0.
+func (v SCU0WriteSecure2) SSPCtrl0() bool { return v&(1<<8) != 0 }
+
+// WithSSPCtrl0 returns v with another SSPCtrl0.
+func (v SCU0WriteSecure2) WithSSPCtrl0(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// SSPSRAMRemap returns bit [9]: Restrict register SSP_SRAM_REMAP.
+func (v SCU0WriteSecure2) SSPSRAMRemap() bool { return v&(1<<9) != 0 }
+
+// WithSSPSRAMRemap returns v with another SSPSRAMRemap.
+func (v SCU0WriteSecure2) WithSSPSRAMRemap(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// SSPDRAMRemap returns bit [10]: Restrict register SSP_DRAM_REMAP.
+func (v SCU0WriteSecure2) SSPDRAMRemap() bool { return v&(1<<10) != 0 }
+
+// WithSSPDRAMRemap returns v with another SSPDRAMRemap.
+func (v SCU0WriteSecure2) WithSSPDRAMRemap(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// SSPIcacheable returns bit [11]: Restrict register SSP_ICACHEABLE.
+func (v SCU0WriteSecure2) SSPIcacheable() bool { return v&(1<<11) != 0 }
+
+// WithSSPIcacheable returns v with another SSPIcacheable.
+func (v SCU0WriteSecure2) WithSSPIcacheable(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SSPDcacheable returns bit [12]: Restrict register SSP_DCACHEABLE.
+func (v SCU0WriteSecure2) SSPDcacheable() bool { return v&(1<<12) != 0 }
+
+// WithSSPDcacheable returns v with another SSPDcacheable.
+func (v SCU0WriteSecure2) WithSSPDcacheable(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// SSPCacheInval returns bit [13]: Restrict register SSP_CACHE_INVAL.
+func (v SCU0WriteSecure2) SSPCacheInval() bool { return v&(1<<13) != 0 }
+
+// WithSSPCacheInval returns v with another SSPCacheInval.
+func (v SCU0WriteSecure2) WithSSPCacheInval(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SSPCacheCtrl returns bit [14]: Restrict register SSP_CACHE_CTRL.
+func (v SCU0WriteSecure2) SSPCacheCtrl() bool { return v&(1<<14) != 0 }
+
+// WithSSPCacheCtrl returns v with another SSPCacheCtrl.
+func (v SCU0WriteSecure2) WithSSPCacheCtrl(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SSPTcmStart returns bit [16]: Restrict register SSP_TCM_START.
+func (v SCU0WriteSecure2) SSPTcmStart() bool { return v&(1<<16) != 0 }
+
+// WithSSPTcmStart returns v with another SSPTcmStart.
+func (v SCU0WriteSecure2) WithSSPTcmStart(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// SSPTcmSize returns bit [17]: Restrict register SSP_TCM_SIZE.
+func (v SCU0WriteSecure2) SSPTcmSize() bool { return v&(1<<17) != 0 }
+
+// WithSSPTcmSize returns v with another SSPTcmSize.
+func (v SCU0WriteSecure2) WithSSPTcmSize(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// SSPAHBStart returns bit [18]: Restrict register SSP_AHB_START.
+func (v SCU0WriteSecure2) SSPAHBStart() bool { return v&(1<<18) != 0 }
+
+// WithSSPAHBStart returns v with another SSPAHBStart.
+func (v SCU0WriteSecure2) WithSSPAHBStart(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// SSPAHBSize returns bit [19]: Restrict register SSP_AHB_SIZE.
+func (v SCU0WriteSecure2) SSPAHBSize() bool { return v&(1<<19) != 0 }
+
+// WithSSPAHBSize returns v with another SSPAHBSize.
+func (v SCU0WriteSecure2) WithSSPAHBSize(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// SSPMemStart returns bit [20]: Restrict register SSP_MEM_START.
+func (v SCU0WriteSecure2) SSPMemStart() bool { return v&(1<<20) != 0 }
+
+// WithSSPMemStart returns v with another SSPMemStart.
+func (v SCU0WriteSecure2) WithSSPMemStart(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// SSPMemSize returns bit [21]: Restrict register SSP_MEM_SIZE.
+func (v SCU0WriteSecure2) SSPMemSize() bool { return v&(1<<21) != 0 }
+
+// WithSSPMemSize returns v with another SSPMemSize.
+func (v SCU0WriteSecure2) WithSSPMemSize(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// TSPCtrl0 returns bit [24]: Restrict register TSP_CTRL0.
+func (v SCU0WriteSecure2) TSPCtrl0() bool { return v&(1<<24) != 0 }
+
+// WithTSPCtrl0 returns v with another TSPCtrl0.
+func (v SCU0WriteSecure2) WithTSPCtrl0(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// TSPDRAMRemap returns bit [26]: Restrict register TSP_DRAM_REMAP.
+func (v SCU0WriteSecure2) TSPDRAMRemap() bool { return v&(1<<26) != 0 }
+
+// WithTSPDRAMRemap returns v with another TSPDRAMRemap.
+func (v SCU0WriteSecure2) WithTSPDRAMRemap(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// TSPIcacheable returns bit [27]: Restrict register TSP_ICACHEABLE.
+func (v SCU0WriteSecure2) TSPIcacheable() bool { return v&(1<<27) != 0 }
+
+// WithTSPIcacheable returns v with another TSPIcacheable.
+func (v SCU0WriteSecure2) WithTSPIcacheable(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// TSPDcacheable returns bit [28]: Restrict register TSP_DCACHEABLE.
+func (v SCU0WriteSecure2) TSPDcacheable() bool { return v&(1<<28) != 0 }
+
+// WithTSPDcacheable returns v with another TSPDcacheable.
+func (v SCU0WriteSecure2) WithTSPDcacheable(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// TSPCacheInval returns bit [29]: Restrict register TSP_CACHE_INVAL.
+func (v SCU0WriteSecure2) TSPCacheInval() bool { return v&(1<<29) != 0 }
+
+// WithTSPCacheInval returns v with another TSPCacheInval.
+func (v SCU0WriteSecure2) WithTSPCacheInval(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// TSPCacheCtrl returns bit [30]: Restrict register TSP_CACHE_CTRL.
+func (v SCU0WriteSecure2) TSPCacheCtrl() bool { return v&(1<<30) != 0 }
+
+// WithTSPCacheCtrl returns v with another TSPCacheCtrl.
+func (v SCU0WriteSecure2) WithTSPCacheCtrl(on bool) SCU0WriteSecure2 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// SCU0WriteSecure20: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure20 uint32
+
+// PCI0VGADidvid returns bit [0]: Restrict register PCI0_VGA_DIDVID.
+func (v SCU0WriteSecure20) PCI0VGADidvid() bool { return v&1 != 0 }
+
+// WithPCI0VGADidvid returns v with another PCI0VGADidvid.
+func (v SCU0WriteSecure20) WithPCI0VGADidvid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PCI0VGASidsvid returns bit [1]: Restrict register PCI0_VGA_SIDSVID.
+func (v SCU0WriteSecure20) PCI0VGASidsvid() bool { return v&(1<<1) != 0 }
+
+// WithPCI0VGASidsvid returns v with another PCI0VGASidsvid.
+func (v SCU0WriteSecure20) WithPCI0VGASidsvid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PCI0VGARid returns bit [2]: Restrict register PCI0_VGA_RID.
+func (v SCU0WriteSecure20) PCI0VGARid() bool { return v&(1<<2) != 0 }
+
+// WithPCI0VGARid returns v with another PCI0VGARid.
+func (v SCU0WriteSecure20) WithPCI0VGARid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PCI0VGASar0 returns bit [3]: Restrict register PCI0_VGA_SAR0.
+func (v SCU0WriteSecure20) PCI0VGASar0() bool { return v&(1<<3) != 0 }
+
+// WithPCI0VGASar0 returns v with another PCI0VGASar0.
+func (v SCU0WriteSecure20) WithPCI0VGASar0(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PCI0BMCDidvid returns bit [4]: Restrict register PCI0_BMC_DIDVID.
+func (v SCU0WriteSecure20) PCI0BMCDidvid() bool { return v&(1<<4) != 0 }
+
+// WithPCI0BMCDidvid returns v with another PCI0BMCDidvid.
+func (v SCU0WriteSecure20) WithPCI0BMCDidvid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PCI0BMCSidsvid returns bit [5]: Restrict register PCI0_BMC_SIDSVID.
+func (v SCU0WriteSecure20) PCI0BMCSidsvid() bool { return v&(1<<5) != 0 }
+
+// WithPCI0BMCSidsvid returns v with another PCI0BMCSidsvid.
+func (v SCU0WriteSecure20) WithPCI0BMCSidsvid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PCI0BMCRid returns bit [6]: Restrict register PCI0_BMC_RID.
+func (v SCU0WriteSecure20) PCI0BMCRid() bool { return v&(1<<6) != 0 }
+
+// WithPCI0BMCRid returns v with another PCI0BMCRid.
+func (v SCU0WriteSecure20) WithPCI0BMCRid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PCI0BMCSar0 returns bit [7]: Restrict register PCI0_BMC_SAR0.
+func (v SCU0WriteSecure20) PCI0BMCSar0() bool { return v&(1<<7) != 0 }
+
+// WithPCI0BMCSar0 returns v with another PCI0BMCSar0.
+func (v SCU0WriteSecure20) WithPCI0BMCSar0(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// PCI0USB2Didvid returns bit [8]: Restrict register PCI0_USB2_DIDVID.
+func (v SCU0WriteSecure20) PCI0USB2Didvid() bool { return v&(1<<8) != 0 }
+
+// WithPCI0USB2Didvid returns v with another PCI0USB2Didvid.
+func (v SCU0WriteSecure20) WithPCI0USB2Didvid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PCI0USB2Sidsvid returns bit [9]: Restrict register PCI0_USB2_SIDSVID.
+func (v SCU0WriteSecure20) PCI0USB2Sidsvid() bool { return v&(1<<9) != 0 }
+
+// WithPCI0USB2Sidsvid returns v with another PCI0USB2Sidsvid.
+func (v SCU0WriteSecure20) WithPCI0USB2Sidsvid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PCI0USB2Rid returns bit [10]: Restrict register PCI0_USB2_RID.
+func (v SCU0WriteSecure20) PCI0USB2Rid() bool { return v&(1<<10) != 0 }
+
+// WithPCI0USB2Rid returns v with another PCI0USB2Rid.
+func (v SCU0WriteSecure20) WithPCI0USB2Rid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCI0VGASar1 returns bit [11]: Restrict register PCI0_VGA_SAR1.
+func (v SCU0WriteSecure20) PCI0VGASar1() bool { return v&(1<<11) != 0 }
+
+// WithPCI0VGASar1 returns v with another PCI0VGASar1.
+func (v SCU0WriteSecure20) WithPCI0VGASar1(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// PCI0USB3Didvid returns bit [12]: Restrict register PCI0_USB3_DIDVID.
+func (v SCU0WriteSecure20) PCI0USB3Didvid() bool { return v&(1<<12) != 0 }
+
+// WithPCI0USB3Didvid returns v with another PCI0USB3Didvid.
+func (v SCU0WriteSecure20) WithPCI0USB3Didvid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// PCI0USB3Sidsvid returns bit [13]: Restrict register PCI0_USB3_SIDSVID.
+func (v SCU0WriteSecure20) PCI0USB3Sidsvid() bool { return v&(1<<13) != 0 }
+
+// WithPCI0USB3Sidsvid returns v with another PCI0USB3Sidsvid.
+func (v SCU0WriteSecure20) WithPCI0USB3Sidsvid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// PCI0USB3Rid returns bit [14]: Restrict register PCI0_USB3_RID.
+func (v SCU0WriteSecure20) PCI0USB3Rid() bool { return v&(1<<14) != 0 }
+
+// WithPCI0USB3Rid returns v with another PCI0USB3Rid.
+func (v SCU0WriteSecure20) WithPCI0USB3Rid(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// PCI0BMCSar1 returns bit [15]: Restrict register PCI0_BMC_SAR1.
+func (v SCU0WriteSecure20) PCI0BMCSar1() bool { return v&(1<<15) != 0 }
+
+// WithPCI0BMCSar1 returns v with another PCI0BMCSar1.
+func (v SCU0WriteSecure20) WithPCI0BMCSar1(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// PCI0MiscA40 returns bit [16]: Restrict register PCI0_MISC_A40.
+func (v SCU0WriteSecure20) PCI0MiscA40() bool { return v&(1<<16) != 0 }
+
+// WithPCI0MiscA40 returns v with another PCI0MiscA40.
+func (v SCU0WriteSecure20) WithPCI0MiscA40(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// PCI0MiscA44 returns bit [17]: Restrict register PCI0_MISC_A44.
+func (v SCU0WriteSecure20) PCI0MiscA44() bool { return v&(1<<17) != 0 }
+
+// WithPCI0MiscA44 returns v with another PCI0MiscA44.
+func (v SCU0WriteSecure20) WithPCI0MiscA44(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// PCI0MiscA48 returns bit [18]: Restrict register PCI0_MISC_A48.
+func (v SCU0WriteSecure20) PCI0MiscA48() bool { return v&(1<<18) != 0 }
+
+// WithPCI0MiscA48 returns v with another PCI0MiscA48.
+func (v SCU0WriteSecure20) WithPCI0MiscA48(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// PCI0MiscA4c returns bit [19]: Restrict register PCI0_MISC_A4C.
+func (v SCU0WriteSecure20) PCI0MiscA4c() bool { return v&(1<<19) != 0 }
+
+// WithPCI0MiscA4c returns v with another PCI0MiscA4c.
+func (v SCU0WriteSecure20) WithPCI0MiscA4c(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// PCI0MiscA50 returns bit [20]: Restrict register PCI0_MISC_A50.
+func (v SCU0WriteSecure20) PCI0MiscA50() bool { return v&(1<<20) != 0 }
+
+// WithPCI0MiscA50 returns v with another PCI0MiscA50.
+func (v SCU0WriteSecure20) WithPCI0MiscA50(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// PCI0MiscA54 returns bit [21]: Restrict register PCI0_MISC_A54.
+func (v SCU0WriteSecure20) PCI0MiscA54() bool { return v&(1<<21) != 0 }
+
+// WithPCI0MiscA54 returns v with another PCI0MiscA54.
+func (v SCU0WriteSecure20) WithPCI0MiscA54(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PCI0MiscA58 returns bit [22]: Restrict register PCI0_MISC_A58.
+func (v SCU0WriteSecure20) PCI0MiscA58() bool { return v&(1<<22) != 0 }
+
+// WithPCI0MiscA58 returns v with another PCI0MiscA58.
+func (v SCU0WriteSecure20) WithPCI0MiscA58(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// PCI0MiscA5c returns bit [23]: Restrict register PCI0_MISC_A5C.
+func (v SCU0WriteSecure20) PCI0MiscA5c() bool { return v&(1<<23) != 0 }
+
+// WithPCI0MiscA5c returns v with another PCI0MiscA5c.
+func (v SCU0WriteSecure20) WithPCI0MiscA5c(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// PCI0EnDMAMCTPE2m returns bit [24]: Restrict register PCI0_EN_DMA_MCTP_E2M.
+func (v SCU0WriteSecure20) PCI0EnDMAMCTPE2m() bool { return v&(1<<24) != 0 }
+
+// WithPCI0EnDMAMCTPE2m returns v with another PCI0EnDMAMCTPE2m.
+func (v SCU0WriteSecure20) WithPCI0EnDMAMCTPE2m(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// PCI0RcDMA returns bit [25]: Restrict register PCI0_RC_DMA.
+func (v SCU0WriteSecure20) PCI0RcDMA() bool { return v&(1<<25) != 0 }
+
+// WithPCI0RcDMA returns v with another PCI0RcDMA.
+func (v SCU0WriteSecure20) WithPCI0RcDMA(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// PCI0MiscA68 returns bit [26]: Restrict register PCI0_MISC_A68.
+func (v SCU0WriteSecure20) PCI0MiscA68() bool { return v&(1<<26) != 0 }
+
+// WithPCI0MiscA68 returns v with another PCI0MiscA68.
+func (v SCU0WriteSecure20) WithPCI0MiscA68(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PCI0MiscA6c returns bit [27]: Restrict register PCI0_MISC_A6C.
+func (v SCU0WriteSecure20) PCI0MiscA6c() bool { return v&(1<<27) != 0 }
+
+// WithPCI0MiscA6c returns v with another PCI0MiscA6c.
+func (v SCU0WriteSecure20) WithPCI0MiscA6c(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// PCI0Misc70 returns bit [28]: Restrict register PCI0_MISC70.
+func (v SCU0WriteSecure20) PCI0Misc70() bool { return v&(1<<28) != 0 }
+
+// WithPCI0Misc70 returns v with another PCI0Misc70.
+func (v SCU0WriteSecure20) WithPCI0Misc70(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// PCI0Misc74 returns bit [29]: Restrict register PCI0_MISC74.
+func (v SCU0WriteSecure20) PCI0Misc74() bool { return v&(1<<29) != 0 }
+
+// WithPCI0Misc74 returns v with another PCI0Misc74.
+func (v SCU0WriteSecure20) WithPCI0Misc74(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PCI0Misc78 returns bit [30]: Restrict register PCI0_MISC78.
+func (v SCU0WriteSecure20) PCI0Misc78() bool { return v&(1<<30) != 0 }
+
+// WithPCI0Misc78 returns v with another PCI0Misc78.
+func (v SCU0WriteSecure20) WithPCI0Misc78(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// PCI0MiscA7c returns bit [31]: Restrict register PCI0_MISC_A7C.
+func (v SCU0WriteSecure20) PCI0MiscA7c() bool { return v&(1<<31) != 0 }
+
+// WithPCI0MiscA7c returns v with another PCI0MiscA7c.
+func (v SCU0WriteSecure20) WithPCI0MiscA7c(on bool) SCU0WriteSecure20 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0WriteSecure21: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure21 uint32
+
+// PCI1VGADidvid returns bit [0]: Restrict register PCI1_VGA_DIDVID.
+func (v SCU0WriteSecure21) PCI1VGADidvid() bool { return v&1 != 0 }
+
+// WithPCI1VGADidvid returns v with another PCI1VGADidvid.
+func (v SCU0WriteSecure21) WithPCI1VGADidvid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PCI1VGASidsvid returns bit [1]: Restrict register PCI1_VGA_SIDSVID.
+func (v SCU0WriteSecure21) PCI1VGASidsvid() bool { return v&(1<<1) != 0 }
+
+// WithPCI1VGASidsvid returns v with another PCI1VGASidsvid.
+func (v SCU0WriteSecure21) WithPCI1VGASidsvid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PCI1VGARid returns bit [2]: Restrict register PCI1_VGA_RID.
+func (v SCU0WriteSecure21) PCI1VGARid() bool { return v&(1<<2) != 0 }
+
+// WithPCI1VGARid returns v with another PCI1VGARid.
+func (v SCU0WriteSecure21) WithPCI1VGARid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PCI1VGASar0 returns bit [3]: Restrict register PCI1_VGA_SAR0.
+func (v SCU0WriteSecure21) PCI1VGASar0() bool { return v&(1<<3) != 0 }
+
+// WithPCI1VGASar0 returns v with another PCI1VGASar0.
+func (v SCU0WriteSecure21) WithPCI1VGASar0(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PCI1BMCDidvid returns bit [4]: Restrict register PCI1_BMC_DIDVID.
+func (v SCU0WriteSecure21) PCI1BMCDidvid() bool { return v&(1<<4) != 0 }
+
+// WithPCI1BMCDidvid returns v with another PCI1BMCDidvid.
+func (v SCU0WriteSecure21) WithPCI1BMCDidvid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PCI1BMCSidsvid returns bit [5]: Restrict register PCI1_BMC_SIDSVID.
+func (v SCU0WriteSecure21) PCI1BMCSidsvid() bool { return v&(1<<5) != 0 }
+
+// WithPCI1BMCSidsvid returns v with another PCI1BMCSidsvid.
+func (v SCU0WriteSecure21) WithPCI1BMCSidsvid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PCI1BMCRid returns bit [6]: Restrict register PCI1_BMC_RID.
+func (v SCU0WriteSecure21) PCI1BMCRid() bool { return v&(1<<6) != 0 }
+
+// WithPCI1BMCRid returns v with another PCI1BMCRid.
+func (v SCU0WriteSecure21) WithPCI1BMCRid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PCI1BMCSar0 returns bit [7]: Restrict register PCI1_BMC_SAR0.
+func (v SCU0WriteSecure21) PCI1BMCSar0() bool { return v&(1<<7) != 0 }
+
+// WithPCI1BMCSar0 returns v with another PCI1BMCSar0.
+func (v SCU0WriteSecure21) WithPCI1BMCSar0(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// PCI1USB2Didvid returns bit [8]: Restrict register PCI1_USB2_DIDVID.
+func (v SCU0WriteSecure21) PCI1USB2Didvid() bool { return v&(1<<8) != 0 }
+
+// WithPCI1USB2Didvid returns v with another PCI1USB2Didvid.
+func (v SCU0WriteSecure21) WithPCI1USB2Didvid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PCI1USB2Sidsvid returns bit [9]: Restrict register PCI1_USB2_SIDSVID.
+func (v SCU0WriteSecure21) PCI1USB2Sidsvid() bool { return v&(1<<9) != 0 }
+
+// WithPCI1USB2Sidsvid returns v with another PCI1USB2Sidsvid.
+func (v SCU0WriteSecure21) WithPCI1USB2Sidsvid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PCI1USB2Rid returns bit [10]: Restrict register PCI1_USB2_RID.
+func (v SCU0WriteSecure21) PCI1USB2Rid() bool { return v&(1<<10) != 0 }
+
+// WithPCI1USB2Rid returns v with another PCI1USB2Rid.
+func (v SCU0WriteSecure21) WithPCI1USB2Rid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCI1VGASar1 returns bit [11]: Restrict register PCI1_VGA_SAR1.
+func (v SCU0WriteSecure21) PCI1VGASar1() bool { return v&(1<<11) != 0 }
+
+// WithPCI1VGASar1 returns v with another PCI1VGASar1.
+func (v SCU0WriteSecure21) WithPCI1VGASar1(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// PCI1USB3Didvid returns bit [12]: Restrict register PCI1_USB3_DIDVID.
+func (v SCU0WriteSecure21) PCI1USB3Didvid() bool { return v&(1<<12) != 0 }
+
+// WithPCI1USB3Didvid returns v with another PCI1USB3Didvid.
+func (v SCU0WriteSecure21) WithPCI1USB3Didvid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// PCI1USB3Sidsvid returns bit [13]: Restrict register PCI1_USB3_SIDSVID.
+func (v SCU0WriteSecure21) PCI1USB3Sidsvid() bool { return v&(1<<13) != 0 }
+
+// WithPCI1USB3Sidsvid returns v with another PCI1USB3Sidsvid.
+func (v SCU0WriteSecure21) WithPCI1USB3Sidsvid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// PCI1USB3Rid returns bit [14]: Restrict register PCI1_USB3_RID.
+func (v SCU0WriteSecure21) PCI1USB3Rid() bool { return v&(1<<14) != 0 }
+
+// WithPCI1USB3Rid returns v with another PCI1USB3Rid.
+func (v SCU0WriteSecure21) WithPCI1USB3Rid(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// PCI1BMCSar1 returns bit [15]: Restrict register PCI1_BMC_SAR1.
+func (v SCU0WriteSecure21) PCI1BMCSar1() bool { return v&(1<<15) != 0 }
+
+// WithPCI1BMCSar1 returns v with another PCI1BMCSar1.
+func (v SCU0WriteSecure21) WithPCI1BMCSar1(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// PCI1MiscAc0 returns bit [16]: Restrict register PCI1_MISC_AC0.
+func (v SCU0WriteSecure21) PCI1MiscAc0() bool { return v&(1<<16) != 0 }
+
+// WithPCI1MiscAc0 returns v with another PCI1MiscAc0.
+func (v SCU0WriteSecure21) WithPCI1MiscAc0(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// PCI1MiscAc4 returns bit [17]: Restrict register PCI1_MISC_AC4.
+func (v SCU0WriteSecure21) PCI1MiscAc4() bool { return v&(1<<17) != 0 }
+
+// WithPCI1MiscAc4 returns v with another PCI1MiscAc4.
+func (v SCU0WriteSecure21) WithPCI1MiscAc4(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// PCI1MiscAc8 returns bit [18]: Restrict register PCI1_MISC_AC8.
+func (v SCU0WriteSecure21) PCI1MiscAc8() bool { return v&(1<<18) != 0 }
+
+// WithPCI1MiscAc8 returns v with another PCI1MiscAc8.
+func (v SCU0WriteSecure21) WithPCI1MiscAc8(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// PCI1MiscAcc returns bit [19]: Restrict register PCI1_MISC_ACC.
+func (v SCU0WriteSecure21) PCI1MiscAcc() bool { return v&(1<<19) != 0 }
+
+// WithPCI1MiscAcc returns v with another PCI1MiscAcc.
+func (v SCU0WriteSecure21) WithPCI1MiscAcc(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// PCI1MiscAd0 returns bit [20]: Restrict register PCI1_MISC_AD0.
+func (v SCU0WriteSecure21) PCI1MiscAd0() bool { return v&(1<<20) != 0 }
+
+// WithPCI1MiscAd0 returns v with another PCI1MiscAd0.
+func (v SCU0WriteSecure21) WithPCI1MiscAd0(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// PCI1MiscAd4 returns bit [21]: Restrict register PCI1_MISC_AD4.
+func (v SCU0WriteSecure21) PCI1MiscAd4() bool { return v&(1<<21) != 0 }
+
+// WithPCI1MiscAd4 returns v with another PCI1MiscAd4.
+func (v SCU0WriteSecure21) WithPCI1MiscAd4(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PCI1MiscAd8 returns bit [22]: Restrict register PCI1_MISC_AD8.
+func (v SCU0WriteSecure21) PCI1MiscAd8() bool { return v&(1<<22) != 0 }
+
+// WithPCI1MiscAd8 returns v with another PCI1MiscAd8.
+func (v SCU0WriteSecure21) WithPCI1MiscAd8(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// PCI1MiscADC returns bit [23]: Restrict register PCI1_MISC_ADC.
+func (v SCU0WriteSecure21) PCI1MiscADC() bool { return v&(1<<23) != 0 }
+
+// WithPCI1MiscADC returns v with another PCI1MiscADC.
+func (v SCU0WriteSecure21) WithPCI1MiscADC(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// PCI1EnDMAMCTPE2m returns bit [24]: Restrict register PCI1_EN_DMA_MCTP_E2M.
+func (v SCU0WriteSecure21) PCI1EnDMAMCTPE2m() bool { return v&(1<<24) != 0 }
+
+// WithPCI1EnDMAMCTPE2m returns v with another PCI1EnDMAMCTPE2m.
+func (v SCU0WriteSecure21) WithPCI1EnDMAMCTPE2m(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// PCI1RcDMA returns bit [25]: Restrict register PCI1_RC_DMA.
+func (v SCU0WriteSecure21) PCI1RcDMA() bool { return v&(1<<25) != 0 }
+
+// WithPCI1RcDMA returns v with another PCI1RcDMA.
+func (v SCU0WriteSecure21) WithPCI1RcDMA(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// PCI1MiscAe8 returns bit [26]: Restrict register PCI1_MISC_AE8.
+func (v SCU0WriteSecure21) PCI1MiscAe8() bool { return v&(1<<26) != 0 }
+
+// WithPCI1MiscAe8 returns v with another PCI1MiscAe8.
+func (v SCU0WriteSecure21) WithPCI1MiscAe8(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PCI1MiscAec returns bit [27]: Restrict register PCI1_MISC_AEC.
+func (v SCU0WriteSecure21) PCI1MiscAec() bool { return v&(1<<27) != 0 }
+
+// WithPCI1MiscAec returns v with another PCI1MiscAec.
+func (v SCU0WriteSecure21) WithPCI1MiscAec(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// PCI1Misc70 returns bit [28]: Restrict register PCI1_MISC70.
+func (v SCU0WriteSecure21) PCI1Misc70() bool { return v&(1<<28) != 0 }
+
+// WithPCI1Misc70 returns v with another PCI1Misc70.
+func (v SCU0WriteSecure21) WithPCI1Misc70(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// PCI1Misc74 returns bit [29]: Restrict register PCI1_MISC74.
+func (v SCU0WriteSecure21) PCI1Misc74() bool { return v&(1<<29) != 0 }
+
+// WithPCI1Misc74 returns v with another PCI1Misc74.
+func (v SCU0WriteSecure21) WithPCI1Misc74(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PCI1Misc78 returns bit [30]: Restrict register PCI1_MISC78.
+func (v SCU0WriteSecure21) PCI1Misc78() bool { return v&(1<<30) != 0 }
+
+// WithPCI1Misc78 returns v with another PCI1Misc78.
+func (v SCU0WriteSecure21) WithPCI1Misc78(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// PCI1MiscAfc returns bit [31]: Restrict register PCI1_MISC_AFC.
+func (v SCU0WriteSecure21) PCI1MiscAfc() bool { return v&(1<<31) != 0 }
+
+// WithPCI1MiscAfc returns v with another PCI1MiscAfc.
+func (v SCU0WriteSecure21) WithPCI1MiscAfc(on bool) SCU0WriteSecure21 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// SCU0WriteSecure21TSP: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure21TSP uint32
+
+// PCI1VGADidvid returns bit [0]: Restrict register PCI1_VGA_DIDVID.
+func (v SCU0WriteSecure21TSP) PCI1VGADidvid() bool { return v&1 != 0 }
+
+// WithPCI1VGADidvid returns v with another PCI1VGADidvid.
+func (v SCU0WriteSecure21TSP) WithPCI1VGADidvid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// PCI1VGASidsvid returns bit [1]: Restrict register PCI1_VGA_SIDSVID.
+func (v SCU0WriteSecure21TSP) PCI1VGASidsvid() bool { return v&(1<<1) != 0 }
+
+// WithPCI1VGASidsvid returns v with another PCI1VGASidsvid.
+func (v SCU0WriteSecure21TSP) WithPCI1VGASidsvid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// PCI1VGARid returns bit [2]: Restrict register PCI1_VGA_RID.
+func (v SCU0WriteSecure21TSP) PCI1VGARid() bool { return v&(1<<2) != 0 }
+
+// WithPCI1VGARid returns v with another PCI1VGARid.
+func (v SCU0WriteSecure21TSP) WithPCI1VGARid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// PCI1VGASar0 returns bit [3]: Restrict register PCI1_VGA_SAR0.
+func (v SCU0WriteSecure21TSP) PCI1VGASar0() bool { return v&(1<<3) != 0 }
+
+// WithPCI1VGASar0 returns v with another PCI1VGASar0.
+func (v SCU0WriteSecure21TSP) WithPCI1VGASar0(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// PCI1BMCDidvid returns bit [4]: Restrict register PCI1_BMC_DIDVID.
+func (v SCU0WriteSecure21TSP) PCI1BMCDidvid() bool { return v&(1<<4) != 0 }
+
+// WithPCI1BMCDidvid returns v with another PCI1BMCDidvid.
+func (v SCU0WriteSecure21TSP) WithPCI1BMCDidvid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// PCI1BMCSidsvid returns bit [5]: Restrict register PCI1_BMC_SIDSVID.
+func (v SCU0WriteSecure21TSP) PCI1BMCSidsvid() bool { return v&(1<<5) != 0 }
+
+// WithPCI1BMCSidsvid returns v with another PCI1BMCSidsvid.
+func (v SCU0WriteSecure21TSP) WithPCI1BMCSidsvid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// PCI1BMCRid returns bit [6]: Restrict register PCI1_BMC_RID.
+func (v SCU0WriteSecure21TSP) PCI1BMCRid() bool { return v&(1<<6) != 0 }
+
+// WithPCI1BMCRid returns v with another PCI1BMCRid.
+func (v SCU0WriteSecure21TSP) WithPCI1BMCRid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// PCI1BMCSar0 returns bit [7]: Restrict register PCI1_BMC_SAR0.
+func (v SCU0WriteSecure21TSP) PCI1BMCSar0() bool { return v&(1<<7) != 0 }
+
+// WithPCI1BMCSar0 returns v with another PCI1BMCSar0.
+func (v SCU0WriteSecure21TSP) WithPCI1BMCSar0(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// PCI1USB2Didvid returns bit [8]: Restrict register PCI1_USB2_DIDVID.
+func (v SCU0WriteSecure21TSP) PCI1USB2Didvid() bool { return v&(1<<8) != 0 }
+
+// WithPCI1USB2Didvid returns v with another PCI1USB2Didvid.
+func (v SCU0WriteSecure21TSP) WithPCI1USB2Didvid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PCI1USB2Sidsvid returns bit [9]: Restrict register PCI1_USB2_SIDSVID.
+func (v SCU0WriteSecure21TSP) PCI1USB2Sidsvid() bool { return v&(1<<9) != 0 }
+
+// WithPCI1USB2Sidsvid returns v with another PCI1USB2Sidsvid.
+func (v SCU0WriteSecure21TSP) WithPCI1USB2Sidsvid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PCI1USB2Rid returns bit [10]: Restrict register PCI1_USB2_RID.
+func (v SCU0WriteSecure21TSP) PCI1USB2Rid() bool { return v&(1<<10) != 0 }
+
+// WithPCI1USB2Rid returns v with another PCI1USB2Rid.
+func (v SCU0WriteSecure21TSP) WithPCI1USB2Rid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PCI1VGASar1 returns bit [11]: Restrict register PCI1_VGA_SAR1.
+func (v SCU0WriteSecure21TSP) PCI1VGASar1() bool { return v&(1<<11) != 0 }
+
+// WithPCI1VGASar1 returns v with another PCI1VGASar1.
+func (v SCU0WriteSecure21TSP) WithPCI1VGASar1(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// PCI1USB3Didvid returns bit [12]: Restrict register PCI1_USB3_DIDVID.
+func (v SCU0WriteSecure21TSP) PCI1USB3Didvid() bool { return v&(1<<12) != 0 }
+
+// WithPCI1USB3Didvid returns v with another PCI1USB3Didvid.
+func (v SCU0WriteSecure21TSP) WithPCI1USB3Didvid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// PCI1USB3Sidsvid returns bit [13]: Restrict register PCI1_USB3_SIDSVID.
+func (v SCU0WriteSecure21TSP) PCI1USB3Sidsvid() bool { return v&(1<<13) != 0 }
+
+// WithPCI1USB3Sidsvid returns v with another PCI1USB3Sidsvid.
+func (v SCU0WriteSecure21TSP) WithPCI1USB3Sidsvid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// PCI1USB3Rid returns bit [14]: Restrict register PCI1_USB3_RID.
+func (v SCU0WriteSecure21TSP) PCI1USB3Rid() bool { return v&(1<<14) != 0 }
+
+// WithPCI1USB3Rid returns v with another PCI1USB3Rid.
+func (v SCU0WriteSecure21TSP) WithPCI1USB3Rid(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// PCI1BMCSar1 returns bit [15]: Restrict register PCI1_BMC_SAR1.
+func (v SCU0WriteSecure21TSP) PCI1BMCSar1() bool { return v&(1<<15) != 0 }
+
+// WithPCI1BMCSar1 returns v with another PCI1BMCSar1.
+func (v SCU0WriteSecure21TSP) WithPCI1BMCSar1(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// PCI1MiscAc0 returns bit [16]: Restrict register PCI1_MISC_AC0.
+func (v SCU0WriteSecure21TSP) PCI1MiscAc0() bool { return v&(1<<16) != 0 }
+
+// WithPCI1MiscAc0 returns v with another PCI1MiscAc0.
+func (v SCU0WriteSecure21TSP) WithPCI1MiscAc0(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// PCI1MiscAc4 returns bit [17]: Restrict register PCI1_MISC_AC4.
+func (v SCU0WriteSecure21TSP) PCI1MiscAc4() bool { return v&(1<<17) != 0 }
+
+// WithPCI1MiscAc4 returns v with another PCI1MiscAc4.
+func (v SCU0WriteSecure21TSP) WithPCI1MiscAc4(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// PCI1MiscAc8 returns bit [18]: Restrict register PCI1_MISC_AC8.
+func (v SCU0WriteSecure21TSP) PCI1MiscAc8() bool { return v&(1<<18) != 0 }
+
+// WithPCI1MiscAc8 returns v with another PCI1MiscAc8.
+func (v SCU0WriteSecure21TSP) WithPCI1MiscAc8(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// PCI1MiscAcc returns bit [19]: Restrict register PCI1_MISC_ACC.
+func (v SCU0WriteSecure21TSP) PCI1MiscAcc() bool { return v&(1<<19) != 0 }
+
+// WithPCI1MiscAcc returns v with another PCI1MiscAcc.
+func (v SCU0WriteSecure21TSP) WithPCI1MiscAcc(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// PCI1MiscAd0 returns bit [20]: Restrict register PCI1_MISC_AD0.
+func (v SCU0WriteSecure21TSP) PCI1MiscAd0() bool { return v&(1<<20) != 0 }
+
+// WithPCI1MiscAd0 returns v with another PCI1MiscAd0.
+func (v SCU0WriteSecure21TSP) WithPCI1MiscAd0(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// PCI1MiscAd4 returns bit [21]: Restrict register PCI1_MISC_AD4.
+func (v SCU0WriteSecure21TSP) PCI1MiscAd4() bool { return v&(1<<21) != 0 }
+
+// WithPCI1MiscAd4 returns v with another PCI1MiscAd4.
+func (v SCU0WriteSecure21TSP) WithPCI1MiscAd4(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PCI1MiscAd8 returns bit [22]: Restrict register PCI1_MISC_AD8.
+func (v SCU0WriteSecure21TSP) PCI1MiscAd8() bool { return v&(1<<22) != 0 }
+
+// WithPCI1MiscAd8 returns v with another PCI1MiscAd8.
+func (v SCU0WriteSecure21TSP) WithPCI1MiscAd8(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// PCI1MiscADC returns bit [23]: Restrict register PCI1_MISC_ADC.
+func (v SCU0WriteSecure21TSP) PCI1MiscADC() bool { return v&(1<<23) != 0 }
+
+// WithPCI1MiscADC returns v with another PCI1MiscADC.
+func (v SCU0WriteSecure21TSP) WithPCI1MiscADC(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// PCI1EnDMAMCTPE2m returns bit [24]: Restrict register PCI1_EN_DMA_MCTP_E2M.
+func (v SCU0WriteSecure21TSP) PCI1EnDMAMCTPE2m() bool { return v&(1<<24) != 0 }
+
+// WithPCI1EnDMAMCTPE2m returns v with another PCI1EnDMAMCTPE2m.
+func (v SCU0WriteSecure21TSP) WithPCI1EnDMAMCTPE2m(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// PCI1RcDMA returns bit [25]: Restrict register PCI1_RC_DMA.
+func (v SCU0WriteSecure21TSP) PCI1RcDMA() bool { return v&(1<<25) != 0 }
+
+// WithPCI1RcDMA returns v with another PCI1RcDMA.
+func (v SCU0WriteSecure21TSP) WithPCI1RcDMA(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// PCI1MiscAe8 returns bit [26]: Restrict register PCI1_MISC_AE8.
+func (v SCU0WriteSecure21TSP) PCI1MiscAe8() bool { return v&(1<<26) != 0 }
+
+// WithPCI1MiscAe8 returns v with another PCI1MiscAe8.
+func (v SCU0WriteSecure21TSP) WithPCI1MiscAe8(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// PCI1MiscAec returns bit [27]: Restrict register PCI1_MISC_AEC.
+func (v SCU0WriteSecure21TSP) PCI1MiscAec() bool { return v&(1<<27) != 0 }
+
+// WithPCI1MiscAec returns v with another PCI1MiscAec.
+func (v SCU0WriteSecure21TSP) WithPCI1MiscAec(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// PCI1Misc70 returns bit [28]: Restrict register PCI1_MISC70.
+func (v SCU0WriteSecure21TSP) PCI1Misc70() bool { return v&(1<<28) != 0 }
+
+// WithPCI1Misc70 returns v with another PCI1Misc70.
+func (v SCU0WriteSecure21TSP) WithPCI1Misc70(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// PCI1Misc74 returns bit [29]: Restrict register PCI1_MISC74.
+func (v SCU0WriteSecure21TSP) PCI1Misc74() bool { return v&(1<<29) != 0 }
+
+// WithPCI1Misc74 returns v with another PCI1Misc74.
+func (v SCU0WriteSecure21TSP) WithPCI1Misc74(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PCI1Misc78 returns bit [30]: Restrict register PCI1_MISC78.
+func (v SCU0WriteSecure21TSP) PCI1Misc78() bool { return v&(1<<30) != 0 }
+
+// WithPCI1Misc78 returns v with another PCI1Misc78.
+func (v SCU0WriteSecure21TSP) WithPCI1Misc78(on bool) SCU0WriteSecure21TSP {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// SCU0WriteSecure3: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure3 uint32
+
+// TSPMemSize returns bit [5]: Restrict register TSP_MEM_SIZE.
+func (v SCU0WriteSecure3) TSPMemSize() bool { return v&(1<<5) != 0 }
+
+// WithTSPMemSize returns v with another TSPMemSize.
+func (v SCU0WriteSecure3) WithTSPMemSize(on bool) SCU0WriteSecure3 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// IntEn returns bit [16]: Restrict register INT_EN.
+func (v SCU0WriteSecure3) IntEn() bool { return v&(1<<16) != 0 }
+
+// WithIntEn returns v with another IntEn.
+func (v SCU0WriteSecure3) WithIntEn(on bool) SCU0WriteSecure3 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// IntStatus returns bit [17]: Restrict register INT_STATUS.
+func (v SCU0WriteSecure3) IntStatus() bool { return v&(1<<17) != 0 }
+
+// WithIntStatus returns v with another IntStatus.
+func (v SCU0WriteSecure3) WithIntStatus(on bool) SCU0WriteSecure3 {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// Host0IntEn returns bit [20]: Restrict register HOST0_INT_EN.
+func (v SCU0WriteSecure3) Host0IntEn() bool { return v&(1<<20) != 0 }
+
+// WithHost0IntEn returns v with another Host0IntEn.
+func (v SCU0WriteSecure3) WithHost0IntEn(on bool) SCU0WriteSecure3 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// Host0IntStatus returns bit [21]: Restrict register HOST0_INT_STATUS.
+func (v SCU0WriteSecure3) Host0IntStatus() bool { return v&(1<<21) != 0 }
+
+// WithHost0IntStatus returns v with another Host0IntStatus.
+func (v SCU0WriteSecure3) WithHost0IntStatus(on bool) SCU0WriteSecure3 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// PerstLog returns bit [22]: Restrict register PERST_LOG.
+func (v SCU0WriteSecure3) PerstLog() bool { return v&(1<<22) != 0 }
+
+// WithPerstLog returns v with another PerstLog.
+func (v SCU0WriteSecure3) WithPerstLog(on bool) SCU0WriteSecure3 {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// Host1IntEn returns bit [24]: Restrict register HOST1_INT_EN.
+func (v SCU0WriteSecure3) Host1IntEn() bool { return v&(1<<24) != 0 }
+
+// WithHost1IntEn returns v with another Host1IntEn.
+func (v SCU0WriteSecure3) WithHost1IntEn(on bool) SCU0WriteSecure3 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// Host1IntStatus returns bit [25]: Restrict register HOST1_INT_STATUS.
+func (v SCU0WriteSecure3) Host1IntStatus() bool { return v&(1<<25) != 0 }
+
+// WithHost1IntStatus returns v with another Host1IntStatus.
+func (v SCU0WriteSecure3) WithHost1IntStatus(on bool) SCU0WriteSecure3 {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// RcrstLog returns bit [26]: Restrict register RCRST_LOG.
+func (v SCU0WriteSecure3) RcrstLog() bool { return v&(1<<26) != 0 }
+
+// WithRcrstLog returns v with another RcrstLog.
+func (v SCU0WriteSecure3) WithRcrstLog(on bool) SCU0WriteSecure3 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// SCU0WriteSecure5: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure5 uint32
+
+// ExtrstMask1 returns bit [28]: Restrict register EXTRST_MASK1.
+func (v SCU0WriteSecure5) ExtrstMask1() bool { return v&(1<<28) != 0 }
+
+// WithExtrstMask1 returns v with another ExtrstMask1.
+func (v SCU0WriteSecure5) WithExtrstMask1(on bool) SCU0WriteSecure5 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// ExtrstMask2 returns bit [29]: Restrict register EXTRST_MASK2.
+func (v SCU0WriteSecure5) ExtrstMask2() bool { return v&(1<<29) != 0 }
+
+// WithExtrstMask2 returns v with another ExtrstMask2.
+func (v SCU0WriteSecure5) WithExtrstMask2(on bool) SCU0WriteSecure5 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// SCU0WriteSecure6: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure6 uint32
+
+// HpllParam returns bit [0]: Restrict register HPLL_PARAM.
+func (v SCU0WriteSecure6) HpllParam() bool { return v&1 != 0 }
+
+// WithHpllParam returns v with another HpllParam.
+func (v SCU0WriteSecure6) WithHpllParam(on bool) SCU0WriteSecure6 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// HpllExt returns bit [1]: Restrict register HPLL_EXT.
+func (v SCU0WriteSecure6) HpllExt() bool { return v&(1<<1) != 0 }
+
+// WithHpllExt returns v with another HpllExt.
+func (v SCU0WriteSecure6) WithHpllExt(on bool) SCU0WriteSecure6 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// DpllParam returns bit [2]: Restrict register DPLL_PARAM.
+func (v SCU0WriteSecure6) DpllParam() bool { return v&(1<<2) != 0 }
+
+// WithDpllParam returns v with another DpllParam.
+func (v SCU0WriteSecure6) WithDpllParam(on bool) SCU0WriteSecure6 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// DpllExt returns bit [3]: Restrict register DPLL_EXT.
+func (v SCU0WriteSecure6) DpllExt() bool { return v&(1<<3) != 0 }
+
+// WithDpllExt returns v with another DpllExt.
+func (v SCU0WriteSecure6) WithDpllExt(on bool) SCU0WriteSecure6 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// MpllParam returns bit [4]: Restrict register MPLL_PARAM.
+func (v SCU0WriteSecure6) MpllParam() bool { return v&(1<<4) != 0 }
+
+// WithMpllParam returns v with another MpllParam.
+func (v SCU0WriteSecure6) WithMpllParam(on bool) SCU0WriteSecure6 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// D1clkParam returns bit [8]: Restrict register D1CLK_PARAM.
+func (v SCU0WriteSecure6) D1clkParam() bool { return v&(1<<8) != 0 }
+
+// WithD1clkParam returns v with another D1clkParam.
+func (v SCU0WriteSecure6) WithD1clkParam(on bool) SCU0WriteSecure6 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// D2clkParam returns bit [12]: Restrict register D2CLK_PARAM.
+func (v SCU0WriteSecure6) D2clkParam() bool { return v&(1<<12) != 0 }
+
+// WithD2clkParam returns v with another D2clkParam.
+func (v SCU0WriteSecure6) WithD2clkParam(on bool) SCU0WriteSecure6 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// Crt1clkParam returns bit [16]: Restrict register CRT1CLK_PARAM.
+func (v SCU0WriteSecure6) Crt1clkParam() bool { return v&(1<<16) != 0 }
+
+// WithCrt1clkParam returns v with another Crt1clkParam.
+func (v SCU0WriteSecure6) WithCrt1clkParam(on bool) SCU0WriteSecure6 {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// Crt2clkParam returns bit [20]: Restrict register CRT2CLK_PARAM.
+func (v SCU0WriteSecure6) Crt2clkParam() bool { return v&(1<<20) != 0 }
+
+// WithCrt2clkParam returns v with another Crt2clkParam.
+func (v SCU0WriteSecure6) WithCrt2clkParam(on bool) SCU0WriteSecure6 {
+	if on {
+		return v | 1<<20
+	}
+	return v &^ (1 << 20)
+}
+
+// MphyclkParam returns bit [24]: Restrict register MPHYCLK_PARAM.
+func (v SCU0WriteSecure6) MphyclkParam() bool { return v&(1<<24) != 0 }
+
+// WithMphyclkParam returns v with another MphyclkParam.
+func (v SCU0WriteSecure6) WithMphyclkParam(on bool) SCU0WriteSecure6 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// SCU0WriteSecure7: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure7 uint32
+
+// FreqCtrl returns bit [8]: Restrict register FREQ_CTRL.
+func (v SCU0WriteSecure7) FreqCtrl() bool { return v&(1<<8) != 0 }
+
+// WithFreqCtrl returns v with another FreqCtrl.
+func (v SCU0WriteSecure7) WithFreqCtrl(on bool) SCU0WriteSecure7 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// FreqLow returns bit [9]: Restrict register FREQ_LOW.
+func (v SCU0WriteSecure7) FreqLow() bool { return v&(1<<9) != 0 }
+
+// WithFreqLow returns v with another FreqLow.
+func (v SCU0WriteSecure7) WithFreqLow(on bool) SCU0WriteSecure7 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// FreqHigh returns bit [10]: Restrict register FREQ_HIGH.
+func (v SCU0WriteSecure7) FreqHigh() bool { return v&(1<<10) != 0 }
+
+// WithFreqHigh returns v with another FreqHigh.
+func (v SCU0WriteSecure7) WithFreqHigh(on bool) SCU0WriteSecure7 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// Reg3ac returns bit [11]: Restrict the register at offset 0x3ac, which is unknown.
+func (v SCU0WriteSecure7) Reg3ac() bool { return v&(1<<11) != 0 }
+
+// WithReg3ac returns v with another Reg3ac.
+func (v SCU0WriteSecure7) WithReg3ac(on bool) SCU0WriteSecure7 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// SCU0WriteSecure8: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure8 uint32
+
+// PinmuxLock0 returns bit [8]: Restrict register PINMUX_LOCK0.
+func (v SCU0WriteSecure8) PinmuxLock0() bool { return v&(1<<8) != 0 }
+
+// WithPinmuxLock0 returns v with another PinmuxLock0.
+func (v SCU0WriteSecure8) WithPinmuxLock0(on bool) SCU0WriteSecure8 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// PinmuxLock1 returns bit [9]: Restrict register PINMUX_LOCK1.
+func (v SCU0WriteSecure8) PinmuxLock1() bool { return v&(1<<9) != 0 }
+
+// WithPinmuxLock1 returns v with another PinmuxLock1.
+func (v SCU0WriteSecure8) WithPinmuxLock1(on bool) SCU0WriteSecure8 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// PinmuxLock2 returns bit [10]: Restrict register PINMUX_LOCK2.
+func (v SCU0WriteSecure8) PinmuxLock2() bool { return v&(1<<10) != 0 }
+
+// WithPinmuxLock2 returns v with another PinmuxLock2.
+func (v SCU0WriteSecure8) WithPinmuxLock2(on bool) SCU0WriteSecure8 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// PinmuxLock3 returns bit [12]: Restrict register PINMUX_LOCK3.
+func (v SCU0WriteSecure8) PinmuxLock3() bool { return v&(1<<12) != 0 }
+
+// WithPinmuxLock3 returns v with another PinmuxLock3.
+func (v SCU0WriteSecure8) WithPinmuxLock3(on bool) SCU0WriteSecure8 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// PinmuxLock4 returns bit [13]: Restrict register PINMUX_LOCK4.
+func (v SCU0WriteSecure8) PinmuxLock4() bool { return v&(1<<13) != 0 }
+
+// WithPinmuxLock4 returns v with another PinmuxLock4.
+func (v SCU0WriteSecure8) WithPinmuxLock4(on bool) SCU0WriteSecure8 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// SCU0WriteSecure9: Registers that a secure register restricts, one bit each.
+type SCU0WriteSecure9 uint32
+
+// GPIO18IOCtrl0 returns bit [0]: Restrict register GPIO18_IO_CTRL0.
+func (v SCU0WriteSecure9) GPIO18IOCtrl0() bool { return v&1 != 0 }
+
+// WithGPIO18IOCtrl0 returns v with another GPIO18IOCtrl0.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl0(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// GPIO18IOCtrl1 returns bit [1]: Restrict register GPIO18_IO_CTRL1.
+func (v SCU0WriteSecure9) GPIO18IOCtrl1() bool { return v&(1<<1) != 0 }
+
+// WithGPIO18IOCtrl1 returns v with another GPIO18IOCtrl1.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl1(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// GPIO18IOCtrl2 returns bit [2]: Restrict register GPIO18_IO_CTRL2.
+func (v SCU0WriteSecure9) GPIO18IOCtrl2() bool { return v&(1<<2) != 0 }
+
+// WithGPIO18IOCtrl2 returns v with another GPIO18IOCtrl2.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl2(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// GPIO18IOCtrl3 returns bit [3]: Restrict register GPIO18_IO_CTRL3.
+func (v SCU0WriteSecure9) GPIO18IOCtrl3() bool { return v&(1<<3) != 0 }
+
+// WithGPIO18IOCtrl3 returns v with another GPIO18IOCtrl3.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl3(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// GPIO18IOCtrl4 returns bit [4]: Restrict register GPIO18_IO_CTRL4.
+func (v SCU0WriteSecure9) GPIO18IOCtrl4() bool { return v&(1<<4) != 0 }
+
+// WithGPIO18IOCtrl4 returns v with another GPIO18IOCtrl4.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl4(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// GPIO18IOCtrl5 returns bit [5]: Restrict register GPIO18_IO_CTRL5.
+func (v SCU0WriteSecure9) GPIO18IOCtrl5() bool { return v&(1<<5) != 0 }
+
+// WithGPIO18IOCtrl5 returns v with another GPIO18IOCtrl5.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl5(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// GPIO18IOCtrl6 returns bit [6]: Restrict register GPIO18_IO_CTRL6.
+func (v SCU0WriteSecure9) GPIO18IOCtrl6() bool { return v&(1<<6) != 0 }
+
+// WithGPIO18IOCtrl6 returns v with another GPIO18IOCtrl6.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl6(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// GPIO18IOCtrl7 returns bit [7]: Restrict register GPIO18_IO_CTRL7.
+func (v SCU0WriteSecure9) GPIO18IOCtrl7() bool { return v&(1<<7) != 0 }
+
+// WithGPIO18IOCtrl7 returns v with another GPIO18IOCtrl7.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl7(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<7
+	}
+	return v &^ (1 << 7)
+}
+
+// GPIO18IOCtrl8 returns bit [8]: Restrict register GPIO18_IO_CTRL8.
+func (v SCU0WriteSecure9) GPIO18IOCtrl8() bool { return v&(1<<8) != 0 }
+
+// WithGPIO18IOCtrl8 returns v with another GPIO18IOCtrl8.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl8(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// GPIO18IOCtrl9 returns bit [9]: Restrict register GPIO18_IO_CTRL9.
+func (v SCU0WriteSecure9) GPIO18IOCtrl9() bool { return v&(1<<9) != 0 }
+
+// WithGPIO18IOCtrl9 returns v with another GPIO18IOCtrl9.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl9(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// GPIO18IOCtrl10 returns bit [10]: Restrict register GPIO18_IO_CTRL10.
+func (v SCU0WriteSecure9) GPIO18IOCtrl10() bool { return v&(1<<10) != 0 }
+
+// WithGPIO18IOCtrl10 returns v with another GPIO18IOCtrl10.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl10(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// GPIO18IOCtrl11 returns bit [11]: Restrict register GPIO18_IO_CTRL11.
+func (v SCU0WriteSecure9) GPIO18IOCtrl11() bool { return v&(1<<11) != 0 }
+
+// WithGPIO18IOCtrl11 returns v with another GPIO18IOCtrl11.
+func (v SCU0WriteSecure9) WithGPIO18IOCtrl11(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// JTAGIOCtrl returns bit [12]: Restrict register JTAG_IO_CTRL.
+func (v SCU0WriteSecure9) JTAGIOCtrl() bool { return v&(1<<12) != 0 }
+
+// WithJTAGIOCtrl returns v with another JTAGIOCtrl.
+func (v SCU0WriteSecure9) WithJTAGIOCtrl(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// UARTIOCtrl returns bit [13]: Restrict register UART_IO_CTRL.
+func (v SCU0WriteSecure9) UARTIOCtrl() bool { return v&(1<<13) != 0 }
+
+// WithUARTIOCtrl returns v with another UARTIOCtrl.
+func (v SCU0WriteSecure9) WithUARTIOCtrl(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// MiscIOCtrl returns bit [14]: Restrict register MISC_IO_CTRL.
+func (v SCU0WriteSecure9) MiscIOCtrl() bool { return v&(1<<14) != 0 }
+
+// WithMiscIOCtrl returns v with another MiscIOCtrl.
+func (v SCU0WriteSecure9) WithMiscIOCtrl(on bool) SCU0WriteSecure9 {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// SCU0CPUClk: CPU clock source and frequency.
+type SCU0CPUClk uint8
+
+const (
+	// M-PLL, 1.6 GHz; the M-PLL registers decide.
+	SCU0CPUClkMpll1600 SCU0CPUClk = 0
+	// H-PLL, 2.0 GHz; the H-PLL registers decide.
+	SCU0CPUClkHpll2000 SCU0CPUClk = 1
+	// H-PLL fixed at 1.8 GHz.
+	SCU0CPUClkHpll1800 SCU0CPUClk = 2
+	// H-PLL fixed at 1.7 GHz.
+	SCU0CPUClkHpll1700 SCU0CPUClk = 3
+	// M-PLL / 2, 800 MHz.
+	SCU0CPUClkMpllDiv2_800 SCU0CPUClk = 4
+	// H-PLL / 2, 1.0 GHz; the H-PLL registers decide.
+	SCU0CPUClkHpllDiv2_1000 SCU0CPUClk = 5
+	// H-PLL fixed at 1.2 GHz.
+	SCU0CPUClkHpll1200 SCU0CPUClk = 6
+	// H-PLL fixed at 800 MHz.
+	SCU0CPUClkHpll800 SCU0CPUClk = 7
+)
+
+// SCU0JTAGMode: Target of the JTAG port.
+type SCU0JTAGMode uint8
+
+const (
+	// The PSP.
+	SCU0JTAGModePsp SCU0JTAGMode = 0
+	// The JTAG master.
+	SCU0JTAGModeMaster SCU0JTAGMode = 8
+	// The SSP.
+	SCU0JTAGModeSSP SCU0JTAGMode = 65
+	// The TSP.
+	SCU0JTAGModeTSP SCU0JTAGMode = 66
+	// The DDR PHY.
+	SCU0JTAGModeDdrphy SCU0JTAGMode = 67
+	// The USB 3 PHY of port A.
+	SCU0JTAGModeUSB3PHYA SCU0JTAGMode = 68
+	// The USB 3 PHY of port B.
+	SCU0JTAGModeUSB3PHYB SCU0JTAGMode = 69
+	// The PCIe PHY A.
+	SCU0JTAGModePCIEPHYA SCU0JTAGMode = 70
+	// The PCIe PHY B.
+	SCU0JTAGModePCIEPHYB SCU0JTAGMode = 71
+)
+
+// SCU0MphyClkSrc: Clock source of the UFS PHY.
+type SCU0MphyClkSrc uint8
+
+const (
+	// M-PLL and its divider.
+	SCU0MphyClkSrcMpll SCU0MphyClkSrc = 0
+	// H-PLL and its divider.
+	SCU0MphyClkSrcHpll SCU0MphyClkSrc = 1
+	// D-PLL and its divider.
+	SCU0MphyClkSrcDpll SCU0MphyClkSrc = 2
+	// External clock on GPIOB0.
+	SCU0MphyClkSrcGpiob0 SCU0MphyClkSrc = 3
+)
+
+// SCU0PspCores: Number of enabled PSP cores.
+type SCU0PspCores uint8
+
+const (
+	// Four cores.
+	SCU0PspCoresCores4 SCU0PspCores = 0
+	// Two cores.
+	SCU0PspCoresCores2 SCU0PspCores = 1
+	// One core.
+	SCU0PspCoresCores1 SCU0PspCores = 2
+	// All cores disabled.
+	SCU0PspCoresNone SCU0PspCores = 3
+)
+
+// SCU0TemperPeriod: Length of a temperature detection period, in cycles of REFCLK.
+type SCU0TemperPeriod uint8
+
+const (
+	// 512.
+	SCU0TemperPeriodCycles512 SCU0TemperPeriod = 0
+	// 1024.
+	SCU0TemperPeriodCycles1024 SCU0TemperPeriod = 1
+	// 2048.
+	SCU0TemperPeriodCycles2048 SCU0TemperPeriod = 2
+	// 4096.
+	SCU0TemperPeriodCycles4096 SCU0TemperPeriod = 3
+	// 8192.
+	SCU0TemperPeriodCycles8192 SCU0TemperPeriod = 4
+	// 16384.
+	SCU0TemperPeriodCycles16384 SCU0TemperPeriod = 5
+	// 32768.
+	SCU0TemperPeriodCycles32768 SCU0TemperPeriod = 6
+	// 256.
+	SCU0TemperPeriodCycles256 SCU0TemperPeriod = 8
+	// 128.
+	SCU0TemperPeriodCycles128 SCU0TemperPeriod = 9
+	// 64.
+	SCU0TemperPeriodCycles64 SCU0TemperPeriod = 10
+	// 32.
+	SCU0TemperPeriodCycles32 SCU0TemperPeriod = 11
+	// 16.
+	SCU0TemperPeriodCycles16 SCU0TemperPeriod = 12
+)
+
+// SCU0USBPortMode: Data path of a USB 2.0 port.
+type SCU0USBPortMode uint8
+
+const (
+	// EHCI of the PCIe host to virtual hub 0.
+	SCU0USBPortModePCIEEHCIToVhub0 SCU0USBPortMode = 0
+	// Virtual hub 0 to the PHY.
+	SCU0USBPortModeVhub0ToPHY SCU0USBPortMode = 1
+	// EHCI of the BMC to the PHY.
+	SCU0USBPortModeBMCEHCIToPHY SCU0USBPortMode = 2
+	// EHCI of the PCIe host to the PHY.
+	SCU0USBPortModePCIEEHCIToPHY SCU0USBPortMode = 3
+)
+
+// SCU0USBRate: Transfer rate between the PCIe EHCI and the virtual hub.
+type SCU0USBRate uint8
+
+const (
+	// 240 MHz.
+	SCU0USBRateMhz240 SCU0USBRate = 0
+	// 120 MHz.
+	SCU0USBRateMhz120 SCU0USBRate = 1
+	// 80 MHz.
+	SCU0USBRateMhz80 SCU0USBRate = 2
+	// 60 MHz.
+	SCU0USBRateMhz60 SCU0USBRate = 3
+)
+
+// SCU0USBU2Mode: Data path of the USB 2.0 part of a USB 3 port.
+type SCU0USBU2Mode uint8
+
+const (
+	// XHCI to virtual hub 1.
+	SCU0USBU2ModeXhciToVhub1 SCU0USBU2Mode = 0
+	// Virtual hub 1 to the PHY; valid only if the port mode is PCIE_EHCI_TO_VHUB0.
+	SCU0USBU2ModeVhub1ToPHY SCU0USBU2Mode = 1
+	// XHCI to the PHY; valid only if the port mode is PCIE_EHCI_TO_VHUB0.
+	SCU0USBU2ModeXhciToPHY SCU0USBU2Mode = 2
+	// External XHCI; not supported.
+	SCU0USBU2ModeXhciExt SCU0USBU2Mode = 3
+)
+
+// SCU0USBU3Mode: Data path of the USB 3 part of a USB 3 port.
+type SCU0USBU3Mode uint8
+
+const (
+	// XHCI to virtual hub 1; not supported.
+	SCU0USBU3ModeXhciToVhub1 SCU0USBU3Mode = 0
+	// Virtual hub 1 to the PHY; not supported.
+	SCU0USBU3ModeVhub1ToPHY SCU0USBU3Mode = 1
+	// XHCI to the PHY.
+	SCU0USBU3ModeXhciToPHY SCU0USBU3Mode = 2
+	// External XHCI; not supported.
+	SCU0USBU3ModeXhciExt SCU0USBU3Mode = 3
+)
+
+// SCU0VclkSrc: Source of the video capture clock.
+type SCU0VclkSrc uint8
+
+const (
+	// Chosen by the video engine's own register.
+	SCU0VclkSrcVideoReg SCU0VclkSrc = 0
+	// D1CLK.
+	SCU0VclkSrcD1clk SCU0VclkSrc = 1
+	// D2CLK.
+	SCU0VclkSrcD2clk SCU0VclkSrc = 2
+	// CRT1CLK source.
+	SCU0VclkSrcCrt1clk SCU0VclkSrc = 3
+	// CRT2CLK source.
+	SCU0VclkSrcCrt2clk SCU0VclkSrc = 4
+	// D1CLK / 2.
+	SCU0VclkSrcD1clkDiv2 SCU0VclkSrc = 5
+	// D2CLK / 2.
+	SCU0VclkSrcD2clkDiv2 SCU0VclkSrc = 6
+	// M-PLL / 16.
+	SCU0VclkSrcMpllDiv16 SCU0VclkSrc = 7
+)
