@@ -609,6 +609,46 @@ peripherals:
     address: 0x12C0F000
     description: "Real time clock"
 
+  - name:    TIMER0
+    block:   timer_ast2700_v1::TIMER
+    address: 0x12C10000
+    description: "Timer 0"
+
+  - name:    TIMER1
+    block:   timer_ast2700_v1::TIMER
+    address: 0x12C10040
+    description: "Timer 1"
+
+  - name:    TIMER2
+    block:   timer_ast2700_v1::TIMER
+    address: 0x12C10080
+    description: "Timer 2"
+
+  - name:    TIMER3
+    block:   timer_ast2700_v1::TIMER
+    address: 0x12C100C0
+    description: "Timer 3"
+
+  - name:    TIMER4
+    block:   timer_ast2700_v1::TIMER
+    address: 0x12C10100
+    description: "Timer 4"
+
+  - name:    TIMER5
+    block:   timer_ast2700_v1::TIMER
+    address: 0x12C10140
+    description: "Timer 5"
+
+  - name:    TIMER6
+    block:   timer_ast2700_v1::TIMER
+    address: 0x12C10180
+    description: "Timer 6"
+
+  - name:    TIMER7
+    block:   timer_ast2700_v1::TIMER
+    address: 0x12C101C0
+    description: "Timer 7"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

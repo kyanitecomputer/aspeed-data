@@ -1,0 +1,130 @@
+# AST2700 timers: eight independent timers on the CPU die. Each has its own copy of this block, 0x40 bytes apart, starting at 0x12C1_0000.
+#
+# Each timer is a 32-bit down counter that counts from RELOAD to 0 and starts again. CTRL has set semantics: writing 1 sets a bit, and
+# only CTRL_CLR clears it. An interrupt (level) comes when the count reaches 0 with OVF_INTR_EN set, or when it equals MATCH1 or MATCH2.
+# Without use for the match registers, set them to 0 or 0xFFFFFFFF. Start: set RELOAD, set OVF_INTR_EN, then set EN.
+
+block/TIMER:
+  description: >
+    One timer: 32-bit down counter with two match values.
+  items:
+    - name: STATUS
+      description: >
+        Current count. Loaded from RELOAD while the timer is off. Can be
+        written while it runs. Reset 0.
+      byte_offset: 0x0
+      fieldset: TIMER_VALUE32
+
+    - name: RELOAD
+      description: >
+        Value the counter takes again when it reaches 0. Reset 0.
+      byte_offset: 0x4
+      fieldset: TIMER_VALUE32
+
+    - name: MATCH1
+      description: >
+        Interrupt when the count equals this value. Reset 0.
+      byte_offset: 0x8
+      fieldset: TIMER_VALUE32
+
+    - name: MATCH2
+      description: >
+        Interrupt when the count equals this value. Reset 0.
+      byte_offset: 0xc
+      fieldset: TIMER_VALUE32
+
+    - name: CTRL
+      description: >
+        Control and interrupt state. Write 1 to set a bit. Reset 0.
+      byte_offset: 0x10
+      fieldset: TIMER_CTRL
+
+    - name: CTRL_CLR
+      description: >
+        Clears the bits of CTRL that are written as 1. Bits 3 to 0 only. Reset
+        0.
+      byte_offset: 0x14
+      access: Write
+      fieldset: TIMER_CTRL
+
+    - name: WRITE_PROTECT
+      description: >
+        Locks registers against writes. A bit can only be set, then the
+        register is frozen. Reset 0.
+      byte_offset: 0x1c
+      fieldset: TIMER_WRITE_PROTECT
+
+fieldset/TIMER_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/TIMER_CTRL:
+  description: >
+    Control of the timer.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 1 = the timer runs. While 0, the counter, reload and
+        interrupts are stopped.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLK_SEL
+      description: >
+        Bit [1]: Counting clock: 0 = APB bus clock, 1 = 1 MHz.
+      bit_offset: 1
+      bit_size: 1
+    - name: OVF_INTR_EN
+      description: >
+        Bit [2]: 1 = interrupt when the count reaches 0.
+      bit_offset: 2
+      bit_size: 1
+    - name: WDT_RST_EN
+      description: >
+        Bit [3]: 1 = a watchdog reset of the SoC also resets this timer.
+      bit_offset: 3
+      bit_size: 1
+    - name: INTR_EVENT
+      description: >
+        Bit [16]: A timer interrupt is pending.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/TIMER_WRITE_PROTECT:
+  description: >
+    Locks registers against writes. A bit can only be set, then the register
+    is frozen.
+  fields:
+    - name: STATUS_WP
+      description: >
+        Bit [0]: Locks STATUS.
+      bit_offset: 0
+      bit_size: 1
+    - name: RELOAD_WP
+      description: >
+        Bit [1]: Locks RELOAD.
+      bit_offset: 1
+      bit_size: 1
+    - name: MATCH1_WP
+      description: >
+        Bit [2]: Locks MATCH1.
+      bit_offset: 2
+      bit_size: 1
+    - name: MATCH2_WP
+      description: >
+        Bit [3]: Locks MATCH2.
+      bit_offset: 3
+      bit_size: 1
+    - name: CTRL_WP
+      description: >
+        Bit [4]: Locks CTRL.
+      bit_offset: 4
+      bit_size: 1
+    - name: CTRL_CLR_WP
+      description: >
+        Bit [5]: Locks CTRL_CLR.
+      bit_offset: 5
+      bit_size: 1

@@ -571,6 +571,38 @@ pub const SMMC_PROT: sram_sprot_ast2700_v1::SRAM_SPROT = unsafe {
 pub const RTC: rtc_ast2700_v1::RTC = unsafe {
     rtc_ast2700_v1::RTC::from_ptr(0x12c0_f000usize as _)
 };
+///Timer 0
+pub const TIMER0: timer_ast2700_v1::TIMER = unsafe {
+    timer_ast2700_v1::TIMER::from_ptr(0x12c1_0000usize as _)
+};
+///Timer 1
+pub const TIMER1: timer_ast2700_v1::TIMER = unsafe {
+    timer_ast2700_v1::TIMER::from_ptr(0x12c1_0040usize as _)
+};
+///Timer 2
+pub const TIMER2: timer_ast2700_v1::TIMER = unsafe {
+    timer_ast2700_v1::TIMER::from_ptr(0x12c1_0080usize as _)
+};
+///Timer 3
+pub const TIMER3: timer_ast2700_v1::TIMER = unsafe {
+    timer_ast2700_v1::TIMER::from_ptr(0x12c1_00c0usize as _)
+};
+///Timer 4
+pub const TIMER4: timer_ast2700_v1::TIMER = unsafe {
+    timer_ast2700_v1::TIMER::from_ptr(0x12c1_0100usize as _)
+};
+///Timer 5
+pub const TIMER5: timer_ast2700_v1::TIMER = unsafe {
+    timer_ast2700_v1::TIMER::from_ptr(0x12c1_0140usize as _)
+};
+///Timer 6
+pub const TIMER6: timer_ast2700_v1::TIMER = unsafe {
+    timer_ast2700_v1::TIMER::from_ptr(0x12c1_0180usize as _)
+};
+///Timer 7
+pub const TIMER7: timer_ast2700_v1::TIMER = unsafe {
+    timer_ast2700_v1::TIMER::from_ptr(0x12c1_01c0usize as _)
+};
 ///GPIO of the CPU die, 1.8 V
 pub const GPIO0: gpio18_ast2700_v1::GPIO18 = unsafe {
     gpio18_ast2700_v1::GPIO18::from_ptr(0x12c1_1000usize as _)
@@ -167181,6 +167213,319 @@ pub mod tafsgc_ast2700_v1 {
                 f,
                 "TAFSGC_ERASE_CTRL {{ ERASE0_ONES: {=bool:?}, ERASE1_ONES: {=bool:?} }}",
                 self.ERASE0_ONES(), self.ERASE1_ONES()
+            )
+        }
+    }
+}
+pub mod timer_ast2700_v1 {
+    ///One timer: 32-bit down counter with two match values.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for TIMER {}
+    unsafe impl Sync for TIMER {}
+    impl TIMER {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Current count. Loaded from RELOAD while the timer is off. Can be written while it runs. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Value the counter takes again when it reaches 0. Reset 0.
+        #[inline(always)]
+        pub const fn RELOAD(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Interrupt when the count equals this value. Reset 0.
+        #[inline(always)]
+        pub const fn MATCH1(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt when the count equals this value. Reset 0.
+        #[inline(always)]
+        pub const fn MATCH2(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Control and interrupt state. Write 1 to set a bit. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<TIMER_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Clears the bits of CTRL that are written as 1. Bits 3 to 0 only. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL_CLR(self) -> crate::common::Reg<TIMER_CTRL, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Locks registers against writes. A bit can only be set, then the register is frozen. Reset 0.
+        #[inline(always)]
+        pub const fn WRITE_PROTECT(
+            self,
+        ) -> crate::common::Reg<TIMER_WRITE_PROTECT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+    }
+    ///Control of the timer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER_CTRL(pub u32);
+    impl TIMER_CTRL {
+        ///Bit \[0\]: 1 = the timer runs. While 0, the counter, reload and interrupts are stopped.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the timer runs. While 0, the counter, reload and interrupts are stopped.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Counting clock: 0 = APB bus clock, 1 = 1 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Counting clock: 0 = APB bus clock, 1 = 1 MHz.
+        #[inline(always)]
+        pub const fn set_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = interrupt when the count reaches 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OVF_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = interrupt when the count reaches 0.
+        #[inline(always)]
+        pub const fn set_OVF_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = a watchdog reset of the SoC also resets this timer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_RST_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = a watchdog reset of the SoC also resets this timer.
+        #[inline(always)]
+        pub const fn set_WDT_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[16\]: A timer interrupt is pending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EVENT(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: A timer interrupt is pending.
+        #[inline(always)]
+        pub const fn set_INTR_EVENT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for TIMER_CTRL {
+        #[inline(always)]
+        fn default() -> TIMER_CTRL {
+            TIMER_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for TIMER_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TIMER_CTRL")
+                .field("EN", &self.EN())
+                .field("CLK_SEL", &self.CLK_SEL())
+                .field("OVF_INTR_EN", &self.OVF_INTR_EN())
+                .field("WDT_RST_EN", &self.WDT_RST_EN())
+                .field("INTR_EVENT", &self.INTR_EVENT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TIMER_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "TIMER_CTRL {{ EN: {=bool:?}, CLK_SEL: {=bool:?}, OVF_INTR_EN: {=bool:?}, WDT_RST_EN: {=bool:?}, INTR_EVENT: {=bool:?} }}",
+                self.EN(), self.CLK_SEL(), self.OVF_INTR_EN(), self.WDT_RST_EN(), self
+                .INTR_EVENT()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER_VALUE32(pub u32);
+    impl TIMER_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for TIMER_VALUE32 {
+        #[inline(always)]
+        fn default() -> TIMER_VALUE32 {
+            TIMER_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for TIMER_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TIMER_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TIMER_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "TIMER_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Locks registers against writes. A bit can only be set, then the register is frozen.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER_WRITE_PROTECT(pub u32);
+    impl TIMER_WRITE_PROTECT {
+        ///Bit \[0\]: Locks STATUS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS_WP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Locks STATUS.
+        #[inline(always)]
+        pub const fn set_STATUS_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Locks RELOAD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RELOAD_WP(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Locks RELOAD.
+        #[inline(always)]
+        pub const fn set_RELOAD_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Locks MATCH1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MATCH1_WP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Locks MATCH1.
+        #[inline(always)]
+        pub const fn set_MATCH1_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Locks MATCH2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MATCH2_WP(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Locks MATCH2.
+        #[inline(always)]
+        pub const fn set_MATCH2_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Locks CTRL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_WP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Locks CTRL.
+        #[inline(always)]
+        pub const fn set_CTRL_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Locks CTRL_CLR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CTRL_CLR_WP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Locks CTRL_CLR.
+        #[inline(always)]
+        pub const fn set_CTRL_CLR_WP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for TIMER_WRITE_PROTECT {
+        #[inline(always)]
+        fn default() -> TIMER_WRITE_PROTECT {
+            TIMER_WRITE_PROTECT(0)
+        }
+    }
+    impl core::fmt::Debug for TIMER_WRITE_PROTECT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TIMER_WRITE_PROTECT")
+                .field("STATUS_WP", &self.STATUS_WP())
+                .field("RELOAD_WP", &self.RELOAD_WP())
+                .field("MATCH1_WP", &self.MATCH1_WP())
+                .field("MATCH2_WP", &self.MATCH2_WP())
+                .field("CTRL_WP", &self.CTRL_WP())
+                .field("CTRL_CLR_WP", &self.CTRL_CLR_WP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TIMER_WRITE_PROTECT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "TIMER_WRITE_PROTECT {{ STATUS_WP: {=bool:?}, RELOAD_WP: {=bool:?}, MATCH1_WP: {=bool:?}, MATCH2_WP: {=bool:?}, CTRL_WP: {=bool:?}, CTRL_CLR_WP: {=bool:?} }}",
+                self.STATUS_WP(), self.RELOAD_WP(), self.MATCH1_WP(), self.MATCH2_WP(),
+                self.CTRL_WP(), self.CTRL_CLR_WP()
             )
         }
     }
