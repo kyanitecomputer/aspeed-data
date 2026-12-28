@@ -127,7 +127,7 @@ func (p I2C) ReadSlaveDMAStatus() I2CDMAStatus { return I2CDMAStatus(reg.Read32(
 // WriteSlaveDMAStatus writes SLAVE_DMA_STATUS.
 func (p I2C) WriteSlaveDMAStatus(v I2CDMAStatus) { reg.Write32(p.Base+0x4c, uint32(v)) }
 
-// ReadDMACfg reads DMA_CFG: DMA engine configuration. The document gives no field layout. Reset 0x404.
+// ReadDMACfg reads DMA_CFG: DMA engine configuration. Its fields are not known. Reset 0x404.
 func (p I2C) ReadDMACfg() I2CDMACfg { return I2CDMACfg(reg.Read32(p.Base + 0x50)) }
 
 // WriteDMACfg writes DMA_CFG.
@@ -178,7 +178,7 @@ func (p I2C) WriteAcTiming1(v I2CAcTiming1) { reg.Write32(p.Base+0x74, uint32(v)
 // ReadDebug reads DEBUG: Internal state of the device. Reset 0.
 func (p I2C) ReadDebug() I2CDebug { return I2CDebug(reg.Read32(p.Base + 0x78)) }
 
-// ReadHsActime reads HS_ACTIME: High speed AC timing. The document gives no field layout. Reset 0x00EFF000.
+// ReadHsActime reads HS_ACTIME: High speed AC timing. Its fields are not known. Reset 0x00EFF000.
 func (p I2C) ReadHsActime() I2CHsActime { return I2CHsActime(reg.Read32(p.Base + 0x7c)) }
 
 // WriteHsActime writes HS_ACTIME.
@@ -202,7 +202,7 @@ func (p I2C) ReadMirqLog() I2CMirqLog { return I2CMirqLog(reg.Read32(p.Base + 0x
 // ReadSirqLog reads SIRQ_LOG: Log of slave events, reads 0 when it is empty. Reset 0.
 func (p I2C) ReadSirqLog() I2CSirqLog { return I2CSirqLog(reg.Read32(p.Base + 0x8c)) }
 
-// ReadWlock reads WLOCK: Write lock of the device. The document gives no field layout. Reset 0.
+// ReadWlock reads WLOCK: Write lock of the device. Its fields are not known. Reset 0.
 func (p I2C) ReadWlock() I2CWlock { return I2CWlock(reg.Read32(p.Base + 0x90)) }
 
 // WriteWlock writes WLOCK.
@@ -214,7 +214,7 @@ func (p I2C) ReadVersionCtl() I2CVersionCtl { return I2CVersionCtl(reg.Read32(p.
 // WriteVersionCtl writes VERSION_CTL.
 func (p I2C) WriteVersionCtl(v I2CVersionCtl) { reg.Write32(p.Base+0x94, uint32(v)) }
 
-// ReadMcmdq reads MCMDQ: Master command queue entry for the user mode of packet transfers. The document gives no field layout. Reset 0.
+// ReadMcmdq reads MCMDQ: Master command queue entry for the user mode of packet transfers. Its fields are not known. Reset 0.
 func (p I2C) ReadMcmdq() I2CMcmdq { return I2CMcmdq(reg.Read32(p.Base + 0x98)) }
 
 // WriteMcmdq writes MCMDQ.
@@ -249,7 +249,7 @@ func (p I2CGlobal) ReadClkDiv() I2CClkDiv { return I2CClkDiv(reg.Read32(p.Base +
 // WriteClkDiv writes CLK_DIV.
 func (p I2CGlobal) WriteClkDiv(v I2CClkDiv) { reg.Write32(p.Base+0x10, uint32(v)) }
 
-// ReadFIFOCfg0 reads FIFO_CFG0: Buffer configuration of the devices, first word. The document gives no field layout. Reset 0x66666666.
+// ReadFIFOCfg0 reads FIFO_CFG0: Buffer configuration of the devices, first word. Its fields are not known. Reset 0x66666666.
 func (p I2CGlobal) ReadFIFOCfg0() I2CGlobalValue32 {
 	return I2CGlobalValue32(reg.Read32(p.Base + 0x14))
 }
@@ -257,7 +257,7 @@ func (p I2CGlobal) ReadFIFOCfg0() I2CGlobalValue32 {
 // WriteFIFOCfg0 writes FIFO_CFG0.
 func (p I2CGlobal) WriteFIFOCfg0(v I2CGlobalValue32) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadFIFOCfg1 reads FIFO_CFG1: Buffer configuration of the devices, second word. The document gives no field layout. Reset 0x66666666.
+// ReadFIFOCfg1 reads FIFO_CFG1: Buffer configuration of the devices, second word. Its fields are not known. Reset 0x66666666.
 func (p I2CGlobal) ReadFIFOCfg1() I2CGlobalValue32 {
 	return I2CGlobalValue32(reg.Read32(p.Base + 0x18))
 }
@@ -265,7 +265,7 @@ func (p I2CGlobal) ReadFIFOCfg1() I2CGlobalValue32 {
 // WriteFIFOCfg1 writes FIFO_CFG1.
 func (p I2CGlobal) WriteFIFOCfg1(v I2CGlobalValue32) { reg.Write32(p.Base+0x18, uint32(v)) }
 
-// ReadMarbCfg reads MARB_CFG: Master arbitration configuration. The document gives no field layout. Reset 0.
+// ReadMarbCfg reads MARB_CFG: Master arbitration configuration. Its fields are not known. Reset 0.
 func (p I2CGlobal) ReadMarbCfg() I2CGlobalValue32 { return I2CGlobalValue32(reg.Read32(p.Base + 0x1c)) }
 
 // WriteMarbCfg writes MARB_CFG.
@@ -708,7 +708,7 @@ func (v I2CDMAAddrLo) AddrLo() uint32 { return uint32(v) }
 // WithAddrLo returns v with another AddrLo.
 func (v I2CDMAAddrLo) WithAddrLo(x uint32) I2CDMAAddrLo { return I2CDMAAddrLo(x) }
 
-// I2CDMACfg: DMA engine configuration. The document gives no field layout.
+// I2CDMACfg: DMA engine configuration. Its fields are not known.
 type I2CDMACfg uint32
 
 // DMACfg returns bits [31:0]: Configuration word of the DMA engine.
@@ -996,7 +996,7 @@ func (v I2CGlobalWlock) Gwlock() uint8 { return uint8(v & 0xf) }
 // WithGwlock returns v with another Gwlock.
 func (v I2CGlobalWlock) WithGwlock(x uint8) I2CGlobalWlock { return v&^0xf | I2CGlobalWlock(x)&0xf }
 
-// I2CHsActime: High speed AC timing. The document gives no field layout.
+// I2CHsActime: High speed AC timing. Its fields are not known.
 type I2CHsActime uint32
 
 // HsActime returns bits [31:0]: High speed timing word.
@@ -1687,7 +1687,7 @@ func (v I2CMasterIRQStatus) WithIRQLogNotEmptySts(on bool) I2CMasterIRQStatus {
 	return v &^ (1 << 29)
 }
 
-// I2CMcmdq: Master command queue entry for the user mode of packet transfers. The document gives no field layout.
+// I2CMcmdq: Master command queue entry for the user mode of packet transfers. Its fields are not known.
 type I2CMcmdq uint32
 
 // Mcmdq returns bits [31:0]: Command queue word.
@@ -3021,7 +3021,7 @@ func (v I2CVersionCtl) WithAbnMstSdaFallSclHigh(on bool) I2CVersionCtl {
 	return v &^ (1 << 31)
 }
 
-// I2CWlock: Write lock of the device. The document gives no field layout.
+// I2CWlock: Write lock of the device. Its fields are not known.
 type I2CWlock uint32
 
 // Wlock returns bits [31:0]: Lock word.

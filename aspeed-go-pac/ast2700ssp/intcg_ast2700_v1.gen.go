@@ -274,7 +274,7 @@ func (p Intcg) ReadRawStatusExt(n int) IntRaw {
 	return IntRaw(reg.Read32(p.Base + 0xc0 + index(n, 9)*0x4))
 }
 
-// ReadEventCount reads EVENT_COUNT n, 0 to 17: Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are documented, the other words are listed without details. Reset 0.
+// ReadEventCount reads EVENT_COUNT n, 0 to 17: Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 have a known use. Reset 0.
 func (p Intcg) ReadEventCount(n int) IntcgEventCount {
 	return IntcgEventCount(reg.Read32(p.Base + 0x100 + index(n, 18)*0x4))
 }
@@ -996,7 +996,7 @@ func (v Intc1gProtect) WithResetIntEn(on bool) Intc1gProtect {
 	return v &^ (1 << 11)
 }
 
-// IntcgEventCount: Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are documented, the other words are listed without details.
+// IntcgEventCount: Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 have a known use.
 type IntcgEventCount uint32
 
 // Count returns bits [1:0] (read-only): Number of events seen on the first source of the word.
