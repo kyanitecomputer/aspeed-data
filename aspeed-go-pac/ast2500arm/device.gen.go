@@ -91,6 +91,8 @@ const (
 	VideoBase = 0x1e700000
 	// DMA between the BMC and the host over PCIe
 	XDMABase = 0x1e6e7000
+	// MCTP over PCIe
+	MCTPBase = 0x1e6e8000
 )
 
 // Interrupt numbers.

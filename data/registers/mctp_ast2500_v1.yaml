@@ -1,0 +1,305 @@
+# AST2500 MCTP controller at 0x1E6E8000: sends and receives MCTP packets carried in PCIe vendor messages, using descriptor rings in memory. One instance.
+# The TX and RX descriptors are 64-bit entries in memory and are not described here.
+
+block/MCTP:
+  description: >
+    MCTP over PCIe engine. Transmits from a ring of TX commands and stores
+    received packets using a ring of RX commands.
+  items:
+    - name: CTRL
+      description: >
+        Engine status and control. Reset 0x00330000.
+      byte_offset: 0x0
+      fieldset: MCTP_CTRL
+
+    - name: TX_CMD_ADDR
+      description: >
+        Address of the TX command ring. Reset 0.
+      byte_offset: 0x4
+      fieldset: MCTP_TX_CMD_ADDR
+
+    - name: RX_CMD_ADDR
+      description: >
+        Address of the RX command ring. Reset 0.
+      byte_offset: 0x8
+      fieldset: MCTP_RX_CMD_ADDR
+
+    - name: INTR_STATUS
+      description: >
+        Interrupt status. Reset 0.
+      byte_offset: 0xc
+      access: Read
+      fieldset: MCTP_INTR_STATUS
+
+    - name: INTR_EN
+      description: >
+        Interrupt enable. Bits match INTR_STATUS. Reset 0.
+      byte_offset: 0x10
+      fieldset: MCTP_INTR_EN
+
+    - name: EID
+      description: >
+        MCTP endpoint ID. Reset 0.
+      byte_offset: 0x14
+      fieldset: MCTP_EID
+
+    - name: OBFF_CTRL
+      description: >
+        OBFF control and status. Reset 0.
+      byte_offset: 0x18
+      fieldset: MCTP_OBFF_CTRL
+
+fieldset/MCTP_CTRL:
+  description: >
+    Engine status and control.
+  fields:
+    - name: TX_TRIGGER
+      description: >
+        Bit [0]: Start transmitting the prepared TX commands.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_READY
+      description: >
+        Bit [4]: Receive commands are ready. Cleared when the last RX command
+        is used.
+      bit_offset: 4
+      bit_size: 1
+    - name: MSG_MASK
+      description: >
+        Bit [8]: Which messages are accepted: 0 = all messages with data, 1 =
+        only MCTP messages.
+      bit_offset: 8
+      bit_size: 1
+    - name: EID_MATCH
+      description: >
+        Bit [9]: 1 = accept only packets whose destination EID equals EID.EID.
+        Only used when MSG_MASK is 1.
+      bit_offset: 9
+      bit_size: 1
+    - name: CPL2_MCTP_EN
+      description: >
+        Bit [15]: Flag named Enable CPL 2 MCTP, no further detail is given.
+      bit_offset: 15
+      bit_size: 1
+    - name: TX_DMA_IDLE
+      description: >
+        Bit [16] (read-only): The transmit DMA is idle.
+      bit_offset: 16
+      bit_size: 1
+    - name: TX_PCIE_IDLE
+      description: >
+        Bit [17] (read-only): The PCIe transmit side is idle.
+      bit_offset: 17
+      bit_size: 1
+    - name: RX_DMA_IDLE
+      description: >
+        Bit [20] (read-only): The receive DMA is idle.
+      bit_offset: 20
+      bit_size: 1
+    - name: RX_PCIE_IDLE
+      description: >
+        Bit [21] (read-only): The PCIe receive side is idle.
+      bit_offset: 21
+      bit_size: 1
+    - name: CMD_COUNT
+      description: >
+        Bits [31:24] (read-only): Number of commands in process.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/MCTP_TX_CMD_ADDR:
+  description: >
+    Address of the TX command ring.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [29:3]: Address bits 29:3 of the ring, 8-byte aligned.
+      bit_offset: 3
+      bit_size: 27
+
+fieldset/MCTP_RX_CMD_ADDR:
+  description: >
+    Address of the RX command ring.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [29:3]: Address bits 29:3 of the ring, 8-byte aligned.
+      bit_offset: 3
+      bit_size: 27
+
+fieldset/MCTP_INTR_STATUS:
+  description: >
+    Interrupt status.
+  fields:
+    - name: TX_CMD_DONE
+      description: >
+        Bit [0] (read-only): A TX command was completed.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_LAST_DONE
+      description: >
+        Bit [1] (read-only): A TX command with its interrupt flag set was
+        sent. Also described as the last-command flag.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_DONE
+      description: >
+        Bit [8] (read-only): At least one packet was received.
+      bit_offset: 8
+      bit_size: 1
+    - name: RX_NO_MORE_CMD
+      description: >
+        Bit [9] (read-only): The receive ring is about to run out of commands.
+      bit_offset: 9
+      bit_size: 1
+    - name: WAKE_OBFF_IDLE
+      description: >
+        Bit [16] (read-only): Wake OBFF state is idle.
+      bit_offset: 16
+      bit_size: 1
+    - name: WAKE_OBFF_OBFF
+      description: >
+        Bit [17] (read-only): Wake OBFF state is OBFF.
+      bit_offset: 17
+      bit_size: 1
+    - name: WAKE_OBFF_POST
+      description: >
+        Bit [18] (read-only): Wake OBFF state is post-OBFF.
+      bit_offset: 18
+      bit_size: 1
+    - name: WAKE_OBFF_ACTIVE
+      description: >
+        Bit [19] (read-only): Wake OBFF state is active.
+      bit_offset: 19
+      bit_size: 1
+    - name: MSG_OBFF_OBFF
+      description: >
+        Bit [24] (read-only): Message OBFF state is OBFF.
+      bit_offset: 24
+      bit_size: 1
+    - name: MSG_OBFF_IDLE
+      description: >
+        Bit [25] (read-only): Message OBFF state is idle.
+      bit_offset: 25
+      bit_size: 1
+    - name: MSG_OBFF_ACTIVE
+      description: >
+        Bit [26] (read-only): Message OBFF state is active.
+      bit_offset: 26
+      bit_size: 1
+    - name: MSG_OBFF_CHANGE
+      description: >
+        Bit [27] (read-only): The OBFF state given by a message changed.
+      bit_offset: 27
+      bit_size: 1
+
+fieldset/MCTP_INTR_EN:
+  description: >
+    Interrupt enable. Bits match INTR_STATUS.
+  fields:
+    - name: TX_CMD_DONE
+      description: >
+        Bit [0]: Enable the interrupt for a completed TX command.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX_LAST_DONE
+      description: >
+        Bit [1]: Enable the interrupt for the TX last-command flag.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_DONE
+      description: >
+        Bit [8]: Enable the interrupt for a received packet.
+      bit_offset: 8
+      bit_size: 1
+    - name: RX_NO_MORE_CMD
+      description: >
+        Bit [9]: Enable the interrupt for running out of receive commands.
+      bit_offset: 9
+      bit_size: 1
+    - name: WAKE_OBFF_IDLE
+      description: >
+        Bit [16]: Enable the interrupt for wake OBFF state idle.
+      bit_offset: 16
+      bit_size: 1
+    - name: WAKE_OBFF_OBFF
+      description: >
+        Bit [17]: Enable the interrupt for wake OBFF state OBFF.
+      bit_offset: 17
+      bit_size: 1
+    - name: WAKE_OBFF_POST
+      description: >
+        Bit [18]: Enable the interrupt for wake OBFF state post-OBFF.
+      bit_offset: 18
+      bit_size: 1
+    - name: WAKE_OBFF_ACTIVE
+      description: >
+        Bit [19]: Enable the interrupt for wake OBFF state active.
+      bit_offset: 19
+      bit_size: 1
+    - name: MSG_OBFF_OBFF
+      description: >
+        Bit [24]: Enable the interrupt for message OBFF state OBFF.
+      bit_offset: 24
+      bit_size: 1
+    - name: MSG_OBFF_IDLE
+      description: >
+        Bit [25]: Enable the interrupt for message OBFF state idle.
+      bit_offset: 25
+      bit_size: 1
+    - name: MSG_OBFF_ACTIVE
+      description: >
+        Bit [26]: Enable the interrupt for message OBFF state active.
+      bit_offset: 26
+      bit_size: 1
+    - name: MSG_OBFF_CHANGE
+      description: >
+        Bit [27]: Enable the interrupt for a change of the message OBFF state.
+      bit_offset: 27
+      bit_size: 1
+
+fieldset/MCTP_EID:
+  description: >
+    MCTP endpoint ID.
+  fields:
+    - name: EID
+      description: >
+        Bits [7:0]: ID compared with the destination of incoming packets when
+        CTRL.EID_MATCH is set.
+      bit_offset: 0
+      bit_size: 8
+    - name: MEM_SPACE
+      description: >
+        Bits [31:30]: Memory space mapping, no further detail is given.
+      bit_offset: 30
+      bit_size: 2
+
+fieldset/MCTP_OBFF_CTRL:
+  description: >
+    OBFF control and status.
+  fields:
+    - name: WAKE_OBFF_CTRL
+      description: >
+        Bits [5:0]: Wake OBFF control.
+      bit_offset: 0
+      bit_size: 6
+    - name: MSG_OBFF_OBFF
+      description: >
+        Bit [12] (read-only): Message OBFF state is OBFF.
+      bit_offset: 12
+      bit_size: 1
+    - name: MSG_OBFF_IDLE
+      description: >
+        Bit [13] (read-only): Message OBFF state is idle.
+      bit_offset: 13
+      bit_size: 1
+    - name: MSG_OBFF_ACTIVE
+      description: >
+        Bit [14] (read-only): Message OBFF state is active.
+      bit_offset: 14
+      bit_size: 1
+    - name: WAKE_OBFF_STATUS
+      description: >
+        Bits [29:16] (read-only): Wake OBFF status.
+      bit_offset: 16
+      bit_size: 14

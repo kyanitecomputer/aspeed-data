@@ -242,6 +242,11 @@ peripherals:
     address: 0x1E6E7000
     description: "DMA between the BMC and the host over PCIe"
 
+  - name:    MCTP
+    block:   mctp_ast2500_v1::MCTP
+    address: 0x1E6E8000
+    description: "MCTP over PCIe"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
