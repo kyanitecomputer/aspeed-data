@@ -39,6 +39,8 @@ const (
 	MAC2Base = 0x1e680000
 	// USB 2.0 virtual hub
 	USBHUBBase = 0x1e6a0000
+	// USB 2.0 host controller 1
+	EHCI1Base = 0x1e6a1000
 )
 
 // Interrupt numbers.
