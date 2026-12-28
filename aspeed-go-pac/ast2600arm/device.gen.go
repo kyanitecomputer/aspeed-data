@@ -95,4 +95,6 @@ const (
 	ADC1Base = 0x1e6e9100
 	// AHB to PCIe bridge
 	H2XBase = 0x1e770000
+	// eSPI controller
+	ESPIBase = 0x1e6ee000
 )

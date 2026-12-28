@@ -244,4 +244,9 @@ peripherals:
     address: 0x1E770000
     description: "AHB to PCIe bridge"
 
+  - name:    ESPI
+    block:   espi_ast2600_v1::ESPI
+    address: 0x1E6EE000
+    description: "eSPI controller"
+
 interrupts: []
