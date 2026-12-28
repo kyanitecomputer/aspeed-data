@@ -48836,7 +48836,7 @@ pub mod i2c_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
             }
         }
-        ///DMA engine configuration. The document gives no field layout. Reset 0x404.
+        ///DMA engine configuration. Its fields are not known. Reset 0x404.
         #[inline(always)]
         pub const fn DMA_CFG(
             self,
@@ -48915,7 +48915,7 @@ pub mod i2c_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
             }
         }
-        ///High speed AC timing. The document gives no field layout. Reset 0x00EFF000.
+        ///High speed AC timing. Its fields are not known. Reset 0x00EFF000.
         #[inline(always)]
         pub const fn HS_ACTIME(
             self,
@@ -48960,7 +48960,7 @@ pub mod i2c_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
             }
         }
-        ///Write lock of the device. The document gives no field layout. Reset 0.
+        ///Write lock of the device. Its fields are not known. Reset 0.
         #[inline(always)]
         pub const fn WLOCK(self) -> crate::common::Reg<I2C_WLOCK, crate::common::RW> {
             unsafe {
@@ -48976,7 +48976,7 @@ pub mod i2c_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
             }
         }
-        ///Master command queue entry for the user mode of packet transfers. The document gives no field layout. Reset 0.
+        ///Master command queue entry for the user mode of packet transfers. Its fields are not known. Reset 0.
         #[inline(always)]
         pub const fn MCMDQ(self) -> crate::common::Reg<I2C_MCMDQ, crate::common::RW> {
             unsafe {
@@ -49041,7 +49041,7 @@ pub mod i2c_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
             }
         }
-        ///Buffer configuration of the devices, first word. The document gives no field layout. Reset 0x66666666.
+        ///Buffer configuration of the devices, first word. Its fields are not known. Reset 0x66666666.
         #[inline(always)]
         pub const fn FIFO_CFG0(
             self,
@@ -49050,7 +49050,7 @@ pub mod i2c_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }
         }
-        ///Buffer configuration of the devices, second word. The document gives no field layout. Reset 0x66666666.
+        ///Buffer configuration of the devices, second word. Its fields are not known. Reset 0x66666666.
         #[inline(always)]
         pub const fn FIFO_CFG1(
             self,
@@ -49059,7 +49059,7 @@ pub mod i2c_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
             }
         }
-        ///Master arbitration configuration. The document gives no field layout. Reset 0.
+        ///Master arbitration configuration. Its fields are not known. Reset 0.
         #[inline(always)]
         pub const fn MARB_CFG(
             self,
@@ -49906,7 +49906,7 @@ pub mod i2c_ast2700_v1 {
             defmt::write!(f, "I2C_DMA_ADDR_LO {{ ADDR_LO: {=u32:?} }}", self.ADDR_LO())
         }
     }
-    ///DMA engine configuration. The document gives no field layout.
+    ///DMA engine configuration. Its fields are not known.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct I2C_DMA_CFG(pub u32);
@@ -50453,7 +50453,7 @@ pub mod i2c_ast2700_v1 {
             defmt::write!(f, "I2C_GLOBAL_WLOCK {{ GWLOCK: {=u8:?} }}", self.GWLOCK())
         }
     }
-    ///High speed AC timing. The document gives no field layout.
+    ///High speed AC timing. Its fields are not known.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct I2C_HS_ACTIME(pub u32);
@@ -51436,7 +51436,7 @@ pub mod i2c_ast2700_v1 {
             )
         }
     }
-    ///Master command queue entry for the user mode of packet transfers. The document gives no field layout.
+    ///Master command queue entry for the user mode of packet transfers. Its fields are not known.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct I2C_MCMDQ(pub u32);
@@ -53479,7 +53479,7 @@ pub mod i2c_ast2700_v1 {
             )
         }
     }
-    ///Write lock of the device. The document gives no field layout.
+    ///Write lock of the device. Its fields are not known.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct I2C_WLOCK(pub u32);
@@ -68278,7 +68278,7 @@ pub mod intcg_ast2700_v1 {
                 )
             }
         }
-        ///Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are documented, the other words are listed without details. Reset 0.
+        ///Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 have a known use. Reset 0.
         #[inline(always)]
         pub const fn EVENT_COUNT(
             self,
@@ -69276,7 +69276,7 @@ pub mod intcg_ast2700_v1 {
             )
         }
     }
-    ///Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are documented, the other words are listed without details.
+    ///Event counters of the sources from INT128 up, 16 sources per word, word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 have a known use.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct INTCG_EVENT_COUNT(pub u32);
@@ -228511,7 +228511,7 @@ pub mod wdt_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }
         }
-        ///Pulse on the output pin, also length of a CPU reset. Bits 31:24 work as a key when written: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for PRE_TIMEOUT_TRIGGER. Any other value changes none of them. Reset 0xFF.
+        ///Pulse on the output pin, also length of a CPU reset. ACTIVE_HIGH, PUSH_PULL and PRE_TIMEOUT_TRIGGER change only through KEY, which shares their bits. Reset 0xFF.
         #[inline(always)]
         pub const fn RESET_WIDTH(
             self,
@@ -231498,7 +231498,7 @@ pub mod wdt_ast2700_v1 {
             )
         }
     }
-    ///Pulse on the output pin, also length of a CPU reset. Bits 31:24 work as a key when written: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for PRE_TIMEOUT_TRIGGER. Any other value changes none of them.
+    ///Pulse on the output pin, also length of a CPU reset. ACTIVE_HIGH, PUSH_PULL and PRE_TIMEOUT_TRIGGER change only through KEY, which shares their bits.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_RESET_WIDTH(pub u32);
@@ -231516,38 +231516,50 @@ pub mod wdt_ast2700_v1 {
             self.0 = (self.0 & !(0x000f_ffff << 0usize))
                 | (((val as u32) & 0x000f_ffff) << 0usize);
         }
-        ///Bit \[29\]: Pulse: 0 = when the time is over, 1 = at the pre-timeout.
+        ///Bits \[31:24\] (write-only): Key: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for PRE_TIMEOUT_TRIGGER. Any other value changes none of them.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (write-only): Key: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for PRE_TIMEOUT_TRIGGER. Any other value changes none of them.
+        #[inline(always)]
+        pub const fn set_KEY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+        ///Bit \[29\] (read-only): Pulse: 0 = when the time is over, 1 = at the pre-timeout.
         #[must_use]
         #[inline(always)]
         pub const fn PRE_TIMEOUT_TRIGGER(&self) -> bool {
             let val = (self.0 >> 29usize) & 0x01;
             val != 0
         }
-        ///Bit \[29\]: Pulse: 0 = when the time is over, 1 = at the pre-timeout.
+        ///Bit \[29\] (read-only): Pulse: 0 = when the time is over, 1 = at the pre-timeout.
         #[inline(always)]
         pub const fn set_PRE_TIMEOUT_TRIGGER(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
         }
-        ///Bit \[30\]: Driver: 0 = open drain, 1 = push-pull.
+        ///Bit \[30\] (read-only): Driver: 0 = open drain, 1 = push-pull.
         #[must_use]
         #[inline(always)]
         pub const fn PUSH_PULL(&self) -> bool {
             let val = (self.0 >> 30usize) & 0x01;
             val != 0
         }
-        ///Bit \[30\]: Driver: 0 = open drain, 1 = push-pull.
+        ///Bit \[30\] (read-only): Driver: 0 = open drain, 1 = push-pull.
         #[inline(always)]
         pub const fn set_PUSH_PULL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
         }
-        ///Bit \[31\]: Level of the pulse: 0 = low, 1 = high.
+        ///Bit \[31\] (read-only): Level of the pulse: 0 = low, 1 = high.
         #[must_use]
         #[inline(always)]
         pub const fn ACTIVE_HIGH(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
-        ///Bit \[31\]: Level of the pulse: 0 = low, 1 = high.
+        ///Bit \[31\] (read-only): Level of the pulse: 0 = low, 1 = high.
         #[inline(always)]
         pub const fn set_ACTIVE_HIGH(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
@@ -231563,6 +231575,7 @@ pub mod wdt_ast2700_v1 {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
             f.debug_struct("WDT_RESET_WIDTH")
                 .field("WIDTH", &self.WIDTH())
+                .field("KEY", &self.KEY())
                 .field("PRE_TIMEOUT_TRIGGER", &self.PRE_TIMEOUT_TRIGGER())
                 .field("PUSH_PULL", &self.PUSH_PULL())
                 .field("ACTIVE_HIGH", &self.ACTIVE_HIGH())
@@ -231574,9 +231587,9 @@ pub mod wdt_ast2700_v1 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "WDT_RESET_WIDTH {{ WIDTH: {=u32:?}, PRE_TIMEOUT_TRIGGER: {=bool:?}, PUSH_PULL: {=bool:?}, ACTIVE_HIGH: {=bool:?} }}",
-                self.WIDTH(), self.PRE_TIMEOUT_TRIGGER(), self.PUSH_PULL(), self
-                .ACTIVE_HIGH()
+                "WDT_RESET_WIDTH {{ WIDTH: {=u32:?}, KEY: {=u8:?}, PRE_TIMEOUT_TRIGGER: {=bool:?}, PUSH_PULL: {=bool:?}, ACTIVE_HIGH: {=bool:?} }}",
+                self.WIDTH(), self.KEY(), self.PRE_TIMEOUT_TRIGGER(), self.PUSH_PULL(),
+                self.ACTIVE_HIGH()
             )
         }
     }

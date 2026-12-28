@@ -3,7 +3,7 @@
 # There is only one register layout (master and slave have their own commands and interrupts, packet mode runs a whole transfer on its own).
 # Clock: base clock = PCLK / (ACTIME_BASE + 1), or with the new divider mode of the global control the dividers of CLK_DIV.
 # Status registers clear by writing 1. Interrupt enable registers use the same bit positions as the status registers they belong to.
-# Bits that the document leaves unnamed or calls reserved are not described.
+# Bits without a name are not described.
 
 block/I2C_GLOBAL:
   description: >
@@ -40,22 +40,21 @@ block/I2C_GLOBAL:
 
     - name: FIFO_CFG0
       description: >
-        Buffer configuration of the devices, first word. The document gives no
-        field layout. Reset 0x66666666.
+        Buffer configuration of the devices, first word. Its fields are not
+        known. Reset 0x66666666.
       byte_offset: 0x14
       fieldset: I2C_GLOBAL_VALUE32
 
     - name: FIFO_CFG1
       description: >
-        Buffer configuration of the devices, second word. The document gives
-        no field layout. Reset 0x66666666.
+        Buffer configuration of the devices, second word. Its fields are not
+        known. Reset 0x66666666.
       byte_offset: 0x18
       fieldset: I2C_GLOBAL_VALUE32
 
     - name: MARB_CFG
       description: >
-        Master arbitration configuration. The document gives no field layout.
-        Reset 0.
+        Master arbitration configuration. Its fields are not known. Reset 0.
       byte_offset: 0x1c
       fieldset: I2C_GLOBAL_VALUE32
 
@@ -195,8 +194,7 @@ block/I2C:
 
     - name: DMA_CFG
       description: >
-        DMA engine configuration. The document gives no field layout. Reset
-        0x404.
+        DMA engine configuration. Its fields are not known. Reset 0x404.
       byte_offset: 0x50
       fieldset: I2C_DMA_CFG
 
@@ -251,8 +249,7 @@ block/I2C:
 
     - name: HS_ACTIME
       description: >
-        High speed AC timing. The document gives no field layout. Reset
-        0x00EFF000.
+        High speed AC timing. Its fields are not known. Reset 0x00EFF000.
       byte_offset: 0x7c
       fieldset: I2C_HS_ACTIME
 
@@ -284,7 +281,7 @@ block/I2C:
 
     - name: WLOCK
       description: >
-        Write lock of the device. The document gives no field layout. Reset 0.
+        Write lock of the device. Its fields are not known. Reset 0.
       byte_offset: 0x90
       fieldset: I2C_WLOCK
 
@@ -296,8 +293,8 @@ block/I2C:
 
     - name: MCMDQ
       description: >
-        Master command queue entry for the user mode of packet transfers. The
-        document gives no field layout. Reset 0.
+        Master command queue entry for the user mode of packet transfers. Its
+        fields are not known. Reset 0.
       byte_offset: 0x98
       fieldset: I2C_MCMDQ
 
@@ -1795,7 +1792,7 @@ fieldset/I2C_GLOBAL_WLOCK:
 
 fieldset/I2C_DMA_CFG:
   description: >
-    DMA engine configuration. The document gives no field layout.
+    DMA engine configuration. Its fields are not known.
   fields:
     - name: DMA_CFG
       description: >
@@ -1805,7 +1802,7 @@ fieldset/I2C_DMA_CFG:
 
 fieldset/I2C_HS_ACTIME:
   description: >
-    High speed AC timing. The document gives no field layout.
+    High speed AC timing. Its fields are not known.
   fields:
     - name: HS_ACTIME
       description: >
@@ -1835,7 +1832,7 @@ fieldset/I2C_SBYTE_LOG:
 
 fieldset/I2C_WLOCK:
   description: >
-    Write lock of the device. The document gives no field layout.
+    Write lock of the device. Its fields are not known.
   fields:
     - name: WLOCK
       description: >
@@ -1845,8 +1842,8 @@ fieldset/I2C_WLOCK:
 
 fieldset/I2C_MCMDQ:
   description: >
-    Master command queue entry for the user mode of packet transfers. The
-    document gives no field layout.
+    Master command queue entry for the user mode of packet transfers. Its
+    fields are not known.
   fields:
     - name: MCMDQ
       description: >

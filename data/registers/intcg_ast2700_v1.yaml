@@ -111,8 +111,8 @@ block/INTCG:
     - name: EVENT_COUNT
       description: >
         Event counters of the sources from INT128 up, 16 sources per word,
-        word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are
-        documented, the other words are listed without details. Reset 0.
+        word i starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 have a
+        known use. Reset 0.
       array:
         len: 18
         stride: 0x4
@@ -2628,8 +2628,7 @@ fieldset/INTCG_EXT_PROTECT:
 fieldset/INTCG_EVENT_COUNT:
   description: >
     Event counters of the sources from INT128 up, 16 sources per word, word i
-    starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 are documented,
-    the other words are listed without details.
+    starts at INT(128+16*i). Only bits 1:0 of words 0 and 1 have a known use.
   fields:
     - name: COUNT
       description: >
