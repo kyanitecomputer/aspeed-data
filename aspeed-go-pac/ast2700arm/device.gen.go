@@ -55,6 +55,18 @@ const (
 	SgmiiBase = 0x14c01000
 	// MDIO controllers 0 to 2
 	MDIOBase = 0x14040000
+	// USB 2.0 virtual hub of port A, host 0
+	Vhuba0Base = 0x12060000
+	// USB 2.0 virtual hub of port A, host 1
+	Vhuba1Base = 0x12011000
+	// USB 2.0 virtual hub of port B, host 0
+	Vhubb0Base = 0x12062000
+	// USB 2.0 virtual hub of port B, host 1
+	Vhubb1Base = 0x12021000
+	// USB 2.0 virtual hub of port C
+	VhubcBase = 0x14120000
+	// USB 2.0 virtual hub of port D
+	VhubdBase = 0x14122000
 )
 
 // Interrupt numbers.
