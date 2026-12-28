@@ -439,6 +439,14 @@ pub const PRIC1: pric1_ast2700_v1::PRIC1 = unsafe {
 pub const OTP: otp_ast2700_v1::OTP = unsafe {
     otp_ast2700_v1::OTP::from_ptr(0x14c0_7000usize as _)
 };
+///LTPI link 0
+pub const LTPI0: ltpi_ast2700_v1::LTPI = unsafe {
+    ltpi_ast2700_v1::LTPI::from_ptr(0x14c3_4000usize as _)
+};
+///LTPI link 1
+pub const LTPI1: ltpi_ast2700_v1::LTPI = unsafe {
+    ltpi_ast2700_v1::LTPI::from_ptr(0x14c3_5000usize as _)
+};
 ///Mailbox of the I/O die
 pub const IPC1: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x14c3_9000usize as _)
@@ -2129,6 +2137,6141 @@ pub mod ipc_ast2700_v1 {
     impl defmt::Format for IPC_VALUE32 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "IPC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+}
+pub mod ltpi_ast2700_v1 {
+    ///LTPI link controller: link state machine, error counters, I2C relays, OEM AHB channel and GPIO defaults.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for LTPI {}
+    unsafe impl Sync for LTPI {}
+    impl LTPI {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Link state, speed and error flags. Reset 0.
+        #[inline(always)]
+        pub const fn LINK_ST(
+            self,
+        ) -> crate::common::Reg<LTPI_LINK_ST, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Speed capabilities and version of the local side. The reset value is that of the A1 silicon. On A0 it is 0x000D6BFF. Reset 0x0093FF11.
+        #[inline(always)]
+        pub const fn CAP_LOCAL(
+            self,
+        ) -> crate::common::Reg<LTPI_CAP_LOCAL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Speed capabilities and version of the remote side. Reset 0.
+        #[inline(always)]
+        pub const fn CAP_REMOTE(
+            self,
+        ) -> crate::common::Reg<LTPI_CAP_REMOTE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Platform ID of the local side. Reset 0.
+        #[inline(always)]
+        pub const fn PF_ID_LOCAL(
+            self,
+        ) -> crate::common::Reg<LTPI_PF_ID_LOCAL, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Platform ID of the remote side. Reset 0.
+        #[inline(always)]
+        pub const fn PF_ID_REMOTE(
+            self,
+        ) -> crate::common::Reg<LTPI_PF_ID_REMOTE, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Advertised capability bytes 3:0 of the local side. Reset 0x7F00801F.
+        #[inline(always)]
+        pub const fn AD_CAP_LOW_LOCAL(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Advertised capability bytes 7:4 of the local side. Reset 0x0000FE3F.
+        #[inline(always)]
+        pub const fn AD_CAP_HIGH_LOCAL(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Advertised capability bytes 3:0 of the remote side. Reset 0.
+        #[inline(always)]
+        pub const fn AD_CAP_LOW_REMOTE(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Advertised capability bytes 7:4 of the remote side. Reset 0.
+        #[inline(always)]
+        pub const fn AD_CAP_HIGH_REMOTE(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Default configuration, bytes 3:0. Reset 0.
+        #[inline(always)]
+        pub const fn DEFAULT_CON_LOW(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Default configuration, bytes 7:4. Reset 0.
+        #[inline(always)]
+        pub const fn DEFAULT_CON_HIGH(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Counts alignment errors of the link. Reset 0.
+        #[inline(always)]
+        pub const fn LINK_ALIGN_ERR_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Counts losses of the link. Reset 0.
+        #[inline(always)]
+        pub const fn LINK_LOST_ERR_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Counts frames with a CRC error. Reset 0.
+        #[inline(always)]
+        pub const fn CRC_ERR_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Counts unknown comma symbols. Reset 0.
+        #[inline(always)]
+        pub const fn UNKNOWN_COMMA_ERR_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Counts timeouts in the link speed state. Reset 0.
+        #[inline(always)]
+        pub const fn LINK_SP_TO_ERR_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Counts timeouts in the configure and accept state. Reset 0.
+        #[inline(always)]
+        pub const fn CON_ACC_TO_ERR_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Counts training frames that arrived: detect, speed, configure and accept. Reset 0.
+        #[inline(always)]
+        pub const fn TRAIN_RX_FRM_CNT_LO(
+            self,
+        ) -> crate::common::Reg<LTPI_TRAIN_RX_FRM_CNT_LO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Counts advertise frames that arrived. Reset 0.
+        #[inline(always)]
+        pub const fn TRAIN_RX_FRM_CNT_HI(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Counts training frames that were sent: detect, speed, configure and accept. Reset 0.
+        #[inline(always)]
+        pub const fn TRAIN_TX_FRM_CNT_LO(
+            self,
+        ) -> crate::common::Reg<LTPI_TRAIN_TX_FRM_CNT_LO, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Counts advertise frames that were sent. Reset 0.
+        #[inline(always)]
+        pub const fn TRAIN_TX_FRM_CNT_HI(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Counts frames that arrived in the operational state. Reset 0.
+        #[inline(always)]
+        pub const fn OP_RX_FRM_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Counts frames that were sent in the operational state. Reset 0.
+        #[inline(always)]
+        pub const fn OP_TX_FRM_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Counts of link events. Reset 0.
+        #[inline(always)]
+        pub const fn LINK_EVENT_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_LINK_EVENT_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Counts frames of a type that does not fit the state. Reset 0.
+        #[inline(always)]
+        pub const fn UNEXPECTED_FRM_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_UNEXPECTED_FRM_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Counts frames with capability problems. Reset 0.
+        #[inline(always)]
+        pub const fn CAP_ERR_FRM_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_CAP_ERR_FRM_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Link control. Reset 0x00000400.
+        #[inline(always)]
+        pub const fn LINK_CTRL(
+            self,
+        ) -> crate::common::Reg<LTPI_LINK_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Interrupt causes. Write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn INTR(self) -> crate::common::Reg<LTPI_INTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _)
+            }
+        }
+        ///Interrupt enables, same bit positions as the causes, and more bits for the errors of LINK_ST. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_EN(
+            self,
+        ) -> crate::common::Reg<LTPI_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///Link management state. Reset 0.
+        #[inline(always)]
+        pub const fn LINK_MANAGE_ST(
+            self,
+        ) -> crate::common::Reg<LTPI_LINK_MANAGE_ST, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _)
+            }
+        }
+        ///Link management control. Reset 0x80213211.
+        #[inline(always)]
+        pub const fn LINK_MANAGE_CTRL0(
+            self,
+        ) -> crate::common::Reg<LTPI_LINK_MANAGE_CTRL0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x010cusize) as _)
+            }
+        }
+        ///Timeout of the advertise alignment. Reset 0x002625A0.
+        #[inline(always)]
+        pub const fn LINK_MANAGE_CTRL1(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0110usize) as _)
+            }
+        }
+        ///Advertise and link speed transmit limits. Reset 0x61A8FFFF.
+        #[inline(always)]
+        pub const fn LINK_MANAGE_CTRL2(
+            self,
+        ) -> crate::common::Reg<LTPI_LINK_MANAGE_CTRL2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0114usize) as _)
+            }
+        }
+        ///Configuration bytes 3:0 that the local side sends, set by software. Reset 0.
+        #[inline(always)]
+        pub const fn CON_CAP_LOW_LOCAL(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0118usize) as _)
+            }
+        }
+        ///Configuration bytes 7:4 that the local side sends, set by software. Reset 0.
+        #[inline(always)]
+        pub const fn CON_CAP_HIGH_LOCAL(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x011cusize) as _)
+            }
+        }
+        ///Frame mix of the operational state. Reset 0x14.
+        #[inline(always)]
+        pub const fn MAC_DATA_IO_CTRL(
+            self,
+        ) -> crate::common::Reg<LTPI_MAC_DATA_IO_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0120usize) as _)
+            }
+        }
+        ///Address mapping of the OEM AHB channel, windows 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn AHB_CTRL0(
+            self,
+        ) -> crate::common::Reg<LTPI_AHB_CTRL0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0124usize) as _)
+            }
+        }
+        ///Address mapping of the OEM AHB channel, windows 2 and 3. Reset 0.
+        #[inline(always)]
+        pub const fn AHB_CTRL1(
+            self,
+        ) -> crate::common::Reg<LTPI_AHB_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0128usize) as _)
+            }
+        }
+        ///CRC options. Reset 0.
+        #[inline(always)]
+        pub const fn CRC_OPTION(
+            self,
+        ) -> crate::common::Reg<LTPI_CRC_OPTION, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x012cusize) as _)
+            }
+        }
+        ///I2C relay control. Reset 0x00310000.
+        #[inline(always)]
+        pub const fn I2C_CTRL(
+            self,
+        ) -> crate::common::Reg<LTPI_I2C_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0130usize) as _)
+            }
+        }
+        ///Master timing of the I2C channel, part 1, in microseconds. Values for 400 kHz. Reset 0x06060D06.
+        #[inline(always)]
+        pub const fn I2C_TIMING0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_I2C_TIMING0, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0134usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Master timing of the I2C channel, part 2. Values for 400 kHz. Reset 0x0A0A0D06.
+        #[inline(always)]
+        pub const fn I2C_TIMING1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_I2C_TIMING1, crate::common::RW> {
+            assert!(n < 6usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0138usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Software override of two I2C channels. Register n holds channels 2n and 2n + 1. Reset 0x03000300.
+        #[inline(always)]
+        pub const fn I2C_SW_FORCE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_I2C_SW_FORCE, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0164usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///State of two I2C channels. Register n holds channels 2n and 2n + 1. Reset 0.
+        #[inline(always)]
+        pub const fn I2C_DEBUG(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_I2C_DEBUG, crate::common::R> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0170usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Clock stretch timeout of all six I2C relays. The reset value is the 25 ms minimum of SMBus 3.1. Reset 0x002625A0.
+        #[inline(always)]
+        pub const fn I2C_TIMEOUT(
+            self,
+        ) -> crate::common::Reg<LTPI_I2C_TIMEOUT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x017cusize) as _)
+            }
+        }
+        ///Identity that the local side announces. Reset 0x0011ABCD.
+        #[inline(always)]
+        pub const fn ID_SETTING(
+            self,
+        ) -> crate::common::Reg<LTPI_ID_SETTING, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0180usize) as _)
+            }
+        }
+        ///Software override of the partner kind. Reset 0.
+        #[inline(always)]
+        pub const fn SW_FORCE(
+            self,
+        ) -> crate::common::Reg<LTPI_SW_FORCE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0184usize) as _)
+            }
+        }
+        ///OEM channel control. Reset 0x02800400.
+        #[inline(always)]
+        pub const fn OEM_BUS_SETTING(
+            self,
+        ) -> crate::common::Reg<LTPI_OEM_BUS_SETTING, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0188usize) as _)
+            }
+        }
+        ///OEM AHB channel setting. Reset 0.
+        #[inline(always)]
+        pub const fn OEM_AHB_SETTING(
+            self,
+        ) -> crate::common::Reg<LTPI_OEM_AHB_SETTING, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x018cusize) as _)
+            }
+        }
+        ///Debug state of the OEM channel. Reset 0.
+        #[inline(always)]
+        pub const fn OEM_DBG0(
+            self,
+        ) -> crate::common::Reg<LTPI_OEM_DBG0, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0190usize) as _)
+            }
+        }
+        ///Debug state of the OEM channel and monitor select. Reset 0.
+        #[inline(always)]
+        pub const fn OEM_DBG1(
+            self,
+        ) -> crate::common::Reg<LTPI_OEM_DBG1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0194usize) as _)
+            }
+        }
+        ///Monitored OEM signals, selected by OEM_TOP_MONITOR_MUX. Reset 0.
+        #[inline(always)]
+        pub const fn OEM_DBG2(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0198usize) as _)
+            }
+        }
+        ///Applies the GPIO defaults. Reset 0.
+        #[inline(always)]
+        pub const fn GPIO_SW_INIT(
+            self,
+        ) -> crate::common::Reg<LTPI_GPIO_SW_INIT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01a0usize) as _)
+            }
+        }
+        ///Default values of the normal-latency GPIOs. Register n holds GPIOs 32n to 32n + 31. Reset 0.
+        #[inline(always)]
+        pub const fn GPIO_INIT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01a4usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Default values of the last normal-latency GPIOs and of the low-latency GPIOs. Reset 0.
+        #[inline(always)]
+        pub const fn GPIO_INIT4(
+            self,
+        ) -> crate::common::Reg<LTPI_GPIO_INIT4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01b4usize) as _)
+            }
+        }
+        ///Bytes 2 to 4 of the last link detect frame that arrived. Reset 0.
+        #[inline(always)]
+        pub const fn RX_LINK_DET_DATA(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01b8usize) as _)
+            }
+        }
+        ///Bytes 2 to 4 of the last link speed frame that arrived. Reset 0.
+        #[inline(always)]
+        pub const fn RX_LINK_SP_DATA(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01bcusize) as _)
+            }
+        }
+        ///Bytes of the last advertise frame that arrived: 2 to 5, 6 to 9, then 10 to 12 in bits 23:0. Reset 0.
+        #[inline(always)]
+        pub const fn RX_AD_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01c0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Bytes 2 to 5 and 6 to 9 of the last configure or accept frame that arrived. Reset 0.
+        #[inline(always)]
+        pub const fn RX_CON_ACC_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01ccusize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Bytes 10 to 12 of the last configure or accept frame that arrived. Reset 0.
+        #[inline(always)]
+        pub const fn RX_CON_ACC_DATA2(
+            self,
+        ) -> crate::common::Reg<LTPI_RX_CON_ACC_DATA2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01d4usize) as _)
+            }
+        }
+        ///Data channel checks. Reset 0x3.
+        #[inline(always)]
+        pub const fn DATA_CH_CFG0(
+            self,
+        ) -> crate::common::Reg<LTPI_DATA_CH_CFG0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01d8usize) as _)
+            }
+        }
+        ///Timeout of the acknowledge wait of the data channel. Reset 0x9C40.
+        #[inline(always)]
+        pub const fn DATA_CH_CFG1(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01dcusize) as _)
+            }
+        }
+        ///Address of the last invalid data channel access. Reset 0.
+        #[inline(always)]
+        pub const fn DATA_CH_INVLD_ADDR(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01e0usize) as _)
+            }
+        }
+        ///Data of the last invalid data channel access. Reset 0.
+        #[inline(always)]
+        pub const fn DATA_CH_INVLD_DATA(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01e4usize) as _)
+            }
+        }
+        ///Details of the last invalid data channel access and dropped frames. Reset 0.
+        #[inline(always)]
+        pub const fn DATA_CH_INVLD_DBG(
+            self,
+        ) -> crate::common::Reg<LTPI_DATA_CH_INVLD_DBG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01e8usize) as _)
+            }
+        }
+        ///Address of the last dropped frame. Reset 0.
+        #[inline(always)]
+        pub const fn DATA_CH_DROP_FRM_ADDR(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01ecusize) as _)
+            }
+        }
+        ///Detection of a missing receive clock. Reset 0x00000314.
+        #[inline(always)]
+        pub const fn RX_NO_CLK(
+            self,
+        ) -> crate::common::Reg<LTPI_RX_NO_CLK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01f0usize) as _)
+            }
+        }
+        ///The PHY of the link.
+        #[inline(always)]
+        pub const fn PHY(self) -> LTPI_PHY {
+            unsafe { LTPI_PHY::from_ptr(self.ptr.wrapping_add(0x0200usize) as _) }
+        }
+        ///LVDS pads, strap and pin swap of the link.
+        #[inline(always)]
+        pub const fn TOP(self) -> LTPI_TOP {
+            unsafe { LTPI_TOP::from_ptr(self.ptr.wrapping_add(0x0800usize) as _) }
+        }
+    }
+    ///PHY of an LTPI link. Registers are protected by PROT_KEY.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for LTPI_PHY {}
+    unsafe impl Sync for LTPI_PHY {}
+    impl LTPI_PHY {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Data rate of the PHY. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_CTRL(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_PHY_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///PHY clocks and PLL. Reset 0.
+        #[inline(always)]
+        pub const fn PLL_CTRL(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_PLL_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Alignment. Reset 0x2.
+        #[inline(always)]
+        pub const fn PHY_ALIGN_CTRL(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_PHY_ALIGN_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Timeout count of the hardware retry when link detect is stuck. Reset 0.
+        #[inline(always)]
+        pub const fn HW_RETRY_CTRL0(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Hardware retry setup. Reset 0x00050000.
+        #[inline(always)]
+        pub const fn HW_RETRY_CTRL1(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_HW_RETRY_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Hardware retry timing. Reset 0x00000A0A.
+        #[inline(always)]
+        pub const fn HW_RETRY_CTRL2(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_HW_RETRY_CTRL2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Counts of hardware retries by cause. Reset 0.
+        #[inline(always)]
+        pub const fn HW_RETRY_CNT0(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_HW_RETRY_CNT0, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Number of times the hardware retry flow started. Reset 0.
+        #[inline(always)]
+        pub const fn HW_RETRY_CNT1(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Test pattern. Reset 0.
+        #[inline(always)]
+        pub const fn PAT_CHK_CFG(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_PAT_CHK_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Length of the receive pattern check. Reset 0x0000FFFF.
+        #[inline(always)]
+        pub const fn RX_CHK_CNT(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Result of the receive pattern check. Reset 0.
+        #[inline(always)]
+        pub const fn RX_PAT_CHK_FLAG(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_RX_PAT_CHK_FLAG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Write protection of the PHY registers. Write 0x1728AACC to unlock, any other value locks again. Reset 0.
+        #[inline(always)]
+        pub const fn PROT_KEY(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Debug override of the transmitted symbol. Reset 0.
+        #[inline(always)]
+        pub const fn TX_DEBUG(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_TX_DEBUG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Last received 10-bit symbol. Reset 0.
+        #[inline(always)]
+        pub const fn RX_DEBUG(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_RX_DEBUG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Receive FIFO data on the read side. Reset 0.
+        #[inline(always)]
+        pub const fn RX_FIFO_RD0(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_RX_FIFO_RD0, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Receive FIFO data on the write side. Reset 0.
+        #[inline(always)]
+        pub const fn RX_FIFO_WR0(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_RX_FIFO_WR0, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///K28.6 detection. Reset 0.
+        #[inline(always)]
+        pub const fn RX_DEBUG1(
+            self,
+        ) -> crate::common::Reg<LTPI_PHY_RX_DEBUG1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+    }
+    ///LVDS pads, strap and pin swap of an LTPI link.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TOP {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for LTPI_TOP {}
+    unsafe impl Sync for LTPI_TOP {}
+    impl LTPI_TOP {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///LVDS transmitter pads 0 and 1. Reset 0x00410041.
+        #[inline(always)]
+        pub const fn LVDS_TX_CTRL(
+            self,
+        ) -> crate::common::Reg<LTPI_TOP_LVDS_TX_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///LVDS receiver pads 0 and 1. Reset 0x00010001.
+        #[inline(always)]
+        pub const fn LVDS_RX_CTRL(
+            self,
+        ) -> crate::common::Reg<LTPI_TOP_LVDS_RX_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Strap. Reset 0.
+        #[inline(always)]
+        pub const fn STRAP_VAL(
+            self,
+        ) -> crate::common::Reg<LTPI_TOP_STRAP_VAL, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Software override. Reset 0.
+        #[inline(always)]
+        pub const fn SW_FORCE_EN(
+            self,
+        ) -> crate::common::Reg<LTPI_TOP_SW_FORCE_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Software override values. Reset 0.
+        #[inline(always)]
+        pub const fn SW_FORCE_VAL(
+            self,
+        ) -> crate::common::Reg<LTPI_TOP_SW_FORCE_VAL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Password register. Reset 0xBEEFCACA.
+        #[inline(always)]
+        pub const fn PASSWORD(
+            self,
+        ) -> crate::common::Reg<LTPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Identity of the link. Reset 0x0011ABCD.
+        #[inline(always)]
+        pub const fn ID_SETTING(
+            self,
+        ) -> crate::common::Reg<LTPI_TOP_ID_SETTING, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Swaps the P and N wires of the pads. Reset 0.
+        #[inline(always)]
+        pub const fn PN_SWAP(
+            self,
+        ) -> crate::common::Reg<LTPI_TOP_PN_SWAP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Level of the receiver pads. Reset 0.
+        #[inline(always)]
+        pub const fn LVDS_DEBUG(
+            self,
+        ) -> crate::common::Reg<LTPI_TOP_LVDS_DEBUG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+    }
+    ///Address mapping of the OEM AHB channel, windows 0 and 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_AHB_CTRL0(pub u32);
+    impl LTPI_AHB_CTRL0 {
+        ///Bits \[9:0\]: Address map of window 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_ADDR_MAP0(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Address map of window 0.
+        #[inline(always)]
+        pub const fn set_AHB_ADDR_MAP0(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\]: Address map of window 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_ADDR_MAP1(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\]: Address map of window 1.
+        #[inline(always)]
+        pub const fn set_AHB_ADDR_MAP1(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for LTPI_AHB_CTRL0 {
+        #[inline(always)]
+        fn default() -> LTPI_AHB_CTRL0 {
+            LTPI_AHB_CTRL0(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_AHB_CTRL0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_AHB_CTRL0")
+                .field("AHB_ADDR_MAP0", &self.AHB_ADDR_MAP0())
+                .field("AHB_ADDR_MAP1", &self.AHB_ADDR_MAP1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_AHB_CTRL0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_AHB_CTRL0 {{ AHB_ADDR_MAP0: {=u16:?}, AHB_ADDR_MAP1: {=u16:?} }}",
+                self.AHB_ADDR_MAP0(), self.AHB_ADDR_MAP1()
+            )
+        }
+    }
+    ///Address mapping of the OEM AHB channel, windows 2 and 3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_AHB_CTRL1(pub u32);
+    impl LTPI_AHB_CTRL1 {
+        ///Bits \[9:0\]: Address map of window 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_ADDR_MAP2(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Address map of window 2.
+        #[inline(always)]
+        pub const fn set_AHB_ADDR_MAP2(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\]: Address map of window 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_ADDR_MAP3(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\]: Address map of window 3.
+        #[inline(always)]
+        pub const fn set_AHB_ADDR_MAP3(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for LTPI_AHB_CTRL1 {
+        #[inline(always)]
+        fn default() -> LTPI_AHB_CTRL1 {
+            LTPI_AHB_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_AHB_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_AHB_CTRL1")
+                .field("AHB_ADDR_MAP2", &self.AHB_ADDR_MAP2())
+                .field("AHB_ADDR_MAP3", &self.AHB_ADDR_MAP3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_AHB_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_AHB_CTRL1 {{ AHB_ADDR_MAP2: {=u16:?}, AHB_ADDR_MAP3: {=u16:?} }}",
+                self.AHB_ADDR_MAP2(), self.AHB_ADDR_MAP3()
+            )
+        }
+    }
+    ///Counts frames with capability problems.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_CAP_ERR_FRM_CNT(pub u32);
+    impl LTPI_CAP_ERR_FRM_CNT {
+        ///Bits \[7:0\] (read-only): Advertise frames with an unknown capability type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UNKNOWN_AD_CAP_TYPE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Advertise frames with an unknown capability type.
+        #[inline(always)]
+        pub const fn set_UNKNOWN_AD_CAP_TYPE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Frames with an unknown command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UNKNOWN_COM(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Frames with an unknown command.
+        #[inline(always)]
+        pub const fn set_UNKNOWN_COM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[19:16\] (read-only): Configure or accept frames with a capability error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_ACC_CAP_ERR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\] (read-only): Configure or accept frames with a capability error.
+        #[inline(always)]
+        pub const fn set_CON_ACC_CAP_ERR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for LTPI_CAP_ERR_FRM_CNT {
+        #[inline(always)]
+        fn default() -> LTPI_CAP_ERR_FRM_CNT {
+            LTPI_CAP_ERR_FRM_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_CAP_ERR_FRM_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_CAP_ERR_FRM_CNT")
+                .field("UNKNOWN_AD_CAP_TYPE", &self.UNKNOWN_AD_CAP_TYPE())
+                .field("UNKNOWN_COM", &self.UNKNOWN_COM())
+                .field("CON_ACC_CAP_ERR", &self.CON_ACC_CAP_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_CAP_ERR_FRM_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_CAP_ERR_FRM_CNT {{ UNKNOWN_AD_CAP_TYPE: {=u8:?}, UNKNOWN_COM: {=u8:?}, CON_ACC_CAP_ERR: {=u8:?} }}",
+                self.UNKNOWN_AD_CAP_TYPE(), self.UNKNOWN_COM(), self.CON_ACC_CAP_ERR()
+            )
+        }
+    }
+    ///Speed capabilities and version of the local side. The reset value is that of the A1 silicon. On A0 it is 0x000D6BFF.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_CAP_LOCAL(pub u32);
+    impl LTPI_CAP_LOCAL {
+        ///Bits \[3:0\] (read-only): Minor version, BCD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MINOR_VER(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Minor version, BCD.
+        #[inline(always)]
+        pub const fn set_MINOR_VER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): Major version, BCD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAJOR_VER(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): Major version, BCD.
+        #[inline(always)]
+        pub const fn set_MAJOR_VER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[23:8\]: Speed capability bits that the local side announces.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SP_CAP(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[23:8\]: Speed capability bits that the local side announces.
+        #[inline(always)]
+        pub const fn set_SP_CAP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 8usize))
+                | (((val as u32) & 0xffff) << 8usize);
+        }
+    }
+    impl Default for LTPI_CAP_LOCAL {
+        #[inline(always)]
+        fn default() -> LTPI_CAP_LOCAL {
+            LTPI_CAP_LOCAL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_CAP_LOCAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_CAP_LOCAL")
+                .field("MINOR_VER", &self.MINOR_VER())
+                .field("MAJOR_VER", &self.MAJOR_VER())
+                .field("SP_CAP", &self.SP_CAP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_CAP_LOCAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_CAP_LOCAL {{ MINOR_VER: {=u8:?}, MAJOR_VER: {=u8:?}, SP_CAP: {=u16:?} }}",
+                self.MINOR_VER(), self.MAJOR_VER(), self.SP_CAP()
+            )
+        }
+    }
+    ///Speed capabilities and version of the remote side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_CAP_REMOTE(pub u32);
+    impl LTPI_CAP_REMOTE {
+        ///Bits \[3:0\] (read-only): Minor version, BCD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MINOR_VER(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Minor version, BCD.
+        #[inline(always)]
+        pub const fn set_MINOR_VER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): Major version, BCD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAJOR_VER(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): Major version, BCD.
+        #[inline(always)]
+        pub const fn set_MAJOR_VER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[23:8\] (read-only): Speed capability bits that the remote side announced.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SP_CAP(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[23:8\] (read-only): Speed capability bits that the remote side announced.
+        #[inline(always)]
+        pub const fn set_SP_CAP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 8usize))
+                | (((val as u32) & 0xffff) << 8usize);
+        }
+    }
+    impl Default for LTPI_CAP_REMOTE {
+        #[inline(always)]
+        fn default() -> LTPI_CAP_REMOTE {
+            LTPI_CAP_REMOTE(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_CAP_REMOTE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_CAP_REMOTE")
+                .field("MINOR_VER", &self.MINOR_VER())
+                .field("MAJOR_VER", &self.MAJOR_VER())
+                .field("SP_CAP", &self.SP_CAP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_CAP_REMOTE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_CAP_REMOTE {{ MINOR_VER: {=u8:?}, MAJOR_VER: {=u8:?}, SP_CAP: {=u16:?} }}",
+                self.MINOR_VER(), self.MAJOR_VER(), self.SP_CAP()
+            )
+        }
+    }
+    ///CRC options.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_CRC_OPTION(pub u32);
+    impl LTPI_CRC_OPTION {
+        ///Bit \[0\]: 1 = use the two bits above for the CRC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRC_SW_FORCE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = use the two bits above for the CRC.
+        #[inline(always)]
+        pub const fn set_CRC_SW_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: With CRC_SW_FORCE: 0 = input is taken MSB first, 1 = LSB first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_CRC_IN_LSB_FIRST(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: With CRC_SW_FORCE: 0 = input is taken MSB first, 1 = LSB first.
+        #[inline(always)]
+        pub const fn set_SW_CRC_IN_LSB_FIRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: With CRC_SW_FORCE: 0 = result as calculated, 1 = result bit-reversed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_CRC_OUT_ML_FIRST(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: With CRC_SW_FORCE: 0 = result as calculated, 1 = result bit-reversed.
+        #[inline(always)]
+        pub const fn set_SW_CRC_OUT_ML_FIRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for LTPI_CRC_OPTION {
+        #[inline(always)]
+        fn default() -> LTPI_CRC_OPTION {
+            LTPI_CRC_OPTION(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_CRC_OPTION {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_CRC_OPTION")
+                .field("CRC_SW_FORCE", &self.CRC_SW_FORCE())
+                .field("SW_CRC_IN_LSB_FIRST", &self.SW_CRC_IN_LSB_FIRST())
+                .field("SW_CRC_OUT_ML_FIRST", &self.SW_CRC_OUT_ML_FIRST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_CRC_OPTION {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_CRC_OPTION {{ CRC_SW_FORCE: {=bool:?}, SW_CRC_IN_LSB_FIRST: {=bool:?}, SW_CRC_OUT_ML_FIRST: {=bool:?} }}",
+                self.CRC_SW_FORCE(), self.SW_CRC_IN_LSB_FIRST(), self
+                .SW_CRC_OUT_ML_FIRST()
+            )
+        }
+    }
+    ///Data channel checks.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_DATA_CH_CFG0(pub u32);
+    impl LTPI_DATA_CH_CFG0 {
+        ///Bit \[0\]: Time out when no acknowledge arrives.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAIT_ACK_TO_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Time out when no acknowledge arrives.
+        #[inline(always)]
+        pub const fn set_WAIT_ACK_TO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Check the address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_CHK_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Check the address.
+        #[inline(always)]
+        pub const fn set_ADDR_CHK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Check the tag.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG_CHK_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Check the tag.
+        #[inline(always)]
+        pub const fn set_TAG_CHK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for LTPI_DATA_CH_CFG0 {
+        #[inline(always)]
+        fn default() -> LTPI_DATA_CH_CFG0 {
+            LTPI_DATA_CH_CFG0(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_DATA_CH_CFG0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_DATA_CH_CFG0")
+                .field("WAIT_ACK_TO_EN", &self.WAIT_ACK_TO_EN())
+                .field("ADDR_CHK_EN", &self.ADDR_CHK_EN())
+                .field("TAG_CHK_EN", &self.TAG_CHK_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_DATA_CH_CFG0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_DATA_CH_CFG0 {{ WAIT_ACK_TO_EN: {=bool:?}, ADDR_CHK_EN: {=bool:?}, TAG_CHK_EN: {=bool:?} }}",
+                self.WAIT_ACK_TO_EN(), self.ADDR_CHK_EN(), self.TAG_CHK_EN()
+            )
+        }
+    }
+    ///Details of the last invalid data channel access and dropped frames.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_DATA_CH_INVLD_DBG(pub u32);
+    impl LTPI_DATA_CH_INVLD_DBG {
+        ///Bit \[0\] (read-only): 1 = the invalid access was a write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INVLD_WR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = the invalid access was a write.
+        #[inline(always)]
+        pub const fn set_INVLD_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[6:4\] (read-only): Size of the invalid access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INVLD_SIZE(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\] (read-only): Size of the invalid access.
+        #[inline(always)]
+        pub const fn set_INVLD_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[23:16\] (read-only): Number of dropped frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DROP_FRM_CNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Number of dropped frames.
+        #[inline(always)]
+        pub const fn set_DROP_FRM_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Command of the dropped frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DROP_FRM_COMMAND(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Command of the dropped frame.
+        #[inline(always)]
+        pub const fn set_DROP_FRM_COMMAND(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for LTPI_DATA_CH_INVLD_DBG {
+        #[inline(always)]
+        fn default() -> LTPI_DATA_CH_INVLD_DBG {
+            LTPI_DATA_CH_INVLD_DBG(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_DATA_CH_INVLD_DBG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_DATA_CH_INVLD_DBG")
+                .field("INVLD_WR", &self.INVLD_WR())
+                .field("INVLD_SIZE", &self.INVLD_SIZE())
+                .field("DROP_FRM_CNT", &self.DROP_FRM_CNT())
+                .field("DROP_FRM_COMMAND", &self.DROP_FRM_COMMAND())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_DATA_CH_INVLD_DBG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_DATA_CH_INVLD_DBG {{ INVLD_WR: {=bool:?}, INVLD_SIZE: {=u8:?}, DROP_FRM_CNT: {=u8:?}, DROP_FRM_COMMAND: {=u8:?} }}",
+                self.INVLD_WR(), self.INVLD_SIZE(), self.DROP_FRM_CNT(), self
+                .DROP_FRM_COMMAND()
+            )
+        }
+    }
+    ///Default values of the last normal-latency GPIOs and of the low-latency GPIOs.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_GPIO_INIT4(pub u32);
+    impl LTPI_GPIO_INIT4 {
+        ///Bits \[15:0\]: Default of normal-latency GPIOs 143 to 128.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NL_GPIO_INIT_VAL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Default of normal-latency GPIOs 143 to 128.
+        #[inline(always)]
+        pub const fn set_NL_GPIO_INIT_VAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Default of low-latency GPIOs 15 to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LL_GPIO_INIT_VAL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Default of low-latency GPIOs 15 to 0.
+        #[inline(always)]
+        pub const fn set_LL_GPIO_INIT_VAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for LTPI_GPIO_INIT4 {
+        #[inline(always)]
+        fn default() -> LTPI_GPIO_INIT4 {
+            LTPI_GPIO_INIT4(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_GPIO_INIT4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_GPIO_INIT4")
+                .field("NL_GPIO_INIT_VAL", &self.NL_GPIO_INIT_VAL())
+                .field("LL_GPIO_INIT_VAL", &self.LL_GPIO_INIT_VAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_GPIO_INIT4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_GPIO_INIT4 {{ NL_GPIO_INIT_VAL: {=u16:?}, LL_GPIO_INIT_VAL: {=u16:?} }}",
+                self.NL_GPIO_INIT_VAL(), self.LL_GPIO_INIT_VAL()
+            )
+        }
+    }
+    ///Applies the GPIO defaults.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_GPIO_SW_INIT(pub u32);
+    impl LTPI_GPIO_SW_INIT {
+        ///Bit \[0\] (write-only): Write 1 to load the default values.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_GPIO_INIT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to load the default values.
+        #[inline(always)]
+        pub const fn set_SW_GPIO_INIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for LTPI_GPIO_SW_INIT {
+        #[inline(always)]
+        fn default() -> LTPI_GPIO_SW_INIT {
+            LTPI_GPIO_SW_INIT(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_GPIO_SW_INIT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_GPIO_SW_INIT")
+                .field("SW_GPIO_INIT", &self.SW_GPIO_INIT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_GPIO_SW_INIT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LTPI_GPIO_SW_INIT {{ SW_GPIO_INIT: {=bool:?} }}", self.SW_GPIO_INIT()
+            )
+        }
+    }
+    ///I2C relay control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_I2C_CTRL(pub u32);
+    impl LTPI_I2C_CTRL {
+        ///Bits \[5:0\]: Enable of the slave side, bit n for channel n.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Enable of the slave side, bit n for channel n.
+        #[inline(always)]
+        pub const fn set_SLV_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[8\]: Enable the software switch between slave and master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLV_MST_SWITCH_SW_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Enable the software switch between slave and master.
+        #[inline(always)]
+        pub const fn set_SLV_MST_SWITCH_SW_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[19:16\]: Count of the messages.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_CNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Count of the messages.
+        #[inline(always)]
+        pub const fn set_TX_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Count of the echo messages.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ECHO_CNT(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Count of the echo messages.
+        #[inline(always)]
+        pub const fn set_TX_ECHO_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+    }
+    impl Default for LTPI_I2C_CTRL {
+        #[inline(always)]
+        fn default() -> LTPI_I2C_CTRL {
+            LTPI_I2C_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_I2C_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_I2C_CTRL")
+                .field("SLV_EN", &self.SLV_EN())
+                .field("SLV_MST_SWITCH_SW_EN", &self.SLV_MST_SWITCH_SW_EN())
+                .field("TX_CNT", &self.TX_CNT())
+                .field("TX_ECHO_CNT", &self.TX_ECHO_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_I2C_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_I2C_CTRL {{ SLV_EN: {=u8:?}, SLV_MST_SWITCH_SW_EN: {=bool:?}, TX_CNT: {=u8:?}, TX_ECHO_CNT: {=u8:?} }}",
+                self.SLV_EN(), self.SLV_MST_SWITCH_SW_EN(), self.TX_CNT(), self
+                .TX_ECHO_CNT()
+            )
+        }
+    }
+    ///State machines of two I2C channels. EVEN is channel 2n, ODD is channel 2n + 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_I2C_DEBUG(pub u32);
+    impl LTPI_I2C_DEBUG {
+        ///Bits \[3:0\] (read-only): SMBus state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SMB_STATE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): SMBus state.
+        #[inline(always)]
+        pub const fn set_EVEN_SMB_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[8:4\] (read-only): Relay state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_RELAY_STATE(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[8:4\] (read-only): Relay state.
+        #[inline(always)]
+        pub const fn set_EVEN_RELAY_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 4usize)) | (((val as u32) & 0x1f) << 4usize);
+        }
+        ///Bits \[19:16\] (read-only): SMBus state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SMB_STATE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\] (read-only): SMBus state.
+        #[inline(always)]
+        pub const fn set_ODD_SMB_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[24:20\] (read-only): Relay state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_RELAY_STATE(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[24:20\] (read-only): Relay state.
+        #[inline(always)]
+        pub const fn set_ODD_RELAY_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 20usize)) | (((val as u32) & 0x1f) << 20usize);
+        }
+    }
+    impl Default for LTPI_I2C_DEBUG {
+        #[inline(always)]
+        fn default() -> LTPI_I2C_DEBUG {
+            LTPI_I2C_DEBUG(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_I2C_DEBUG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_I2C_DEBUG")
+                .field("EVEN_SMB_STATE", &self.EVEN_SMB_STATE())
+                .field("EVEN_RELAY_STATE", &self.EVEN_RELAY_STATE())
+                .field("ODD_SMB_STATE", &self.ODD_SMB_STATE())
+                .field("ODD_RELAY_STATE", &self.ODD_RELAY_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_I2C_DEBUG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_I2C_DEBUG {{ EVEN_SMB_STATE: {=u8:?}, EVEN_RELAY_STATE: {=u8:?}, ODD_SMB_STATE: {=u8:?}, ODD_RELAY_STATE: {=u8:?} }}",
+                self.EVEN_SMB_STATE(), self.EVEN_RELAY_STATE(), self.ODD_SMB_STATE(),
+                self.ODD_RELAY_STATE()
+            )
+        }
+    }
+    ///Software override of two I2C channels. EVEN is channel 2n, ODD is channel 2n + 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_I2C_SW_FORCE(pub u32);
+    impl LTPI_I2C_SW_FORCE {
+        ///Bit \[0\]: Use EVEN_SW_SCL_I.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SW_SCL_I_ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Use EVEN_SW_SCL_I.
+        #[inline(always)]
+        pub const fn set_EVEN_SW_SCL_I_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Software SCL input value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SW_SCL_I(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Software SCL input value.
+        #[inline(always)]
+        pub const fn set_EVEN_SW_SCL_I(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Use EVEN_SW_SDA_I.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SW_SDA_I_ENABLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Use EVEN_SW_SDA_I.
+        #[inline(always)]
+        pub const fn set_EVEN_SW_SDA_I_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Software SDA input value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SW_SDA_I(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Software SDA input value.
+        #[inline(always)]
+        pub const fn set_EVEN_SW_SDA_I(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Use EVEN_SW_SCL_OE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SW_SCL_OE_ENABLE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Use EVEN_SW_SCL_OE.
+        #[inline(always)]
+        pub const fn set_EVEN_SW_SCL_OE_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Software SCL output enable value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SW_SCL_OE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Software SCL output enable value.
+        #[inline(always)]
+        pub const fn set_EVEN_SW_SCL_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Use EVEN_SW_SDA_OE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SW_SDA_OE_ENABLE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Use EVEN_SW_SDA_OE.
+        #[inline(always)]
+        pub const fn set_EVEN_SW_SDA_OE_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Software SDA output enable value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SW_SDA_OE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Software SDA output enable value.
+        #[inline(always)]
+        pub const fn set_EVEN_SW_SDA_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[9:8\]: Glitch filter level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_DEGLITCH_LEVEL(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Glitch filter level.
+        #[inline(always)]
+        pub const fn set_EVEN_DEGLITCH_LEVEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bit \[10\]: Use the software SCL output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SW_SCL_O_ENABLE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Use the software SCL output.
+        #[inline(always)]
+        pub const fn set_EVEN_SW_SCL_O_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Use the software SDA output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN_SW_SDA_O_ENABLE(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Use the software SDA output.
+        #[inline(always)]
+        pub const fn set_EVEN_SW_SDA_O_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[16\]: Use ODD_SW_SCL_I.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SW_SCL_I_ENABLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Use ODD_SW_SCL_I.
+        #[inline(always)]
+        pub const fn set_ODD_SW_SCL_I_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Software SCL input value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SW_SCL_I(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Software SCL input value.
+        #[inline(always)]
+        pub const fn set_ODD_SW_SCL_I(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Use ODD_SW_SDA_I.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SW_SDA_I_ENABLE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Use ODD_SW_SDA_I.
+        #[inline(always)]
+        pub const fn set_ODD_SW_SDA_I_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Software SDA input value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SW_SDA_I(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Software SDA input value.
+        #[inline(always)]
+        pub const fn set_ODD_SW_SDA_I(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Use ODD_SW_SCL_OE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SW_SCL_OE_ENABLE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Use ODD_SW_SCL_OE.
+        #[inline(always)]
+        pub const fn set_ODD_SW_SCL_OE_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Software SCL output enable value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SW_SCL_OE(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Software SCL output enable value.
+        #[inline(always)]
+        pub const fn set_ODD_SW_SCL_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Use ODD_SW_SDA_OE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SW_SDA_OE_ENABLE(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Use ODD_SW_SDA_OE.
+        #[inline(always)]
+        pub const fn set_ODD_SW_SDA_OE_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Software SDA output enable value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SW_SDA_OE(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Software SDA output enable value.
+        #[inline(always)]
+        pub const fn set_ODD_SW_SDA_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[25:24\]: Glitch filter level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_DEGLITCH_LEVEL(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[25:24\]: Glitch filter level.
+        #[inline(always)]
+        pub const fn set_ODD_DEGLITCH_LEVEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 24usize)) | (((val as u32) & 0x03) << 24usize);
+        }
+        ///Bit \[26\]: Use the software SCL output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SW_SCL_O_ENABLE(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Use the software SCL output.
+        #[inline(always)]
+        pub const fn set_ODD_SW_SCL_O_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Use the software SDA output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_SW_SDA_O_ENABLE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Use the software SDA output.
+        #[inline(always)]
+        pub const fn set_ODD_SW_SDA_O_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+    }
+    impl Default for LTPI_I2C_SW_FORCE {
+        #[inline(always)]
+        fn default() -> LTPI_I2C_SW_FORCE {
+            LTPI_I2C_SW_FORCE(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_I2C_SW_FORCE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_I2C_SW_FORCE")
+                .field("EVEN_SW_SCL_I_ENABLE", &self.EVEN_SW_SCL_I_ENABLE())
+                .field("EVEN_SW_SCL_I", &self.EVEN_SW_SCL_I())
+                .field("EVEN_SW_SDA_I_ENABLE", &self.EVEN_SW_SDA_I_ENABLE())
+                .field("EVEN_SW_SDA_I", &self.EVEN_SW_SDA_I())
+                .field("EVEN_SW_SCL_OE_ENABLE", &self.EVEN_SW_SCL_OE_ENABLE())
+                .field("EVEN_SW_SCL_OE", &self.EVEN_SW_SCL_OE())
+                .field("EVEN_SW_SDA_OE_ENABLE", &self.EVEN_SW_SDA_OE_ENABLE())
+                .field("EVEN_SW_SDA_OE", &self.EVEN_SW_SDA_OE())
+                .field("EVEN_DEGLITCH_LEVEL", &self.EVEN_DEGLITCH_LEVEL())
+                .field("EVEN_SW_SCL_O_ENABLE", &self.EVEN_SW_SCL_O_ENABLE())
+                .field("EVEN_SW_SDA_O_ENABLE", &self.EVEN_SW_SDA_O_ENABLE())
+                .field("ODD_SW_SCL_I_ENABLE", &self.ODD_SW_SCL_I_ENABLE())
+                .field("ODD_SW_SCL_I", &self.ODD_SW_SCL_I())
+                .field("ODD_SW_SDA_I_ENABLE", &self.ODD_SW_SDA_I_ENABLE())
+                .field("ODD_SW_SDA_I", &self.ODD_SW_SDA_I())
+                .field("ODD_SW_SCL_OE_ENABLE", &self.ODD_SW_SCL_OE_ENABLE())
+                .field("ODD_SW_SCL_OE", &self.ODD_SW_SCL_OE())
+                .field("ODD_SW_SDA_OE_ENABLE", &self.ODD_SW_SDA_OE_ENABLE())
+                .field("ODD_SW_SDA_OE", &self.ODD_SW_SDA_OE())
+                .field("ODD_DEGLITCH_LEVEL", &self.ODD_DEGLITCH_LEVEL())
+                .field("ODD_SW_SCL_O_ENABLE", &self.ODD_SW_SCL_O_ENABLE())
+                .field("ODD_SW_SDA_O_ENABLE", &self.ODD_SW_SDA_O_ENABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_I2C_SW_FORCE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_I2C_SW_FORCE {{ EVEN_SW_SCL_I_ENABLE: {=bool:?}, EVEN_SW_SCL_I: {=bool:?}, EVEN_SW_SDA_I_ENABLE: {=bool:?}, EVEN_SW_SDA_I: {=bool:?}, EVEN_SW_SCL_OE_ENABLE: {=bool:?}, EVEN_SW_SCL_OE: {=bool:?}, EVEN_SW_SDA_OE_ENABLE: {=bool:?}, EVEN_SW_SDA_OE: {=bool:?}, EVEN_DEGLITCH_LEVEL: {=u8:?}, EVEN_SW_SCL_O_ENABLE: {=bool:?}, EVEN_SW_SDA_O_ENABLE: {=bool:?}, ODD_SW_SCL_I_ENABLE: {=bool:?}, ODD_SW_SCL_I: {=bool:?}, ODD_SW_SDA_I_ENABLE: {=bool:?}, ODD_SW_SDA_I: {=bool:?}, ODD_SW_SCL_OE_ENABLE: {=bool:?}, ODD_SW_SCL_OE: {=bool:?}, ODD_SW_SDA_OE_ENABLE: {=bool:?}, ODD_SW_SDA_OE: {=bool:?}, ODD_DEGLITCH_LEVEL: {=u8:?}, ODD_SW_SCL_O_ENABLE: {=bool:?}, ODD_SW_SDA_O_ENABLE: {=bool:?} }}",
+                self.EVEN_SW_SCL_I_ENABLE(), self.EVEN_SW_SCL_I(), self
+                .EVEN_SW_SDA_I_ENABLE(), self.EVEN_SW_SDA_I(), self
+                .EVEN_SW_SCL_OE_ENABLE(), self.EVEN_SW_SCL_OE(), self
+                .EVEN_SW_SDA_OE_ENABLE(), self.EVEN_SW_SDA_OE(), self
+                .EVEN_DEGLITCH_LEVEL(), self.EVEN_SW_SCL_O_ENABLE(), self
+                .EVEN_SW_SDA_O_ENABLE(), self.ODD_SW_SCL_I_ENABLE(), self.ODD_SW_SCL_I(),
+                self.ODD_SW_SDA_I_ENABLE(), self.ODD_SW_SDA_I(), self
+                .ODD_SW_SCL_OE_ENABLE(), self.ODD_SW_SCL_OE(), self
+                .ODD_SW_SDA_OE_ENABLE(), self.ODD_SW_SDA_OE(), self.ODD_DEGLITCH_LEVEL(),
+                self.ODD_SW_SCL_O_ENABLE(), self.ODD_SW_SDA_O_ENABLE()
+            )
+        }
+    }
+    ///Clock stretch timeout of all six I2C relays. The reset value is the 25 ms minimum of SMBus 3.1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_I2C_TIMEOUT(pub u32);
+    impl LTPI_I2C_TIMEOUT {
+        ///Bits \[23:0\]: Timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\]: Timeout.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for LTPI_I2C_TIMEOUT {
+        #[inline(always)]
+        fn default() -> LTPI_I2C_TIMEOUT {
+            LTPI_I2C_TIMEOUT(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_I2C_TIMEOUT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_I2C_TIMEOUT").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_I2C_TIMEOUT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LTPI_I2C_TIMEOUT {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Master timing of the I2C channel, part 1, in microseconds. Values for 400 kHz.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_I2C_TIMING0(pub u32);
+    impl LTPI_I2C_TIMING0 {
+        ///Bits \[5:0\]: High period of SCL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: High period of SCL.
+        #[inline(always)]
+        pub const fn set_SCL_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[13:8\]: Low period of SCL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCL_LO(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Low period of SCL.
+        #[inline(always)]
+        pub const fn set_SCL_LO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[21:16\]: Setup time of a repeated start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESTART_SETUP(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Setup time of a repeated start.
+        #[inline(always)]
+        pub const fn set_RESTART_SETUP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bits \[29:24\]: Hold time of a start.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START_HOLD(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: Hold time of a start.
+        #[inline(always)]
+        pub const fn set_START_HOLD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+    }
+    impl Default for LTPI_I2C_TIMING0 {
+        #[inline(always)]
+        fn default() -> LTPI_I2C_TIMING0 {
+            LTPI_I2C_TIMING0(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_I2C_TIMING0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_I2C_TIMING0")
+                .field("SCL_HI", &self.SCL_HI())
+                .field("SCL_LO", &self.SCL_LO())
+                .field("RESTART_SETUP", &self.RESTART_SETUP())
+                .field("START_HOLD", &self.START_HOLD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_I2C_TIMING0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_I2C_TIMING0 {{ SCL_HI: {=u8:?}, SCL_LO: {=u8:?}, RESTART_SETUP: {=u8:?}, START_HOLD: {=u8:?} }}",
+                self.SCL_HI(), self.SCL_LO(), self.RESTART_SETUP(), self.START_HOLD()
+            )
+        }
+    }
+    ///Master timing of the I2C channel, part 2. Values for 400 kHz.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_I2C_TIMING1(pub u32);
+    impl LTPI_I2C_TIMING1 {
+        ///Bits \[5:0\]: Setup time of a stop, in microseconds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STOP_SETUP(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Setup time of a stop, in microseconds.
+        #[inline(always)]
+        pub const fn set_STOP_SETUP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[13:8\]: Bus free time, in microseconds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TBUF(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Bus free time, in microseconds.
+        #[inline(always)]
+        pub const fn set_TBUF(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[23:16\]: Setup time of SDA, in units of 10 ns.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDA_SETUP(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Setup time of SDA, in units of 10 ns.
+        #[inline(always)]
+        pub const fn set_SDA_SETUP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Clock count of the time base for the timing fields.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT_01US(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Clock count of the time base for the timing fields.
+        #[inline(always)]
+        pub const fn set_CNT_01US(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for LTPI_I2C_TIMING1 {
+        #[inline(always)]
+        fn default() -> LTPI_I2C_TIMING1 {
+            LTPI_I2C_TIMING1(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_I2C_TIMING1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_I2C_TIMING1")
+                .field("STOP_SETUP", &self.STOP_SETUP())
+                .field("TBUF", &self.TBUF())
+                .field("SDA_SETUP", &self.SDA_SETUP())
+                .field("CNT_01US", &self.CNT_01US())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_I2C_TIMING1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_I2C_TIMING1 {{ STOP_SETUP: {=u8:?}, TBUF: {=u8:?}, SDA_SETUP: {=u8:?}, CNT_01US: {=u8:?} }}",
+                self.STOP_SETUP(), self.TBUF(), self.SDA_SETUP(), self.CNT_01US()
+            )
+        }
+    }
+    ///Identity that the local side announces.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_ID_SETTING(pub u32);
+    impl LTPI_ID_SETTING {
+        ///Bits \[15:0\]: Platform ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PF_ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Platform ID.
+        #[inline(always)]
+        pub const fn set_PF_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[19:16\]: Minor version.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MINOR_VER(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Minor version.
+        #[inline(always)]
+        pub const fn set_MINOR_VER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Major version.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAJOR_VER(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Major version.
+        #[inline(always)]
+        pub const fn set_MAJOR_VER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+    }
+    impl Default for LTPI_ID_SETTING {
+        #[inline(always)]
+        fn default() -> LTPI_ID_SETTING {
+            LTPI_ID_SETTING(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_ID_SETTING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_ID_SETTING")
+                .field("PF_ID", &self.PF_ID())
+                .field("MINOR_VER", &self.MINOR_VER())
+                .field("MAJOR_VER", &self.MAJOR_VER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_ID_SETTING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_ID_SETTING {{ PF_ID: {=u16:?}, MINOR_VER: {=u8:?}, MAJOR_VER: {=u8:?} }}",
+                self.PF_ID(), self.MINOR_VER(), self.MAJOR_VER()
+            )
+        }
+    }
+    ///Interrupt causes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_INTR(pub u32);
+    impl LTPI_INTR {
+        ///Bit \[0\] (write 1 to clear): Advertise state is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_READY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Advertise state is ready.
+        #[inline(always)]
+        pub const fn set_AD_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Configure state is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_READY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Configure state is ready.
+        #[inline(always)]
+        pub const fn set_CON_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Link lost in the advertise state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_LINK_LOST_ERR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Link lost in the advertise state.
+        #[inline(always)]
+        pub const fn set_AD_LINK_LOST_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Link lost in the configure or accept state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_OR_ACC_LINK_LOST_ERR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Link lost in the configure or accept state.
+        #[inline(always)]
+        pub const fn set_CON_OR_ACC_LINK_LOST_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Link lost in the operational state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OP_LINK_LOST_ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Link lost in the operational state.
+        #[inline(always)]
+        pub const fn set_OP_LINK_LOST_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Hardware retry timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RETRY_TO_ERR(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Hardware retry timeout.
+        #[inline(always)]
+        pub const fn set_HW_RETRY_TO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Hardware retry: link detect stuck timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RETRY_LINK_DET_STUCK_TO_ERR(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Hardware retry: link detect stuck timeout.
+        #[inline(always)]
+        pub const fn set_HW_RETRY_LINK_DET_STUCK_TO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): Advertise alignment timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_ALIGN_TO(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): Advertise alignment timeout.
+        #[inline(always)]
+        pub const fn set_AD_ALIGN_TO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\] (write 1 to clear): I2C channel 0 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C0_TO_ERR(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): I2C channel 0 timeout.
+        #[inline(always)]
+        pub const fn set_I2C0_TO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): I2C channel 1 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C1_TO_ERR(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): I2C channel 1 timeout.
+        #[inline(always)]
+        pub const fn set_I2C1_TO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): I2C channel 2 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C2_TO_ERR(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): I2C channel 2 timeout.
+        #[inline(always)]
+        pub const fn set_I2C2_TO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (write 1 to clear): I2C channel 3 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C3_TO_ERR(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (write 1 to clear): I2C channel 3 timeout.
+        #[inline(always)]
+        pub const fn set_I2C3_TO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (write 1 to clear): I2C channel 4 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C4_TO_ERR(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write 1 to clear): I2C channel 4 timeout.
+        #[inline(always)]
+        pub const fn set_I2C4_TO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (write 1 to clear): I2C channel 5 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C5_TO_ERR(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (write 1 to clear): I2C channel 5 timeout.
+        #[inline(always)]
+        pub const fn set_I2C5_TO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (write 1 to clear): Data channel got an invalid access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_CH_INVALID_ACCESS(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (write 1 to clear): Data channel got an invalid access.
+        #[inline(always)]
+        pub const fn set_DATA_CH_INVALID_ACCESS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (write 1 to clear): Data channel dropped a frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_CH_DROP_FRAME(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (write 1 to clear): Data channel dropped a frame.
+        #[inline(always)]
+        pub const fn set_DATA_CH_DROP_FRAME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (write 1 to clear): Link halted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_HALT(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): Link halted.
+        #[inline(always)]
+        pub const fn set_LINK_HALT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write 1 to clear): Link reset by software.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_SW_RST_INTR(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write 1 to clear): Link reset by software.
+        #[inline(always)]
+        pub const fn set_LINK_SW_RST_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for LTPI_INTR {
+        #[inline(always)]
+        fn default() -> LTPI_INTR {
+            LTPI_INTR(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_INTR")
+                .field("AD_READY", &self.AD_READY())
+                .field("CON_READY", &self.CON_READY())
+                .field("AD_LINK_LOST_ERR", &self.AD_LINK_LOST_ERR())
+                .field("CON_OR_ACC_LINK_LOST_ERR", &self.CON_OR_ACC_LINK_LOST_ERR())
+                .field("OP_LINK_LOST_ERR", &self.OP_LINK_LOST_ERR())
+                .field("HW_RETRY_TO_ERR", &self.HW_RETRY_TO_ERR())
+                .field(
+                    "HW_RETRY_LINK_DET_STUCK_TO_ERR",
+                    &self.HW_RETRY_LINK_DET_STUCK_TO_ERR(),
+                )
+                .field("AD_ALIGN_TO", &self.AD_ALIGN_TO())
+                .field("I2C0_TO_ERR", &self.I2C0_TO_ERR())
+                .field("I2C1_TO_ERR", &self.I2C1_TO_ERR())
+                .field("I2C2_TO_ERR", &self.I2C2_TO_ERR())
+                .field("I2C3_TO_ERR", &self.I2C3_TO_ERR())
+                .field("I2C4_TO_ERR", &self.I2C4_TO_ERR())
+                .field("I2C5_TO_ERR", &self.I2C5_TO_ERR())
+                .field("DATA_CH_INVALID_ACCESS", &self.DATA_CH_INVALID_ACCESS())
+                .field("DATA_CH_DROP_FRAME", &self.DATA_CH_DROP_FRAME())
+                .field("LINK_HALT", &self.LINK_HALT())
+                .field("LINK_SW_RST_INTR", &self.LINK_SW_RST_INTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_INTR {{ AD_READY: {=bool:?}, CON_READY: {=bool:?}, AD_LINK_LOST_ERR: {=bool:?}, CON_OR_ACC_LINK_LOST_ERR: {=bool:?}, OP_LINK_LOST_ERR: {=bool:?}, HW_RETRY_TO_ERR: {=bool:?}, HW_RETRY_LINK_DET_STUCK_TO_ERR: {=bool:?}, AD_ALIGN_TO: {=bool:?}, I2C0_TO_ERR: {=bool:?}, I2C1_TO_ERR: {=bool:?}, I2C2_TO_ERR: {=bool:?}, I2C3_TO_ERR: {=bool:?}, I2C4_TO_ERR: {=bool:?}, I2C5_TO_ERR: {=bool:?}, DATA_CH_INVALID_ACCESS: {=bool:?}, DATA_CH_DROP_FRAME: {=bool:?}, LINK_HALT: {=bool:?}, LINK_SW_RST_INTR: {=bool:?} }}",
+                self.AD_READY(), self.CON_READY(), self.AD_LINK_LOST_ERR(), self
+                .CON_OR_ACC_LINK_LOST_ERR(), self.OP_LINK_LOST_ERR(), self
+                .HW_RETRY_TO_ERR(), self.HW_RETRY_LINK_DET_STUCK_TO_ERR(), self
+                .AD_ALIGN_TO(), self.I2C0_TO_ERR(), self.I2C1_TO_ERR(), self
+                .I2C2_TO_ERR(), self.I2C3_TO_ERR(), self.I2C4_TO_ERR(), self
+                .I2C5_TO_ERR(), self.DATA_CH_INVALID_ACCESS(), self.DATA_CH_DROP_FRAME(),
+                self.LINK_HALT(), self.LINK_SW_RST_INTR()
+            )
+        }
+    }
+    ///Interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_INTR_EN(pub u32);
+    impl LTPI_INTR_EN {
+        ///Bit \[0\]: Advertise state is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_READY_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Advertise state is ready.
+        #[inline(always)]
+        pub const fn set_AD_READY_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Configure state is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_READY_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Configure state is ready.
+        #[inline(always)]
+        pub const fn set_CON_READY_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Link lost in the advertise state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_LINK_LOST_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Link lost in the advertise state.
+        #[inline(always)]
+        pub const fn set_AD_LINK_LOST_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Link lost in the configure or accept state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_OR_ACC_LINK_LOST_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Link lost in the configure or accept state.
+        #[inline(always)]
+        pub const fn set_CON_OR_ACC_LINK_LOST_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Link lost in the operational state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OP_LINK_LOST_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Link lost in the operational state.
+        #[inline(always)]
+        pub const fn set_OP_LINK_LOST_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Link lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_LOST_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Link lost.
+        #[inline(always)]
+        pub const fn set_LINK_LOST_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Frame CRC error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRM_CRC_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Frame CRC error.
+        #[inline(always)]
+        pub const fn set_FRM_CRC_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Unknown comma symbol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UNKNOWN_COMMA_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Unknown comma symbol.
+        #[inline(always)]
+        pub const fn set_UNKNOWN_COMMA_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Timeout in the link speed state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_SP_TO_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Timeout in the link speed state.
+        #[inline(always)]
+        pub const fn set_LINK_SP_TO_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Timeout in the configure and accept state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_ACC_TO_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Timeout in the configure and accept state.
+        #[inline(always)]
+        pub const fn set_CON_ACC_TO_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Hardware retry timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RETRY_TO_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Hardware retry timeout.
+        #[inline(always)]
+        pub const fn set_HW_RETRY_TO_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Hardware retry: link detect stuck timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RETRY_LINK_DET_STUCK_TO_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Hardware retry: link detect stuck timeout.
+        #[inline(always)]
+        pub const fn set_HW_RETRY_LINK_DET_STUCK_TO_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Advertise alignment timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_ALIGN_TO_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Advertise alignment timeout.
+        #[inline(always)]
+        pub const fn set_AD_ALIGN_TO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: I2C channel 0 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C0_TO_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: I2C channel 0 timeout.
+        #[inline(always)]
+        pub const fn set_I2C0_TO_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: I2C channel 1 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C1_TO_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: I2C channel 1 timeout.
+        #[inline(always)]
+        pub const fn set_I2C1_TO_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: I2C channel 2 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C2_TO_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: I2C channel 2 timeout.
+        #[inline(always)]
+        pub const fn set_I2C2_TO_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: I2C channel 3 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C3_TO_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: I2C channel 3 timeout.
+        #[inline(always)]
+        pub const fn set_I2C3_TO_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: I2C channel 4 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C4_TO_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: I2C channel 4 timeout.
+        #[inline(always)]
+        pub const fn set_I2C4_TO_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: I2C channel 5 timeout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C5_TO_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: I2C channel 5 timeout.
+        #[inline(always)]
+        pub const fn set_I2C5_TO_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Data channel got an invalid access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_CH_INVALID_ACCESS_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Data channel got an invalid access.
+        #[inline(always)]
+        pub const fn set_DATA_CH_INVALID_ACCESS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Data channel dropped a frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_CH_DROP_FRAME_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Data channel dropped a frame.
+        #[inline(always)]
+        pub const fn set_DATA_CH_DROP_FRAME_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Link halted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_HALT_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Link halted.
+        #[inline(always)]
+        pub const fn set_LINK_HALT_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Link reset by software.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_SW_RST_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Link reset by software.
+        #[inline(always)]
+        pub const fn set_LINK_SW_RST_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for LTPI_INTR_EN {
+        #[inline(always)]
+        fn default() -> LTPI_INTR_EN {
+            LTPI_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_INTR_EN")
+                .field("AD_READY_EN", &self.AD_READY_EN())
+                .field("CON_READY_EN", &self.CON_READY_EN())
+                .field("AD_LINK_LOST_ERR_EN", &self.AD_LINK_LOST_ERR_EN())
+                .field(
+                    "CON_OR_ACC_LINK_LOST_ERR_EN",
+                    &self.CON_OR_ACC_LINK_LOST_ERR_EN(),
+                )
+                .field("OP_LINK_LOST_ERR_EN", &self.OP_LINK_LOST_ERR_EN())
+                .field("LINK_LOST_ERR_EN", &self.LINK_LOST_ERR_EN())
+                .field("FRM_CRC_ERR_EN", &self.FRM_CRC_ERR_EN())
+                .field("UNKNOWN_COMMA_ERR_EN", &self.UNKNOWN_COMMA_ERR_EN())
+                .field("LINK_SP_TO_ERR_EN", &self.LINK_SP_TO_ERR_EN())
+                .field("CON_ACC_TO_ERR_EN", &self.CON_ACC_TO_ERR_EN())
+                .field("HW_RETRY_TO_ERR_EN", &self.HW_RETRY_TO_ERR_EN())
+                .field(
+                    "HW_RETRY_LINK_DET_STUCK_TO_ERR_EN",
+                    &self.HW_RETRY_LINK_DET_STUCK_TO_ERR_EN(),
+                )
+                .field("AD_ALIGN_TO_EN", &self.AD_ALIGN_TO_EN())
+                .field("I2C0_TO_ERR_EN", &self.I2C0_TO_ERR_EN())
+                .field("I2C1_TO_ERR_EN", &self.I2C1_TO_ERR_EN())
+                .field("I2C2_TO_ERR_EN", &self.I2C2_TO_ERR_EN())
+                .field("I2C3_TO_ERR_EN", &self.I2C3_TO_ERR_EN())
+                .field("I2C4_TO_ERR_EN", &self.I2C4_TO_ERR_EN())
+                .field("I2C5_TO_ERR_EN", &self.I2C5_TO_ERR_EN())
+                .field("DATA_CH_INVALID_ACCESS_EN", &self.DATA_CH_INVALID_ACCESS_EN())
+                .field("DATA_CH_DROP_FRAME_EN", &self.DATA_CH_DROP_FRAME_EN())
+                .field("LINK_HALT_INTR_EN", &self.LINK_HALT_INTR_EN())
+                .field("LINK_SW_RST_INTR_EN", &self.LINK_SW_RST_INTR_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_INTR_EN {{ AD_READY_EN: {=bool:?}, CON_READY_EN: {=bool:?}, AD_LINK_LOST_ERR_EN: {=bool:?}, CON_OR_ACC_LINK_LOST_ERR_EN: {=bool:?}, OP_LINK_LOST_ERR_EN: {=bool:?}, LINK_LOST_ERR_EN: {=bool:?}, FRM_CRC_ERR_EN: {=bool:?}, UNKNOWN_COMMA_ERR_EN: {=bool:?}, LINK_SP_TO_ERR_EN: {=bool:?}, CON_ACC_TO_ERR_EN: {=bool:?}, HW_RETRY_TO_ERR_EN: {=bool:?}, HW_RETRY_LINK_DET_STUCK_TO_ERR_EN: {=bool:?}, AD_ALIGN_TO_EN: {=bool:?}, I2C0_TO_ERR_EN: {=bool:?}, I2C1_TO_ERR_EN: {=bool:?}, I2C2_TO_ERR_EN: {=bool:?}, I2C3_TO_ERR_EN: {=bool:?}, I2C4_TO_ERR_EN: {=bool:?}, I2C5_TO_ERR_EN: {=bool:?}, DATA_CH_INVALID_ACCESS_EN: {=bool:?}, DATA_CH_DROP_FRAME_EN: {=bool:?}, LINK_HALT_INTR_EN: {=bool:?}, LINK_SW_RST_INTR_EN: {=bool:?} }}",
+                self.AD_READY_EN(), self.CON_READY_EN(), self.AD_LINK_LOST_ERR_EN(), self
+                .CON_OR_ACC_LINK_LOST_ERR_EN(), self.OP_LINK_LOST_ERR_EN(), self
+                .LINK_LOST_ERR_EN(), self.FRM_CRC_ERR_EN(), self.UNKNOWN_COMMA_ERR_EN(),
+                self.LINK_SP_TO_ERR_EN(), self.CON_ACC_TO_ERR_EN(), self
+                .HW_RETRY_TO_ERR_EN(), self.HW_RETRY_LINK_DET_STUCK_TO_ERR_EN(), self
+                .AD_ALIGN_TO_EN(), self.I2C0_TO_ERR_EN(), self.I2C1_TO_ERR_EN(), self
+                .I2C2_TO_ERR_EN(), self.I2C3_TO_ERR_EN(), self.I2C4_TO_ERR_EN(), self
+                .I2C5_TO_ERR_EN(), self.DATA_CH_INVALID_ACCESS_EN(), self
+                .DATA_CH_DROP_FRAME_EN(), self.LINK_HALT_INTR_EN(), self
+                .LINK_SW_RST_INTR_EN()
+            )
+        }
+    }
+    ///Link control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_LINK_CTRL(pub u32);
+    impl LTPI_LINK_CTRL {
+        ///Bit \[0\]: Reset the link by software.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_SW_RST(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Reset the link by software.
+        #[inline(always)]
+        pub const fn set_LINK_SW_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Request a new link training.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_RETRAIN_REQ(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Request a new link training.
+        #[inline(always)]
+        pub const fn set_LINK_RETRAIN_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[7:2\]: Reset of the I2C channels, bit n for channel n - 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_RST(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[7:2\]: Reset of the I2C channels, bit n for channel n - 2.
+        #[inline(always)]
+        pub const fn set_I2C_RST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 2usize)) | (((val as u32) & 0x3f) << 2usize);
+        }
+        ///Bit \[9\]: Reset the data channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_CH_RST(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Reset the data channel.
+        #[inline(always)]
+        pub const fn set_DATA_CH_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = move to the configure state automatically.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_CON_ST(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = move to the configure state automatically.
+        #[inline(always)]
+        pub const fn set_AUTO_CON_ST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Trigger the move to the configure state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_CON_ST(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Trigger the move to the configure state.
+        #[inline(always)]
+        pub const fn set_TRIG_CON_ST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+    }
+    impl Default for LTPI_LINK_CTRL {
+        #[inline(always)]
+        fn default() -> LTPI_LINK_CTRL {
+            LTPI_LINK_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_LINK_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_LINK_CTRL")
+                .field("LINK_SW_RST", &self.LINK_SW_RST())
+                .field("LINK_RETRAIN_REQ", &self.LINK_RETRAIN_REQ())
+                .field("I2C_RST", &self.I2C_RST())
+                .field("DATA_CH_RST", &self.DATA_CH_RST())
+                .field("AUTO_CON_ST", &self.AUTO_CON_ST())
+                .field("TRIG_CON_ST", &self.TRIG_CON_ST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_LINK_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_LINK_CTRL {{ LINK_SW_RST: {=bool:?}, LINK_RETRAIN_REQ: {=bool:?}, I2C_RST: {=u8:?}, DATA_CH_RST: {=bool:?}, AUTO_CON_ST: {=bool:?}, TRIG_CON_ST: {=bool:?} }}",
+                self.LINK_SW_RST(), self.LINK_RETRAIN_REQ(), self.I2C_RST(), self
+                .DATA_CH_RST(), self.AUTO_CON_ST(), self.TRIG_CON_ST()
+            )
+        }
+    }
+    ///Counts of link events.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_LINK_EVENT_CNT(pub u32);
+    impl LTPI_LINK_EVENT_CNT {
+        ///Bits \[7:0\] (read-only): Link losses in the advertise state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_LOST_AD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Link losses in the advertise state.
+        #[inline(always)]
+        pub const fn set_LINK_LOST_AD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Link losses in the configure and accept state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_LOST_CON_ACC(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Link losses in the configure and accept state.
+        #[inline(always)]
+        pub const fn set_LINK_LOST_CON_ACC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Link losses in the operational state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_LOST_OP(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Link losses in the operational state.
+        #[inline(always)]
+        pub const fn set_LINK_LOST_OP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[27:24\] (read-only): Advertise alignment timeouts.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_ALIGN_TO(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\] (read-only): Advertise alignment timeouts.
+        #[inline(always)]
+        pub const fn set_AD_ALIGN_TO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+    }
+    impl Default for LTPI_LINK_EVENT_CNT {
+        #[inline(always)]
+        fn default() -> LTPI_LINK_EVENT_CNT {
+            LTPI_LINK_EVENT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_LINK_EVENT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_LINK_EVENT_CNT")
+                .field("LINK_LOST_AD", &self.LINK_LOST_AD())
+                .field("LINK_LOST_CON_ACC", &self.LINK_LOST_CON_ACC())
+                .field("LINK_LOST_OP", &self.LINK_LOST_OP())
+                .field("AD_ALIGN_TO", &self.AD_ALIGN_TO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_LINK_EVENT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_LINK_EVENT_CNT {{ LINK_LOST_AD: {=u8:?}, LINK_LOST_CON_ACC: {=u8:?}, LINK_LOST_OP: {=u8:?}, AD_ALIGN_TO: {=u8:?} }}",
+                self.LINK_LOST_AD(), self.LINK_LOST_CON_ACC(), self.LINK_LOST_OP(), self
+                .AD_ALIGN_TO()
+            )
+        }
+    }
+    ///Link management control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_LINK_MANAGE_CTRL0(pub u32);
+    impl LTPI_LINK_MANAGE_CTRL0 {
+        ///Bits \[3:0\]: Link speed frames to receive before the move to advertise (device side).
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_LINK_SP_FRM_NUM(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Link speed frames to receive before the move to advertise (device side).
+        #[inline(always)]
+        pub const fn set_RX_LINK_SP_FRM_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Link speed frames to send before the move to advertise (host side).
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_LINK_SP_FRM_NUM(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Link speed frames to send before the move to advertise (host side).
+        #[inline(always)]
+        pub const fn set_TX_LINK_SP_FRM_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bit \[8\]: Do not check the frames of the configure state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_FRM_NOCHK(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Do not check the frames of the configure state.
+        #[inline(always)]
+        pub const fn set_CON_FRM_NOCHK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Enable the CRC error limit of the configure state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_IO_FRM_CRC_ERR_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Enable the CRC error limit of the configure state.
+        #[inline(always)]
+        pub const fn set_CON_IO_FRM_CRC_ERR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[15:12\]: Number of CRC errors tolerated in the configure state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_IO_FRM_CRC_ERR_NUM(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Number of CRC errors tolerated in the configure state.
+        #[inline(always)]
+        pub const fn set_CON_IO_FRM_CRC_ERR_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\]: Number of frames to check for the partner kind.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_PARTNER_CHKNUM(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Number of frames to check for the partner kind.
+        #[inline(always)]
+        pub const fn set_LINK_PARTNER_CHKNUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bit \[20\]: Clear the link management counters.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_MANAGE_CNT_CLR(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Clear the link management counters.
+        #[inline(always)]
+        pub const fn set_LINK_MANAGE_CNT_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Enable halting the link.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_HALT_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Enable halting the link.
+        #[inline(always)]
+        pub const fn set_LINK_HALT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Enable the link software reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_SW_RST_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Enable the link software reset.
+        #[inline(always)]
+        pub const fn set_LINK_SW_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bits \[31:24\]: Number of good frames in the operational state after which LINK_OP_STABLE is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_OP_STABLE_CHKNUM(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Number of good frames in the operational state after which LINK_OP_STABLE is set.
+        #[inline(always)]
+        pub const fn set_LINK_OP_STABLE_CHKNUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for LTPI_LINK_MANAGE_CTRL0 {
+        #[inline(always)]
+        fn default() -> LTPI_LINK_MANAGE_CTRL0 {
+            LTPI_LINK_MANAGE_CTRL0(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_LINK_MANAGE_CTRL0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_LINK_MANAGE_CTRL0")
+                .field("RX_LINK_SP_FRM_NUM", &self.RX_LINK_SP_FRM_NUM())
+                .field("TX_LINK_SP_FRM_NUM", &self.TX_LINK_SP_FRM_NUM())
+                .field("CON_FRM_NOCHK", &self.CON_FRM_NOCHK())
+                .field("CON_IO_FRM_CRC_ERR_EN", &self.CON_IO_FRM_CRC_ERR_EN())
+                .field("CON_IO_FRM_CRC_ERR_NUM", &self.CON_IO_FRM_CRC_ERR_NUM())
+                .field("LINK_PARTNER_CHKNUM", &self.LINK_PARTNER_CHKNUM())
+                .field("LINK_MANAGE_CNT_CLR", &self.LINK_MANAGE_CNT_CLR())
+                .field("LINK_HALT_EN", &self.LINK_HALT_EN())
+                .field("LINK_SW_RST_EN", &self.LINK_SW_RST_EN())
+                .field("LINK_OP_STABLE_CHKNUM", &self.LINK_OP_STABLE_CHKNUM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_LINK_MANAGE_CTRL0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_LINK_MANAGE_CTRL0 {{ RX_LINK_SP_FRM_NUM: {=u8:?}, TX_LINK_SP_FRM_NUM: {=u8:?}, CON_FRM_NOCHK: {=bool:?}, CON_IO_FRM_CRC_ERR_EN: {=bool:?}, CON_IO_FRM_CRC_ERR_NUM: {=u8:?}, LINK_PARTNER_CHKNUM: {=u8:?}, LINK_MANAGE_CNT_CLR: {=bool:?}, LINK_HALT_EN: {=bool:?}, LINK_SW_RST_EN: {=bool:?}, LINK_OP_STABLE_CHKNUM: {=u8:?} }}",
+                self.RX_LINK_SP_FRM_NUM(), self.TX_LINK_SP_FRM_NUM(), self
+                .CON_FRM_NOCHK(), self.CON_IO_FRM_CRC_ERR_EN(), self
+                .CON_IO_FRM_CRC_ERR_NUM(), self.LINK_PARTNER_CHKNUM(), self
+                .LINK_MANAGE_CNT_CLR(), self.LINK_HALT_EN(), self.LINK_SW_RST_EN(), self
+                .LINK_OP_STABLE_CHKNUM()
+            )
+        }
+    }
+    ///Advertise and link speed transmit limits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_LINK_MANAGE_CTRL2(pub u32);
+    impl LTPI_LINK_MANAGE_CTRL2 {
+        ///Bits \[7:0\]: Number of link detect frames to send.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_LINK_DET_FRM_NUM(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Number of link detect frames to send.
+        #[inline(always)]
+        pub const fn set_TX_LINK_DET_FRM_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Timeout count of link speed sending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_LINK_SP_FRM_TO_NUM(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Timeout count of link speed sending.
+        #[inline(always)]
+        pub const fn set_TX_LINK_SP_FRM_TO_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:16\]: Timeout count of advertise sending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_TX_TIMEOUT_NUM(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Timeout count of advertise sending.
+        #[inline(always)]
+        pub const fn set_AD_TX_TIMEOUT_NUM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for LTPI_LINK_MANAGE_CTRL2 {
+        #[inline(always)]
+        fn default() -> LTPI_LINK_MANAGE_CTRL2 {
+            LTPI_LINK_MANAGE_CTRL2(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_LINK_MANAGE_CTRL2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_LINK_MANAGE_CTRL2")
+                .field("TX_LINK_DET_FRM_NUM", &self.TX_LINK_DET_FRM_NUM())
+                .field("TX_LINK_SP_FRM_TO_NUM", &self.TX_LINK_SP_FRM_TO_NUM())
+                .field("AD_TX_TIMEOUT_NUM", &self.AD_TX_TIMEOUT_NUM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_LINK_MANAGE_CTRL2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_LINK_MANAGE_CTRL2 {{ TX_LINK_DET_FRM_NUM: {=u8:?}, TX_LINK_SP_FRM_TO_NUM: {=u8:?}, AD_TX_TIMEOUT_NUM: {=u16:?} }}",
+                self.TX_LINK_DET_FRM_NUM(), self.TX_LINK_SP_FRM_TO_NUM(), self
+                .AD_TX_TIMEOUT_NUM()
+            )
+        }
+    }
+    ///Link management state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_LINK_MANAGE_ST(pub u32);
+    impl LTPI_LINK_MANAGE_ST {
+        ///Bits \[3:0\] (read-only): State of the link management.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MANAGE_ST(&self) -> LTPI_MANAGE_STATE {
+            let val = (self.0 >> 0usize) & 0x0f;
+            LTPI_MANAGE_STATE::from_bits(val as u8)
+        }
+        ///Bits \[3:0\] (read-only): State of the link management.
+        #[inline(always)]
+        pub const fn set_MANAGE_ST(&mut self, val: LTPI_MANAGE_STATE) {
+            self.0 = (self.0 & !(0x0f << 0usize))
+                | (((val.to_bits() as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[23:8\] (read-only): Speed capabilities that both sides support.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SP_INTERSECTION(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[23:8\] (read-only): Speed capabilities that both sides support.
+        #[inline(always)]
+        pub const fn set_SP_INTERSECTION(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 8usize))
+                | (((val as u32) & 0xffff) << 8usize);
+        }
+        ///Bit \[24\] (read-only): Kind of partner: 0 = FPGA, 1 = AST1700 or AST2700.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_PARTNER(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Kind of partner: 0 = FPGA, 1 = AST1700 or AST2700.
+        #[inline(always)]
+        pub const fn set_LINK_PARTNER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[28\] (read-only): Set when LINK_OP_STABLE_CHKNUM good frames were seen in the operational state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_OP_STABLE(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Set when LINK_OP_STABLE_CHKNUM good frames were seen in the operational state.
+        #[inline(always)]
+        pub const fn set_LINK_OP_STABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Set when bad frames arrive while fewer than LINK_OP_STABLE_CHKNUM good ones were seen in the operational state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_OP_UNSTABLE(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Set when bad frames arrive while fewer than LINK_OP_STABLE_CHKNUM good ones were seen in the operational state.
+        #[inline(always)]
+        pub const fn set_LINK_OP_UNSTABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for LTPI_LINK_MANAGE_ST {
+        #[inline(always)]
+        fn default() -> LTPI_LINK_MANAGE_ST {
+            LTPI_LINK_MANAGE_ST(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_LINK_MANAGE_ST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_LINK_MANAGE_ST")
+                .field("MANAGE_ST", &self.MANAGE_ST())
+                .field("SP_INTERSECTION", &self.SP_INTERSECTION())
+                .field("LINK_PARTNER", &self.LINK_PARTNER())
+                .field("LINK_OP_STABLE", &self.LINK_OP_STABLE())
+                .field("LINK_OP_UNSTABLE", &self.LINK_OP_UNSTABLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_LINK_MANAGE_ST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_LINK_MANAGE_ST {{ MANAGE_ST: {:?}, SP_INTERSECTION: {=u16:?}, LINK_PARTNER: {=bool:?}, LINK_OP_STABLE: {=bool:?}, LINK_OP_UNSTABLE: {=bool:?} }}",
+                self.MANAGE_ST(), self.SP_INTERSECTION(), self.LINK_PARTNER(), self
+                .LINK_OP_STABLE(), self.LINK_OP_UNSTABLE()
+            )
+        }
+    }
+    ///Link state, speed and error flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_LINK_ST(pub u32);
+    impl LTPI_LINK_ST {
+        ///Bit \[0\] (read-only): 0 = link not aligned, 1 = aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_ALIGN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 0 = link not aligned, 1 = aligned.
+        #[inline(always)]
+        pub const fn set_LINK_ALIGN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): The link was lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_LOST_ERR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): The link was lost.
+        #[inline(always)]
+        pub const fn set_LINK_LOST_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): A frame had a wrong CRC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRM_CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): A frame had a wrong CRC.
+        #[inline(always)]
+        pub const fn set_FRM_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): A comma symbol that is not known arrived.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UNKNOWN_COMMA_ERR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): A comma symbol that is not known arrived.
+        #[inline(always)]
+        pub const fn set_UNKNOWN_COMMA_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Timeout in the link speed state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_SP_TO_ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Timeout in the link speed state.
+        #[inline(always)]
+        pub const fn set_LINK_SP_TO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Timeout in the configure and accept state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_ACC_TO_ERR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Timeout in the configure and accept state.
+        #[inline(always)]
+        pub const fn set_CON_ACC_TO_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[7\] (read-only): Data rate: 0 = SDR, 1 = DDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_MODE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Data rate: 0 = SDR, 1 = DDR.
+        #[inline(always)]
+        pub const fn set_DDR_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[11:8\] (read-only): Link speed as a multiple of the base frequency.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED(&self) -> LTPI_SPEED {
+            let val = (self.0 >> 8usize) & 0x0f;
+            LTPI_SPEED::from_bits(val as u8)
+        }
+        ///Bits \[11:8\] (read-only): Link speed as a multiple of the base frequency.
+        #[inline(always)]
+        pub const fn set_SPEED(&mut self, val: LTPI_SPEED) {
+            self.0 = (self.0 & !(0x0f << 8usize))
+                | (((val.to_bits() as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\] (read-only): State of the remote link.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REMOTE_STATE(&self) -> LTPI_STATE {
+            let val = (self.0 >> 12usize) & 0x0f;
+            LTPI_STATE::from_bits(val as u8)
+        }
+        ///Bits \[15:12\] (read-only): State of the remote link.
+        #[inline(always)]
+        pub const fn set_REMOTE_STATE(&mut self, val: LTPI_STATE) {
+            self.0 = (self.0 & !(0x0f << 12usize))
+                | (((val.to_bits() as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\] (read-only): State of the local link.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCAL_STATE(&self) -> LTPI_STATE {
+            let val = (self.0 >> 16usize) & 0x0f;
+            LTPI_STATE::from_bits(val as u8)
+        }
+        ///Bits \[19:16\] (read-only): State of the local link.
+        #[inline(always)]
+        pub const fn set_LOCAL_STATE(&mut self, val: LTPI_STATE) {
+            self.0 = (self.0 & !(0x0f << 16usize))
+                | (((val.to_bits() as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for LTPI_LINK_ST {
+        #[inline(always)]
+        fn default() -> LTPI_LINK_ST {
+            LTPI_LINK_ST(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_LINK_ST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_LINK_ST")
+                .field("LINK_ALIGN", &self.LINK_ALIGN())
+                .field("LINK_LOST_ERR", &self.LINK_LOST_ERR())
+                .field("FRM_CRC_ERR", &self.FRM_CRC_ERR())
+                .field("UNKNOWN_COMMA_ERR", &self.UNKNOWN_COMMA_ERR())
+                .field("LINK_SP_TO_ERR", &self.LINK_SP_TO_ERR())
+                .field("CON_ACC_TO_ERR", &self.CON_ACC_TO_ERR())
+                .field("DDR_MODE", &self.DDR_MODE())
+                .field("SPEED", &self.SPEED())
+                .field("REMOTE_STATE", &self.REMOTE_STATE())
+                .field("LOCAL_STATE", &self.LOCAL_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_LINK_ST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_LINK_ST {{ LINK_ALIGN: {=bool:?}, LINK_LOST_ERR: {=bool:?}, FRM_CRC_ERR: {=bool:?}, UNKNOWN_COMMA_ERR: {=bool:?}, LINK_SP_TO_ERR: {=bool:?}, CON_ACC_TO_ERR: {=bool:?}, DDR_MODE: {=bool:?}, SPEED: {:?}, REMOTE_STATE: {:?}, LOCAL_STATE: {:?} }}",
+                self.LINK_ALIGN(), self.LINK_LOST_ERR(), self.FRM_CRC_ERR(), self
+                .UNKNOWN_COMMA_ERR(), self.LINK_SP_TO_ERR(), self.CON_ACC_TO_ERR(), self
+                .DDR_MODE(), self.SPEED(), self.REMOTE_STATE(), self.LOCAL_STATE()
+            )
+        }
+    }
+    ///Frame mix of the operational state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_MAC_DATA_IO_CTRL(pub u32);
+    impl LTPI_MAC_DATA_IO_CTRL {
+        ///Bits \[9:0\]: Number of data frames sent in a row.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONS_DATA_FRM_NUM(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Number of data frames sent in a row.
+        #[inline(always)]
+        pub const fn set_CONS_DATA_FRM_NUM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bit \[16\]: Send no I/O frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WITHOUT_IO_FRM(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Send no I/O frames.
+        #[inline(always)]
+        pub const fn set_WITHOUT_IO_FRM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for LTPI_MAC_DATA_IO_CTRL {
+        #[inline(always)]
+        fn default() -> LTPI_MAC_DATA_IO_CTRL {
+            LTPI_MAC_DATA_IO_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_MAC_DATA_IO_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_MAC_DATA_IO_CTRL")
+                .field("CONS_DATA_FRM_NUM", &self.CONS_DATA_FRM_NUM())
+                .field("WITHOUT_IO_FRM", &self.WITHOUT_IO_FRM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_MAC_DATA_IO_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_MAC_DATA_IO_CTRL {{ CONS_DATA_FRM_NUM: {=u16:?}, WITHOUT_IO_FRM: {=bool:?} }}",
+                self.CONS_DATA_FRM_NUM(), self.WITHOUT_IO_FRM()
+            )
+        }
+    }
+    ///OEM AHB channel setting.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_OEM_AHB_SETTING(pub u32);
+    impl LTPI_OEM_AHB_SETTING {
+        ///Bit \[0\]: Abort when the AHB slave is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_SLV_IDLE_ABORT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Abort when the AHB slave is idle.
+        #[inline(always)]
+        pub const fn set_AHB_SLV_IDLE_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for LTPI_OEM_AHB_SETTING {
+        #[inline(always)]
+        fn default() -> LTPI_OEM_AHB_SETTING {
+            LTPI_OEM_AHB_SETTING(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_OEM_AHB_SETTING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_OEM_AHB_SETTING")
+                .field("AHB_SLV_IDLE_ABORT", &self.AHB_SLV_IDLE_ABORT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_OEM_AHB_SETTING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LTPI_OEM_AHB_SETTING {{ AHB_SLV_IDLE_ABORT: {=bool:?} }}", self
+                .AHB_SLV_IDLE_ABORT()
+            )
+        }
+    }
+    ///OEM channel control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_OEM_BUS_SETTING(pub u32);
+    impl LTPI_OEM_BUS_SETTING {
+        ///Bit \[0\]: Start the transmit side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM_TX_START_TRIG(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Start the transmit side.
+        #[inline(always)]
+        pub const fn set_OEM_TX_START_TRIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Start the receive side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM_RX_START_TRIG(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Start the receive side.
+        #[inline(always)]
+        pub const fn set_OEM_RX_START_TRIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[11:8\]: Step of the acknowledge sending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM_ACK_SEND_STEP(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Step of the acknowledge sending.
+        #[inline(always)]
+        pub const fn set_OEM_ACK_SEND_STEP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[31:16\]: Timeout count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM_TIMEOUT_CNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Timeout count.
+        #[inline(always)]
+        pub const fn set_OEM_TIMEOUT_CNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for LTPI_OEM_BUS_SETTING {
+        #[inline(always)]
+        fn default() -> LTPI_OEM_BUS_SETTING {
+            LTPI_OEM_BUS_SETTING(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_OEM_BUS_SETTING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_OEM_BUS_SETTING")
+                .field("OEM_TX_START_TRIG", &self.OEM_TX_START_TRIG())
+                .field("OEM_RX_START_TRIG", &self.OEM_RX_START_TRIG())
+                .field("OEM_ACK_SEND_STEP", &self.OEM_ACK_SEND_STEP())
+                .field("OEM_TIMEOUT_CNT", &self.OEM_TIMEOUT_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_OEM_BUS_SETTING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_OEM_BUS_SETTING {{ OEM_TX_START_TRIG: {=bool:?}, OEM_RX_START_TRIG: {=bool:?}, OEM_ACK_SEND_STEP: {=u8:?}, OEM_TIMEOUT_CNT: {=u16:?} }}",
+                self.OEM_TX_START_TRIG(), self.OEM_RX_START_TRIG(), self
+                .OEM_ACK_SEND_STEP(), self.OEM_TIMEOUT_CNT()
+            )
+        }
+    }
+    ///Debug state of the OEM channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_OEM_DBG0(pub u32);
+    impl LTPI_OEM_DBG0 {
+        ///Bits \[3:0\] (read-only): State of the transmit side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM_MAC_TX_STATE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): State of the transmit side.
+        #[inline(always)]
+        pub const fn set_OEM_MAC_TX_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): State of the receive side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM_MAC_RX_STATE(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): State of the receive side.
+        #[inline(always)]
+        pub const fn set_OEM_MAC_RX_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bit \[8\] (read-only): Transmit side is initialised.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM_MAC_TX_INIT_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Transmit side is initialised.
+        #[inline(always)]
+        pub const fn set_OEM_MAC_TX_INIT_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Receive side is initialised.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM_MAC_RX_INIT_DONE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Receive side is initialised.
+        #[inline(always)]
+        pub const fn set_OEM_MAC_RX_INIT_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[14:12\] (read-only): State of the AHB master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_MST_STATE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[14:12\] (read-only): State of the AHB master.
+        #[inline(always)]
+        pub const fn set_AHB_MST_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 12usize)) | (((val as u32) & 0x07) << 12usize);
+        }
+        ///Bits \[17:16\] (read-only): State of the AHB slave.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_SLV_STATE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\] (read-only): State of the AHB slave.
+        #[inline(always)]
+        pub const fn set_AHB_SLV_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+    }
+    impl Default for LTPI_OEM_DBG0 {
+        #[inline(always)]
+        fn default() -> LTPI_OEM_DBG0 {
+            LTPI_OEM_DBG0(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_OEM_DBG0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_OEM_DBG0")
+                .field("OEM_MAC_TX_STATE", &self.OEM_MAC_TX_STATE())
+                .field("OEM_MAC_RX_STATE", &self.OEM_MAC_RX_STATE())
+                .field("OEM_MAC_TX_INIT_DONE", &self.OEM_MAC_TX_INIT_DONE())
+                .field("OEM_MAC_RX_INIT_DONE", &self.OEM_MAC_RX_INIT_DONE())
+                .field("AHB_MST_STATE", &self.AHB_MST_STATE())
+                .field("AHB_SLV_STATE", &self.AHB_SLV_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_OEM_DBG0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_OEM_DBG0 {{ OEM_MAC_TX_STATE: {=u8:?}, OEM_MAC_RX_STATE: {=u8:?}, OEM_MAC_TX_INIT_DONE: {=bool:?}, OEM_MAC_RX_INIT_DONE: {=bool:?}, AHB_MST_STATE: {=u8:?}, AHB_SLV_STATE: {=u8:?} }}",
+                self.OEM_MAC_TX_STATE(), self.OEM_MAC_RX_STATE(), self
+                .OEM_MAC_TX_INIT_DONE(), self.OEM_MAC_RX_INIT_DONE(), self
+                .AHB_MST_STATE(), self.AHB_SLV_STATE()
+            )
+        }
+    }
+    ///Debug state of the OEM channel and monitor select.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_OEM_DBG1(pub u32);
+    impl LTPI_OEM_DBG1 {
+        ///Bits \[7:0\]: Selects the signals shown in OEM_DBG2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM_TOP_MONITOR_MUX(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Selects the signals shown in OEM_DBG2.
+        #[inline(always)]
+        pub const fn set_OEM_TOP_MONITOR_MUX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bit \[8\] (read-only): The memory bus side is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MBUS_IDLE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): The memory bus side is idle.
+        #[inline(always)]
+        pub const fn set_MBUS_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): The AHB side is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_IDLE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): The AHB side is idle.
+        #[inline(always)]
+        pub const fn set_AHB_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for LTPI_OEM_DBG1 {
+        #[inline(always)]
+        fn default() -> LTPI_OEM_DBG1 {
+            LTPI_OEM_DBG1(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_OEM_DBG1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_OEM_DBG1")
+                .field("OEM_TOP_MONITOR_MUX", &self.OEM_TOP_MONITOR_MUX())
+                .field("MBUS_IDLE", &self.MBUS_IDLE())
+                .field("AHB_IDLE", &self.AHB_IDLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_OEM_DBG1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_OEM_DBG1 {{ OEM_TOP_MONITOR_MUX: {=u8:?}, MBUS_IDLE: {=bool:?}, AHB_IDLE: {=bool:?} }}",
+                self.OEM_TOP_MONITOR_MUX(), self.MBUS_IDLE(), self.AHB_IDLE()
+            )
+        }
+    }
+    ///Platform ID of the local side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PF_ID_LOCAL(pub u32);
+    impl LTPI_PF_ID_LOCAL {
+        ///Bits \[15:0\] (read-only): Platform ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PF_ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Platform ID.
+        #[inline(always)]
+        pub const fn set_PF_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for LTPI_PF_ID_LOCAL {
+        #[inline(always)]
+        fn default() -> LTPI_PF_ID_LOCAL {
+            LTPI_PF_ID_LOCAL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PF_ID_LOCAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PF_ID_LOCAL").field("PF_ID", &self.PF_ID()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PF_ID_LOCAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LTPI_PF_ID_LOCAL {{ PF_ID: {=u16:?} }}", self.PF_ID())
+        }
+    }
+    ///Platform ID of the remote side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PF_ID_REMOTE(pub u32);
+    impl LTPI_PF_ID_REMOTE {
+        ///Bits \[15:0\] (read-only): Platform ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PF_ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Platform ID.
+        #[inline(always)]
+        pub const fn set_PF_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for LTPI_PF_ID_REMOTE {
+        #[inline(always)]
+        fn default() -> LTPI_PF_ID_REMOTE {
+            LTPI_PF_ID_REMOTE(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PF_ID_REMOTE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PF_ID_REMOTE").field("PF_ID", &self.PF_ID()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PF_ID_REMOTE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LTPI_PF_ID_REMOTE {{ PF_ID: {=u16:?} }}", self.PF_ID())
+        }
+    }
+    ///Counts of hardware retries by cause.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_HW_RETRY_CNT0(pub u32);
+    impl LTPI_PHY_HW_RETRY_CNT0 {
+        ///Bits \[15:12\] (read-only): Configure and accept timeouts.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_ACC_TO(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Configure and accept timeouts.
+        #[inline(always)]
+        pub const fn set_CON_ACC_TO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\] (read-only): Advertise alignment timeouts.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_ALIGN_TO(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\] (read-only): Advertise alignment timeouts.
+        #[inline(always)]
+        pub const fn set_AD_ALIGN_TO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\] (read-only): Link losses in configure and accept.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_LOST_CON_ACC(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\] (read-only): Link losses in configure and accept.
+        #[inline(always)]
+        pub const fn set_LINK_LOST_CON_ACC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[27:24\] (read-only): Link losses in advertise.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_LOST_AD(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\] (read-only): Link losses in advertise.
+        #[inline(always)]
+        pub const fn set_LINK_LOST_AD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[31:28\] (read-only): Link speed timeouts.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_SP_TO(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\] (read-only): Link speed timeouts.
+        #[inline(always)]
+        pub const fn set_LINK_SP_TO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for LTPI_PHY_HW_RETRY_CNT0 {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_HW_RETRY_CNT0 {
+            LTPI_PHY_HW_RETRY_CNT0(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_HW_RETRY_CNT0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_HW_RETRY_CNT0")
+                .field("CON_ACC_TO", &self.CON_ACC_TO())
+                .field("AD_ALIGN_TO", &self.AD_ALIGN_TO())
+                .field("LINK_LOST_CON_ACC", &self.LINK_LOST_CON_ACC())
+                .field("LINK_LOST_AD", &self.LINK_LOST_AD())
+                .field("LINK_SP_TO", &self.LINK_SP_TO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_HW_RETRY_CNT0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_PHY_HW_RETRY_CNT0 {{ CON_ACC_TO: {=u8:?}, AD_ALIGN_TO: {=u8:?}, LINK_LOST_CON_ACC: {=u8:?}, LINK_LOST_AD: {=u8:?}, LINK_SP_TO: {=u8:?} }}",
+                self.CON_ACC_TO(), self.AD_ALIGN_TO(), self.LINK_LOST_CON_ACC(), self
+                .LINK_LOST_AD(), self.LINK_SP_TO()
+            )
+        }
+    }
+    ///Hardware retry setup.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_HW_RETRY_CTRL1(pub u32);
+    impl LTPI_PHY_HW_RETRY_CTRL1 {
+        ///Bit \[0\]: Select SDR in link detect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_DET_SDR_MODE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Select SDR in link detect.
+        #[inline(always)]
+        pub const fn set_LINK_DET_SDR_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Select DDR in link detect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_DET_DDR_MODE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Select DDR in link detect.
+        #[inline(always)]
+        pub const fn set_LINK_DET_DDR_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[10:8\]: PLL speed in link detect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_DET_PLL_SELECT(&self) -> LTPI_PLL {
+            let val = (self.0 >> 8usize) & 0x07;
+            LTPI_PLL::from_bits(val as u8)
+        }
+        ///Bits \[10:8\]: PLL speed in link detect.
+        #[inline(always)]
+        pub const fn set_LINK_DET_PLL_SELECT(&mut self, val: LTPI_PLL) {
+            self.0 = (self.0 & !(0x07 << 8usize))
+                | (((val.to_bits() as u32) & 0x07) << 8usize);
+        }
+        ///Bit \[11\]: Apply LINK_DET_PLL_SELECT in link detect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_DET_PLL_SET(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Apply LINK_DET_PLL_SELECT in link detect.
+        #[inline(always)]
+        pub const fn set_LINK_DET_PLL_SET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[19:16\]: Timeout count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TO_CNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Timeout count.
+        #[inline(always)]
+        pub const fn set_TO_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for LTPI_PHY_HW_RETRY_CTRL1 {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_HW_RETRY_CTRL1 {
+            LTPI_PHY_HW_RETRY_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_HW_RETRY_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_HW_RETRY_CTRL1")
+                .field("LINK_DET_SDR_MODE", &self.LINK_DET_SDR_MODE())
+                .field("LINK_DET_DDR_MODE", &self.LINK_DET_DDR_MODE())
+                .field("LINK_DET_PLL_SELECT", &self.LINK_DET_PLL_SELECT())
+                .field("LINK_DET_PLL_SET", &self.LINK_DET_PLL_SET())
+                .field("TO_CNT", &self.TO_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_HW_RETRY_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_PHY_HW_RETRY_CTRL1 {{ LINK_DET_SDR_MODE: {=bool:?}, LINK_DET_DDR_MODE: {=bool:?}, LINK_DET_PLL_SELECT: {:?}, LINK_DET_PLL_SET: {=bool:?}, TO_CNT: {=u8:?} }}",
+                self.LINK_DET_SDR_MODE(), self.LINK_DET_DDR_MODE(), self
+                .LINK_DET_PLL_SELECT(), self.LINK_DET_PLL_SET(), self.TO_CNT()
+            )
+        }
+    }
+    ///Hardware retry timing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_HW_RETRY_CTRL2(pub u32);
+    impl LTPI_PHY_HW_RETRY_CTRL2 {
+        ///Bits \[7:0\]: Time to switch the mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_SWITCH_MODE_TIME(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Time to switch the mode.
+        #[inline(always)]
+        pub const fn set_PHY_SWITCH_MODE_TIME(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Time that the PHY stays closed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_CLOSE_TIME(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Time that the PHY stays closed.
+        #[inline(always)]
+        pub const fn set_PHY_CLOSE_TIME(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for LTPI_PHY_HW_RETRY_CTRL2 {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_HW_RETRY_CTRL2 {
+            LTPI_PHY_HW_RETRY_CTRL2(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_HW_RETRY_CTRL2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_HW_RETRY_CTRL2")
+                .field("PHY_SWITCH_MODE_TIME", &self.PHY_SWITCH_MODE_TIME())
+                .field("PHY_CLOSE_TIME", &self.PHY_CLOSE_TIME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_HW_RETRY_CTRL2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_PHY_HW_RETRY_CTRL2 {{ PHY_SWITCH_MODE_TIME: {=u8:?}, PHY_CLOSE_TIME: {=u8:?} }}",
+                self.PHY_SWITCH_MODE_TIME(), self.PHY_CLOSE_TIME()
+            )
+        }
+    }
+    ///Test pattern.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_PAT_CHK_CFG(pub u32);
+    impl LTPI_PHY_PAT_CHK_CFG {
+        ///Bit \[0\]: Send the test pattern.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PAT_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Send the test pattern.
+        #[inline(always)]
+        pub const fn set_TX_PAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: Enable the receive pattern check.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PAT_CHK_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable the receive pattern check.
+        #[inline(always)]
+        pub const fn set_RX_PAT_CHK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: Clear the receive pattern error count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PAT_CHK_CLR_ERR_CNT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Clear the receive pattern error count.
+        #[inline(always)]
+        pub const fn set_RX_PAT_CHK_CLR_ERR_CNT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for LTPI_PHY_PAT_CHK_CFG {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_PAT_CHK_CFG {
+            LTPI_PHY_PAT_CHK_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_PAT_CHK_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_PAT_CHK_CFG")
+                .field("TX_PAT_EN", &self.TX_PAT_EN())
+                .field("RX_PAT_CHK_EN", &self.RX_PAT_CHK_EN())
+                .field("RX_PAT_CHK_CLR_ERR_CNT", &self.RX_PAT_CHK_CLR_ERR_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_PAT_CHK_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_PHY_PAT_CHK_CFG {{ TX_PAT_EN: {=bool:?}, RX_PAT_CHK_EN: {=bool:?}, RX_PAT_CHK_CLR_ERR_CNT: {=bool:?} }}",
+                self.TX_PAT_EN(), self.RX_PAT_CHK_EN(), self.RX_PAT_CHK_CLR_ERR_CNT()
+            )
+        }
+    }
+    ///Alignment.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_PHY_ALIGN_CTRL(pub u32);
+    impl LTPI_PHY_PHY_ALIGN_CTRL {
+        ///Bits \[3:0\]: Number of K28.6 symbols that count as aligned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn K28_6_ALIGN_NUM(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Number of K28.6 symbols that count as aligned.
+        #[inline(always)]
+        pub const fn set_K28_6_ALIGN_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+    }
+    impl Default for LTPI_PHY_PHY_ALIGN_CTRL {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_PHY_ALIGN_CTRL {
+            LTPI_PHY_PHY_ALIGN_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_PHY_ALIGN_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_PHY_ALIGN_CTRL")
+                .field("K28_6_ALIGN_NUM", &self.K28_6_ALIGN_NUM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_PHY_ALIGN_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LTPI_PHY_PHY_ALIGN_CTRL {{ K28_6_ALIGN_NUM: {=u8:?} }}", self
+                .K28_6_ALIGN_NUM()
+            )
+        }
+    }
+    ///Data rate of the PHY.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_PHY_CTRL(pub u32);
+    impl LTPI_PHY_PHY_CTRL {
+        ///Bit \[0\]: Select SDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_MODE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Select SDR.
+        #[inline(always)]
+        pub const fn set_SDR_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Select DDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_MODE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Select DDR.
+        #[inline(always)]
+        pub const fn set_DDR_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for LTPI_PHY_PHY_CTRL {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_PHY_CTRL {
+            LTPI_PHY_PHY_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_PHY_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_PHY_CTRL")
+                .field("SDR_MODE", &self.SDR_MODE())
+                .field("DDR_MODE", &self.DDR_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_PHY_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LTPI_PHY_PHY_CTRL {{ SDR_MODE: {=bool:?}, DDR_MODE: {=bool:?} }}",
+                self.SDR_MODE(), self.DDR_MODE()
+            )
+        }
+    }
+    ///PHY clocks and PLL.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_PLL_CTRL(pub u32);
+    impl LTPI_PHY_PLL_CTRL {
+        ///Bits \[2:0\]: PLL speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLL_SELECT(&self) -> LTPI_PLL {
+            let val = (self.0 >> 0usize) & 0x07;
+            LTPI_PLL::from_bits(val as u8)
+        }
+        ///Bits \[2:0\]: PLL speed.
+        #[inline(always)]
+        pub const fn set_PLL_SELECT(&mut self, val: LTPI_PLL) {
+            self.0 = (self.0 & !(0x07 << 0usize))
+                | (((val.to_bits() as u32) & 0x07) << 0usize);
+        }
+        ///Bit \[4\]: Apply the PLL selection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLL_SET(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Apply the PLL selection.
+        #[inline(always)]
+        pub const fn set_PLL_SET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: Invert the transmit clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY_CLK_INV(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Invert the transmit clock.
+        #[inline(always)]
+        pub const fn set_TX_PHY_CLK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Invert the receive clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_CLK_INV(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Invert the receive clock.
+        #[inline(always)]
+        pub const fn set_RX_PHY_CLK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for LTPI_PHY_PLL_CTRL {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_PLL_CTRL {
+            LTPI_PHY_PLL_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_PLL_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_PLL_CTRL")
+                .field("PLL_SELECT", &self.PLL_SELECT())
+                .field("PLL_SET", &self.PLL_SET())
+                .field("TX_PHY_CLK_INV", &self.TX_PHY_CLK_INV())
+                .field("RX_PHY_CLK_INV", &self.RX_PHY_CLK_INV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_PLL_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_PHY_PLL_CTRL {{ PLL_SELECT: {:?}, PLL_SET: {=bool:?}, TX_PHY_CLK_INV: {=bool:?}, RX_PHY_CLK_INV: {=bool:?} }}",
+                self.PLL_SELECT(), self.PLL_SET(), self.TX_PHY_CLK_INV(), self
+                .RX_PHY_CLK_INV()
+            )
+        }
+    }
+    ///Last received 10-bit symbol.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_RX_DEBUG(pub u32);
+    impl LTPI_PHY_RX_DEBUG {
+        ///Bits \[9:0\] (read-only): The symbol.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PHY_DBG_10B(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): The symbol.
+        #[inline(always)]
+        pub const fn set_RX_PHY_DBG_10B(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+    }
+    impl Default for LTPI_PHY_RX_DEBUG {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_RX_DEBUG {
+            LTPI_PHY_RX_DEBUG(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_RX_DEBUG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_RX_DEBUG")
+                .field("RX_PHY_DBG_10B", &self.RX_PHY_DBG_10B())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_RX_DEBUG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LTPI_PHY_RX_DEBUG {{ RX_PHY_DBG_10B: {=u16:?} }}", self
+                .RX_PHY_DBG_10B()
+            )
+        }
+    }
+    ///K28.6 detection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_RX_DEBUG1(pub u32);
+    impl LTPI_PHY_RX_DEBUG1 {
+        ///Bits \[2:0\] (read-only): State of the K28.6 detector.
+        #[must_use]
+        #[inline(always)]
+        pub const fn K28_6_DET_ST(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): State of the K28.6 detector.
+        #[inline(always)]
+        pub const fn set_K28_6_DET_ST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+    }
+    impl Default for LTPI_PHY_RX_DEBUG1 {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_RX_DEBUG1 {
+            LTPI_PHY_RX_DEBUG1(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_RX_DEBUG1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_RX_DEBUG1")
+                .field("K28_6_DET_ST", &self.K28_6_DET_ST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_RX_DEBUG1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LTPI_PHY_RX_DEBUG1 {{ K28_6_DET_ST: {=u8:?} }}", self.K28_6_DET_ST()
+            )
+        }
+    }
+    ///Receive FIFO data on the read side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_RX_FIFO_RD0(pub u32);
+    impl LTPI_PHY_RX_FIFO_RD0 {
+        ///Bits \[9:0\] (read-only): Data in SDR mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_FIFO_RD_DATA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Data in SDR mode.
+        #[inline(always)]
+        pub const fn set_SDR_FIFO_RD_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Data in DDR mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_FIFO_RD_DATA(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Data in DDR mode.
+        #[inline(always)]
+        pub const fn set_DDR_FIFO_RD_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for LTPI_PHY_RX_FIFO_RD0 {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_RX_FIFO_RD0 {
+            LTPI_PHY_RX_FIFO_RD0(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_RX_FIFO_RD0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_RX_FIFO_RD0")
+                .field("SDR_FIFO_RD_DATA", &self.SDR_FIFO_RD_DATA())
+                .field("DDR_FIFO_RD_DATA", &self.DDR_FIFO_RD_DATA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_RX_FIFO_RD0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_PHY_RX_FIFO_RD0 {{ SDR_FIFO_RD_DATA: {=u16:?}, DDR_FIFO_RD_DATA: {=u16:?} }}",
+                self.SDR_FIFO_RD_DATA(), self.DDR_FIFO_RD_DATA()
+            )
+        }
+    }
+    ///Receive FIFO data on the write side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_RX_FIFO_WR0(pub u32);
+    impl LTPI_PHY_RX_FIFO_WR0 {
+        ///Bits \[9:0\] (read-only): Data in SDR mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR_FIFO_WR_DATA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Data in SDR mode.
+        #[inline(always)]
+        pub const fn set_SDR_FIFO_WR_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Data in DDR mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR_FIFO_WR_DATA(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Data in DDR mode.
+        #[inline(always)]
+        pub const fn set_DDR_FIFO_WR_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for LTPI_PHY_RX_FIFO_WR0 {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_RX_FIFO_WR0 {
+            LTPI_PHY_RX_FIFO_WR0(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_RX_FIFO_WR0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_RX_FIFO_WR0")
+                .field("SDR_FIFO_WR_DATA", &self.SDR_FIFO_WR_DATA())
+                .field("DDR_FIFO_WR_DATA", &self.DDR_FIFO_WR_DATA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_RX_FIFO_WR0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_PHY_RX_FIFO_WR0 {{ SDR_FIFO_WR_DATA: {=u16:?}, DDR_FIFO_WR_DATA: {=u16:?} }}",
+                self.SDR_FIFO_WR_DATA(), self.DDR_FIFO_WR_DATA()
+            )
+        }
+    }
+    ///Result of the receive pattern check.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_RX_PAT_CHK_FLAG(pub u32);
+    impl LTPI_PHY_RX_PAT_CHK_FLAG {
+        ///Bit \[0\] (read-only): The check has finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FINISH(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The check has finished.
+        #[inline(always)]
+        pub const fn set_FINISH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): The check passed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PASS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): The check passed.
+        #[inline(always)]
+        pub const fn set_PASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\] (read-only): The check has started.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): The check has started.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Errors found.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_CNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Errors found.
+        #[inline(always)]
+        pub const fn set_ERR_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for LTPI_PHY_RX_PAT_CHK_FLAG {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_RX_PAT_CHK_FLAG {
+            LTPI_PHY_RX_PAT_CHK_FLAG(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_RX_PAT_CHK_FLAG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_RX_PAT_CHK_FLAG")
+                .field("FINISH", &self.FINISH())
+                .field("PASS", &self.PASS())
+                .field("START", &self.START())
+                .field("ERR_CNT", &self.ERR_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_RX_PAT_CHK_FLAG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_PHY_RX_PAT_CHK_FLAG {{ FINISH: {=bool:?}, PASS: {=bool:?}, START: {=bool:?}, ERR_CNT: {=u8:?} }}",
+                self.FINISH(), self.PASS(), self.START(), self.ERR_CNT()
+            )
+        }
+    }
+    ///Debug override of the transmitted symbol.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_PHY_TX_DEBUG(pub u32);
+    impl LTPI_PHY_TX_DEBUG {
+        ///Bits \[9:0\]: The 10-bit symbol to send.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY_DBG_10B(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: The 10-bit symbol to send.
+        #[inline(always)]
+        pub const fn set_TX_PHY_DBG_10B(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bit \[12\]: Send TX_PHY_DBG_10B instead of normal data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PHY_DBG_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Send TX_PHY_DBG_10B instead of normal data.
+        #[inline(always)]
+        pub const fn set_TX_PHY_DBG_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for LTPI_PHY_TX_DEBUG {
+        #[inline(always)]
+        fn default() -> LTPI_PHY_TX_DEBUG {
+            LTPI_PHY_TX_DEBUG(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_PHY_TX_DEBUG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_PHY_TX_DEBUG")
+                .field("TX_PHY_DBG_10B", &self.TX_PHY_DBG_10B())
+                .field("TX_PHY_DBG_EN", &self.TX_PHY_DBG_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_PHY_TX_DEBUG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_PHY_TX_DEBUG {{ TX_PHY_DBG_10B: {=u16:?}, TX_PHY_DBG_EN: {=bool:?} }}",
+                self.TX_PHY_DBG_10B(), self.TX_PHY_DBG_EN()
+            )
+        }
+    }
+    ///Bytes 10 to 12 of the last configure or accept frame that arrived.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_RX_CON_ACC_DATA2(pub u32);
+    impl LTPI_RX_CON_ACC_DATA2 {
+        ///Bits \[23:0\] (read-only): Bytes 10 to 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\] (read-only): Bytes 10 to 12.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+        ///Bit \[24\]: Which frame the three data registers show: 0 = configure, 1 = accept.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DBG_SWITCH(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Which frame the three data registers show: 0 = configure, 1 = accept.
+        #[inline(always)]
+        pub const fn set_DBG_SWITCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for LTPI_RX_CON_ACC_DATA2 {
+        #[inline(always)]
+        fn default() -> LTPI_RX_CON_ACC_DATA2 {
+            LTPI_RX_CON_ACC_DATA2(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_RX_CON_ACC_DATA2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_RX_CON_ACC_DATA2")
+                .field("DATA", &self.DATA())
+                .field("DBG_SWITCH", &self.DBG_SWITCH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_RX_CON_ACC_DATA2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LTPI_RX_CON_ACC_DATA2 {{ DATA: {=u32:?}, DBG_SWITCH: {=bool:?} }}",
+                self.DATA(), self.DBG_SWITCH()
+            )
+        }
+    }
+    ///Detection of a missing receive clock.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_RX_NO_CLK(pub u32);
+    impl LTPI_RX_NO_CLK {
+        ///Bits \[7:0\]: Number of cycles without a clock that counts as missing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CHK_CNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Number of cycles without a clock that counts as missing.
+        #[inline(always)]
+        pub const fn set_CHK_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bit \[8\]: Enable the detection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Enable the detection.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = a missing clock counts as a lost link.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_LOST_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = a missing clock counts as a lost link.
+        #[inline(always)]
+        pub const fn set_LINK_LOST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[19:16\] (read-only): Occurrences in the advertise state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD_CNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\] (read-only): Occurrences in the advertise state.
+        #[inline(always)]
+        pub const fn set_AD_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\] (read-only): Occurrences in the configure and accept state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_ACC_CNT(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\] (read-only): Occurrences in the configure and accept state.
+        #[inline(always)]
+        pub const fn set_CON_ACC_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[27:24\] (read-only): Occurrences in the operational state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OP_CNT(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\] (read-only): Occurrences in the operational state.
+        #[inline(always)]
+        pub const fn set_OP_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+    }
+    impl Default for LTPI_RX_NO_CLK {
+        #[inline(always)]
+        fn default() -> LTPI_RX_NO_CLK {
+            LTPI_RX_NO_CLK(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_RX_NO_CLK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_RX_NO_CLK")
+                .field("CHK_CNT", &self.CHK_CNT())
+                .field("EN", &self.EN())
+                .field("LINK_LOST_EN", &self.LINK_LOST_EN())
+                .field("AD_CNT", &self.AD_CNT())
+                .field("CON_ACC_CNT", &self.CON_ACC_CNT())
+                .field("OP_CNT", &self.OP_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_RX_NO_CLK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_RX_NO_CLK {{ CHK_CNT: {=u8:?}, EN: {=bool:?}, LINK_LOST_EN: {=bool:?}, AD_CNT: {=u8:?}, CON_ACC_CNT: {=u8:?}, OP_CNT: {=u8:?} }}",
+                self.CHK_CNT(), self.EN(), self.LINK_LOST_EN(), self.AD_CNT(), self
+                .CON_ACC_CNT(), self.OP_CNT()
+            )
+        }
+    }
+    ///Software override of the partner kind.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_SW_FORCE(pub u32);
+    impl LTPI_SW_FORCE {
+        ///Bit \[0\]: 1 = use SW_LINK_PARTNER_FLAG.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_FORCE_LINK_PARTNER_FLAG_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = use SW_LINK_PARTNER_FLAG.
+        #[inline(always)]
+        pub const fn set_SW_FORCE_LINK_PARTNER_FLAG_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Partner kind to use: 0 = FPGA, 1 = AST1700 or AST2700.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_LINK_PARTNER_FLAG(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Partner kind to use: 0 = FPGA, 1 = AST1700 or AST2700.
+        #[inline(always)]
+        pub const fn set_SW_LINK_PARTNER_FLAG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for LTPI_SW_FORCE {
+        #[inline(always)]
+        fn default() -> LTPI_SW_FORCE {
+            LTPI_SW_FORCE(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_SW_FORCE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_SW_FORCE")
+                .field(
+                    "SW_FORCE_LINK_PARTNER_FLAG_EN",
+                    &self.SW_FORCE_LINK_PARTNER_FLAG_EN(),
+                )
+                .field("SW_LINK_PARTNER_FLAG", &self.SW_LINK_PARTNER_FLAG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_SW_FORCE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_SW_FORCE {{ SW_FORCE_LINK_PARTNER_FLAG_EN: {=bool:?}, SW_LINK_PARTNER_FLAG: {=bool:?} }}",
+                self.SW_FORCE_LINK_PARTNER_FLAG_EN(), self.SW_LINK_PARTNER_FLAG()
+            )
+        }
+    }
+    ///Identity of the link.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TOP_ID_SETTING(pub u32);
+    impl LTPI_TOP_ID_SETTING {
+        ///Bits \[15:0\]: OEM ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OEM_ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: OEM ID.
+        #[inline(always)]
+        pub const fn set_OEM_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[23:16\]: Version.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VERSION(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Version.
+        #[inline(always)]
+        pub const fn set_VERSION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[24\]: Spare bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUMMY(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Spare bit.
+        #[inline(always)]
+        pub const fn set_DUMMY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for LTPI_TOP_ID_SETTING {
+        #[inline(always)]
+        fn default() -> LTPI_TOP_ID_SETTING {
+            LTPI_TOP_ID_SETTING(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_TOP_ID_SETTING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_TOP_ID_SETTING")
+                .field("OEM_ID", &self.OEM_ID())
+                .field("VERSION", &self.VERSION())
+                .field("DUMMY", &self.DUMMY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_TOP_ID_SETTING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_TOP_ID_SETTING {{ OEM_ID: {=u16:?}, VERSION: {=u8:?}, DUMMY: {=bool:?} }}",
+                self.OEM_ID(), self.VERSION(), self.DUMMY()
+            )
+        }
+    }
+    ///Level of the receiver pads.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TOP_LVDS_DEBUG(pub u32);
+    impl LTPI_TOP_LVDS_DEBUG {
+        ///Bit \[0\] (read-only): Receiver 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX0_DBG(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Receiver 0.
+        #[inline(always)]
+        pub const fn set_RX0_DBG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): Receiver 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX1_DBG(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Receiver 1.
+        #[inline(always)]
+        pub const fn set_RX1_DBG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for LTPI_TOP_LVDS_DEBUG {
+        #[inline(always)]
+        fn default() -> LTPI_TOP_LVDS_DEBUG {
+            LTPI_TOP_LVDS_DEBUG(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_TOP_LVDS_DEBUG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_TOP_LVDS_DEBUG")
+                .field("RX0_DBG", &self.RX0_DBG())
+                .field("RX1_DBG", &self.RX1_DBG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_TOP_LVDS_DEBUG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LTPI_TOP_LVDS_DEBUG {{ RX0_DBG: {=bool:?}, RX1_DBG: {=bool:?} }}",
+                self.RX0_DBG(), self.RX1_DBG()
+            )
+        }
+    }
+    ///LVDS receiver pads 0 and 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TOP_LVDS_RX_CTRL(pub u32);
+    impl LTPI_TOP_LVDS_RX_CTRL {
+        ///Bit \[0\]: Input enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX0_IE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Input enable.
+        #[inline(always)]
+        pub const fn set_RX0_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Schmitt trigger.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX0_ST(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Schmitt trigger.
+        #[inline(always)]
+        pub const fn set_RX0_ST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Bias enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX0_BIAS_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Bias enable.
+        #[inline(always)]
+        pub const fn set_RX0_BIAS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[16\]: Input enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX1_IE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Input enable.
+        #[inline(always)]
+        pub const fn set_RX1_IE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Schmitt trigger.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX1_ST(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Schmitt trigger.
+        #[inline(always)]
+        pub const fn set_RX1_ST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Bias enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX1_BIAS_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Bias enable.
+        #[inline(always)]
+        pub const fn set_RX1_BIAS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+    }
+    impl Default for LTPI_TOP_LVDS_RX_CTRL {
+        #[inline(always)]
+        fn default() -> LTPI_TOP_LVDS_RX_CTRL {
+            LTPI_TOP_LVDS_RX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_TOP_LVDS_RX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_TOP_LVDS_RX_CTRL")
+                .field("RX0_IE", &self.RX0_IE())
+                .field("RX0_ST", &self.RX0_ST())
+                .field("RX0_BIAS_EN", &self.RX0_BIAS_EN())
+                .field("RX1_IE", &self.RX1_IE())
+                .field("RX1_ST", &self.RX1_ST())
+                .field("RX1_BIAS_EN", &self.RX1_BIAS_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_TOP_LVDS_RX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_TOP_LVDS_RX_CTRL {{ RX0_IE: {=bool:?}, RX0_ST: {=bool:?}, RX0_BIAS_EN: {=bool:?}, RX1_IE: {=bool:?}, RX1_ST: {=bool:?}, RX1_BIAS_EN: {=bool:?} }}",
+                self.RX0_IE(), self.RX0_ST(), self.RX0_BIAS_EN(), self.RX1_IE(), self
+                .RX1_ST(), self.RX1_BIAS_EN()
+            )
+        }
+    }
+    ///LVDS transmitter pads 0 and 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TOP_LVDS_TX_CTRL(pub u32);
+    impl LTPI_TOP_LVDS_TX_CTRL {
+        ///Bit \[0\]: Output enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX0_OE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Output enable.
+        #[inline(always)]
+        pub const fn set_TX0_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Pull-up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX0_PU(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Pull-up.
+        #[inline(always)]
+        pub const fn set_TX0_PU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Pull-down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX0_PD(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Pull-down.
+        #[inline(always)]
+        pub const fn set_TX0_PD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Pre-emphasis enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX0_IPREE_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Pre-emphasis enable.
+        #[inline(always)]
+        pub const fn set_TX0_IPREE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Pre-emphasis value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX0_IPREE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Pre-emphasis value.
+        #[inline(always)]
+        pub const fn set_TX0_IPREE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Drive strength bit 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX0_DS0(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Drive strength bit 0.
+        #[inline(always)]
+        pub const fn set_TX0_DS0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Drive strength bit 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX0_DS1(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Drive strength bit 1.
+        #[inline(always)]
+        pub const fn set_TX0_DS1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[16\]: Output enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX1_OE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Output enable.
+        #[inline(always)]
+        pub const fn set_TX1_OE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Pull-up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX1_PU(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Pull-up.
+        #[inline(always)]
+        pub const fn set_TX1_PU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Pull-down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX1_PD(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Pull-down.
+        #[inline(always)]
+        pub const fn set_TX1_PD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Pre-emphasis enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX1_IPREE_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Pre-emphasis enable.
+        #[inline(always)]
+        pub const fn set_TX1_IPREE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Pre-emphasis value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX1_IPREE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Pre-emphasis value.
+        #[inline(always)]
+        pub const fn set_TX1_IPREE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Drive strength bit 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX1_DS0(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Drive strength bit 0.
+        #[inline(always)]
+        pub const fn set_TX1_DS0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Drive strength bit 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX1_DS1(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Drive strength bit 1.
+        #[inline(always)]
+        pub const fn set_TX1_DS1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+    }
+    impl Default for LTPI_TOP_LVDS_TX_CTRL {
+        #[inline(always)]
+        fn default() -> LTPI_TOP_LVDS_TX_CTRL {
+            LTPI_TOP_LVDS_TX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_TOP_LVDS_TX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_TOP_LVDS_TX_CTRL")
+                .field("TX0_OE", &self.TX0_OE())
+                .field("TX0_PU", &self.TX0_PU())
+                .field("TX0_PD", &self.TX0_PD())
+                .field("TX0_IPREE_EN", &self.TX0_IPREE_EN())
+                .field("TX0_IPREE", &self.TX0_IPREE())
+                .field("TX0_DS0", &self.TX0_DS0())
+                .field("TX0_DS1", &self.TX0_DS1())
+                .field("TX1_OE", &self.TX1_OE())
+                .field("TX1_PU", &self.TX1_PU())
+                .field("TX1_PD", &self.TX1_PD())
+                .field("TX1_IPREE_EN", &self.TX1_IPREE_EN())
+                .field("TX1_IPREE", &self.TX1_IPREE())
+                .field("TX1_DS0", &self.TX1_DS0())
+                .field("TX1_DS1", &self.TX1_DS1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_TOP_LVDS_TX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_TOP_LVDS_TX_CTRL {{ TX0_OE: {=bool:?}, TX0_PU: {=bool:?}, TX0_PD: {=bool:?}, TX0_IPREE_EN: {=bool:?}, TX0_IPREE: {=bool:?}, TX0_DS0: {=bool:?}, TX0_DS1: {=bool:?}, TX1_OE: {=bool:?}, TX1_PU: {=bool:?}, TX1_PD: {=bool:?}, TX1_IPREE_EN: {=bool:?}, TX1_IPREE: {=bool:?}, TX1_DS0: {=bool:?}, TX1_DS1: {=bool:?} }}",
+                self.TX0_OE(), self.TX0_PU(), self.TX0_PD(), self.TX0_IPREE_EN(), self
+                .TX0_IPREE(), self.TX0_DS0(), self.TX0_DS1(), self.TX1_OE(), self
+                .TX1_PU(), self.TX1_PD(), self.TX1_IPREE_EN(), self.TX1_IPREE(), self
+                .TX1_DS0(), self.TX1_DS1()
+            )
+        }
+    }
+    ///Swaps the P and N wires of the pads.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TOP_PN_SWAP(pub u32);
+    impl LTPI_TOP_PN_SWAP {
+        ///Bit \[0\]: Transmitter 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX0_PN_SWAP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Transmitter 0.
+        #[inline(always)]
+        pub const fn set_TX0_PN_SWAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Transmitter 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX1_PN_SWAP(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Transmitter 1.
+        #[inline(always)]
+        pub const fn set_TX1_PN_SWAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Receiver 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX0_PN_SWAP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Receiver 0.
+        #[inline(always)]
+        pub const fn set_RX0_PN_SWAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Receiver 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX1_PN_SWAP(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Receiver 1.
+        #[inline(always)]
+        pub const fn set_RX1_PN_SWAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for LTPI_TOP_PN_SWAP {
+        #[inline(always)]
+        fn default() -> LTPI_TOP_PN_SWAP {
+            LTPI_TOP_PN_SWAP(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_TOP_PN_SWAP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_TOP_PN_SWAP")
+                .field("TX0_PN_SWAP", &self.TX0_PN_SWAP())
+                .field("TX1_PN_SWAP", &self.TX1_PN_SWAP())
+                .field("RX0_PN_SWAP", &self.RX0_PN_SWAP())
+                .field("RX1_PN_SWAP", &self.RX1_PN_SWAP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_TOP_PN_SWAP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_TOP_PN_SWAP {{ TX0_PN_SWAP: {=bool:?}, TX1_PN_SWAP: {=bool:?}, RX0_PN_SWAP: {=bool:?}, RX1_PN_SWAP: {=bool:?} }}",
+                self.TX0_PN_SWAP(), self.TX1_PN_SWAP(), self.RX0_PN_SWAP(), self
+                .RX1_PN_SWAP()
+            )
+        }
+    }
+    ///Strap.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TOP_STRAP_VAL(pub u32);
+    impl LTPI_TOP_STRAP_VAL {
+        ///Bit \[0\] (read-only): Strap value: the partner is an AST1700.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STRAP_1700_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Strap value: the partner is an AST1700.
+        #[inline(always)]
+        pub const fn set_STRAP_1700_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for LTPI_TOP_STRAP_VAL {
+        #[inline(always)]
+        fn default() -> LTPI_TOP_STRAP_VAL {
+            LTPI_TOP_STRAP_VAL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_TOP_STRAP_VAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_TOP_STRAP_VAL")
+                .field("STRAP_1700_EN", &self.STRAP_1700_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_TOP_STRAP_VAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LTPI_TOP_STRAP_VAL {{ STRAP_1700_EN: {=bool:?} }}", self
+                .STRAP_1700_EN()
+            )
+        }
+    }
+    ///Software override.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TOP_SW_FORCE_EN(pub u32);
+    impl LTPI_TOP_SW_FORCE_EN {
+        ///Bit \[0\]: Take the AST1700 mode from SW_1700_EN instead of the strap.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_FORCE_1700_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Take the AST1700 mode from SW_1700_EN instead of the strap.
+        #[inline(always)]
+        pub const fn set_SW_FORCE_1700_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Take the LVDS drive strength from software.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_FORCE_LVDS_TX_DS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Take the LVDS drive strength from software.
+        #[inline(always)]
+        pub const fn set_SW_FORCE_LVDS_TX_DS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for LTPI_TOP_SW_FORCE_EN {
+        #[inline(always)]
+        fn default() -> LTPI_TOP_SW_FORCE_EN {
+            LTPI_TOP_SW_FORCE_EN(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_TOP_SW_FORCE_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_TOP_SW_FORCE_EN")
+                .field("SW_FORCE_1700_EN", &self.SW_FORCE_1700_EN())
+                .field("SW_FORCE_LVDS_TX_DS", &self.SW_FORCE_LVDS_TX_DS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_TOP_SW_FORCE_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_TOP_SW_FORCE_EN {{ SW_FORCE_1700_EN: {=bool:?}, SW_FORCE_LVDS_TX_DS: {=bool:?} }}",
+                self.SW_FORCE_1700_EN(), self.SW_FORCE_LVDS_TX_DS()
+            )
+        }
+    }
+    ///Software override values.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TOP_SW_FORCE_VAL(pub u32);
+    impl LTPI_TOP_SW_FORCE_VAL {
+        ///Bit \[0\]: AST1700 mode, used when SW_FORCE_1700_EN is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_1700_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: AST1700 mode, used when SW_FORCE_1700_EN is set.
+        #[inline(always)]
+        pub const fn set_SW_1700_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for LTPI_TOP_SW_FORCE_VAL {
+        #[inline(always)]
+        fn default() -> LTPI_TOP_SW_FORCE_VAL {
+            LTPI_TOP_SW_FORCE_VAL(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_TOP_SW_FORCE_VAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_TOP_SW_FORCE_VAL")
+                .field("SW_1700_EN", &self.SW_1700_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_TOP_SW_FORCE_VAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LTPI_TOP_SW_FORCE_VAL {{ SW_1700_EN: {=bool:?} }}", self.SW_1700_EN()
+            )
+        }
+    }
+    ///Counts training frames that arrived: detect, speed, configure and accept.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TRAIN_RX_FRM_CNT_LO(pub u32);
+    impl LTPI_TRAIN_RX_FRM_CNT_LO {
+        ///Bits \[15:0\] (read-only): Link detect frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_DET_FRM(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Link detect frames.
+        #[inline(always)]
+        pub const fn set_LINK_DET_FRM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[23:16\] (read-only): Link speed frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_SP_FRM(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Link speed frames.
+        #[inline(always)]
+        pub const fn set_LINK_SP_FRM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Configure and accept frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_ACC_FRM(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Configure and accept frames.
+        #[inline(always)]
+        pub const fn set_CON_ACC_FRM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for LTPI_TRAIN_RX_FRM_CNT_LO {
+        #[inline(always)]
+        fn default() -> LTPI_TRAIN_RX_FRM_CNT_LO {
+            LTPI_TRAIN_RX_FRM_CNT_LO(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_TRAIN_RX_FRM_CNT_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_TRAIN_RX_FRM_CNT_LO")
+                .field("LINK_DET_FRM", &self.LINK_DET_FRM())
+                .field("LINK_SP_FRM", &self.LINK_SP_FRM())
+                .field("CON_ACC_FRM", &self.CON_ACC_FRM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_TRAIN_RX_FRM_CNT_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_TRAIN_RX_FRM_CNT_LO {{ LINK_DET_FRM: {=u16:?}, LINK_SP_FRM: {=u8:?}, CON_ACC_FRM: {=u8:?} }}",
+                self.LINK_DET_FRM(), self.LINK_SP_FRM(), self.CON_ACC_FRM()
+            )
+        }
+    }
+    ///Counts training frames that were sent: detect, speed, configure and accept.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_TRAIN_TX_FRM_CNT_LO(pub u32);
+    impl LTPI_TRAIN_TX_FRM_CNT_LO {
+        ///Bits \[15:0\] (read-only): Link detect frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_DET_FRM(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Link detect frames.
+        #[inline(always)]
+        pub const fn set_LINK_DET_FRM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[23:16\] (read-only): Link speed frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_SP_FRM(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Link speed frames.
+        #[inline(always)]
+        pub const fn set_LINK_SP_FRM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Configure and accept frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_ACC_FRM(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Configure and accept frames.
+        #[inline(always)]
+        pub const fn set_CON_ACC_FRM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for LTPI_TRAIN_TX_FRM_CNT_LO {
+        #[inline(always)]
+        fn default() -> LTPI_TRAIN_TX_FRM_CNT_LO {
+            LTPI_TRAIN_TX_FRM_CNT_LO(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_TRAIN_TX_FRM_CNT_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_TRAIN_TX_FRM_CNT_LO")
+                .field("LINK_DET_FRM", &self.LINK_DET_FRM())
+                .field("LINK_SP_FRM", &self.LINK_SP_FRM())
+                .field("CON_ACC_FRM", &self.CON_ACC_FRM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_TRAIN_TX_FRM_CNT_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_TRAIN_TX_FRM_CNT_LO {{ LINK_DET_FRM: {=u16:?}, LINK_SP_FRM: {=u8:?}, CON_ACC_FRM: {=u8:?} }}",
+                self.LINK_DET_FRM(), self.LINK_SP_FRM(), self.CON_ACC_FRM()
+            )
+        }
+    }
+    ///Counts frames of a type that does not fit the state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_UNEXPECTED_FRM_CNT(pub u32);
+    impl LTPI_UNEXPECTED_FRM_CNT {
+        ///Bits \[7:0\] (read-only): In the advertise state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): In the advertise state.
+        #[inline(always)]
+        pub const fn set_AD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): In the configure and accept state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CON_ACC(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): In the configure and accept state.
+        #[inline(always)]
+        pub const fn set_CON_ACC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): In the operational state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OP(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): In the operational state.
+        #[inline(always)]
+        pub const fn set_OP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for LTPI_UNEXPECTED_FRM_CNT {
+        #[inline(always)]
+        fn default() -> LTPI_UNEXPECTED_FRM_CNT {
+            LTPI_UNEXPECTED_FRM_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_UNEXPECTED_FRM_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_UNEXPECTED_FRM_CNT")
+                .field("AD", &self.AD())
+                .field("CON_ACC", &self.CON_ACC())
+                .field("OP", &self.OP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_UNEXPECTED_FRM_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_UNEXPECTED_FRM_CNT {{ AD: {=u8:?}, CON_ACC: {=u8:?}, OP: {=u8:?} }}",
+                self.AD(), self.CON_ACC(), self.OP()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_VALUE32(pub u32);
+    impl LTPI_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for LTPI_VALUE32 {
+        #[inline(always)]
+        fn default() -> LTPI_VALUE32 {
+            LTPI_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LTPI_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///State of the link management.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LTPI_MANAGE_STATE {
+        ///Aligning for link detect.
+        LINK_DETECT_ALIGN = 0x0,
+        ///Link detect.
+        LINK_DETECT = 0x01,
+        ///Link speed.
+        LINK_SPEED = 0x02,
+        ///Waiting for the PLL setting.
+        WAIT_PLL_SET = 0x03,
+        ///Aligning for advertise.
+        ADVERTISE_ALIGN = 0x04,
+        ///Advertise.
+        ADVERTISE = 0x05,
+        ///Configure or accept.
+        CONFIG_ACCEPT = 0x06,
+        ///Operation.
+        OPERATION = 0x07,
+        _RESERVED_8 = 0x08,
+        _RESERVED_9 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl LTPI_MANAGE_STATE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LTPI_MANAGE_STATE {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LTPI_MANAGE_STATE {
+        #[inline(always)]
+        fn from(val: u8) -> LTPI_MANAGE_STATE {
+            LTPI_MANAGE_STATE::from_bits(val)
+        }
+    }
+    impl From<LTPI_MANAGE_STATE> for u8 {
+        #[inline(always)]
+        fn from(val: LTPI_MANAGE_STATE) -> u8 {
+            LTPI_MANAGE_STATE::to_bits(val)
+        }
+    }
+    ///PLL speed.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LTPI_PLL {
+        ///25 MHz.
+        PLL_25M = 0x0,
+        ///50 MHz.
+        PLL_50M = 0x01,
+        ///100 MHz.
+        PLL_100M = 0x02,
+        ///200 MHz.
+        PLL_200M = 0x03,
+        ///250 MHz.
+        PLL_250M = 0x04,
+        ///400 MHz.
+        PLL_400M = 0x05,
+        ///800 MHz.
+        PLL_800M = 0x06,
+        ///1 GHz.
+        PLL_1G = 0x07,
+    }
+    impl LTPI_PLL {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LTPI_PLL {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LTPI_PLL {
+        #[inline(always)]
+        fn from(val: u8) -> LTPI_PLL {
+            LTPI_PLL::from_bits(val)
+        }
+    }
+    impl From<LTPI_PLL> for u8 {
+        #[inline(always)]
+        fn from(val: LTPI_PLL) -> u8 {
+            LTPI_PLL::to_bits(val)
+        }
+    }
+    ///Link speed as a multiple of the base frequency.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LTPI_SPEED {
+        ///Base frequency times 1.
+        X1 = 0x0,
+        ///Times 2.
+        X2 = 0x01,
+        ///Times 3.
+        X3 = 0x02,
+        ///Times 4.
+        X4 = 0x03,
+        ///Times 6.
+        X6 = 0x04,
+        ///Times 8.
+        X8 = 0x05,
+        ///Times 10.
+        X10 = 0x06,
+        ///Times 12.
+        X12 = 0x07,
+        ///Times 16.
+        X16 = 0x08,
+        ///Times 24.
+        X24 = 0x09,
+        ///Times 32.
+        X32 = 0x0a,
+        ///Times 40.
+        X40 = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl LTPI_SPEED {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LTPI_SPEED {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LTPI_SPEED {
+        #[inline(always)]
+        fn from(val: u8) -> LTPI_SPEED {
+            LTPI_SPEED::from_bits(val)
+        }
+    }
+    impl From<LTPI_SPEED> for u8 {
+        #[inline(always)]
+        fn from(val: LTPI_SPEED) -> u8 {
+            LTPI_SPEED::to_bits(val)
+        }
+    }
+    ///State of a link side.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LTPI_STATE {
+        ///Link detect.
+        LINK_DETECT = 0x0,
+        ///Link speed.
+        LINK_SPEED = 0x01,
+        ///Advertise.
+        ADVERTISE = 0x02,
+        ///Configure or accept.
+        CONFIG_ACCEPT = 0x03,
+        ///Operational.
+        OPERATIONAL = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+        _RESERVED_8 = 0x08,
+        _RESERVED_9 = 0x09,
+        _RESERVED_a = 0x0a,
+        _RESERVED_b = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl LTPI_STATE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LTPI_STATE {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LTPI_STATE {
+        #[inline(always)]
+        fn from(val: u8) -> LTPI_STATE {
+            LTPI_STATE::from_bits(val)
+        }
+    }
+    impl From<LTPI_STATE> for u8 {
+        #[inline(always)]
+        fn from(val: LTPI_STATE) -> u8 {
+            LTPI_STATE::to_bits(val)
         }
     }
 }

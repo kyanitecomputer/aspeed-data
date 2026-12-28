@@ -1,0 +1,2412 @@
+# AST2700 LTPI link controller. Each instance has the controller at offset 0, the PHY at 0x200 and the TOP (LVDS pad and strap) registers at 0x800.
+# The registers of the PHY and of the TOP block are written in blocks of their own, with offsets from their own start.
+
+block/LTPI:
+  description: >
+    LTPI link controller: link state machine, error counters, I2C relays, OEM
+    AHB channel and GPIO defaults.
+  items:
+    - name: LINK_ST
+      description: >
+        Link state, speed and error flags. Reset 0.
+      byte_offset: 0x0
+      fieldset: LTPI_LINK_ST
+
+    - name: CAP_LOCAL
+      description: >
+        Speed capabilities and version of the local side. The reset value is
+        that of the A1 silicon. On A0 it is 0x000D6BFF. Reset 0x0093FF11.
+      byte_offset: 0x4
+      fieldset: LTPI_CAP_LOCAL
+
+    - name: CAP_REMOTE
+      description: >
+        Speed capabilities and version of the remote side. Reset 0.
+      byte_offset: 0x8
+      access: Read
+      fieldset: LTPI_CAP_REMOTE
+
+    - name: PF_ID_LOCAL
+      description: >
+        Platform ID of the local side. Reset 0.
+      byte_offset: 0xc
+      access: Read
+      fieldset: LTPI_PF_ID_LOCAL
+
+    - name: PF_ID_REMOTE
+      description: >
+        Platform ID of the remote side. Reset 0.
+      byte_offset: 0x10
+      access: Read
+      fieldset: LTPI_PF_ID_REMOTE
+
+    - name: AD_CAP_LOW_LOCAL
+      description: >
+        Advertised capability bytes 3:0 of the local side. Reset 0x7F00801F.
+      byte_offset: 0x14
+      fieldset: LTPI_VALUE32
+
+    - name: AD_CAP_HIGH_LOCAL
+      description: >
+        Advertised capability bytes 7:4 of the local side. Reset 0x0000FE3F.
+      byte_offset: 0x18
+      fieldset: LTPI_VALUE32
+
+    - name: AD_CAP_LOW_REMOTE
+      description: >
+        Advertised capability bytes 3:0 of the remote side. Reset 0.
+      byte_offset: 0x1c
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: AD_CAP_HIGH_REMOTE
+      description: >
+        Advertised capability bytes 7:4 of the remote side. Reset 0.
+      byte_offset: 0x20
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: DEFAULT_CON_LOW
+      description: >
+        Default configuration, bytes 3:0. Reset 0.
+      byte_offset: 0x24
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: DEFAULT_CON_HIGH
+      description: >
+        Default configuration, bytes 7:4. Reset 0.
+      byte_offset: 0x28
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: LINK_ALIGN_ERR_CNT
+      description: >
+        Counts alignment errors of the link. Reset 0.
+      byte_offset: 0x2c
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: LINK_LOST_ERR_CNT
+      description: >
+        Counts losses of the link. Reset 0.
+      byte_offset: 0x30
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: CRC_ERR_CNT
+      description: >
+        Counts frames with a CRC error. Reset 0.
+      byte_offset: 0x34
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: UNKNOWN_COMMA_ERR_CNT
+      description: >
+        Counts unknown comma symbols. Reset 0.
+      byte_offset: 0x38
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: LINK_SP_TO_ERR_CNT
+      description: >
+        Counts timeouts in the link speed state. Reset 0.
+      byte_offset: 0x3c
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: CON_ACC_TO_ERR_CNT
+      description: >
+        Counts timeouts in the configure and accept state. Reset 0.
+      byte_offset: 0x40
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: TRAIN_RX_FRM_CNT_LO
+      description: >
+        Counts training frames that arrived: detect, speed, configure and
+        accept. Reset 0.
+      byte_offset: 0x44
+      access: Read
+      fieldset: LTPI_TRAIN_RX_FRM_CNT_LO
+
+    - name: TRAIN_RX_FRM_CNT_HI
+      description: >
+        Counts advertise frames that arrived. Reset 0.
+      byte_offset: 0x48
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: TRAIN_TX_FRM_CNT_LO
+      description: >
+        Counts training frames that were sent: detect, speed, configure and
+        accept. Reset 0.
+      byte_offset: 0x4c
+      access: Read
+      fieldset: LTPI_TRAIN_TX_FRM_CNT_LO
+
+    - name: TRAIN_TX_FRM_CNT_HI
+      description: >
+        Counts advertise frames that were sent. Reset 0.
+      byte_offset: 0x50
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: OP_RX_FRM_CNT
+      description: >
+        Counts frames that arrived in the operational state. Reset 0.
+      byte_offset: 0x54
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: OP_TX_FRM_CNT
+      description: >
+        Counts frames that were sent in the operational state. Reset 0.
+      byte_offset: 0x58
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: LINK_EVENT_CNT
+      description: >
+        Counts of link events. Reset 0.
+      byte_offset: 0x5c
+      access: Read
+      fieldset: LTPI_LINK_EVENT_CNT
+
+    - name: UNEXPECTED_FRM_CNT
+      description: >
+        Counts frames of a type that does not fit the state. Reset 0.
+      byte_offset: 0x60
+      access: Read
+      fieldset: LTPI_UNEXPECTED_FRM_CNT
+
+    - name: CAP_ERR_FRM_CNT
+      description: >
+        Counts frames with capability problems. Reset 0.
+      byte_offset: 0x64
+      access: Read
+      fieldset: LTPI_CAP_ERR_FRM_CNT
+
+    - name: LINK_CTRL
+      description: >
+        Link control. Reset 0x00000400.
+      byte_offset: 0x80
+      fieldset: LTPI_LINK_CTRL
+
+    - name: INTR
+      description: >
+        Interrupt causes. Write 1 to clear. Reset 0.
+      byte_offset: 0x100
+      fieldset: LTPI_INTR
+
+    - name: INTR_EN
+      description: >
+        Interrupt enables, same bit positions as the causes, and more bits for
+        the errors of LINK_ST. Reset 0.
+      byte_offset: 0x104
+      fieldset: LTPI_INTR_EN
+
+    - name: LINK_MANAGE_ST
+      description: >
+        Link management state. Reset 0.
+      byte_offset: 0x108
+      access: Read
+      fieldset: LTPI_LINK_MANAGE_ST
+
+    - name: LINK_MANAGE_CTRL0
+      description: >
+        Link management control. Reset 0x80213211.
+      byte_offset: 0x10c
+      fieldset: LTPI_LINK_MANAGE_CTRL0
+
+    - name: LINK_MANAGE_CTRL1
+      description: >
+        Timeout of the advertise alignment. Reset 0x002625A0.
+      byte_offset: 0x110
+      fieldset: LTPI_VALUE32
+
+    - name: LINK_MANAGE_CTRL2
+      description: >
+        Advertise and link speed transmit limits. Reset 0x61A8FFFF.
+      byte_offset: 0x114
+      fieldset: LTPI_LINK_MANAGE_CTRL2
+
+    - name: CON_CAP_LOW_LOCAL
+      description: >
+        Configuration bytes 3:0 that the local side sends, set by software.
+        Reset 0.
+      byte_offset: 0x118
+      fieldset: LTPI_VALUE32
+
+    - name: CON_CAP_HIGH_LOCAL
+      description: >
+        Configuration bytes 7:4 that the local side sends, set by software.
+        Reset 0.
+      byte_offset: 0x11c
+      fieldset: LTPI_VALUE32
+
+    - name: MAC_DATA_IO_CTRL
+      description: >
+        Frame mix of the operational state. Reset 0x14.
+      byte_offset: 0x120
+      fieldset: LTPI_MAC_DATA_IO_CTRL
+
+    - name: AHB_CTRL0
+      description: >
+        Address mapping of the OEM AHB channel, windows 0 and 1. Reset 0.
+      byte_offset: 0x124
+      fieldset: LTPI_AHB_CTRL0
+
+    - name: AHB_CTRL1
+      description: >
+        Address mapping of the OEM AHB channel, windows 2 and 3. Reset 0.
+      byte_offset: 0x128
+      fieldset: LTPI_AHB_CTRL1
+
+    - name: CRC_OPTION
+      description: >
+        CRC options. Reset 0.
+      byte_offset: 0x12c
+      fieldset: LTPI_CRC_OPTION
+
+    - name: I2C_CTRL
+      description: >
+        I2C relay control. Reset 0x00310000.
+      byte_offset: 0x130
+      fieldset: LTPI_I2C_CTRL
+
+    - name: I2C_TIMING0
+      description: >
+        Master timing of the I2C channel, part 1, in microseconds. Values for
+        400 kHz. Reset 0x06060D06.
+      array:
+        len: 6
+        stride: 0x8
+      byte_offset: 0x134
+      fieldset: LTPI_I2C_TIMING0
+
+    - name: I2C_TIMING1
+      description: >
+        Master timing of the I2C channel, part 2. Values for 400 kHz. Reset
+        0x0A0A0D06.
+      array:
+        len: 6
+        stride: 0x8
+      byte_offset: 0x138
+      fieldset: LTPI_I2C_TIMING1
+
+    - name: I2C_SW_FORCE
+      description: >
+        Software override of two I2C channels. Register n holds channels 2n
+        and 2n + 1. Reset 0x03000300.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x164
+      fieldset: LTPI_I2C_SW_FORCE
+
+    - name: I2C_DEBUG
+      description: >
+        State of two I2C channels. Register n holds channels 2n and 2n + 1.
+        Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x170
+      access: Read
+      fieldset: LTPI_I2C_DEBUG
+
+    - name: I2C_TIMEOUT
+      description: >
+        Clock stretch timeout of all six I2C relays. The reset value is the 25
+        ms minimum of SMBus 3.1. Reset 0x002625A0.
+      byte_offset: 0x17c
+      fieldset: LTPI_I2C_TIMEOUT
+
+    - name: ID_SETTING
+      description: >
+        Identity that the local side announces. Reset 0x0011ABCD.
+      byte_offset: 0x180
+      fieldset: LTPI_ID_SETTING
+
+    - name: SW_FORCE
+      description: >
+        Software override of the partner kind. Reset 0.
+      byte_offset: 0x184
+      fieldset: LTPI_SW_FORCE
+
+    - name: OEM_BUS_SETTING
+      description: >
+        OEM channel control. Reset 0x02800400.
+      byte_offset: 0x188
+      fieldset: LTPI_OEM_BUS_SETTING
+
+    - name: OEM_AHB_SETTING
+      description: >
+        OEM AHB channel setting. Reset 0.
+      byte_offset: 0x18c
+      fieldset: LTPI_OEM_AHB_SETTING
+
+    - name: OEM_DBG0
+      description: >
+        Debug state of the OEM channel. Reset 0.
+      byte_offset: 0x190
+      access: Read
+      fieldset: LTPI_OEM_DBG0
+
+    - name: OEM_DBG1
+      description: >
+        Debug state of the OEM channel and monitor select. Reset 0.
+      byte_offset: 0x194
+      fieldset: LTPI_OEM_DBG1
+
+    - name: OEM_DBG2
+      description: >
+        Monitored OEM signals, selected by OEM_TOP_MONITOR_MUX. Reset 0.
+      byte_offset: 0x198
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: GPIO_SW_INIT
+      description: >
+        Applies the GPIO defaults. Reset 0.
+      byte_offset: 0x1a0
+      fieldset: LTPI_GPIO_SW_INIT
+
+    - name: GPIO_INIT
+      description: >
+        Default values of the normal-latency GPIOs. Register n holds GPIOs 32n
+        to 32n + 31. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x1a4
+      fieldset: LTPI_VALUE32
+
+    - name: GPIO_INIT4
+      description: >
+        Default values of the last normal-latency GPIOs and of the low-latency
+        GPIOs. Reset 0.
+      byte_offset: 0x1b4
+      fieldset: LTPI_GPIO_INIT4
+
+    - name: RX_LINK_DET_DATA
+      description: >
+        Bytes 2 to 4 of the last link detect frame that arrived. Reset 0.
+      byte_offset: 0x1b8
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: RX_LINK_SP_DATA
+      description: >
+        Bytes 2 to 4 of the last link speed frame that arrived. Reset 0.
+      byte_offset: 0x1bc
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: RX_AD_DATA
+      description: >
+        Bytes of the last advertise frame that arrived: 2 to 5, 6 to 9, then
+        10 to 12 in bits 23:0. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x1c0
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: RX_CON_ACC_DATA
+      description: >
+        Bytes 2 to 5 and 6 to 9 of the last configure or accept frame that
+        arrived. Reset 0.
+      array:
+        len: 2
+        stride: 0x4
+      byte_offset: 0x1cc
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: RX_CON_ACC_DATA2
+      description: >
+        Bytes 10 to 12 of the last configure or accept frame that arrived.
+        Reset 0.
+      byte_offset: 0x1d4
+      fieldset: LTPI_RX_CON_ACC_DATA2
+
+    - name: DATA_CH_CFG0
+      description: >
+        Data channel checks. Reset 0x3.
+      byte_offset: 0x1d8
+      fieldset: LTPI_DATA_CH_CFG0
+
+    - name: DATA_CH_CFG1
+      description: >
+        Timeout of the acknowledge wait of the data channel. Reset 0x9C40.
+      byte_offset: 0x1dc
+      fieldset: LTPI_VALUE32
+
+    - name: DATA_CH_INVLD_ADDR
+      description: >
+        Address of the last invalid data channel access. Reset 0.
+      byte_offset: 0x1e0
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: DATA_CH_INVLD_DATA
+      description: >
+        Data of the last invalid data channel access. Reset 0.
+      byte_offset: 0x1e4
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: DATA_CH_INVLD_DBG
+      description: >
+        Details of the last invalid data channel access and dropped frames.
+        Reset 0.
+      byte_offset: 0x1e8
+      access: Read
+      fieldset: LTPI_DATA_CH_INVLD_DBG
+
+    - name: DATA_CH_DROP_FRM_ADDR
+      description: >
+        Address of the last dropped frame. Reset 0.
+      byte_offset: 0x1ec
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: RX_NO_CLK
+      description: >
+        Detection of a missing receive clock. Reset 0x00000314.
+      byte_offset: 0x1f0
+      fieldset: LTPI_RX_NO_CLK
+
+    - name: PHY
+      description: >
+        The PHY of the link.
+      byte_offset: 0x200
+      block: LTPI_PHY
+
+    - name: TOP
+      description: >
+        LVDS pads, strap and pin swap of the link.
+      byte_offset: 0x800
+      block: LTPI_TOP
+
+block/LTPI_PHY:
+  description: >
+    PHY of an LTPI link. Registers are protected by PROT_KEY.
+  items:
+    - name: PHY_CTRL
+      description: >
+        Data rate of the PHY. Reset 0.
+      byte_offset: 0x0
+      fieldset: LTPI_PHY_PHY_CTRL
+
+    - name: PLL_CTRL
+      description: >
+        PHY clocks and PLL. Reset 0.
+      byte_offset: 0x4
+      fieldset: LTPI_PHY_PLL_CTRL
+
+    - name: PHY_ALIGN_CTRL
+      description: >
+        Alignment. Reset 0x2.
+      byte_offset: 0x8
+      fieldset: LTPI_PHY_PHY_ALIGN_CTRL
+
+    - name: HW_RETRY_CTRL0
+      description: >
+        Timeout count of the hardware retry when link detect is stuck. Reset
+        0.
+      byte_offset: 0x14
+      fieldset: LTPI_VALUE32
+
+    - name: HW_RETRY_CTRL1
+      description: >
+        Hardware retry setup. Reset 0x00050000.
+      byte_offset: 0x18
+      fieldset: LTPI_PHY_HW_RETRY_CTRL1
+
+    - name: HW_RETRY_CTRL2
+      description: >
+        Hardware retry timing. Reset 0x00000A0A.
+      byte_offset: 0x1c
+      fieldset: LTPI_PHY_HW_RETRY_CTRL2
+
+    - name: HW_RETRY_CNT0
+      description: >
+        Counts of hardware retries by cause. Reset 0.
+      byte_offset: 0x20
+      access: Read
+      fieldset: LTPI_PHY_HW_RETRY_CNT0
+
+    - name: HW_RETRY_CNT1
+      description: >
+        Number of times the hardware retry flow started. Reset 0.
+      byte_offset: 0x24
+      access: Read
+      fieldset: LTPI_VALUE32
+
+    - name: PAT_CHK_CFG
+      description: >
+        Test pattern. Reset 0.
+      byte_offset: 0x28
+      fieldset: LTPI_PHY_PAT_CHK_CFG
+
+    - name: RX_CHK_CNT
+      description: >
+        Length of the receive pattern check. Reset 0x0000FFFF.
+      byte_offset: 0x2c
+      fieldset: LTPI_VALUE32
+
+    - name: RX_PAT_CHK_FLAG
+      description: >
+        Result of the receive pattern check. Reset 0.
+      byte_offset: 0x30
+      access: Read
+      fieldset: LTPI_PHY_RX_PAT_CHK_FLAG
+
+    - name: PROT_KEY
+      description: >
+        Write protection of the PHY registers. Write 0x1728AACC to unlock, any
+        other value locks again. Reset 0.
+      byte_offset: 0x34
+      fieldset: LTPI_VALUE32
+
+    - name: TX_DEBUG
+      description: >
+        Debug override of the transmitted symbol. Reset 0.
+      byte_offset: 0x38
+      fieldset: LTPI_PHY_TX_DEBUG
+
+    - name: RX_DEBUG
+      description: >
+        Last received 10-bit symbol. Reset 0.
+      byte_offset: 0x3c
+      access: Read
+      fieldset: LTPI_PHY_RX_DEBUG
+
+    - name: RX_FIFO_RD0
+      description: >
+        Receive FIFO data on the read side. Reset 0.
+      byte_offset: 0x40
+      access: Read
+      fieldset: LTPI_PHY_RX_FIFO_RD0
+
+    - name: RX_FIFO_WR0
+      description: >
+        Receive FIFO data on the write side. Reset 0.
+      byte_offset: 0x48
+      access: Read
+      fieldset: LTPI_PHY_RX_FIFO_WR0
+
+    - name: RX_DEBUG1
+      description: >
+        K28.6 detection. Reset 0.
+      byte_offset: 0x50
+      access: Read
+      fieldset: LTPI_PHY_RX_DEBUG1
+
+block/LTPI_TOP:
+  description: >
+    LVDS pads, strap and pin swap of an LTPI link.
+  items:
+    - name: LVDS_TX_CTRL
+      description: >
+        LVDS transmitter pads 0 and 1. Reset 0x00410041.
+      byte_offset: 0x0
+      fieldset: LTPI_TOP_LVDS_TX_CTRL
+
+    - name: LVDS_RX_CTRL
+      description: >
+        LVDS receiver pads 0 and 1. Reset 0x00010001.
+      byte_offset: 0x4
+      fieldset: LTPI_TOP_LVDS_RX_CTRL
+
+    - name: STRAP_VAL
+      description: >
+        Strap. Reset 0.
+      byte_offset: 0xc
+      access: Read
+      fieldset: LTPI_TOP_STRAP_VAL
+
+    - name: SW_FORCE_EN
+      description: >
+        Software override. Reset 0.
+      byte_offset: 0x10
+      fieldset: LTPI_TOP_SW_FORCE_EN
+
+    - name: SW_FORCE_VAL
+      description: >
+        Software override values. Reset 0.
+      byte_offset: 0x14
+      fieldset: LTPI_TOP_SW_FORCE_VAL
+
+    - name: PASSWORD
+      description: >
+        Password register. Reset 0xBEEFCACA.
+      byte_offset: 0x18
+      fieldset: LTPI_VALUE32
+
+    - name: ID_SETTING
+      description: >
+        Identity of the link. Reset 0x0011ABCD.
+      byte_offset: 0x1c
+      fieldset: LTPI_TOP_ID_SETTING
+
+    - name: PN_SWAP
+      description: >
+        Swaps the P and N wires of the pads. Reset 0.
+      byte_offset: 0x20
+      fieldset: LTPI_TOP_PN_SWAP
+
+    - name: LVDS_DEBUG
+      description: >
+        Level of the receiver pads. Reset 0.
+      byte_offset: 0x24
+      access: Read
+      fieldset: LTPI_TOP_LVDS_DEBUG
+
+fieldset/LTPI_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/LTPI_INTR:
+  description: >
+    Interrupt causes.
+  fields:
+    - name: AD_READY
+      description: >
+        Bit [0] (write 1 to clear): Advertise state is ready.
+      bit_offset: 0
+      bit_size: 1
+    - name: CON_READY
+      description: >
+        Bit [1] (write 1 to clear): Configure state is ready.
+      bit_offset: 1
+      bit_size: 1
+    - name: AD_LINK_LOST_ERR
+      description: >
+        Bit [2] (write 1 to clear): Link lost in the advertise state.
+      bit_offset: 2
+      bit_size: 1
+    - name: CON_OR_ACC_LINK_LOST_ERR
+      description: >
+        Bit [3] (write 1 to clear): Link lost in the configure or accept
+        state.
+      bit_offset: 3
+      bit_size: 1
+    - name: OP_LINK_LOST_ERR
+      description: >
+        Bit [4] (write 1 to clear): Link lost in the operational state.
+      bit_offset: 4
+      bit_size: 1
+    - name: HW_RETRY_TO_ERR
+      description: >
+        Bit [10] (write 1 to clear): Hardware retry timeout.
+      bit_offset: 10
+      bit_size: 1
+    - name: HW_RETRY_LINK_DET_STUCK_TO_ERR
+      description: >
+        Bit [11] (write 1 to clear): Hardware retry: link detect stuck
+        timeout.
+      bit_offset: 11
+      bit_size: 1
+    - name: AD_ALIGN_TO
+      description: >
+        Bit [12] (write 1 to clear): Advertise alignment timeout.
+      bit_offset: 12
+      bit_size: 1
+    - name: I2C0_TO_ERR
+      description: >
+        Bit [16] (write 1 to clear): I2C channel 0 timeout.
+      bit_offset: 16
+      bit_size: 1
+    - name: I2C1_TO_ERR
+      description: >
+        Bit [17] (write 1 to clear): I2C channel 1 timeout.
+      bit_offset: 17
+      bit_size: 1
+    - name: I2C2_TO_ERR
+      description: >
+        Bit [18] (write 1 to clear): I2C channel 2 timeout.
+      bit_offset: 18
+      bit_size: 1
+    - name: I2C3_TO_ERR
+      description: >
+        Bit [19] (write 1 to clear): I2C channel 3 timeout.
+      bit_offset: 19
+      bit_size: 1
+    - name: I2C4_TO_ERR
+      description: >
+        Bit [20] (write 1 to clear): I2C channel 4 timeout.
+      bit_offset: 20
+      bit_size: 1
+    - name: I2C5_TO_ERR
+      description: >
+        Bit [21] (write 1 to clear): I2C channel 5 timeout.
+      bit_offset: 21
+      bit_size: 1
+    - name: DATA_CH_INVALID_ACCESS
+      description: >
+        Bit [22] (write 1 to clear): Data channel got an invalid access.
+      bit_offset: 22
+      bit_size: 1
+    - name: DATA_CH_DROP_FRAME
+      description: >
+        Bit [23] (write 1 to clear): Data channel dropped a frame.
+      bit_offset: 23
+      bit_size: 1
+    - name: LINK_HALT
+      description: >
+        Bit [24] (write 1 to clear): Link halted.
+      bit_offset: 24
+      bit_size: 1
+    - name: LINK_SW_RST_INTR
+      description: >
+        Bit [25] (write 1 to clear): Link reset by software.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/LTPI_INTR_EN:
+  description: >
+    Interrupt enables.
+  fields:
+    - name: AD_READY_EN
+      description: >
+        Bit [0]: Advertise state is ready.
+      bit_offset: 0
+      bit_size: 1
+    - name: CON_READY_EN
+      description: >
+        Bit [1]: Configure state is ready.
+      bit_offset: 1
+      bit_size: 1
+    - name: AD_LINK_LOST_ERR_EN
+      description: >
+        Bit [2]: Link lost in the advertise state.
+      bit_offset: 2
+      bit_size: 1
+    - name: CON_OR_ACC_LINK_LOST_ERR_EN
+      description: >
+        Bit [3]: Link lost in the configure or accept state.
+      bit_offset: 3
+      bit_size: 1
+    - name: OP_LINK_LOST_ERR_EN
+      description: >
+        Bit [4]: Link lost in the operational state.
+      bit_offset: 4
+      bit_size: 1
+    - name: LINK_LOST_ERR_EN
+      description: >
+        Bit [5]: Link lost.
+      bit_offset: 5
+      bit_size: 1
+    - name: FRM_CRC_ERR_EN
+      description: >
+        Bit [6]: Frame CRC error.
+      bit_offset: 6
+      bit_size: 1
+    - name: UNKNOWN_COMMA_ERR_EN
+      description: >
+        Bit [7]: Unknown comma symbol.
+      bit_offset: 7
+      bit_size: 1
+    - name: LINK_SP_TO_ERR_EN
+      description: >
+        Bit [8]: Timeout in the link speed state.
+      bit_offset: 8
+      bit_size: 1
+    - name: CON_ACC_TO_ERR_EN
+      description: >
+        Bit [9]: Timeout in the configure and accept state.
+      bit_offset: 9
+      bit_size: 1
+    - name: HW_RETRY_TO_ERR_EN
+      description: >
+        Bit [10]: Hardware retry timeout.
+      bit_offset: 10
+      bit_size: 1
+    - name: HW_RETRY_LINK_DET_STUCK_TO_ERR_EN
+      description: >
+        Bit [11]: Hardware retry: link detect stuck timeout.
+      bit_offset: 11
+      bit_size: 1
+    - name: AD_ALIGN_TO_EN
+      description: >
+        Bit [12]: Advertise alignment timeout.
+      bit_offset: 12
+      bit_size: 1
+    - name: I2C0_TO_ERR_EN
+      description: >
+        Bit [16]: I2C channel 0 timeout.
+      bit_offset: 16
+      bit_size: 1
+    - name: I2C1_TO_ERR_EN
+      description: >
+        Bit [17]: I2C channel 1 timeout.
+      bit_offset: 17
+      bit_size: 1
+    - name: I2C2_TO_ERR_EN
+      description: >
+        Bit [18]: I2C channel 2 timeout.
+      bit_offset: 18
+      bit_size: 1
+    - name: I2C3_TO_ERR_EN
+      description: >
+        Bit [19]: I2C channel 3 timeout.
+      bit_offset: 19
+      bit_size: 1
+    - name: I2C4_TO_ERR_EN
+      description: >
+        Bit [20]: I2C channel 4 timeout.
+      bit_offset: 20
+      bit_size: 1
+    - name: I2C5_TO_ERR_EN
+      description: >
+        Bit [21]: I2C channel 5 timeout.
+      bit_offset: 21
+      bit_size: 1
+    - name: DATA_CH_INVALID_ACCESS_EN
+      description: >
+        Bit [22]: Data channel got an invalid access.
+      bit_offset: 22
+      bit_size: 1
+    - name: DATA_CH_DROP_FRAME_EN
+      description: >
+        Bit [23]: Data channel dropped a frame.
+      bit_offset: 23
+      bit_size: 1
+    - name: LINK_HALT_INTR_EN
+      description: >
+        Bit [24]: Link halted.
+      bit_offset: 24
+      bit_size: 1
+    - name: LINK_SW_RST_INTR_EN
+      description: >
+        Bit [25]: Link reset by software.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/LTPI_I2C_SW_FORCE:
+  description: >
+    Software override of two I2C channels. EVEN is channel 2n, ODD is channel
+    2n + 1.
+  fields:
+    - name: EVEN_SW_SCL_I_ENABLE
+      description: >
+        Bit [0]: Use EVEN_SW_SCL_I.
+      bit_offset: 0
+      bit_size: 1
+    - name: EVEN_SW_SCL_I
+      description: >
+        Bit [1]: Software SCL input value.
+      bit_offset: 1
+      bit_size: 1
+    - name: EVEN_SW_SDA_I_ENABLE
+      description: >
+        Bit [2]: Use EVEN_SW_SDA_I.
+      bit_offset: 2
+      bit_size: 1
+    - name: EVEN_SW_SDA_I
+      description: >
+        Bit [3]: Software SDA input value.
+      bit_offset: 3
+      bit_size: 1
+    - name: EVEN_SW_SCL_OE_ENABLE
+      description: >
+        Bit [4]: Use EVEN_SW_SCL_OE.
+      bit_offset: 4
+      bit_size: 1
+    - name: EVEN_SW_SCL_OE
+      description: >
+        Bit [5]: Software SCL output enable value.
+      bit_offset: 5
+      bit_size: 1
+    - name: EVEN_SW_SDA_OE_ENABLE
+      description: >
+        Bit [6]: Use EVEN_SW_SDA_OE.
+      bit_offset: 6
+      bit_size: 1
+    - name: EVEN_SW_SDA_OE
+      description: >
+        Bit [7]: Software SDA output enable value.
+      bit_offset: 7
+      bit_size: 1
+    - name: EVEN_DEGLITCH_LEVEL
+      description: >
+        Bits [9:8]: Glitch filter level.
+      bit_offset: 8
+      bit_size: 2
+    - name: EVEN_SW_SCL_O_ENABLE
+      description: >
+        Bit [10]: Use the software SCL output.
+      bit_offset: 10
+      bit_size: 1
+    - name: EVEN_SW_SDA_O_ENABLE
+      description: >
+        Bit [11]: Use the software SDA output.
+      bit_offset: 11
+      bit_size: 1
+    - name: ODD_SW_SCL_I_ENABLE
+      description: >
+        Bit [16]: Use ODD_SW_SCL_I.
+      bit_offset: 16
+      bit_size: 1
+    - name: ODD_SW_SCL_I
+      description: >
+        Bit [17]: Software SCL input value.
+      bit_offset: 17
+      bit_size: 1
+    - name: ODD_SW_SDA_I_ENABLE
+      description: >
+        Bit [18]: Use ODD_SW_SDA_I.
+      bit_offset: 18
+      bit_size: 1
+    - name: ODD_SW_SDA_I
+      description: >
+        Bit [19]: Software SDA input value.
+      bit_offset: 19
+      bit_size: 1
+    - name: ODD_SW_SCL_OE_ENABLE
+      description: >
+        Bit [20]: Use ODD_SW_SCL_OE.
+      bit_offset: 20
+      bit_size: 1
+    - name: ODD_SW_SCL_OE
+      description: >
+        Bit [21]: Software SCL output enable value.
+      bit_offset: 21
+      bit_size: 1
+    - name: ODD_SW_SDA_OE_ENABLE
+      description: >
+        Bit [22]: Use ODD_SW_SDA_OE.
+      bit_offset: 22
+      bit_size: 1
+    - name: ODD_SW_SDA_OE
+      description: >
+        Bit [23]: Software SDA output enable value.
+      bit_offset: 23
+      bit_size: 1
+    - name: ODD_DEGLITCH_LEVEL
+      description: >
+        Bits [25:24]: Glitch filter level.
+      bit_offset: 24
+      bit_size: 2
+    - name: ODD_SW_SCL_O_ENABLE
+      description: >
+        Bit [26]: Use the software SCL output.
+      bit_offset: 26
+      bit_size: 1
+    - name: ODD_SW_SDA_O_ENABLE
+      description: >
+        Bit [27]: Use the software SDA output.
+      bit_offset: 27
+      bit_size: 1
+
+fieldset/LTPI_I2C_DEBUG:
+  description: >
+    State machines of two I2C channels. EVEN is channel 2n, ODD is channel 2n
+    + 1.
+  fields:
+    - name: EVEN_SMB_STATE
+      description: >
+        Bits [3:0] (read-only): SMBus state.
+      bit_offset: 0
+      bit_size: 4
+    - name: EVEN_RELAY_STATE
+      description: >
+        Bits [8:4] (read-only): Relay state.
+      bit_offset: 4
+      bit_size: 5
+    - name: ODD_SMB_STATE
+      description: >
+        Bits [19:16] (read-only): SMBus state.
+      bit_offset: 16
+      bit_size: 4
+    - name: ODD_RELAY_STATE
+      description: >
+        Bits [24:20] (read-only): Relay state.
+      bit_offset: 20
+      bit_size: 5
+
+fieldset/LTPI_LINK_ST:
+  description: >
+    Link state, speed and error flags.
+  fields:
+    - name: LINK_ALIGN
+      description: >
+        Bit [0] (read-only): 0 = link not aligned, 1 = aligned.
+      bit_offset: 0
+      bit_size: 1
+    - name: LINK_LOST_ERR
+      description: >
+        Bit [1] (write 1 to clear): The link was lost.
+      bit_offset: 1
+      bit_size: 1
+    - name: FRM_CRC_ERR
+      description: >
+        Bit [2] (write 1 to clear): A frame had a wrong CRC.
+      bit_offset: 2
+      bit_size: 1
+    - name: UNKNOWN_COMMA_ERR
+      description: >
+        Bit [3] (write 1 to clear): A comma symbol that is not known arrived.
+      bit_offset: 3
+      bit_size: 1
+    - name: LINK_SP_TO_ERR
+      description: >
+        Bit [4] (write 1 to clear): Timeout in the link speed state.
+      bit_offset: 4
+      bit_size: 1
+    - name: CON_ACC_TO_ERR
+      description: >
+        Bit [5] (write 1 to clear): Timeout in the configure and accept state.
+      bit_offset: 5
+      bit_size: 1
+    - name: DDR_MODE
+      description: >
+        Bit [7] (read-only): Data rate: 0 = SDR, 1 = DDR.
+      bit_offset: 7
+      bit_size: 1
+    - name: SPEED
+      description: >
+        Bits [11:8] (read-only): Link speed as a multiple of the base
+        frequency.
+      bit_offset: 8
+      bit_size: 4
+      enum: LTPI_SPEED
+    - name: REMOTE_STATE
+      description: >
+        Bits [15:12] (read-only): State of the remote link.
+      bit_offset: 12
+      bit_size: 4
+      enum: LTPI_STATE
+    - name: LOCAL_STATE
+      description: >
+        Bits [19:16] (read-only): State of the local link.
+      bit_offset: 16
+      bit_size: 4
+      enum: LTPI_STATE
+
+fieldset/LTPI_CAP_LOCAL:
+  description: >
+    Speed capabilities and version of the local side. The reset value is that
+    of the A1 silicon. On A0 it is 0x000D6BFF.
+  fields:
+    - name: MINOR_VER
+      description: >
+        Bits [3:0] (read-only): Minor version, BCD.
+      bit_offset: 0
+      bit_size: 4
+    - name: MAJOR_VER
+      description: >
+        Bits [7:4] (read-only): Major version, BCD.
+      bit_offset: 4
+      bit_size: 4
+    - name: SP_CAP
+      description: >
+        Bits [23:8]: Speed capability bits that the local side announces.
+      bit_offset: 8
+      bit_size: 16
+
+fieldset/LTPI_CAP_REMOTE:
+  description: >
+    Speed capabilities and version of the remote side.
+  fields:
+    - name: MINOR_VER
+      description: >
+        Bits [3:0] (read-only): Minor version, BCD.
+      bit_offset: 0
+      bit_size: 4
+    - name: MAJOR_VER
+      description: >
+        Bits [7:4] (read-only): Major version, BCD.
+      bit_offset: 4
+      bit_size: 4
+    - name: SP_CAP
+      description: >
+        Bits [23:8] (read-only): Speed capability bits that the remote side
+        announced.
+      bit_offset: 8
+      bit_size: 16
+
+fieldset/LTPI_PF_ID_LOCAL:
+  description: >
+    Platform ID of the local side.
+  fields:
+    - name: PF_ID
+      description: >
+        Bits [15:0] (read-only): Platform ID.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/LTPI_PF_ID_REMOTE:
+  description: >
+    Platform ID of the remote side.
+  fields:
+    - name: PF_ID
+      description: >
+        Bits [15:0] (read-only): Platform ID.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/LTPI_TRAIN_RX_FRM_CNT_LO:
+  description: >
+    Counts training frames that arrived: detect, speed, configure and accept.
+  fields:
+    - name: LINK_DET_FRM
+      description: >
+        Bits [15:0] (read-only): Link detect frames.
+      bit_offset: 0
+      bit_size: 16
+    - name: LINK_SP_FRM
+      description: >
+        Bits [23:16] (read-only): Link speed frames.
+      bit_offset: 16
+      bit_size: 8
+    - name: CON_ACC_FRM
+      description: >
+        Bits [31:24] (read-only): Configure and accept frames.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LTPI_TRAIN_TX_FRM_CNT_LO:
+  description: >
+    Counts training frames that were sent: detect, speed, configure and
+    accept.
+  fields:
+    - name: LINK_DET_FRM
+      description: >
+        Bits [15:0] (read-only): Link detect frames.
+      bit_offset: 0
+      bit_size: 16
+    - name: LINK_SP_FRM
+      description: >
+        Bits [23:16] (read-only): Link speed frames.
+      bit_offset: 16
+      bit_size: 8
+    - name: CON_ACC_FRM
+      description: >
+        Bits [31:24] (read-only): Configure and accept frames.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LTPI_LINK_EVENT_CNT:
+  description: >
+    Counts of link events.
+  fields:
+    - name: LINK_LOST_AD
+      description: >
+        Bits [7:0] (read-only): Link losses in the advertise state.
+      bit_offset: 0
+      bit_size: 8
+    - name: LINK_LOST_CON_ACC
+      description: >
+        Bits [15:8] (read-only): Link losses in the configure and accept
+        state.
+      bit_offset: 8
+      bit_size: 8
+    - name: LINK_LOST_OP
+      description: >
+        Bits [23:16] (read-only): Link losses in the operational state.
+      bit_offset: 16
+      bit_size: 8
+    - name: AD_ALIGN_TO
+      description: >
+        Bits [27:24] (read-only): Advertise alignment timeouts.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/LTPI_UNEXPECTED_FRM_CNT:
+  description: >
+    Counts frames of a type that does not fit the state.
+  fields:
+    - name: AD
+      description: >
+        Bits [7:0] (read-only): In the advertise state.
+      bit_offset: 0
+      bit_size: 8
+    - name: CON_ACC
+      description: >
+        Bits [15:8] (read-only): In the configure and accept state.
+      bit_offset: 8
+      bit_size: 8
+    - name: OP
+      description: >
+        Bits [23:16] (read-only): In the operational state.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/LTPI_CAP_ERR_FRM_CNT:
+  description: >
+    Counts frames with capability problems.
+  fields:
+    - name: UNKNOWN_AD_CAP_TYPE
+      description: >
+        Bits [7:0] (read-only): Advertise frames with an unknown capability
+        type.
+      bit_offset: 0
+      bit_size: 8
+    - name: UNKNOWN_COM
+      description: >
+        Bits [15:8] (read-only): Frames with an unknown command.
+      bit_offset: 8
+      bit_size: 8
+    - name: CON_ACC_CAP_ERR
+      description: >
+        Bits [19:16] (read-only): Configure or accept frames with a capability
+        error.
+      bit_offset: 16
+      bit_size: 4
+
+fieldset/LTPI_LINK_CTRL:
+  description: >
+    Link control.
+  fields:
+    - name: LINK_SW_RST
+      description: >
+        Bit [0]: Reset the link by software.
+      bit_offset: 0
+      bit_size: 1
+    - name: LINK_RETRAIN_REQ
+      description: >
+        Bit [1]: Request a new link training.
+      bit_offset: 1
+      bit_size: 1
+    - name: I2C_RST
+      description: >
+        Bits [7:2]: Reset of the I2C channels, bit n for channel n - 2.
+      bit_offset: 2
+      bit_size: 6
+    - name: DATA_CH_RST
+      description: >
+        Bit [9]: Reset the data channel.
+      bit_offset: 9
+      bit_size: 1
+    - name: AUTO_CON_ST
+      description: >
+        Bit [10]: 1 = move to the configure state automatically.
+      bit_offset: 10
+      bit_size: 1
+    - name: TRIG_CON_ST
+      description: >
+        Bit [11]: Trigger the move to the configure state.
+      bit_offset: 11
+      bit_size: 1
+
+fieldset/LTPI_LINK_MANAGE_ST:
+  description: >
+    Link management state.
+  fields:
+    - name: MANAGE_ST
+      description: >
+        Bits [3:0] (read-only): State of the link management.
+      bit_offset: 0
+      bit_size: 4
+      enum: LTPI_MANAGE_STATE
+    - name: SP_INTERSECTION
+      description: >
+        Bits [23:8] (read-only): Speed capabilities that both sides support.
+      bit_offset: 8
+      bit_size: 16
+    - name: LINK_PARTNER
+      description: >
+        Bit [24] (read-only): Kind of partner: 0 = FPGA, 1 = AST1700 or
+        AST2700.
+      bit_offset: 24
+      bit_size: 1
+    - name: LINK_OP_STABLE
+      description: >
+        Bit [28] (read-only): Set when LINK_OP_STABLE_CHKNUM good frames were
+        seen in the operational state.
+      bit_offset: 28
+      bit_size: 1
+    - name: LINK_OP_UNSTABLE
+      description: >
+        Bit [29] (read-only): Set when bad frames arrive while fewer than
+        LINK_OP_STABLE_CHKNUM good ones were seen in the operational state.
+      bit_offset: 29
+      bit_size: 1
+
+fieldset/LTPI_LINK_MANAGE_CTRL0:
+  description: >
+    Link management control.
+  fields:
+    - name: RX_LINK_SP_FRM_NUM
+      description: >
+        Bits [3:0]: Link speed frames to receive before the move to advertise
+        (device side).
+      bit_offset: 0
+      bit_size: 4
+    - name: TX_LINK_SP_FRM_NUM
+      description: >
+        Bits [7:4]: Link speed frames to send before the move to advertise
+        (host side).
+      bit_offset: 4
+      bit_size: 4
+    - name: CON_FRM_NOCHK
+      description: >
+        Bit [8]: Do not check the frames of the configure state.
+      bit_offset: 8
+      bit_size: 1
+    - name: CON_IO_FRM_CRC_ERR_EN
+      description: >
+        Bit [9]: Enable the CRC error limit of the configure state.
+      bit_offset: 9
+      bit_size: 1
+    - name: CON_IO_FRM_CRC_ERR_NUM
+      description: >
+        Bits [15:12]: Number of CRC errors tolerated in the configure state.
+      bit_offset: 12
+      bit_size: 4
+    - name: LINK_PARTNER_CHKNUM
+      description: >
+        Bits [19:16]: Number of frames to check for the partner kind.
+      bit_offset: 16
+      bit_size: 4
+    - name: LINK_MANAGE_CNT_CLR
+      description: >
+        Bit [20]: Clear the link management counters.
+      bit_offset: 20
+      bit_size: 1
+    - name: LINK_HALT_EN
+      description: >
+        Bit [21]: Enable halting the link.
+      bit_offset: 21
+      bit_size: 1
+    - name: LINK_SW_RST_EN
+      description: >
+        Bit [22]: Enable the link software reset.
+      bit_offset: 22
+      bit_size: 1
+    - name: LINK_OP_STABLE_CHKNUM
+      description: >
+        Bits [31:24]: Number of good frames in the operational state after
+        which LINK_OP_STABLE is set.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LTPI_LINK_MANAGE_CTRL2:
+  description: >
+    Advertise and link speed transmit limits.
+  fields:
+    - name: TX_LINK_DET_FRM_NUM
+      description: >
+        Bits [7:0]: Number of link detect frames to send.
+      bit_offset: 0
+      bit_size: 8
+    - name: TX_LINK_SP_FRM_TO_NUM
+      description: >
+        Bits [15:8]: Timeout count of link speed sending.
+      bit_offset: 8
+      bit_size: 8
+    - name: AD_TX_TIMEOUT_NUM
+      description: >
+        Bits [31:16]: Timeout count of advertise sending.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LTPI_MAC_DATA_IO_CTRL:
+  description: >
+    Frame mix of the operational state.
+  fields:
+    - name: CONS_DATA_FRM_NUM
+      description: >
+        Bits [9:0]: Number of data frames sent in a row.
+      bit_offset: 0
+      bit_size: 10
+    - name: WITHOUT_IO_FRM
+      description: >
+        Bit [16]: Send no I/O frames.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/LTPI_AHB_CTRL0:
+  description: >
+    Address mapping of the OEM AHB channel, windows 0 and 1.
+  fields:
+    - name: AHB_ADDR_MAP0
+      description: >
+        Bits [9:0]: Address map of window 0.
+      bit_offset: 0
+      bit_size: 10
+    - name: AHB_ADDR_MAP1
+      description: >
+        Bits [25:16]: Address map of window 1.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/LTPI_AHB_CTRL1:
+  description: >
+    Address mapping of the OEM AHB channel, windows 2 and 3.
+  fields:
+    - name: AHB_ADDR_MAP2
+      description: >
+        Bits [9:0]: Address map of window 2.
+      bit_offset: 0
+      bit_size: 10
+    - name: AHB_ADDR_MAP3
+      description: >
+        Bits [25:16]: Address map of window 3.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/LTPI_CRC_OPTION:
+  description: >
+    CRC options.
+  fields:
+    - name: CRC_SW_FORCE
+      description: >
+        Bit [0]: 1 = use the two bits above for the CRC.
+      bit_offset: 0
+      bit_size: 1
+    - name: SW_CRC_IN_LSB_FIRST
+      description: >
+        Bit [1]: With CRC_SW_FORCE: 0 = input is taken MSB first, 1 = LSB
+        first.
+      bit_offset: 1
+      bit_size: 1
+    - name: SW_CRC_OUT_ML_FIRST
+      description: >
+        Bit [2]: With CRC_SW_FORCE: 0 = result as calculated, 1 = result
+        bit-reversed.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/LTPI_I2C_CTRL:
+  description: >
+    I2C relay control.
+  fields:
+    - name: SLV_EN
+      description: >
+        Bits [5:0]: Enable of the slave side, bit n for channel n.
+      bit_offset: 0
+      bit_size: 6
+    - name: SLV_MST_SWITCH_SW_EN
+      description: >
+        Bit [8]: Enable the software switch between slave and master.
+      bit_offset: 8
+      bit_size: 1
+    - name: TX_CNT
+      description: >
+        Bits [19:16]: Count of the messages.
+      bit_offset: 16
+      bit_size: 4
+    - name: TX_ECHO_CNT
+      description: >
+        Bits [23:20]: Count of the echo messages.
+      bit_offset: 20
+      bit_size: 4
+
+fieldset/LTPI_I2C_TIMING0:
+  description: >
+    Master timing of the I2C channel, part 1, in microseconds. Values for 400
+    kHz.
+  fields:
+    - name: SCL_HI
+      description: >
+        Bits [5:0]: High period of SCL.
+      bit_offset: 0
+      bit_size: 6
+    - name: SCL_LO
+      description: >
+        Bits [13:8]: Low period of SCL.
+      bit_offset: 8
+      bit_size: 6
+    - name: RESTART_SETUP
+      description: >
+        Bits [21:16]: Setup time of a repeated start.
+      bit_offset: 16
+      bit_size: 6
+    - name: START_HOLD
+      description: >
+        Bits [29:24]: Hold time of a start.
+      bit_offset: 24
+      bit_size: 6
+
+fieldset/LTPI_I2C_TIMING1:
+  description: >
+    Master timing of the I2C channel, part 2. Values for 400 kHz.
+  fields:
+    - name: STOP_SETUP
+      description: >
+        Bits [5:0]: Setup time of a stop, in microseconds.
+      bit_offset: 0
+      bit_size: 6
+    - name: TBUF
+      description: >
+        Bits [13:8]: Bus free time, in microseconds.
+      bit_offset: 8
+      bit_size: 6
+    - name: SDA_SETUP
+      description: >
+        Bits [23:16]: Setup time of SDA, in units of 10 ns.
+      bit_offset: 16
+      bit_size: 8
+    - name: CNT_01US
+      description: >
+        Bits [31:24]: Clock count of the time base for the timing fields.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LTPI_I2C_TIMEOUT:
+  description: >
+    Clock stretch timeout of all six I2C relays. The reset value is the 25 ms
+    minimum of SMBus 3.1.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [23:0]: Timeout.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/LTPI_ID_SETTING:
+  description: >
+    Identity that the local side announces.
+  fields:
+    - name: PF_ID
+      description: >
+        Bits [15:0]: Platform ID.
+      bit_offset: 0
+      bit_size: 16
+    - name: MINOR_VER
+      description: >
+        Bits [19:16]: Minor version.
+      bit_offset: 16
+      bit_size: 4
+    - name: MAJOR_VER
+      description: >
+        Bits [23:20]: Major version.
+      bit_offset: 20
+      bit_size: 4
+
+fieldset/LTPI_SW_FORCE:
+  description: >
+    Software override of the partner kind.
+  fields:
+    - name: SW_FORCE_LINK_PARTNER_FLAG_EN
+      description: >
+        Bit [0]: 1 = use SW_LINK_PARTNER_FLAG.
+      bit_offset: 0
+      bit_size: 1
+    - name: SW_LINK_PARTNER_FLAG
+      description: >
+        Bit [1]: Partner kind to use: 0 = FPGA, 1 = AST1700 or AST2700.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/LTPI_OEM_BUS_SETTING:
+  description: >
+    OEM channel control.
+  fields:
+    - name: OEM_TX_START_TRIG
+      description: >
+        Bit [0]: Start the transmit side.
+      bit_offset: 0
+      bit_size: 1
+    - name: OEM_RX_START_TRIG
+      description: >
+        Bit [1]: Start the receive side.
+      bit_offset: 1
+      bit_size: 1
+    - name: OEM_ACK_SEND_STEP
+      description: >
+        Bits [11:8]: Step of the acknowledge sending.
+      bit_offset: 8
+      bit_size: 4
+    - name: OEM_TIMEOUT_CNT
+      description: >
+        Bits [31:16]: Timeout count.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LTPI_OEM_AHB_SETTING:
+  description: >
+    OEM AHB channel setting.
+  fields:
+    - name: AHB_SLV_IDLE_ABORT
+      description: >
+        Bit [0]: Abort when the AHB slave is idle.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/LTPI_OEM_DBG0:
+  description: >
+    Debug state of the OEM channel.
+  fields:
+    - name: OEM_MAC_TX_STATE
+      description: >
+        Bits [3:0] (read-only): State of the transmit side.
+      bit_offset: 0
+      bit_size: 4
+    - name: OEM_MAC_RX_STATE
+      description: >
+        Bits [7:4] (read-only): State of the receive side.
+      bit_offset: 4
+      bit_size: 4
+    - name: OEM_MAC_TX_INIT_DONE
+      description: >
+        Bit [8] (read-only): Transmit side is initialised.
+      bit_offset: 8
+      bit_size: 1
+    - name: OEM_MAC_RX_INIT_DONE
+      description: >
+        Bit [9] (read-only): Receive side is initialised.
+      bit_offset: 9
+      bit_size: 1
+    - name: AHB_MST_STATE
+      description: >
+        Bits [14:12] (read-only): State of the AHB master.
+      bit_offset: 12
+      bit_size: 3
+    - name: AHB_SLV_STATE
+      description: >
+        Bits [17:16] (read-only): State of the AHB slave.
+      bit_offset: 16
+      bit_size: 2
+
+fieldset/LTPI_OEM_DBG1:
+  description: >
+    Debug state of the OEM channel and monitor select.
+  fields:
+    - name: OEM_TOP_MONITOR_MUX
+      description: >
+        Bits [7:0]: Selects the signals shown in OEM_DBG2.
+      bit_offset: 0
+      bit_size: 8
+    - name: MBUS_IDLE
+      description: >
+        Bit [8] (read-only): The memory bus side is idle.
+      bit_offset: 8
+      bit_size: 1
+    - name: AHB_IDLE
+      description: >
+        Bit [9] (read-only): The AHB side is idle.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/LTPI_GPIO_SW_INIT:
+  description: >
+    Applies the GPIO defaults.
+  fields:
+    - name: SW_GPIO_INIT
+      description: >
+        Bit [0] (write-only): Write 1 to load the default values.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/LTPI_GPIO_INIT4:
+  description: >
+    Default values of the last normal-latency GPIOs and of the low-latency
+    GPIOs.
+  fields:
+    - name: NL_GPIO_INIT_VAL
+      description: >
+        Bits [15:0]: Default of normal-latency GPIOs 143 to 128.
+      bit_offset: 0
+      bit_size: 16
+    - name: LL_GPIO_INIT_VAL
+      description: >
+        Bits [31:16]: Default of low-latency GPIOs 15 to 0.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LTPI_RX_CON_ACC_DATA2:
+  description: >
+    Bytes 10 to 12 of the last configure or accept frame that arrived.
+  fields:
+    - name: DATA
+      description: >
+        Bits [23:0] (read-only): Bytes 10 to 12.
+      bit_offset: 0
+      bit_size: 24
+    - name: DBG_SWITCH
+      description: >
+        Bit [24]: Which frame the three data registers show: 0 = configure, 1
+        = accept.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/LTPI_DATA_CH_CFG0:
+  description: >
+    Data channel checks.
+  fields:
+    - name: WAIT_ACK_TO_EN
+      description: >
+        Bit [0]: Time out when no acknowledge arrives.
+      bit_offset: 0
+      bit_size: 1
+    - name: ADDR_CHK_EN
+      description: >
+        Bit [1]: Check the address.
+      bit_offset: 1
+      bit_size: 1
+    - name: TAG_CHK_EN
+      description: >
+        Bit [2]: Check the tag.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/LTPI_DATA_CH_INVLD_DBG:
+  description: >
+    Details of the last invalid data channel access and dropped frames.
+  fields:
+    - name: INVLD_WR
+      description: >
+        Bit [0] (read-only): 1 = the invalid access was a write.
+      bit_offset: 0
+      bit_size: 1
+    - name: INVLD_SIZE
+      description: >
+        Bits [6:4] (read-only): Size of the invalid access.
+      bit_offset: 4
+      bit_size: 3
+    - name: DROP_FRM_CNT
+      description: >
+        Bits [23:16] (read-only): Number of dropped frames.
+      bit_offset: 16
+      bit_size: 8
+    - name: DROP_FRM_COMMAND
+      description: >
+        Bits [31:24] (read-only): Command of the dropped frame.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LTPI_RX_NO_CLK:
+  description: >
+    Detection of a missing receive clock.
+  fields:
+    - name: CHK_CNT
+      description: >
+        Bits [7:0]: Number of cycles without a clock that counts as missing.
+      bit_offset: 0
+      bit_size: 8
+    - name: EN
+      description: >
+        Bit [8]: Enable the detection.
+      bit_offset: 8
+      bit_size: 1
+    - name: LINK_LOST_EN
+      description: >
+        Bit [9]: 1 = a missing clock counts as a lost link.
+      bit_offset: 9
+      bit_size: 1
+    - name: AD_CNT
+      description: >
+        Bits [19:16] (read-only): Occurrences in the advertise state.
+      bit_offset: 16
+      bit_size: 4
+    - name: CON_ACC_CNT
+      description: >
+        Bits [23:20] (read-only): Occurrences in the configure and accept
+        state.
+      bit_offset: 20
+      bit_size: 4
+    - name: OP_CNT
+      description: >
+        Bits [27:24] (read-only): Occurrences in the operational state.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/LTPI_PHY_PHY_CTRL:
+  description: >
+    Data rate of the PHY.
+  fields:
+    - name: SDR_MODE
+      description: >
+        Bit [0]: Select SDR.
+      bit_offset: 0
+      bit_size: 1
+    - name: DDR_MODE
+      description: >
+        Bit [1]: Select DDR.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/LTPI_PHY_PLL_CTRL:
+  description: >
+    PHY clocks and PLL.
+  fields:
+    - name: PLL_SELECT
+      description: >
+        Bits [2:0]: PLL speed.
+      bit_offset: 0
+      bit_size: 3
+      enum: LTPI_PLL
+    - name: PLL_SET
+      description: >
+        Bit [4]: Apply the PLL selection.
+      bit_offset: 4
+      bit_size: 1
+    - name: TX_PHY_CLK_INV
+      description: >
+        Bit [8]: Invert the transmit clock.
+      bit_offset: 8
+      bit_size: 1
+    - name: RX_PHY_CLK_INV
+      description: >
+        Bit [9]: Invert the receive clock.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/LTPI_PHY_PHY_ALIGN_CTRL:
+  description: >
+    Alignment.
+  fields:
+    - name: K28_6_ALIGN_NUM
+      description: >
+        Bits [3:0]: Number of K28.6 symbols that count as aligned.
+      bit_offset: 0
+      bit_size: 4
+
+fieldset/LTPI_PHY_HW_RETRY_CTRL1:
+  description: >
+    Hardware retry setup.
+  fields:
+    - name: LINK_DET_SDR_MODE
+      description: >
+        Bit [0]: Select SDR in link detect.
+      bit_offset: 0
+      bit_size: 1
+    - name: LINK_DET_DDR_MODE
+      description: >
+        Bit [1]: Select DDR in link detect.
+      bit_offset: 1
+      bit_size: 1
+    - name: LINK_DET_PLL_SELECT
+      description: >
+        Bits [10:8]: PLL speed in link detect.
+      bit_offset: 8
+      bit_size: 3
+      enum: LTPI_PLL
+    - name: LINK_DET_PLL_SET
+      description: >
+        Bit [11]: Apply LINK_DET_PLL_SELECT in link detect.
+      bit_offset: 11
+      bit_size: 1
+    - name: TO_CNT
+      description: >
+        Bits [19:16]: Timeout count.
+      bit_offset: 16
+      bit_size: 4
+
+fieldset/LTPI_PHY_HW_RETRY_CTRL2:
+  description: >
+    Hardware retry timing.
+  fields:
+    - name: PHY_SWITCH_MODE_TIME
+      description: >
+        Bits [7:0]: Time to switch the mode.
+      bit_offset: 0
+      bit_size: 8
+    - name: PHY_CLOSE_TIME
+      description: >
+        Bits [15:8]: Time that the PHY stays closed.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/LTPI_PHY_HW_RETRY_CNT0:
+  description: >
+    Counts of hardware retries by cause.
+  fields:
+    - name: CON_ACC_TO
+      description: >
+        Bits [15:12] (read-only): Configure and accept timeouts.
+      bit_offset: 12
+      bit_size: 4
+    - name: AD_ALIGN_TO
+      description: >
+        Bits [19:16] (read-only): Advertise alignment timeouts.
+      bit_offset: 16
+      bit_size: 4
+    - name: LINK_LOST_CON_ACC
+      description: >
+        Bits [23:20] (read-only): Link losses in configure and accept.
+      bit_offset: 20
+      bit_size: 4
+    - name: LINK_LOST_AD
+      description: >
+        Bits [27:24] (read-only): Link losses in advertise.
+      bit_offset: 24
+      bit_size: 4
+    - name: LINK_SP_TO
+      description: >
+        Bits [31:28] (read-only): Link speed timeouts.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/LTPI_PHY_PAT_CHK_CFG:
+  description: >
+    Test pattern.
+  fields:
+    - name: TX_PAT_EN
+      description: >
+        Bit [0]: Send the test pattern.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_PAT_CHK_EN
+      description: >
+        Bit [4]: Enable the receive pattern check.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_PAT_CHK_CLR_ERR_CNT
+      description: >
+        Bit [8]: Clear the receive pattern error count.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/LTPI_PHY_RX_PAT_CHK_FLAG:
+  description: >
+    Result of the receive pattern check.
+  fields:
+    - name: FINISH
+      description: >
+        Bit [0] (read-only): The check has finished.
+      bit_offset: 0
+      bit_size: 1
+    - name: PASS
+      description: >
+        Bit [4] (read-only): The check passed.
+      bit_offset: 4
+      bit_size: 1
+    - name: START
+      description: >
+        Bit [8] (read-only): The check has started.
+      bit_offset: 8
+      bit_size: 1
+    - name: ERR_CNT
+      description: >
+        Bits [23:16] (read-only): Errors found.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/LTPI_PHY_TX_DEBUG:
+  description: >
+    Debug override of the transmitted symbol.
+  fields:
+    - name: TX_PHY_DBG_10B
+      description: >
+        Bits [9:0]: The 10-bit symbol to send.
+      bit_offset: 0
+      bit_size: 10
+    - name: TX_PHY_DBG_EN
+      description: >
+        Bit [12]: Send TX_PHY_DBG_10B instead of normal data.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/LTPI_PHY_RX_DEBUG:
+  description: >
+    Last received 10-bit symbol.
+  fields:
+    - name: RX_PHY_DBG_10B
+      description: >
+        Bits [9:0] (read-only): The symbol.
+      bit_offset: 0
+      bit_size: 10
+
+fieldset/LTPI_PHY_RX_FIFO_RD0:
+  description: >
+    Receive FIFO data on the read side.
+  fields:
+    - name: SDR_FIFO_RD_DATA
+      description: >
+        Bits [9:0] (read-only): Data in SDR mode.
+      bit_offset: 0
+      bit_size: 10
+    - name: DDR_FIFO_RD_DATA
+      description: >
+        Bits [25:16] (read-only): Data in DDR mode.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/LTPI_PHY_RX_FIFO_WR0:
+  description: >
+    Receive FIFO data on the write side.
+  fields:
+    - name: SDR_FIFO_WR_DATA
+      description: >
+        Bits [9:0] (read-only): Data in SDR mode.
+      bit_offset: 0
+      bit_size: 10
+    - name: DDR_FIFO_WR_DATA
+      description: >
+        Bits [25:16] (read-only): Data in DDR mode.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/LTPI_PHY_RX_DEBUG1:
+  description: >
+    K28.6 detection.
+  fields:
+    - name: K28_6_DET_ST
+      description: >
+        Bits [2:0] (read-only): State of the K28.6 detector.
+      bit_offset: 0
+      bit_size: 3
+
+fieldset/LTPI_TOP_LVDS_TX_CTRL:
+  description: >
+    LVDS transmitter pads 0 and 1.
+  fields:
+    - name: TX0_OE
+      description: >
+        Bit [0]: Output enable.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX0_PU
+      description: >
+        Bit [1]: Pull-up.
+      bit_offset: 1
+      bit_size: 1
+    - name: TX0_PD
+      description: >
+        Bit [2]: Pull-down.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX0_IPREE_EN
+      description: >
+        Bit [3]: Pre-emphasis enable.
+      bit_offset: 3
+      bit_size: 1
+    - name: TX0_IPREE
+      description: >
+        Bit [4]: Pre-emphasis value.
+      bit_offset: 4
+      bit_size: 1
+    - name: TX0_DS0
+      description: >
+        Bit [5]: Drive strength bit 0.
+      bit_offset: 5
+      bit_size: 1
+    - name: TX0_DS1
+      description: >
+        Bit [6]: Drive strength bit 1.
+      bit_offset: 6
+      bit_size: 1
+    - name: TX1_OE
+      description: >
+        Bit [16]: Output enable.
+      bit_offset: 16
+      bit_size: 1
+    - name: TX1_PU
+      description: >
+        Bit [17]: Pull-up.
+      bit_offset: 17
+      bit_size: 1
+    - name: TX1_PD
+      description: >
+        Bit [18]: Pull-down.
+      bit_offset: 18
+      bit_size: 1
+    - name: TX1_IPREE_EN
+      description: >
+        Bit [19]: Pre-emphasis enable.
+      bit_offset: 19
+      bit_size: 1
+    - name: TX1_IPREE
+      description: >
+        Bit [20]: Pre-emphasis value.
+      bit_offset: 20
+      bit_size: 1
+    - name: TX1_DS0
+      description: >
+        Bit [21]: Drive strength bit 0.
+      bit_offset: 21
+      bit_size: 1
+    - name: TX1_DS1
+      description: >
+        Bit [22]: Drive strength bit 1.
+      bit_offset: 22
+      bit_size: 1
+
+fieldset/LTPI_TOP_LVDS_RX_CTRL:
+  description: >
+    LVDS receiver pads 0 and 1.
+  fields:
+    - name: RX0_IE
+      description: >
+        Bit [0]: Input enable.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX0_ST
+      description: >
+        Bit [1]: Schmitt trigger.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX0_BIAS_EN
+      description: >
+        Bit [2]: Bias enable.
+      bit_offset: 2
+      bit_size: 1
+    - name: RX1_IE
+      description: >
+        Bit [16]: Input enable.
+      bit_offset: 16
+      bit_size: 1
+    - name: RX1_ST
+      description: >
+        Bit [17]: Schmitt trigger.
+      bit_offset: 17
+      bit_size: 1
+    - name: RX1_BIAS_EN
+      description: >
+        Bit [18]: Bias enable.
+      bit_offset: 18
+      bit_size: 1
+
+fieldset/LTPI_TOP_STRAP_VAL:
+  description: >
+    Strap.
+  fields:
+    - name: STRAP_1700_EN
+      description: >
+        Bit [0] (read-only): Strap value: the partner is an AST1700.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/LTPI_TOP_SW_FORCE_EN:
+  description: >
+    Software override.
+  fields:
+    - name: SW_FORCE_1700_EN
+      description: >
+        Bit [0]: Take the AST1700 mode from SW_1700_EN instead of the strap.
+      bit_offset: 0
+      bit_size: 1
+    - name: SW_FORCE_LVDS_TX_DS
+      description: >
+        Bit [1]: Take the LVDS drive strength from software.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/LTPI_TOP_SW_FORCE_VAL:
+  description: >
+    Software override values.
+  fields:
+    - name: SW_1700_EN
+      description: >
+        Bit [0]: AST1700 mode, used when SW_FORCE_1700_EN is set.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/LTPI_TOP_ID_SETTING:
+  description: >
+    Identity of the link.
+  fields:
+    - name: OEM_ID
+      description: >
+        Bits [15:0]: OEM ID.
+      bit_offset: 0
+      bit_size: 16
+    - name: VERSION
+      description: >
+        Bits [23:16]: Version.
+      bit_offset: 16
+      bit_size: 8
+    - name: DUMMY
+      description: >
+        Bit [24]: Spare bit.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/LTPI_TOP_PN_SWAP:
+  description: >
+    Swaps the P and N wires of the pads.
+  fields:
+    - name: TX0_PN_SWAP
+      description: >
+        Bit [0]: Transmitter 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: TX1_PN_SWAP
+      description: >
+        Bit [1]: Transmitter 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX0_PN_SWAP
+      description: >
+        Bit [2]: Receiver 0.
+      bit_offset: 2
+      bit_size: 1
+    - name: RX1_PN_SWAP
+      description: >
+        Bit [3]: Receiver 1.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/LTPI_TOP_LVDS_DEBUG:
+  description: >
+    Level of the receiver pads.
+  fields:
+    - name: RX0_DBG
+      description: >
+        Bit [0] (read-only): Receiver 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX1_DBG
+      description: >
+        Bit [4] (read-only): Receiver 1.
+      bit_offset: 4
+      bit_size: 1
+
+enum/LTPI_STATE:
+  description: >
+    State of a link side.
+  bit_size: 4
+  variants:
+    - name: LINK_DETECT
+      description: >
+        Link detect.
+      value: 0
+    - name: LINK_SPEED
+      description: >
+        Link speed.
+      value: 1
+    - name: ADVERTISE
+      description: >
+        Advertise.
+      value: 2
+    - name: CONFIG_ACCEPT
+      description: >
+        Configure or accept.
+      value: 3
+    - name: OPERATIONAL
+      description: >
+        Operational.
+      value: 4
+
+enum/LTPI_SPEED:
+  description: >
+    Link speed as a multiple of the base frequency.
+  bit_size: 4
+  variants:
+    - name: X1
+      description: >
+        Base frequency times 1.
+      value: 0
+    - name: X2
+      description: >
+        Times 2.
+      value: 1
+    - name: X3
+      description: >
+        Times 3.
+      value: 2
+    - name: X4
+      description: >
+        Times 4.
+      value: 3
+    - name: X6
+      description: >
+        Times 6.
+      value: 4
+    - name: X8
+      description: >
+        Times 8.
+      value: 5
+    - name: X10
+      description: >
+        Times 10.
+      value: 6
+    - name: X12
+      description: >
+        Times 12.
+      value: 7
+    - name: X16
+      description: >
+        Times 16.
+      value: 8
+    - name: X24
+      description: >
+        Times 24.
+      value: 9
+    - name: X32
+      description: >
+        Times 32.
+      value: 10
+    - name: X40
+      description: >
+        Times 40.
+      value: 11
+
+enum/LTPI_MANAGE_STATE:
+  description: >
+    State of the link management.
+  bit_size: 4
+  variants:
+    - name: LINK_DETECT_ALIGN
+      description: >
+        Aligning for link detect.
+      value: 0
+    - name: LINK_DETECT
+      description: >
+        Link detect.
+      value: 1
+    - name: LINK_SPEED
+      description: >
+        Link speed.
+      value: 2
+    - name: WAIT_PLL_SET
+      description: >
+        Waiting for the PLL setting.
+      value: 3
+    - name: ADVERTISE_ALIGN
+      description: >
+        Aligning for advertise.
+      value: 4
+    - name: ADVERTISE
+      description: >
+        Advertise.
+      value: 5
+    - name: CONFIG_ACCEPT
+      description: >
+        Configure or accept.
+      value: 6
+    - name: OPERATION
+      description: >
+        Operation.
+      value: 7
+
+enum/LTPI_PLL:
+  description: >
+    PLL speed.
+  bit_size: 3
+  variants:
+    - name: PLL_25M
+      description: >
+        25 MHz.
+      value: 0
+    - name: PLL_50M
+      description: >
+        50 MHz.
+      value: 1
+    - name: PLL_100M
+      description: >
+        100 MHz.
+      value: 2
+    - name: PLL_200M
+      description: >
+        200 MHz.
+      value: 3
+    - name: PLL_250M
+      description: >
+        250 MHz.
+      value: 4
+    - name: PLL_400M
+      description: >
+        400 MHz.
+      value: 5
+    - name: PLL_800M
+      description: >
+        800 MHz.
+      value: 6
+    - name: PLL_1G
+      description: >
+        1 GHz.
+      value: 7
