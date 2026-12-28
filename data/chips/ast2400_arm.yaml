@@ -198,6 +198,11 @@ peripherals:
     address: 0x1E780300
     description: "Serial GPIO monitor"
 
+  - name:    GFX
+    block:   gfx_ast2400_v1::GFX
+    address: 0x1E6E6000
+    description: "SoC display controller"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
